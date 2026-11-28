@@ -1,0 +1,8 @@
+# INJECT_CRASH=verify bash layout/clean_export_check.sh 9177ed524   (2026-11-28; expected: non-zero exit)
+export of HEAD (9177ed524) in $TMPDIR/ui-export.mUrzsw
+self-test: verify_ui.py will crash after writing evidence/verify.json
+Traceback (most recent call last):
+  File "$TMPDIR/ui-export.mUrzsw/zapote/ui-board/tools/verify_ui.py", line 833, in <module>
+    raise RuntimeError('INJECTED CRASH (clean_export_check self-test)')
+RuntimeError: INJECTED CRASH (clean_export_check self-test)
+exit 1
