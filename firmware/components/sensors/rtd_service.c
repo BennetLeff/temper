@@ -274,8 +274,12 @@ static void tick_fault_cycle(void)
 }
 
 /* ---- CR-2 calibration run ---- */
-/* A noiseless calibration resistor must finish the default run before the frozen-code stop (C99 check). */
-typedef char rtd_cal_default_n_below_frozen_stop[(RTD_CAL_N_DEFAULT < RTD_FROZEN_CONVERSIONS) ? 1 : -1];
+/* The frozen-code stop (RTD_FROZEN_CONVERSIONS identical codes) is held off while a run is active: a
+ * noiseless calibration resistor is a legitimately constant input, and the run may be longer than the stop
+ * (N up to RTD_CAL_N_MAX) or start after the resistor has already sat on the input. Holding it off is safe
+ * because every sample of a run re-checks cal_power_safe() (IDLE/fault state and RUN_EN provably low), and the
+ * count restarts from zero when the run ends, so a stuck converter after a run still trips a full window
+ * later. A stuck converter during a run gives sigma = 0, which the console report flags (< 0.5 LSB). */
 
 static bool cal_power_safe(void)
 {
@@ -338,7 +342,11 @@ static bool take_sample(uint16_t word)
     smp.r_ohm = rtd_convert_code_to_ohm(&s_conv, smp.code);
     smp.t_c = rtd_convert_code_to_c(&s_conv, smp.code);
     smp.cal_state = (uint8_t)s_cal_state;
-    s_same_code = s_sample.seq != 0u && smp.code == s_sample.code ? (uint16_t)(s_same_code + 1u) : 1u;
+    if (s_cal.active) {
+        s_same_code = 0u; /* frozen-code stop held off during a calibration run (see above) */
+    } else {
+        s_same_code = s_sample.seq != 0u && smp.code == s_sample.code ? (uint16_t)(s_same_code + 1u) : 1u;
+    }
     s_sample = smp;
     s_have_sample = true;
 
@@ -534,6 +542,7 @@ rtd_cal_run_t rtd_service_cal_start(uint8_t channel, float r_cal_ohm, uint32_t n
     s_cal.board_temp_c = isinf(board_temp_c) ? NAN : board_temp_c;
     s_cal.have_report = false;
     rtd_cal_acc_start(&s_cal.acc, n);
+    s_same_code = 0u; /* the resistor may already have sat on the input before the command */
     s_cal.active = true;
     return RTD_CAL_RUN_RUNNING;
 }

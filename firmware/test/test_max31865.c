@@ -1003,6 +1003,40 @@ void test_rtd_cal_out_of_bound_result_keeps_the_old_factor(void)
     TEST_ASSERT_TRUE(g == stored && rep.gain == stored);
 }
 
+/* A noiseless resistor sits on the input until one conversion short of the frozen-code stop, then a run at
+ * N = RTD_CAL_N_MAX (> the stop) finishes without tripping it; afterwards the stop is back with a full window. */
+void test_rtd_cal_holds_off_frozen_stop_during_run(void)
+{
+    unsigned k;
+    cal_setup();
+    bootstrap_to_converting();
+    state_machine_force_state(STATE_IDLE);
+    const uint16_t c200 = (uint16_t)lround(board_code_exact(cvd_r(200.0)));
+    for (k = 1u; k < RTD_FROZEN_CONVERSIONS; k++) conversion(word_of(c200)); /* operator delay before Enter */
+    TEST_ASSERT_TRUE(rtd_service_is_ready());
+    TEST_ASSERT_TRUE(RTD_CAL_N_MAX > RTD_FROZEN_CONVERSIONS);
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_RUNNING,
+                          rtd_service_cal_start(RTD_CAL_CH_PAN, (float)cvd_r(200.0), RTD_CAL_N_MAX, 24.0f));
+    for (k = 0u; k < RTD_CAL_N_MAX; k++) {
+        conversion(word_of(c200));
+        TEST_ASSERT_TRUE(rtd_service_is_ready());
+    }
+    rtd_cal_report_t rep;
+    TEST_ASSERT_TRUE(rtd_service_cal_result(&rep));
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_OK, rep.result);
+    TEST_ASSERT_EQUAL_UINT(RTD_CAL_N_MAX, rep.n);
+    TEST_ASSERT_EQUAL_FLOAT(0.0f, rep.code_sigma);
+    TEST_ASSERT_EQUAL_INT(STATE_IDLE, state_machine_get_state());
+    /* The stop is back: the same frozen code trips it after a full window, not before. */
+    for (k = 1u; k < RTD_FROZEN_CONVERSIONS; k++) {
+        conversion(word_of(c200));
+        TEST_ASSERT_TRUE(rtd_service_is_ready());
+    }
+    conversion(word_of(c200));
+    TEST_ASSERT_EQUAL(FAULT_ADC_STUCK, state_machine_get_fault());
+    TEST_ASSERT_FALSE(rtd_service_is_ready());
+}
+
 void test_rtd_cal_success_writes_verifies_applies_and_persists(void)
 {
     float g = 0.0f;
@@ -1149,6 +1183,7 @@ void run_max31865_tests(void)
     RUN_TEST(test_rtd_cal_refused_unless_power_stage_provably_off);
     RUN_TEST(test_rtd_cal_fault_bit_during_sampling_writes_nothing);
     RUN_TEST(test_rtd_cal_out_of_bound_result_keeps_the_old_factor);
+    RUN_TEST(test_rtd_cal_holds_off_frozen_stop_during_run);
     RUN_TEST(test_rtd_cal_success_writes_verifies_applies_and_persists);
     RUN_TEST(test_rtd_cal_store_failure_keeps_the_old_factor);
     RUN_TEST(test_rtd_cal_clear_returns_to_unity);
