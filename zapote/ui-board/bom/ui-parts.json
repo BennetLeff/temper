@@ -10,7 +10,7 @@
     "global_sourcing": [
       "Y31B13136FPLFG"
     ],
-    "placements": 51
+    "placements": 53
   },
   "parts": {
     "B12B-XH-A(LF)(SN)": {
@@ -50,32 +50,28 @@
       "footprint": "Connector_JST:JST_SH_SM10B-SRSS-TB_1x10-1MP_P1.00mm_Horizontal",
       "qty": 2
     },
-    "KH-2.54FH-1X20P-H8.5": {
-      "lcsc": "C2905423",
-      "role": "J3: 1x20 2.54 mm socket for the OLED header (8.5 mm tall: OPEN, DECISIONS U-OPEN-1)",
-      "basis": "Newhaven rev. 7 p.4 (recommended header 1x20 2.54 mm); LCSC/EasyEDA attributes 1x20P, 8.5 mm insulator, 3 mm pin; JLC footprint HDR-TH_20P-P2.54-V-F-2 (20 pads, evidence/layout/jlc-pads). Replaces PM254V-11-20-H85 (DECISIONS U33)",
+    "PH2.54-1X20P-H25": {
+      "lcsc": "C42431804",
+      "role": "J3: 1x20 2.54 mm male header; the owner solders the OLED module onto it (owner 2026-11-28, DECISIONS U34)",
+      "basis": "Newhaven rev. 7 p.4 (recommended header 1x20 2.54 mm; module 20 x \u00d81.0 PTH); JLC record read 2026-11-28 (evidence/l1-fix/j3-search/detail_C42431804.json.gz): insulator 2.5 mm, mating pin 6 mm, tail 3 mm; JLC footprint HDR-TH_20P-P2.54-V-M_4 (20 pads, evidence/layout/jlc-pads)",
       "alternates": [
         {
-          "lcsc": "C41417332",
-          "mpn": "HX PM2.54-1x20P ZC"
-        },
-        {
-          "lcsc": "C46595982",
-          "mpn": "PM254V-11-20-H85",
-          "note": "rejected at layout: its JLC/EasyEDA footprint is an 11-pin header"
+          "lcsc": "C2905493",
+          "mpn": "KH-2.54PH180-1X20P-L11.5",
+          "note": "same 2.5/6/3 mm and the same JLC land (HDR-TH_20P-P2.54-V-M)"
         }
       ],
       "jlc_library": "extended",
-      "jlc_stock": 17460,
-      "jlc_model": "KH-2.54FH-1X20P-H8.5",
+      "jlc_stock": 12939,
+      "jlc_model": "PH2.54-1X20P-H25",
       "jlc_assembly": "manualWeld",
       "jlc_stock_checked": "2026-11-28",
-      "jlc_read_utc": "2026-11-28T19:11:17Z",
-      "jlc_read": "evidence/layout/stock-reads/detail_C2905423.json.gz",
+      "jlc_read_utc": "2026-11-28T20:51:21Z",
+      "jlc_read": "evidence/l1-fix/j3-search/detail_C42431804.json.gz",
       "designators": [
         "J3"
       ],
-      "footprint": "Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x20_P2.54mm_Vertical",
       "qty": 1
     },
     "MCP23S08-E/SO": {
@@ -367,10 +363,12 @@
       "jlc_read_utc": "2026-11-26T04:42:19Z",
       "jlc_read": "evidence/jlc-max-r1/reads/detail_C25803.json.gz",
       "designators": [
-        "R22"
+        "R22",
+        "R30",
+        "R31"
       ],
       "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "qty": 1
+      "qty": 3
     },
     "CC0603KRX7R9BB104": {
       "lcsc": "C14663",

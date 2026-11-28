@@ -137,7 +137,14 @@ def g_drc():
         out.write_text(json.dumps(d, indent=1, sort_keys=True) + "\n")
         errs = [v for v in d["violations"] if v["severity"] == "error"]
         warns = Counter(v["type"] for v in d["violations"] if v["severity"] == "warning")
-        bad_w = {k_: warns[k_] for k_ in ("track_dangling", "via_dangling", "isolated_copper") if warns.get(k_)}
+        # boards: no warning of any kind (silk, dangling copper, library, ...); panel: only hole_to_hole between two
+        # mouse-bite holes (KiKit_MB*, 0.25 mm web = JLC's 0.2-0.3 mm bite spacing)
+        if name == "panel":
+            bad_list = [v for v in d["violations"] if v["severity"] == "warning" and not (
+                v["type"] == "hole_to_hole" and all("KiKit_MB" in i["description"] for i in v["items"]))]
+        else:
+            bad_list = [v for v in d["violations"] if v["severity"] == "warning"]
+        bad_w = dict(Counter(v["type"] for v in bad_list))
         det[name] = {"errors": len(errs), "error_types": dict(Counter(v["type"] for v in errs)),
                      "unconnected": len(d["unconnected_items"]), "parity": len(d["schematic_parity"]),
                      "parity_types": dict(Counter(v["type"] for v in d["schematic_parity"])),
@@ -273,6 +280,14 @@ def g_dfm():
                     and g.GetClass() != "PCB_FIELD" and mm(g.GetWidth()) < DFM["silk_line_min_mm"] - 0.04:
                 thin.append(round(mm(g.GetWidth()), 3))
         d["silk_lines_below_0.113mm"] = len(thin)
+        # visible silk text (board text and the reference designators placed by build.place_refs): JLC's 1 mm height
+        # and 0.153 mm stroke
+        texts = [t_ for t_ in b.GetDrawings() if t_.GetClass() == "PCB_TEXT"] + [fp.Reference() for fp in b.GetFootprints()]
+        small = [t_.GetText() for t_ in texts if t_.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS) and t_.IsVisible()
+                 and (mm(t_.GetTextHeight()) < DFM["silk_text_min_mm"] - 1e-6 or mm(t_.GetTextThickness()) < DFM["silk_line_min_mm"] - 1e-6)]
+        d["silk_texts"] = sum(1 for t_ in texts if t_.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS) and t_.IsVisible())
+        d["silk_texts_below_jlc_min"] = small
+        fails += [f"{name} silk text {s_} below 1 mm / 0.153 mm" for s_ in small]
         bb = outl.bounds
         d["size_mm"] = [round(bb[2] - bb[0], 3), round(bb[3] - bb[1], 3)]
         d["copper_layers"] = b.GetCopperLayerCount()
@@ -535,7 +550,7 @@ def g_floorplan():
     for name, m, ref in (("ui", meas["ui"], W.UI_OUTLINE_UV), ("tab", meas["tab"], W.TAB_OUTLINE_UV)):
         if max(abs(a - c) for a, c in zip(m, ref)) > 0.01:
             fails.append(f"{name} outline {m} != {ref}")
-    # J3 pins on the stacker positions, pin 1 at the left
+    # J3 pins on the stacker positions (FP.stacker_pins, from the Newhaven drawing)
     j3 = ui.FindFootprintByReference("J3")
     pins = {p.GetNumber(): W.w(mm(p.GetPosition().x), mm(p.GetPosition().y)) for p in j3.Pads()}
     worst = max(math.dist(pins[str(i + 1)], FP.stacker_pins()[i]) for i in range(20))
@@ -555,7 +570,7 @@ def g_floorplan():
     if not pin1_ul or math.dist(hall, FP.KNOB_AXIS) > 0.005 or u8.IsFlipped() or left > c[0] - 1.5:
         fails.append(f"U8 Hall {hall} / pin 1 {pin1_ul} / flipped {u8.IsFlipped()}")
     # faces
-    want = {"ui": {"front": ["SW1", "SW2", "SW3", "J3", "U2", "BZ1"], "rear": ["J7", "J8"]},
+    want = {"ui": {"front": ["SW1", "SW2", "SW3", "J3", "U2", "BZ1", "J8"], "rear": ["J7"]},
             "tab": {"front": ["U8", "C16"], "rear": ["J9", "U7", "R24", "R28"]}}
     for name, b in (("ui", ui), ("tab", tab)):
         for face, refs in want[name].items():
@@ -563,18 +578,38 @@ def g_floorplan():
                 f_ = b.FindFootprintByReference(r)
                 if (face == "front") == f_.IsFlipped():
                     fails.append(f"{r} on the wrong face")
+    # OLED module shadow (E2 closed 2026-11-28): front parts under the module must be J3 or carry a height in
+    # FP.UNDER_OLED_FRONT_PARTS_H (the floorplan stack checks the rear envelope against those); the 4 spacer feet (Ø5.0
+    # pads of the module's holes, + 0.3) must be inside the outline and clear of every front courtyard and hole
+    l_, t_ = FP.OLED_CENTER[0] - FP.OLED_SIZE[0] / 2, FP.OLED_CENTER[1] + FP.OLED_SIZE[1] / 2
+    shadow = box(*W.k(l_, t_), *W.k(l_ + FP.OLED_SIZE[0], t_ - FP.OLED_SIZE[1]))
+    under = sorted(fp.GetReference() for fp in ui.GetFootprints() if not fp.IsFlipped() and not fp.IsBoardOnly()
+                   and courtyard_poly(fp).intersects(shadow))
+    extra["front_parts_under_oled"] = under
+    unk = [r_ for r_ in under if r_ != "J3" and r_ not in FP.UNDER_OLED_FRONT_PARTS_H]
+    if unk:
+        fails.append(f"front parts under the OLED without a modelled height: {unk}")
+    feet = [Point(*W.k(*h)).buffer(FP.NHD_MOUNT_PAD_D / 2 + 0.3, 48) for h in FP.oled_stack()["mount_holes_uv"]]
+    u0_, v0_, u1_, v1_ = W.UI_OUTLINE_UV
+    ui_out = box(*W.k(u0_, v1_), *W.k(u1_, v0_)).buffer(-0.5)
+    hit = [fp.GetReference() for fp in ui.GetFootprints() if not fp.IsFlipped() and not fp.IsBoardOnly()
+           and any(courtyard_poly(fp).intersects(f_) for f_ in feet)]
+    hit += [f"hole({u_:g},{v_:g})" for u_, v_, d_, *_ in W.UI_HOLES
+            if any(Point(*W.k(u_, v_)).buffer(d_ / 2).intersects(f_) for f_ in feet)]
+    extra["oled_spacer_feet"] = {"uv": FP.oled_stack()["mount_holes_uv"], "front_parts_or_holes_hit": hit,
+                                 "inside_outline": all(ui_out.contains(f_) for f_ in feet)}
+    if hit or not all(ui_out.contains(f_) for f_ in feet):
+        fails.append(f"OLED spacer feet hit {hit}")
     tab_front = sorted(fp.GetReference() for fp in tab.GetFootprints() if not fp.IsFlipped() and not fp.IsBoardOnly())
     extra["tab_front_parts"] = tab_front
     if tab_front != ["C16", "U8"]:
         fails.append(f"tab front face carries {tab_front}")
-    # tab front-face heights: TMAG5170 DGK 1.10 mm max (SBASAF4); C16 0603 0.8 mm nominal (JLC/EasyEDA 3D model
-    # C0603_L1.6-W0.8-H0.8) + 0.1 [ALLOCATION: typical 0603 MLCC thickness tolerance; the Yageo sheet returned HTML]
-    heights = {"U8": 1.10, "C16": 0.90}
-    clear = FP.FASCIA_REAR_W - (W.FP.TAB_FRONT_W + max(heights.values()))
-    extra["tab_front_heights_mm"] = heights
-    extra["tab_front_clearance_to_fascia_rear_mm"] = round(clear, 3)
-    if clear < 0.68 - 1e-6:
-        fails.append(f"tab front-face clearance {clear:.2f} mm < 0.68")
+    # tab front face: U26's 0.68 mm is a CLEARANCE (package top to fascia rear), not a part height; the stack with
+    # tolerances (FP: standoff 1.78 +/- 0.10 [E5 requirement], solder 0..0.10 [allocation], U8 1.10 max, C16 0.9 max)
+    st = tab_stack()
+    extra["tab_front_stack"] = st
+    if st["U8"]["worst_mm"] <= 0 or st["C16"]["worst_mm"] <= 0:
+        fails.append(f"tab front-face clearance at worst case {st}")
     # R12 component keep-out (both faces): only U8 and C16
     ax = W.k(*FP.KNOB_AXIS)
     inside = []
@@ -600,14 +635,115 @@ def g_floorplan():
         if m_ < lim:
             fails.append(f"{r} body {m_} mm from the edge (< {lim})")
     # copper inside the tab-hole and UI-hole keep-outs: none (rule areas exist; DRC enforces; count them here)
-    ko = {name: sum(1 for z in b.Zones() if z.GetIsRuleArea()) for name, b in (("ui", ui), ("tab", tab))}
+    ko = {name: sum(1 for z in b.Zones() if z.GetIsRuleArea() and z.GetZoneName().startswith("H")) for name, b in (("ui", ui), ("tab", tab))}
+    bk = {name: sum(1 for z in b.Zones() if z.GetIsRuleArea() and z.GetZoneName().startswith("BITE")) for name, b in (("ui", ui), ("tab", tab))}
     extra["hole_keepout_rule_areas"] = ko
-    if ko["ui"] != len(W.UI_HOLES) or ko["tab"] != len(W.TAB_HOLES):
-        fails.append(f"keep-out areas {ko}")
+    extra["bite_keepout_rule_areas"] = bk
+    n_bites = {nm: sum(len(v) for v in W.BITE_SITES[nm].values()) if W.BITE_KEEPOUT else 0 for nm in ("ui", "tab")}
+    if ko["ui"] != len(W.UI_HOLES) or ko["tab"] != len(W.TAB_HOLES) or bk != n_bites:
+        fails.append(f"keep-out areas holes {ko} bites {bk} (want {n_bites})")
     bad = [k_ for k_, v in ck.items() if not v]
     fails += [f"floorplan.{k_}" for k_ in bad]
     gate("floorplan", not fails, {"floorplan_checks_on_built_numbers": f"{sum(ck.values())}/{len(ck)}", "failed": fails,
                                   "measured": {k_: v for k_, v in meas.items()}, "as_built": extra})
+
+
+def tab_stack():
+    s_nom, tol, sol = FP.TAB_STANDOFF_H, FP.TAB_STANDOFF_TOL, FP.SOLDER_UNDER_PART_MAX
+    out = {"standoff_mm": f"{s_nom} +/- {tol} (E5)", "solder_mm": f"0..{sol} [allocation]",
+           "board_thickness": "1.6 +/- 0.16: does not enter (the tab registers on its front face)"}
+    for nm, h in (("U8", FP.U8_H_MAX), ("C16", FP.C16_H_MAX)):
+        out[nm] = {"height_max_mm": h, "nominal_mm": round(s_nom - h, 3), "worst_mm": round(s_nom - tol - h - sol, 3),
+                   "best_mm": round(s_nom + tol - h, 3)}
+    out["standoff_min_for_U8_clearance_gt_0_mm"] = round(FP.U8_H_MAX + sol, 3)
+    out["max_standoff_minus_tolerance_mm"] = round(s_nom - (FP.U8_H_MAX + sol), 3)
+    hall0 = FP.FASCIA_REAR_W - s_nom + FP.HALL_ABOVE_PCB
+    out["hall_plane_w"] = {"nominal": round(hall0, 3), "min": round(hall0 - tol, 3), "max": round(hall0 + tol + sol, 3)}
+    return out
+
+
+def courtyard_poly(fp):
+    for lay in (pcbnew.F_CrtYd, pcbnew.B_CrtYd):
+        c = fp.GetCourtyard(lay)
+        if c.OutlineCount():
+            o = c.Outline(0)
+            return Polygon([(mm(o.CPoint(i).x), mm(o.CPoint(i).y)) for i in range(o.PointCount())]).buffer(0)
+    bb = fp.GetBoundingBox(False)
+    return box(mm(bb.GetLeft()), mm(bb.GetTop()), mm(bb.GetRight()), mm(bb.GetBottom()))
+
+
+# ------------------------------------------------------------------ J3 pin 1 from the Newhaven drawing
+def nhd_expected_pins():
+    """Module pin n position in the front view from the drawing numbers alone (not world.ORIENT, not stacker_pins)."""
+    left = FP.OLED_CENTER[0] - FP.OLED_SIZE[0] / 2
+    top = FP.OLED_CENTER[1] + FP.OLED_SIZE[1] / 2
+    v = top - FP.NHD_ROW_BELOW_TOP_EDGE
+    u20 = left + FP.NHD_PIN20_FROM_LEFT_EDGE
+    sign = 1 if FP.NHD_PIN1_SIDE_FRONT_VIEW == "right" else -1
+    if sign < 0:
+        u20 = left + FP.NHD_PIN20_FROM_LEFT_EDGE + 19 * FP.NHD_PITCH
+    return {str(n): (u20 + sign * (20 - n) * FP.NHD_PITCH, v) for n in range(1, 21)}
+
+
+def j3_matches_module(pins_uv):
+    exp = nhd_expected_pins()
+    dev = max(math.dist(pins_uv[n], exp[n]) for n in exp)
+    pin1_side_ok = (pins_uv["1"][0] > FP.OLED_CENTER[0]) == (FP.NHD_PIN1_SIDE_FRONT_VIEW == "right")
+    return dev <= 0.05 and pin1_side_ok, round(dev, 4)
+
+
+def g_j3_pin1():
+    ui = load("ui")
+    j3 = ui.FindFootprintByReference("J3")
+    pins = {p.GetNumber(): W.w(mm(p.GetPosition().x), mm(p.GetPosition().y)) for p in j3.Pads()}
+    ok, dev = j3_matches_module(pins)
+    # fault injection: the L1 (ae2dbb97a) orientation, J3 turned end for end (pin n where pin 21-n is), must fail
+    mirrored = {str(n): pins[str(21 - n)] for n in range(1, 21)}
+    ok_m, dev_m = j3_matches_module(mirrored)
+    gate("j3_pin1", ok and not ok_m, {
+        "source": FP.NHD_DRAWING, "drawing_numbers": {"pin20_from_left_edge_mm": FP.NHD_PIN20_FROM_LEFT_EDGE, "pitch_mm": FP.NHD_PITCH,
+                                                      "row_below_top_edge_mm": FP.NHD_ROW_BELOW_TOP_EDGE,
+                                                      "pin1_side_front_view": FP.NHD_PIN1_SIDE_FRONT_VIEW},
+        "built": {"pass": ok, "max_dev_mm": dev, "pin1_uv": [round(x, 3) for x in pins["1"]], "pin20_uv": [round(x, 3) for x in pins["20"]]},
+        "fault_injected_end_for_end": {"pass": ok_m, "max_dev_mm": dev_m, "expected": "fail"}})
+
+
+# ------------------------------------------------------------------ J8-J9 harness lay
+def header_pose(b, ref):
+    """(mouth direction along u: +1/-1, face: +1 front / -1 rear, pin-1 side along v: +1/-1) of a side-entry SH header."""
+    fp = b.FindFootprintByReference(ref)
+    sig = [W.w(mm(p.GetPosition().x), mm(p.GetPosition().y)) for p in fp.Pads() if p.GetNumber() not in ("MP", "")]
+    mp = [W.w(mm(p.GetPosition().x), mm(p.GetPosition().y)) for p in fp.Pads() if p.GetNumber() == "MP"]
+    su = sum(u for u, _ in sig) / len(sig)
+    sv = sum(v for _, v in sig) / len(sig)
+    mu = sum(u for u, _ in mp) / len(mp)
+    p1 = [W.w(mm(p.GetPosition().x), mm(p.GetPosition().y)) for p in fp.Pads() if p.GetNumber() == "1"][0]
+    return (1 if mu > su else -1, -1 if fp.IsFlipped() else 1, 1 if p1[1] > sv else -1)
+
+
+def untwisted_1to1(a, c):
+    """A flat SH jumper whose wires run straight joins its two housings either rotated 180 deg about the board
+    normal w (both latches on one face of the cable: position k meets position 11-k) or about the row axis v (latches
+    on opposite faces: position k meets position k). Two headers take the 1:1 cable without a twist when their mouths
+    face each other, they sit on opposite board faces (housing board sides opposite) and pin 1 is on the same v side."""
+    (ma, fa, pa), (mc, fc, pc) = a, c
+    return ma == -mc and fa == -fc and pa == pc
+
+
+def g_harness():
+    j8 = header_pose(load("ui"), "J8")
+    j9 = header_pose(load("tab"), "J9")
+    ok = untwisted_1to1(j8, j9) and j8[0] == 1 and j9[0] == -1
+    # fault injection: J8 back on the rear face (as in L1): face and pin-1 side both flip; must fail
+    j8_rear = (j8[0], -j8[1], -j8[2])
+    ok_f = untwisted_1to1(j8_rear, j9)
+    gate("harness", ok and not ok_f, {
+        "J8": {"mouth_u": j8[0], "face": "front" if j8[1] > 0 else "rear", "pin1_v_side": j8[2]},
+        "J9": {"mouth_u": j9[0], "face": "front" if j9[1] > 0 else "rear", "pin1_v_side": j9[2]},
+        "cable": "10-way JST SH jumper, 1:1 (position n to position n): housings latch on opposite faces of the cable as it lies flat",
+        "fault_injected_J8_on_rear": {"untwisted_1to1": ok_f, "expected": False},
+        "J7_XH": "12-way XH jumper 1:1 with discrete wires: the mapping is the cable's (position n to n), not the lay; the controller "
+                 "J7's pose relative to this board is the enclosure's (not in this unit)"})
 
 
 # ------------------------------------------------------------------ panel
@@ -661,7 +797,7 @@ def g_panel():
 
 def main():
     EV.mkdir(parents=True, exist_ok=True)
-    for g in (g_netsplit, g_drc, g_dfm, g_land_cpl, g_via_in_pad, g_copper, g_floorplan, g_panel):
+    for g in (g_netsplit, g_drc, g_dfm, g_land_cpl, g_via_in_pad, g_copper, g_floorplan, g_j3_pin1, g_harness, g_panel):
         try:
             g()
         except Exception as e:  # a crashing gate is a failing gate

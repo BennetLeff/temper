@@ -1,0 +1,922 @@
+{
+ "gates": {
+  "copper": {
+   "detail": {
+    "failures": [],
+    "tab": {
+     "buz_n_vias": 0,
+     "dangling_ends": [],
+     "power_pad_vias": {},
+     "stranded_vias": [],
+     "tracks": 161,
+     "vias": 23
+    },
+    "ui": {
+     "buz_n_vias": 0,
+     "dangling_ends": [],
+     "power_pad_vias": {
+      "BZ1.1": 2,
+      "C1.1": 2,
+      "C1.2": 2,
+      "C10.1": 2,
+      "C10.2": 2,
+      "C6.1": 2,
+      "C6.2": 2,
+      "D1.1": 2,
+      "Q1.2": 2
+     },
+     "stranded_vias": [],
+     "tracks": 870,
+     "vias": 118
+    }
+   },
+   "pass": true
+  },
+  "dfm": {
+   "detail": {
+    "failures": [],
+    "limits": {
+     "basis": "JLC PCB capabilities (evidence/jlc-max-r1/reads/jlc-pages/capabilities_pcb-capabilities.txt, read 2026-11-26): multilayer 1 oz 0.09/0.09 mm track/space, via 0.15/0.25 mm, PTH ring 0.15 min (0.2 recommended), copper to routed edge >= 0.2 (non-mouse-bite edges of a mouse-bite panel), panel 70x70..250x250 for Standard PCBA; silk line >= 0.153 mm and text >= 1 mm are JLC's silkscreen guidance (not re-read: [UNVERIFIED])",
+     "copper_to_bite_edge_min_mm": 0.2,
+     "copper_to_routed_edge_min_mm": 0.3,
+     "hole_to_hole_min_mm": 0.5,
+     "layers": 4,
+     "npth_min_mm": 0.5,
+     "npth_web_to_edge_min_mm": 1.0,
+     "panel_mm": [
+      [
+       70,
+       70
+      ],
+      [
+       250,
+       250
+      ]
+     ],
+     "pth_drill_mm": [
+      0.3,
+      6.3
+     ],
+     "pth_ring_min_mm": 0.2,
+     "silk_line_min_mm": 0.153,
+     "silk_text_min_mm": 1.0,
+     "track_min_mm": 0.15,
+     "via_drill_min_mm": 0.3,
+     "via_ring_min_mm": 0.15
+    },
+    "panel": {
+     "copper_layers": 4,
+     "hole_to_hole_violations": [],
+     "min_copper_to_edge_at": [
+      "zone",
+      "TB-V3V3",
+      "In1.Cu"
+     ],
+     "min_copper_to_edge_mm": 0.5,
+     "min_track_mm": 0.2,
+     "npth_min_web_mm": 1.5,
+     "silk_lines_below_0.113mm": 0,
+     "size_mm": [
+      236.0,
+      95.0
+     ],
+     "thickness_mm": 1.6,
+     "vias": 164
+    },
+    "tab": {
+     "copper_layers": 4,
+     "hole_to_hole_violations": [],
+     "min_copper_to_edge_at": [
+      "zone",
+      "V3V3",
+      "In1.Cu"
+     ],
+     "min_copper_to_edge_mm": 0.5,
+     "min_track_mm": 0.2,
+     "npth_min_web_mm": 2.65,
+     "silk_lines_below_0.113mm": 0,
+     "size_mm": [
+      64.0,
+      32.0
+     ],
+     "thickness_mm": 1.6,
+     "vias": 23
+    },
+    "ui": {
+     "copper_layers": 4,
+     "hole_to_hole_violations": [],
+     "min_copper_to_edge_at": [
+      "zone",
+      "V3V3",
+      "In1.Cu"
+     ],
+     "min_copper_to_edge_mm": 0.5,
+     "min_track_mm": 0.2,
+     "npth_min_web_mm": 2.3,
+     "silk_lines_below_0.113mm": 0,
+     "size_mm": [
+      170.0,
+      81.0
+     ],
+     "thickness_mm": 1.6,
+     "vias": 118
+    }
+   },
+   "pass": true
+  },
+  "drc": {
+   "detail": {
+    "panel": {
+     "error_types": {},
+     "errors": 0,
+     "forbidden_warnings": {},
+     "parity": 0,
+     "parity_types": {},
+     "returncode": 0,
+     "unconnected": 0,
+     "warnings_by_type": {
+      "hole_to_hole": 144
+     }
+    },
+    "tab": {
+     "error_types": {},
+     "errors": 0,
+     "forbidden_warnings": {},
+     "parity": 0,
+     "parity_types": {},
+     "returncode": 0,
+     "unconnected": 0,
+     "warnings_by_type": {}
+    },
+    "ui": {
+     "error_types": {},
+     "errors": 0,
+     "forbidden_warnings": {},
+     "parity": 0,
+     "parity_types": {},
+     "returncode": 0,
+     "unconnected": 0,
+     "warnings_by_type": {}
+    }
+   },
+   "pass": true
+  },
+  "floorplan": {
+   "detail": {
+    "as_built": {
+     "J8_body_edge_margin_mm": 5.825,
+     "J9_body_edge_margin_mm": 1.825,
+     "components_within_R12_other_than_U8_C16": [],
+     "datum_deviation_mm": {
+      "BZ1": 0.0,
+      "C16": 0.0,
+      "J3 pin row centre": 0.0,
+      "J7 body": 0.0,
+      "J8 body": 0.0,
+      "J9 body": 0.0,
+      "SW1": 0.0,
+      "SW2": 0.0,
+      "SW3": 0.0
+     },
+     "hole_keepout_rule_areas": {
+      "tab": 3,
+      "ui": 8
+     },
+     "j3_pins_vs_stacker_max_mm": 0.0,
+     "tab_front_clearance_to_fascia_rear_mm": 0.68,
+     "tab_front_heights_mm": {
+      "C16": 0.9,
+      "U8": 1.1
+     },
+     "tab_front_parts": [
+      "C16",
+      "U8"
+     ],
+     "u8": {
+      "face": "front",
+      "hall_uv": [
+       110.0,
+       53.0
+      ],
+      "package_centre_uv": [
+       109.73,
+       53.04
+      ],
+      "pin1_upper_left": true
+     }
+    },
+    "failed": [],
+    "floorplan_checks_on_built_numbers": "46/46",
+    "measured": {
+     "tab": [
+      78.0,
+      37.0,
+      142.0,
+      69.0
+     ],
+     "ui": [
+      -106.0,
+      15.0,
+      64.0,
+      96.0
+     ]
+    }
+   },
+   "pass": true
+  },
+  "land_cpl": {
+   "detail": {
+    "bottom_convention": "CPL X/Y top view; bottom rotation = (180 - KiCad orientation) + offset (Bouni/kicad-jlcpcb-tools); verified by rebuilding JLC's pads from each row",
+    "by_side_mount": {
+     "Bottom/SMD": 39,
+     "Bottom/THT": 1,
+     "Top/SMD": 16,
+     "Top/THT": 1
+    },
+    "failures": [],
+    "lines": [
+     {
+      "applied": 270,
+      "geometry_offset": 270,
+      "lcsc": "C2905423",
+      "mount": "THT",
+      "rebuild": "ok",
+      "ref": "J3",
+      "rms_mm": 0.0,
+      "side": "Top",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C25803",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "R22",
+      "rms_mm": 0.072,
+      "side": "Top",
+      "status": "ok"
+     },
+     {
+      "applied": 270,
+      "geometry_offset": 270,
+      "lcsc": "C5220642",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "U8",
+      "rms_mm": 0.087,
+      "side": "Top",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C530415",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "BZ1",
+      "rms_mm": 0.0,
+      "side": "Top",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C2798957",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "SW2",
+      "rms_mm": 0.0,
+      "side": "Top",
+      "status": "ok"
+     },
+     {
+      "applied": 180,
+      "geometry_offset": 180,
+      "lcsc": "C20917",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "Q1",
+      "rms_mm": 0.059,
+      "side": "Top",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C19702",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "C10",
+      "rms_mm": 0.075,
+      "side": "Top",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C2798957",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "SW1",
+      "rms_mm": 0.0,
+      "side": "Top",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C25804",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "R29",
+      "rms_mm": 0.072,
+      "side": "Top",
+      "status": "ok"
+     },
+     {
+      "applied": 180,
+      "geometry_offset": 180,
+      "lcsc": "C2877606",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "U2",
+      "rms_mm": 0.213,
+      "side": "Top",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C14663",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "C4",
+      "rms_mm": 0.075,
+      "side": "Top",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C14663",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "C16_2",
+      "rms_mm": 0.075,
+      "side": "Top",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C22775",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "R21",
+      "rms_mm": 0.072,
+      "side": "Top",
+      "status": "ok"
+     },
+     {
+      "applied": 270,
+      "geometry_offset": 270,
+      "lcsc": "C5220642",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "U8_2",
+      "rms_mm": 0.087,
+      "side": "Top",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C2798957",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "SW3",
+      "rms_mm": 0.0,
+      "side": "Top",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C2128",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "D1",
+      "rms_mm": 0.123,
+      "side": "Top",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C14663",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "C16",
+      "rms_mm": 0.075,
+      "side": "Top",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C25804",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "R23",
+      "rms_mm": 0.072,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C45783",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "C1",
+      "rms_mm": 0.05,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C25804",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "R24_2",
+      "rms_mm": 0.072,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C160409",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "J9_2",
+      "rms_mm": 0.0,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C25804",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "R6",
+      "rms_mm": 0.072,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C2128",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "D2",
+      "rms_mm": 0.123,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C14663",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "C3",
+      "rms_mm": 0.075,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 180,
+      "geometry_offset": 180,
+      "lcsc": "C158027",
+      "mount": "THT",
+      "rebuild": "ok",
+      "ref": "J7",
+      "rms_mm": 0.138,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C14663",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "C2",
+      "rms_mm": 0.075,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C25804",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "R5",
+      "rms_mm": 0.072,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 270,
+      "geometry_offset": 270,
+      "lcsc": "C2836319",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "U7_2",
+      "rms_mm": 0.012,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C14663",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "C18",
+      "rms_mm": 0.075,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C21190",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "R2",
+      "rms_mm": 0.072,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 270,
+      "geometry_offset": 270,
+      "lcsc": "C2836319",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "U7",
+      "rms_mm": 0.012,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C23151",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "R28",
+      "rms_mm": 0.072,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C23151",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "R28_2",
+      "rms_mm": 0.072,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C22775",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "R20",
+      "rms_mm": 0.072,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C25804",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "R24",
+      "rms_mm": 0.072,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C25804",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "R27",
+      "rms_mm": 0.072,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C21190",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "R3",
+      "rms_mm": 0.072,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C15849",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "C12",
+      "rms_mm": 0.075,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C25804",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "R26",
+      "rms_mm": 0.072,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 180,
+      "geometry_offset": 180,
+      "lcsc": "C7826",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "U9",
+      "rms_mm": 0.159,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C14663",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "C7",
+      "rms_mm": 0.075,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C25804",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "R4",
+      "rms_mm": 0.072,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C25804",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "R19",
+      "rms_mm": 0.072,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C25804",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "R25",
+      "rms_mm": 0.072,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 270,
+      "geometry_offset": 270,
+      "lcsc": "C2836319",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "U6",
+      "rms_mm": 0.012,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C25804",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "R17",
+      "rms_mm": 0.072,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 270,
+      "geometry_offset": 270,
+      "lcsc": "C152205",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "U1",
+      "rms_mm": 0.15,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 270,
+      "geometry_offset": 270,
+      "lcsc": "C2836319",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "U4",
+      "rms_mm": 0.012,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C14663",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "C11",
+      "rms_mm": 0.075,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C21190",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "R1",
+      "rms_mm": 0.072,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C160409",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "J8",
+      "rms_mm": 0.0,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C25804",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "R18",
+      "rms_mm": 0.072,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 180,
+      "geometry_offset": 180,
+      "lcsc": "C91874",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "U10",
+      "rms_mm": 0.003,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C45783",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "C6",
+      "rms_mm": 0.05,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C160409",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "J9",
+      "rms_mm": 0.0,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 0,
+      "geometry_offset": 0,
+      "lcsc": "C14663",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "C17",
+      "rms_mm": 0.075,
+      "side": "Bottom",
+      "status": "ok"
+     },
+     {
+      "applied": 270,
+      "geometry_offset": 270,
+      "lcsc": "C2836319",
+      "mount": "SMD",
+      "rebuild": "ok",
+      "ref": "U5",
+      "rms_mm": 0.012,
+      "side": "Bottom",
+      "status": "ok"
+     }
+    ],
+    "placements": 57
+   },
+   "pass": true
+  },
+  "netsplit": {
+   "detail": {
+    "built_multi_pin_nets": 29,
+    "frozen_multi_pin_nets": 29,
+    "harness": "J8.n = J9.n, n = 1..10 (1:1, DECISIONS U26)",
+    "only_in_built": [],
+    "only_in_frozen": [],
+    "parts_missing": [],
+    "parts_on_two_boards": []
+   },
+   "pass": true
+  },
+  "panel": {
+   "detail": {
+    "failures": [],
+    "fiducial_edge_distance_mm": [
+     3.85
+    ],
+    "fiducials_bottom": 6,
+    "fiducials_top": 6,
+    "mouse_bite_holes": 162,
+    "size_mm": [
+     236.0,
+     95.0
+    ],
+    "substrate_pieces": 1,
+    "tooling_dia_mm": [
+     2.0
+    ],
+    "tooling_holes": 4
+   },
+   "pass": true
+  },
+  "via_in_pad": {
+   "detail": {
+    "hits": [],
+    "via_covering": "tented (no via in any SMD pad; no epoxy fill and cap line needed)",
+    "vias_touching_smd_pads": 0
+   },
+   "pass": true
+  }
+ },
+ "summary": {
+  "copper": true,
+  "dfm": true,
+  "drc": true,
+  "floorplan": true,
+  "land_cpl": true,
+  "netsplit": true,
+  "panel": true,
+  "via_in_pad": true
+ }
+}

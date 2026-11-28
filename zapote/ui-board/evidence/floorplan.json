@@ -21,6 +21,8 @@
     "holes_do_not_overlap": true,
     "holes_inside_outline": true,
     "holes_match_source": true,
+    "j3_pin_passes_the_module_with_fillet_ge_0p5mm": true,
+    "j3_pin_tip_at_or_below_glass_front_after_owner_trim": true,
     "j7_clear_of_cutout": true,
     "j7_j8_gap_ge_3mm": true,
     "j7_j8_inside_outline": true,
@@ -29,8 +31,11 @@
     "j9_inside_tab_ge_1mm": true,
     "j9_outside_the_steel_keepout": true,
     "knob_envelope_does_not_reach_the_main_board_parts": true,
+    "oled_glass_front_inside_the_11mm_with_1mm_margin": true,
     "oled_lens_and_knob_axis_match_source": true,
     "oled_m2_clear_of_ui_holes": true,
+    "oled_module_rear_clears_the_j3_insulator": true,
+    "oled_rear_envelope_clears_front_parts_under_it_ge_0p3mm": true,
     "package_centre_is_0p27_0p04_from_the_axis": true,
     "package_top_clears_the_fascia_rear": true,
     "stacker_clear_of_holes_ge_3mm": true,
@@ -98,9 +103,9 @@
         "item": "boss@-104,60: FR-4 wall between the hole and the board edge is 0.3 mm (< 1 mm); the carrier boss (\u00d86) overhangs the edge"
       },
       {
-        "ask": "open the UI-board to OLED gap to 8.5 mm (taller carrier bosses) or approve a soldered low-profile header",
+        "ask": "none for the stack; the module is held by J3 plus 4 x M2 nylon spacers 5 +/- 0.1 mm at its \u00d82.5 holes [(-76.6, 45.0), (6.6, 45.0), (-76.6, 83.0), (6.6, 83.0)] resting on the UI board front; a fascia boss to the module PCB front would be 5 mm",
         "id": "E2",
-        "item": "the OLED stacker is modelled 3.0 mm high; a 1x20 2.54 mm female socket on LCSC is 8.5 mm (5.5 mm too tall)"
+        "item": "CLOSED by the owner 2026-11-28: J3 is a JLC-fitted 1x20 2.54 mm male header and the module is soldered onto it. Module PCB rear 5 mm, glass front 8.5 mm in front of the UI board (w -5.5), 2.1 mm min to the fascia rear"
       },
       {
         "ask": "confirm plug clearance and service access at layout",
@@ -108,7 +113,7 @@
         "item": "J7 and J8 envelopes are 19.12 mm apart; J7's mated XHP-12 housing is larger than the header body (J2 is gone, so J7 service access is no longer shared)"
       },
       {
-        "ask": "provide 3 non-magnetic, low-conductivity standoffs 1.78 mm high at the tab holes (outside the 25 mm steel keep-out), a window for the J8-J9 harness, and no steel within 25 mm of (110, 53)",
+        "ask": "provide 3 non-magnetic, low-conductivity standoffs 1.78 +/- 0.1 mm high at the tab holes (outside the 25 mm steel keep-out; the tolerance keeps the package top >= 0.48 mm off the fascia rear, U34), room in the front gap for the J8-J9 harness (J8 is on the UI board's front face since L1-fix), and no steel within 25 mm of (110, 53)",
         "id": "E5",
         "item": "the TMAG5170 die plane is w = -4, 9.22 mm in front of the main board; the sensor therefore sits on a separate tab at w = -4.78 (front face), 1.78 mm behind the fascia rear"
       },
@@ -149,7 +154,52 @@
       59.5
     ],
     "j9_distance_to_axis_mm": 25.88,
-    "oled_socket_height_mm": 8.5,
+    "nhd_drawing": {
+      "doc": "NHD-3.12-25664UCW2 product specification",
+      "page": "PDF page 4, Mechanical Drawing",
+      "rev": "7 (08/25/2024)",
+      "sha256": "2eb32ce412587b613711633cc3f80f8038df817df87e11e6c517b9554acc2128",
+      "url": "https://newhavendisplay.com/content/specs/NHD-3.12-25664UCW2.pdf"
+    },
+    "oled_stack": {
+      "board_front_to_fascia_rear_mm": 11.0,
+      "front_parts_under_module_top_max": 1.55,
+      "glass_front_max": 8.9,
+      "glass_front_min": 8.1,
+      "glass_front_nom": 8.5,
+      "glass_to_fascia_rear_min_mm": 2.1,
+      "j3_insulator_top": 2.5,
+      "j3_tail_past_board_rear_mm": 1.4,
+      "module_front_nom": 6.0,
+      "module_rear_min": 4.9,
+      "module_rear_nom": 5.0,
+      "mount_holes_uv": [
+        [
+          -76.6,
+          45.0
+        ],
+        [
+          6.6,
+          45.0
+        ],
+        [
+          -76.6,
+          83.0
+        ],
+        [
+          6.6,
+          83.0
+        ]
+      ],
+      "owner_trim_required": true,
+      "pin_tip_above_module_front_shipped_min_mm": 2.2,
+      "pin_tip_shipped_max": 8.7,
+      "pin_tip_shipped_nom": 8.5,
+      "pin_tip_shipped_past_glass_front_worst_mm": 0.6,
+      "rear_envelope_bottom_min": 2.1,
+      "rear_envelope_to_front_parts_min_mm": 0.55,
+      "tip_after_trim_max": 7.6
+    },
     "sensor": {
       "face_to_die_gap_mm": 5.0,
       "hall_centre_uvw": [
@@ -177,8 +227,14 @@
       ],
       "tab_rear_face_w": -6.38
     },
-    "stacker_conflict_mm": 5.5,
-    "stacker_gap_mm": 3.0,
+    "stacker_pin1_uv": [
+      -10.87,
+      83.5
+    ],
+    "stacker_pin20_uv": [
+      -59.13,
+      83.5
+    ],
     "stacker_top_w_source": -10.5,
     "steel_keepout_r_mm": 25.0,
     "steel_screw_error_deg_by_distance_mm": {

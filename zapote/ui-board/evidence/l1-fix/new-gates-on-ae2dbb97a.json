@@ -1,0 +1,61 @@
+{
+ "boards": "pcb/ at ae2dbb97a (the reviewed L1)",
+ "gates": {
+  "harness": {
+   "detail": {
+    "J7_XH": "12-way XH jumper 1:1 with discrete wires: the mapping is the cable's (position n to n), not the lay; the controller J7's pose relative to this board is the enclosure's (not in this unit)",
+    "J8": {
+     "face": "rear",
+     "mouth_u": 1,
+     "pin1_v_side": 1
+    },
+    "J9": {
+     "face": "rear",
+     "mouth_u": -1,
+     "pin1_v_side": -1
+    },
+    "cable": "10-way JST SH jumper, 1:1 (position n to position n): housings latch on opposite faces of the cable as it lies flat",
+    "fault_injected_J8_on_rear": {
+     "expected": false,
+     "untwisted_1to1": true
+    }
+   },
+   "pass": false
+  },
+  "j3_pin1": {
+   "detail": {
+    "built": {
+     "max_dev_mm": 48.26,
+     "pass": false,
+     "pin1_uv": [
+      -59.13,
+      83.5
+     ],
+     "pin20_uv": [
+      -10.87,
+      83.5
+     ]
+    },
+    "drawing_numbers": {
+     "pin1_side_front_view": "right",
+     "pin20_from_left_edge_mm": 20.47,
+     "pitch_mm": 2.54,
+     "row_below_top_edge_mm": 2.5
+    },
+    "fault_injected_end_for_end": {
+     "expected": "fail",
+     "max_dev_mm": 0.0,
+     "pass": true
+    },
+    "source": {
+     "doc": "NHD-3.12-25664UCW2 product specification",
+     "page": "PDF page 4, Mechanical Drawing",
+     "rev": "7 (08/25/2024)",
+     "sha256": "2eb32ce412587b613711633cc3f80f8038df817df87e11e6c517b9554acc2128",
+     "url": "https://newhavendisplay.com/content/specs/NHD-3.12-25664UCW2.pdf"
+    }
+   },
+   "pass": false
+  }
+ }
+}

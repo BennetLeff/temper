@@ -99,7 +99,10 @@ P = {
     "R22": ("ui", FRONT, -84.4, 23.0, 90, "origin"),
     # ---- UI board, rear face
     "J7": ("ui", REAR, *FP.J_UI, None, "fab"),
-    "J8": ("ui", REAR, *FP.J8, None, "fab"),
+    # J8 on the FRONT face (DECISIONS U34, pre-mortem m7): with J8 facing the fascia and J9 on the tab's rear, the two
+    # housings of a 1:1 SH jumper (position n to n) sit on opposite faces of the cable, which is how such a cable lies
+    # flat and untwisted; a reversed (n to 11-n) cable would need a half twist to plug in. Gate `harness`.
+    "J8": ("ui", FRONT, *FP.J8, None, "fab"),
     "U4": ("ui", REAR, 46.0, 43.6, 90, "origin"),
     "U5": ("ui", REAR, 36.6, 43.6, 90, "origin"),
     "C1": ("ui", REAR, 54.2, 43.6, 90, "origin"),
@@ -107,6 +110,8 @@ P = {
     "C11": ("ui", REAR, 59.0, 43.6, 90, "origin"),
     "R23": ("ui", REAR, 61.4, 43.6, 90, "origin"),
     "U1": ("ui", REAR, 8.0, 50.0, 0, "origin"),
+    # C3 stays at U1 pin 9 (pre-mortem m5 accepted for L1): moving it to pin 18 measured +1 signal via and +2.6 mm of
+    # signal track (evidence/l1-fix/variants, DECISIONS U34), a trade under the post-review Pareto rule (DECISIONS U34)
     "C3": ("ui", REAR, 8.0, 58.4, 0, "origin"),
     "R18": ("ui", REAR, 1.0, 58.4, 0, "origin"),
     "U9": ("ui", REAR, 25.0, 56.0, 0, "origin"),
@@ -118,6 +123,9 @@ P = {
     "R27": ("ui", REAR, 15.0, 58.4, 0, "origin"),
     "R25": ("ui", REAR, 15.0, 60.4, 0, "origin"),
     "R20": ("ui", REAR, 1.0, 42.4, 0, "origin"),
+    # SCK / MOSI 100 k pull-downs (pre-mortem m2) beside the J7 clamp U4
+    "R30": ("ui", REAR, 43.6, 39.6, 90, "origin"),
+    "R31": ("ui", REAR, 48.4, 39.6, 90, "origin"),
     "C6": ("ui", REAR, -56.6, 79.6, 0, "origin"),
     "C7": ("ui", REAR, -52.8, 79.6, 0, "origin"),
     "R19": ("ui", REAR, -15.6, 79.6, 0, "origin"),
@@ -142,9 +150,10 @@ P = {
 DATUM_PARTS = {"SW1", "SW2", "SW3", "BZ1", "J3", "J7", "J8", "J9", "U8", "C16"}
 # orientation rules for the parts with rotation None (tested on the placed pads; the first rotation that passes wins)
 ORIENT = {
-    "J3": "pin 1 at the left of the row, pins along +u (DECISIONS U12: module pin 1 at the left, seen from the front)",
+    "J3": "pin n on the module's pin n: pin 1 at the right of the row seen from the front (NHD-3.12-25664UCW2 rev 7 "
+          "mechanical drawing, display-side view: pin 20 at the left, 20.47 mm from the PCB's left edge; FP.stacker_pins)",
     "J7": "pins along u, pin 1 at +u",
-    "J8": "side entry opening toward +u (toward the sensor tab)",
+    "J8": "side entry opening toward +u (toward the sensor tab), front face",
     "J9": "side entry opening toward -u (toward the UI board / tab edge)",
 }
 
@@ -163,6 +172,21 @@ def board_of(ref):
 # VSSOP-8 DCU (U10): TI's DCU land is 0.25-0.30 mm wide; KiCad's 0.35 mm pads leave 0.15 mm gaps. Narrowed to 0.28 mm
 # (as on the controller's U20), which gives 0.22 mm pad gaps and room for a 0.2 mm track to leave each pad.
 PAD_WIDTH_OVERRIDE = {"VSSOP-8_2.3x2mm_P0.5mm": 0.28}
+# J7 (B12B-XH-A, 0.64 mm square post): JLC's own land for C158027 drills 1.0 mm; KiCad's footprint has 0.95 (review m10).
+# 1.70 x 1.95 mm pads keep a 0.35 mm ring.
+DRILL_OVERRIDE = {"JST_XH_B12B-XH-A_1x12_P2.50mm_Vertical": 1.0}
+
+# ------------------------------------------------------------------ panel breakaway sites (layout/panel.py)
+# board-local world positions on a named edge; each is mirrored on the neighbour. Kept here so the boards can keep
+# copper away from them (BITE_KEEPOUT: no track, via or plane within this depth of a site, 7 mm wide).
+BITE_SITES = {
+    "ui": {"top": [-95.0, -40.0, 30.0], "bottom": [-81.0, -21.0, 39.0], "right": [92.0, 68.0, 43.0, 19.0]},
+    "tab": {"top": [95.0, 125.0], "bottom": [95.0, 125.0], "left": [41.0, 65.0]},
+}
+BITE_KEEPOUT_DEPTH, BITE_KEEPOUT_WIDTH = 1.5, 7.0
+# Copper keep-outs at the bite sites were tried in L1-fix and are OFF: they measured -2.3 mm of signal track but +1 signal
+# via, a trade under the post-review Pareto rule (DECISIONS U34). Review m8 is met by depaneling with cutters (ORDER.md).
+BITE_KEEPOUT = False
 
 # ------------------------------------------------------------------ power vias (the single-barrel rule)
 # Pads whose branch carries >= 10 mA get >= 2 vias to their plane (BZ1 30 mA, Q1 source, the bulk and buzzer capacitors,

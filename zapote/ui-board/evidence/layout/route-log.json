@@ -4,17 +4,61 @@
    "fanout_fail": [],
    "route_fail": [],
    "attempts": 1,
-   "kept_attempt": 1
+   "kept_attempt": 1,
+   "order_trials": {
+    "as_routed": [
+     51,
+     1489.101
+    ],
+    "reversed": [
+     63,
+     1500.051
+    ],
+    "most_pins_first": [
+     56,
+     1502.644
+    ],
+    "longest_span_first": [
+     52,
+     1511.866
+    ]
+   },
+   "order_kept": "as_routed",
+   "silk_refs_placed": 47,
+   "silk_refs_skipped": []
   },
   "tab": {
    "fanout_fail": [],
    "route_fail": [],
    "attempts": 1,
-   "kept_attempt": 1
+   "kept_attempt": 1,
+   "order_trials": {
+    "as_routed": [
+     10,
+     167.326
+    ],
+    "reversed": [
+     7,
+     176.928
+    ],
+    "most_pins_first": [
+     9,
+     167.331
+    ],
+    "longest_span_first": [
+     12,
+     168.29
+    ]
+   },
+   "order_kept": "as_routed",
+   "silk_refs_placed": 6,
+   "silk_refs_skipped": []
   }
  },
  "log": [
   "  ui attempt 1: failed []",
-  "  tab attempt 1: failed []"
+  "  ui order trials {'as_routed': [51, 1489.101], 'reversed': [63, 1500.051], 'most_pins_first': [56, 1502.644], 'longest_span_first': [52, 1511.866]} -> as_routed",
+  "  tab attempt 1: failed []",
+  "  tab order trials {'as_routed': [10, 167.326], 'reversed': [7, 176.928], 'most_pins_first': [9, 167.331], 'longest_span_first': [12, 168.29]} -> as_routed"
  ]
 }

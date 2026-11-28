@@ -10,7 +10,7 @@ Layout (panel mm, x right, y down, origin = panel top-left):
   tab B         x 172..236, y 56..88  (flush with its bottom edge); the tab between them is not needed (17 mm gap)
   bottom rail   y 90..95
 Breakaway tabs: 5 mm wide (JLC: >= 5 mm with mouse-bites), 0.5 mm mouse-bite holes on a 0.75 mm pitch (JLC: 0.5-0.8 mm holes,
-0.2-0.3 mm between holes), offset 0.25 mm into the board. Placed by hand (TAB_SITES) away from the E1 notch, J9's mating side
+0.2-0.3 mm between holes), offset 0.25 mm into the board. Placed by hand (world.BITE_SITES) away from the E1 notch, J9's mating side
 and the board holes. Each panel instance keeps its references (tab B: suffix _2) and gets a net prefix (UI-, TA-, TB-),
 so the boards stay electrically separate in the panel's DRC.
 JLC rules (read 2026-11-26, evidence/jlc-max-r1/reads/jlc-pages/capabilities_pcb-capabilities.txt): "For SMT assembly at
@@ -48,11 +48,8 @@ INSTANCES = [
     {"board": "tab", "net_prefix": "TA-", "ref_suffix": "", "tag": "TA/", "at": (UI_W + GAP, RAIL + GAP)},
     {"board": "tab", "net_prefix": "TB-", "ref_suffix": "_2", "tag": "TB/", "at": (UI_W + GAP, RAIL + GAP + UI_H - TAB_H)},
 ]
-# breakaway tab sites in board-local world (u, v) on a named edge; each is mirrored on the neighbour (same panel point)
-TAB_SITES = {
-    "ui": {"top": [-95.0, -40.0, 30.0], "bottom": [-81.0, -21.0, 39.0], "right": "tabs"},
-    "tab": {"top": [95.0, 125.0], "bottom": [95.0, 125.0], "left": [41.0, 65.0]},
-}
+# breakaway tab sites: world.BITE_SITES (board-local u or v on a named edge; the boards keep copper away from them)
+TAB_SITES = W.BITE_SITES
 FIDUCIALS_X = {"top": [10.0, 90.0, PANEL_W - 10.0], "bottom": [10.0, 146.0, PANEL_W - 10.0]}
 TOOLING_X = [5.0, PANEL_W - 5.0]
 
@@ -119,6 +116,9 @@ def main():
                 y = y0 + (v1 - v)
                 sites.append((s, (x0, y), (1, 0)))                  # into the tab from its left edge
                 sites.append((subs[0], (UI_W, y), (-1, 0)))          # the matching half from the UI board's right edge
+                v_ui = W.UI_OUTLINE_UV[3] - (y - (RAIL + GAP))
+                if min(abs(v_ui - s_) for s_ in TAB_SITES["ui"]["right"]) > 1e-6:
+                    raise SystemExit(f"UI right-edge bite at v {v_ui} is not in world.BITE_SITES['ui']['right']")
     for s, (x, y), d in sites:
         s.annotations.append(TabAnnotation(None, (pcbnew.FromMM(X0 + x), pcbnew.FromMM(Y0 + y)), d, w_))
     cuts = panel.buildTabsFromAnnotations(fillet=0)

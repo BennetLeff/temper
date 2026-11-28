@@ -35,11 +35,11 @@ PARTS: dict[str, dict] = {
         basis="JST eXH catalogue p.1-2 (7.0 mm body, 9.8 mm mated); controller bom/controller-parts.json"),
     "SM10B-SRSS-TB(LF)(SN)": dict(lcsc="C160409", role="J8 (UI board) and J9 (sensor tab): 10-way JST SH harness headers",
         basis="JST SH series; LCSC listing (1.00 mm, side entry SMD); the drawing was not fetched, the envelope in the floorplan is [UNVERIFIED]"),
-    "KH-2.54FH-1X20P-H8.5": dict(lcsc="C2905423", role="J3: 1x20 2.54 mm socket for the OLED header (8.5 mm tall: OPEN, DECISIONS U-OPEN-1)",
-        basis="Newhaven rev. 7 p.4 (recommended header 1x20 2.54 mm); LCSC/EasyEDA attributes 1x20P, 8.5 mm insulator, 3 mm pin; "
-              "JLC footprint HDR-TH_20P-P2.54-V-F-2 (20 pads, evidence/layout/jlc-pads). Replaces PM254V-11-20-H85 (DECISIONS U33)",
-        alternates=[dict(lcsc="C41417332", mpn="HX PM2.54-1x20P ZC"),
-                    dict(lcsc="C46595982", mpn="PM254V-11-20-H85", note="rejected at layout: its JLC/EasyEDA footprint is an 11-pin header")]),
+    "PH2.54-1X20P-H25": dict(lcsc="C42431804", role="J3: 1x20 2.54 mm male header; the owner solders the OLED module onto it (owner 2026-11-28, DECISIONS U34)",
+        basis="Newhaven rev. 7 p.4 (recommended header 1x20 2.54 mm; module 20 x Ø1.0 PTH); JLC record read 2026-11-28 "
+              "(evidence/l1-fix/j3-search/detail_C42431804.json.gz): insulator 2.5 mm, mating pin 6 mm, tail 3 mm; "
+              "JLC footprint HDR-TH_20P-P2.54-V-M_4 (20 pads, evidence/layout/jlc-pads)",
+        alternates=[dict(lcsc="C2905493", mpn="KH-2.54PH180-1X20P-L11.5", note="same 2.5/6/3 mm and the same JLC land (HDR-TH_20P-P2.54-V-M)")]),
     "MCP23S08-E/SO": dict(lcsc="C152205", role="U1: SPI I/O expander, opcode 0x40",
         basis="Microchip DS20001919F p.4, p.22, p.27-29 (1.8-5.5 V, 10 MHz at 2.7-5.5 V I-temp). The JLC listing says 4.5-5.5 V; the datasheet governs",
         alternates=[dict(lcsc="C631462", mpn="MCP23S08T-E/SO")]),
@@ -114,9 +114,13 @@ def scan_read(code: str) -> dict:
     f = UNIT / "evidence/jlc-max-r1/reads" / f"detail_{code}.json.gz"
     if not f.is_file():                     # parts chosen at layout: read 2026-11-28 into evidence/layout/stock-reads
         f = UNIT / "evidence/layout/stock-reads" / f"detail_{code}.json.gz"
+    if not f.is_file():                     # J3 male header (owner 2026-11-28): layout/fetch_j3_candidates.py, prices dropped
+        f = UNIT / "evidence/l1-fix/j3-search" / f"detail_{code}.json.gz"
     if not f.is_file():
         raise SystemExit(f"no cached JLC read for {code}")
     d = json.loads(gzip.decompress(f.read_bytes()))
+    if "part" in d:
+        d = {"data": d["part"], "fetched_utc": d["read_utc"]}
     c = d.get("data", d)
     c = c.get("componentPageInfo", {}).get("list", [c])[0] if "componentPageInfo" in c else c
     lib = {"base": "basic", "expand": "extended"}.get(c.get("componentLibraryType"), c.get("componentLibraryType"))

@@ -1386,6 +1386,626 @@
   "source": "pro.easyeda.com",
   "title": "KH-2.54FH-1X20P-H8.5"
  },
+ "C2905493": {
+  "fetched_utc": "2026-11-28T20:54:12Z",
+  "footprint_uuid": "31065ebd0bde44d28c54fb489d669c9f",
+  "manufacturer": "kinghelm(\u91d1\u822a\u6807)",
+  "package": "HDR-TH_20P-P2.54-V-M",
+  "pads": [
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "20",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": 24.13,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "19",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": 21.59,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "18",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": 19.05,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "17",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": 16.51,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "16",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": 13.97,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "15",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": 11.43,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "14",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": 8.89,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "13",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": 6.35,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "12",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": 3.81,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "11",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": 1.27,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "10",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": -1.27,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "9",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": -3.81,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "8",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": -6.35,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "7",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": -8.89,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "6",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": -11.43,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "5",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": -13.97,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "4",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": -16.51,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "3",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": -19.05,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "2",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": -21.59,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "1",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 1.6,
+    "x": -24.13,
+    "y": 0.0
+   }
+  ],
+  "source": "pro.easyeda.com",
+  "title": "KH-2.54PH180-1X20P-L11.5"
+ },
+ "C42431804": {
+  "fetched_utc": "2026-11-28T20:54:11Z",
+  "footprint_uuid": "51a6085332f144389b9b885f704f3738",
+  "manufacturer": "JXTCONN(\u805a\u5174\u6cf0)",
+  "package": "HDR-TH_20P-P2.54-V-M_4",
+  "pads": [
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "20",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": 24.13,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "19",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": 21.59,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "18",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": 19.05,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "17",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": 16.51,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "16",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": 13.97,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "15",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": 11.43,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "14",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": 8.89,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "13",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": 6.35,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "12",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": 3.81,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "11",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": 1.27,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "10",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": -1.27,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "9",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": -3.81,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "8",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": -6.35,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "7",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": -8.89,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "6",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": -11.43,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "5",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": -13.97,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "4",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": -16.51,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "3",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": -19.05,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "2",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": -21.59,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.05,
+     "shape": "ROUND",
+     "w": 1.05
+    },
+    "layer": "12",
+    "n": "1",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 1.6,
+    "x": -24.13,
+    "y": 0.0
+   }
+  ],
+  "source": "pro.easyeda.com",
+  "title": "PH2.54-1X20P-H25"
+ },
  "C45783": {
   "fetched_utc": "2026-11-28T19:05:54Z",
   "footprint_uuid": "9376364c15854e01b3fabcf032810a22",

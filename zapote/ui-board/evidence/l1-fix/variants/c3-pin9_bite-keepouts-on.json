@@ -1,0 +1,166 @@
+{
+ "tab": {
+  "nets": {
+   "CS_TMAG_N": {
+    "track_mm": 36.88,
+    "vias": 3
+   },
+   "GND": {
+    "track_mm": 10.49,
+    "vias": 8
+   },
+   "GP4_TMAG_ALERT": {
+    "track_mm": 37.73,
+    "vias": 2
+   },
+   "J7_MOSI": {
+    "track_mm": 30.98,
+    "vias": 1
+   },
+   "J7_SCK": {
+    "track_mm": 30.12,
+    "vias": 3
+   },
+   "MISO_LOCAL": {
+    "track_mm": 10.05,
+    "vias": 0
+   },
+   "TMAG_SDO": {
+    "track_mm": 21.56,
+    "vias": 1
+   },
+   "V3V3": {
+    "track_mm": 6.02,
+    "vias": 5
+   }
+  },
+  "parts": 6,
+  "signal_track_mm": 167.3,
+  "signal_vias": 10,
+  "silk_reference_designators": 6,
+  "track_mm_total": 183.8,
+  "vias_total": 23
+ },
+ "ui": {
+  "nets": {
+   "BTN_BACK_RAW": {
+    "track_mm": 32.72,
+    "vias": 1
+   },
+   "BTN_START_RAW": {
+    "track_mm": 32.06,
+    "vias": 1
+   },
+   "BTN_STOP_RAW": {
+    "track_mm": 76.18,
+    "vias": 3
+   },
+   "BUS_BUSY": {
+    "track_mm": 12.08,
+    "vias": 2
+   },
+   "BUZ_GATE": {
+    "track_mm": 4.73,
+    "vias": 0
+   },
+   "BUZ_N": {
+    "track_mm": 12.9,
+    "vias": 0
+   },
+   "CS_TMAG_N": {
+    "track_mm": 36.96,
+    "vias": 1
+   },
+   "CS_TMP_N": {
+    "track_mm": 70.73,
+    "vias": 3
+   },
+   "EXP_RESET": {
+    "track_mm": 9.44,
+    "vias": 0
+   },
+   "GND": {
+    "track_mm": 51.83,
+    "vias": 39
+   },
+   "GP0_BTN_START": {
+    "track_mm": 58.56,
+    "vias": 2
+   },
+   "GP1_BTN_STOP": {
+    "track_mm": 36.22,
+    "vias": 0
+   },
+   "GP2_BTN_BACK": {
+    "track_mm": 97.31,
+    "vias": 2
+   },
+   "GP3_TMAG_SEL_N": {
+    "track_mm": 22.0,
+    "vias": 2
+   },
+   "GP4_TMAG_ALERT": {
+    "track_mm": 65.78,
+    "vias": 1
+   },
+   "GP5_SPARE": {
+    "track_mm": 12.03,
+    "vias": 0
+   },
+   "GP6_BUZZER": {
+    "track_mm": 108.9,
+    "vias": 1
+   },
+   "GP7_TMP_SEL_N": {
+    "track_mm": 27.89,
+    "vias": 2
+   },
+   "J7_CS_EXP_N": {
+    "track_mm": 44.49,
+    "vias": 2
+   },
+   "J7_CS_OLED_N": {
+    "track_mm": 121.9,
+    "vias": 5
+   },
+   "J7_DC": {
+    "track_mm": 79.26,
+    "vias": 1
+   },
+   "J7_MISO": {
+    "track_mm": 51.84,
+    "vias": 1
+   },
+   "J7_MOSI": {
+    "track_mm": 144.42,
+    "vias": 5
+   },
+   "J7_SCK": {
+    "track_mm": 165.37,
+    "vias": 11
+   },
+   "MISO_LOCAL": {
+    "track_mm": 111.74,
+    "vias": 4
+   },
+   "OLED_RES_N": {
+    "track_mm": 41.33,
+    "vias": 1
+   },
+   "V3V3": {
+    "track_mm": 40.92,
+    "vias": 35
+   },
+   "V5_UI": {
+    "track_mm": 9.97,
+    "vias": 1
+   }
+  },
+  "parts": 47,
+  "signal_track_mm": 1486.8,
+  "signal_vias": 52,
+  "silk_reference_designators": 47,
+  "track_mm_total": 1579.6,
+  "vias_total": 126
+ }
+}

@@ -1,9 +1,9 @@
 {
   "atopile_version": "0.2.69",
   "build_sha256": {
-    "build/default.csv": "13bf8fe355f1b81e1abdf3beba867907e2a5f61f9f03896856de5efa68ffe3ae",
+    "build/default.csv": "7f7f308350b11a78dfa3383645a58db12e847aa836d90ec74742f9a528869e63",
     "build/default.layouts.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-    "build/default.net": "710c3f63c21dc2cdb780e697a98a2d3c510ba8b314c0395168360bb2cb487617",
+    "build/default.net": "cf3bd3c362991a1a1912048e6c6bba36871f1e92dd2e8a1464b46f04dfbf45cb",
     "build/manifest.json": "23524be607befdba6ffd173293692497ab794a5df3ddad253adbbc8057e9fac5"
   },
   "components": [
@@ -91,6 +91,26 @@
       }
     },
     {
+      "address": "UNIT/elec/src/ui_board.ato:UiBoard::r_sck_pd",
+      "attributes": {
+        "designator": "R30",
+        "designator_prefix": "R",
+        "footprint": "Resistor_SMD:R_0603_1608Metric",
+        "mpn": "0603WAF1003T5E",
+        "value": "100kohm +/- 1%"
+      }
+    },
+    {
+      "address": "UNIT/elec/src/ui_board.ato:UiBoard::r_mosi_pd",
+      "attributes": {
+        "designator": "R31",
+        "designator_prefix": "R",
+        "footprint": "Resistor_SMD:R_0603_1608Metric",
+        "mpn": "0603WAF1003T5E",
+        "value": "100kohm +/- 1%"
+      }
+    },
+    {
       "address": "UNIT/elec/src/ui_board.ato:UiBoard::u_exp",
       "attributes": {
         "designator": "U1",
@@ -167,9 +187,9 @@
       "attributes": {
         "designator": "J3",
         "designator_prefix": "J",
-        "footprint": "Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical",
-        "manufacturer": "Kinghelm",
-        "mpn": "KH-2.54FH-1X20P-H8.5"
+        "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x20_P2.54mm_Vertical",
+        "manufacturer": "JXTCONN",
+        "mpn": "PH2.54-1X20P-H25"
       }
     },
     {
@@ -533,7 +553,7 @@
   "entry": "UNIT/elec/src/ui_board.ato:UiBoard",
   "schema": "temper.circuit-export.v1",
   "source_sha256": {
-    "elec/src/ui_board.ato": "a4c359eaf83fd3d051ae0ca2e9d778516d5a80d97903f69d019eeb9c8bf13ef6",
-    "elec/src/ui_parts.ato": "2b5695830bde0f347b83239ae0362a28970dd5d60ad04bde6b3cd846a496d75e"
+    "elec/src/ui_board.ato": "e833581690d3066ec87986e0f54b562b31f77501266f23a56180390b0d9abead",
+    "elec/src/ui_parts.ato": "1707ac96b5a3f74721d29e0956b5bf7a9c1b0e7532679551bb736e71e0fc37b5"
   }
 }

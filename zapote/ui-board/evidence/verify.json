@@ -1,9 +1,9 @@
 {
-  "checks_passed": 191,
-  "checks_total": 191,
+  "checks_passed": 198,
+  "checks_total": 198,
   "failed": [],
   "netlist": "frozen/default.net",
-  "netlist_sha256": "710c3f63c21dc2cdb780e697a98a2d3c510ba8b314c0395168360bb2cb487617",
+  "netlist_sha256": "cf3bd3c362991a1a1912048e6c6bba36871f1e92dd2e8a1464b46f04dfbf45cb",
   "schema": "temper.ui-board.verify.v1",
   "sections": {
     "bom": {
@@ -28,7 +28,7 @@
           "detail": [
             "B12B-XH-A(LF)(SN)",
             "SM10B-SRSS-TB(LF)(SN)",
-            "KH-2.54FH-1X20P-H8.5",
+            "PH2.54-1X20P-H25",
             "MCP23S08-E/SO",
             "TMP122AIDBVR",
             "TMAG5170A1QDGKR",
@@ -72,7 +72,7 @@
             ],
             "lcsc_lines": 22,
             "no_lcsc": [],
-            "placements": 51
+            "placements": 53
           },
           "ok": true
         }
@@ -87,7 +87,7 @@
           ],
           "lcsc_lines": 22,
           "no_lcsc": [],
-          "placements": 51
+          "placements": 53
         }
       }
     },
@@ -784,6 +784,14 @@
           "detail": null,
           "ok": true
         },
+        "j3_pin_passes_the_module_with_fillet_ge_0p5mm": {
+          "detail": null,
+          "ok": true
+        },
+        "j3_pin_tip_at_or_below_glass_front_after_owner_trim": {
+          "detail": null,
+          "ok": true
+        },
         "j7_clear_of_cutout": {
           "detail": null,
           "ok": true
@@ -816,11 +824,23 @@
           "detail": null,
           "ok": true
         },
+        "oled_glass_front_inside_the_11mm_with_1mm_margin": {
+          "detail": null,
+          "ok": true
+        },
         "oled_lens_and_knob_axis_match_source": {
           "detail": null,
           "ok": true
         },
         "oled_m2_clear_of_ui_holes": {
+          "detail": null,
+          "ok": true
+        },
+        "oled_module_rear_clears_the_j3_insulator": {
+          "detail": null,
+          "ok": true
+        },
+        "oled_rear_envelope_clears_front_parts_under_it_ge_0p3mm": {
           "detail": null,
           "ok": true
         },
@@ -897,9 +917,9 @@
             "item": "boss@-104,60: FR-4 wall between the hole and the board edge is 0.3 mm (< 1 mm); the carrier boss (\u00d86) overhangs the edge"
           },
           {
-            "ask": "open the UI-board to OLED gap to 8.5 mm (taller carrier bosses) or approve a soldered low-profile header",
+            "ask": "none for the stack; the module is held by J3 plus 4 x M2 nylon spacers 5 +/- 0.1 mm at its \u00d82.5 holes [(-76.6, 45.0), (6.6, 45.0), (-76.6, 83.0), (6.6, 83.0)] resting on the UI board front; a fascia boss to the module PCB front would be 5 mm",
             "id": "E2",
-            "item": "the OLED stacker is modelled 3.0 mm high; a 1x20 2.54 mm female socket on LCSC is 8.5 mm (5.5 mm too tall)"
+            "item": "CLOSED by the owner 2026-11-28: J3 is a JLC-fitted 1x20 2.54 mm male header and the module is soldered onto it. Module PCB rear 5 mm, glass front 8.5 mm in front of the UI board (w -5.5), 2.1 mm min to the fascia rear"
           },
           {
             "ask": "confirm plug clearance and service access at layout",
@@ -907,7 +927,7 @@
             "item": "J7 and J8 envelopes are 19.12 mm apart; J7's mated XHP-12 housing is larger than the header body (J2 is gone, so J7 service access is no longer shared)"
           },
           {
-            "ask": "provide 3 non-magnetic, low-conductivity standoffs 1.78 mm high at the tab holes (outside the 25 mm steel keep-out), a window for the J8-J9 harness, and no steel within 25 mm of (110, 53)",
+            "ask": "provide 3 non-magnetic, low-conductivity standoffs 1.78 +/- 0.1 mm high at the tab holes (outside the 25 mm steel keep-out; the tolerance keeps the package top >= 0.48 mm off the fascia rear, U34), room in the front gap for the J8-J9 harness (J8 is on the UI board's front face since L1-fix), and no steel within 25 mm of (110, 53)",
             "id": "E5",
             "item": "the TMAG5170 die plane is w = -4, 9.22 mm in front of the main board; the sensor therefore sits on a separate tab at w = -4.78 (front face), 1.78 mm behind the fascia rear"
           },
@@ -992,7 +1012,52 @@
             59.5
           ],
           "j9_distance_to_axis_mm": 25.88,
-          "oled_socket_height_mm": 8.5,
+          "nhd_drawing": {
+            "doc": "NHD-3.12-25664UCW2 product specification",
+            "page": "PDF page 4, Mechanical Drawing",
+            "rev": "7 (08/25/2024)",
+            "sha256": "2eb32ce412587b613711633cc3f80f8038df817df87e11e6c517b9554acc2128",
+            "url": "https://newhavendisplay.com/content/specs/NHD-3.12-25664UCW2.pdf"
+          },
+          "oled_stack": {
+            "board_front_to_fascia_rear_mm": 11.0,
+            "front_parts_under_module_top_max": 1.55,
+            "glass_front_max": 8.9,
+            "glass_front_min": 8.1,
+            "glass_front_nom": 8.5,
+            "glass_to_fascia_rear_min_mm": 2.1,
+            "j3_insulator_top": 2.5,
+            "j3_tail_past_board_rear_mm": 1.4,
+            "module_front_nom": 6.0,
+            "module_rear_min": 4.9,
+            "module_rear_nom": 5.0,
+            "mount_holes_uv": [
+              [
+                -76.6,
+                45.0
+              ],
+              [
+                6.6,
+                45.0
+              ],
+              [
+                -76.6,
+                83.0
+              ],
+              [
+                6.6,
+                83.0
+              ]
+            ],
+            "owner_trim_required": true,
+            "pin_tip_above_module_front_shipped_min_mm": 2.2,
+            "pin_tip_shipped_max": 8.7,
+            "pin_tip_shipped_nom": 8.5,
+            "pin_tip_shipped_past_glass_front_worst_mm": 0.6,
+            "rear_envelope_bottom_min": 2.1,
+            "rear_envelope_to_front_parts_min_mm": 0.55,
+            "tip_after_trim_max": 7.6
+          },
           "sensor": {
             "face_to_die_gap_mm": 5.0,
             "hall_centre_uvw": [
@@ -1020,8 +1085,14 @@
             ],
             "tab_rear_face_w": -6.38
           },
-          "stacker_conflict_mm": 5.5,
-          "stacker_gap_mm": 3.0,
+          "stacker_pin1_uv": [
+            -10.87,
+            83.5
+          ],
+          "stacker_pin20_uv": [
+            -59.13,
+            83.5
+          ],
           "stacker_top_w_source": -10.5,
           "steel_keepout_r_mm": 25.0,
           "steel_screw_error_deg_by_distance_mm": {
@@ -1392,6 +1463,17 @@
           "detail": "B12B-XH-A(LF)(SN)",
           "ok": true
         },
+        "j7_mosi_pulled_down_47k_to_220k": {
+          "detail": {
+            "ohm": [
+              100000.0
+            ],
+            "pull_downs": [
+              "R31"
+            ]
+          },
+          "ok": true
+        },
         "j7_pin_map_equals_contract_literal": {
           "detail": {},
           "ok": true
@@ -1410,6 +1492,17 @@
         },
         "j7_pin_map_equals_controller_verify_J7_MAP": {
           "detail": {},
+          "ok": true
+        },
+        "j7_sck_pulled_down_47k_to_220k": {
+          "detail": {
+            "ohm": [
+              100000.0
+            ],
+            "pull_downs": [
+              "R30"
+            ]
+          },
           "ok": true
         },
         "miso_source_termination_100_ohm": {

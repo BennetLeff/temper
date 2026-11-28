@@ -43,6 +43,16 @@ J_ENC = (55.0, 58.0)                                                   # old Mic
 XH12_LEN, XH_DEPTH, XH_MATED_H = 32.4, 5.75, 10.5
 J_ENC_SIZE = (10.0, 8.4)
 STACKER = (-61.0, -9.0, 81.0, 86.0)                                    # u0, u1, v0, v1 (front face)
+# OLED module header from the Newhaven drawing (DECISIONS U12, U34): NHD-3.12-25664UCW2 product specification rev 7
+# (08/25/2024), "Mechanical Drawing" (PDF page 4), https://newhavendisplay.com/content/specs/NHD-3.12-25664UCW2.pdf,
+# PDF sha256 2eb32ce412587b613711633cc3f80f8038df817df87e11e6c517b9554acc2128 (read 2026-11-28 by the L1 review; the PDF
+# is not committed). Display-side (front) view: pin 20 at the LEFT, 20.47 mm from the module PCB's left edge; pin 1
+# (square pad) at the RIGHT; P2.54 x 19 = 48.26; the row 2.50 mm below the PCB's top edge; 20 x Ø1.0 PTH, no header.
+NHD_DRAWING = {"doc": "NHD-3.12-25664UCW2 product specification", "rev": "7 (08/25/2024)", "page": "PDF page 4, Mechanical Drawing",
+               "url": "https://newhavendisplay.com/content/specs/NHD-3.12-25664UCW2.pdf",
+               "sha256": "2eb32ce412587b613711633cc3f80f8038df817df87e11e6c517b9554acc2128"}
+NHD_PIN20_FROM_LEFT_EDGE, NHD_PITCH, NHD_ROW_BELOW_TOP_EDGE = 20.47, 2.54, 2.50
+NHD_PIN1_SIDE_FRONT_VIEW = "right"
 BUTTONS = {"back": (-75.0, 26.0), "select_start": (-35.0, 26.0), "stop": (5.0, 26.0)}
 BUTTON_BEZEL_R, BUTTON_BODY_R, BUTTON_PIN_DU = 8.75, 6.0, 2.54         # pins at u +/- 2.54 (5.08 mm pitch)
 BUTTON_CUTOUT_D = 13.6
@@ -66,20 +76,38 @@ TAB_U, TAB_V = (78.0, 142.0), (37.0, 69.0)                        # 64 x 32 mm, 
 TAB_T = 1.6
 TAB_FRONT_W = DIE_W - HALL_ABOVE_PCB                               # -4.78: package on the fascia-facing face
 TAB_HOLES = [(83.0, 42.0), (83.0, 64.0), (138.0, 53.0)]            # M2.5 non-magnetic standoffs, clearance dia 2.7
+# Tab front-face stack (DECISIONS U26, U34). U26's limit is a CLEARANCE: the TMAG5170 package top 0.68 mm behind the
+# fascia rear, which puts the Hall plane at w = -4.00. The tab registers on its front face against the standoffs, so the
+# board thickness (1.6 +/- 0.16) moves only the rear face, not this stack.
+TAB_STANDOFF_H, TAB_STANDOFF_TOL = 1.78, 0.10     # E5 requirement to the enclosure: 1.78 +/- 0.10 mm
+SOLDER_UNDER_PART_MAX = 0.10                      # reflowed joint under a gull-wing / chip part [ALLOCATION]
+U8_H_MAX = PACKAGE_TOP_ABOVE_PCB                  # 1.10 max (DGK0008A)
+C16_H_NOM, C16_H_MAX = 0.80, 0.90                 # 0603: JLC/EasyEDA 3D model H0.8; 0.9 allowed [ALLOCATION: Yageo sheet not read]
 TAB_HOLE_R, FASTENER_HEAD_R = 1.35, 2.5
 STEEL_KEEPOUT_R = 25.0                                             # no steel / fasteners within this radius of the axis
 COMPONENT_KEEPOUT_R = 12.0                                         # no components within this radius except U8 and C16
 J9 = (82.0, 53.0)                                                  # SM10B-SRSS-TB(LF)(SN), long axis along v
 SH10_SIZE = (4.25, 13.0)                                           # (u, v) body envelope as mounted [UNVERIFIED: JST drawing not fetched]
-J8 = (56.0, 78.0)                                                  # same part on the main board, rear face
+J8 = (56.0, 78.0)                                                  # same part on the main board, FRONT face (U34: 1:1 SH cable lies untwisted)
 C16 = (106.0, 56.5)
 TACT_BODY = 6.2
 CAP_R = 7.0                                                        # owner's cap envelope radius (FIELD-THERMAL.md)
 BUZZER = (-95.0, 24.0)
 BUZZER_BODY = (9.6, 9.6)                                           # 9.6 x 9.6 x 5.0, front face, sound outlet up
 BUZZER_PORT_D = 6.0                                                # membrane / port opening, centred on the datum (max inside the body)
-FRONT_GAP_W = 3.0                          # UI-board front face (w -14) to OLED PCB rear (w -11)
-OLED_SOCKET_H_MM = 8.5                     # KH-2.54FH-1X20P-H8.5 (C2905423) as shipped on the BOM (DECISIONS U33)
+# OLED stack (owner decision 2026-11-28, closes E2; DECISIONS U12, U17, U34). J3 is a JLC-fitted 1x20 2.54 mm MALE header
+# and the owner solders the module onto it. Numbers, w measured forward from the UI board's front face:
+J3_INSULATOR_H, J3_MATING_L, J3_TAIL_L = 2.5, 6.0, 3.0  # C42431804 PH2.54-1X20P-H25, JLC record read 2026-11-28 (no short-pin 1x20 stocked)
+PIN_LENGTH_TOL = 0.2                       # [ALLOCATION] typical header pin-length tolerance; the JLC record gives none
+NHD_PCB_T, NHD_GLASS_ABOVE_PCB, NHD_OVERALL_MAX = 1.00, 2.50, 6.0   # NHD rev 7 drawing side view (1.00, 2.50, 6.0 MAX)
+NHD_REAR_MAX = NHD_OVERALL_MAX - NHD_PCB_T - NHD_GLASS_ABOVE_PCB    # 2.5: rear parts / FPC behind the module PCB, taken everywhere
+NHD_TOL = 0.3                              # the drawing's general linear tolerance (+/- 0.3)
+NHD_MOUNT_INSET, NHD_MOUNT_HOLE_D, NHD_MOUNT_PAD_D = 3.0, 2.5, 5.0  # 4 x Ø2.5 holes (Ø5.0 pads) 3.00 from the PCB edges (rear view)
+FRONT_GAP_W = 5.0                          # UI front face (w -14) to OLED PCB rear (w -9): 4 x M2 nylon spacers 5.0 +/- 0.1 at the holes
+SPACER_TOL = 0.1
+UNDER_OLED_FRONT_PARTS_H = {"U2": 1.45, "C4": 0.90, "R29": 0.55}  # TMP122 SOT-23-6 1.45 max (TI DBV); 0603 C 0.9, R 0.55 [ALLOCATION]
+TRIM_ABOVE_MODULE_FRONT_MAX = 1.5          # owner step: trim the pins to <= 1.5 mm above the module PCB front after soldering
+GLASS_TO_FASCIA_MARGIN_MIN = 1.0
 EDGE_MIN = 3.0
 
 # Advisory placement zones for the remaining parts (layout decides; see DECISIONS U17).
@@ -206,9 +234,45 @@ def steel_error_deg(d_mm: float, b_mT: float = 52.685) -> float:
     return math.degrees(math.asin(min(1.0, b_s * 1e3 / b_mT)))
 
 
+def oled_stack():
+    """Heights above the UI board's front face, nominal and worst case (spacer +/- SPACER_TOL, drawing +/- NHD_TOL, pin length
+    +/- PIN_LENGTH_TOL, solder under a part 0..0.1)."""
+    gap = FASCIA_REAR_W - BOARD_FRONT_W
+    rear_lo, rear_hi = FRONT_GAP_W - SPACER_TOL, FRONT_GAP_W + SPACER_TOL
+    glass_nom = FRONT_GAP_W + NHD_PCB_T + NHD_GLASS_ABOVE_PCB
+    glass_lo = rear_lo + NHD_PCB_T + NHD_GLASS_ABOVE_PCB - NHD_TOL
+    glass_hi = rear_hi + NHD_PCB_T + NHD_GLASS_ABOVE_PCB + NHD_TOL
+    tip_nom = J3_INSULATOR_H + J3_MATING_L
+    tip_hi = tip_nom + PIN_LENGTH_TOL
+    under = max(UNDER_OLED_FRONT_PARTS_H.values()) + 0.10
+    left, top = OLED_CENTER[0] - OLED_SIZE[0] / 2, OLED_CENTER[1] + OLED_SIZE[1] / 2
+    right, bot = left + OLED_SIZE[0], top - OLED_SIZE[1]
+    holes = [(left + NHD_MOUNT_INSET, bot + NHD_MOUNT_INSET), (right - NHD_MOUNT_INSET, bot + NHD_MOUNT_INSET),
+             (left + NHD_MOUNT_INSET, top - NHD_MOUNT_INSET), (right - NHD_MOUNT_INSET, top - NHD_MOUNT_INSET)]
+    return {"board_front_to_fascia_rear_mm": gap, "j3_insulator_top": J3_INSULATOR_H, "module_rear_nom": FRONT_GAP_W,
+            "module_rear_min": rear_lo, "module_front_nom": FRONT_GAP_W + NHD_PCB_T, "glass_front_nom": glass_nom,
+            "glass_front_min": round(glass_lo, 3), "glass_front_max": round(glass_hi, 3),
+            "glass_to_fascia_rear_min_mm": round(gap - glass_hi, 3),
+            "rear_envelope_bottom_min": round(rear_lo - NHD_REAR_MAX - NHD_TOL, 3),
+            "front_parts_under_module_top_max": round(under, 3),
+            "rear_envelope_to_front_parts_min_mm": round(rear_lo - NHD_REAR_MAX - NHD_TOL - under, 3),
+            "pin_tip_shipped_nom": tip_nom, "pin_tip_shipped_max": round(tip_hi, 3),
+            "pin_tip_above_module_front_shipped_min_mm": round(tip_nom - PIN_LENGTH_TOL - (rear_hi + NHD_PCB_T), 3),
+            "pin_tip_shipped_past_glass_front_worst_mm": round(tip_hi - glass_lo, 3),
+            "owner_trim_required": tip_hi > glass_lo,
+            "tip_after_trim_max": round(rear_hi + NHD_PCB_T + TRIM_ABOVE_MODULE_FRONT_MAX, 3),
+            "j3_tail_past_board_rear_mm": round(J3_TAIL_L - BOARD_T, 2),
+            "mount_holes_uv": [tuple(round(x, 2) for x in h) for h in holes]}
+
+
 def stacker_pins():
-    cu, cv = (STACKER[0] + STACKER[1]) / 2, (STACKER[2] + STACKER[3]) / 2
-    return [(cu + (i - 9.5) * 2.54, cv) for i in range(20)]
+    """Module header pin n (n = 1..20, returned in that order) in the front view, from the Newhaven drawing numbers:
+    pin 20 at 20.47 mm from the module PCB's left edge, pin 1 at the right, row 2.50 mm below the PCB's top edge."""
+    left = OLED_CENTER[0] - OLED_SIZE[0] / 2
+    top = OLED_CENTER[1] + OLED_SIZE[1] / 2
+    step = NHD_PITCH if NHD_PIN1_SIDE_FRONT_VIEW == "right" else -NHD_PITCH
+    u20 = left + NHD_PIN20_FROM_LEFT_EDGE if NHD_PIN1_SIDE_FRONT_VIEW == "right" else left + NHD_PIN20_FROM_LEFT_EDGE + 19 * NHD_PITCH
+    return [(u20 + (20 - n) * step, top - NHD_ROW_BELOW_TOP_EDGE) for n in range(1, 21)]
 
 
 def checks() -> tuple[dict, dict]:
@@ -286,7 +350,7 @@ def checks() -> tuple[dict, dict]:
     ck["buttons_clear_of_holes_ge_3mm"] = all(b["nearest_hole_gap_mm"] >= EDGE_MIN for b in bt.values())
     us = sorted(u for u, _ in BUTTONS.values())
     ck["button_pitch_ge_diameter_plus_3mm"] = min(b - a for a, b in zip(us, us[1:])) - 2 * BUTTON_BEZEL_R >= EDGE_MIN
-    # connectors on the rear face: J7 and J8 (the sensor-tab harness header)
+    # connectors: J7 on the rear face, J8 (the sensor-tab harness header) on the front face (U34)
     jb, j8 = j7_box(), sh_box(J8)
     inside = lambda b: b[0] > board[0] and b[1] < board[1] and b[2] > board[2] and b[3] < board[3]
     ck["j7_j8_inside_outline"] = inside(jb) and inside(j8)
@@ -302,7 +366,12 @@ def checks() -> tuple[dict, dict]:
     ck["j8_edge_margin_ge_3mm"] = box_edge_margin(j8, board) >= EDGE_MIN
     # OLED stacker
     pins = stacker_pins()
-    ck["stacker_inside_outline"] = all(board[0] < u < board[1] and board[2] < v < board[3] for u, v in pins)
+    # the drawing's pin row must be the STACKER datum (centre and v) the enclosure carries
+    cu_ = sum(u for u, _ in pins) / 20
+    data["stacker_pin1_uv"], data["stacker_pin20_uv"] = [round(x, 3) for x in pins[0]], [round(x, 3) for x in pins[-1]]
+    data["nhd_drawing"] = NHD_DRAWING
+    ck["stacker_inside_outline"] = abs(cu_ - (STACKER[0] + STACKER[1]) / 2) < 0.01 and \
+        all(abs(v - (STACKER[2] + STACKER[3]) / 2) < 0.01 for _, v in pins) and all(board[0] < u < board[1] and board[2] < v < board[3] for u, v in pins)
     ck["stacker_inside_oled_shadow"] = all(abs(u - OLED_CENTER[0]) < OLED_SIZE[0] / 2 and abs(v - OLED_CENTER[1]) < OLED_SIZE[1] / 2 for u, v in pins)
     ck["stacker_clear_of_holes_ge_3mm"] = min(circle_box_clear(p[0], p[1], r, STACKER) for _, p, r in holes) >= EDGE_MIN
     # OLED M2 holes must not coincide with a UI-board hole
@@ -366,19 +435,27 @@ def checks() -> tuple[dict, dict]:
     ck["steel_screw_at_the_keepout_radius_le_0p07deg"] = steel_error_deg(STEEL_KEEPOUT_R) <= 0.07
     ck["steel_screw_at_15mm_would_exceed_1deg"] = steel_error_deg(15.0) > 1.0
     data["steel_keepout_r_mm"], data["component_keepout_r_mm"] = STEEL_KEEPOUT_R, COMPONENT_KEEPOUT_R
-    # open items (data, not checks)
-    data["stacker_gap_mm"] = FRONT_GAP_W
-    data["oled_socket_height_mm"] = OLED_SOCKET_H_MM
-    data["stacker_conflict_mm"] = round(OLED_SOCKET_H_MM - FRONT_GAP_W, 2)
-    data["enclosure_findings"].append({"id": "E2", "item": f"the OLED stacker is modelled {FRONT_GAP_W} mm high; a 1x20 2.54 mm "
-        f"female socket on LCSC is {OLED_SOCKET_H_MM} mm ({OLED_SOCKET_H_MM - FRONT_GAP_W:g} mm too tall)",
-        "ask": "open the UI-board to OLED gap to 8.5 mm (taller carrier bosses) or approve a soldered low-profile header"})
+    # OLED stack (E2, closed by the owner 2026-11-28): every height from the UI board's front face
+    st = oled_stack()
+    data["oled_stack"] = st
+    ck["oled_glass_front_inside_the_11mm_with_1mm_margin"] = st["glass_to_fascia_rear_min_mm"] >= GLASS_TO_FASCIA_MARGIN_MIN
+    ck["oled_module_rear_clears_the_j3_insulator"] = st["module_rear_min"] > J3_INSULATOR_H
+    ck["oled_rear_envelope_clears_front_parts_under_it_ge_0p3mm"] = st["rear_envelope_to_front_parts_min_mm"] >= 0.3
+    ck["j3_pin_passes_the_module_with_fillet_ge_0p5mm"] = st["pin_tip_above_module_front_shipped_min_mm"] >= 0.5
+    ck["j3_pin_tip_at_or_below_glass_front_after_owner_trim"] = st["tip_after_trim_max"] <= st["glass_front_min"]
+    data["enclosure_findings"].append({"id": "E2", "item": "CLOSED by the owner 2026-11-28: J3 is a JLC-fitted 1x20 2.54 mm male header and the "
+        f"module is soldered onto it. Module PCB rear {FRONT_GAP_W:g} mm, glass front {st['glass_front_nom']:g} mm in front of the UI board "
+        f"(w {BOARD_FRONT_W + st['glass_front_nom']:g}), {st['glass_to_fascia_rear_min_mm']:g} mm min to the fascia rear",
+        "ask": f"none for the stack; the module is held by J3 plus 4 x M2 nylon spacers {FRONT_GAP_W:g} +/- {SPACER_TOL:g} mm at its Ø2.5 holes "
+               f"{st['mount_holes_uv']} resting on the UI board front; a fascia boss to the module PCB front would be "
+               f"{FASCIA_REAR_W - BOARD_FRONT_W - FRONT_GAP_W - NHD_PCB_T:g} mm"})
     data["enclosure_findings"].append({"id": "E3", "item": f"J7 and J8 envelopes are {data['j7_j8_gap_mm']} mm apart; J7's mated XHP-12 housing "
         "is larger than the header body (J2 is gone, so J7 service access is no longer shared)", "ask": "confirm plug clearance and service access at layout"})
     data["enclosure_findings"].append({"id": "E5", "item": f"the TMAG5170 die plane is w = {DIE_W:g}, {TAB_FRONT_W - BOARD_FRONT_W:.2f} mm in front of the main board; "
         "the sensor therefore sits on a separate tab at w = {:.2f} (front face), 1.78 mm behind the fascia rear".format(TAB_FRONT_W),
-        "ask": "provide 3 non-magnetic, low-conductivity standoffs 1.78 mm high at the tab holes (outside the 25 mm steel keep-out), a window for the J8-J9 harness, "
-               "and no steel within 25 mm of (110, 53)"})
+        "ask": f"provide 3 non-magnetic, low-conductivity standoffs {TAB_STANDOFF_H} +/- {TAB_STANDOFF_TOL} mm high at the tab holes (outside the 25 mm "
+               "steel keep-out; the tolerance keeps the package top >= 0.48 mm off the fascia rear, U34), room in the front gap for the J8-J9 "
+               "harness (J8 is on the UI board's front face since L1-fix), and no steel within 25 mm of (110, 53)"})
     data["enclosure_findings"].append({"id": "E4", "item": "no sound port is modelled in the fascia for the buzzer",
         "ask": f"a sealed acoustic membrane / port of dia {BUZZER_PORT_D:g} mm centred at (u, v) = ({BUZZER[0]:g}, {BUZZER[1]:g}) in front of BZ1; "
                f"the buzzer top is at w = {BOARD_FRONT_W + 5.0:g}, {FASCIA_REAR_W - (BOARD_FRONT_W + 5.0):g} mm behind the fascia rear"})
@@ -420,7 +497,7 @@ def svg() -> str:
     # stacker
     for i, (u, v) in enumerate(stacker_pins(), 1):
         o.append(f'<rect x="{X(u)-3:.1f}" y="{Y(v)-3:.1f}" width="6" height="6" fill="#333"/>')
-    o.append(f'<text x="{X(-35):.1f}" y="{Y(88.3):.1f}" text-anchor="middle">J3 OLED socket 1x20 (front face), pin 1 left [assumed]</text>')
+    o.append(f'<text x="{X(-35):.1f}" y="{Y(88.3):.1f}" text-anchor="middle">J3 1x20 male header, OLED soldered on (front face), pin 1 right (NHD rev 7 drawing)</text>')
     # holes
     for u, v in STUDS:
         o.append(f'<circle cx="{X(u):.1f}" cy="{Y(v):.1f}" r="{STUD_R*s:.1f}" fill="#fff" stroke="#000" stroke-width="1.5"/>')
@@ -447,7 +524,7 @@ def svg() -> str:
     o.append(f'<line x1="{X(BUZZER[0])-7:.1f}" y1="{Y(BUZZER[1]):.1f}" x2="{X(BUZZER[0])+7:.1f}" y2="{Y(BUZZER[1]):.1f}" stroke="#990000"/>'
              f'<line x1="{X(BUZZER[0]):.1f}" y1="{Y(BUZZER[1])-7:.1f}" x2="{X(BUZZER[0]):.1f}" y2="{Y(BUZZER[1])+7:.1f}" stroke="#990000"/>')
     o.append(f'<text x="{X(BOARD_U[0]):.1f}" y="{Y(BOARD_V[0])+27:.1f}" fill="#990000">BZ1 GSD9605YB-5V2800 datum (u, v) = ({BUZZER[0]:g}, {BUZZER[1]:g}), sealed port Ø{BUZZER_PORT_D:g}, front face, top at w {BOARD_FRONT_W + 5.0:g}</text>')
-    # J7 and J8 (rear face)
+    # J7 (rear face) and J8 (front face)
     jb = j7_box()
     o.append(f'<rect x="{X(jb[0]):.1f}" y="{Y(jb[3]):.1f}" width="{(jb[1]-jb[0])*s:.1f}" height="{(jb[3]-jb[2])*s:.1f}" fill="#fff2cc" '
              'stroke="#7f6000" stroke-width="1.5" stroke-dasharray="4 2"/>')
@@ -455,7 +532,7 @@ def svg() -> str:
     j8b = sh_box(J8)
     o.append(f'<rect x="{X(j8b[0]):.1f}" y="{Y(j8b[3]):.1f}" width="{(j8b[1]-j8b[0])*s:.1f}" height="{(j8b[3]-j8b[2])*s:.1f}" fill="#fff2cc" '
              'stroke="#7f6000" stroke-width="1.5" stroke-dasharray="4 2"/>')
-    o.append(f'<text x="{X(J8[0])-30:.1f}" y="{Y(J8[1]):.1f}" text-anchor="end" font-size="9">J8 SH-10 (rear)</text>')
+    o.append(f'<text x="{X(J8[0])-30:.1f}" y="{Y(J8[1]):.1f}" text-anchor="end" font-size="9">J8 SH-10 (front)</text>')
     # sensor tab, keep-outs, magnet, Hall datum
     cu, cv = KNOB_AXIS
     o.append(f'<circle cx="{X(cu):.1f}" cy="{Y(cv):.1f}" r="{KNOB_ENVELOPE_R*s:.1f}" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="2 4"/>')

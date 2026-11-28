@@ -740,28 +740,41 @@ def buzzer_thermal() -> dict:
     }
 
 
+J9_RATING_C = 85.0          # JST SM10B-SRSS-TB(LF)(SN): -25..+85 C (JLC record evidence/jlc-max-r1/reads/detail_C160409.json.gz)
+J9_MARGIN_K = 5.0
+
+
 def sensor_thermal() -> dict:
     sigma = 5.67e-8
-    t_f, t_a = 150.23, 65.0          # knob fascia v53, pushed_pan_300, 40 C ambient (owner's table)
+    # Owner ruling 2026-10-25 (memory: knob thermal envelope is not 176 C): the cooker body and fascia do not get hot;
+    # design to a fascia of at most 80 C until it is measured. The FIELD-THERMAL.md 150.23 C knob-fascia case is
+    # superseded and no longer computed (DECISIONS U29, U34).
+    t_f, t_a = 80.0, 65.0            # fascia at the knob (design ceiling, not measured) and internal air (as before)
     a_tab, gap = 0.060 * 0.032, 1.78e-3          # tab front face to the fascia rear: 1.78 mm (w -4.78 to -3.00)
     eps = 1 / (1 / 0.9 + 1 / 0.8 - 1)
     h_rad = 4 * sigma * ((t_f + t_a) / 2 + 273.15) ** 3 * eps
     g_f = (h_rad + 0.033 / gap) * a_tab
     g_a = 8.0 * 2 * a_tab                       # both faces and edges to the internal air; the tab is open to it
-    t_tab = (g_f * t_f + g_a * t_a) / (g_f + g_a)
     p = TMAG_MA * 1e-3 * 3.465
+    t_tab = (g_f * t_f + g_a * t_a + p) / (g_f + g_a)
     t_die = t_tab + p * 100.0                   # package to board 100 K/W [ALLOCATION]
+    # J9 and the SH harness sit on the tab: they see the tab temperature (J9's contacts are soldered to it)
+    j9_margin = J9_RATING_C - t_tab
     return {
-        "sources": "owner's FIELD-THERMAL.md (knob fascia 150.23 C, internal air 65 C in the hot case; TMAG5170 150 C rating, 125 C design target)",
-        "model": "tab as an isothermal plate 60 x 32 mm between the fascia rear (1.78 mm air gap + radiation) and internal air; spacers of low-conductivity "
-                 "material assumed (their conduction is not counted: a stiff spacer would add to g_fascia) [ALLOCATION]",
+        "sources": "owner ruling 2026-10-25: fascia <= 80 C until measured (replaces FIELD-THERMAL.md's 150.23 C knob-fascia case); internal air "
+                   "65 C (the 40 C ambient case, as before); TMAG5170 150 C rating, 125 C design target; J9 -25..85 C (JLC C160409 record)",
+        "model": "tab as an isothermal plate 60 x 32 mm between the fascia rear (1.78 mm air gap + radiation) and internal air, plus the sensor's "
+                 "own 11.8 mW; spacers of low-conductivity material assumed (their conduction is not counted) [ALLOCATION]",
+        "fascia_C": t_f, "air_C": t_a,
         "coupling_W_per_K": {"fascia": round_(g_f, 5), "air": round_(g_a, 5), "ratio": round_(g_f / g_a, 3)},
         "tab_C": round_(t_tab, 1), "die_C": round_(t_die, 1), "design_target_C": 125.0, "rating_C": 150.0,
-        "owner_relation": "(T_sensor - T_air) / (T_fascia - T_sensor) = G_fascia / G_air; allowed ratio for 125 C: "
-                          f"{(125.0 - t_a) / (t_f - 125.0):.2f}",
-        "open": "the margin to 125 C is small (see die_C): the tab's thermal separation (spacer material and height, a window in the fascia carrier) "
-                "is the owner's thermal proof; a larger gap lowers g_fascia",
-        "checks": {"die_below_150C_rating": t_die < 150.0, "die_below_125C_target": t_die < 125.0},
+        "j9_rating_C": J9_RATING_C, "j9_margin_K": round_(j9_margin, 1),
+        "harness": "SH housings (SHR-10V-S) and the wire sit at or below the tab temperature; the wire's insulation rating is not read here: "
+                   "specify wire rated >= 85 C",
+        "bounds": "the tab cannot exceed the fascia (80 C) by more than its self-heating; if the measured fascia exceeds 80 C, J9 is the first part to "
+                  "run out of margin (85 C)",
+        "checks": {"die_below_150C_rating": t_die < 150.0, "die_below_125C_target": t_die < 125.0,
+                   "j9_inside_85C_with_5K": j9_margin >= J9_MARGIN_K},
     }
 
 

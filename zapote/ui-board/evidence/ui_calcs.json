@@ -713,23 +713,28 @@
       }
     },
     "sensor_thermal": {
+      "air_C": 65.0,
+      "bounds": "the tab cannot exceed the fascia (80 C) by more than its self-heating; if the measured fascia exceeds 80 C, J9 is the first part to run out of margin (85 C)",
       "checks": {
         "die_below_125C_target": true,
-        "die_below_150C_rating": true
+        "die_below_150C_rating": true,
+        "j9_inside_85C_with_5K": true
       },
       "coupling_W_per_K": {
         "air": 0.03072,
-        "fascia": 0.05326,
-        "ratio": 1.734
+        "fascia": 0.04881,
+        "ratio": 1.589
       },
       "design_target_C": 125.0,
-      "die_C": 120.2,
-      "model": "tab as an isothermal plate 60 x 32 mm between the fascia rear (1.78 mm air gap + radiation) and internal air; spacers of low-conductivity material assumed (their conduction is not counted: a stiff spacer would add to g_fascia) [ALLOCATION]",
-      "open": "the margin to 125 C is small (see die_C): the tab's thermal separation (spacer material and height, a window in the fascia carrier) is the owner's thermal proof; a larger gap lowers g_fascia",
-      "owner_relation": "(T_sensor - T_air) / (T_fascia - T_sensor) = G_fascia / G_air; allowed ratio for 125 C: 2.38",
+      "die_C": 75.5,
+      "fascia_C": 80.0,
+      "harness": "SH housings (SHR-10V-S) and the wire sit at or below the tab temperature; the wire's insulation rating is not read here: specify wire rated >= 85 C",
+      "j9_margin_K": 10.6,
+      "j9_rating_C": 85.0,
+      "model": "tab as an isothermal plate 60 x 32 mm between the fascia rear (1.78 mm air gap + radiation) and internal air, plus the sensor's own 11.8 mW; spacers of low-conductivity material assumed (their conduction is not counted) [ALLOCATION]",
       "rating_C": 150.0,
-      "sources": "owner's FIELD-THERMAL.md (knob fascia 150.23 C, internal air 65 C in the hot case; TMAG5170 150 C rating, 125 C design target)",
-      "tab_C": 119.1
+      "sources": "owner ruling 2026-10-25: fascia <= 80 C until measured (replaces FIELD-THERMAL.md's 150.23 C knob-fascia case); internal air 65 C (the 40 C ambient case, as before); TMAG5170 150 C rating, 125 C design target; J9 -25..85 C (JLC C160409 record)",
+      "tab_C": 74.4
     },
     "spi_timing": {
       "assumptions": {

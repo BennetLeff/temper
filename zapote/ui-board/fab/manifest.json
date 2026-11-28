@@ -1,11 +1,11 @@
 {
  "files": {
-  "ui-panel-gerbers.zip": "df373302157bf59babd7ef55c41606654e46b0135e5f7e51f0a6f03906667f85",
-  "bom-jlcpcb.csv": "d658503177a1f9d5693b9f082651995d956390e746958559d858dc5677e6cc88",
-  "cpl-jlcpcb.csv": "32cea3d172a9b2087fb4357cca948a5ed02f8ee87db337ce00b0fff3a96d3c31"
+  "ui-panel-gerbers.zip": "583e0bdda0d20f1e11c41dd85ffb565ef88cd8332002946d9ce33f796a1b840b",
+  "bom-jlcpcb.csv": "0395b725a193eac8a906bcc6cad1fcb5afe592d1fa114f362e2718d8b1c6a312",
+  "cpl-jlcpcb.csv": "223bc78992e6f24c69e2f59bbfe5db8f307087cece144931965f924f17f61aeb"
  },
  "bom_lines": 22,
- "placements": 57,
- "top": 17,
- "bottom": 40
+ "placements": 59,
+ "top": 18,
+ "bottom": 41
 }

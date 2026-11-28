@@ -94,7 +94,7 @@ REMOVED_INSTANCES = {"j_enc", "u_cmp", "fb_enc", "u_esd_ctl_b", "c_enc_bulk", "c
 TACT_MPN = "Y31B13136FPLFG"
 # supply current per device at VMAX, from ui_calcs.py's rows
 MODEL_MA = {"MCP23S08-E/SO": 8.0, "TMP122AIDBVR": 0.075, "TMAG5170A1QDGKR": ui_calcs.TMAG_MA, "SN74LVC1G00DBVR": 0.010,
-            "SN74LVC2G32DCUR": 0.010, "SRV05-4": 0.001, "1N4148WS": 0.0, "AO3400A": 0.0, "KH-2.54FH-1X20P-H8.5": ui_calcs.OLED_MA,
+            "SN74LVC2G32DCUR": 0.010, "SRV05-4": 0.001, "1N4148WS": 0.0, "AO3400A": 0.0, "PH2.54-1X20P-H25": ui_calcs.OLED_MA,
             "B12B-XH-A(LF)(SN)": 0.0, "SM10B-SRSS-TB(LF)(SN)": 0.0, TACT_MPN: 0.0,
             "GSD9605YB-5V2800": ui_calcs.BUZZER_MA, "GSD9605YB-3V2800": ui_calcs.BUZZER_MA}
 BUZZER_MPNS = ("GSD9605YB-5V2800", "GSD9605YB-3V2800")
@@ -299,6 +299,12 @@ def check_j7(rep: Report, n: Net) -> None:
                          ("J7_CS_EXP_N", {"j_ui", "u_esd_j7b", "u_exp", "u_busy"})):
         owners = {nl.refs[r] for r, _ in n.nodes(net)}
         rep.check("j7", f"{net.lower()}_has_no_resistor_or_pull", owners <= allowed and not n.passives(net, "R"), sorted(owners))
+    # SCK and MOSI: 100 kohm pull-downs, so the bus idles low while the ESP32 is in reset or boot (DECISIONS U34, m2)
+    for net in ("J7_SCK", "J7_MOSI"):
+        pd = n.resistors_between(net, GND)
+        vals = [n.value(r) for r in pd]
+        rep.check("j7", f"{net.lower()}_pulled_down_47k_to_220k", len(pd) == 1 and vals[0] is not None and 47e3 <= vals[0] <= 220e3
+                  and not n.resistors_between(net, V3), {"pull_downs": pd, "ohm": vals})
     # V5_UI reaches no active pin
     rep.check("j7", "j7_5v_not_on_an_ic", all(nl.refs[r] in ("j_ui", "c_v5", "r_v5_bleed") for r, _ in n.nodes(V5)), [nl.refs[r] for r, _ in n.nodes(V5)])
 

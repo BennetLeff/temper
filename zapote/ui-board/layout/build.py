@@ -302,8 +302,10 @@ def pad_xy(fp, num):
 
 def orient_ok(ref, fp):
     if ref == "J3":
+        # pin n over module pin n: pin 1 at the drawing's pin-1 position (FP.stacker_pins, NHD rev 7 drawing)
         a, z = pad_xy(fp, "1"), pad_xy(fp, "20")
-        return z[0] - a[0] > 40 and abs(z[1] - a[1]) < 0.01
+        want1 = W.k(*W.FP.stacker_pins()[0])
+        return math.dist(a, want1) < 0.01 and abs(z[1] - a[1]) < 0.01
     if ref == "J7":
         a, z = pad_xy(fp, "1"), pad_xy(fp, "12")
         return a[0] - z[0] > 20 and abs(z[1] - a[1]) < 0.01
@@ -327,6 +329,100 @@ def courtyard(fp):
     return box(x0, y0, x1, y1)
 
 
+def span(pads):
+    xs = [pcbnew.ToMM(p.GetPosition().x) for p, _, _ in pads]
+    ys = [pcbnew.ToMM(p.GetPosition().y) for p, _, _ in pads]
+    return (max(xs) - min(xs)) + (max(ys) - min(ys))
+
+
+def bite_areas(name):
+    u0, v0, u1, v1 = W.UI_OUTLINE_UV if name == "ui" else W.TAB_OUTLINE_UV
+    d, hw = W.BITE_KEEPOUT_DEPTH, W.BITE_KEEPOUT_WIDTH / 2
+    out = []
+    for edge, pos in W.BITE_SITES[name].items():
+        for s in pos:
+            if edge == "top":
+                a, c = (s - hw, v1 - d), (s + hw, v1 + 1)
+            elif edge == "bottom":
+                a, c = (s - hw, v0 - 1), (s + hw, v0 + d)
+            elif edge == "left":
+                a, c = (u0 - 1, s - hw), (u0 + d, s + hw)
+            else:
+                a, c = (u1 - d, s - hw), (u1 + 1, s + hw)
+            (x0, y1), (x1, y0) = W.k(*a), W.k(*c)
+            out.append(box(x0, y0, x1, y1))
+    return out
+
+
+# ------------------------------------------------------------------ silk reference designators (review m9)
+REF_H, REF_T, REF_GAP = 1.0, 0.16, 0.25     # JLC silk guidance: text >= 1 mm, stroke >= 0.153 mm
+
+
+def place_refs(b, fps, outline):
+    """Put each reference designator on its part's silk layer where it fits: beside the courtyard, clear of every pad
+    and hole by 0.2 mm (mask openings), of the board edge by 0.5 mm, of other parts' courtyards on that side and of
+    every other silk item. Parts with no free spot keep their reference on the fab layer only. Returns (placed, skipped)."""
+    inner = outline.buffer(-0.5)
+    pads = {pcbnew.F_SilkS: [], pcbnew.B_SilkS: []}
+    for fp in fps.values():
+        for p in fp.Pads():
+            bb = p.GetBoundingBox()
+            g = box(*[pcbnew.ToMM(v) for v in (bb.GetLeft(), bb.GetTop(), bb.GetRight(), bb.GetBottom())]).buffer(0.2)
+            if p.GetDrillSize().x > 0 or p.IsOnLayer(pcbnew.F_Cu) or p.IsOnLayer(pcbnew.F_Mask):
+                pads[pcbnew.F_SilkS].append(g)
+            if p.GetDrillSize().x > 0 or p.IsOnLayer(pcbnew.B_Cu) or p.IsOnLayer(pcbnew.B_Mask):
+                pads[pcbnew.B_SilkS].append(g)
+    silk = {pcbnew.F_SilkS: [], pcbnew.B_SilkS: []}
+    for fp in fps.values():
+        for it in fp.GraphicalItems():
+            if it.GetLayer() in silk:
+                bb = it.GetBoundingBox()
+                silk[it.GetLayer()].append(box(*[pcbnew.ToMM(v) for v in (bb.GetLeft(), bb.GetTop(), bb.GetRight(), bb.GetBottom())]).buffer(0.15))
+    for d in b.GetDrawings():
+        if d.GetLayer() in silk:
+            bb = d.GetBoundingBox()
+            silk[d.GetLayer()].append(box(*[pcbnew.ToMM(v) for v in (bb.GetLeft(), bb.GetTop(), bb.GetRight(), bb.GetBottom())]).buffer(0.15))
+    crt = {ref: courtyard(fp) for ref, fp in fps.items()}
+    placed, skipped = [], []
+    for ref in sorted(fps):
+        fp = fps[ref]
+        lay = pcbnew.B_SilkS if fp.IsFlipped() else pcbnew.F_SilkS
+        f = fp.Reference()
+        f.SetLayer(lay)
+        f.SetTextSize(pcbnew.VECTOR2I(fmm(REF_H), fmm(REF_H)))
+        f.SetTextThickness(fmm(REF_T))
+        f.SetVisible(True)
+        f.SetTextAngleDegrees(0)
+        f.SetKeepUpright(True)
+        cy = crt[ref]
+        x0, y0, x1, y1 = cy.bounds
+        cx, cyy = (x0 + x1) / 2, (y0 + y1) / 2
+        f.SetPosition(V(cx, cyy))
+        bb = f.GetBoundingBox()
+        w = pcbnew.ToMM(bb.GetWidth())
+        h = pcbnew.ToMM(bb.GetHeight())
+        cands = []
+        for k_ in range(0, 6):
+            g = REF_GAP + 0.6 * k_
+            cands += [(cx, y0 - g - h / 2), (cx, y1 + g + h / 2), (x0 - g - w / 2, cyy), (x1 + g + w / 2, cyy)]
+        obst = [o for r2, o in crt.items() if r2 != ref and fps[r2].IsFlipped() == fp.IsFlipped()] + pads[lay] + silk[lay]
+        done = False
+        for (px, py) in cands:
+            tb = box(px - w / 2, py - h / 2, px + w / 2, py + h / 2)
+            if not inner.contains(tb) or any(tb.intersects(o) for o in obst):
+                continue
+            f.SetPosition(V(px, py))
+            silk[lay].append(tb.buffer(0.2))
+            placed.append(ref)
+            done = True
+            break
+        if not done:
+            f.SetVisible(False)
+            f.SetPosition(V(cx, cyy))
+            skipped.append(ref)
+    return placed, skipped
+
+
 # ------------------------------------------------------------------ main build
 def build(name, comps, nets, log):
     refs = sorted(r for r in comps if W.board_of(r) == name)
@@ -348,11 +444,14 @@ def build(name, comps, nets, log):
         shutil.copy2(src, dst / f"{fpn}.kicad_mod")
         libs.add(lib)
         fp = pcbnew.FootprintLoad(str(dst), fpn)
-        if fpn in W.PAD_WIDTH_OVERRIDE:
-            # the vendored copy carries the narrowed pads too (pcb/libs is the project's library, not KiCad's)
+        if fpn in W.PAD_WIDTH_OVERRIDE or fpn in W.DRILL_OVERRIDE:
+            # the vendored copy carries the change too (pcb/libs is the project's library, not KiCad's)
             for p in fp.Pads():
-                s = p.GetSize(pcbnew.F_Cu)
-                p.SetSize(pcbnew.F_Cu, pcbnew.VECTOR2I(s.x, fmm(W.PAD_WIDTH_OVERRIDE[fpn])))
+                if fpn in W.PAD_WIDTH_OVERRIDE:
+                    s = p.GetSize(pcbnew.F_Cu)
+                    p.SetSize(pcbnew.F_Cu, pcbnew.VECTOR2I(s.x, fmm(W.PAD_WIDTH_OVERRIDE[fpn])))
+                if fpn in W.DRILL_OVERRIDE and p.GetDrillSize().x > 0:
+                    p.SetDrillSize(V(W.DRILL_OVERRIDE[fpn], W.DRILL_OVERRIDE[fpn]))
             pcbnew.PCB_IO_MGR.FindPlugin(pcbnew.PCB_IO_MGR.KICAD_SEXP).FootprintSave(str(dst), fp)
             fp = pcbnew.FootprintLoad(str(dst), fpn)
         fp.SetReference(ref)
@@ -416,6 +515,10 @@ def build(name, comps, nets, log):
         g = Point(*W.k(u, v)).buffer(ko, 48)
         keepout(b, f"H{k_}_keepout", g)
         hard.append(g)
+    # panel breakaway sites: no track, via or plane within BITE_KEEPOUT_DEPTH of a mouse-bite tab (review m8)
+    for k_, g in enumerate(bite_areas(name) if W.BITE_KEEPOUT else [], 1):
+        keepout(b, f"BITE{k_}_keepout", g)
+        hard.append(g)
     # ---- planes
     for lname, net in W.PLANES.items():
         plane(b, net, lname, box(*outline.bounds), 1)
@@ -448,10 +551,36 @@ def build(name, comps, nets, log):
             break
         order = failed + [n for n in order if n not in failed]
     failed, keep, n_att = best
-    r.restore(keep)
     stats["route_fail"] = failed
     stats["attempts"] = attempt + 1
     stats["kept_attempt"] = n_att
+    # once everything routes, try a few other fixed net orders; one replaces the first routing only if it has no more
+    # signal vias and no more signal track and fewer of one (deterministic; DECISIONS U34: changes after review are Pareto)
+    def cost(snap_):
+        _, tr, vi = snap_[0], snap_[1], snap_[2]
+        sig_v = sum(1 for n_, _ in vi if n_ not in (W.GND, W.V3))
+        sig_l = sum(math.dist(a_, c_) for n_, _, a_, c_, _ in tr if n_ not in (W.GND, W.V3))
+        return (sig_v, round(sig_l, 3))
+    if not failed:
+        base = list(order)
+        trials = {"as_routed": (cost(keep), keep)}
+        alts = {"reversed": base[::-1],
+                "most_pins_first": sorted(sig, key=lambda n: (-len(r.pads[n]), n)),
+                "longest_span_first": sorted(sig, key=lambda n: (-span(r.pads[n]), n))}
+        for nm, od in alts.items():
+            r.restore(snap)
+            if all(r.route_net(net) for net in od):
+                s_ = r.snapshot()
+                trials[nm] = (cost(s_), s_)
+        # an alternative replaces the first routing only if it is no worse on both counts and better on one (Pareto)
+        c0 = trials["as_routed"][0]
+        dom = [k_ for k_, v in trials.items() if v[0][0] <= c0[0] and v[0][1] <= c0[1] and v[0] != c0]
+        pick = min(dom, key=lambda k_: trials[k_][0]) if dom else "as_routed"
+        stats["order_trials"] = {k_: list(v[0]) for k_, v in trials.items()}
+        stats["order_kept"] = pick
+        keep = trials[pick][1]
+        log(f"  {name} order trials {stats['order_trials']} -> {pick}")
+    r.restore(keep)
     r.emit()
     # ---- text
     t = pcbnew.PCB_TEXT(b)
@@ -463,6 +592,9 @@ def build(name, comps, nets, log):
     t.SetTextSize(pcbnew.VECTOR2I(fmm(1.2), fmm(1.2)))
     t.SetTextThickness(fmm(0.18))
     b.Add(t)
+    placed, skipped = place_refs(b, fps, outline)
+    stats["silk_refs_placed"] = len(placed)
+    stats["silk_refs_skipped"] = skipped
     filler = pcbnew.ZONE_FILLER(b)
     filler.Fill(b.Zones())
     pcbnew.SaveBoard(str(PCB / f"{name}.kicad_pcb"), b)

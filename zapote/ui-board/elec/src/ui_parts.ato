@@ -129,17 +129,18 @@ component XhHeader12:
     signal p11 ~ pin 11
     signal p12 ~ pin 12
 
-component OledSocket20:
-    """1 x 20, 2.54 mm female socket for the NHD-3.12-25664UCW2 header (LCSC C2905423,
-    Kinghelm KH-2.54FH-1X20P-H8.5). 8.5 mm tall: it does NOT fit the 3.0 mm gap the enclosure models
-    (R41 r33_world.py stacker); open item U-OPEN-1. Pin numbers are the Newhaven module's
-    20 header pins, product specification rev. 7 (2024-08-25) p.4 Pin Description.
-    Layout (DECISIONS U33): replaces PM254V-11-20-H85 (C46595982), whose JLC/EasyEDA footprint record
-    is an 11-pin header (HDR-TH_11P) although the listing says 1x20P; C2905423's record is 20 pins."""
+component OledHeader20:
+    """1 x 20, 2.54 mm straight MALE pin header, fitted by JLC on the UI board's front face; the owner solders
+    the NHD-3.12-25664UCW2 module's 20 PTH holes (Ø1.0, Ø1.8 pads) directly onto it, so the display is not
+    pluggable (owner decision 2026-11-28, closes E2; DECISIONS U12, U34). LCSC C42431804, JXTCONN
+    PH2.54-1X20P-H25: JLC record (read 2026-11-28) insulator 2.5 mm, mating pin 6 mm, tail 3 mm, gold, brass.
+    JLC/EasyEDA footprint HDR-TH_20P-P2.54-V-M_4 (20 pads, pin 1 square at -x). Pin numbers are the module's
+    header pins, product specification rev. 7 (2024-08-25) p.4. Replaces the 8.5 mm female socket
+    KH-2.54FH-1X20P-H8.5 (C2905423) of L1."""
     designator_prefix = "J"
-    mpn = "KH-2.54FH-1X20P-H8.5"
-    manufacturer = "Kinghelm"
-    footprint = "Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical"
+    mpn = "PH2.54-1X20P-H25"
+    manufacturer = "JXTCONN"
+    footprint = "Connector_PinHeader_2.54mm:PinHeader_1x20_P2.54mm_Vertical"
     signal p1 ~ pin 1
     signal p2 ~ pin 2
     signal p3 ~ pin 3

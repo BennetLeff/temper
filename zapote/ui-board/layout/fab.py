@@ -43,7 +43,7 @@ CPL_ROTATION_OFFSET = {
     "C14663": 0,      # 100 nF 0603
     "C15849": 0,      # 1 uF 0603
     "C2128": 0,       # 1N4148WS SOD-323: JLC pad 1 (cathode) at -x, as ours
-    "C2905423": 270,  # KH-2.54FH-1X20P-H8.5: JLC's row lies along x with pin 1 at -x; ours along y from pin 1
+    "C42431804": 270,  # PH2.54-1X20P-H25: JLC's row lies along x with pin 1 at -x; ours along y from pin 1
     "C158027": 180,   # B12B-XH-A: JLC pin 1 at +x (the controller's C53 set 11 B1 finding)
     "C160409": 0,     # SM10B-SRSS-TB: same orientation; JLC numbers the mount pads 11 and 12
     "C20917": 180,    # AO3400A SOT-23

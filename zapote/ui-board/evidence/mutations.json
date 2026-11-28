@@ -1,8 +1,8 @@
 {
   "schema": "temper.ui-board.mutations.v1",
   "baseline_failed": [],
-  "mutations": 40,
-  "caught": 40,
+  "mutations": 42,
+  "caught": 42,
   "results": [
     {
       "name": "swap_j7_sck_mosi",
@@ -249,6 +249,34 @@
         "j7.j7_dc_has_no_resistor_or_pull",
         "inputs.gp7_has_external_pullup_le_47k",
         "cs.tmp_cs_deselected_at_reset"
+      ]
+    },
+    {
+      "name": "sck_pulldown_removed",
+      "what": "R30 (SCK pull-down) removed: SCK floats while the ESP32 is in reset",
+      "expected_to_fail": [
+        "j7.j7_sck_pulled_down_47k_to_220k"
+      ],
+      "caught": [
+        "j7.j7_sck_pulled_down_47k_to_220k"
+      ],
+      "ok": true,
+      "all_failures": [
+        "j7.j7_sck_pulled_down_47k_to_220k"
+      ]
+    },
+    {
+      "name": "mosi_pulldown_to_3v3",
+      "what": "R31 (MOSI pull-down) returned to V3V3 instead of GND",
+      "expected_to_fail": [
+        "j7.j7_mosi_pulled_down_47k_to_220k"
+      ],
+      "caught": [
+        "j7.j7_mosi_pulled_down_47k_to_220k"
+      ],
+      "ok": true,
+      "all_failures": [
+        "j7.j7_mosi_pulled_down_47k_to_220k"
       ]
     },
     {
@@ -680,6 +708,8 @@
         "j7.every_j7_signal_beside_a_gnd",
         "j7.every_j7_signal_has_srv05_clamp",
         "j7.srv05_vcc_on_3v3_and_gnd",
+        "j7.j7_sck_pulled_down_47k_to_220k",
+        "j7.j7_mosi_pulled_down_47k_to_220k",
         "gpmap.opcode_0x40_a1_a0_low",
         "buzzer.q1_low_side_source_on_gnd",
         "buzzer.default_off_at_reset",

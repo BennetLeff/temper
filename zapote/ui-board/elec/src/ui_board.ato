@@ -25,7 +25,7 @@
 
 from "ui_parts.ato" import Resistor, Capacitor, Capacitor0805, Diode1n4148ws
 from "ui_parts.ato" import Mcp23s08, Tmp122, Srv05_4, Ao3400a, BuzzerGsd9605Yb5v
-from "ui_parts.ato" import XhHeader12, OledSocket20, TactKsc223g
+from "ui_parts.ato" import XhHeader12, OledHeader20, TactKsc223g
 from "ui_parts.ato" import Tmag5170, Nand2, Or2x2, ShHeader10
 
 module UiBoard:
@@ -160,6 +160,21 @@ module UiBoard:
     r_miso.mpn = "0603WAF1000T5E"
     r_miso.p1 ~ miso_local
     r_miso.p2 ~ j7_miso
+    # SCK and MOSI float while the ESP32 is in reset, boot or download (GPIO40/41 high-Z, no pull on either board):
+    # 100 kohm pull-downs hold them at the SPI mode-0 idle level (L1 pre-mortem m2, DECISIONS U34). 33 uA at 3.3 V
+    # while driven high; no effect on the 5-8 MHz edges (100 k against the controller's 100 ohm series).
+    r_sck_pd = new Resistor
+    r_sck_pd.designator = "R30"
+    r_sck_pd.value = 100kohm +/- 1%
+    r_sck_pd.mpn = "0603WAF1003T5E"
+    r_sck_pd.p1 ~ j7_sck
+    r_sck_pd.p2 ~ gnd
+    r_mosi_pd = new Resistor
+    r_mosi_pd.designator = "R31"
+    r_mosi_pd.value = 100kohm +/- 1%
+    r_mosi_pd.mpn = "0603WAF1003T5E"
+    r_mosi_pd.p1 ~ j7_mosi
+    r_mosi_pd.p2 ~ gnd
 
     # ------------------------------------------------------------- expander U1
     u_exp = new Mcp23s08
@@ -225,13 +240,13 @@ module UiBoard:
     r_tmp_cs_dev.p1 ~ v3v3
     r_tmp_cs_dev.p2 ~ cs_tmp_n
 
-    # --------------------------------------------------- OLED socket J3 (SSD1322)
+    # --------------------------------------------------- OLED header J3 (SSD1322; male, module soldered on)
     # 4-wire SPI (BS1 = BS0 = 0). Pins per NHD rev 7 p.4: 1 VSS, 2 VDD, 3 BC_VDD (NC),
     # 4 D/C, 5-6 R/W, E tied low, 7 SCLK, 8 SDIN, 9 NC, 10-14 D3-D7 tied low, 15 VCC (NC),
     # 16 /RES, 17 /CS, 18 G_VDD (NC), 19 BS1, 20 BS0. Default jumpers: the module makes its
     # 12 V panel supply itself from VDD (rev 7 p.6), so pins 3, 15 and 18 stay open.
     # D/C goes straight to J7.10: the controller's GPIO45 is a strap pin, nothing here pulls it up.
-    j_oled = new OledSocket20
+    j_oled = new OledHeader20
     j_oled.designator = "J3"
     j_oled.p1 ~ gnd
     j_oled.p2 ~ v3v3
