@@ -33,8 +33,14 @@ evidence/layout/route-log.json evidence/layout/drc-ui.json evidence/layout/drc-t
 evidence/floorplan.json evidence/floorplan.svg evidence/ui_calcs.json evidence/verify.json evidence/mutations.json"
 for f in $FILES; do rm -f "$f"; done
 if [ "${INJECT_CRASH:-}" = verify ]; then
-  printf 'raise SystemExit("INJECTED CRASH (clean_export_check self-test)")\n' | cat - tools/verify_ui.py > v.tmp && mv v.tmp tools/verify_ui.py
-  echo "self-test: verify_ui.py will crash"
+  # a crash after verify has written its report: the stale-free comparison would still match, so only the exit
+  # status can catch it
+  python3 - <<'PY'
+from pathlib import Path
+p = Path("tools/verify_ui.py")
+p.write_text(p.read_text().replace("    sys.exit(main())", "    main()\n    raise RuntimeError('INJECTED CRASH (clean_export_check self-test)')"))
+PY
+  echo "self-test: verify_ui.py will crash after writing evidence/verify.json"
 fi
 python3 tools/ui_calcs.py --quiet
 GIT_DIR="$GITDIR" python3 tools/verify_ui.py > verify.log; tail -1 verify.log
