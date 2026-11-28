@@ -1,0 +1,20 @@
+[
+ {
+  "board": "ui",
+  "net_prefix": "UI-",
+  "ref_suffix": "",
+  "tag": "UI/"
+ },
+ {
+  "board": "tab",
+  "net_prefix": "TA-",
+  "ref_suffix": "",
+  "tag": "TA/"
+ },
+ {
+  "board": "tab",
+  "net_prefix": "TB-",
+  "ref_suffix": "_2",
+  "tag": "TB/"
+ }
+]

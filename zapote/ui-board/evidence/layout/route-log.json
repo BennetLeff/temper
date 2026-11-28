@@ -1,0 +1,20 @@
+{
+ "boards": {
+  "ui": {
+   "fanout_fail": [],
+   "route_fail": [],
+   "attempts": 1,
+   "kept_attempt": 1
+  },
+  "tab": {
+   "fanout_fail": [],
+   "route_fail": [],
+   "attempts": 1,
+   "kept_attempt": 1
+  }
+ },
+ "log": [
+  "  ui attempt 1: failed []",
+  "  tab attempt 1: failed []"
+ ]
+}

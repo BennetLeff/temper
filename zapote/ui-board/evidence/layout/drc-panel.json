@@ -1,0 +1,3349 @@
+{
+ "$schema": "https://schemas.kicad.org/drc.v1.json",
+ "coordinate_units": "mm",
+ "ignored_checks": [
+  {
+   "description": "Footprint has no courtyard defined",
+   "key": "missing_courtyard"
+  },
+  {
+   "description": "Track endpoint not centered on via",
+   "key": "track_not_centered_on_via"
+  },
+  {
+   "description": "Tuning profile track geometries",
+   "key": "tuning_profile_track_geometries"
+  },
+  {
+   "description": "Footprint doesn't match symbol's footprint filters",
+   "key": "footprint_filters_mismatch"
+  },
+  {
+   "description": "Footprint component type doesn't match footprint pads",
+   "key": "footprint_type_mismatch"
+  }
+ ],
+ "included_severities": [
+  "error",
+  "warning",
+  "exclusion"
+ ],
+ "kicad_version": "10.0.4",
+ "schematic_parity": [],
+ "source": "panel/panel.kicad_pcb",
+ "unconnected_items": [],
+ "violations": [
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_12_7",
+     "pos": {
+      "x": 240.5,
+      "y": 27.25
+     },
+     "uuid": "41139929-7aef-491c-a2bc-a0f51c135501"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_12_8",
+     "pos": {
+      "x": 241.25,
+      "y": 27.25
+     },
+     "uuid": "7475d071-48a4-4d18-b581-8d5b89cc46d3"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_12_7",
+     "pos": {
+      "x": 240.5,
+      "y": 27.25
+     },
+     "uuid": "41139929-7aef-491c-a2bc-a0f51c135501"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_12_6",
+     "pos": {
+      "x": 239.75,
+      "y": 27.25
+     },
+     "uuid": "aaf9890b-027b-4b9f-8d3f-4f00f2be33df"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_13_9",
+     "pos": {
+      "x": 192.25,
+      "y": 52.0
+     },
+     "uuid": "77b2fbde-c90e-448c-8014-d246e22b4c6e"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_13_8",
+     "pos": {
+      "x": 192.25,
+      "y": 52.75
+     },
+     "uuid": "f28183a1-a7f0-4790-afc4-4ebbb930d845"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_1_8",
+     "pos": {
+      "x": 33.25,
+      "y": 27.25
+     },
+     "uuid": "4261cfe6-14f9-4128-b291-13a3f6be929d"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_1_7",
+     "pos": {
+      "x": 32.5,
+      "y": 27.25
+     },
+     "uuid": "dbeb3cb1-c23c-45c6-8e5d-cf8b4af3e9a7"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_1_9",
+     "pos": {
+      "x": 34.0,
+      "y": 27.25
+     },
+     "uuid": "3ef79eca-c442-4a47-bd6a-a727c892d075"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_1_8",
+     "pos": {
+      "x": 33.25,
+      "y": 27.25
+     },
+     "uuid": "4261cfe6-14f9-4128-b291-13a3f6be929d"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_9_9",
+     "pos": {
+      "x": 189.75,
+      "y": 107.0
+     },
+     "uuid": "8c6b4a27-19fd-42bf-8081-8cee3424845d"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_9_8",
+     "pos": {
+      "x": 189.75,
+      "y": 106.25
+     },
+     "uuid": "cff06f62-5b68-4ce5-9b05-009a718f6353"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_9_8",
+     "pos": {
+      "x": 189.75,
+      "y": 106.25
+     },
+     "uuid": "cff06f62-5b68-4ce5-9b05-009a718f6353"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_9_7",
+     "pos": {
+      "x": 189.75,
+      "y": 105.5
+     },
+     "uuid": "d6ed5b18-7ddb-417d-81ec-a4605d469609"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_10_5",
+     "pos": {
+      "x": 189.75,
+      "y": 80.0
+     },
+     "uuid": "54e2af41-2e76-4292-85dc-adcf094bd0e1"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_10_6",
+     "pos": {
+      "x": 189.75,
+      "y": 80.75
+     },
+     "uuid": "57e8e5a1-e5d6-4df9-8512-d8da7cc92923"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_10_5",
+     "pos": {
+      "x": 189.75,
+      "y": 80.0
+     },
+     "uuid": "54e2af41-2e76-4292-85dc-adcf094bd0e1"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_10_4",
+     "pos": {
+      "x": 189.75,
+      "y": 79.25
+     },
+     "uuid": "ca8f22c9-62ef-4e78-bdea-8f9483620535"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_18_3",
+     "pos": {
+      "x": 192.25,
+      "y": 81.5
+     },
+     "uuid": "012605d1-8d99-40fe-acb9-c1af3cf3817f"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_18_2",
+     "pos": {
+      "x": 192.25,
+      "y": 82.25
+     },
+     "uuid": "b37fc220-b6a8-4619-b425-02233a4f4434"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_18_3",
+     "pos": {
+      "x": 192.25,
+      "y": 81.5
+     },
+     "uuid": "012605d1-8d99-40fe-acb9-c1af3cf3817f"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_18_4",
+     "pos": {
+      "x": 192.25,
+      "y": 80.75
+     },
+     "uuid": "c5f6f29f-2d0a-4747-b105-8d1a29f8430f"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_17_6",
+     "pos": {
+      "x": 192.25,
+      "y": 103.25
+     },
+     "uuid": "0377f631-16e8-4dba-97f6-f7e9418211ee"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_17_7",
+     "pos": {
+      "x": 192.25,
+      "y": 102.5
+     },
+     "uuid": "5483e7a8-e7c3-4564-b37b-e0c4d6589543"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_17_8",
+     "pos": {
+      "x": 192.25,
+      "y": 101.75
+     },
+     "uuid": "4e30309a-15dc-46e8-a2d8-4ea694580ffd"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_17_7",
+     "pos": {
+      "x": 192.25,
+      "y": 102.5
+     },
+     "uuid": "5483e7a8-e7c3-4564-b37b-e0c4d6589543"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_11_7",
+     "pos": {
+      "x": 210.5,
+      "y": 27.25
+     },
+     "uuid": "439edc0e-170c-4293-9af1-3efd8632c0cf"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_11_6",
+     "pos": {
+      "x": 209.75,
+      "y": 27.25
+     },
+     "uuid": "978a2231-4b96-4f67-a64a-e943a854f092"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_11_7",
+     "pos": {
+      "x": 210.5,
+      "y": 27.25
+     },
+     "uuid": "439edc0e-170c-4293-9af1-3efd8632c0cf"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_11_8",
+     "pos": {
+      "x": 211.25,
+      "y": 27.25
+     },
+     "uuid": "dd4022cd-8af2-497c-9482-393922ec219a"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_6_9",
+     "pos": {
+      "x": 162.0,
+      "y": 107.75
+     },
+     "uuid": "a43122e1-4fad-491e-8d75-43cde11ea9a2"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_6_8",
+     "pos": {
+      "x": 162.75,
+      "y": 107.75
+     },
+     "uuid": "d88fcef7-4834-4d2f-ab5b-792640e6e7cf"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_15_2",
+     "pos": {
+      "x": 211.25,
+      "y": 107.75
+     },
+     "uuid": "30afb93c-9bbd-4b79-ba5f-d656a8ecd896"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_15_1",
+     "pos": {
+      "x": 212.0,
+      "y": 107.75
+     },
+     "uuid": "4f9d44d9-ae1e-4f84-9d20-30d0079f1aab"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_17_3",
+     "pos": {
+      "x": 192.25,
+      "y": 105.5
+     },
+     "uuid": "a80a2922-e883-44f5-9603-cf825745bbb8"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_17_4",
+     "pos": {
+      "x": 192.25,
+      "y": 104.75
+     },
+     "uuid": "f62a3e09-acb0-41eb-8d87-034d15d27c36"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_17_5",
+     "pos": {
+      "x": 192.25,
+      "y": 104.0
+     },
+     "uuid": "b976b7a1-b121-4aaa-8bc6-1fc3109c1ea1"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_17_4",
+     "pos": {
+      "x": 192.25,
+      "y": 104.75
+     },
+     "uuid": "f62a3e09-acb0-41eb-8d87-034d15d27c36"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_18_8",
+     "pos": {
+      "x": 192.25,
+      "y": 77.75
+     },
+     "uuid": "a4585701-93fb-473f-841b-5b7f247bf046"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_18_7",
+     "pos": {
+      "x": 192.25,
+      "y": 78.5
+     },
+     "uuid": "aa6f4d17-361f-4e17-8de8-a7c96b07669a"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_18_8",
+     "pos": {
+      "x": 192.25,
+      "y": 77.75
+     },
+     "uuid": "a4585701-93fb-473f-841b-5b7f247bf046"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_18_9",
+     "pos": {
+      "x": 192.25,
+      "y": 77.0
+     },
+     "uuid": "a4a94f27-0fc4-44a0-b2b7-72c81148eace"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_16_9",
+     "pos": {
+      "x": 236.0,
+      "y": 107.75
+     },
+     "uuid": "37dea641-eb7b-4911-bee3-4b372909daa8"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_16_8",
+     "pos": {
+      "x": 236.75,
+      "y": 107.75
+     },
+     "uuid": "97f1d033-c69c-40cf-a67b-6eb6e148ae95"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_16_8",
+     "pos": {
+      "x": 236.75,
+      "y": 107.75
+     },
+     "uuid": "97f1d033-c69c-40cf-a67b-6eb6e148ae95"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_16_7",
+     "pos": {
+      "x": 237.5,
+      "y": 107.75
+     },
+     "uuid": "98fa9a6d-c6cb-4166-9fb3-87208a50f339"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_8_4",
+     "pos": {
+      "x": 189.75,
+      "y": 30.25
+     },
+     "uuid": "2e915061-785c-4288-a833-db5cb09fe6bb"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_8_3",
+     "pos": {
+      "x": 189.75,
+      "y": 29.5
+     },
+     "uuid": "f03acb2c-558f-4ef2-97d6-201cca517d38"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_8_2",
+     "pos": {
+      "x": 189.75,
+      "y": 28.75
+     },
+     "uuid": "e7c12629-1823-4067-93a5-91a630f1e289"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_8_3",
+     "pos": {
+      "x": 189.75,
+      "y": 29.5
+     },
+     "uuid": "f03acb2c-558f-4ef2-97d6-201cca517d38"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_14_7",
+     "pos": {
+      "x": 192.25,
+      "y": 29.5
+     },
+     "uuid": "477cff34-8201-418b-bc14-d9d48a5bb08e"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_14_6",
+     "pos": {
+      "x": 192.25,
+      "y": 30.25
+     },
+     "uuid": "e9345e04-d7fa-464d-b7af-c1285ef7fada"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_14_8",
+     "pos": {
+      "x": 192.25,
+      "y": 28.75
+     },
+     "uuid": "3bf3e940-cb05-477c-8f8d-e4c3c2137e0e"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_14_7",
+     "pos": {
+      "x": 192.25,
+      "y": 29.5
+     },
+     "uuid": "477cff34-8201-418b-bc14-d9d48a5bb08e"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_9_5",
+     "pos": {
+      "x": 189.75,
+      "y": 104.0
+     },
+     "uuid": "715ff23f-32b7-493a-affb-77b438211b26"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_9_4",
+     "pos": {
+      "x": 189.75,
+      "y": 103.25
+     },
+     "uuid": "bdcae298-0135-46f2-9126-9f90b6868f61"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_9_5",
+     "pos": {
+      "x": 189.75,
+      "y": 104.0
+     },
+     "uuid": "715ff23f-32b7-493a-affb-77b438211b26"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_9_6",
+     "pos": {
+      "x": 189.75,
+      "y": 104.75
+     },
+     "uuid": "c1528307-20c6-4437-872c-1c1bb69ccadd"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_16_5",
+     "pos": {
+      "x": 239.0,
+      "y": 107.75
+     },
+     "uuid": "6bb748b2-2206-4f56-b9f5-dfaf374fd81f"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_16_4",
+     "pos": {
+      "x": 239.75,
+      "y": 107.75
+     },
+     "uuid": "e60d947b-a22d-48e8-9f25-ab60c3bfc69f"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_16_3",
+     "pos": {
+      "x": 240.5,
+      "y": 107.75
+     },
+     "uuid": "0531d988-c7d7-464e-8283-9af687550280"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_16_4",
+     "pos": {
+      "x": 239.75,
+      "y": 107.75
+     },
+     "uuid": "e60d947b-a22d-48e8-9f25-ab60c3bfc69f"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_3_4",
+     "pos": {
+      "x": 155.25,
+      "y": 27.25
+     },
+     "uuid": "096f5a87-886d-4a3e-985a-a9a3b5662c2f"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_3_3",
+     "pos": {
+      "x": 154.5,
+      "y": 27.25
+     },
+     "uuid": "89ee03f9-3ce0-48f2-9f5d-25f8b57e9e0a"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_3_2",
+     "pos": {
+      "x": 153.75,
+      "y": 27.25
+     },
+     "uuid": "723b3bfa-594b-488b-901c-fc0c1ae927bd"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_3_3",
+     "pos": {
+      "x": 154.5,
+      "y": 27.25
+     },
+     "uuid": "89ee03f9-3ce0-48f2-9f5d-25f8b57e9e0a"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_7_3",
+     "pos": {
+      "x": 189.75,
+      "y": 53.5
+     },
+     "uuid": "43a869d2-945f-41cc-aadb-2d3b6a734789"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_7_4",
+     "pos": {
+      "x": 189.75,
+      "y": 54.25
+     },
+     "uuid": "6ab01927-367c-44b8-8cfd-5eaba099ae04"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_7_2",
+     "pos": {
+      "x": 189.75,
+      "y": 52.75
+     },
+     "uuid": "0b6e93b7-a7ba-4487-9dbd-a62da5b96d7e"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_7_3",
+     "pos": {
+      "x": 189.75,
+      "y": 53.5
+     },
+     "uuid": "43a869d2-945f-41cc-aadb-2d3b6a734789"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_4_3",
+     "pos": {
+      "x": 46.5,
+      "y": 107.75
+     },
+     "uuid": "61c54ac7-8e53-41be-987d-70ce959c25f6"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_4_4",
+     "pos": {
+      "x": 45.75,
+      "y": 107.75
+     },
+     "uuid": "8876067a-c4c7-4a8d-9310-389e4d440083"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_4_3",
+     "pos": {
+      "x": 46.5,
+      "y": 107.75
+     },
+     "uuid": "61c54ac7-8e53-41be-987d-70ce959c25f6"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_4_2",
+     "pos": {
+      "x": 47.25,
+      "y": 107.75
+     },
+     "uuid": "ae5804a2-0d16-42a7-9f0e-d25b04ee9378"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_16_6",
+     "pos": {
+      "x": 238.25,
+      "y": 107.75
+     },
+     "uuid": "847ccfc9-6a17-488c-be27-3134c3921d27"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_16_7",
+     "pos": {
+      "x": 237.5,
+      "y": 107.75
+     },
+     "uuid": "98fa9a6d-c6cb-4166-9fb3-87208a50f339"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_3_8",
+     "pos": {
+      "x": 158.25,
+      "y": 27.25
+     },
+     "uuid": "149e5004-39e3-400b-9c80-2e002f7a3c99"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_3_9",
+     "pos": {
+      "x": 159.0,
+      "y": 27.25
+     },
+     "uuid": "c6cf8d06-1cd8-4513-a0ef-df912d7cd95f"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_3_8",
+     "pos": {
+      "x": 158.25,
+      "y": 27.25
+     },
+     "uuid": "149e5004-39e3-400b-9c80-2e002f7a3c99"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_3_7",
+     "pos": {
+      "x": 157.5,
+      "y": 27.25
+     },
+     "uuid": "487b9741-41d7-499f-959c-e1416424fcd2"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_11_4",
+     "pos": {
+      "x": 208.25,
+      "y": 27.25
+     },
+     "uuid": "73003744-afca-4ca5-9a83-761c08edde5a"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_11_5",
+     "pos": {
+      "x": 209.0,
+      "y": 27.25
+     },
+     "uuid": "753c896a-8090-4848-b02c-ab2b0126fcea"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_11_4",
+     "pos": {
+      "x": 208.25,
+      "y": 27.25
+     },
+     "uuid": "73003744-afca-4ca5-9a83-761c08edde5a"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_11_3",
+     "pos": {
+      "x": 207.5,
+      "y": 27.25
+     },
+     "uuid": "e7576173-6a62-4510-bab6-57f96eeb8a3e"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_17_2",
+     "pos": {
+      "x": 192.25,
+      "y": 106.25
+     },
+     "uuid": "6186b09e-5415-46be-ad56-99f25f73c2fe"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_17_1",
+     "pos": {
+      "x": 192.25,
+      "y": 107.0
+     },
+     "uuid": "f140fe92-2594-4013-83eb-f7d39bd6f441"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_8_5",
+     "pos": {
+      "x": 189.75,
+      "y": 31.0
+     },
+     "uuid": "4e9df6e8-faed-46f6-8868-95bec8eee5d7"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_8_6",
+     "pos": {
+      "x": 189.75,
+      "y": 31.75
+     },
+     "uuid": "641ff087-6351-4c77-a7e7-476d89bbdfd1"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_8_6",
+     "pos": {
+      "x": 189.75,
+      "y": 31.75
+     },
+     "uuid": "641ff087-6351-4c77-a7e7-476d89bbdfd1"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_8_7",
+     "pos": {
+      "x": 189.75,
+      "y": 32.5
+     },
+     "uuid": "72d519e9-b5fb-44c0-86b6-eb7870864f06"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_12_3",
+     "pos": {
+      "x": 237.5,
+      "y": 27.25
+     },
+     "uuid": "9563d3fd-51d5-48ee-a13c-5a63aa5c4863"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_12_2",
+     "pos": {
+      "x": 236.75,
+      "y": 27.25
+     },
+     "uuid": "ceafe0ca-a4cf-4c98-9a5d-a9007dac5ff2"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_12_3",
+     "pos": {
+      "x": 237.5,
+      "y": 27.25
+     },
+     "uuid": "9563d3fd-51d5-48ee-a13c-5a63aa5c4863"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_12_4",
+     "pos": {
+      "x": 238.25,
+      "y": 27.25
+     },
+     "uuid": "e9752e02-5389-464a-be43-77d526fcb2f7"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_6_4",
+     "pos": {
+      "x": 165.75,
+      "y": 107.75
+     },
+     "uuid": "29846dac-23fe-4e6e-b45c-427c2aeec9da"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_6_3",
+     "pos": {
+      "x": 166.5,
+      "y": 107.75
+     },
+     "uuid": "98128845-47fb-41f9-9d36-e899aa02360a"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_6_5",
+     "pos": {
+      "x": 165.0,
+      "y": 107.75
+     },
+     "uuid": "23c0b3c5-aab5-4952-99ef-fa0cc75ed97d"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_6_4",
+     "pos": {
+      "x": 165.75,
+      "y": 107.75
+     },
+     "uuid": "29846dac-23fe-4e6e-b45c-427c2aeec9da"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_5_8",
+     "pos": {
+      "x": 102.75,
+      "y": 107.75
+     },
+     "uuid": "46929420-29bc-4022-acbe-13b02462d667"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_5_7",
+     "pos": {
+      "x": 103.5,
+      "y": 107.75
+     },
+     "uuid": "5de8f142-e3e5-46b9-8078-3228f56c3327"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_5_8",
+     "pos": {
+      "x": 102.75,
+      "y": 107.75
+     },
+     "uuid": "46929420-29bc-4022-acbe-13b02462d667"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_5_9",
+     "pos": {
+      "x": 102.0,
+      "y": 107.75
+     },
+     "uuid": "ba110bef-4add-4484-ac7a-5378e2de7bf6"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_18_6",
+     "pos": {
+      "x": 192.25,
+      "y": 79.25
+     },
+     "uuid": "64ca6edb-44f8-4f69-a81c-e0246c03d784"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_18_7",
+     "pos": {
+      "x": 192.25,
+      "y": 78.5
+     },
+     "uuid": "aa6f4d17-361f-4e17-8de8-a7c96b07669a"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_1_6",
+     "pos": {
+      "x": 31.75,
+      "y": 27.25
+     },
+     "uuid": "d252aefb-2a53-47a3-b138-f6652495f26e"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_1_7",
+     "pos": {
+      "x": 32.5,
+      "y": 27.25
+     },
+     "uuid": "dbeb3cb1-c23c-45c6-8e5d-cf8b4af3e9a7"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_10_3",
+     "pos": {
+      "x": 189.75,
+      "y": 78.5
+     },
+     "uuid": "7a35611e-805a-4a95-a4c7-e1cddd216092"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_10_2",
+     "pos": {
+      "x": 189.75,
+      "y": 77.75
+     },
+     "uuid": "a5a175ff-fe89-4a26-8bab-556aa6855859"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_10_3",
+     "pos": {
+      "x": 189.75,
+      "y": 78.5
+     },
+     "uuid": "7a35611e-805a-4a95-a4c7-e1cddd216092"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_10_4",
+     "pos": {
+      "x": 189.75,
+      "y": 79.25
+     },
+     "uuid": "ca8f22c9-62ef-4e78-bdea-8f9483620535"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_13_3",
+     "pos": {
+      "x": 192.25,
+      "y": 56.5
+     },
+     "uuid": "75cea4ce-a5d3-43ca-ba0c-448b16e24d23"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_13_4",
+     "pos": {
+      "x": 192.25,
+      "y": 55.75
+     },
+     "uuid": "d403c728-ba16-459b-8247-cb66d66a3c36"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_13_5",
+     "pos": {
+      "x": 192.25,
+      "y": 55.0
+     },
+     "uuid": "7741d526-d4e7-4231-a745-96576e0b4978"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_13_4",
+     "pos": {
+      "x": 192.25,
+      "y": 55.75
+     },
+     "uuid": "d403c728-ba16-459b-8247-cb66d66a3c36"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_17_6",
+     "pos": {
+      "x": 192.25,
+      "y": 103.25
+     },
+     "uuid": "0377f631-16e8-4dba-97f6-f7e9418211ee"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_17_5",
+     "pos": {
+      "x": 192.25,
+      "y": 104.0
+     },
+     "uuid": "b976b7a1-b121-4aaa-8bc6-1fc3109c1ea1"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_7_6",
+     "pos": {
+      "x": 189.75,
+      "y": 55.75
+     },
+     "uuid": "0f516069-8a4f-4f5f-85b0-75ce14fee438"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_7_5",
+     "pos": {
+      "x": 189.75,
+      "y": 55.0
+     },
+     "uuid": "d68184ac-925f-4dca-bd73-f240ec6bc8e5"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_7_6",
+     "pos": {
+      "x": 189.75,
+      "y": 55.75
+     },
+     "uuid": "0f516069-8a4f-4f5f-85b0-75ce14fee438"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_7_7",
+     "pos": {
+      "x": 189.75,
+      "y": 56.5
+     },
+     "uuid": "24ac3688-2c1f-4582-ae66-076744d07a43"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_1_4",
+     "pos": {
+      "x": 30.25,
+      "y": 27.25
+     },
+     "uuid": "7f826e2d-b36d-4189-8249-8419d5facd23"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_1_5",
+     "pos": {
+      "x": 31.0,
+      "y": 27.25
+     },
+     "uuid": "c8eb3ec2-7a82-444c-9921-0f08e339bddf"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_1_3",
+     "pos": {
+      "x": 29.5,
+      "y": 27.25
+     },
+     "uuid": "4f2704b5-5fcd-4f66-a010-16c89f79ca14"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_1_4",
+     "pos": {
+      "x": 30.25,
+      "y": 27.25
+     },
+     "uuid": "7f826e2d-b36d-4189-8249-8419d5facd23"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_6_1",
+     "pos": {
+      "x": 168.0,
+      "y": 107.75
+     },
+     "uuid": "84652f1d-a38d-4249-92f3-ea16f5d42f1c"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_6_2",
+     "pos": {
+      "x": 167.25,
+      "y": 107.75
+     },
+     "uuid": "ef6ead0a-099f-4a16-8b67-36f7d1df69d4"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_2_5",
+     "pos": {
+      "x": 86.0,
+      "y": 27.25
+     },
+     "uuid": "30da127a-bb01-4b4a-b70b-53d7ebe34044"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_2_4",
+     "pos": {
+      "x": 85.25,
+      "y": 27.25
+     },
+     "uuid": "394a1cda-46b7-4764-a742-0ef950ac371a"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_2_5",
+     "pos": {
+      "x": 86.0,
+      "y": 27.25
+     },
+     "uuid": "30da127a-bb01-4b4a-b70b-53d7ebe34044"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_2_6",
+     "pos": {
+      "x": 86.75,
+      "y": 27.25
+     },
+     "uuid": "36d91168-75aa-4936-a068-966e4c439690"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_1_5",
+     "pos": {
+      "x": 31.0,
+      "y": 27.25
+     },
+     "uuid": "c8eb3ec2-7a82-444c-9921-0f08e339bddf"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_1_6",
+     "pos": {
+      "x": 31.75,
+      "y": 27.25
+     },
+     "uuid": "d252aefb-2a53-47a3-b138-f6652495f26e"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_13_7",
+     "pos": {
+      "x": 192.25,
+      "y": 53.5
+     },
+     "uuid": "4b4bf2be-9b6d-4a97-b40e-d359d0ae333b"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_13_8",
+     "pos": {
+      "x": 192.25,
+      "y": 52.75
+     },
+     "uuid": "f28183a1-a7f0-4790-afc4-4ebbb930d845"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_13_7",
+     "pos": {
+      "x": 192.25,
+      "y": 53.5
+     },
+     "uuid": "4b4bf2be-9b6d-4a97-b40e-d359d0ae333b"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_13_6",
+     "pos": {
+      "x": 192.25,
+      "y": 54.25
+     },
+     "uuid": "61f61ad4-c4b8-494f-924f-f338dff5bce3"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_16_3",
+     "pos": {
+      "x": 240.5,
+      "y": 107.75
+     },
+     "uuid": "0531d988-c7d7-464e-8283-9af687550280"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_16_2",
+     "pos": {
+      "x": 241.25,
+      "y": 107.75
+     },
+     "uuid": "98be42a1-d727-4fcd-95f6-963dca68e0db"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_5_3",
+     "pos": {
+      "x": 106.5,
+      "y": 107.75
+     },
+     "uuid": "15e188ec-c4a1-4b47-b011-4420a9ab94e7"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_5_4",
+     "pos": {
+      "x": 105.75,
+      "y": 107.75
+     },
+     "uuid": "de834b74-afeb-4469-9379-3a81ed3f7676"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_5_3",
+     "pos": {
+      "x": 106.5,
+      "y": 107.75
+     },
+     "uuid": "15e188ec-c4a1-4b47-b011-4420a9ab94e7"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_5_2",
+     "pos": {
+      "x": 107.25,
+      "y": 107.75
+     },
+     "uuid": "2b04ea8c-4699-4d9d-8c2a-a3b3c5b961d5"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_10_9",
+     "pos": {
+      "x": 189.75,
+      "y": 83.0
+     },
+     "uuid": "23076a0a-c84b-4c04-90cc-f69cdc31fbfc"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_10_8",
+     "pos": {
+      "x": 189.75,
+      "y": 82.25
+     },
+     "uuid": "d27907f4-7fd1-4f8b-b7b5-3c54f50c69f2"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_7_2",
+     "pos": {
+      "x": 189.75,
+      "y": 52.75
+     },
+     "uuid": "0b6e93b7-a7ba-4487-9dbd-a62da5b96d7e"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_7_1",
+     "pos": {
+      "x": 189.75,
+      "y": 52.0
+     },
+     "uuid": "bae9bba5-89e3-4cda-a81f-b09f72cea083"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_4_5",
+     "pos": {
+      "x": 45.0,
+      "y": 107.75
+     },
+     "uuid": "3a99a3ba-c4e8-46ab-a003-a0cc914dc42e"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_4_4",
+     "pos": {
+      "x": 45.75,
+      "y": 107.75
+     },
+     "uuid": "8876067a-c4c7-4a8d-9310-389e4d440083"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_4_6",
+     "pos": {
+      "x": 44.25,
+      "y": 107.75
+     },
+     "uuid": "18583b70-6281-4d02-b341-4e97b4cd3333"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_4_5",
+     "pos": {
+      "x": 45.0,
+      "y": 107.75
+     },
+     "uuid": "3a99a3ba-c4e8-46ab-a003-a0cc914dc42e"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_15_4",
+     "pos": {
+      "x": 209.75,
+      "y": 107.75
+     },
+     "uuid": "99602e06-8435-48b9-b1c6-97847e5189d3"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_15_5",
+     "pos": {
+      "x": 209.0,
+      "y": 107.75
+     },
+     "uuid": "e75587ea-5c94-4cde-9aa1-de6aa7d4261e"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_15_6",
+     "pos": {
+      "x": 208.25,
+      "y": 107.75
+     },
+     "uuid": "2239e014-6f68-4171-90e8-b0faae525797"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_15_5",
+     "pos": {
+      "x": 209.0,
+      "y": 107.75
+     },
+     "uuid": "e75587ea-5c94-4cde-9aa1-de6aa7d4261e"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_9_4",
+     "pos": {
+      "x": 189.75,
+      "y": 103.25
+     },
+     "uuid": "bdcae298-0135-46f2-9126-9f90b6868f61"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_9_3",
+     "pos": {
+      "x": 189.75,
+      "y": 102.5
+     },
+     "uuid": "e6792a9b-75cc-476a-9867-820c17c0223a"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_1_1",
+     "pos": {
+      "x": 28.0,
+      "y": 27.25
+     },
+     "uuid": "5027fc79-13af-4709-a2e8-e033f42c100e"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_1_2",
+     "pos": {
+      "x": 28.75,
+      "y": 27.25
+     },
+     "uuid": "7a6b109a-523a-49b3-8109-a26c020e5e3d"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_1_3",
+     "pos": {
+      "x": 29.5,
+      "y": 27.25
+     },
+     "uuid": "4f2704b5-5fcd-4f66-a010-16c89f79ca14"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_1_2",
+     "pos": {
+      "x": 28.75,
+      "y": 27.25
+     },
+     "uuid": "7a6b109a-523a-49b3-8109-a26c020e5e3d"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_6_8",
+     "pos": {
+      "x": 162.75,
+      "y": 107.75
+     },
+     "uuid": "d88fcef7-4834-4d2f-ab5b-792640e6e7cf"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_6_7",
+     "pos": {
+      "x": 163.5,
+      "y": 107.75
+     },
+     "uuid": "dbbea7a8-0b4d-4b22-97fe-d399e9f3062c"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_3_2",
+     "pos": {
+      "x": 153.75,
+      "y": 27.25
+     },
+     "uuid": "723b3bfa-594b-488b-901c-fc0c1ae927bd"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_3_1",
+     "pos": {
+      "x": 153.0,
+      "y": 27.25
+     },
+     "uuid": "fa6cc6c4-0bcf-424c-a1af-6d7ca78ae63a"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_11_1",
+     "pos": {
+      "x": 206.0,
+      "y": 27.25
+     },
+     "uuid": "2b2a160b-0c86-40b9-aed4-632003447f33"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_11_2",
+     "pos": {
+      "x": 206.75,
+      "y": 27.25
+     },
+     "uuid": "f4b8849d-e591-4052-94e9-fedf22872fb5"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_13_3",
+     "pos": {
+      "x": 192.25,
+      "y": 56.5
+     },
+     "uuid": "75cea4ce-a5d3-43ca-ba0c-448b16e24d23"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_13_2",
+     "pos": {
+      "x": 192.25,
+      "y": 57.25
+     },
+     "uuid": "ae1ab0b8-a7c5-42e9-80fe-86c2e04b8357"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_4_6",
+     "pos": {
+      "x": 44.25,
+      "y": 107.75
+     },
+     "uuid": "18583b70-6281-4d02-b341-4e97b4cd3333"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_4_7",
+     "pos": {
+      "x": 43.5,
+      "y": 107.75
+     },
+     "uuid": "8864c798-c8a8-48ef-8cbc-704ad00244bf"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_8_1",
+     "pos": {
+      "x": 189.75,
+      "y": 28.0
+     },
+     "uuid": "810eeb6a-0dd5-473b-8f46-ce00ab255412"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_8_2",
+     "pos": {
+      "x": 189.75,
+      "y": 28.75
+     },
+     "uuid": "e7c12629-1823-4067-93a5-91a630f1e289"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_4_8",
+     "pos": {
+      "x": 42.75,
+      "y": 107.75
+     },
+     "uuid": "27a44676-07b0-46fc-9a1d-bb4e8927781f"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_4_9",
+     "pos": {
+      "x": 42.0,
+      "y": 107.75
+     },
+     "uuid": "ad103a18-3e61-4c0d-8867-66331cd87db5"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_10_2",
+     "pos": {
+      "x": 189.75,
+      "y": 77.75
+     },
+     "uuid": "a5a175ff-fe89-4a26-8bab-556aa6855859"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_10_1",
+     "pos": {
+      "x": 189.75,
+      "y": 77.0
+     },
+     "uuid": "cab23247-d116-4881-813c-5a5746ce4d95"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_10_7",
+     "pos": {
+      "x": 189.75,
+      "y": 81.5
+     },
+     "uuid": "337b74a3-455f-4c9b-b983-fa9508be9535"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_10_6",
+     "pos": {
+      "x": 189.75,
+      "y": 80.75
+     },
+     "uuid": "57e8e5a1-e5d6-4df9-8512-d8da7cc92923"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_2_3",
+     "pos": {
+      "x": 84.5,
+      "y": 27.25
+     },
+     "uuid": "36204cad-2d8f-43e5-8fb4-365484b02b8f"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_2_4",
+     "pos": {
+      "x": 85.25,
+      "y": 27.25
+     },
+     "uuid": "394a1cda-46b7-4764-a742-0ef950ac371a"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_2_3",
+     "pos": {
+      "x": 84.5,
+      "y": 27.25
+     },
+     "uuid": "36204cad-2d8f-43e5-8fb4-365484b02b8f"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_2_2",
+     "pos": {
+      "x": 83.75,
+      "y": 27.25
+     },
+     "uuid": "f42d1ce3-b0ec-4bf3-8253-f86bc7fef195"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_12_5",
+     "pos": {
+      "x": 239.0,
+      "y": 27.25
+     },
+     "uuid": "d76a28f7-a2f6-479d-94b9-3d4d1cd57786"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_12_4",
+     "pos": {
+      "x": 238.25,
+      "y": 27.25
+     },
+     "uuid": "e9752e02-5389-464a-be43-77d526fcb2f7"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_5_5",
+     "pos": {
+      "x": 105.0,
+      "y": 107.75
+     },
+     "uuid": "642edd5f-c281-420a-8d28-84bb32e8dc4c"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_5_4",
+     "pos": {
+      "x": 105.75,
+      "y": 107.75
+     },
+     "uuid": "de834b74-afeb-4469-9379-3a81ed3f7676"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_15_9",
+     "pos": {
+      "x": 206.0,
+      "y": 107.75
+     },
+     "uuid": "0e29350c-e243-40a0-bbac-16e112531b08"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_15_8",
+     "pos": {
+      "x": 206.75,
+      "y": 107.75
+     },
+     "uuid": "9a953101-bcfa-4585-ab9a-e9827669df11"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_15_3",
+     "pos": {
+      "x": 210.5,
+      "y": 107.75
+     },
+     "uuid": "1fbd81cb-c67d-410c-bcba-a007eb46a461"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_15_2",
+     "pos": {
+      "x": 211.25,
+      "y": 107.75
+     },
+     "uuid": "30afb93c-9bbd-4b79-ba5f-d656a8ecd896"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_15_3",
+     "pos": {
+      "x": 210.5,
+      "y": 107.75
+     },
+     "uuid": "1fbd81cb-c67d-410c-bcba-a007eb46a461"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_15_4",
+     "pos": {
+      "x": 209.75,
+      "y": 107.75
+     },
+     "uuid": "99602e06-8435-48b9-b1c6-97847e5189d3"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_16_2",
+     "pos": {
+      "x": 241.25,
+      "y": 107.75
+     },
+     "uuid": "98be42a1-d727-4fcd-95f6-963dca68e0db"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_16_1",
+     "pos": {
+      "x": 242.0,
+      "y": 107.75
+     },
+     "uuid": "f082f083-6507-4467-b903-71b0008815d3"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_14_1",
+     "pos": {
+      "x": 192.25,
+      "y": 34.0
+     },
+     "uuid": "3fffffb4-2377-45c5-a5a4-3212aa2a03c2"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_14_2",
+     "pos": {
+      "x": 192.25,
+      "y": 33.25
+     },
+     "uuid": "7a759fa9-eb9c-4f44-8fdd-8396273acefe"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_14_3",
+     "pos": {
+      "x": 192.25,
+      "y": 32.5
+     },
+     "uuid": "2afbc0df-1827-4dae-bb04-8d5072a9052f"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_14_2",
+     "pos": {
+      "x": 192.25,
+      "y": 33.25
+     },
+     "uuid": "7a759fa9-eb9c-4f44-8fdd-8396273acefe"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_8_4",
+     "pos": {
+      "x": 189.75,
+      "y": 30.25
+     },
+     "uuid": "2e915061-785c-4288-a833-db5cb09fe6bb"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_8_5",
+     "pos": {
+      "x": 189.75,
+      "y": 31.0
+     },
+     "uuid": "4e9df6e8-faed-46f6-8868-95bec8eee5d7"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_11_3",
+     "pos": {
+      "x": 207.5,
+      "y": 27.25
+     },
+     "uuid": "e7576173-6a62-4510-bab6-57f96eeb8a3e"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_11_2",
+     "pos": {
+      "x": 206.75,
+      "y": 27.25
+     },
+     "uuid": "f4b8849d-e591-4052-94e9-fedf22872fb5"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_8_8",
+     "pos": {
+      "x": 189.75,
+      "y": 33.25
+     },
+     "uuid": "2baf7385-71ae-4bfd-abd9-ca03f09eabab"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_8_7",
+     "pos": {
+      "x": 189.75,
+      "y": 32.5
+     },
+     "uuid": "72d519e9-b5fb-44c0-86b6-eb7870864f06"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_10_7",
+     "pos": {
+      "x": 189.75,
+      "y": 81.5
+     },
+     "uuid": "337b74a3-455f-4c9b-b983-fa9508be9535"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_10_8",
+     "pos": {
+      "x": 189.75,
+      "y": 82.25
+     },
+     "uuid": "d27907f4-7fd1-4f8b-b7b5-3c54f50c69f2"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_12_6",
+     "pos": {
+      "x": 239.75,
+      "y": 27.25
+     },
+     "uuid": "aaf9890b-027b-4b9f-8d3f-4f00f2be33df"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_12_5",
+     "pos": {
+      "x": 239.0,
+      "y": 27.25
+     },
+     "uuid": "d76a28f7-a2f6-479d-94b9-3d4d1cd57786"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_6_7",
+     "pos": {
+      "x": 163.5,
+      "y": 107.75
+     },
+     "uuid": "dbbea7a8-0b4d-4b22-97fe-d399e9f3062c"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_6_6",
+     "pos": {
+      "x": 164.25,
+      "y": 107.75
+     },
+     "uuid": "fdfe3cc8-a8ed-4974-a461-475d1beb0ee2"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_6_5",
+     "pos": {
+      "x": 165.0,
+      "y": 107.75
+     },
+     "uuid": "23c0b3c5-aab5-4952-99ef-fa0cc75ed97d"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_6_6",
+     "pos": {
+      "x": 164.25,
+      "y": 107.75
+     },
+     "uuid": "fdfe3cc8-a8ed-4974-a461-475d1beb0ee2"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_17_2",
+     "pos": {
+      "x": 192.25,
+      "y": 106.25
+     },
+     "uuid": "6186b09e-5415-46be-ad56-99f25f73c2fe"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_17_3",
+     "pos": {
+      "x": 192.25,
+      "y": 105.5
+     },
+     "uuid": "a80a2922-e883-44f5-9603-cf825745bbb8"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_3_7",
+     "pos": {
+      "x": 157.5,
+      "y": 27.25
+     },
+     "uuid": "487b9741-41d7-499f-959c-e1416424fcd2"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_3_6",
+     "pos": {
+      "x": 156.75,
+      "y": 27.25
+     },
+     "uuid": "ecc80b0a-d984-4259-a87d-51f8fc826d4b"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_5_1",
+     "pos": {
+      "x": 108.0,
+      "y": 107.75
+     },
+     "uuid": "1dc2747e-a6de-454f-a603-aab460512a29"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_5_2",
+     "pos": {
+      "x": 107.25,
+      "y": 107.75
+     },
+     "uuid": "2b04ea8c-4699-4d9d-8c2a-a3b3c5b961d5"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_6_3",
+     "pos": {
+      "x": 166.5,
+      "y": 107.75
+     },
+     "uuid": "98128845-47fb-41f9-9d36-e899aa02360a"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_6_2",
+     "pos": {
+      "x": 167.25,
+      "y": 107.75
+     },
+     "uuid": "ef6ead0a-099f-4a16-8b67-36f7d1df69d4"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_9_2",
+     "pos": {
+      "x": 189.75,
+      "y": 101.75
+     },
+     "uuid": "2510f118-e726-4697-87aa-bb007a3d6c59"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_9_3",
+     "pos": {
+      "x": 189.75,
+      "y": 102.5
+     },
+     "uuid": "e6792a9b-75cc-476a-9867-820c17c0223a"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_9_1",
+     "pos": {
+      "x": 189.75,
+      "y": 101.0
+     },
+     "uuid": "12f85ebe-aee2-4136-91bd-c5ea87da91ed"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_9_2",
+     "pos": {
+      "x": 189.75,
+      "y": 101.75
+     },
+     "uuid": "2510f118-e726-4697-87aa-bb007a3d6c59"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_3_4",
+     "pos": {
+      "x": 155.25,
+      "y": 27.25
+     },
+     "uuid": "096f5a87-886d-4a3e-985a-a9a3b5662c2f"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_3_5",
+     "pos": {
+      "x": 156.0,
+      "y": 27.25
+     },
+     "uuid": "27d32e3a-7fd4-4a51-9537-2b05bb046398"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_11_9",
+     "pos": {
+      "x": 212.0,
+      "y": 27.25
+     },
+     "uuid": "bb66427c-2562-4f98-9f39-a2bcc4040815"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_11_8",
+     "pos": {
+      "x": 211.25,
+      "y": 27.25
+     },
+     "uuid": "dd4022cd-8af2-497c-9482-393922ec219a"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_5_5",
+     "pos": {
+      "x": 105.0,
+      "y": 107.75
+     },
+     "uuid": "642edd5f-c281-420a-8d28-84bb32e8dc4c"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_5_6",
+     "pos": {
+      "x": 104.25,
+      "y": 107.75
+     },
+     "uuid": "c2a0c7b7-d4f1-46e3-b3eb-e5eaf31037bf"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_14_8",
+     "pos": {
+      "x": 192.25,
+      "y": 28.75
+     },
+     "uuid": "3bf3e940-cb05-477c-8f8d-e4c3c2137e0e"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_14_9",
+     "pos": {
+      "x": 192.25,
+      "y": 28.0
+     },
+     "uuid": "90c781ed-eb63-4f0b-9b5d-fbea6e906b86"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_3_5",
+     "pos": {
+      "x": 156.0,
+      "y": 27.25
+     },
+     "uuid": "27d32e3a-7fd4-4a51-9537-2b05bb046398"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_3_6",
+     "pos": {
+      "x": 156.75,
+      "y": 27.25
+     },
+     "uuid": "ecc80b0a-d984-4259-a87d-51f8fc826d4b"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_13_6",
+     "pos": {
+      "x": 192.25,
+      "y": 54.25
+     },
+     "uuid": "61f61ad4-c4b8-494f-924f-f338dff5bce3"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_13_5",
+     "pos": {
+      "x": 192.25,
+      "y": 55.0
+     },
+     "uuid": "7741d526-d4e7-4231-a745-96576e0b4978"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_4_1",
+     "pos": {
+      "x": 48.0,
+      "y": 107.75
+     },
+     "uuid": "a4492b1a-8d7d-45be-a541-eee7309a461a"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_4_2",
+     "pos": {
+      "x": 47.25,
+      "y": 107.75
+     },
+     "uuid": "ae5804a2-0d16-42a7-9f0e-d25b04ee9378"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_9_6",
+     "pos": {
+      "x": 189.75,
+      "y": 104.75
+     },
+     "uuid": "c1528307-20c6-4437-872c-1c1bb69ccadd"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_9_7",
+     "pos": {
+      "x": 189.75,
+      "y": 105.5
+     },
+     "uuid": "d6ed5b18-7ddb-417d-81ec-a4605d469609"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_2_6",
+     "pos": {
+      "x": 86.75,
+      "y": 27.25
+     },
+     "uuid": "36d91168-75aa-4936-a068-966e4c439690"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_2_7",
+     "pos": {
+      "x": 87.5,
+      "y": 27.25
+     },
+     "uuid": "e8bc008c-a4ca-4fa0-9e22-217ca11a0a62"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_15_7",
+     "pos": {
+      "x": 207.5,
+      "y": 107.75
+     },
+     "uuid": "206add77-4b63-4727-b47b-d6af03226a05"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_15_6",
+     "pos": {
+      "x": 208.25,
+      "y": 107.75
+     },
+     "uuid": "2239e014-6f68-4171-90e8-b0faae525797"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_2_8",
+     "pos": {
+      "x": 88.25,
+      "y": 27.25
+     },
+     "uuid": "90ee1c36-3d85-4183-b70d-95f47440a1c3"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_2_7",
+     "pos": {
+      "x": 87.5,
+      "y": 27.25
+     },
+     "uuid": "e8bc008c-a4ca-4fa0-9e22-217ca11a0a62"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_7_4",
+     "pos": {
+      "x": 189.75,
+      "y": 54.25
+     },
+     "uuid": "6ab01927-367c-44b8-8cfd-5eaba099ae04"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_7_5",
+     "pos": {
+      "x": 189.75,
+      "y": 55.0
+     },
+     "uuid": "d68184ac-925f-4dca-bd73-f240ec6bc8e5"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_5_7",
+     "pos": {
+      "x": 103.5,
+      "y": 107.75
+     },
+     "uuid": "5de8f142-e3e5-46b9-8078-3228f56c3327"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_5_6",
+     "pos": {
+      "x": 104.25,
+      "y": 107.75
+     },
+     "uuid": "c2a0c7b7-d4f1-46e3-b3eb-e5eaf31037bf"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_18_2",
+     "pos": {
+      "x": 192.25,
+      "y": 82.25
+     },
+     "uuid": "b37fc220-b6a8-4619-b425-02233a4f4434"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_18_1",
+     "pos": {
+      "x": 192.25,
+      "y": 83.0
+     },
+     "uuid": "ea24e05d-9ffd-41d6-acd8-5a27d0b67390"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_14_6",
+     "pos": {
+      "x": 192.25,
+      "y": 30.25
+     },
+     "uuid": "e9345e04-d7fa-464d-b7af-c1285ef7fada"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_14_5",
+     "pos": {
+      "x": 192.25,
+      "y": 31.0
+     },
+     "uuid": "fc1f688a-2593-4266-ad79-8bd868a45ede"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_14_3",
+     "pos": {
+      "x": 192.25,
+      "y": 32.5
+     },
+     "uuid": "2afbc0df-1827-4dae-bb04-8d5072a9052f"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_14_4",
+     "pos": {
+      "x": 192.25,
+      "y": 31.75
+     },
+     "uuid": "45082dcc-c4ae-44fd-837e-1ae33938ef71"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_7_8",
+     "pos": {
+      "x": 189.75,
+      "y": 57.25
+     },
+     "uuid": "4b8b2f4a-685d-481a-a687-0c43b59dfb4e"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_7_9",
+     "pos": {
+      "x": 189.75,
+      "y": 58.0
+     },
+     "uuid": "774ec930-a6c1-46ef-aa13-f87531ebc19a"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_7_7",
+     "pos": {
+      "x": 189.75,
+      "y": 56.5
+     },
+     "uuid": "24ac3688-2c1f-4582-ae66-076744d07a43"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_7_8",
+     "pos": {
+      "x": 189.75,
+      "y": 57.25
+     },
+     "uuid": "4b8b2f4a-685d-481a-a687-0c43b59dfb4e"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_17_8",
+     "pos": {
+      "x": 192.25,
+      "y": 101.75
+     },
+     "uuid": "4e30309a-15dc-46e8-a2d8-4ea694580ffd"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_17_9",
+     "pos": {
+      "x": 192.25,
+      "y": 101.0
+     },
+     "uuid": "95e4c842-6eff-42b1-9bbd-af3c5acf385d"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_13_1",
+     "pos": {
+      "x": 192.25,
+      "y": 58.0
+     },
+     "uuid": "19617cfe-aee3-4c20-8f64-421458e2132d"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_13_2",
+     "pos": {
+      "x": 192.25,
+      "y": 57.25
+     },
+     "uuid": "ae1ab0b8-a7c5-42e9-80fe-86c2e04b8357"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_12_1",
+     "pos": {
+      "x": 236.0,
+      "y": 27.25
+     },
+     "uuid": "77bfac15-80a6-4774-bdfd-f7b1ef91ebf1"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_12_2",
+     "pos": {
+      "x": 236.75,
+      "y": 27.25
+     },
+     "uuid": "ceafe0ca-a4cf-4c98-9a5d-a9007dac5ff2"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_2_9",
+     "pos": {
+      "x": 89.0,
+      "y": 27.25
+     },
+     "uuid": "5039fa36-b8d6-4b13-befc-389f52fd2204"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_2_8",
+     "pos": {
+      "x": 88.25,
+      "y": 27.25
+     },
+     "uuid": "90ee1c36-3d85-4183-b70d-95f47440a1c3"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_16_5",
+     "pos": {
+      "x": 239.0,
+      "y": 107.75
+     },
+     "uuid": "6bb748b2-2206-4f56-b9f5-dfaf374fd81f"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_16_6",
+     "pos": {
+      "x": 238.25,
+      "y": 107.75
+     },
+     "uuid": "847ccfc9-6a17-488c-be27-3134c3921d27"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_15_7",
+     "pos": {
+      "x": 207.5,
+      "y": 107.75
+     },
+     "uuid": "206add77-4b63-4727-b47b-d6af03226a05"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_15_8",
+     "pos": {
+      "x": 206.75,
+      "y": 107.75
+     },
+     "uuid": "9a953101-bcfa-4585-ab9a-e9827669df11"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_12_9",
+     "pos": {
+      "x": 242.0,
+      "y": 27.25
+     },
+     "uuid": "13ee3970-da1d-4f7e-82df-61242086d729"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_12_8",
+     "pos": {
+      "x": 241.25,
+      "y": 27.25
+     },
+     "uuid": "7475d071-48a4-4d18-b581-8d5b89cc46d3"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_4_8",
+     "pos": {
+      "x": 42.75,
+      "y": 107.75
+     },
+     "uuid": "27a44676-07b0-46fc-9a1d-bb4e8927781f"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_4_7",
+     "pos": {
+      "x": 43.5,
+      "y": 107.75
+     },
+     "uuid": "8864c798-c8a8-48ef-8cbc-704ad00244bf"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_14_4",
+     "pos": {
+      "x": 192.25,
+      "y": 31.75
+     },
+     "uuid": "45082dcc-c4ae-44fd-837e-1ae33938ef71"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_14_5",
+     "pos": {
+      "x": 192.25,
+      "y": 31.0
+     },
+     "uuid": "fc1f688a-2593-4266-ad79-8bd868a45ede"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_18_5",
+     "pos": {
+      "x": 192.25,
+      "y": 80.0
+     },
+     "uuid": "44384872-7eb7-41f3-8c69-8be9dc839e34"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_18_4",
+     "pos": {
+      "x": 192.25,
+      "y": 80.75
+     },
+     "uuid": "c5f6f29f-2d0a-4747-b105-8d1a29f8430f"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_8_8",
+     "pos": {
+      "x": 189.75,
+      "y": 33.25
+     },
+     "uuid": "2baf7385-71ae-4bfd-abd9-ca03f09eabab"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_8_9",
+     "pos": {
+      "x": 189.75,
+      "y": 34.0
+     },
+     "uuid": "2e7cfc1f-63f8-46f6-be77-905844c9f692"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_2_1",
+     "pos": {
+      "x": 83.0,
+      "y": 27.25
+     },
+     "uuid": "a533d57c-0a25-49fe-a27c-f4e81aa968dc"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_2_2",
+     "pos": {
+      "x": 83.75,
+      "y": 27.25
+     },
+     "uuid": "f42d1ce3-b0ec-4bf3-8253-f86bc7fef195"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_18_5",
+     "pos": {
+      "x": 192.25,
+      "y": 80.0
+     },
+     "uuid": "44384872-7eb7-41f3-8c69-8be9dc839e34"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_18_6",
+     "pos": {
+      "x": 192.25,
+      "y": 79.25
+     },
+     "uuid": "64ca6edb-44f8-4f69-a81c-e0246c03d784"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  },
+  {
+   "description": "Drilled hole too close to other hole (board setup constraints min 0.4995 mm; actual 0.2500 mm)",
+   "items": [
+    {
+     "description": "NPTH pad of KiKit_MB_11_5",
+     "pos": {
+      "x": 209.0,
+      "y": 27.25
+     },
+     "uuid": "753c896a-8090-4848-b02c-ab2b0126fcea"
+    },
+    {
+     "description": "NPTH pad of KiKit_MB_11_6",
+     "pos": {
+      "x": 209.75,
+      "y": 27.25
+     },
+     "uuid": "978a2231-4b96-4f67-a64a-e943a854f092"
+    }
+   ],
+   "severity": "warning",
+   "type": "hole_to_hole"
+  }
+ ]
+}

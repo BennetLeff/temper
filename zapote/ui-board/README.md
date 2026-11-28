@@ -8,14 +8,15 @@ The UI board of the induction cooktop: one PCB parallel to the fascia, 170 x 81 
 - an MCP23S08 SPI expander (buttons, sensor select and ALERT, buzzer, TMP122 select), a TMP122 temperature sensor and a self-oscillating 85 C buzzer (U28);
 - one 12-way JST XH jumper (J7, 120 mm) to controller J7 (`../controller`, DECISIONS C26), **pin map unchanged**.
 
-**Status:** schematic source, frozen netlist, BOM with LCSC numbers, calcs, an automated verifier with mutation tests, a mechanical floorplan against enclosure R41 and a reply to the owned-controls requirements ([REPLY-TO-OWNED-CONTROLS.md](REPLY-TO-OWNED-CONTROLS.md)). **No layout.** Not fabricated, no physical test. Open items are U32 in [DECISIONS.md](DECISIONS.md).
+**Status:** schematic source, frozen netlist, BOM with LCSC numbers (100 % JLC-assembled; the tact through JLC Global Sourcing), calcs, an automated verifier with mutation tests, a mechanical floorplan against enclosure R41, a reply to the owned-controls requirements ([REPLY-TO-OWNED-CONTROLS.md](REPLY-TO-OWNED-CONTROLS.md)) and **layout L1 (2026-11-28): the UI board and the sensor tab, 4 layers, routed, on one 236 x 95 mm JLC panel, every layout gate passing** (DECISIONS U33, order package [ORDER.md](ORDER.md)). **Not reviewed yet** (independent layout review and pre-mortem pending), not ordered, not fabricated, no physical test. Open items are U32 in [DECISIONS.md](DECISIONS.md).
 
 ## Results (2026-10-12, revision 2)
 
 | | |
 |---|---|
-| Verification | **190 / 190 checks pass** (`evidence/verify.json`) |
-| Mutation tests | **38 / 38 caught**, each fails the check that owns it (`evidence/mutations.json`) |
+| Verification | **191 / 191 checks pass** (`evidence/verify.json`) |
+| Mutation tests | **40 / 40 caught**, each fails the check that owns it (`evidence/mutations.json`) |
+| Layout L1 | 4 layers JLC04161H-7628, HASL lead-free, tented vias; DRC 0 errors / 0 unconnected / 0 parity on ui, tab and panel; land + CPL 57/57; via-in-pad 0; floorplan 46/46 on the built boards (`evidence/layout/gates.json`) |
 | CS qualification | `CS_dev# = GPx OR NAND(CS_EXP#, CS_OLED#)`: selected only for GPx = 0, CS_EXP# = 1, CS_OLED# = 1 (8-row table per device from the netlist); deselected at reset; MISO high-Z unless qualified-selected |
 | Select / release timing | CS_dev# moves within 18.8 ns of CS_EXP#; margins 936 ns (tsu_cs 45 ns) and 31 ns before the first expander clock |
 | Sensor | TMAG5170A1, +/-100 mT, 16x averaging, XYZ continuous, 200 Hz reads at 1 to 2.5 MHz (5 MHz margin 13 ns) |
@@ -24,7 +25,7 @@ The UI board of the induction cooktop: one PCB parallel to the fascia, 170 x 81 
 | 5 V (J7.1) | 0.51 mA of 30 mA: unused |
 | Buzzer | GSD9605YB-5V2800 (85 C) at (u, v) = (-95.0, 24.0); predicted body 69.9 to 83.9 C |
 | Sensor datum | Hall centre (110.000, 53.000, w -4.00); tab front face w -4.78; steel keep-out R 25 |
-| BOM | 22 lines, 51 placements: 11 basic + 10 extended with LCSC, 1 consigned (tact, 0 stock at JLC) |
+| BOM | 22 lines, 51 placements per board set: 11 basic + 11 extended, all with LCSC codes (tact via JLC Global Sourcing); the panel adds a second tab: 57 placements |
 
 ## Layout of the unit
 
@@ -41,6 +42,10 @@ The UI board of the induction cooktop: one PCB parallel to the fascia, 170 x 81 
 | `tools/floorplan.py` | Board outline, holes, OLED, tact switches, J7 and J8, sensor tab, keep-outs, buzzer and Hall datums from the enclosure source; 47 checks; writes `evidence/floorplan.svg` and `.json` |
 | `tools/make_bom.py` | Builds the BOM JSON and CSV from the netlist and a part table; `--refresh` re-reads JLC stock and price (read-only) |
 | `tools/freeze.py`, `circuit_export.py`, `netlist.py` | Same as the controller unit's (build with pinned atopile 0.2.69, export, read the netlist) |
+| `layout/` | Layout source: `world.py` (frame, stack-up, rules, placement), `router.py` (the grid router), `build.py`, `schematic.py` (parity sheets), `panel.py` (KiKit), `fab.py` (Gerbers, BOM, CPL), `landcpl.py` + `fetch_pro_pads.py` (JLC footprint records and the CPL method), `gates.py`, `make.py`, `plot.py` |
+| `pcb/`, `panel/`, `fab/` | Built boards (`ui`, `tab`) with their parity sheets and vendored footprints; the panel; the upload files with `manifest.json` |
+| `evidence/layout/` | Gate results, DRC reports, route log, JLC footprint records (`jlc-pads/`) |
+| `ORDER.md` | Order package for the panel (not ordered) |
 | `REPLY-TO-OWNED-CONTROLS.md` | The answers to the five items requested in `UI-BOARD-REQUIREMENTS.md` |
 
 ## Build, freeze, verify
@@ -55,6 +60,8 @@ python3 tools/verify_ui.py         # evidence/verify.json; exit 1 on any failure
 python3 tools/mutate_ui.py         # evidence/mutations.json; exit 1 if a defect is not caught
 python3 tools/floorplan.py         # evidence/floorplan.svg
 python3 tools/make_bom.py --refresh  # re-read JLC stock and price and rewrite bom/ (read-only query)
+python3 layout/make.py             # layout: build + route + panel + fab + gates (KiCad 10, KiKit venv; about 40 s)
+python3 layout/make.py --gates     # the layout gates only, on the committed pcb/, panel/ and fab/
 ```
 
 The raw build is `uv tool run --offline --from atopile==0.2.69 ato --non-interactive build elec/src/ui_board.ato:UiBoard`. It emits only atopile's "Implicit Declaration" deprecation warnings for `override_net_name`, the same as the controller.
@@ -68,7 +75,7 @@ The raw build is `uv tool run --offline --from atopile==0.2.69 ato --non-interac
 - **Buzzer:** default off at reset, low-side N-FET, flyback, current in the allocation, rating at least 1 K above the predicted worst body temperature.
 - **Power:** budgets recomputed from the netlist (5 V at most 30 mA; 3V3 inside the controller allocation with at least 70 mA of headroom) and the calcs they come from.
 - **ESD:** the buttons and the tab inputs are clamped; no chassis, PE or fascia net exists on the board (the discharge path is mechanical). **OLED:** pin map, unused jumper pins open, RC reset.
-- **Decoupling:** each IC has its own 100 nF (`c_<name>` for `u_<name>`). **BOM:** every MPN has an LCSC code (the tact is the one named exception), stock and date recorded, CSV equal to JSON, designators equal to the netlist. **Floorplan** and **frozen freshness**.
+- **Decoupling:** each IC has its own 100 nF (`c_<name>` for `u_<name>`). **BOM:** every MPN has an LCSC code (no exception; Global Sourcing only where JLC stock is short, with a dated distributor read), stock and date recorded, CSV equal to JSON, designators equal to the netlist. **Floorplan** and **frozen freshness**.
 
 ## Mutation tests
 
@@ -76,4 +83,4 @@ Each mutation edits a copy of the netlist (or BOM, firmware map, resolved export
 
 ## Not verified here
 
-Marked in DECISIONS and the calcs: the SRV05-4 clamp voltage, the AWG28 and XH contact resistances, the ESP32 GPIO-matrix input delay, the sensor noise values (read from a plot), the buzzer's sound pressure at 3.3 V and its rating (listing only), the KSC2 drawing, footprint pad pairing and bounce time, the JST SH envelope, the 55 kHz stray field, the tab's temperature model, and the text of IEC 60335-1 and 60335-2-6 (not read; the STOP analysis is an engineering reading to confirm with the test lab).
+Marked in DECISIONS and the calcs: the SRV05-4 clamp voltage, the AWG28 and XH contact resistances, the ESP32 GPIO-matrix input delay, the sensor noise values (read from a plot), the buzzer's sound pressure at 3.3 V and its rating (listing only), the KSC2 bounce time (the land and pairing are from the C&K catalogue, U27), the JST SH envelope, the 55 kHz stray field, the tab's temperature model, and the text of IEC 60335-1 and 60335-2-6 (not read; the STOP analysis is an engineering reading to confirm with the test lab).

@@ -1,0 +1,12 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "Capacitor_SMD") (type "KiCad") (uri "${KIPRJMOD}/libs/Capacitor_SMD.pretty") (options "") (descr ""))
+  (lib (name "Connector_JST") (type "KiCad") (uri "${KIPRJMOD}/libs/Connector_JST.pretty") (options "") (descr ""))
+  (lib (name "Connector_PinSocket_2.54mm") (type "KiCad") (uri "${KIPRJMOD}/libs/Connector_PinSocket_2.54mm.pretty") (options "") (descr ""))
+  (lib (name "Diode_SMD") (type "KiCad") (uri "${KIPRJMOD}/libs/Diode_SMD.pretty") (options "") (descr ""))
+  (lib (name "Package_SO") (type "KiCad") (uri "${KIPRJMOD}/libs/Package_SO.pretty") (options "") (descr ""))
+  (lib (name "Package_TO_SOT_SMD") (type "KiCad") (uri "${KIPRJMOD}/libs/Package_TO_SOT_SMD.pretty") (options "") (descr ""))
+  (lib (name "Resistor_SMD") (type "KiCad") (uri "${KIPRJMOD}/libs/Resistor_SMD.pretty") (options "") (descr ""))
+  (lib (name "Temper_UI") (type "KiCad") (uri "${KIPRJMOD}/libs/Temper_UI.pretty") (options "") (descr ""))
+  (lib (name "Temper_UI_holes") (type "KiCad") (uri "${KIPRJMOD}/libs/Temper_UI_holes.pretty") (options "") (descr ""))
+)
