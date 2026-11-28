@@ -108,6 +108,18 @@ SPACER_TOL = 0.1
 UNDER_OLED_FRONT_PARTS_H = {"U2": 1.45, "C4": 0.90, "R29": 0.55}  # TMP122 SOT-23-6 1.45 max (TI DBV); 0603 C 0.9, R 0.55 [ALLOCATION]
 TRIM_ABOVE_MODULE_FRONT_MAX = 1.5          # owner step: trim the pins to <= 1.5 mm above the module PCB front after soldering
 GLASS_TO_FASCIA_MARGIN_MIN = 1.0
+TIP_TO_CARRIER_MIN = 1.0                   # E6 requirement: trimmed pin tips >= 1.0 mm from an (insulated) carrier face
+# OPEN ITEM E6 (coordinator decision 2026-11-28, DECISIONS U34): the enclosure source's OLED carrier (controls_r5.py:
+# module PCB rear w -10.5, plate w -6..-3 with a 102 x 32 window ending at v 80, M2 bosses w -9.5..-6.0) does not match
+# this board's stack (module PCB rear w -9.0 on 5.0 mm spacers). Every mismatch the w-stack check finds must be listed
+# here with its exact number, or the check fails; a listed item that no longer mismatches fails it too.
+OPEN_E6 = {
+    "module_pcb_rear_w": [-9.0, -10.5],                    # [this unit, enclosure source]
+    "oled_bosses_into_module_front_mm": 1.5,               # boss rear face w -9.5 against the module PCB front w -8.0
+    "header_row_under_carrier_plate": True,                # v 83.5, window ends at v 80
+    "trimmed_tip_to_carrier_plate_worst_mm": 0.4,          # w -6.4 against the plate rear w -6.0 (needs >= 1.0, insulated)
+    "untrimmed_tip_into_carrier_plate_worst_mm": 0.7,      # w -5.3
+}
 EDGE_MIN = 3.0
 
 # Advisory placement zones for the remaining parts (layout decides; see DECISIONS U17).
@@ -176,6 +188,14 @@ def read_enclosure_source() -> dict | None:
     out["LENS"] = tuple(float(m.group(i)) for i in range(1, 5))
     m = re.search(r"oled = _box\(([\d.]+), ([\d.]+), 1, (-?\d+), (\d+), (-?[\d.]+)\)", ctrl)
     out["OLED"] = tuple(float(m.group(i)) for i in range(1, 6))
+    # the OLED carrier's w stack (controls_r5.py build()): plate, window, M2 bosses
+    m = re.search(r"carrier = _rounded\(([\d.]+), ([\d.]+), [\d.]+, ([\d.]+), (-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\)", ctrl)
+    out["CARRIER_PLATE"] = {"size": (float(m.group(1)), float(m.group(2))), "t": float(m.group(3)),
+                            "centre": (float(m.group(4)), float(m.group(5))), "rear_w": float(m.group(6))}
+    m = re.search(r"carrier -= _rounded\(([\d.]+), ([\d.]+), [\d.]+, [\d.]+, (-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\)", ctrl)
+    out["CARRIER_WINDOW"] = {"size": (float(m.group(1)), float(m.group(2))), "centre": (float(m.group(3)), float(m.group(4)))}
+    m = re.search(r"carrier \+= _cyl\(([\d.]+), ([\d.]+), x, y, (-?[\d.]+)\)", ctrl)
+    out["OLED_BOSS"] = {"r": float(m.group(1)), "h": float(m.group(2)), "rear_w": float(m.group(3))}
     return out
 
 
@@ -265,6 +285,39 @@ def oled_stack():
             "mount_holes_uv": [tuple(round(x, 2) for x in h) for h in holes]}
 
 
+def oled_w_mismatches(src: dict) -> dict:
+    """This unit's OLED stack against the enclosure source's carrier, in w. Returns {item: number} for every mismatch."""
+    st = oled_stack()
+    out = {}
+    rear_w = BOARD_FRONT_W + FRONT_GAP_W
+    src_rear_w = src["OLED"][4]
+    if abs(rear_w - src_rear_w) > 1e-6:
+        out["module_pcb_rear_w"] = [rear_w, src_rear_w]
+    front_w = rear_w + NHD_PCB_T
+    boss = src["OLED_BOSS"]
+    if boss["rear_w"] < front_w - 1e-6 and boss["rear_w"] + boss["h"] > front_w:
+        out["oled_bosses_into_module_front_mm"] = round(front_w - boss["rear_w"], 3)
+    pl, win = src["CARRIER_PLATE"], src["CARRIER_WINDOW"]
+    row_v = stacker_pins()[0][1]
+    under = abs(row_v - win["centre"][1]) > win["size"][1] / 2 and abs(row_v - pl["centre"][1]) < pl["size"][1] / 2
+    if under:
+        out["header_row_under_carrier_plate"] = True
+        tip_trim = BOARD_FRONT_W + st["tip_after_trim_max"]
+        tip_raw = BOARD_FRONT_W + st["pin_tip_shipped_max"]
+        c_trim = round(pl["rear_w"] - tip_trim, 3)
+        if c_trim < TIP_TO_CARRIER_MIN:
+            out["trimmed_tip_to_carrier_plate_worst_mm"] = c_trim
+        if tip_raw > pl["rear_w"]:
+            out["untrimmed_tip_into_carrier_plate_worst_mm"] = round(tip_raw - pl["rear_w"], 3)
+    return out
+
+
+def oled_w_gate(mism: dict, listed: dict) -> bool:
+    """Pass only if every mismatch is listed with its exact number and nothing listed is stale."""
+    return set(mism) == set(listed) and all(
+        (mism[k] == listed[k]) if not isinstance(mism[k], float) else abs(mism[k] - listed[k]) < 1e-6 for k in mism)
+
+
 def stacker_pins():
     """Module header pin n (n = 1..20, returned in that order) in the front view, from the Newhaven drawing numbers:
     pin 20 at 20.47 mm from the module PCB's left edge, pin 1 at the right, row 2.50 mm below the PCB's top edge."""
@@ -297,6 +350,13 @@ def checks() -> tuple[dict, dict]:
             and src["OLED"] == (*OLED_SIZE, *OLED_CENTER, -10.5)
             and sorted((-35 + dx, 64 + dy) for dx in src["OLED_HOLE_DXDY"][0] for dy in src["OLED_HOLE_DXDY"][1]) == sorted(OLED_HOLES))
         data["stacker_top_w_source"] = src["STACKER_TOP_W"]
+        # OLED w stack against the carrier (open item E6): the mismatch set must equal OPEN_E6 exactly
+        mism = oled_w_mismatches(src)
+        data["oled_w_stack_vs_source"] = {"mismatches": mism, "listed_open_E6": OPEN_E6,
+                                          "status": "open, E6" if mism else "matches the source",
+                                          "fault_injected_E6_listing_removed": oled_w_gate(mism, {})}
+        ck["oled_w_stack_matches_source_or_is_open_E6"] = oled_w_gate(mism, OPEN_E6) and not oled_w_gate(mism, {}) if mism \
+            else oled_w_gate(mism, OPEN_E6)
         # the catalog.json of the same release carries the part bounding box (world frame; X is u)
         cat = enclosure_dir() / "catalog.json"
         if cat.is_file():
@@ -447,8 +507,14 @@ def checks() -> tuple[dict, dict]:
         f"module is soldered onto it. Module PCB rear {FRONT_GAP_W:g} mm, glass front {st['glass_front_nom']:g} mm in front of the UI board "
         f"(w {BOARD_FRONT_W + st['glass_front_nom']:g}), {st['glass_to_fascia_rear_min_mm']:g} mm min to the fascia rear",
         "ask": f"none for the stack; the module is held by J3 plus 4 x M2 nylon spacers {FRONT_GAP_W:g} +/- {SPACER_TOL:g} mm at its Ø2.5 holes "
-               f"{st['mount_holes_uv']} resting on the UI board front; a fascia boss to the module PCB front would be "
-               f"{FASCIA_REAR_W - BOARD_FRONT_W - FRONT_GAP_W - NHD_PCB_T:g} mm"})
+               f"{st['mount_holes_uv']} resting on the UI board front; the carrier conflict is E6"})
+    data["enclosure_findings"].append({"id": "E6", "item": "OPEN (coordinator decision 2026-11-28, U34): the R41-R43 OLED carrier "
+        "(controls_r5.py: module PCB rear w -10.5, plate w -6..-3, window to v 80, M2 bosses w -9.5..-6.0) does not take this stack "
+        f"(module PCB rear w {BOARD_FRONT_W + FRONT_GAP_W:g}); gate oled_w_stack_matches_source_or_is_open_E6 lists the mismatches",
+        "ask": "R44 carrier: (a, default) module PCB rear at w -9.0: bosses removed or cut to 2.0 mm (w -8.0..-6.0), the plate relieved "
+               "1.0 mm over the header row (u -62..-8, v 82..85) and insulated there, so trimmed tips clear by >= 1.4 mm; or (b) 3.5 mm "
+               "spacers (w -10.5, carrier unchanged) only after the real module's rear-part height over U2 (u -37.1..-32.9, "
+               "v 53.3..56.8) is measured on the bench with >= 0.3 mm to U2's 1.45 + 0.1 mm (rear height <= 1.55 mm)"})
     data["enclosure_findings"].append({"id": "E3", "item": f"J7 and J8 envelopes are {data['j7_j8_gap_mm']} mm apart; J7's mated XHP-12 housing "
         "is larger than the header body (J2 is gone, so J7 service access is no longer shared)", "ask": "confirm plug clearance and service access at layout"})
     data["enclosure_findings"].append({"id": "E5", "item": f"the TMAG5170 die plane is w = {DIE_W:g}, {TAB_FRONT_W - BOARD_FRONT_W:.2f} mm in front of the main board; "

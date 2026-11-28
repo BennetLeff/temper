@@ -1,6 +1,6 @@
 {
-  "checks_passed": 198,
-  "checks_total": 198,
+  "checks_passed": 200,
+  "checks_total": 200,
   "failed": [],
   "netlist": "frozen/default.net",
   "netlist_sha256": "cf3bd3c362991a1a1912048e6c6bba36871f1e92dd2e8a1464b46f04dfbf45cb",
@@ -844,6 +844,10 @@
           "detail": null,
           "ok": true
         },
+        "oled_w_stack_matches_source_or_is_open_E6": {
+          "detail": null,
+          "ok": true
+        },
         "package_centre_is_0p27_0p04_from_the_axis": {
           "detail": null,
           "ok": true
@@ -917,9 +921,14 @@
             "item": "boss@-104,60: FR-4 wall between the hole and the board edge is 0.3 mm (< 1 mm); the carrier boss (\u00d86) overhangs the edge"
           },
           {
-            "ask": "none for the stack; the module is held by J3 plus 4 x M2 nylon spacers 5 +/- 0.1 mm at its \u00d82.5 holes [(-76.6, 45.0), (6.6, 45.0), (-76.6, 83.0), (6.6, 83.0)] resting on the UI board front; a fascia boss to the module PCB front would be 5 mm",
+            "ask": "none for the stack; the module is held by J3 plus 4 x M2 nylon spacers 5 +/- 0.1 mm at its \u00d82.5 holes [(-76.6, 45.0), (6.6, 45.0), (-76.6, 83.0), (6.6, 83.0)] resting on the UI board front; the carrier conflict is E6",
             "id": "E2",
             "item": "CLOSED by the owner 2026-11-28: J3 is a JLC-fitted 1x20 2.54 mm male header and the module is soldered onto it. Module PCB rear 5 mm, glass front 8.5 mm in front of the UI board (w -5.5), 2.1 mm min to the fascia rear"
+          },
+          {
+            "ask": "R44 carrier: (a, default) module PCB rear at w -9.0: bosses removed or cut to 2.0 mm (w -8.0..-6.0), the plate relieved 1.0 mm over the header row (u -62..-8, v 82..85) and insulated there, so trimmed tips clear by >= 1.4 mm; or (b) 3.5 mm spacers (w -10.5, carrier unchanged) only after the real module's rear-part height over U2 (u -37.1..-32.9, v 53.3..56.8) is measured on the bench with >= 0.3 mm to U2's 1.45 + 0.1 mm (rear height <= 1.55 mm)",
+            "id": "E6",
+            "item": "OPEN (coordinator decision 2026-11-28, U34): the R41-R43 OLED carrier (controls_r5.py: module PCB rear w -10.5, plate w -6..-3, window to v 80, M2 bosses w -9.5..-6.0) does not take this stack (module PCB rear w -9); gate oled_w_stack_matches_source_or_is_open_E6 lists the mismatches"
           },
           {
             "ask": "confirm plug clearance and service access at layout",
@@ -1058,6 +1067,30 @@
             "rear_envelope_to_front_parts_min_mm": 0.55,
             "tip_after_trim_max": 7.6
           },
+          "oled_w_stack_vs_source": {
+            "fault_injected_E6_listing_removed": false,
+            "listed_open_E6": {
+              "header_row_under_carrier_plate": true,
+              "module_pcb_rear_w": [
+                -9.0,
+                -10.5
+              ],
+              "oled_bosses_into_module_front_mm": 1.5,
+              "trimmed_tip_to_carrier_plate_worst_mm": 0.4,
+              "untrimmed_tip_into_carrier_plate_worst_mm": 0.7
+            },
+            "mismatches": {
+              "header_row_under_carrier_plate": true,
+              "module_pcb_rear_w": [
+                -9.0,
+                -10.5
+              ],
+              "oled_bosses_into_module_front_mm": 1.5,
+              "trimmed_tip_to_carrier_plate_worst_mm": 0.4,
+              "untrimmed_tip_into_carrier_plate_worst_mm": 0.7
+            },
+            "status": "open, E6"
+          },
           "sensor": {
             "face_to_die_gap_mm": 5.0,
             "hall_centre_uvw": [
@@ -1144,27 +1177,23 @@
     },
     "gpmap": {
       "checks": {
-        "buzzer_is_only_output": {
-          "detail": "BUZZER",
-          "ok": true
-        },
         "expander_is_mcp23s08": {
           "detail": "MCP23S08-E/SO",
           "ok": true
         },
         "firmware_copy_equals_git_object": {
-          "detail": "780eaab89",
+          "detail": "e61d1244a",
           "ok": true
         },
         "firmware_copy_matches_provenance_hash": {
-          "detail": "780eaab89",
+          "detail": "e61d1244a",
           "ok": true
         },
         "fixed_gps_0_1_2_6_not_touched_by_the_gates": {
           "detail": null,
           "ok": true
         },
-        "fw_btn_reset_lands_on_its_gp": {
+        "fw_btn_back_lands_on_its_gp": {
           "detail": {
             "gp": 2,
             "gp_net": "GP2_BTN_BACK"
@@ -1192,7 +1221,7 @@
           },
           "ok": true
         },
-        "fw_local_lands_on_its_gp": {
+        "fw_tmp_cs_lands_on_its_gp": {
           "detail": {
             "gp": 7,
             "gp_net": "GP7_TMP_SEL_N"
@@ -1215,15 +1244,20 @@
           "detail": "GP5_SPARE",
           "ok": true
         },
-        "gppu_never_on_buzzer_bit": {
+        "gppu_never_on_an_output_bit": {
           "detail": [
             "BTN_START",
             "BTN_STOP",
-            "BTN_RESET",
+            "BTN_BACK",
             "ENC_A",
             "ENC_B",
-            "ENC_SW",
-            "LOCAL"
+            "ENC_SW"
+          ],
+          "ok": true
+        },
+        "olat_idle_buzzer_off_tmp122_deselected": {
+          "detail": [
+            "TMP_CS"
           ],
           "ok": true
         },
@@ -1233,6 +1267,13 @@
             "A1": "GND",
             "opcode": "0x40"
           },
+          "ok": true
+        },
+        "outputs_are_buzzer_and_tmp122_cs": {
+          "detail": [
+            "BUZZER",
+            "TMP_CS"
+          ],
           "ok": true
         },
         "stop_reaches_only_expander_and_clamp": {
@@ -1261,24 +1302,24 @@
       },
       "data": {
         "firmware_bits": {
-          "BTN_RESET": 2,
+          "BTN_BACK": 2,
           "BTN_START": 0,
           "BTN_STOP": 1,
           "BUZZER": 6,
           "ENC_A": 3,
           "ENC_B": 4,
           "ENC_SW": 5,
-          "LOCAL": 7
+          "TMP_CS": 7
         },
         "role_on_named_gp": {
-          "BTN_RESET": true,
+          "BTN_BACK": true,
           "BTN_START": true,
           "BTN_STOP": true,
           "BUZZER": true,
           "ENC_A": "repurposed (U19)",
           "ENC_B": "repurposed (U19)",
           "ENC_SW": "repurposed (U19)",
-          "LOCAL": true
+          "TMP_CS": true
         },
         "stop_path_instances": [
           "r_pu_stop",

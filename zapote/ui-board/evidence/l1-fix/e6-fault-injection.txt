@@ -1,0 +1,6 @@
+# python3 -c (tools/floorplan.py imported, OPEN_E6 / FRONT_GAP_W patched in memory), run 2026-11-28 on the L1-fix-2 tree
+
+E6 listing removed -> False ['oled_w_stack_matches_source_or_is_open_E6']
+one item unlisted -> False
+wrong number -> False
+3.5 mm spacers (option b) -> False {'header_row_under_carrier_plate': True, 'untrimmed_tip_into_carrier_plate_worst_mm': 0.7} failing: ['oled_w_stack_matches_source_or_is_open_E6', 'oled_rear_envelope_clears_front_parts_under_it_ge_0p3mm']

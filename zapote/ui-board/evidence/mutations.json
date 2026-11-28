@@ -1,8 +1,8 @@
 {
   "schema": "temper.ui-board.mutations.v1",
   "baseline_failed": [],
-  "mutations": 42,
-  "caught": 42,
+  "mutations": 43,
+  "caught": 43,
   "results": [
     {
       "name": "swap_j7_sck_mosi",
@@ -130,16 +130,16 @@
       "what": "swap GP1 and GP2 on the expander (STOP <-> BACK)",
       "expected_to_fail": [
         "gpmap.fw_btn_stop_lands_on_its_gp",
-        "gpmap.fw_btn_reset_lands_on_its_gp"
+        "gpmap.fw_btn_back_lands_on_its_gp"
       ],
       "caught": [
         "gpmap.fw_btn_stop_lands_on_its_gp",
-        "gpmap.fw_btn_reset_lands_on_its_gp"
+        "gpmap.fw_btn_back_lands_on_its_gp"
       ],
       "ok": true,
       "all_failures": [
         "gpmap.fw_btn_stop_lands_on_its_gp",
-        "gpmap.fw_btn_reset_lands_on_its_gp"
+        "gpmap.fw_btn_back_lands_on_its_gp"
       ]
     },
     {
@@ -157,6 +157,20 @@
       "all_failures": [
         "gpmap.fw_btn_start_lands_on_its_gp",
         "gpmap.fw_btn_stop_lands_on_its_gp"
+      ]
+    },
+    {
+      "name": "olat_idle_buzzer_on",
+      "what": "firmware idles OLAT with the buzzer bit set (buzzer sounds from configuration on)",
+      "expected_to_fail": [
+        "gpmap.olat_idle_buzzer_off_tmp122_deselected"
+      ],
+      "caught": [
+        "gpmap.olat_idle_buzzer_off_tmp122_deselected"
+      ],
+      "ok": true,
+      "all_failures": [
+        "gpmap.olat_idle_buzzer_off_tmp122_deselected"
       ]
     },
     {
@@ -560,7 +574,7 @@
       ],
       "ok": true,
       "all_failures": [
-        "gpmap.fw_local_lands_on_its_gp",
+        "gpmap.fw_tmp_cs_lands_on_its_gp",
         "cs.tmp122_sio_on_miso_local_cs_from_the_gate_sck_on_bus",
         "cs.tmp_cs_truth_table_8_of_8",
         "cs.tmp_cs_deselected_at_reset",

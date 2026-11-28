@@ -8,7 +8,7 @@ unit's J7 contract, the firmware's expander map and the BOM. Sections:
             netlist, verify_controller.py J7_MAP); a GND beside every signal; ESD on every J7
             signal; MISO source termination; no pull-up on OLED D/C or the chip selects
   gpmap     MCP23S08 GP0-GP7: the fixed roles equal firmware ui_board_map.h (committed copy checked
-            against git), opcode 0x40, buzzer the only firmware output; GP3 = TMAG select,
+            against git), opcode 0x40, outputs = buzzer + TMP122 CS (header e61d1244a), OLAT idle first; GP3 = TMAG select,
             GP4 = ALERT, GP5 spare (the encoder bits of the header are repurposed)
   inputs    every expander input has a pull-up path
   cs        CS qualification: exhaustive truth table of each gated device over (GPx, CS_EXP#,
@@ -69,8 +69,8 @@ TEXT_TO_CANON = [("+5 V", "V5"), ("+3V3", "V3V3"), ("GND", "GND"), ("SCK", "SCK"
 # Firmware roles (ui_board_map.h UI_BIT_*) -> where each must land on the board. The header's ENC_A/B/SW bits (3-5) are
 # repurposed by the owner's decision of 2026-10-12 (DECISIONS U19) and are checked by check_cs.
 FW_ROLE_TARGET = {
-    "BTN_START": ("sw_start", "1"), "BTN_STOP": ("sw_stop", "1"), "BTN_RESET": ("sw_back", "1"),
-    "BUZZER": ("q_buz", "1"), "LOCAL": ("u_tmp", "5"),
+    "BTN_START": ("sw_start", "1"), "BTN_STOP": ("sw_stop", "1"), "BTN_BACK": ("sw_back", "1"),
+    "BUZZER": ("q_buz", "1"), "TMP_CS": ("u_tmp", "5"),
 }
 FIXED_GP_BITS = {0, 1, 2, 6, 7}        # owner's fixed map: buttons, buzzer, TMP122 select
 # NHD-3.12-25664UCW2 rev. 7 p.4, 4-wire serial; None = must be open
@@ -254,10 +254,13 @@ def parse_controller_verify_map() -> dict[int, str]:
 def parse_firmware_map(text: str) -> dict:
     bits = {n: int(b) for n, b in re.findall(r"#define UI_BIT_(\w+)\s+\(1u << (\d)\)", text)}
     opcode = int(re.search(r"UI_EXP_OPCODE_WRITE (0x[0-9A-Fa-f]+)u", text).group(1), 16)
-    iodir = re.search(r"#define UI_EXP_IODIR\s+\(\(uint8_t\)\(0xFFu & ~UI_BIT_(\w+)\)\)", text).group(1)
+    iodir_body = re.search(r"#define UI_EXP_IODIR\s+\(\(uint8_t\)\(0xFFu & ~(.+?)\)\)\n", text).group(1)
+    outputs = sorted(re.findall(r"UI_BIT_(\w+)", iodir_body))
+    m_idle = re.search(r"#define UI_EXP_OLAT_IDLE\s+\(\(uint8_t\)(.+?)\)\n", text)
+    olat_idle = sorted(re.findall(r"UI_BIT_(\w+)", m_idle.group(1))) if m_idle else None
     gppu_body = re.search(r"#define UI_EXP_GPPU\s+\(\(uint8_t\)\((.+?)\)\)", text, re.S).group(1)
     gppu = re.findall(r"UI_BIT_(\w+)", gppu_body)
-    return {"bits": bits, "opcode": opcode, "output": iodir, "gppu": gppu}
+    return {"bits": bits, "opcode": opcode, "outputs": outputs, "gppu": gppu, "olat_idle": olat_idle}
 
 
 # ================================================================== checks
@@ -358,9 +361,11 @@ def check_gpmap(rep: Report, n: Net, fw_text: str) -> None:
     rep.check("gpmap", "tmag_select_not_on_a_fixed_gp", sel_a1 is not None and sel_a1 not in fixed_nets, (sel_a1, sorted(x or "?" for x in fixed_nets)))
     rep.check("gpmap", "fixed_gps_0_1_2_6_not_touched_by_the_gates",
               all(n.net("u_exp", str(10 + b)) not in (n.net("u_sel", "2"), n.net("u_sel", "6"), n.net("u_busy", "4")) for b in (0, 1, 2, 6)), None)
-    # buzzer: the single output; the pins firmware leaves as inputs must not be the buzzer net
-    rep.check("gpmap", "buzzer_is_only_output", fw["output"] == "BUZZER", fw["output"])
-    rep.check("gpmap", "gppu_never_on_buzzer_bit", "BUZZER" not in fw["gppu"], fw["gppu"])
+    # outputs (header e61d1244a): the buzzer and the TMP122 select GP7; OLAT is written idle (buzzer off, TMP122 CS# high)
+    # before IODIR, and no output bit carries a firmware pull-up
+    rep.check("gpmap", "outputs_are_buzzer_and_tmp122_cs", fw["outputs"] == ["BUZZER", "TMP_CS"], fw["outputs"])
+    rep.check("gpmap", "gppu_never_on_an_output_bit", not set(fw["outputs"]) & set(fw["gppu"]), fw["gppu"])
+    rep.check("gpmap", "olat_idle_buzzer_off_tmp122_deselected", fw["olat_idle"] == ["TMP_CS"], fw["olat_idle"])
     # STOP path: button -> expander -> SPI -> controller (software), nothing reaches J7 directly
     _, stop_nodes = n.reach(n.net("sw_stop", "1") or "")
     stop_refs = sorted({nl.refs[r] for r, _ in stop_nodes})
@@ -372,7 +377,7 @@ def check_gpmap(rep: Report, n: Net, fw_text: str) -> None:
 def check_inputs(rep: Report, n: Net, fw_text: str) -> None:
     nl = n.nl
     fw = parse_firmware_map(fw_text)
-    out_bit = fw["bits"][fw["output"]]
+    out_bit = fw["bits"]["BUZZER"]       # GP7 (TMP_CS) is an output too, but its board pull-up holds it at reset
     rows = {}
     for bit in range(8):
         if bit == out_bit:
