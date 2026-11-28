@@ -73,7 +73,9 @@ def lib_dir(lib):
 
 # ------------------------------------------------------------------ project
 def write_project(name):
-    tmpl = json.loads((UNIT.parent / "power-stage-120v/native-20/section.kicad_pro").read_text())
+    # KiCad project template: a copy of zapote/power-stage-120v/native-20/section.kicad_pro, kept in the unit so a
+    # checkout of zapote/ui-board alone rebuilds; build() overwrites its rules with world.py's
+    tmpl = json.loads((HERE / "project-template.kicad_pro").read_text())
     tmpl["meta"]["filename"] = f"{name}.kicad_pro"
     ds = tmpl["board"]["design_settings"]
     ds["rules"].update({
