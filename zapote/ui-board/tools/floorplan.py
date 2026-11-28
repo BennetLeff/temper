@@ -79,7 +79,7 @@ BUZZER = (-95.0, 24.0)
 BUZZER_BODY = (9.6, 9.6)                                           # 9.6 x 9.6 x 5.0, front face, sound outlet up
 BUZZER_PORT_D = 6.0                                                # membrane / port opening, centred on the datum (max inside the body)
 FRONT_GAP_W = 3.0                          # UI-board front face (w -14) to OLED PCB rear (w -11)
-OLED_SOCKET_H_MM = 8.5                     # PM254V-11-20-H85 as shipped on the BOM
+OLED_SOCKET_H_MM = 8.5                     # KH-2.54FH-1X20P-H8.5 (C2905423) as shipped on the BOM (DECISIONS U33)
 EDGE_MIN = 3.0
 
 # Advisory placement zones for the remaining parts (layout decides; see DECISIONS U17).

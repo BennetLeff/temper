@@ -3,10 +3,11 @@
   "checked": "stock, JLC library type and price read from the public JLCPCB parts search (see jlc_stock_checked), read-only; datasheets are scratch copies outside the repo, cited by document and page in each part's basis",
   "summary": {
     "bom_lines": 22,
-    "lcsc_lines": 21,
+    "lcsc_lines": 22,
     "basic": 11,
-    "extended": 10,
-    "no_lcsc": [
+    "extended": 11,
+    "no_lcsc": [],
+    "global_sourcing": [
       "Y31B13136FPLFG"
     ],
     "placements": 51
@@ -17,10 +18,13 @@
       "role": "J7: UI bus to the controller (same part as the controller's J7)",
       "basis": "JST eXH catalogue p.1-2 (7.0 mm body, 9.8 mm mated); controller bom/controller-parts.json",
       "jlc_library": "extended",
-      "jlc_stock": 1950,
+      "jlc_stock": 5734,
       "jlc_price_usd_qty1": 0.2106,
       "jlc_model": "B12B-XH-A(LF)(SN)",
-      "jlc_stock_checked": "2026-10-12",
+      "jlc_stock_checked": "2026-11-26",
+      "jlc_assembly": "manualWeld",
+      "jlc_read_utc": "2026-11-26T04:42:14Z",
+      "jlc_read": "evidence/jlc-max-r1/reads/detail_C158027.json.gz",
       "designators": [
         "J7"
       ],
@@ -32,10 +36,13 @@
       "role": "J8 (UI board) and J9 (sensor tab): 10-way JST SH harness headers",
       "basis": "JST SH series; LCSC listing (1.00 mm, side entry SMD); the drawing was not fetched, the envelope in the floorplan is [UNVERIFIED]",
       "jlc_library": "extended",
-      "jlc_stock": 84949,
+      "jlc_stock": 72513,
       "jlc_price_usd_qty1": 0.4317,
       "jlc_model": "SM10B-SRSS-TB(LF)(SN)",
-      "jlc_stock_checked": "2026-10-12",
+      "jlc_stock_checked": "2026-11-26",
+      "jlc_assembly": "smtWeld",
+      "jlc_read_utc": "2026-11-26T04:42:15Z",
+      "jlc_read": "evidence/jlc-max-r1/reads/detail_C160409.json.gz",
       "designators": [
         "J8",
         "J9"
@@ -43,29 +50,28 @@
       "footprint": "Connector_JST:JST_SH_SM10B-SRSS-TB_1x10-1MP_P1.00mm_Horizontal",
       "qty": 2
     },
-    "PM254V-11-20-H85": {
-      "lcsc": "C46595982",
+    "KH-2.54FH-1X20P-H8.5": {
+      "lcsc": "C2905423",
       "role": "J3: 1x20 2.54 mm socket for the OLED header (8.5 mm tall: OPEN, DECISIONS U-OPEN-1)",
-      "basis": "Newhaven rev. 7 p.4 (recommended header 1x20 2.54 mm); LCSC listing 8.5 mm",
+      "basis": "Newhaven rev. 7 p.4 (recommended header 1x20 2.54 mm); LCSC/EasyEDA attributes 1x20P, 8.5 mm insulator, 3 mm pin; JLC footprint HDR-TH_20P-P2.54-V-F-2 (20 pads, evidence/layout/jlc-pads). Replaces PM254V-11-20-H85 (DECISIONS U33)",
       "alternates": [
         {
-          "lcsc": "C2905423",
-          "mpn": "KH-2.54FH-1X20P-H8.5",
-          "jlc_library": "extended",
-          "jlc_stock": 4402
+          "lcsc": "C41417332",
+          "mpn": "HX PM2.54-1x20P ZC"
         },
         {
-          "lcsc": "C41417332",
-          "mpn": "HX PM2.54-1x20P ZC",
-          "jlc_library": "extended",
-          "jlc_stock": 3157
+          "lcsc": "C46595982",
+          "mpn": "PM254V-11-20-H85",
+          "note": "rejected at layout: its JLC/EasyEDA footprint is an 11-pin header"
         }
       ],
       "jlc_library": "extended",
-      "jlc_stock": 2457,
-      "jlc_price_usd_qty1": 0.2297,
-      "jlc_model": "PM254V-11-20-H85",
-      "jlc_stock_checked": "2026-10-12",
+      "jlc_stock": 17460,
+      "jlc_model": "KH-2.54FH-1X20P-H8.5",
+      "jlc_assembly": "manualWeld",
+      "jlc_stock_checked": "2026-11-28",
+      "jlc_read_utc": "2026-11-28T19:11:17Z",
+      "jlc_read": "evidence/layout/stock-reads/detail_C2905423.json.gz",
       "designators": [
         "J3"
       ],
@@ -85,10 +91,13 @@
         }
       ],
       "jlc_library": "extended",
-      "jlc_stock": 1048,
+      "jlc_stock": 309,
       "jlc_price_usd_qty1": 2.7183,
       "jlc_model": "MCP23S08-E/SO",
-      "jlc_stock_checked": "2026-10-12",
+      "jlc_stock_checked": "2026-11-26",
+      "jlc_assembly": "smtWeld",
+      "jlc_read_utc": "2026-11-26T04:42:23Z",
+      "jlc_read": "evidence/jlc-max-r1/reads/detail_C152205.json.gz",
       "designators": [
         "U1"
       ],
@@ -103,7 +112,10 @@
       "jlc_stock": 17,
       "jlc_price_usd_qty1": 3.9659,
       "jlc_model": "TMP122AIDBVR",
-      "jlc_stock_checked": "2026-10-12",
+      "jlc_stock_checked": "2026-11-26",
+      "jlc_assembly": "smtWeld",
+      "jlc_read_utc": "2026-11-26T04:42:25Z",
+      "jlc_read": "evidence/jlc-max-r1/reads/detail_C2877606.json.gz",
       "designators": [
         "U2"
       ],
@@ -115,14 +127,17 @@
       "role": "U8: 3-axis Hall sensor on the sensor tab (knob angle, push, removal)",
       "basis": "TI SBASAF4 p.4-6 (pins, ranges), p.16 (Hall location), p.28-29 (frames); exact active orderable per the owner's SOURCES.md (the DGKT is obsolete)",
       "jlc_library": "extended",
-      "jlc_stock": 4342,
+      "jlc_stock": 1031,
       "jlc_price_usd_qty1": 2.3095,
       "jlc_model": "TMAG5170A1QDGKR",
-      "jlc_stock_checked": "2026-10-12",
+      "jlc_stock_checked": "2026-11-26",
+      "jlc_assembly": "smtWeld",
+      "jlc_read_utc": "2026-11-26T04:42:27Z",
+      "jlc_read": "evidence/jlc-max-r1/reads/detail_C5220642.json.gz",
       "designators": [
         "U8"
       ],
-      "footprint": "Package_SO:VSSOP-8_3.0x3.0mm_P0.65mm",
+      "footprint": "Package_SO:VSSOP-8_3x3mm_P0.65mm",
       "qty": 1
     },
     "SN74LVC1G00DBVR": {
@@ -130,10 +145,13 @@
       "role": "U9: BUS_BUSY = NAND(CS_EXP#, CS_OLED#)",
       "basis": "TI SCES212 pin functions p.3, switching p.6 (tpd 4.7 ns max at 3.3 V, 5.0 ns to 125 C)",
       "jlc_library": "extended",
-      "jlc_stock": 5336,
+      "jlc_stock": 12796,
       "jlc_price_usd_qty1": 0.1224,
       "jlc_model": "SN74LVC1G00DBVR",
-      "jlc_stock_checked": "2026-10-12",
+      "jlc_stock_checked": "2026-11-26",
+      "jlc_assembly": "smtWeld",
+      "jlc_read_utc": "2026-11-26T04:42:28Z",
+      "jlc_read": "evidence/jlc-max-r1/reads/detail_C7826.json.gz",
       "designators": [
         "U9"
       ],
@@ -145,10 +163,13 @@
       "role": "U10: dual OR, CS_TMAG# and CS_TMP# = GPx OR BUS_BUSY",
       "basis": "TI SCES201N pins p.3, switching p.6 (tpd 3.8 ns max at 3.3 V, 4.8 ns to 125 C)",
       "jlc_library": "extended",
-      "jlc_stock": 9631,
+      "jlc_stock": 10633,
       "jlc_price_usd_qty1": 0.5473,
       "jlc_model": "SN74LVC2G32DCUR",
-      "jlc_stock_checked": "2026-10-12",
+      "jlc_stock_checked": "2026-11-26",
+      "jlc_assembly": "smtWeld",
+      "jlc_read_utc": "2026-11-26T04:42:24Z",
+      "jlc_read": "evidence/jlc-max-r1/reads/detail_C91874.json.gz",
       "designators": [
         "U10"
       ],
@@ -160,10 +181,13 @@
       "role": "U4-U7: ESD arrays (J7 x2, buttons, sensor tab); same part as the controller's J7",
       "basis": "MSKSEMI SRV05-4; controller DECISIONS C26",
       "jlc_library": "extended",
-      "jlc_stock": 401990,
+      "jlc_stock": 407438,
       "jlc_price_usd_qty1": 0.0289,
       "jlc_model": "SRV05-4",
-      "jlc_stock_checked": "2026-10-12",
+      "jlc_stock_checked": "2026-11-26",
+      "jlc_assembly": "smtWeld",
+      "jlc_read_utc": "2026-11-26T04:42:26Z",
+      "jlc_read": "evidence/jlc-max-r1/reads/detail_C2836319.json.gz",
       "designators": [
         "U4",
         "U5",
@@ -194,14 +218,17 @@
         }
       ],
       "jlc_library": "extended",
-      "jlc_stock": 280,
+      "jlc_stock": 752,
       "jlc_price_usd_qty1": 0.7199,
       "jlc_model": "GSD9605YB-5V2800",
-      "jlc_stock_checked": "2026-10-12",
+      "jlc_stock_checked": "2026-11-26",
+      "jlc_assembly": "smtWeld",
+      "jlc_read_utc": "2026-11-26T04:42:07Z",
+      "jlc_read": "evidence/jlc-max-r1/reads/detail_C530415.json.gz",
       "designators": [
         "BZ1"
       ],
-      "footprint": "Buzzer_Beeper:Buzzer_9.6x9.6mm_SMD",
+      "footprint": "Temper_UI:Buzzer_GSD9605YB_9.6x9.6mm_SMD",
       "qty": 1
     },
     "AO3400A": {
@@ -209,10 +236,13 @@
       "role": "Q1: buzzer low-side switch",
       "basis": "LCSC C20917 listing (30 V, 1.45 V max Vth, 48 mohm at 2.5 V)",
       "jlc_library": "basic",
-      "jlc_stock": 784376,
+      "jlc_stock": 1323707,
       "jlc_price_usd_qty1": 0.089,
       "jlc_model": "AO3400A",
-      "jlc_stock_checked": "2026-10-12",
+      "jlc_stock_checked": "2026-11-26",
+      "jlc_assembly": "smtWeld",
+      "jlc_read_utc": "2026-11-26T04:42:16Z",
+      "jlc_read": "evidence/jlc-max-r1/reads/detail_C20917.json.gz",
       "designators": [
         "Q1"
       ],
@@ -224,10 +254,13 @@
       "role": "D1 buzzer flyback; D2 OLED RES# discharge",
       "basis": "LCSC C2128 listing (100 V, 150 mA, 4 ns)",
       "jlc_library": "basic",
-      "jlc_stock": 2943745,
+      "jlc_stock": 2924838,
       "jlc_price_usd_qty1": 0.0155,
       "jlc_model": "1N4148WS",
-      "jlc_stock_checked": "2026-10-12",
+      "jlc_stock_checked": "2026-11-26",
+      "jlc_assembly": "smtWeld",
+      "jlc_read_utc": "2026-11-26T04:42:12Z",
+      "jlc_read": "evidence/jlc-max-r1/reads/detail_C2128.json.gz",
       "designators": [
         "D1",
         "D2"
@@ -240,10 +273,13 @@
       "role": "100 ohm 1 %: MISO source termination, buzzer gate",
       "basis": "UNI-ROYAL 0603 1 %",
       "jlc_library": "basic",
-      "jlc_stock": 10202406,
+      "jlc_stock": 12202171,
       "jlc_price_usd_qty1": 0.0031,
       "jlc_model": "0603WAF1000T5E",
-      "jlc_stock_checked": "2026-10-12",
+      "jlc_stock_checked": "2026-11-26",
+      "jlc_assembly": "smtWeld",
+      "jlc_read_utc": "2026-11-26T04:42:18Z",
+      "jlc_read": "evidence/jlc-max-r1/reads/detail_C22775.json.gz",
       "designators": [
         "R20",
         "R21"
@@ -256,10 +292,13 @@
       "role": "390 ohm 1 %: TMAG5170 SDO series (limits a double select below 10 mA)",
       "basis": "UNI-ROYAL 0603 1 %",
       "jlc_library": "basic",
-      "jlc_stock": 2433386,
+      "jlc_stock": 1860657,
       "jlc_price_usd_qty1": 0.0016,
       "jlc_model": "0603WAF3900T5E",
-      "jlc_stock_checked": "2026-10-12",
+      "jlc_stock_checked": "2026-11-26",
+      "jlc_assembly": "smtWeld",
+      "jlc_read_utc": "2026-11-26T04:42:20Z",
+      "jlc_read": "evidence/jlc-max-r1/reads/detail_C23151.json.gz",
       "designators": [
         "R28"
       ],
@@ -271,10 +310,13 @@
       "role": "1 kohm 1 %: button series",
       "basis": "UNI-ROYAL 0603 1 %",
       "jlc_library": "basic",
-      "jlc_stock": 26268812,
+      "jlc_stock": 37985425,
       "jlc_price_usd_qty1": 0.0026,
       "jlc_model": "0603WAF1001T5E",
-      "jlc_stock_checked": "2026-10-12",
+      "jlc_stock_checked": "2026-11-26",
+      "jlc_assembly": "smtWeld",
+      "jlc_read_utc": "2026-11-26T04:42:17Z",
+      "jlc_read": "evidence/jlc-max-r1/reads/detail_C21190.json.gz",
       "designators": [
         "R1",
         "R2",
@@ -288,10 +330,13 @@
       "role": "10 kohm 1 %: pull-ups (buttons, GP3-GP5, GP7, CS#, ALERT, resets)",
       "basis": "UNI-ROYAL 0603 1 %",
       "jlc_library": "basic",
-      "jlc_stock": 32797240,
+      "jlc_stock": 40251966,
       "jlc_price_usd_qty1": 0.0022,
       "jlc_model": "0603WAF1002T5E",
-      "jlc_stock_checked": "2026-10-12",
+      "jlc_stock_checked": "2026-11-26",
+      "jlc_assembly": "smtWeld",
+      "jlc_read_utc": "2026-11-26T04:42:21Z",
+      "jlc_read": "evidence/jlc-max-r1/reads/detail_C25804.json.gz",
       "designators": [
         "R4",
         "R5",
@@ -314,10 +359,13 @@
       "role": "100 kohm 1 %: buzzer gate pull-down",
       "basis": "UNI-ROYAL 0603 1 %",
       "jlc_library": "basic",
-      "jlc_stock": 20517594,
+      "jlc_stock": 12165506,
       "jlc_price_usd_qty1": 0.0031,
       "jlc_model": "0603WAF1003T5E",
-      "jlc_stock_checked": "2026-10-12",
+      "jlc_stock_checked": "2026-11-26",
+      "jlc_assembly": "smtWeld",
+      "jlc_read_utc": "2026-11-26T04:42:19Z",
+      "jlc_read": "evidence/jlc-max-r1/reads/detail_C25803.json.gz",
       "designators": [
         "R22"
       ],
@@ -329,10 +377,13 @@
       "role": "100 nF 50 V X7R: decoupling",
       "basis": "Yageo 0603 X7R",
       "jlc_library": "basic",
-      "jlc_stock": 54634730,
+      "jlc_stock": 43375702,
       "jlc_price_usd_qty1": 0.014,
       "jlc_model": "CC0603KRX7R9BB104",
-      "jlc_stock_checked": "2026-10-12",
+      "jlc_stock_checked": "2026-11-26",
+      "jlc_assembly": "smtWeld",
+      "jlc_read_utc": "2026-11-26T04:42:11Z",
+      "jlc_read": "evidence/jlc-max-r1/reads/detail_C14663.json.gz",
       "designators": [
         "C2",
         "C3",
@@ -351,10 +402,13 @@
       "role": "1 uF 50 V X5R: OLED RES# timing",
       "basis": "Samsung 0603 X5R",
       "jlc_library": "basic",
-      "jlc_stock": 8300891,
+      "jlc_stock": 11503775,
       "jlc_price_usd_qty1": 0.0163,
       "jlc_model": "CL10A105KB8NNNC",
-      "jlc_stock_checked": "2026-10-12",
+      "jlc_stock_checked": "2026-11-26",
+      "jlc_assembly": "smtWeld",
+      "jlc_read_utc": "2026-11-26T04:42:10Z",
+      "jlc_read": "evidence/jlc-max-r1/reads/detail_C15849.json.gz",
       "designators": [
         "C12"
       ],
@@ -366,10 +420,13 @@
       "role": "10 uF 10 V X5R: buzzer bulk",
       "basis": "Samsung 0603 X5R",
       "jlc_library": "basic",
-      "jlc_stock": 9592654,
+      "jlc_stock": 9006502,
       "jlc_price_usd_qty1": 0.0305,
       "jlc_model": "CL10A106KP8NNNC",
-      "jlc_stock_checked": "2026-10-12",
+      "jlc_stock_checked": "2026-11-26",
+      "jlc_assembly": "smtWeld",
+      "jlc_read_utc": "2026-11-26T04:42:09Z",
+      "jlc_read": "evidence/jlc-max-r1/reads/detail_C19702.json.gz",
       "designators": [
         "C10"
       ],
@@ -381,10 +438,13 @@
       "role": "22 uF 25 V X5R 0805: J7 and OLED bulk",
       "basis": "Samsung 0805 X5R",
       "jlc_library": "basic",
-      "jlc_stock": 3590644,
+      "jlc_stock": 4486237,
       "jlc_price_usd_qty1": 0.2369,
       "jlc_model": "CL21A226MAQNNNE",
-      "jlc_stock_checked": "2026-10-12",
+      "jlc_stock_checked": "2026-11-26",
+      "jlc_assembly": "smtWeld",
+      "jlc_read_utc": "2026-11-26T04:42:08Z",
+      "jlc_read": "evidence/jlc-max-r1/reads/detail_C45783.json.gz",
       "designators": [
         "C1",
         "C6"
@@ -393,15 +453,26 @@
       "qty": 2
     },
     "Y31B13136FPLFG": {
-      "lcsc": null,
-      "listed": "C2798957",
-      "lcsc_exception": "C&K KSC223G LFG gold tact (current orderable Y31B13136FPLFG): JLC lists C2798957 with 0 stock on the check date; consign the parts or hand-fit them after PCBA, no LCSC code can be ordered today",
+      "lcsc": "C2798957",
+      "sourcing": "jlc_global_sourcing",
+      "sourcing_note": "JLC Global Sourcing (C2798957 is JLC's KSC223G LFG line, 0 in JLC stock): JLC buys from an authorised distributor (Mouser / Newark, MOQ 1) during the order; $20 commodity-inspection fee per part kind, 9-20 business days (terms as read 2026-10-18, jlc-max-r1 section 1)",
+      "distributor_read": {
+        "source": "Octopart public search, evidence/jlc-max-r1/octopart-offers.json",
+        "read_utc": "2026-11-26T04:41:09Z",
+        "authorised_moq1_stock": {
+          "Mouser": 7910,
+          "Newark": 4293
+        }
+      },
       "role": "SW1-SW3: START / STOP / BACK tact switches under the owner's metal caps",
-      "basis": "UI-BOARD-REQUIREMENTS (KSC2 drawing figures as quoted); the drawing was not fetched (access denied)",
-      "listed_stock": 0,
-      "listed_library": "extended",
-      "listed_price_usd_qty1": 0.4194,
-      "listed_stock_checked": "2026-10-12",
+      "basis": "UI-BOARD-REQUIREMENTS (KSC2 drawing figures as quoted); C&K catalogue KSC pages B-51..B-54 (LCSC copy, evidence/jlc-max-r1/reads/datasheets.json); JLC land = EasyEDA record KEY-SMD_4P-L6.2-W6.2-P4.00-LS10.0",
+      "jlc_library": "extended",
+      "jlc_stock": 0,
+      "jlc_model": "KSC223G LFG",
+      "jlc_stock_checked": "2026-11-26",
+      "jlc_assembly": "smtWeld",
+      "jlc_read_utc": "2026-11-26T04:40:17Z",
+      "jlc_read": "evidence/jlc-max-r1/reads/detail_C2798957.json.gz",
       "designators": [
         "SW1",
         "SW2",

@@ -1,8 +1,8 @@
 {
   "schema": "temper.ui-board.mutations.v1",
   "baseline_failed": [],
-  "mutations": 38,
-  "caught": 38,
+  "mutations": 40,
+  "caught": 40,
   "results": [
     {
       "name": "swap_j7_sck_mosi",
@@ -185,8 +185,40 @@
       ],
       "ok": true,
       "all_failures": [
-        "bom.stock_and_check_date_recorded",
         "bom.stock_covers_one_board"
+      ]
+    },
+    {
+      "name": "tact_global_sourcing_dropped",
+      "what": "the tact loses its Global Sourcing route (JLC stock 0 and no distributor read)",
+      "expected_to_fail": [
+        "bom.stock_covers_one_board"
+      ],
+      "caught": [
+        "bom.stock_covers_one_board"
+      ],
+      "ok": true,
+      "all_failures": [
+        "bom.stock_covers_one_board",
+        "bom.global_sourcing_only_where_jlc_stock_is_short"
+      ]
+    },
+    {
+      "name": "tact_back_to_lcsc_exception",
+      "what": "the tact returns to a hand-fitted lcsc_exception with no LCSC code",
+      "expected_to_fail": [
+        "bom.every_part_has_an_lcsc_code",
+        "bom.no_part_is_off_lcsc_100pct_jlc_assembled"
+      ],
+      "caught": [
+        "bom.every_part_has_an_lcsc_code",
+        "bom.no_part_is_off_lcsc_100pct_jlc_assembled"
+      ],
+      "ok": true,
+      "all_failures": [
+        "bom.every_part_has_an_lcsc_code",
+        "bom.no_part_is_off_lcsc_100pct_jlc_assembled",
+        "bom.csv_equals_json"
       ]
     },
     {
@@ -200,7 +232,6 @@
       ],
       "ok": true,
       "all_failures": [
-        "bom.stock_and_check_date_recorded",
         "bom.stock_covers_one_board"
       ]
     },

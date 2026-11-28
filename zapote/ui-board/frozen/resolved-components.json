@@ -1,9 +1,9 @@
 {
   "atopile_version": "0.2.69",
   "build_sha256": {
-    "build/default.csv": "ef93c8a09d699d0ac3f02509ecb14ec20406305c382617de7b1208c2e0a4eac1",
+    "build/default.csv": "13bf8fe355f1b81e1abdf3beba867907e2a5f61f9f03896856de5efa68ffe3ae",
     "build/default.layouts.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-    "build/default.net": "4db686ac5f0b54dfc082f71226a0f12ac81710e97005f197fd576bb41f58f8fa",
+    "build/default.net": "710c3f63c21dc2cdb780e697a98a2d3c510ba8b314c0395168360bb2cb487617",
     "build/manifest.json": "23524be607befdba6ffd173293692497ab794a5df3ddad253adbbc8057e9fac5"
   },
   "components": [
@@ -168,8 +168,8 @@
         "designator": "J3",
         "designator_prefix": "J",
         "footprint": "Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical",
-        "manufacturer": "Boom Precision",
-        "mpn": "PM254V-11-20-H85"
+        "manufacturer": "Kinghelm",
+        "mpn": "KH-2.54FH-1X20P-H8.5"
       }
     },
     {
@@ -330,7 +330,7 @@
       "attributes": {
         "designator": "BZ1",
         "designator_prefix": "BZ",
-        "footprint": "Buzzer_Beeper:Buzzer_9.6x9.6mm_SMD",
+        "footprint": "Temper_UI:Buzzer_GSD9605YB_9.6x9.6mm_SMD",
         "manufacturer": "Inghai",
         "mpn": "GSD9605YB-5V2800"
       }
@@ -483,7 +483,7 @@
       "attributes": {
         "designator": "U8",
         "designator_prefix": "U",
-        "footprint": "Package_SO:VSSOP-8_3.0x3.0mm_P0.65mm",
+        "footprint": "Package_SO:VSSOP-8_3x3mm_P0.65mm",
         "manufacturer": "Texas Instruments",
         "mpn": "TMAG5170A1QDGKR"
       }
@@ -534,6 +534,6 @@
   "schema": "temper.circuit-export.v1",
   "source_sha256": {
     "elec/src/ui_board.ato": "a4c359eaf83fd3d051ae0ca2e9d778516d5a80d97903f69d019eeb9c8bf13ef6",
-    "elec/src/ui_parts.ato": "25dbe4255a3c7ab683b58a454f848cf6df4341e09c25fd7c3d6df910ae4bf98a"
+    "elec/src/ui_parts.ato": "2b5695830bde0f347b83239ae0362a28970dd5d60ad04bde6b3cd846a496d75e"
   }
 }

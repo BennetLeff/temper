@@ -24,7 +24,8 @@ unit's J7 contract, the firmware's expander map and the BOM. Sections:
   esd       every external-facing element is clamped; no chassis net in the netlist
   oled      the 4-wire SPI pin map of the NHD-3.12-25664UCW2, unused jumper pins open, RC reset
   decoup    every IC has its own decoupling capacitor (c_<name> for u_<name>)
-  bom       every MPN in the netlist has an LCSC code (one named exception), stock recorded,
+  bom       every MPN in the netlist has an LCSC code (no exception: 100 % JLC-assembled), stock recorded; a part JLC
+            does not stock is a named Global Sourcing line with a dated authorised-distributor read,
             CSV equal to the JSON
   floorplan the mechanical checks of tools/floorplan.py
   calcs     tools/ui_calcs.py passes
@@ -93,7 +94,7 @@ REMOVED_INSTANCES = {"j_enc", "u_cmp", "fb_enc", "u_esd_ctl_b", "c_enc_bulk", "c
 TACT_MPN = "Y31B13136FPLFG"
 # supply current per device at VMAX, from ui_calcs.py's rows
 MODEL_MA = {"MCP23S08-E/SO": 8.0, "TMP122AIDBVR": 0.075, "TMAG5170A1QDGKR": ui_calcs.TMAG_MA, "SN74LVC1G00DBVR": 0.010,
-            "SN74LVC2G32DCUR": 0.010, "SRV05-4": 0.001, "1N4148WS": 0.0, "AO3400A": 0.0, "PM254V-11-20-H85": ui_calcs.OLED_MA,
+            "SN74LVC2G32DCUR": 0.010, "SRV05-4": 0.001, "1N4148WS": 0.0, "AO3400A": 0.0, "KH-2.54FH-1X20P-H8.5": ui_calcs.OLED_MA,
             "B12B-XH-A(LF)(SN)": 0.0, "SM10B-SRSS-TB(LF)(SN)": 0.0, TACT_MPN: 0.0,
             "GSD9605YB-5V2800": ui_calcs.BUZZER_MA, "GSD9605YB-3V2800": ui_calcs.BUZZER_MA}
 BUZZER_MPNS = ("GSD9605YB-5V2800", "GSD9605YB-3V2800")
@@ -697,14 +698,26 @@ def check_bom(rep: Report, n: Net, bom: dict, csv_path: Path) -> None:
             continue
         if not code and rec.get("lcsc_exception"):
             exceptions.append(m)
-        else:
-            missing.append(m)
+        missing.append(m)          # jlc-max-r1: an exception no longer excuses a missing code
     rep.check("bom", "every_part_has_an_lcsc_code", not missing, missing)
-    rep.check("bom", "only_the_tact_switches_are_off_lcsc", exceptions == [TACT_MPN], exceptions)
-    nostock = [m for m in mpns & set(parts) if parts[m].get("lcsc") and not (parts[m].get("jlc_stock") and parts[m].get("jlc_stock_checked"))]
+    # jlc-max-r1: the tact moved from the one lcsc_exception to a JLC Global Sourcing line, so no part is hand-fitted
+    rep.check("bom", "no_part_is_off_lcsc_100pct_jlc_assembled", not exceptions and not any(parts[m].get("lcsc_exception") for m in mpns & set(parts)), exceptions)
+    nostock = [m for m in mpns & set(parts) if parts[m].get("lcsc") and not (parts[m].get("jlc_stock") is not None and parts[m].get("jlc_stock_checked"))]
     rep.check("bom", "stock_and_check_date_recorded", not nostock, nostock)
-    lowstock = [m for m in mpns & set(parts) if parts[m].get("lcsc") and (parts[m].get("jlc_stock") or 0) < sum(1 for v in nl.mpn.values() if v == m)]
+
+    def covered(m: str, need: int) -> bool:
+        rec = parts[m]
+        if (rec.get("jlc_stock") or 0) >= need:
+            return True
+        # a Global Sourcing line counts only with a dated read of authorised MOQ-1 distributor stock that covers the need
+        dist = rec.get("distributor_read") or {}
+        return rec.get("sourcing") == "jlc_global_sourcing" and bool(dist.get("read_utc")) and \
+            max((dist.get("authorised_moq1_stock") or {}).values(), default=0) >= need
+    lowstock = [m for m in mpns & set(parts) if parts[m].get("lcsc") and not covered(m, sum(1 for v in nl.mpn.values() if v == m))]
     rep.check("bom", "stock_covers_one_board", not lowstock, lowstock)
+    gs = sorted(m for m in mpns & set(parts) if parts[m].get("sourcing") == "jlc_global_sourcing")
+    rep.check("bom", "global_sourcing_only_where_jlc_stock_is_short", all((parts[m].get("jlc_stock") or 0) < sum(1 for v in nl.mpn.values() if v == m) for m in gs)
+              and gs == [TACT_MPN], gs)
     bad_lib = [m for m in mpns & set(parts) if parts[m].get("lcsc") and parts[m].get("jlc_library") not in ("basic", "extended")]
     rep.check("bom", "jlc_library_type_recorded", not bad_lib, bad_lib)
     rep.check("bom", "ext_parts_listed_basic_preferred", True, [m for m in parts if parts[m].get("jlc_library") == "extended"])

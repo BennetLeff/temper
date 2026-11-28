@@ -1,0 +1,1889 @@
+{
+ "C14663": {
+  "fetched_utc": "2026-11-28T19:05:04Z",
+  "footprint_uuid": "f499007f726c45dbbd59d7d6a82bc126",
+  "manufacturer": "YAGEO(\u56fd\u5de8)",
+  "package": "C0603",
+  "pads": [
+   {
+    "h": 0.9,
+    "hole": null,
+    "layer": "1",
+    "n": "2",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.8,
+    "x": 0.7,
+    "y": 0.0
+   },
+   {
+    "h": 0.9,
+    "hole": null,
+    "layer": "1",
+    "n": "1",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.8,
+    "x": -0.7,
+    "y": 0.0
+   }
+  ],
+  "source": "pro.easyeda.com",
+  "title": "CC0603KRX7R9BB104"
+ },
+ "C152205": {
+  "fetched_utc": "2026-11-28T19:05:05Z",
+  "footprint_uuid": "b271c1558f9741b79c0b15ac3214822a",
+  "manufacturer": "MICROCHIP(\u7f8e\u56fd\u5fae\u82af)",
+  "package": "SOIC-18_L11.6-W7.5-P1.27-LS10.3-BL",
+  "pads": [
+   {
+    "h": 2.1,
+    "hole": null,
+    "layer": "1",
+    "n": "1",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.56,
+    "x": -5.08,
+    "y": 4.8001
+   },
+   {
+    "h": 2.1,
+    "hole": null,
+    "layer": "1",
+    "n": "2",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.56,
+    "x": -3.81,
+    "y": 4.8001
+   },
+   {
+    "h": 2.1,
+    "hole": null,
+    "layer": "1",
+    "n": "3",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.56,
+    "x": -2.54,
+    "y": 4.8001
+   },
+   {
+    "h": 2.1,
+    "hole": null,
+    "layer": "1",
+    "n": "4",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.56,
+    "x": -1.27,
+    "y": 4.8001
+   },
+   {
+    "h": 2.1,
+    "hole": null,
+    "layer": "1",
+    "n": "5",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.56,
+    "x": 0.0,
+    "y": 4.8001
+   },
+   {
+    "h": 2.1,
+    "hole": null,
+    "layer": "1",
+    "n": "6",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.56,
+    "x": 1.27,
+    "y": 4.8001
+   },
+   {
+    "h": 2.1,
+    "hole": null,
+    "layer": "1",
+    "n": "7",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.56,
+    "x": 2.54,
+    "y": 4.8001
+   },
+   {
+    "h": 2.1,
+    "hole": null,
+    "layer": "1",
+    "n": "8",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.56,
+    "x": 3.81,
+    "y": 4.8001
+   },
+   {
+    "h": 2.1,
+    "hole": null,
+    "layer": "1",
+    "n": "9",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.56,
+    "x": 5.08,
+    "y": 4.8001
+   },
+   {
+    "h": 2.1,
+    "hole": null,
+    "layer": "1",
+    "n": "18",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.56,
+    "x": -5.08,
+    "y": -4.8001
+   },
+   {
+    "h": 2.1,
+    "hole": null,
+    "layer": "1",
+    "n": "17",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.56,
+    "x": -3.81,
+    "y": -4.8001
+   },
+   {
+    "h": 2.1,
+    "hole": null,
+    "layer": "1",
+    "n": "16",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.56,
+    "x": -2.54,
+    "y": -4.8001
+   },
+   {
+    "h": 2.1,
+    "hole": null,
+    "layer": "1",
+    "n": "15",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.56,
+    "x": -1.27,
+    "y": -4.8001
+   },
+   {
+    "h": 2.1,
+    "hole": null,
+    "layer": "1",
+    "n": "14",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.56,
+    "x": 0.0,
+    "y": -4.8001
+   },
+   {
+    "h": 2.1,
+    "hole": null,
+    "layer": "1",
+    "n": "13",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.56,
+    "x": 1.27,
+    "y": -4.8001
+   },
+   {
+    "h": 2.1,
+    "hole": null,
+    "layer": "1",
+    "n": "12",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.56,
+    "x": 2.54,
+    "y": -4.8001
+   },
+   {
+    "h": 2.1,
+    "hole": null,
+    "layer": "1",
+    "n": "11",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.56,
+    "x": 3.81,
+    "y": -4.8001
+   },
+   {
+    "h": 2.1,
+    "hole": null,
+    "layer": "1",
+    "n": "10",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.56,
+    "x": 5.08,
+    "y": -4.8001
+   }
+  ],
+  "source": "pro.easyeda.com",
+  "title": "MCP23S08-E/SO"
+ },
+ "C158027": {
+  "fetched_utc": "2026-11-28T19:05:07Z",
+  "footprint_uuid": "df91a50c18e348e3b4489d053b901fe7",
+  "manufacturer": "JST",
+  "package": "CONN-TH_B12B-XH-A-LF-SN",
+  "pads": [
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.0,
+     "shape": "ROUND",
+     "w": 1.0
+    },
+    "layer": "12",
+    "n": "1",
+    "rot": 180,
+    "shape": "RECT",
+    "w": 1.8,
+    "x": 13.97,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.0,
+     "shape": "ROUND",
+     "w": 1.0
+    },
+    "layer": "12",
+    "n": "2",
+    "rot": 180,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": 11.43,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.0,
+     "shape": "ROUND",
+     "w": 1.0
+    },
+    "layer": "12",
+    "n": "3",
+    "rot": 180,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": 8.89,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.0,
+     "shape": "ROUND",
+     "w": 1.0
+    },
+    "layer": "12",
+    "n": "4",
+    "rot": 180,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": 6.35,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.0,
+     "shape": "ROUND",
+     "w": 1.0
+    },
+    "layer": "12",
+    "n": "5",
+    "rot": 180,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": 3.81,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.0,
+     "shape": "ROUND",
+     "w": 1.0
+    },
+    "layer": "12",
+    "n": "6",
+    "rot": 180,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": 1.27,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.0,
+     "shape": "ROUND",
+     "w": 1.0
+    },
+    "layer": "12",
+    "n": "7",
+    "rot": 180,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": -1.27,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.0,
+     "shape": "ROUND",
+     "w": 1.0
+    },
+    "layer": "12",
+    "n": "8",
+    "rot": 180,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": -3.81,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.0,
+     "shape": "ROUND",
+     "w": 1.0
+    },
+    "layer": "12",
+    "n": "9",
+    "rot": 180,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": -6.35,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.0,
+     "shape": "ROUND",
+     "w": 1.0
+    },
+    "layer": "12",
+    "n": "10",
+    "rot": 180,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": -8.89,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.0,
+     "shape": "ROUND",
+     "w": 1.0
+    },
+    "layer": "12",
+    "n": "11",
+    "rot": 180,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": -11.43,
+    "y": 0.0
+   },
+   {
+    "h": 1.6,
+    "hole": {
+     "h": 1.0,
+     "shape": "ROUND",
+     "w": 1.0
+    },
+    "layer": "12",
+    "n": "12",
+    "rot": 180,
+    "shape": "ELLIPSE",
+    "w": 1.6,
+    "x": -13.97,
+    "y": 0.0
+   }
+  ],
+  "source": "pro.easyeda.com",
+  "title": "B12B-XH-A(LF)(SN)"
+ },
+ "C15849": {
+  "fetched_utc": "2026-11-28T19:05:09Z",
+  "footprint_uuid": "f499007f726c45dbbd59d7d6a82bc126",
+  "manufacturer": "SAMSUNG(\u4e09\u661f)",
+  "package": "C0603",
+  "pads": [
+   {
+    "h": 0.9,
+    "hole": null,
+    "layer": "1",
+    "n": "2",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.8,
+    "x": 0.7,
+    "y": 0.0
+   },
+   {
+    "h": 0.9,
+    "hole": null,
+    "layer": "1",
+    "n": "1",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.8,
+    "x": -0.7,
+    "y": 0.0
+   }
+  ],
+  "source": "pro.easyeda.com",
+  "title": "CL10A105KB8NNNC"
+ },
+ "C160409": {
+  "fetched_utc": "2026-11-28T19:05:11Z",
+  "footprint_uuid": "9044ba90438d443fb34ad2fdee3d1520",
+  "manufacturer": "JST",
+  "package": "CONN-SMD_10P-P1.00_SM10B-SRSS-TB-LF-SN",
+  "pads": [
+   {
+    "h": 1.7,
+    "hole": null,
+    "layer": "1",
+    "n": "2",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.6,
+    "x": -3.5,
+    "y": -1.9378
+   },
+   {
+    "h": 1.7,
+    "hole": null,
+    "layer": "1",
+    "n": "1",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.6,
+    "x": -4.5,
+    "y": -1.9378
+   },
+   {
+    "h": 1.7,
+    "hole": null,
+    "layer": "1",
+    "n": "10",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.6,
+    "x": 4.5002,
+    "y": -1.9373
+   },
+   {
+    "h": 1.7,
+    "hole": null,
+    "layer": "1",
+    "n": "9",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.6,
+    "x": 3.5002,
+    "y": -1.9373
+   },
+   {
+    "h": 1.7,
+    "hole": null,
+    "layer": "1",
+    "n": "8",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.6,
+    "x": 2.5002,
+    "y": -1.9373
+   },
+   {
+    "h": 1.7,
+    "hole": null,
+    "layer": "1",
+    "n": "7",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.6,
+    "x": 1.5003,
+    "y": -1.9373
+   },
+   {
+    "h": 1.7,
+    "hole": null,
+    "layer": "1",
+    "n": "6",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.6,
+    "x": 0.5003,
+    "y": -1.9373
+   },
+   {
+    "h": 1.7,
+    "hole": null,
+    "layer": "1",
+    "n": "5",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.6,
+    "x": -0.4997,
+    "y": -1.9373
+   },
+   {
+    "h": 1.7,
+    "hole": null,
+    "layer": "1",
+    "n": "4",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.6,
+    "x": -1.4997,
+    "y": -1.9373
+   },
+   {
+    "h": 1.7,
+    "hole": null,
+    "layer": "1",
+    "n": "3",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.6,
+    "x": -2.4997,
+    "y": -1.9373
+   },
+   {
+    "h": 1.8,
+    "hole": null,
+    "layer": "1",
+    "n": "12",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 1.2,
+    "x": -5.8002,
+    "y": 1.9378
+   },
+   {
+    "h": 1.8,
+    "hole": null,
+    "layer": "1",
+    "n": "11",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 1.2,
+    "x": 5.8002,
+    "y": 1.9378
+   }
+  ],
+  "source": "pro.easyeda.com",
+  "title": "SM10B-SRSS-TB(LF)(SN)"
+ },
+ "C19702": {
+  "fetched_utc": "2026-11-28T19:05:15Z",
+  "footprint_uuid": "f499007f726c45dbbd59d7d6a82bc126",
+  "manufacturer": "SAMSUNG(\u4e09\u661f)",
+  "package": "C0603",
+  "pads": [
+   {
+    "h": 0.9,
+    "hole": null,
+    "layer": "1",
+    "n": "2",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.8,
+    "x": 0.7,
+    "y": 0.0
+   },
+   {
+    "h": 0.9,
+    "hole": null,
+    "layer": "1",
+    "n": "1",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.8,
+    "x": -0.7,
+    "y": 0.0
+   }
+  ],
+  "source": "pro.easyeda.com",
+  "title": "CL10A106KP8NNNC"
+ },
+ "C20917": {
+  "fetched_utc": "2026-11-28T19:05:20Z",
+  "footprint_uuid": "18f92042a8ba46109ed61a02a6753de7",
+  "manufacturer": "AOS",
+  "package": "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR",
+  "pads": [
+   {
+    "h": 0.65,
+    "hole": null,
+    "layer": "1",
+    "n": "1",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 1.0,
+    "x": 1.0,
+    "y": 0.95
+   },
+   {
+    "h": 0.65,
+    "hole": null,
+    "layer": "1",
+    "n": "2",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 1.0,
+    "x": 1.0,
+    "y": -0.95
+   },
+   {
+    "h": 0.65,
+    "hole": null,
+    "layer": "1",
+    "n": "3",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 1.0,
+    "x": -1.0,
+    "y": 0.0
+   }
+  ],
+  "source": "pro.easyeda.com",
+  "title": "AO3400A"
+ },
+ "C21190": {
+  "fetched_utc": "2026-11-28T19:05:27Z",
+  "footprint_uuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "manufacturer": "UNI-ROYAL(\u539a\u58f0)",
+  "package": "R0603",
+  "pads": [
+   {
+    "h": 0.864,
+    "hole": null,
+    "layer": "1",
+    "n": "2",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.8065,
+    "x": 0.7534,
+    "y": 0.0
+   },
+   {
+    "h": 0.864,
+    "hole": null,
+    "layer": "1",
+    "n": "1",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.8065,
+    "x": -0.7534,
+    "y": 0.0
+   }
+  ],
+  "source": "pro.easyeda.com",
+  "title": "0603WAF1001T5E"
+ },
+ "C2128": {
+  "fetched_utc": "2026-11-28T19:05:31Z",
+  "footprint_uuid": "44e5852d27764c769b9700e1581fea84",
+  "manufacturer": "CJ(\u6c5f\u82cf\u957f\u7535/\u957f\u6676)",
+  "package": "SOD-323_L1.8-W1.3-LS2.5-RD",
+  "pads": [
+   {
+    "h": 0.7,
+    "hole": null,
+    "layer": "1",
+    "n": "1",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 1.0,
+    "x": -1.1725,
+    "y": 0.0
+   },
+   {
+    "h": 0.7,
+    "hole": null,
+    "layer": "1",
+    "n": "2",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 1.0,
+    "x": 1.1725,
+    "y": 0.0
+   }
+  ],
+  "source": "pro.easyeda.com",
+  "title": "1N4148WS"
+ },
+ "C22775": {
+  "fetched_utc": "2026-11-28T19:05:35Z",
+  "footprint_uuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "manufacturer": "UNI-ROYAL(\u539a\u58f0)",
+  "package": "R0603",
+  "pads": [
+   {
+    "h": 0.864,
+    "hole": null,
+    "layer": "1",
+    "n": "2",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.8065,
+    "x": 0.7534,
+    "y": 0.0
+   },
+   {
+    "h": 0.864,
+    "hole": null,
+    "layer": "1",
+    "n": "1",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.8065,
+    "x": -0.7534,
+    "y": 0.0
+   }
+  ],
+  "source": "pro.easyeda.com",
+  "title": "0603WAF1000T5E"
+ },
+ "C23151": {
+  "fetched_utc": "2026-11-28T19:05:39Z",
+  "footprint_uuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "manufacturer": "UNI-ROYAL(\u539a\u58f0)",
+  "package": "R0603",
+  "pads": [
+   {
+    "h": 0.864,
+    "hole": null,
+    "layer": "1",
+    "n": "2",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.8065,
+    "x": 0.7534,
+    "y": 0.0
+   },
+   {
+    "h": 0.864,
+    "hole": null,
+    "layer": "1",
+    "n": "1",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.8065,
+    "x": -0.7534,
+    "y": 0.0
+   }
+  ],
+  "source": "pro.easyeda.com",
+  "title": "0603WAF3900T5E"
+ },
+ "C25803": {
+  "fetched_utc": "2026-11-28T19:05:42Z",
+  "footprint_uuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "manufacturer": "UNI-ROYAL(\u539a\u58f0)",
+  "package": "R0603",
+  "pads": [
+   {
+    "h": 0.864,
+    "hole": null,
+    "layer": "1",
+    "n": "2",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.8065,
+    "x": 0.7534,
+    "y": 0.0
+   },
+   {
+    "h": 0.864,
+    "hole": null,
+    "layer": "1",
+    "n": "1",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.8065,
+    "x": -0.7534,
+    "y": 0.0
+   }
+  ],
+  "source": "pro.easyeda.com",
+  "title": "0603WAF1003T5E"
+ },
+ "C25804": {
+  "fetched_utc": "2026-11-28T19:05:44Z",
+  "footprint_uuid": "b44c1b381d26462586b8a8d9fac22ec8",
+  "manufacturer": "UNI-ROYAL(\u539a\u58f0)",
+  "package": "R0603",
+  "pads": [
+   {
+    "h": 0.864,
+    "hole": null,
+    "layer": "1",
+    "n": "2",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.8065,
+    "x": 0.7534,
+    "y": 0.0
+   },
+   {
+    "h": 0.864,
+    "hole": null,
+    "layer": "1",
+    "n": "1",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.8065,
+    "x": -0.7534,
+    "y": 0.0
+   }
+  ],
+  "source": "pro.easyeda.com",
+  "title": "0603WAF1002T5E"
+ },
+ "C2798957": {
+  "fetched_utc": "2026-11-28T19:05:46Z",
+  "footprint_uuid": "b1250e0ffe4b41469cd371ec7d729856",
+  "manufacturer": "C&K",
+  "package": "KEY-SMD_4P-L6.2-W6.2-P4.00-LS10.0",
+  "pads": [
+   {
+    "h": 1.0,
+    "hole": null,
+    "layer": "1",
+    "n": "4",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 3.1,
+    "x": -4.45,
+    "y": -2.0
+   },
+   {
+    "h": 1.0,
+    "hole": null,
+    "layer": "1",
+    "n": "1",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 3.1,
+    "x": -4.45,
+    "y": 2.0
+   },
+   {
+    "h": 1.0,
+    "hole": null,
+    "layer": "1",
+    "n": "2",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 3.1,
+    "x": 4.45,
+    "y": 2.0
+   },
+   {
+    "h": 1.0,
+    "hole": null,
+    "layer": "1",
+    "n": "3",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 3.1,
+    "x": 4.45,
+    "y": -2.0
+   }
+  ],
+  "source": "pro.easyeda.com",
+  "title": "KSC223G LFG"
+ },
+ "C2836319": {
+  "fetched_utc": "2026-11-28T19:05:49Z",
+  "footprint_uuid": "136db59d42184a44ac8441e35d752b13",
+  "manufacturer": "MSKSEMI(\u7f8e\u68ee\u79d1)",
+  "package": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL",
+  "pads": [
+   {
+    "h": 1.072,
+    "hole": null,
+    "layer": "1",
+    "n": "1",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.532,
+    "x": -0.95,
+    "y": 1.1491
+   },
+   {
+    "h": 1.072,
+    "hole": null,
+    "layer": "1",
+    "n": "2",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.532,
+    "x": 0.0,
+    "y": 1.1491
+   },
+   {
+    "h": 1.072,
+    "hole": null,
+    "layer": "1",
+    "n": "3",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.532,
+    "x": 0.95,
+    "y": 1.1491
+   },
+   {
+    "h": 1.072,
+    "hole": null,
+    "layer": "1",
+    "n": "4",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.532,
+    "x": 0.95,
+    "y": -1.1491
+   },
+   {
+    "h": 1.072,
+    "hole": null,
+    "layer": "1",
+    "n": "5",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.532,
+    "x": 0.0,
+    "y": -1.1491
+   },
+   {
+    "h": 1.072,
+    "hole": null,
+    "layer": "1",
+    "n": "6",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 0.532,
+    "x": -0.95,
+    "y": -1.1491
+   }
+  ],
+  "source": "pro.easyeda.com",
+  "title": "SRV05-4"
+ },
+ "C2877606": {
+  "fetched_utc": "2026-11-28T19:05:52Z",
+  "footprint_uuid": "ebc5370dc87d4461ad5320a48450ab14",
+  "manufacturer": "TI(\u5fb7\u5dde\u4eea\u5668)",
+  "package": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR",
+  "pads": [
+   {
+    "h": 0.6,
+    "hole": null,
+    "layer": "1",
+    "n": "3",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 1.1,
+    "x": 1.35,
+    "y": -0.95
+   },
+   {
+    "h": 0.6,
+    "hole": null,
+    "layer": "1",
+    "n": "2",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 1.1,
+    "x": 1.35,
+    "y": 0.0
+   },
+   {
+    "h": 0.6,
+    "hole": null,
+    "layer": "1",
+    "n": "1",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 1.1,
+    "x": 1.35,
+    "y": 0.95
+   },
+   {
+    "h": 0.6,
+    "hole": null,
+    "layer": "1",
+    "n": "6",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 1.1,
+    "x": -1.35,
+    "y": 0.95
+   },
+   {
+    "h": 0.6,
+    "hole": null,
+    "layer": "1",
+    "n": "5",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 1.1,
+    "x": -1.35,
+    "y": 0.0
+   },
+   {
+    "h": 0.6,
+    "hole": null,
+    "layer": "1",
+    "n": "4",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 1.1,
+    "x": -1.35,
+    "y": -0.95
+   }
+  ],
+  "source": "pro.easyeda.com",
+  "title": "TMP122AIDBVR"
+ },
+ "C2905423": {
+  "fetched_utc": "2026-11-28T19:10:46Z",
+  "footprint_uuid": "765e323a339e4b96b041df961ed12cf9",
+  "manufacturer": "kinghelm(\u91d1\u822a\u6807)",
+  "package": "HDR-TH_20P-P2.54-V-F-2",
+  "pads": [
+   {
+    "h": 1.65,
+    "hole": {
+     "h": 1.02,
+     "shape": "ROUND",
+     "w": 1.02
+    },
+    "layer": "12",
+    "n": "1",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 1.65,
+    "x": -24.13,
+    "y": 0.0
+   },
+   {
+    "h": 1.65,
+    "hole": {
+     "h": 1.02,
+     "shape": "ROUND",
+     "w": 1.02
+    },
+    "layer": "12",
+    "n": "2",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.65,
+    "x": -21.59,
+    "y": 0.0
+   },
+   {
+    "h": 1.65,
+    "hole": {
+     "h": 1.02,
+     "shape": "ROUND",
+     "w": 1.02
+    },
+    "layer": "12",
+    "n": "3",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.65,
+    "x": -19.05,
+    "y": 0.0
+   },
+   {
+    "h": 1.65,
+    "hole": {
+     "h": 1.02,
+     "shape": "ROUND",
+     "w": 1.02
+    },
+    "layer": "12",
+    "n": "4",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.65,
+    "x": -16.51,
+    "y": 0.0
+   },
+   {
+    "h": 1.65,
+    "hole": {
+     "h": 1.02,
+     "shape": "ROUND",
+     "w": 1.02
+    },
+    "layer": "12",
+    "n": "5",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.65,
+    "x": -13.97,
+    "y": 0.0
+   },
+   {
+    "h": 1.65,
+    "hole": {
+     "h": 1.02,
+     "shape": "ROUND",
+     "w": 1.02
+    },
+    "layer": "12",
+    "n": "6",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.65,
+    "x": -11.43,
+    "y": 0.0
+   },
+   {
+    "h": 1.65,
+    "hole": {
+     "h": 1.02,
+     "shape": "ROUND",
+     "w": 1.02
+    },
+    "layer": "12",
+    "n": "7",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.65,
+    "x": -8.89,
+    "y": 0.0
+   },
+   {
+    "h": 1.65,
+    "hole": {
+     "h": 1.02,
+     "shape": "ROUND",
+     "w": 1.02
+    },
+    "layer": "12",
+    "n": "8",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.65,
+    "x": -6.35,
+    "y": 0.0
+   },
+   {
+    "h": 1.65,
+    "hole": {
+     "h": 1.02,
+     "shape": "ROUND",
+     "w": 1.02
+    },
+    "layer": "12",
+    "n": "9",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.65,
+    "x": -3.81,
+    "y": 0.0
+   },
+   {
+    "h": 1.65,
+    "hole": {
+     "h": 1.02,
+     "shape": "ROUND",
+     "w": 1.02
+    },
+    "layer": "12",
+    "n": "10",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.65,
+    "x": -1.27,
+    "y": 0.0
+   },
+   {
+    "h": 1.65,
+    "hole": {
+     "h": 1.02,
+     "shape": "ROUND",
+     "w": 1.02
+    },
+    "layer": "12",
+    "n": "11",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.65,
+    "x": 1.27,
+    "y": 0.0
+   },
+   {
+    "h": 1.65,
+    "hole": {
+     "h": 1.02,
+     "shape": "ROUND",
+     "w": 1.02
+    },
+    "layer": "12",
+    "n": "12",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.65,
+    "x": 3.81,
+    "y": 0.0
+   },
+   {
+    "h": 1.65,
+    "hole": {
+     "h": 1.02,
+     "shape": "ROUND",
+     "w": 1.02
+    },
+    "layer": "12",
+    "n": "13",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.65,
+    "x": 6.35,
+    "y": 0.0
+   },
+   {
+    "h": 1.65,
+    "hole": {
+     "h": 1.02,
+     "shape": "ROUND",
+     "w": 1.02
+    },
+    "layer": "12",
+    "n": "14",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.65,
+    "x": 8.89,
+    "y": 0.0
+   },
+   {
+    "h": 1.65,
+    "hole": {
+     "h": 1.02,
+     "shape": "ROUND",
+     "w": 1.02
+    },
+    "layer": "12",
+    "n": "15",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.65,
+    "x": 11.43,
+    "y": 0.0
+   },
+   {
+    "h": 1.65,
+    "hole": {
+     "h": 1.02,
+     "shape": "ROUND",
+     "w": 1.02
+    },
+    "layer": "12",
+    "n": "16",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.65,
+    "x": 13.97,
+    "y": 0.0
+   },
+   {
+    "h": 1.65,
+    "hole": {
+     "h": 1.02,
+     "shape": "ROUND",
+     "w": 1.02
+    },
+    "layer": "12",
+    "n": "17",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.65,
+    "x": 16.51,
+    "y": 0.0
+   },
+   {
+    "h": 1.65,
+    "hole": {
+     "h": 1.02,
+     "shape": "ROUND",
+     "w": 1.02
+    },
+    "layer": "12",
+    "n": "18",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.65,
+    "x": 19.05,
+    "y": 0.0
+   },
+   {
+    "h": 1.65,
+    "hole": {
+     "h": 1.02,
+     "shape": "ROUND",
+     "w": 1.02
+    },
+    "layer": "12",
+    "n": "19",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.65,
+    "x": 21.59,
+    "y": 0.0
+   },
+   {
+    "h": 1.65,
+    "hole": {
+     "h": 1.02,
+     "shape": "ROUND",
+     "w": 1.02
+    },
+    "layer": "12",
+    "n": "20",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.65,
+    "x": 24.13,
+    "y": 0.0
+   }
+  ],
+  "source": "pro.easyeda.com",
+  "title": "KH-2.54FH-1X20P-H8.5"
+ },
+ "C45783": {
+  "fetched_utc": "2026-11-28T19:05:54Z",
+  "footprint_uuid": "9376364c15854e01b3fabcf032810a22",
+  "manufacturer": "SAMSUNG(\u4e09\u661f)",
+  "package": "C0805",
+  "pads": [
+   {
+    "h": 1.35,
+    "hole": null,
+    "layer": "1",
+    "n": "2",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 1.41,
+    "x": 1.0,
+    "y": 0.0
+   },
+   {
+    "h": 1.35,
+    "hole": null,
+    "layer": "1",
+    "n": "1",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 1.41,
+    "x": -1.0,
+    "y": 0.0
+   }
+  ],
+  "source": "pro.easyeda.com",
+  "title": "CL21A226MAQNNNE"
+ },
+ "C46595982": {
+  "fetched_utc": "2026-11-28T19:05:56Z",
+  "footprint_uuid": "e076c581552d40d5989f964e528d9e2f",
+  "manufacturer": "XFCN(\u5174\u98de)",
+  "package": "HDR-TH_11P-P2.54-V-F",
+  "pads": [
+   {
+    "h": 1.8,
+    "hole": {
+     "h": 1.2,
+     "shape": "ROUND",
+     "w": 1.2
+    },
+    "layer": "12",
+    "n": "1",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 1.8,
+    "x": -12.7,
+    "y": 0.0
+   },
+   {
+    "h": 1.8,
+    "hole": {
+     "h": 1.2,
+     "shape": "ROUND",
+     "w": 1.2
+    },
+    "layer": "12",
+    "n": "2",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.8,
+    "x": -10.16,
+    "y": 0.0
+   },
+   {
+    "h": 1.8,
+    "hole": {
+     "h": 1.2,
+     "shape": "ROUND",
+     "w": 1.2
+    },
+    "layer": "12",
+    "n": "3",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.8,
+    "x": -7.62,
+    "y": 0.0
+   },
+   {
+    "h": 1.8,
+    "hole": {
+     "h": 1.2,
+     "shape": "ROUND",
+     "w": 1.2
+    },
+    "layer": "12",
+    "n": "4",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.8,
+    "x": -5.08,
+    "y": 0.0
+   },
+   {
+    "h": 1.8,
+    "hole": {
+     "h": 1.2,
+     "shape": "ROUND",
+     "w": 1.2
+    },
+    "layer": "12",
+    "n": "5",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.8,
+    "x": -2.54,
+    "y": 0.0
+   },
+   {
+    "h": 1.8,
+    "hole": {
+     "h": 1.2,
+     "shape": "ROUND",
+     "w": 1.2
+    },
+    "layer": "12",
+    "n": "6",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.8,
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "h": 1.8,
+    "hole": {
+     "h": 1.2,
+     "shape": "ROUND",
+     "w": 1.2
+    },
+    "layer": "12",
+    "n": "7",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.8,
+    "x": 2.54,
+    "y": 0.0
+   },
+   {
+    "h": 1.8,
+    "hole": {
+     "h": 1.2,
+     "shape": "ROUND",
+     "w": 1.2
+    },
+    "layer": "12",
+    "n": "8",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.8,
+    "x": 5.08,
+    "y": 0.0
+   },
+   {
+    "h": 1.8,
+    "hole": {
+     "h": 1.2,
+     "shape": "ROUND",
+     "w": 1.2
+    },
+    "layer": "12",
+    "n": "9",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.8,
+    "x": 7.62,
+    "y": 0.0
+   },
+   {
+    "h": 1.8,
+    "hole": {
+     "h": 1.2,
+     "shape": "ROUND",
+     "w": 1.2
+    },
+    "layer": "12",
+    "n": "10",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.8,
+    "x": 10.16,
+    "y": 0.0
+   },
+   {
+    "h": 1.8,
+    "hole": {
+     "h": 1.2,
+     "shape": "ROUND",
+     "w": 1.2
+    },
+    "layer": "12",
+    "n": "11",
+    "rot": 0,
+    "shape": "ELLIPSE",
+    "w": 1.8,
+    "x": 12.7,
+    "y": 0.0
+   }
+  ],
+  "source": "pro.easyeda.com",
+  "title": "PM254V-11-20-H85"
+ },
+ "C5220642": {
+  "fetched_utc": "2026-11-28T19:05:58Z",
+  "footprint_uuid": "8906170ccf184deba9fa8ae1f7f78c98",
+  "manufacturer": "TI(\u5fb7\u5dde\u4eea\u5668)",
+  "package": "VSSOP-8_L3.0-W3.0-P0.65-LS4.9-BL",
+  "pads": [
+   {
+    "h": 1.45,
+    "hole": null,
+    "layer": "1",
+    "n": "1",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.38,
+    "x": -0.9751,
+    "y": 2.1999
+   },
+   {
+    "h": 1.45,
+    "hole": null,
+    "layer": "1",
+    "n": "2",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.38,
+    "x": -0.3249,
+    "y": 2.1999
+   },
+   {
+    "h": 1.45,
+    "hole": null,
+    "layer": "1",
+    "n": "3",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.38,
+    "x": 0.3251,
+    "y": 2.1999
+   },
+   {
+    "h": 1.45,
+    "hole": null,
+    "layer": "1",
+    "n": "4",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.38,
+    "x": 0.9751,
+    "y": 2.1999
+   },
+   {
+    "h": 1.45,
+    "hole": null,
+    "layer": "1",
+    "n": "8",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.38,
+    "x": -0.9751,
+    "y": -2.1999
+   },
+   {
+    "h": 1.45,
+    "hole": null,
+    "layer": "1",
+    "n": "7",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.38,
+    "x": -0.3249,
+    "y": -2.1999
+   },
+   {
+    "h": 1.45,
+    "hole": null,
+    "layer": "1",
+    "n": "6",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.38,
+    "x": 0.3251,
+    "y": -2.1999
+   },
+   {
+    "h": 1.45,
+    "hole": null,
+    "layer": "1",
+    "n": "5",
+    "rot": 0,
+    "shape": "OVAL",
+    "w": 0.38,
+    "x": 0.9751,
+    "y": -2.1999
+   }
+  ],
+  "source": "pro.easyeda.com",
+  "title": "TMAG5170A1QDGKR"
+ },
+ "C530415": {
+  "fetched_utc": "2026-11-28T19:06:00Z",
+  "footprint_uuid": "d037714ed0f54c568513a9983f99eb03",
+  "manufacturer": "INGHAi(\u8d62\u6d77)",
+  "package": "BUZ-SMD_GSD9605YB-5V2800",
+  "pads": [
+   {
+    "h": 3.0,
+    "hole": null,
+    "layer": "1",
+    "n": "2",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 2.3,
+    "x": 0.0,
+    "y": 4.8999
+   },
+   {
+    "h": 3.0,
+    "hole": null,
+    "layer": "1",
+    "n": "1",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 2.3,
+    "x": 0.0,
+    "y": -4.8999
+   }
+  ],
+  "source": "pro.easyeda.com",
+  "title": "GSD9605YB-5V2800"
+ },
+ "C7826": {
+  "fetched_utc": "2026-11-28T19:06:02Z",
+  "footprint_uuid": "3962fa5424e54dde8cfd30751ab1c7e4",
+  "manufacturer": "TI(\u5fb7\u5dde\u4eea\u5668)",
+  "package": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR",
+  "pads": [
+   {
+    "h": 0.6,
+    "hole": null,
+    "layer": "1",
+    "n": "5",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 1.1,
+    "x": -1.3001,
+    "y": 0.95
+   },
+   {
+    "h": 0.6,
+    "hole": null,
+    "layer": "1",
+    "n": "4",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 1.1,
+    "x": -1.3001,
+    "y": -0.95
+   },
+   {
+    "h": 0.6,
+    "hole": null,
+    "layer": "1",
+    "n": "3",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 1.1,
+    "x": 1.3001,
+    "y": -0.95
+   },
+   {
+    "h": 0.6,
+    "hole": null,
+    "layer": "1",
+    "n": "2",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 1.1,
+    "x": 1.3001,
+    "y": 0.0
+   },
+   {
+    "h": 0.6,
+    "hole": null,
+    "layer": "1",
+    "n": "1",
+    "rot": 0,
+    "shape": "RECT",
+    "w": 1.1,
+    "x": 1.3001,
+    "y": 0.95
+   }
+  ],
+  "source": "pro.easyeda.com",
+  "title": "SN74LVC1G00DBVR"
+ },
+ "C91874": {
+  "fetched_utc": "2026-11-28T19:06:06Z",
+  "footprint_uuid": "4e3d922f9ef14968add9c7a24c11b4b0",
+  "manufacturer": "TI(\u5fb7\u5dde\u4eea\u5668)",
+  "package": "VSSOP-8_L2.3-W2.0-P0.50-LS3.1-BR",
+  "pads": [
+   {
+    "h": 0.905,
+    "hole": null,
+    "layer": "1",
+    "n": "5",
+    "rot": 90,
+    "shape": "OVAL",
+    "w": 0.28,
+    "x": -1.4026,
+    "y": -0.7501
+   },
+   {
+    "h": 0.905,
+    "hole": null,
+    "layer": "1",
+    "n": "6",
+    "rot": 90,
+    "shape": "OVAL",
+    "w": 0.28,
+    "x": -1.4026,
+    "y": -0.2499
+   },
+   {
+    "h": 0.905,
+    "hole": null,
+    "layer": "1",
+    "n": "7",
+    "rot": 90,
+    "shape": "OVAL",
+    "w": 0.28,
+    "x": -1.4026,
+    "y": 0.2499
+   },
+   {
+    "h": 0.905,
+    "hole": null,
+    "layer": "1",
+    "n": "8",
+    "rot": 90,
+    "shape": "OVAL",
+    "w": 0.28,
+    "x": -1.4026,
+    "y": 0.7501
+   },
+   {
+    "h": 0.905,
+    "hole": null,
+    "layer": "1",
+    "n": "4",
+    "rot": 90,
+    "shape": "OVAL",
+    "w": 0.28,
+    "x": 1.4026,
+    "y": -0.7501
+   },
+   {
+    "h": 0.905,
+    "hole": null,
+    "layer": "1",
+    "n": "3",
+    "rot": 90,
+    "shape": "OVAL",
+    "w": 0.28,
+    "x": 1.4026,
+    "y": -0.2499
+   },
+   {
+    "h": 0.905,
+    "hole": null,
+    "layer": "1",
+    "n": "2",
+    "rot": 90,
+    "shape": "OVAL",
+    "w": 0.28,
+    "x": 1.4026,
+    "y": 0.2499
+   },
+   {
+    "h": 0.905,
+    "hole": null,
+    "layer": "1",
+    "n": "1",
+    "rot": 90,
+    "shape": "OVAL",
+    "w": 0.28,
+    "x": 1.4026,
+    "y": 0.7501
+   }
+  ],
+  "source": "pro.easyeda.com",
+  "title": "SN74LVC2G32DCUR"
+ }
+}

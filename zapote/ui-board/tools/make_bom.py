@@ -29,15 +29,17 @@ from netlist import attach_resolved, read_netlist  # noqa: E402
 UNIT = Path(__file__).resolve().parents[1]
 API = "https://jlcpcb.com/api/overseas-pcb-order/v1/shoppingCart/smtGood/selectSmtComponentList"
 
-# mpn -> facts. `lcsc_exception` marks the one hand-fitted panel part with no LCSC listing.
+# mpn -> facts. Every part has an LCSC code (jlc-max-r1: the tact is a Global Sourcing line, `sourcing`); none is hand-fitted.
 PARTS: dict[str, dict] = {
     "B12B-XH-A(LF)(SN)": dict(lcsc="C158027", role="J7: UI bus to the controller (same part as the controller's J7)",
         basis="JST eXH catalogue p.1-2 (7.0 mm body, 9.8 mm mated); controller bom/controller-parts.json"),
     "SM10B-SRSS-TB(LF)(SN)": dict(lcsc="C160409", role="J8 (UI board) and J9 (sensor tab): 10-way JST SH harness headers",
         basis="JST SH series; LCSC listing (1.00 mm, side entry SMD); the drawing was not fetched, the envelope in the floorplan is [UNVERIFIED]"),
-    "PM254V-11-20-H85": dict(lcsc="C46595982", role="J3: 1x20 2.54 mm socket for the OLED header (8.5 mm tall: OPEN, DECISIONS U-OPEN-1)",
-        basis="Newhaven rev. 7 p.4 (recommended header 1x20 2.54 mm); LCSC listing 8.5 mm",
-        alternates=[dict(lcsc="C2905423", mpn="KH-2.54FH-1X20P-H8.5"), dict(lcsc="C41417332", mpn="HX PM2.54-1x20P ZC")]),
+    "KH-2.54FH-1X20P-H8.5": dict(lcsc="C2905423", role="J3: 1x20 2.54 mm socket for the OLED header (8.5 mm tall: OPEN, DECISIONS U-OPEN-1)",
+        basis="Newhaven rev. 7 p.4 (recommended header 1x20 2.54 mm); LCSC/EasyEDA attributes 1x20P, 8.5 mm insulator, 3 mm pin; "
+              "JLC footprint HDR-TH_20P-P2.54-V-F-2 (20 pads, evidence/layout/jlc-pads). Replaces PM254V-11-20-H85 (DECISIONS U33)",
+        alternates=[dict(lcsc="C41417332", mpn="HX PM2.54-1x20P ZC"),
+                    dict(lcsc="C46595982", mpn="PM254V-11-20-H85", note="rejected at layout: its JLC/EasyEDA footprint is an 11-pin header")]),
     "MCP23S08-E/SO": dict(lcsc="C152205", role="U1: SPI I/O expander, opcode 0x40",
         basis="Microchip DS20001919F p.4, p.22, p.27-29 (1.8-5.5 V, 10 MHz at 2.7-5.5 V I-temp). The JLC listing says 4.5-5.5 V; the datasheet governs",
         alternates=[dict(lcsc="C631462", mpn="MCP23S08T-E/SO")]),
@@ -66,11 +68,15 @@ PARTS: dict[str, dict] = {
     "CL10A105KB8NNNC": dict(lcsc="C15849", role="1 uF 50 V X5R: OLED RES# timing", basis="Samsung 0603 X5R"),
     "CL10A106KP8NNNC": dict(lcsc="C19702", role="10 uF 10 V X5R: buzzer bulk", basis="Samsung 0603 X5R"),
     "CL21A226MAQNNNE": dict(lcsc="C45783", role="22 uF 25 V X5R 0805: J7 and OLED bulk", basis="Samsung 0805 X5R"),
-    "Y31B13136FPLFG": dict(lcsc=None, listed="C2798957",
-        lcsc_exception="C&K KSC223G LFG gold tact (current orderable Y31B13136FPLFG): JLC lists C2798957 with 0 stock on the check date; consign the "
-                       "parts or hand-fit them after PCBA, no LCSC code can be ordered today",
+    "Y31B13136FPLFG": dict(lcsc="C2798957", sourcing="jlc_global_sourcing",
+        sourcing_note="JLC Global Sourcing (C2798957 is JLC's KSC223G LFG line, 0 in JLC stock): JLC buys from an authorised "
+                      "distributor (Mouser / Newark, MOQ 1) during the order; $20 commodity-inspection fee per part kind, 9-20 business "
+                      "days (terms as read 2026-10-18, jlc-max-r1 section 1)",
+        distributor_read=dict(source="Octopart public search, evidence/jlc-max-r1/octopart-offers.json", read_utc="2026-11-26T04:41:09Z",
+                              authorised_moq1_stock={"Mouser": 7910, "Newark": 4293}),
         role="SW1-SW3: START / STOP / BACK tact switches under the owner's metal caps",
-        basis="UI-BOARD-REQUIREMENTS (KSC2 drawing figures as quoted); the drawing was not fetched (access denied)"),
+        basis="UI-BOARD-REQUIREMENTS (KSC2 drawing figures as quoted); C&K catalogue KSC pages B-51..B-54 (LCSC copy, "
+              "evidence/jlc-max-r1/reads/datasheets.json); JLC land = EasyEDA record KEY-SMD_4P-L6.2-W6.2-P4.00-LS10.0"),
 }
 
 OFF_BOARD = [
@@ -102,9 +108,28 @@ def query(code: str) -> dict:
     raise SystemExit(f"JLC query failed for {code}: {err}")
 
 
+def scan_read(code: str) -> dict:
+    """Stock and library of one LCSC code from the jlc-max-r1 cached JLC reads (detail_<code>.json.gz, fetched 2026-11-26)."""
+    import gzip
+    f = UNIT / "evidence/jlc-max-r1/reads" / f"detail_{code}.json.gz"
+    if not f.is_file():                     # parts chosen at layout: read 2026-11-28 into evidence/layout/stock-reads
+        f = UNIT / "evidence/layout/stock-reads" / f"detail_{code}.json.gz"
+    if not f.is_file():
+        raise SystemExit(f"no cached JLC read for {code}")
+    d = json.loads(gzip.decompress(f.read_bytes()))
+    c = d.get("data", d)
+    c = c.get("componentPageInfo", {}).get("list", [c])[0] if "componentPageInfo" in c else c
+    lib = {"base": "basic", "expand": "extended"}.get(c.get("componentLibraryType"), c.get("componentLibraryType"))
+    fetched = d.get("fetched_utc") or d.get("_fetched_utc")
+    return {"jlc_library": lib, "jlc_stock": c.get("stockCount"), "jlc_model": c.get("componentModelEn"),
+            "jlc_assembly": c.get("assemblyMode"), "jlc_stock_checked": (fetched or "2026-11-26")[:10], "jlc_read_utc": fetched, "jlc_read": str(f.relative_to(UNIT))}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--refresh", action="store_true")
+    ap.add_argument("--from-scan", action="store_true",
+                    help="offline: take stock / library from evidence/jlc-max-r1/ui-bom-scan.json and reads/detail_*.json.gz (2026-11-26 reads)")
     args = ap.parse_args()
     nl = attach_resolved(read_netlist(UNIT / "frozen/default.net"), UNIT / "frozen/resolved-components.json")
     path = UNIT / "bom/ui-parts.json"
@@ -124,8 +149,8 @@ def main() -> int:
             if alts:
                 rec["alternates"] = alts
         elif mpn in old:
-            for k in ("jlc_library", "jlc_stock", "jlc_price_usd_qty1", "jlc_model", "jlc_stock_checked",
-                      "listed_stock", "listed_library", "listed_price_usd_qty1", "listed_stock_checked"):
+            for k in ("jlc_library", "jlc_stock", "jlc_price_usd_qty1", "jlc_model", "jlc_stock_checked", "jlc_assembly", "jlc_read_utc", "jlc_read",
+                      ):
                 if k in old[mpn]:
                     rec[k] = old[mpn][k]
             if "alternates" in old[mpn]:
@@ -134,6 +159,8 @@ def main() -> int:
             q = query(meta["listed"])
             rec.update(listed_stock=q.get("jlc_stock"), listed_library=q.get("jlc_library"), listed_price_usd_qty1=q.get("jlc_price_usd_qty1"),
                        listed_stock_checked=today)
+        if args.from_scan and meta["lcsc"]:
+            rec.update(scan_read(meta["lcsc"]))
         parts[mpn] = rec
     by = defaultdict(list)
     for ref, mpn in nl.mpn.items():
@@ -154,7 +181,8 @@ def main() -> int:
                       f"({today if args.refresh else 'see jlc_stock_checked'}), read-only; datasheets are scratch copies outside the repo, "
                       "cited by document and page in each part's basis",
            "summary": {"bom_lines": len(lines), "lcsc_lines": sum(1 for r in lines if r["lcsc"]), "basic": basic, "extended": ext,
-                       "no_lcsc": [m for m, r in parts.items() if not r["lcsc"]], "placements": sum(r["qty"] for r in lines)},
+                       "no_lcsc": [m for m, r in parts.items() if not r["lcsc"]],
+                       "global_sourcing": [m for m, r in parts.items() if r.get("sourcing") == "jlc_global_sourcing"], "placements": sum(r["qty"] for r in lines)},
            "parts": parts, "off_board": OFF_BOARD}
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(out, indent=2, sort_keys=False) + "\n")
@@ -165,7 +193,7 @@ def main() -> int:
             if not r["qty"]:
                 continue
             w.writerow([mpn, ",".join(r["designators"]), r["footprint"], r["lcsc"] or "", r["qty"], r.get("jlc_library", ""),
-                        r.get("jlc_stock", ""), r.get("jlc_stock_checked", ""), r.get("lcsc_exception", "")])
+                        r.get("jlc_stock", ""), r.get("jlc_stock_checked", ""), r.get("sourcing_note", "")])
     print(json.dumps(out["summary"]))
     return 0
 

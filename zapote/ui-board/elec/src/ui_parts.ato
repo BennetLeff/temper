@@ -130,13 +130,15 @@ component XhHeader12:
     signal p12 ~ pin 12
 
 component OledSocket20:
-    """1 x 20, 2.54 mm female socket for the NHD-3.12-25664UCW2 header (LCSC C46595982,
-    PM254V-11-20-H85). 8.5 mm tall: it does NOT fit the 3.0 mm gap the enclosure models
+    """1 x 20, 2.54 mm female socket for the NHD-3.12-25664UCW2 header (LCSC C2905423,
+    Kinghelm KH-2.54FH-1X20P-H8.5). 8.5 mm tall: it does NOT fit the 3.0 mm gap the enclosure models
     (R41 r33_world.py stacker); open item U-OPEN-1. Pin numbers are the Newhaven module's
-    20 header pins, product specification rev. 7 (2024-08-25) p.4 Pin Description."""
+    20 header pins, product specification rev. 7 (2024-08-25) p.4 Pin Description.
+    Layout (DECISIONS U33): replaces PM254V-11-20-H85 (C46595982), whose JLC/EasyEDA footprint record
+    is an 11-pin header (HDR-TH_11P) although the listing says 1x20P; C2905423's record is 20 pins."""
     designator_prefix = "J"
-    mpn = "PM254V-11-20-H85"
-    manufacturer = "Boom Precision"
+    mpn = "KH-2.54FH-1X20P-H8.5"
+    manufacturer = "Kinghelm"
     footprint = "Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical"
     signal p1 ~ pin 1
     signal p2 ~ pin 2
@@ -168,7 +170,7 @@ component Tmag5170:
     designator_prefix = "U"
     mpn = "TMAG5170A1QDGKR"
     manufacturer = "Texas Instruments"
-    footprint = "Package_SO:VSSOP-8_3.0x3.0mm_P0.65mm"
+    footprint = "Package_SO:VSSOP-8_3x3mm_P0.65mm"
     signal SCK ~ pin 1
     signal SDI ~ pin 2
     signal SDO ~ pin 3
@@ -213,12 +215,12 @@ component BuzzerGsd9605Yb5v:
     """Inghai GSD9605YB-5V2800 SMD electromagnetic active buzzer with built-in driver
     (LCSC C530415): 9.6 x 9.6 x 5.0 mm, 2.8 kHz, 2-12 V operating (5 V rated), 30 mA, 80 dB at
     10 cm, -30..+85 C (LCSC listing; the spec sheet could not be fetched, see DECISIONS U28).
-    Replaces the 70 C-rated GSD9605YB-3V2800. Pin 1 is the + terminal (to confirm against the
-    layout footprint)."""
+    Replaces the 70 C-rated GSD9605YB-3V2800. Pin 1 is the + terminal: JLC/EasyEDA footprint
+    BUZ-SMD_GSD9605YB-5V2800 prints its "+" beside pad 1 (layout DECISIONS U33)."""
     designator_prefix = "BZ"
     mpn = "GSD9605YB-5V2800"
     manufacturer = "Inghai"
-    footprint = "Buzzer_Beeper:Buzzer_9.6x9.6mm_SMD"
+    footprint = "Temper_UI:Buzzer_GSD9605YB_9.6x9.6mm_SMD"
     signal P ~ pin 1
     signal N ~ pin 2
 
@@ -245,9 +247,10 @@ component TactKsc223g:
     """C&K (Littelfuse) KSC223G LFG, current manufacturer orderable Y31B13136FPLFG: 6.2 x 6.2 mm
     gold-contact tactile switch, G (gullwing) terminals, actuator top 3.5 mm above the board,
     2.25 +/- 0.55 N, electrical travel 0.35 +0.25/-0.15 mm, contact 0.1 mA minimum
-    (UI-BOARD-REQUIREMENTS, KSC2 series drawing). The KSC2 drawing could not be fetched in this
-    session (access denied); the footprint is the manufacturer's G land pattern, to be taken from
-    the drawing at layout. The netlist models the two electrical terminals of the SPST contact."""
+    (UI-BOARD-REQUIREMENTS, KSC2 series drawing). Land: C&K catalogue p. B-52 (KSC common G pad
+    layout: 1.0 x 3.1 mm pads, rows 4 mm apart, 12 mm min outer / 5.8 mm max inner span; the two
+    pads of a row are one terminal, the contact switches row to row). The netlist models the two
+    electrical terminals of the SPST contact: pin 1 = one row, pin 2 = the other (DECISIONS U33)."""
     designator_prefix = "SW"
     mpn = "Y31B13136FPLFG"
     manufacturer = "C&K (Littelfuse)"

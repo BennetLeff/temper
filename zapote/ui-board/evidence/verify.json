@@ -1,9 +1,9 @@
 {
-  "checks_passed": 190,
-  "checks_total": 190,
+  "checks_passed": 191,
+  "checks_total": 191,
   "failed": [],
   "netlist": "frozen/default.net",
-  "netlist_sha256": "4db686ac5f0b54dfc082f71226a0f12ac81710e97005f197fd576bb41f58f8fa",
+  "netlist_sha256": "710c3f63c21dc2cdb780e697a98a2d3c510ba8b314c0395168360bb2cb487617",
   "schema": "temper.ui-board.verify.v1",
   "sections": {
     "bom": {
@@ -28,14 +28,21 @@
           "detail": [
             "B12B-XH-A(LF)(SN)",
             "SM10B-SRSS-TB(LF)(SN)",
-            "PM254V-11-20-H85",
+            "KH-2.54FH-1X20P-H8.5",
             "MCP23S08-E/SO",
             "TMP122AIDBVR",
             "TMAG5170A1QDGKR",
             "SN74LVC1G00DBVR",
             "SN74LVC2G32DCUR",
             "SRV05-4",
-            "GSD9605YB-5V2800"
+            "GSD9605YB-5V2800",
+            "Y31B13136FPLFG"
+          ],
+          "ok": true
+        },
+        "global_sourcing_only_where_jlc_stock_is_short": {
+          "detail": [
+            "Y31B13136FPLFG"
           ],
           "ok": true
         },
@@ -43,10 +50,8 @@
           "detail": [],
           "ok": true
         },
-        "only_the_tact_switches_are_off_lcsc": {
-          "detail": [
-            "Y31B13136FPLFG"
-          ],
+        "no_part_is_off_lcsc_100pct_jlc_assembled": {
+          "detail": [],
           "ok": true
         },
         "stock_and_check_date_recorded": {
@@ -61,11 +66,12 @@
           "detail": {
             "basic": 11,
             "bom_lines": 22,
-            "extended": 10,
-            "lcsc_lines": 21,
-            "no_lcsc": [
+            "extended": 11,
+            "global_sourcing": [
               "Y31B13136FPLFG"
             ],
+            "lcsc_lines": 22,
+            "no_lcsc": [],
             "placements": 51
           },
           "ok": true
@@ -75,11 +81,12 @@
         "summary": {
           "basic": 11,
           "bom_lines": 22,
-          "extended": 10,
-          "lcsc_lines": 21,
-          "no_lcsc": [
+          "extended": 11,
+          "global_sourcing": [
             "Y31B13136FPLFG"
           ],
+          "lcsc_lines": 22,
+          "no_lcsc": [],
           "placements": 51
         }
       }
