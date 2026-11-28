@@ -30,6 +30,7 @@
 #include <stdint.h>
 
 #include "hal_types.h"
+#include "rtd_cal.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -75,6 +76,7 @@ typedef struct {
     uint8_t fault_status;  /* register 07h when the word carried the fault bit, else 0 */
     bool spi_ok;
     uint32_t seq;          /* increments on every conversion */
+    uint8_t cal_state;     /* rtd_cal_state_t of the conversion's gain (CR-2): CALIBRATED or why not */
 } rtd_sample_t;
 
 /** Latest conversion, flagged or not (rtd_convert_classify_failure() judges it). False before the
@@ -124,6 +126,38 @@ bool rtd_service_converting(void);
  * tick). Control-task context only, like every other rtd_service call.
  */
 bool rtd_service_latest_word(uint16_t *rtd_word, uint8_t *age_ticks);
+
+/* ---- CR-2 pan-channel gain calibration (rtd_cal.h) ------------------------------------------------
+ *
+ * Load: rtd_service_bootstrap() reads the pan record (RTD_CAL_CH_PAN) from the installed store and
+ * applies its factor only if rtd_cal_validate() accepts it; otherwise gain 1.0 and the state says why
+ * (UNCALIBRATED, REJECTED, STORE_ERROR). The state travels in every rtd_sample_t (cal_state).
+ *
+ * Run: rtd_service_cal_start() (control-task context) is accepted only while the power stage is provably
+ * off: the state machine is IDLE, FAULT or RUNAWAY_FAULT, AND the installed permit-off predicate says
+ * RUN_EN reads low (no predicate: refused). Both are re-checked on every conversion of the run; leaving
+ * them aborts it. Each conversion's 15-bit code is accumulated; a word with the fault bit ends the run
+ * (RUN_FAULT) with nothing written. After n codes the factor is computed (rtd_convert_gain_cal), the
+ * record is written, committed, read back and validated, and only then applied to the live conversion.
+ * Any failure keeps the previous factor. The outcome is collected with rtd_service_cal_result().
+ * The store write runs in the control task; the power stage is off for the whole run by the gate. */
+typedef bool (*rtd_cal_permit_off_fn)(void *context);
+
+/** Install before rtd_service_bootstrap(). store NULL: STORE_ERROR at load, runs refused. */
+void rtd_service_set_cal_store(const rtd_cal_store_t *store);
+/** The permit-off predicate for the gate (controller: RUN_EN pad reads low). */
+void rtd_service_set_cal_permit_off(rtd_cal_permit_off_fn fn, void *context);
+
+/** State and applied factor of a channel (only RTD_CAL_CH_PAN is wired); why: reason of a REJECTED. */
+rtd_cal_state_t rtd_service_cal_state(uint8_t channel, float *gain, rtd_cal_reject_t *why);
+/** Starts a run: RUN_RUNNING, or the refusal. board_temp_c is recorded (NaN if none). */
+rtd_cal_run_t rtd_service_cal_start(uint8_t channel, float r_cal_ohm, uint32_t n, float board_temp_c);
+/** Erases the record (same gate) and returns to gain 1.0 / UNCALIBRATED. A failed erase keeps both. */
+rtd_cal_run_t rtd_service_cal_clear(uint8_t channel);
+/** True, once, when a run has ended; *out is its report. */
+bool rtd_service_cal_result(rtd_cal_report_t *out);
+/** True while a run is sampling. */
+bool rtd_service_cal_busy(void);
 
 #ifdef __cplusplus
 }

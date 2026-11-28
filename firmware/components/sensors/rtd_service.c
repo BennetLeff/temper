@@ -17,6 +17,9 @@
 #include "state_machine.h"
 #include "controller_pins.h"
 
+#include <math.h>
+#include <string.h>
+
 /* SPI2 maps to HAL bus zero. MAX31865 supports modes 1 and 3; mode 3 is shared with the MCP3202
  * (C20). A 500 kHz clock is comfortably below its 5 MHz maximum while bring-up remains pending. */
 #define RTD_SPI2_BUS       0
@@ -61,6 +64,21 @@ static rtd_sample_t s_sample;
 static bool s_have_sample;
 static uint16_t s_same_code;
 
+/* CR-2 gain calibration (rtd_service.h). */
+static const rtd_cal_store_t *s_cal_store;
+static rtd_cal_permit_off_fn s_cal_permit_off;
+static void *s_cal_permit_ctx;
+static rtd_cal_state_t s_cal_state;
+static rtd_cal_reject_t s_cal_reject;
+static struct {
+    bool active;
+    uint8_t channel;
+    float r_cal_ohm, board_temp_c;
+    rtd_cal_acc_t acc;
+    bool have_report;
+    rtd_cal_report_t report;
+} s_cal;
+
 void rtd_service_set_drdy_source(rtd_drdy_level_fn level, void *context)
 {
     s_drdy_level = level;
@@ -80,9 +98,12 @@ static void report_bootstrap_failure_once(void)
     }
 }
 
+static void cal_abort_if_running(void);
+
 /* Terminal: a fault went to the state machine (which has latched the power cut). */
 static void fail_closed(bool report_open)
 {
+    cal_abort_if_running();
     s_ready = false;
     if (report_open) {
         state_machine_report_rtd_device_fault(false, true, NULL);
@@ -118,6 +139,9 @@ hal_status_t rtd_service_bootstrap(void)
     s_power_up = true;
     rtd_convert_default_params(&s_conv);
     s_conv.loading_correction = true; /* CR-1 is fitted (controller C37) */
+    /* CR-2: the stored factor, only if it validates; else 1.0 and the reason. */
+    memset(&s_cal, 0, sizeof s_cal);
+    s_cal_state = rtd_cal_load(s_cal_store, RTD_CAL_CH_PAN, &s_conv, &s_conv.gain_cal, NULL, &s_cal_reject);
     s_sample = (rtd_sample_t){0};
     s_have_sample = false;
     s_same_code = 0u;
@@ -249,6 +273,55 @@ static void tick_fault_cycle(void)
     }
 }
 
+/* ---- CR-2 calibration run ---- */
+/* A noiseless calibration resistor must finish the default run before the frozen-code stop (C99 check). */
+typedef char rtd_cal_default_n_below_frozen_stop[(RTD_CAL_N_DEFAULT < RTD_FROZEN_CONVERSIONS) ? 1 : -1];
+
+static bool cal_power_safe(void)
+{
+    const system_state_t st = state_machine_get_state();
+    const bool safe_state = st == STATE_IDLE || st == STATE_FAULT || st == STATE_RUNAWAY_FAULT;
+    return safe_state && s_cal_permit_off != NULL && s_cal_permit_off(s_cal_permit_ctx);
+}
+
+static void cal_end(rtd_cal_run_t result)
+{
+    rtd_cal_report_t rep;
+    rtd_cal_record_t rec;
+    rtd_cal_run_t r = result;
+    if (r == RTD_CAL_RUN_OK) {
+        r = rtd_cal_finish(&s_cal.acc, s_cal.channel, &s_conv, s_cal.r_cal_ohm, s_cal.board_temp_c, &rec, &rep);
+        if (r == RTD_CAL_RUN_OK) {
+            float g = s_conv.gain_cal;
+            r = rtd_cal_commit(s_cal_store, &rec, &s_conv, &g);
+            if (r == RTD_CAL_RUN_OK) { /* validated, written, read back: apply live */
+                s_conv.gain_cal = g;
+                s_cal_state = RTD_CAL_CALIBRATED;
+                s_cal_reject = RTD_CAL_REJECT_NONE;
+            }
+        }
+    } else {
+        (void)rtd_cal_finish(&s_cal.acc, s_cal.channel, &s_conv, s_cal.r_cal_ohm, s_cal.board_temp_c, NULL, &rep);
+    }
+    rep.result = r;
+    rep.gain = s_conv.gain_cal; /* the factor now applied (new on OK, unchanged otherwise) */
+    s_cal.report = rep;
+    s_cal.have_report = true;
+    s_cal.active = false;
+}
+
+/* One conversion during a run: the gate first, then the fault bit, then the code. */
+static void cal_sample(uint16_t code, bool flagged, uint8_t fault_status)
+{
+    if (!s_cal.active) return;
+    if (!cal_power_safe()) {
+        cal_end(RTD_CAL_RUN_ABORTED);
+        return;
+    }
+    if (rtd_cal_acc_add(&s_cal.acc, code, flagged, fault_status))
+        cal_end(s_cal.acc.fault ? RTD_CAL_RUN_FAULT : RTD_CAL_RUN_OK);
+}
+
 /* Convert one data word. A flagged word is reported and kept: the converter stays up so the probe can
  * be verified for a reset, and a flagged over-temperature stays a temperature (D-OPEN). False when
  * the service has stopped. */
@@ -264,6 +337,7 @@ static bool take_sample(uint16_t word)
     }
     smp.r_ohm = rtd_convert_code_to_ohm(&s_conv, smp.code);
     smp.t_c = rtd_convert_code_to_c(&s_conv, smp.code);
+    smp.cal_state = (uint8_t)s_cal_state;
     s_same_code = s_sample.seq != 0u && smp.code == s_sample.code ? (uint16_t)(s_same_code + 1u) : 1u;
     s_sample = smp;
     s_have_sample = true;
@@ -274,6 +348,7 @@ static bool take_sample(uint16_t word)
     } else if (s_verify == RTD_VERIFY_CYCLE_CLEAN) {
         s_verify = RTD_VERIFY_CLEAN;
     }
+    cal_sample(smp.code, flagged, smp.fault_status);
     if (s_same_code >= RTD_FROZEN_CONVERSIONS) {
         fail_closed(false);
         state_machine_report_rtd_frozen();
@@ -313,6 +388,7 @@ static void tick_converting(void)
         if (!s_rtd_word_valid) {
             s_sample.spi_ok = false;
             s_have_sample = false;
+            if (s_cal.active) cal_end(RTD_CAL_RUN_ABORTED);
         } else if (!take_sample(word)) {
             return;
         }
@@ -413,4 +489,77 @@ bool rtd_service_fault_status_clean(void)
         s_verify = RTD_VERIFY_REQUESTED;
     }
     return false;
+}
+
+/* ---- CR-2 calibration API ---- */
+static void cal_abort_if_running(void)
+{
+    if (s_cal.active) cal_end(RTD_CAL_RUN_ABORTED);
+}
+
+void rtd_service_set_cal_store(const rtd_cal_store_t *store)
+{
+    s_cal_store = store;
+}
+
+void rtd_service_set_cal_permit_off(rtd_cal_permit_off_fn fn, void *context)
+{
+    s_cal_permit_off = fn;
+    s_cal_permit_ctx = context;
+}
+
+rtd_cal_state_t rtd_service_cal_state(uint8_t channel, float *gain, rtd_cal_reject_t *why)
+{
+    if (channel != RTD_CAL_CH_PAN) { /* the food channel is not calibrated yet */
+        if (gain) *gain = 1.0f;
+        if (why) *why = RTD_CAL_REJECT_NONE;
+        return RTD_CAL_UNCALIBRATED;
+    }
+    if (gain) *gain = s_conv.gain_cal;
+    if (why) *why = s_cal_reject;
+    return s_cal_state;
+}
+
+rtd_cal_run_t rtd_service_cal_start(uint8_t channel, float r_cal_ohm, uint32_t n, float board_temp_c)
+{
+    if (channel != RTD_CAL_CH_PAN || !isfinite(r_cal_ohm) || !(r_cal_ohm > 0.0f) || n < RTD_CAL_N_MIN ||
+        n > RTD_CAL_N_MAX)
+        return RTD_CAL_RUN_BAD_ARGS;
+    if (s_cal.active) return RTD_CAL_RUN_REFUSED_BUSY;
+    if (s_cal_store == NULL) return RTD_CAL_RUN_NO_STORE;
+    if (!cal_power_safe()) return RTD_CAL_RUN_REFUSED_NOT_SAFE;
+    if (!rtd_service_converting()) return RTD_CAL_RUN_REFUSED_NOT_CONVERTING;
+    s_cal.channel = channel;
+    s_cal.r_cal_ohm = r_cal_ohm;
+    s_cal.board_temp_c = isinf(board_temp_c) ? NAN : board_temp_c;
+    s_cal.have_report = false;
+    rtd_cal_acc_start(&s_cal.acc, n);
+    s_cal.active = true;
+    return RTD_CAL_RUN_RUNNING;
+}
+
+rtd_cal_run_t rtd_service_cal_clear(uint8_t channel)
+{
+    if (channel != RTD_CAL_CH_PAN) return RTD_CAL_RUN_BAD_ARGS;
+    if (s_cal.active) return RTD_CAL_RUN_REFUSED_BUSY;
+    if (s_cal_store == NULL || s_cal_store->erase == NULL) return RTD_CAL_RUN_NO_STORE;
+    if (!cal_power_safe()) return RTD_CAL_RUN_REFUSED_NOT_SAFE;
+    if (!s_cal_store->erase(s_cal_store->ctx, channel)) return RTD_CAL_RUN_STORE_FAILED;
+    s_conv.gain_cal = 1.0f;
+    s_cal_state = RTD_CAL_UNCALIBRATED;
+    s_cal_reject = RTD_CAL_REJECT_NONE;
+    return RTD_CAL_RUN_OK;
+}
+
+bool rtd_service_cal_result(rtd_cal_report_t *out)
+{
+    if (!s_cal.have_report) return false;
+    s_cal.have_report = false;
+    if (out) *out = s_cal.report;
+    return true;
+}
+
+bool rtd_service_cal_busy(void)
+{
+    return s_cal.active;
 }

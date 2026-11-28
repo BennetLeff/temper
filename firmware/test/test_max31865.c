@@ -4,6 +4,8 @@
  */
 
 #include <math.h>
+#include <stdio.h>
+#include <string.h>
 
 #include "unity/unity.h"
 
@@ -11,6 +13,7 @@
 #include "../components/hal/include/controller_pins.h"
 #include "../components/sensors/include/max31865.h"
 #include "../components/sensors/include/rtd_convert.h"
+#include "../components/sensors/include/rtd_cal.h"
 #include "../components/sensors/include/rtd_service.h"
 #include "../config.h"
 #include "../main/state_machine.h"
@@ -91,6 +94,9 @@ void setUp(void)
     drdy.refreshes = 0u;
     mock_timer_set_time(1000u);
     rtd_service_set_drdy_source(fake_drdy_level, NULL);
+    /* CR-2: no store (gain 1.0, STORE_ERROR) and no permit unless a test installs them. */
+    rtd_service_set_cal_store(NULL);
+    rtd_service_set_cal_permit_off(NULL, NULL);
 }
 
 void tearDown(void)
@@ -711,6 +717,403 @@ void test_max31865_rref_matches_threshold_words(void)
         max31865_rtd_word_to_ohm(MAX31865_HIGH_THRESHOLD_WORD, MAX31865_RREF_OHM));
 }
 
+/* ---------------------------------------------------------------- CR-2 gain calibration (rtd_cal.h) */
+typedef struct {
+    uint8_t blob[RTD_CAL_CHANNELS][64];
+    size_t len[RTD_CAL_CHANNELS];
+    bool present[RTD_CAL_CHANNELS];
+    int fail_load, fail_save, corrupt_save;
+    unsigned saves, erases;
+} cal_store_t;
+static cal_store_t CS;
+static bool permit_off;
+
+static rtd_cal_load_t cs_load(void *c, uint8_t ch, uint8_t *buf, size_t cap, size_t *len)
+{
+    (void)c;
+    *len = 0;
+    if (CS.fail_load) { CS.fail_load--; return RTD_CAL_LOAD_ERROR; }
+    if (!CS.present[ch]) return RTD_CAL_LOAD_NOT_FOUND;
+    if (CS.len[ch] > cap) return RTD_CAL_LOAD_OK;
+    memcpy(buf, CS.blob[ch], CS.len[ch]);
+    *len = CS.len[ch];
+    return RTD_CAL_LOAD_OK;
+}
+static bool cs_save(void *c, uint8_t ch, const uint8_t *buf, size_t len)
+{
+    (void)c;
+    CS.saves++;
+    if (CS.fail_save) { CS.fail_save--; return false; }
+    memcpy(CS.blob[ch], buf, len);
+    if (CS.corrupt_save) { CS.corrupt_save--; CS.blob[ch][13] ^= 0x01u; }
+    CS.len[ch] = len;
+    CS.present[ch] = true;
+    return true;
+}
+static bool cs_erase(void *c, uint8_t ch)
+{
+    (void)c;
+    CS.erases++;
+    CS.present[ch] = false;
+    return true;
+}
+static const rtd_cal_store_t CAL_STORE = {.load = cs_load, .save = cs_save, .erase = cs_erase, .ctx = NULL};
+static bool fake_permit_off(void *c) { (void)c; return permit_off; }
+
+static void cal_setup(void)
+{
+    memset(&CS, 0, sizeof CS);
+    permit_off = true;
+    rtd_service_set_cal_store(&CAL_STORE);
+    rtd_service_set_cal_permit_off(fake_permit_off, NULL);
+}
+
+/* The simulated board: R39 +0.1 % and 253 mOhm of copper inside the reference measurement. */
+#define BOARD_RREF_OHM (430.0 * 1.001 + 0.253)
+static double cvd_r(double t) { return 100.0 * (1.0 + RTD_CVD_A * t + RTD_CVD_B * t * t); }
+static rtd_convert_params_t service_params(void)
+{
+    rtd_convert_params_t p;
+    rtd_convert_default_params(&p);
+    p.loading_correction = true; /* as rtd_service */
+    return p;
+}
+static double board_code_exact(double r_true)
+{
+    const rtd_convert_params_t p = service_params();
+    const double r_meas = (r_true + (double)p.loading_k0_ohm) / (1.0 - (double)p.loading_k1);
+    return r_meas / BOARD_RREF_OHM * 32768.0;
+}
+/* Truth for integer code c on the board: what an exact reference would read for it. */
+static double board_truth_c(uint16_t c)
+{
+    const rtd_convert_params_t p = service_params();
+    const double r_meas = (double)c / 32768.0 * BOARD_RREF_OHM;
+    const double r_true = r_meas - ((double)p.loading_k1 * r_meas + (double)p.loading_k0_ohm);
+    return (double)rtd_convert_ohm_to_c((float)r_true, 100.0f) - (double)p.self_heating_k;
+}
+static uint16_t word_of(uint16_t code) { return (uint16_t)(code << 1); }
+/* Conversion k of n of the calibration resistor: the exact code plus an even 4 LSB-wide dither (sigma
+ * 1.15 LSB, inside what N = 240 resolves), rounded as the converter does. */
+static uint16_t dithered_code(double exact, unsigned k, unsigned n)
+{
+    return (uint16_t)lround(exact + ((k + 0.5) / n) * 4.0 - 2.0);
+}
+static void feed_cal_resistor(double r_ohm, unsigned n)
+{
+    const double exact = board_code_exact(r_ohm);
+    for (unsigned k = 0; k < n; k++) conversion(word_of(dithered_code(exact, k, n)));
+}
+static float read_t(uint16_t code)
+{
+    rtd_sample_t s;
+    conversion(word_of(code));
+    TEST_ASSERT_TRUE(rtd_service_latest_sample(&s));
+    return s.t_c;
+}
+/* A power cycle of the board's RTD side: fresh MAX31865 model and HAL, the service bootstrapped again (the
+ * store and its contents, and the state machine, are kept). */
+static void restart_service(void)
+{
+    (void)hal_deinit();
+    mock_spi_reset();
+    TEST_ASSERT_EQUAL(HAL_OK, hal_init_mock());
+    drdy.available = true;
+    drdy.low = false;
+    drdy.release_on_read = true;
+    mock_timer_set_time(1000u);
+    bootstrap_to_converting();
+}
+
+static void store_valid_record(float *gain_out)
+{
+    rtd_convert_params_t p = service_params();
+    rtd_cal_record_t r = {.version = RTD_CAL_RECORD_VERSION, .channel = RTD_CAL_CH_PAN, .n = 240,
+                          .r_cal_ohm = (float)cvd_r(200.0), .code_sigma = 1.0f, .board_temp_c = NAN};
+    r.code_mean = (float)board_code_exact(r.r_cal_ohm);
+    TEST_ASSERT_EQUAL_INT(RTD_GAIN_CAL_OK, rtd_convert_gain_cal(&p, r.code_mean, r.r_cal_ohm, &r.gain));
+    rtd_cal_encode(&r, CS.blob[RTD_CAL_CH_PAN]);
+    CS.len[RTD_CAL_CH_PAN] = RTD_CAL_RECORD_BYTES;
+    CS.present[RTD_CAL_CH_PAN] = true;
+    if (gain_out) *gain_out = r.gain;
+}
+
+void test_rtd_cal_load_states_at_bootstrap(void)
+{
+    rtd_sample_t s;
+    float g = 0.0f, stored = 0.0f;
+    rtd_cal_reject_t why;
+    const uint16_t c250 = (uint16_t)lround(board_code_exact(cvd_r(250.0)));
+    cal_setup();
+    /* Missing: 1.0 and UNCALIBRATED, carried in every sample. */
+    bootstrap_to_converting();
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_UNCALIBRATED, rtd_service_cal_state(RTD_CAL_CH_PAN, &g, NULL));
+    TEST_ASSERT_TRUE(g == 1.0f);
+    const float t_uncal = read_t(c250);
+    TEST_ASSERT_TRUE(rtd_service_latest_sample(&s));
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_UNCALIBRATED, s.cal_state);
+    TEST_ASSERT_TRUE(fabs((double)t_uncal - board_truth_c(c250)) > 0.8); /* the 0.85 K this fixes */
+    /* Valid: applied, the reading is corrected. */
+    store_valid_record(&stored);
+    restart_service();
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_CALIBRATED, rtd_service_cal_state(RTD_CAL_CH_PAN, &g, NULL));
+    TEST_ASSERT_TRUE(g == stored);
+    TEST_ASSERT_TRUE(fabs((double)read_t(c250) - board_truth_c(c250)) < 0.01);
+    TEST_ASSERT_TRUE(rtd_service_latest_sample(&s));
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_CALIBRATED, s.cal_state);
+    /* Bad CRC: 1.0 and REJECTED (crc), the uncalibrated reading exactly. */
+    CS.blob[RTD_CAL_CH_PAN][9] ^= 0x01u;
+    restart_service();
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_REJECTED, rtd_service_cal_state(RTD_CAL_CH_PAN, &g, &why));
+    TEST_ASSERT_TRUE(g == 1.0f);
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_REJECT_CRC, why);
+    TEST_ASSERT_TRUE(read_t(c250) == t_uncal);
+    TEST_ASSERT_TRUE(rtd_service_latest_sample(&s));
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_REJECTED, s.cal_state);
+    /* Bad version (valid CRC). */
+    store_valid_record(NULL);
+    CS.blob[RTD_CAL_CH_PAN][0] = 9u;
+    {
+        uint8_t *b = CS.blob[RTD_CAL_CH_PAN];
+        const uint32_t crc = rtd_cal_crc32(b, 24);
+        for (int i = 0; i < 4; i++) b[24 + i] = (uint8_t)(crc >> (8 * i));
+    }
+    restart_service();
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_REJECTED, rtd_service_cal_state(RTD_CAL_CH_PAN, &g, &why));
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_REJECT_VERSION, why);
+    TEST_ASSERT_TRUE(g == 1.0f);
+    /* NaN gain and an out-of-bound gain, each with a valid CRC. */
+    {
+        rtd_cal_record_t r;
+        store_valid_record(NULL);
+        TEST_ASSERT_EQUAL_INT(RTD_CAL_REJECT_NONE, rtd_cal_decode(CS.blob[0], RTD_CAL_RECORD_BYTES, &r));
+        r.gain = NAN;
+        rtd_cal_encode(&r, CS.blob[0]);
+        restart_service();
+        TEST_ASSERT_EQUAL_INT(RTD_CAL_REJECTED, rtd_service_cal_state(RTD_CAL_CH_PAN, &g, &why));
+        TEST_ASSERT_EQUAL_INT(RTD_CAL_REJECT_FIELDS, why);
+        TEST_ASSERT_TRUE(g == 1.0f);
+        r.gain = 1.006f * (float)(BOARD_RREF_OHM / 430.0);
+        r.r_cal_ohm *= 1.006f;
+        rtd_cal_encode(&r, CS.blob[0]);
+        restart_service();
+        TEST_ASSERT_EQUAL_INT(RTD_CAL_REJECTED, rtd_service_cal_state(RTD_CAL_CH_PAN, &g, &why));
+        TEST_ASSERT_EQUAL_INT(RTD_CAL_REJECT_FACTOR, why);
+        TEST_ASSERT_TRUE(g == 1.0f);
+    }
+    /* A store read error: 1.0 and its own state, never the record's factor. */
+    store_valid_record(NULL);
+    CS.fail_load = 1;
+    restart_service();
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_STORE_ERROR, rtd_service_cal_state(RTD_CAL_CH_PAN, &g, NULL));
+    TEST_ASSERT_TRUE(g == 1.0f);
+    TEST_ASSERT_TRUE(read_t(c250) == t_uncal);
+}
+
+void test_rtd_cal_refused_unless_power_stage_provably_off(void)
+{
+    cal_setup();
+    bootstrap_to_converting();
+    const float r200 = (float)cvd_r(200.0);
+    /* INIT is not a safe state. */
+    TEST_ASSERT_EQUAL(STATE_INIT, state_machine_get_state());
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_REFUSED_NOT_SAFE, rtd_service_cal_start(RTD_CAL_CH_PAN, r200, 240, NAN));
+    /* IDLE, but RUN_EN not provably low. */
+    state_machine_force_state(STATE_IDLE);
+    permit_off = false;
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_REFUSED_NOT_SAFE, rtd_service_cal_start(RTD_CAL_CH_PAN, r200, 240, NAN));
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_REFUSED_NOT_SAFE, rtd_service_cal_clear(RTD_CAL_CH_PAN));
+    /* No predicate installed: not provable either. */
+    permit_off = true;
+    rtd_service_set_cal_permit_off(NULL, NULL);
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_REFUSED_NOT_SAFE, rtd_service_cal_start(RTD_CAL_CH_PAN, r200, 240, NAN));
+    rtd_service_set_cal_permit_off(fake_permit_off, NULL);
+    /* A heating state. */
+    state_machine_force_state(STATE_PREHEAT);
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_REFUSED_NOT_SAFE, rtd_service_cal_start(RTD_CAL_CH_PAN, r200, 240, NAN));
+    /* Arguments and channel. */
+    state_machine_force_state(STATE_IDLE);
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_BAD_ARGS, rtd_service_cal_start(RTD_CAL_CH_FOOD, r200, 240, NAN));
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_BAD_ARGS, rtd_service_cal_start(RTD_CAL_CH_PAN, NAN, 240, NAN));
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_BAD_ARGS, rtd_service_cal_start(RTD_CAL_CH_PAN, r200, 0, NAN));
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_BAD_ARGS, rtd_service_cal_start(RTD_CAL_CH_PAN, r200, RTD_CAL_N_MAX + 1u, NAN));
+    /* Accepted in IDLE with RUN_EN low; leaving IDLE mid-run aborts it and writes nothing. */
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_RUNNING, rtd_service_cal_start(RTD_CAL_CH_PAN, r200, 240, NAN));
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_REFUSED_BUSY, rtd_service_cal_start(RTD_CAL_CH_PAN, r200, 240, NAN));
+    feed_cal_resistor(r200, 100);
+    state_machine_force_state(STATE_PAN_DET);
+    feed_cal_resistor(r200, 1);
+    rtd_cal_report_t rep;
+    TEST_ASSERT_TRUE(rtd_service_cal_result(&rep));
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_ABORTED, rep.result);
+    TEST_ASSERT_EQUAL_UINT(0u, CS.saves);
+    TEST_ASSERT_FALSE(rtd_service_cal_busy());
+    /* RUN_EN rising mid-run aborts too. */
+    state_machine_force_state(STATE_IDLE);
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_RUNNING, rtd_service_cal_start(RTD_CAL_CH_PAN, r200, 240, NAN));
+    feed_cal_resistor(r200, 10);
+    permit_off = false;
+    feed_cal_resistor(r200, 1);
+    TEST_ASSERT_TRUE(rtd_service_cal_result(&rep));
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_ABORTED, rep.result);
+    TEST_ASSERT_EQUAL_UINT(0u, CS.saves);
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_UNCALIBRATED, rtd_service_cal_state(RTD_CAL_CH_PAN, NULL, NULL));
+}
+
+void test_rtd_cal_fault_bit_during_sampling_writes_nothing(void)
+{
+    cal_setup();
+    bootstrap_to_converting();
+    state_machine_force_state(STATE_IDLE);
+    const float r200 = (float)cvd_r(200.0);
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_RUNNING, rtd_service_cal_start(RTD_CAL_CH_PAN, r200, 240, NAN));
+    feed_cal_resistor(r200, 120);
+    mock_spi_set_register(RTD_DEV, MAX31865_REG_FAULT_STATUS, MAX31865_FAULT_HIGH_THRESHOLD);
+    conversion((uint16_t)(word_of((uint16_t)lround(board_code_exact(r200))) | MAX31865_RTD_WORD_FAULT));
+    rtd_cal_report_t rep;
+    TEST_ASSERT_TRUE(rtd_service_cal_result(&rep));
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_FAULT, rep.result);
+    TEST_ASSERT_EQUAL_HEX8(MAX31865_FAULT_HIGH_THRESHOLD, rep.fault_status);
+    TEST_ASSERT_EQUAL_UINT(0u, CS.saves);
+    float g = 0.0f;
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_UNCALIBRATED, rtd_service_cal_state(RTD_CAL_CH_PAN, &g, NULL));
+    TEST_ASSERT_TRUE(g == 1.0f);
+}
+
+void test_rtd_cal_out_of_bound_result_keeps_the_old_factor(void)
+{
+    float stored = 0.0f, g = 0.0f;
+    cal_setup();
+    store_valid_record(&stored);
+    uint8_t before[RTD_CAL_RECORD_BYTES];
+    memcpy(before, CS.blob[RTD_CAL_CH_PAN], sizeof before);
+    bootstrap_to_converting();
+    state_machine_force_state(STATE_IDLE);
+    const float r200 = (float)cvd_r(200.0);
+    /* The resistor typed in is 1 % off the one fitted. */
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_RUNNING, rtd_service_cal_start(RTD_CAL_CH_PAN, r200 * 1.01f, 240, NAN));
+    feed_cal_resistor(r200, 240);
+    rtd_cal_report_t rep;
+    TEST_ASSERT_TRUE(rtd_service_cal_result(&rep));
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_BAD_FACTOR, rep.result);
+    TEST_ASSERT_EQUAL_INT(RTD_GAIN_CAL_OUT_OF_BOUND, rep.factor_status);
+    TEST_ASSERT_EQUAL_UINT(0u, CS.saves);
+    TEST_ASSERT_EQUAL_MEMORY(before, CS.blob[RTD_CAL_CH_PAN], sizeof before);
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_CALIBRATED, rtd_service_cal_state(RTD_CAL_CH_PAN, &g, NULL));
+    TEST_ASSERT_TRUE(g == stored && rep.gain == stored);
+}
+
+void test_rtd_cal_success_writes_verifies_applies_and_persists(void)
+{
+    float g = 0.0f;
+    cal_setup();
+    bootstrap_to_converting();
+    state_machine_force_state(STATE_IDLE);
+    const uint16_t c250 = (uint16_t)lround(board_code_exact(cvd_r(250.0)));
+    const double err_before = fabs((double)read_t(c250) - board_truth_c(c250));
+    const float r200 = (float)cvd_r(200.0);
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_RUNNING, rtd_service_cal_start(RTD_CAL_CH_PAN, r200, RTD_CAL_N_DEFAULT, 24.0f));
+    TEST_ASSERT_TRUE(rtd_service_cal_busy());
+    feed_cal_resistor(r200, RTD_CAL_N_DEFAULT);
+    rtd_cal_report_t rep;
+    TEST_ASSERT_TRUE(rtd_service_cal_result(&rep));
+    TEST_ASSERT_FALSE(rtd_service_cal_result(&rep)); /* once */
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_OK, rep.result);
+    TEST_ASSERT_EQUAL_UINT(RTD_CAL_N_DEFAULT, rep.n);
+    TEST_ASSERT_FLOAT_WITHIN(0.06f, 1.19f, rep.code_sigma); /* sqrt(4^2/12 + 1/12): dither plus rounding */
+    TEST_ASSERT_TRUE(rep.mean_3sigma_lsb < 0.25f);
+    TEST_ASSERT_EQUAL_UINT(1u, CS.saves);
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_CALIBRATED, rtd_service_cal_state(RTD_CAL_CH_PAN, &g, NULL));
+    TEST_ASSERT_TRUE(g == rep.gain);
+    TEST_ASSERT_FLOAT_WITHIN(5e-6f, (float)(BOARD_RREF_OHM / 430.0), g);
+    /* The record holds the run. */
+    rtd_cal_record_t r;
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_REJECT_NONE, rtd_cal_decode(CS.blob[0], CS.len[0], &r));
+    TEST_ASSERT_TRUE(r.gain == g && r.n == RTD_CAL_N_DEFAULT && r.board_temp_c == 24.0f && r.r_cal_ohm == r200);
+    /* Applied live: R(250 degC) corrected. */
+    const double err_after = fabs((double)read_t(c250) - board_truth_c(c250));
+    TEST_ASSERT_TRUE(err_before > 0.8 && err_after < 0.01);
+    rtd_sample_t s;
+    TEST_ASSERT_TRUE(rtd_service_latest_sample(&s));
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_CALIBRATED, s.cal_state);
+    /* And after a restart. */
+    restart_service();
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_CALIBRATED, rtd_service_cal_state(RTD_CAL_CH_PAN, &g, NULL));
+    TEST_ASSERT_TRUE(g == rep.gain);
+}
+
+/* A store that fails the write, or does not hold what was written: the old factor stays applied. */
+void test_rtd_cal_store_failure_keeps_the_old_factor(void)
+{
+    float stored = 0.0f, g = 0.0f;
+    rtd_cal_report_t rep;
+    const float r200 = (float)cvd_r(200.0);
+    cal_setup();
+    store_valid_record(&stored);
+    bootstrap_to_converting();
+    state_machine_force_state(STATE_IDLE);
+    CS.fail_save = 1;
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_RUNNING, rtd_service_cal_start(RTD_CAL_CH_PAN, r200 * 1.002f, 240, NAN));
+    feed_cal_resistor(r200, 240);
+    TEST_ASSERT_TRUE(rtd_service_cal_result(&rep));
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_STORE_FAILED, rep.result);
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_CALIBRATED, rtd_service_cal_state(RTD_CAL_CH_PAN, &g, NULL));
+    TEST_ASSERT_TRUE(g == stored && rep.gain == stored);
+    CS.corrupt_save = 1;
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_RUNNING, rtd_service_cal_start(RTD_CAL_CH_PAN, r200 * 1.002f, 240, NAN));
+    feed_cal_resistor(r200, 240);
+    TEST_ASSERT_TRUE(rtd_service_cal_result(&rep));
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_VERIFY_FAILED, rep.result);
+    TEST_ASSERT_TRUE(rtd_service_cal_state(RTD_CAL_CH_PAN, &g, NULL) == RTD_CAL_CALIBRATED && g == stored);
+}
+
+void test_rtd_cal_clear_returns_to_unity(void)
+{
+    float g = 0.0f;
+    cal_setup();
+    store_valid_record(NULL);
+    bootstrap_to_converting();
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_CALIBRATED, rtd_service_cal_state(RTD_CAL_CH_PAN, NULL, NULL));
+    /* Refused outside the safe state. */
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_REFUSED_NOT_SAFE, rtd_service_cal_clear(RTD_CAL_CH_PAN));
+    TEST_ASSERT_EQUAL_UINT(0u, CS.erases);
+    state_machine_force_state(STATE_IDLE);
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_OK, rtd_service_cal_clear(RTD_CAL_CH_PAN));
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_UNCALIBRATED, rtd_service_cal_state(RTD_CAL_CH_PAN, &g, NULL));
+    TEST_ASSERT_TRUE(g == 1.0f && !CS.present[RTD_CAL_CH_PAN]);
+    rtd_sample_t s;
+    (void)read_t(13000u);
+    TEST_ASSERT_TRUE(rtd_service_latest_sample(&s));
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_UNCALIBRATED, s.cal_state);
+    restart_service();
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_UNCALIBRATED, rtd_service_cal_state(RTD_CAL_CH_PAN, &g, NULL));
+}
+
+/* End to end: the simulated board calibrated through the service, then read through it, stays within
+ * the 0.01 K float-mean target for every code it produces from 200 to 250 degC. */
+void test_rtd_cal_end_to_end_board_within_10_mk(void)
+{
+    cal_setup();
+    bootstrap_to_converting();
+    state_machine_force_state(STATE_IDLE);
+    const float r200 = (float)cvd_r(200.0);
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_RUNNING, rtd_service_cal_start(RTD_CAL_CH_PAN, r200, RTD_CAL_N_DEFAULT, NAN));
+    feed_cal_resistor(r200, RTD_CAL_N_DEFAULT);
+    rtd_cal_report_t rep;
+    TEST_ASSERT_TRUE(rtd_service_cal_result(&rep));
+    TEST_ASSERT_EQUAL_INT(RTD_CAL_RUN_OK, rep.result);
+    const uint16_t lo = (uint16_t)floor(board_code_exact(cvd_r(200.0)));
+    const uint16_t hi = (uint16_t)ceil(board_code_exact(cvd_r(250.0)));
+    double worst = 0.0;
+    for (uint16_t c = lo; c <= hi; c++) {
+        const double e = fabs((double)read_t(c) - board_truth_c(c));
+        if (e > worst) worst = e;
+    }
+    printf("end to end: %u codes, worst |error| %.5f K, gain %.7f, code sigma %.3f\n", (unsigned)(hi - lo + 1u),
+           worst, (double)rep.gain, (double)rep.code_sigma);
+    TEST_ASSERT_TRUE(worst < 0.01);
+}
+
 void run_max31865_tests(void)
 {
     RUN_TEST(test_max31865_init_writes_c46_threshold_words_and_bias_only);
@@ -742,6 +1145,14 @@ void run_max31865_tests(void)
     RUN_TEST(test_rtd_service_sample_is_converted_with_cr7);
     RUN_TEST(test_rtd_service_flagged_sample_keeps_code_and_status);
     RUN_TEST(test_rtd_service_frozen_code_is_adc_stuck);
+    RUN_TEST(test_rtd_cal_load_states_at_bootstrap);
+    RUN_TEST(test_rtd_cal_refused_unless_power_stage_provably_off);
+    RUN_TEST(test_rtd_cal_fault_bit_during_sampling_writes_nothing);
+    RUN_TEST(test_rtd_cal_out_of_bound_result_keeps_the_old_factor);
+    RUN_TEST(test_rtd_cal_success_writes_verifies_applies_and_persists);
+    RUN_TEST(test_rtd_cal_store_failure_keeps_the_old_factor);
+    RUN_TEST(test_rtd_cal_clear_returns_to_unity);
+    RUN_TEST(test_rtd_cal_end_to_end_board_within_10_mk);
     RUN_TEST(test_rtd_reset_needs_a_clean_cycle_and_a_clean_conversion);
     RUN_TEST(test_rtd_reset_refused_by_a_flagged_cycle);
     RUN_TEST(test_rtd_reset_refused_by_a_flagged_conversion_after_the_cycle);

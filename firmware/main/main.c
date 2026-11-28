@@ -27,6 +27,7 @@
 #include "controller_board.h"
 #include "esp_timer.h"
 #include "rtd_service.h"
+#include "rtd_cal_console.h"
 #include "power_service.h"
 #include "sdkconfig.h"
 #if CONFIG_TEMPER_POWER_HW_BINDING
@@ -52,6 +53,28 @@ static bool expander_drdy_level(void *context, bool refresh, bool *drdy_low)
     if (!ctrl_exp_fresh(&c, (uint64_t)esp_timer_get_time(), 10000u)) return false;
     *drdy_low = ctrl_exp_decode(c.raw).rtd_drdy;
     return true;
+}
+
+static bool cal_permit_off(void *context)
+{
+    (void)context;
+    return ctrl_board_run_en_low();
+}
+
+/* The pan RTD's calibration state, once at boot: anything but CALIBRATED is a warning or an error. */
+static void log_pan_cal_state_once(void)
+{
+    float g = 1.0f;
+    rtd_cal_reject_t why = RTD_CAL_REJECT_NONE;
+    rtd_cal_state_t st = rtd_service_cal_state(RTD_CAL_CH_PAN, &g, &why);
+    if (st == RTD_CAL_CALIBRATED)
+        ESP_LOGI(TAG, "pan RTD calibrated: gain %.7f", (double)g);
+    else if (st == RTD_CAL_UNCALIBRATED)
+        ESP_LOGW(TAG, "pan RTD UNCALIBRATED (no record): gain 1.0; R39 0.1 %% + reference copper uncorrected, ~0.85 K at 250 C");
+    else if (st == RTD_CAL_REJECTED)
+        ESP_LOGE(TAG, "pan RTD calibration record REJECTED (%s): gain 1.0", rtd_cal_reject_name(why));
+    else
+        ESP_LOGE(TAG, "pan RTD calibration store unreadable: gain 1.0");
 }
 
 /* One control period, with a fresh expander snapshot for DRDY (rtd_service_startup). */
@@ -99,6 +122,7 @@ static void control_task(void *arg) {
         /* MAX31865 SPI and resulting state changes stay in this task so it is
          * the sole state-machine owner. */
         rtd_service_control_tick();
+        rtd_cal_console_control_tick(); /* CR-2 bench calibration commands, in rtd_service's task */
 
         /* Update state machine (handles PID, PLL internally) */
         state_machine_update();
@@ -164,6 +188,9 @@ static void monitor_task(void *arg) {
         /* C51 food probe (J9): at most one short RTD-bus hold per tick (rtd_food_service.h). */
         food_rtd_tick();
 
+        /* CR-2 bench console: "rtdcal pan ..." lines, run by the control task. */
+        rtd_cal_console_poll();
+
         /* C51 face fan (J15): full drive until the bay-NTC fan law exists. Serviced once a second; the
          * EMC2301 watchdog takes it to 100 % if this task stops for 4 s. */
         if (++face_fan_ticks >= EMC2301_SERVICE_PERIOD_MS / MONITOR_LOOP_PERIOD_MS) {
@@ -177,9 +204,14 @@ static void monitor_task(void *arg) {
                 bool bay_ok = read_bay_temperature(&bay_c);
                 float food_c = NAN;
                 rtd_food_state_t food = food_rtd_read(&food_c);
-                ESP_LOGI(TAG, "bay %s %.1f C, face fan %s drive %u tach %u, food probe state %d %.2f C",
+                /* Pan calibration state: an aligned word written by the control task; a log read. */
+                float pan_gain = 1.0f;
+                rtd_cal_state_t pan_cal = rtd_service_cal_state(RTD_CAL_CH_PAN, &pan_gain, NULL);
+                ESP_LOGI(TAG, "bay %s %.1f C, face fan %s drive %u tach %u, food probe state %d %.2f C, "
+                              "pan rtd %s gain %.7f",
                          bay_ok ? "ok" : "no reading", (double)bay_c, fan_ok ? "ok" : "unserviced",
-                         (unsigned)fan2.drive, (unsigned)fan2.tach_count, (int)food, (double)food_c);
+                         (unsigned)fan2.drive, (unsigned)fan2.tach_count, (int)food, (double)food_c,
+                         rtd_cal_state_name(pan_cal), (double)pan_gain);
             }
         }
 
@@ -232,9 +264,15 @@ static void init_peripherals(void) {
     /* Board-owned SPI2/MAX31865 bootstrap (SCK 11, SDI 13, SDO 12, CS 10, mode 3). DRDY is
      * expander P07, sampled by the control task; GPIO9 is the rim NTC ADC on this board. */
     rtd_service_set_drdy_source(expander_drdy_level, NULL);
+    /* CR-2 pan gain calibration: NVS record (nvs_flash_init() ran in init_nvs), applied by the bootstrap
+     * only if it validates; bench runs only while RUN_EN provably reads low (rtd_service.h). */
+    rtd_service_set_cal_store(rtd_cal_nvs_store());
+    rtd_service_set_cal_permit_off(cal_permit_off, NULL);
     if (rtd_service_bootstrap() != HAL_OK) {
         ESP_LOGE(TAG, "MAX31865 bootstrap failed; control task will fail closed");
     }
+    log_pan_cal_state_once();
+    if (!rtd_cal_console_init()) ESP_LOGE(TAG, "rtdcal console queue not created: bench calibration unavailable");
 
 #if CONFIG_TEMPER_POWER_HW_BINDING
     /* Native-21 binding (components/power/COMMISSIONING.md). Default mode INHIBITED: pads low,

@@ -288,6 +288,14 @@ bool ctrl_board_run_en_killed(void)
     return killed;
 }
 
+bool ctrl_board_run_en_low(void)
+{
+    portENTER_CRITICAL(&s_run_en_mux);
+    bool on = s_run_en.on;
+    portEXIT_CRITICAL(&s_run_en_mux);
+    return s_pins_ok && !on && gpio_get_level((gpio_num_t)CTRL_GPIO_RUN_EN) == 0;
+}
+
 bool ctrl_board_poll_expander(void)
 {
     uint8_t reg = TCA9555_REG_INPUT0, rx[2] = {0};

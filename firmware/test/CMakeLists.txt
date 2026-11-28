@@ -187,6 +187,7 @@ add_executable(test_max31865_only
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/max31865.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/rtd_service.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/rtd_convert.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/rtd_cal.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../main/state_machine.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../main/state_handlers.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/thermal_mgmt.c
@@ -591,6 +592,14 @@ target_include_directories(test_blower_aux PRIVATE ../components/power/include .
 target_link_libraries(test_blower_aux m)
 target_compile_options(test_blower_aux PRIVATE -UNDEBUG -Wall -Wextra -Werror)
 add_test(NAME blower_aux_tests COMMAND test_blower_aux)
+
+# CR-2 RTD gain calibration (pure): record encode/decode/CRC, validation and load states, the sampling
+# accumulator, finish/commit ordering, the console parser. The service wiring is in test_max31865.c.
+add_executable(test_rtd_cal test_rtd_cal.c ../components/sensors/rtd_cal.c ../components/sensors/rtd_convert.c)
+target_include_directories(test_rtd_cal PRIVATE ../components/sensors/include)
+target_link_libraries(test_rtd_cal m)
+target_compile_options(test_rtd_cal PRIVATE -UNDEBUG -Wall -Wextra -Werror -ffp-contract=off)
+add_test(NAME rtd_cal_tests COMMAND test_rtd_cal)
 
 # Integrated controller pin map (layout L2 + L3 blower lines): no duplicates, strap rules, RUN_EN
 # low at boot, UART0 console off while GPIO44 is UI MISO, TCA9555 plan. The map is also
