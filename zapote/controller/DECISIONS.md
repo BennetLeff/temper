@@ -1307,3 +1307,13 @@ Dispositions:
   - Kelvin Rref routing for the next layout: the same net may carry a force and a sense path if they meet only at Rref's pad, so the next layout should pre-route four locked tracks: U30.4 (BIAS) and U30.5 (REFIN+) each to R39.1, U30.6 (REFIN-) and U30.7 (ISENSOR) each to R39.2, never joined at the converter. That needs no netlist change. Then gate the resistance common to the force and sense paths, not the path length (check_layout rtd_rref_copper measures the latter today), and give R39 a pose beside the pin row (it faces the module courtyard 0.6 mm off on this placement).
 - **C53 is orderable (owner, 2026-11-28)** on board `3efed65c…` (e54affc58 and this entry), subject to the owner's J4 Molex drawing
   check and the JLC placement-preview checks (ORDER.md §3, §5.2). Not ordered. The owner orders and sends the JLC message.
+- **J4 Molex drawing check closed (2026-11-28; ORDER.md §5.2).** Read against Molex SD-43045-001 rev H1 (43045-1600, EC 799654,
+  2024-09-27): circuits 1..8 sit in the row next to the Ø3.00 pegs, circuit 1 at the right end when the pegs are below the
+  rows, 9 above 1, 16 ("last circuit") at the upper left. J4's footprint has pads 1..8 in the peg row (pegs 16.70 apart,
+  4.32 from that row) in the same order, so pad n is circuit n. The power board's J4 (43045-1612 vertical, SD-43045-005)
+  matches its drawing as well (1..8 in the row away from its Ø1.02 pegs, 27.00 apart). Evidence:
+  `evidence/c53-order/j4-molex-drawing.md`; `evidence/c53-order/cross_board_harness_audit.py` checks both footprints against
+  the drawings' geometry (a mirror-image footprint must fail) and the three inter-board harnesses (J4–J4, J7–J7, J8–J9)
+  position n to position n with a reversed-cable fault injection; output `cross-board-harness-audit.json`, ALL PASS on
+  s57 `25596d8e…`, C53 `3efed65c…`, UI `ef24952c…`, tab `e9272bff…`. C53 remains orderable, now subject only to the JLC
+  placement preview (ORDER.md §3).
