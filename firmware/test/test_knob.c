@@ -157,20 +157,134 @@ static void test_an_implausible_jump_re_references_without_steps(void)
     assert(o.steps == 0);
 }
 
-static void test_invalid_sets_inhibit_and_100_ms_of_them_is_absent(void)
+/* SPEC (owned controls) line 50: any invalid sample latches the inhibit at that sample. */
+static void test_an_invalid_set_is_absent_at_once(void)
 {
     seat(0.0f);
-    /* while invalid, no steps even if the last valid angle was far away */
-    for (unsigned i = 0; i < KNOB_LOST_MS / DT - 1u; i++) {
-        feed(90.0f, SEATED_MT, false);
-        assert(o.steps == 0 && k.state == KNOB_PRESENT);
-    }
     feed(90.0f, SEATED_MT, false);
-    assert(k.state == KNOB_ABSENT && o.state_changed);
+    assert(k.state == KNOB_ABSENT && o.state_changed && o.steps == 0);
     /* back: 200 ms of valid data before any step, and the reference is taken fresh (no burst) */
     int s = 0;
-    for (unsigned i = 0; i < KNOB_ACQUIRE_MS / DT + 2u; i++) { feed(90.0f, SEATED_MT, true); s += o.steps; }
+    for (unsigned i = 0; i < KNOB_ACQUIRE_MS / DT - 1u; i++) {
+        feed(90.0f, SEATED_MT, true);
+        s += o.steps;
+        assert(k.state != KNOB_PRESENT);
+    }
+    for (unsigned i = 0; i < 3u; i++) { feed(90.0f, SEATED_MT, true); s += o.steps; }
     assert(k.state == KNOB_PRESENT && s == 0);
+}
+
+/* SPEC line 50: missing samples latch the inhibit by 100 ms (a stalled poll is not a seated knob). */
+static void test_100_ms_without_a_sample_is_absent(void)
+{
+    seat(0.0f);
+    now += KNOB_LOST_MS - 2u * DT; /* the next feed lands 5 ms short of the limit */
+    feed(0.0f, SEATED_MT, true);
+    assert(k.state == KNOB_PRESENT);
+    seat(0.0f);
+    now += KNOB_LOST_MS - DT; /* the next feed lands exactly on the limit */
+    feed(60.0f, SEATED_MT, true);
+    assert(k.state != KNOB_PRESENT && o.state_changed && o.steps == 0);
+    /* and a stall inside an acquisition starts the 200 ms over */
+    now = 0;
+    knob_init(&k, now);
+    for (unsigned i = 0; i < 30u; i++) feed(0.0f, SEATED_MT, true); /* 150 ms */
+    now += KNOB_LOST_MS;
+    unsigned n = 0;
+    while (k.state != KNOB_PRESENT) { feed(0.0f, SEATED_MT, true); n++; }
+    assert(n * DT >= KNOB_ACQUIRE_MS);
+}
+
+/* ---- heating interlock (SPEC lines 50-52, DECISIONS U23 "Inhibit") */
+static knob_gate_t g;
+
+static void gate_seat(uint32_t t)
+{
+    knob_gate_sample(&g, t, true, true);
+}
+
+static void test_gate_boot_inhibits_until_seated_and_released(void)
+{
+    knob_gate_init(&g, 0);
+    assert(!knob_gate_start_permitted(&g, 0));
+    assert(knob_gate_take_stop(&g, 0)); /* no knob: STOP reads pressed */
+    /* seated, but Start (or any control) held through the acquisition: not armed */
+    knob_gate_sample(&g, 5, true, false);
+    assert(!knob_gate_start_permitted(&g, 5));
+    assert(!knob_gate_take_stop(&g, 5)); /* boot latches no STOP of its own */
+    knob_gate_sample(&g, 10, true, true); /* released while seated */
+    assert(knob_gate_start_permitted(&g, 10));
+    knob_gate_sample(&g, 15, true, false); /* the Start press itself does not disarm */
+    assert(knob_gate_start_permitted(&g, 15));
+}
+
+static void test_gate_one_unseated_sample_latches_stop_until_taken(void)
+{
+    knob_gate_init(&g, 0);
+    gate_seat(5);
+    knob_gate_sample(&g, 10, false, true); /* one invalid / lifted sample */
+    /* seated again (a control held) before the control task looked */
+    knob_gate_sample(&g, 15, true, false);
+    assert(knob_gate_take_stop(&g, 15));  /* the STOP is not lost */
+    assert(!knob_gate_take_stop(&g, 16)); /* delivered once */
+    /* never resumes by itself: re-armed only by a release seen while seated after the inhibit */
+    assert(!knob_gate_start_permitted(&g, 16));
+    gate_seat(20);
+    assert(knob_gate_start_permitted(&g, 20));
+}
+
+static void test_gate_stop_reads_pressed_while_unseated(void)
+{
+    knob_gate_init(&g, 0);
+    gate_seat(5);
+    knob_gate_sample(&g, 10, false, true);
+    for (uint32_t t = 10; t < 200; t += 5) {
+        knob_gate_sample(&g, t, false, true);
+        assert(knob_gate_take_stop(&g, t));
+        assert(!knob_gate_start_permitted(&g, t));
+    }
+}
+
+static void test_gate_missing_samples_inhibit_by_100_ms(void)
+{
+    knob_gate_init(&g, 0);
+    gate_seat(5);
+    assert(knob_gate_start_permitted(&g, 5 + KNOB_LOST_MS - 1u));
+    assert(!knob_gate_take_stop(&g, 5 + KNOB_LOST_MS - 1u));
+    assert(knob_gate_take_stop(&g, 5 + KNOB_LOST_MS)); /* no sample for 100 ms */
+    assert(!knob_gate_start_permitted(&g, 5 + KNOB_LOST_MS));
+    /* a stall that ends before anyone looked still latches the STOP */
+    knob_gate_init(&g, 0);
+    gate_seat(5);
+    gate_seat(5 + KNOB_LOST_MS);
+    assert(knob_gate_take_stop(&g, 6 + KNOB_LOST_MS));
+    assert(!knob_gate_start_permitted(&g, 6 + KNOB_LOST_MS)); /* and disarms */
+}
+
+static void test_gate_explicit_start_clears_a_stop_latched_while_idle(void)
+{
+    /* Lifted and replaced while idle (nothing reads STOP there): the explicit Start that follows must
+     * not be cancelled by the old latch. */
+    knob_gate_init(&g, 0);
+    gate_seat(5);
+    knob_gate_sample(&g, 10, false, true);
+    knob_gate_sample(&g, 15, true, false);       /* re-seated with Start already held */
+    assert(!knob_gate_take_start(&g, 15, true)); /* not re-armed yet: refused, latch kept */
+    gate_seat(20);                               /* released while seated: armed */
+    assert(!knob_gate_take_start(&g, 20, false)); /* not pressed */
+    knob_gate_sample(&g, 25, true, false);       /* the deliberate press */
+    assert(knob_gate_take_start(&g, 25, true));
+    assert(!knob_gate_take_stop(&g, 26));
+}
+
+static void test_gate_refused_start_keeps_the_latch(void)
+{
+    knob_gate_init(&g, 0);
+    gate_seat(5);
+    knob_gate_sample(&g, 10, false, true);
+    assert(!knob_gate_take_start(&g, 10, true));
+    gate_seat(15);
+    assert(knob_gate_take_stop(&g, 15));
 }
 
 static void test_lifting_the_knob_is_absent_at_once(void)
@@ -238,11 +352,18 @@ int main(void)
     test_a_turn_between_two_sets_gives_every_step();
     test_wraps_through_minus_180_degrees();
     test_an_implausible_jump_re_references_without_steps();
-    test_invalid_sets_inhibit_and_100_ms_of_them_is_absent();
+    test_an_invalid_set_is_absent_at_once();
+    test_100_ms_without_a_sample_is_absent();
     test_lifting_the_knob_is_absent_at_once();
     test_push_is_an_8_percent_rise_over_the_slow_baseline();
     test_slow_drift_is_tracked_not_a_push();
     test_baseline_is_frozen_while_pushed();
+    test_gate_boot_inhibits_until_seated_and_released();
+    test_gate_one_unseated_sample_latches_stop_until_taken();
+    test_gate_stop_reads_pressed_while_unseated();
+    test_gate_missing_samples_inhibit_by_100_ms();
+    test_gate_explicit_start_clears_a_stop_latched_while_idle();
+    test_gate_refused_start_keeps_the_latch();
     printf("knob: all tests passed\n");
     return 0;
 }

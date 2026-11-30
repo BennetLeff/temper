@@ -197,9 +197,19 @@ ms), a count that moved since the last set, and no axis at 98 % of range. A coun
 poll is near phase-locked to the 1.25 ms set period, so a straddle would otherwise repeat for long enough to look like a
 removed knob). Once a second: AFE/SYS fault flags, OPERATING_STAT = continuous, die temperature. CFG_RESET, a diagnostic
 fault or 20 bad sets re-initialise. `knob.c`: 15 degree steps (the 24 detents of the encoder it replaces) with 1 degree
-hysteresis; |B| < 23.7 mT = removed at once, 100 ms without a valid set = absent, 200 ms of stable valid sets to re-accept
-(fresh angle reference, no step burst); push = |B| 8 % over a 10 s baseline. Steps are TEMP_UP / TEMP_DOWN presses only
-while the knob is present; the knob never starts anything.
+hysteresis; |B| < 23.7 mT or any invalid set = absent at that sample, 100 ms without any sample = absent, 200 ms of
+stable valid sets to re-accept (fresh angle reference, no step burst); push = |B| 8 % over a 10 s baseline. Steps are
+TEMP_UP / TEMP_DOWN presses only while the knob is present; the knob never starts anything.
+
+**Knob heating interlock (`knob_gate`, owned-controls SPEC lines 50-52, U23 "Inhibit").** A knob that is not seated
+(lifted, an invalid set, re-acquiring, no sample for 100 ms, UI board lost) makes STOP read pressed, so the state
+machine's existing stop path ends heating; leaving the seated state also latches one STOP until the control task takes it,
+so an inhibit shorter than its poll is not lost. START is refused until the knob is seated again (the 200 ms above) and
+every control (three buttons, knob push) has been seen released while seated; a separate Start press then starts. Boot
+is the same: no Start before the knob is seated. An accepted Start clears a STOP latched while idle. No transition-table
+change: STOP and START are the existing button reads (`button_is_pressed`). On the bench, heating with the UI board
+connected needs a magnet over the sensor tab giving a stable |B| above 23.7 mT (any NdFeB disc held flat at the knob
+axis); without the UI board the 100 ms UI-lost STOP already applies.
 
 **Fascia temperature (TMP122, U10).** One 16-bit word a second; D15..D3 two's complement at 0.0625 C, D2 must be 1, D1..D0
 high impedance (ignored); 0x0000 (stuck low), all-ones (stuck high), a missing D2 or a value outside -55..150 C are rejected;
@@ -261,9 +271,8 @@ diagnostics; the OLED carries the state text.
   (Newhaven example); the knob direction (`KNOB_CW_SIGN`, from the sensor's top-up mounting) and the 15 degree step; the
   TMAG5170 at 1 MHz first, 2.5 MHz after a scope check of its MISO eye (U22); whether OPERATING_STAT reads 2 right after
   DEVICE_CONFIG 0x422C (only the 1 Hz check requires it); stray-field and push/removal thresholds (U24, U25); TMP122
-  idle-low (U10). GP4 (ALERT) is mapped but not used: ALERT_CONFIG is left at its reset value. Knob removal is
-  deliberately not wired to the state machine yet (2026-11-30): bring-up runs before the GC1-M1 knob and 3 mm fascia
-  exist and before the 23.7 mT threshold is checked against real tilt and retention steel, so `absent -> STOP` would
-  block heating on the bench. Once the bench shows no false removals during turns and pushes, add lift-to-stop as a
-  transition-table change (U23: removal inhibits; replacement needs 200 ms of valid, stable data and an explicit Start).
+  idle-low (U10). GP4 (ALERT) is mapped but not used: ALERT_CONFIG is left at its reset value. Knob interlock: count
+  invalid sets during long cooks (each one stops heating, SPEC line 50) and check for false removals during turns and
+  pushes with the real knob, fascia and retention steel; there is no on-screen reason yet when Start is refused for an
+  unseated knob (the log says it).
 - **P4.** `test_fan_operation` can only see an active diagnosis; on a cold boot the stall detector may not have run yet.

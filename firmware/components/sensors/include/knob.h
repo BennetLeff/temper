@@ -7,10 +7,10 @@
  *   each threshold (U24: >= 1 degree, above the 0.69 degree worst-case p-p jitter). Reversing after a
  *   step needs step + 2 x hysteresis, so jitter at a threshold cannot chatter.
  * - Removal (U25): |B| < 23.7 mT (half the weakest seated field) in a valid set = knob absent at once.
- *   No valid set for KNOB_LOST_MS (100 ms, 20 updates) = absent. Any invalid set inhibits steps at that
- *   sample. Re-acceptance needs KNOB_ACQUIRE_MS (200 ms) of uninterrupted valid sets whose |B| stays
+ *   Any invalid set = absent at that sample (owned-controls SPEC line 50: an invalid sample latches the
+ *   heating inhibit at once); no sample at all for KNOB_LOST_MS (100 ms) = absent. Re-acceptance needs KNOB_ACQUIRE_MS (200 ms) of uninterrupted valid sets whose |B| stays
  *   within KNOB_ACQ_STABLE_FRAC of the first; the angle reference is then taken fresh (no step burst).
- *   The SPEC's "and an explicit Start" is the state machine's: the knob never starts anything.
+ *   The SPEC's "and an explicit Start" is knob_gate's (below): the knob never starts anything.
  * - Push (U25): |B| more than KNOB_PUSH_RISE (8 %) above a slow baseline (time constant KNOB_BASELINE_TAU_MS
  *   = 10 s, frozen while pushed); released below KNOB_PUSH_RELEASE (4 %).
  * - Direction: seen from the front the sensor is top-up (package top toward the fascia), so a clockwise
@@ -43,8 +43,7 @@ const char *knob_state_name(knob_state_t s);
 
 typedef struct {
     knob_state_t state;
-    uint32_t last_valid_ms;   /* last valid set with the knob seated */
-    uint32_t last_sample_ms;  /* last valid set (baseline integration step) */
+    uint32_t last_sample_ms;  /* last update, valid or not (gap detection, baseline step) */
     uint32_t run_start_ms;
     float run_b0;
     float ref_deg, last_deg;
@@ -66,6 +65,31 @@ typedef struct {
 void knob_init(knob_t *k, uint32_t now_ms);
 /* One 200 Hz update. valid = the set passed every tmag5170 check. */
 void knob_update(knob_t *k, uint32_t now_ms, bool valid, float x_mt, float y_mt, float z_mt, knob_out_t *out);
+
+/* Heating interlock (owned-controls SPEC lines 50-52; DECISIONS U23 "Inhibit"). The UI task feeds one
+ * sample per knob update (seated = knob PRESENT; false for every invalid set, a lifted knob or a lost UI
+ * board); the control task asks through STOP and START, which it already polls.
+ * - Not seated (now, or for KNOB_LOST_MS without a sample): STOP reads pressed, so the state machine's
+ *   existing stop path ends heating. Leaving the seated state also latches one STOP until it is taken,
+ *   so an inhibit shorter than the control task's poll is not lost.
+ * - Never resumes by itself: START is refused until the knob is seated again (knob.c's 200 ms of valid,
+ *   stable sets) AND every control has been seen released while seated; then a separate Start press is
+ *   needed. Boot is the same (not seated, not armed).
+ * - An accepted Start clears a STOP latched while nothing was heating (START is read in IDLE only). */
+typedef struct {
+    bool seated;
+    bool armed;
+    bool stop_pending;
+    uint32_t last_sample_ms;
+} knob_gate_t;
+
+void knob_gate_init(knob_gate_t *g, uint32_t now_ms);
+void knob_gate_sample(knob_gate_t *g, uint32_t now_ms, bool seated, bool controls_released);
+/* STOP for the control task: true while not seated, and once for a latched inhibit. */
+bool knob_gate_take_stop(knob_gate_t *g, uint32_t now_ms);
+bool knob_gate_start_permitted(knob_gate_t *g, uint32_t now_ms);
+/* START for the control task: `pressed` is the debounced button; true only if permitted. */
+bool knob_gate_take_start(knob_gate_t *g, uint32_t now_ms, bool pressed);
 
 #ifdef __cplusplus
 }

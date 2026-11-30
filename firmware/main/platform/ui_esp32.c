@@ -85,6 +85,8 @@ static tmag5170_t s_tmag;
 static knob_t s_knob;
 static ui_exp_watch_t s_watch;
 static platform_ui_link_t s_link;    /* UI-lost tracker, under s_mux (UI task polls, control task takes the STOP) */
+static knob_gate_t s_gate;           /* knob heating interlock (knob.h), under s_mux: same split as s_link */
+#define UI_BUTTONS_MASK (UI_BIT_BTN_START | UI_BIT_BTN_STOP | UI_BIT_BTN_BACK)
 
 /* ---------------------------------------------------------------- UI bus lock */
 static bool bus_lock(void *ctx)
@@ -358,8 +360,10 @@ static void ui_io_task(void *arg)
 
         /* Knob: one TMAG5170 set every 5 ms (U23), interpreted by knob.c (U24, U25). */
         knob_out_t ko;
+        bool knob_polled = false;
         if (present && now - last_tmag >= TMAG5170_POLL_MS) {
             last_tmag = now;
+            knob_polled = true;
             tmag5170_set_t set;
             bool was_ready = s_tmag.ready;
             tmag5170_err_t e = tmag5170_poll(&s_tmag, now, &set);
@@ -397,7 +401,15 @@ static void ui_io_task(void *arg)
             portEXIT_CRITICAL(&s_mux);
         }
 
+        /* Heating interlock: one sample per knob update, and "not seated" on every pass without a board
+         * (a missing knob poll is caught by the gate's own 100 ms). */
+        bool seated = present && s_knob.state == KNOB_PRESENT;
+        bool released = (stable & UI_BUTTONS_MASK) == UI_BUTTONS_MASK && !s_knob.pushed;
+
         portENTER_CRITICAL(&s_mux);
+        bool was_seated = s_gate.seated;
+        if (knob_polled || !present) knob_gate_sample(&s_gate, now, seated, released);
+        bool now_seated = s_gate.seated;
         s_ui.present = present;
         s_ui.inputs = present ? stable : 0xFFu;
         s_ui.knob = present ? s_knob.state : KNOB_ABSENT;
@@ -410,6 +422,7 @@ static void ui_io_task(void *arg)
         }
         buzz = platform_buzzer_output(&s_ui.buzzer, now);
         portEXIT_CRITICAL(&s_mux);
+        if (was_seated && !now_seated) ESP_LOGW(TAG, "knob not seated: STOP requested, Start needs the knob back");
 
         if (present && (!s_buzz_written || buzz != s_buzz_last)) {
             s_buzz_written = exp_write(MCP23S08_OLAT, ui_qual_olat_idle(buzz));
@@ -490,6 +503,7 @@ bool platform_ui_init(void)
     }
     portENTER_CRITICAL(&s_mux);
     platform_ui_link_init(&s_link, get_time_ms());
+    knob_gate_init(&s_gate, get_time_ms()); /* boot: no Start until the knob is seated and the controls released */
     s_ui.present = present;
     s_ui.dirty = true;
     portEXIT_CRITICAL(&s_mux);
@@ -612,6 +626,7 @@ void buzzer_stop(void)
 bool button_is_pressed(button_id_t button)
 {
     bool pressed = false;
+    uint32_t now = get_time_ms();
     portENTER_CRITICAL(&s_mux);
     uint8_t in = s_ui.inputs;
     bool enabled = (s_ui.enabled & (1u << (unsigned)button)) != 0;
@@ -620,9 +635,15 @@ bool button_is_pressed(button_id_t button)
      * still needs a deliberate press (never an auto-restart). */
     if (button == BUTTON_STOP && platform_ui_link_take_stop(&s_link)) {
         pressed = true;
+    } else if (button == BUTTON_STOP && knob_gate_take_stop(&s_gate, now)) {
+        /* Knob not seated (lifted, invalid set, stale) or an inhibit not yet taken (SPEC lines 50-51):
+         * the same stop path, regardless of the enabled mask. */
+        pressed = true;
     } else if (s_ui.present && enabled) {
         switch (button) {
-        case BUTTON_START: pressed = (in & UI_BIT_BTN_START) == 0; break;
+        /* Never a restart by itself: only with the knob seated and every control seen released since
+         * (knob_gate). */
+        case BUTTON_START: pressed = knob_gate_take_start(&s_gate, now, (in & UI_BIT_BTN_START) == 0); break;
         case BUTTON_STOP: pressed = (in & UI_BIT_BTN_STOP) == 0; break;
         case BUTTON_BACK: pressed = (in & UI_BIT_BTN_BACK) == 0; break;
         /* One knob step (15 degrees, knob.h) = one TEMP_UP / TEMP_DOWN press, consumed by the read. */
