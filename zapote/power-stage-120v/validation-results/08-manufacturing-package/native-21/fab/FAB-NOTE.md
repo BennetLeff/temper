@@ -14,13 +14,13 @@ ENs on 100 k / 27 k dividers and on the 125 °C TPS70950QDBVRQ1, the REF25 watch
 read back on J4.1 through R146, end-of-line test pads; item 63: U5 (REF25) on the 125 °C LM4050AEM3-2.5/NOPB; item 62:
 the rail-monitor ICs on their 125 °C grades; item 60: the S16 rail-monitor values; the stage history is DECISIONS.md
 items 12–75). Built by `sh native-21/layout/gates/chain.sh native21s57 …`; SHA-256
-`25596d8eff460eabab3c538c83daea0d88eb1135fd7ae1519d8cc30a4f32421a` (the c57b build; copper key a4a2e176134f; s56's was cf4d7c896672). Plated holes 885: the
+`609c901d49151b26596b3a9f9eb6ba9d0b2f416e20076969d5b949a664dcac19` (the c57b build; copper key a4a2e176134f; s56's was cf4d7c896672; silk-only fix 2026-11-30, DECISIONS 92: was `25596d8e…`, which printed "board-only (no part)" and "board-only:TPnn" over all 72 board-only parts; copper, mask, paste, edge and drill files unchanged). Plated holes 885: the
 bank goes into the 22.5 mm holes (pad 2 at x 185.5); the five x 190.5 holes are plated and stay open at assembly.
 The silk bank-variant fit mark ("BANK FIT, TICK ONE") carries H = B32643H8104J000 24 A MAX and B = B32643B8104J000
 28 A: tick H on the prototype boards. U5 is JLC stock reserved by pre-order (JLC 50 against 20 on the 20-board lot;
 OPEN-ITEMS owner action 7 for volume); U3 / U37–U39 TPS70950QDBVRQ1 (C485909) are JLC Extended, 11,607 in stock.
 Gerbers: `native-21-gerbers.zip`, SHA-256
-`f91513c5ce1163b758912ec1e4899f406645d0471d9a5bce69a232e08157cea9`. Thermal basis: hot-copper B3, tank ceiling 17.5 A
+`d7840f3aceb52758cef7ecc5078a8b664e08d3af486ac3ab212fe482ece70f37`. Thermal basis: hot-copper B3, tank ceiling 17.5 A
 (DECISIONS.md item 61).
 
 **This package isn't released for ordering.** The gates come in two tiers (decision 2026-10-08; PROTOTYPE-LOT.md agrees).

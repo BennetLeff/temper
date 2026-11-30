@@ -3361,6 +3361,7 @@
 		(property "SourceInstance" "board-only:TP16"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "2ab21e8b-7fbd-44a5-b231-a7aad4b69bd9")
 			(effects
 				(font
@@ -3372,6 +3373,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "117a352a-c588-49f4-8d38-b60f123627b4")
 			(effects
 				(font
@@ -4190,6 +4192,7 @@
 		(property "SourceInstance" "board-only:TP15"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "0a594f65-ce16-4ac3-9b56-ea44e79c9e0d")
 			(effects
 				(font
@@ -4201,6 +4204,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "562a6765-eab8-40dc-bc8b-77ed9d6c68f1")
 			(effects
 				(font
@@ -5123,6 +5127,7 @@
 		(property "SourceInstance" "board-only:H8"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "5dece8a8-34e2-46c4-a5ee-c3a2e4027b14")
 			(effects
 				(font
@@ -5134,6 +5139,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "e0e6ea1c-2e89-45d9-a094-8425d3c9d2be")
 			(effects
 				(font
@@ -5759,6 +5765,7 @@
 		(property "SourceInstance" "board-only:TP9"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "a2e488ba-7513-45cd-a078-28abeab0b301")
 			(effects
 				(font
@@ -5770,6 +5777,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "b5c13dc4-8cbb-4c46-9a7d-190c66709a8f")
 			(effects
 				(font
@@ -9978,6 +9986,7 @@
 		(property "SourceInstance" "board-only:H10"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "53562b64-fc53-4259-a292-5cd79ccd6cf0")
 			(effects
 				(font
@@ -9989,6 +9998,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "d20eaee4-3b3c-4ca6-add4-77ebbd1109a2")
 			(effects
 				(font
@@ -12334,6 +12344,7 @@
 		(property "SourceInstance" "board-only:TP8"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "c8bdfc10-82a1-4cb1-a684-2c4a1d54c680")
 			(effects
 				(font
@@ -12345,6 +12356,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "f0038dc4-7957-485e-af96-3b6df0691163")
 			(effects
 				(font
@@ -12462,6 +12474,7 @@
 		(property "SourceInstance" "board-only:H3"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "e2aaf6bf-1e6d-4d4e-84c7-3c00842e80c6")
 			(effects
 				(font
@@ -12473,6 +12486,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "a5f5c264-9db0-46c1-a8a3-db6e97065474")
 			(effects
 				(font
@@ -14471,6 +14485,7 @@
 		(property "SourceInstance" "board-only:TP36"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "fad52841-ab82-42ea-ba4f-ebc1e511f3a3")
 			(effects
 				(font
@@ -14482,6 +14497,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "32c32e1a-f7d1-4f9f-a93c-3832a971b8d5")
 			(effects
 				(font
@@ -14599,6 +14615,7 @@
 		(property "SourceInstance" "board-only:H1"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "08fb9995-957f-4f08-9eb8-43e9efcb42a2")
 			(effects
 				(font
@@ -14610,6 +14627,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "febe89e9-1a8a-4080-b700-3ed9a9448e04")
 			(effects
 				(font
@@ -17199,6 +17217,7 @@
 		(property "SourceInstance" "board-only:H9"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "b2db72cc-8de2-4545-a3e1-786496c5a9b9")
 			(effects
 				(font
@@ -17210,6 +17229,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "24a4ae5f-bd91-45ee-83a0-9633ac14810c")
 			(effects
 				(font
@@ -17802,6 +17822,7 @@
 		(property "SourceInstance" "board-only:TP49"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "503e40b9-8740-4473-bbb0-65e0aac4e267")
 			(effects
 				(font
@@ -17813,6 +17834,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "c88d0ea3-727b-416a-a46f-9b738269332c")
 			(effects
 				(font
@@ -17922,6 +17944,7 @@
 		(property "SourceInstance" "board-only:TP30"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "6d2c7f19-663b-44bd-a509-7808bd5d0790")
 			(effects
 				(font
@@ -17933,6 +17956,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "7fd311b5-6f9a-4892-8ced-c7d7f7a6ce3d")
 			(effects
 				(font
@@ -21213,6 +21237,7 @@
 		(property "SourceInstance" "board-only:TP59"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "d57395a3-9948-49c6-83c7-d29957007ac9")
 			(effects
 				(font
@@ -21224,6 +21249,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "b5f8be53-a769-4be2-aea3-2a89ac8c9fea")
 			(effects
 				(font
@@ -23221,6 +23247,7 @@
 		(property "SourceInstance" "board-only:H5"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "7554befb-a050-417c-8226-200dcf951d4b")
 			(effects
 				(font
@@ -23232,6 +23259,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "64effe07-d45c-4eff-aab6-08c0949a0e91")
 			(effects
 				(font
@@ -25843,6 +25871,7 @@
 		(property "SourceInstance" "board-only:TP25"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "554a9cb7-0fa1-46cd-8cdc-e9f7adbd3d47")
 			(effects
 				(font
@@ -25854,6 +25883,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "2566b3c7-56f5-4e2d-b4ed-ff737da9002e")
 			(effects
 				(font
@@ -28635,6 +28665,7 @@
 		(property "SourceInstance" "board-only:H6"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "584e51da-0534-48ae-a32c-59dfdef28adb")
 			(effects
 				(font
@@ -28646,6 +28677,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "a4966125-a192-4da6-abff-166215a1b3d5")
 			(effects
 				(font
@@ -34365,6 +34397,7 @@
 		(property "SourceInstance" "board-only:H2"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "b283c51e-a976-43ae-9eba-6b7d83ddf45d")
 			(effects
 				(font
@@ -34376,6 +34409,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "b187a83d-4b3d-465f-a4e1-b0867e39cd35")
 			(effects
 				(font
@@ -41543,6 +41577,7 @@
 		(property "SourceInstance" "board-only:H7"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "c0a7250e-d0b8-4ba5-b074-17f397a5abb0")
 			(effects
 				(font
@@ -41554,6 +41589,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "b8503559-9f0e-4cf2-beaf-148d57ca5279")
 			(effects
 				(font
@@ -42867,6 +42903,7 @@
 		(property "SourceInstance" "board-only:TP17"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "a8b2d073-e068-47de-9be8-c9909e59e5d6")
 			(effects
 				(font
@@ -42878,6 +42915,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "a732a078-d239-449d-a235-b85a398af0aa")
 			(effects
 				(font
@@ -48391,6 +48429,7 @@
 		(property "SourceInstance" "board-only:FID2"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "9829147b-6f7d-4bf8-847e-6d88ea33188f")
 			(effects
 				(font
@@ -48402,6 +48441,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "9b5fef86-f006-4fe3-b743-47d6d66d3960")
 			(effects
 				(font
@@ -52016,6 +52056,7 @@
 		(property "SourceInstance" "board-only:TP37"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "7d038bdd-9319-47bd-af28-03233cf393c7")
 			(effects
 				(font
@@ -52027,6 +52068,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "b2bb3c67-60ac-49a9-b525-04704297f2d0")
 			(effects
 				(font
@@ -57744,6 +57786,7 @@
 		(property "SourceInstance" "board-only:FID3"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "977f4265-a868-4e53-842a-9cd715947dfa")
 			(effects
 				(font
@@ -57755,6 +57798,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "b828175c-d0e1-4433-ab14-370e7d620ee3")
 			(effects
 				(font
@@ -59819,6 +59863,7 @@
 		(property "SourceInstance" "board-only:TP3"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "12d976e0-b650-4850-8311-596cfbcac64b")
 			(effects
 				(font
@@ -59830,6 +59875,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "b85e14c5-2d7e-4c78-846e-cd51b6d4ff70")
 			(effects
 				(font
@@ -68066,6 +68112,7 @@
 		(property "SourceInstance" "board-only:H4"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "e674edd6-1c44-4684-8aa0-719fa1bdfe78")
 			(effects
 				(font
@@ -68077,6 +68124,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "0b4592f9-d371-46b8-bcdc-13e4a2ce941a")
 			(effects
 				(font
@@ -74940,6 +74988,7 @@
 		(property "SourceInstance" "board-only:FID1"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "bf22b4fe-6610-47a5-9200-ceeefe2ea15d")
 			(effects
 				(font
@@ -74951,6 +75000,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "c218bdab-755e-4298-a740-908e7ad29108")
 			(effects
 				(font
@@ -81284,6 +81334,7 @@
 		(property "SourceInstance" "board-only:TP31"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "97e20280-d04f-4437-9c3f-2db4e5470b53")
 			(effects
 				(font
@@ -81296,6 +81347,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "0763cf54-6ca1-4c7f-bfdc-a10e8eaacdeb")
 			(effects
 				(font
@@ -81411,6 +81463,7 @@
 		(property "SourceInstance" "board-only:TP26"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "45910c02-65ad-4dda-a7a3-c0c642c76fcc")
 			(effects
 				(font
@@ -81423,6 +81476,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "f9c4ae00-7283-4523-a46b-42b67a988457")
 			(effects
 				(font
@@ -81538,6 +81592,7 @@
 		(property "SourceInstance" "board-only:TP42"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "a72505d9-ac1d-4bfa-a590-32c2c9b92067")
 			(effects
 				(font
@@ -81550,6 +81605,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "359a64d9-a1f5-49a7-9551-a0b8375acd4a")
 			(effects
 				(font
@@ -81665,6 +81721,7 @@
 		(property "SourceInstance" "board-only:TP22"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "63d83570-7513-494e-a9b8-cb5e4b342229")
 			(effects
 				(font
@@ -81677,6 +81734,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "2f95c6ff-5961-43b0-85f6-537f34d2f402")
 			(effects
 				(font
@@ -81792,6 +81850,7 @@
 		(property "SourceInstance" "board-only:TP34"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "8fbf26de-a502-4495-a0bc-7c8883b222cd")
 			(effects
 				(font
@@ -81804,6 +81863,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "012367d6-baec-41dd-964c-dc461677b3f7")
 			(effects
 				(font
@@ -81919,6 +81979,7 @@
 		(property "SourceInstance" "board-only:TP27"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "f0824ca0-d2da-4669-84b5-8fe9f2b7da33")
 			(effects
 				(font
@@ -81931,6 +81992,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "b50c2e3c-a212-4720-9706-e0534facc254")
 			(effects
 				(font
@@ -82046,6 +82108,7 @@
 		(property "SourceInstance" "board-only:TP51"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "0de21575-267d-4838-a016-526aca6d26b9")
 			(effects
 				(font
@@ -82058,6 +82121,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "c9e49ea9-19e0-4cd6-a6e1-96ab53f25d2d")
 			(effects
 				(font
@@ -82173,6 +82237,7 @@
 		(property "SourceInstance" "board-only:TP29"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "46e8882f-dc53-4deb-b33e-23f967051bd3")
 			(effects
 				(font
@@ -82185,6 +82250,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "c3036c24-ab34-49ad-874e-6e9139c038a4")
 			(effects
 				(font
@@ -82300,6 +82366,7 @@
 		(property "SourceInstance" "board-only:TP4"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "172bebc5-b2e6-4370-933c-a762de6a49e2")
 			(effects
 				(font
@@ -82312,6 +82379,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "20cce500-c27e-466e-bc5a-d0076ef7d0bc")
 			(effects
 				(font
@@ -82427,6 +82495,7 @@
 		(property "SourceInstance" "board-only:TP45"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "2f87ddaf-886a-4857-bbd2-ead066eb674b")
 			(effects
 				(font
@@ -82439,6 +82508,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "7e9b9f5e-9340-4311-a344-c88f25c45f52")
 			(effects
 				(font
@@ -82554,6 +82624,7 @@
 		(property "SourceInstance" "board-only:TP43"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "3033ef90-6d7c-4f49-a62f-13c777854602")
 			(effects
 				(font
@@ -82566,6 +82637,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "3190d0f7-e056-4d32-a24c-02bd4872d206")
 			(effects
 				(font
@@ -82681,6 +82753,7 @@
 		(property "SourceInstance" "board-only:TP50"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "4112d1ab-2ea1-4b63-af15-5f316edeef27")
 			(effects
 				(font
@@ -82693,6 +82766,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "d1a071f8-44d1-49dd-b824-78d9899b9531")
 			(effects
 				(font
@@ -82808,6 +82882,7 @@
 		(property "SourceInstance" "board-only:TP7"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "ca85d227-5ecf-4568-a09d-e92c25f45ae2")
 			(effects
 				(font
@@ -82820,6 +82895,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "04451376-01cc-4bbe-adc4-5956e1d80501")
 			(effects
 				(font
@@ -82935,6 +83011,7 @@
 		(property "SourceInstance" "board-only:TP32"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "0d14a072-15ca-4740-9ed8-8443768de518")
 			(effects
 				(font
@@ -82947,6 +83024,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "e6536b7e-14e9-425b-aee0-99d70507739a")
 			(effects
 				(font
@@ -83062,6 +83140,7 @@
 		(property "SourceInstance" "board-only:TP1"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "024faf4e-3535-4bd0-957b-4c8bd138439c")
 			(effects
 				(font
@@ -83074,6 +83153,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "859d9a2b-3989-4050-9f89-49383d7e16d9")
 			(effects
 				(font
@@ -83189,6 +83269,7 @@
 		(property "SourceInstance" "board-only:TP40"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "17bdad53-cded-499e-b92b-b8887531b3a3")
 			(effects
 				(font
@@ -83201,6 +83282,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "2772b0c9-6fc6-4e00-8ac0-514af4c67e2b")
 			(effects
 				(font
@@ -83316,6 +83398,7 @@
 		(property "SourceInstance" "board-only:TP52"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "0c71ff41-fbf4-4d2c-b7ed-709d11dc12be")
 			(effects
 				(font
@@ -83328,6 +83411,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "4c781f16-543e-43b6-8f50-175fa19ab572")
 			(effects
 				(font
@@ -83443,6 +83527,7 @@
 		(property "SourceInstance" "board-only:TP46"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "3df6e5fa-4d85-4a7c-aeab-8226ab471458")
 			(effects
 				(font
@@ -83455,6 +83540,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "8973b6fc-daa0-45b1-88bb-9f714d633f39")
 			(effects
 				(font
@@ -83570,6 +83656,7 @@
 		(property "SourceInstance" "board-only:TP5"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "f039db3c-deb3-47a2-a038-33bf07dbc6ae")
 			(effects
 				(font
@@ -83582,6 +83669,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "8f933943-b9f4-4cd1-8f58-db4db06987ce")
 			(effects
 				(font
@@ -83697,6 +83785,7 @@
 		(property "SourceInstance" "board-only:TP55"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "45326f88-4644-4d2a-859d-14f28fa2e502")
 			(effects
 				(font
@@ -83709,6 +83798,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "ab8e3fd4-2ac8-4ac5-bcc4-108735013d6f")
 			(effects
 				(font
@@ -83824,6 +83914,7 @@
 		(property "SourceInstance" "board-only:TP57"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "ce3436c8-626e-400f-b799-7938759380e9")
 			(effects
 				(font
@@ -83836,6 +83927,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "3537ce4d-f328-4b7d-a209-6f3aacb9265c")
 			(effects
 				(font
@@ -83951,6 +84043,7 @@
 		(property "SourceInstance" "board-only:TP11"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "0ecb4237-3e14-46bf-93a0-70110fafddd5")
 			(effects
 				(font
@@ -83963,6 +84056,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "a63b3937-9f4f-46e1-88a3-e23d87a156d3")
 			(effects
 				(font
@@ -84078,6 +84172,7 @@
 		(property "SourceInstance" "board-only:TP56"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "f35551de-de0d-407b-bb71-5a6e7c2aed38")
 			(effects
 				(font
@@ -84090,6 +84185,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "f130dc6b-99ea-46f5-a7c1-7cf252923e9e")
 			(effects
 				(font
@@ -84205,6 +84301,7 @@
 		(property "SourceInstance" "board-only:TP2"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "6d779dcb-bd0a-4c0d-bab1-1f45af8fcddc")
 			(effects
 				(font
@@ -84217,6 +84314,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "91a13a11-41b9-40ac-a478-33751eca35dd")
 			(effects
 				(font
@@ -84332,6 +84430,7 @@
 		(property "SourceInstance" "board-only:TP53"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "693d7952-935f-446d-bee0-9085b3d48e3e")
 			(effects
 				(font
@@ -84344,6 +84443,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "50306acd-a3ad-4306-be44-0192e24b13b7")
 			(effects
 				(font
@@ -84459,6 +84559,7 @@
 		(property "SourceInstance" "board-only:TP54"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "94978262-604a-4520-98b8-48d9cf2b90a9")
 			(effects
 				(font
@@ -84471,6 +84572,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "1fcbf03f-e2f1-4410-a64f-4042f17e5a7c")
 			(effects
 				(font
@@ -84586,6 +84688,7 @@
 		(property "SourceInstance" "board-only:TP10"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "11007b1c-11e0-4506-bbf2-e86927cf4fa5")
 			(effects
 				(font
@@ -84598,6 +84701,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "4c2d2b2c-ec8b-45d1-89f5-066d6ce9f01e")
 			(effects
 				(font
@@ -84713,6 +84817,7 @@
 		(property "SourceInstance" "board-only:TP14"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "3582f989-70dc-4fa3-9461-6277dc89803c")
 			(effects
 				(font
@@ -84725,6 +84830,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "fbff5abc-1e6d-49d6-918b-27e65844e9c9")
 			(effects
 				(font
@@ -84840,6 +84946,7 @@
 		(property "SourceInstance" "board-only:TP38"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "70a47d77-f2dc-44fa-9f70-821479cff275")
 			(effects
 				(font
@@ -84852,6 +84959,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "e96635a8-3cb1-4fb4-98f0-7408498f915e")
 			(effects
 				(font
@@ -84967,6 +85075,7 @@
 		(property "SourceInstance" "board-only:TP19"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "ff694b64-2b36-4e79-b9ef-7705164aa5cf")
 			(effects
 				(font
@@ -84979,6 +85088,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "35d61798-7e4e-4218-8481-9c33d0dad47e")
 			(effects
 				(font
@@ -85094,6 +85204,7 @@
 		(property "SourceInstance" "board-only:TP20"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "df91c98c-4b4b-4a28-831f-83602990dff7")
 			(effects
 				(font
@@ -85106,6 +85217,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "38cdb38e-c4db-45c4-b627-cd22b6e86139")
 			(effects
 				(font
@@ -85221,6 +85333,7 @@
 		(property "SourceInstance" "board-only:TP33"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "76c5a609-0cbe-442b-87a0-49e5d25a270b")
 			(effects
 				(font
@@ -85233,6 +85346,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "f405f327-9338-4cb9-b0c0-76a8546ed090")
 			(effects
 				(font
@@ -85348,6 +85462,7 @@
 		(property "SourceInstance" "board-only:TP12"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "af038a20-c762-40a6-9e28-8287423af69d")
 			(effects
 				(font
@@ -85360,6 +85475,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "30e3d02e-3a3b-4fb5-b350-e422c79ea4ce")
 			(effects
 				(font
@@ -85475,6 +85591,7 @@
 		(property "SourceInstance" "board-only:TP41"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "6be1a5ad-c0a6-427e-82c6-dff73e2332ac")
 			(effects
 				(font
@@ -85487,6 +85604,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "0298f89a-1b05-4bcd-be74-279e09f90ae9")
 			(effects
 				(font
@@ -85602,6 +85720,7 @@
 		(property "SourceInstance" "board-only:TP18"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "0064f5c5-128e-4226-b35d-cf751464ff80")
 			(effects
 				(font
@@ -85614,6 +85733,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "47363de9-72fc-4272-b8ec-81141e777c6b")
 			(effects
 				(font
@@ -85729,6 +85849,7 @@
 		(property "SourceInstance" "board-only:TP47"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "7cc860c2-ed52-490d-817c-40d70bae713b")
 			(effects
 				(font
@@ -85741,6 +85862,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "fb2e0ccb-efeb-4ded-872b-a5a84fd62659")
 			(effects
 				(font
@@ -85856,6 +85978,7 @@
 		(property "SourceInstance" "board-only:TP21"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "9b981297-e602-4e17-9ac9-1bec280febd4")
 			(effects
 				(font
@@ -85868,6 +85991,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "dc361f10-b08d-42cf-91ef-72459aa0f206")
 			(effects
 				(font
@@ -85983,6 +86107,7 @@
 		(property "SourceInstance" "board-only:TP23"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "a1f843fb-b1ac-49a8-b2e8-a866fbd5a977")
 			(effects
 				(font
@@ -85995,6 +86120,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "3594cada-56bd-43c4-a9dc-c45e32371591")
 			(effects
 				(font
@@ -86110,6 +86236,7 @@
 		(property "SourceInstance" "board-only:TP58"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "adcc345e-8c6d-4b41-b2f8-74d01dfb4285")
 			(effects
 				(font
@@ -86122,6 +86249,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "ec0e092a-764b-46bd-b936-2d29c6887f5a")
 			(effects
 				(font
@@ -86237,6 +86365,7 @@
 		(property "SourceInstance" "board-only:TP44"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "19ac1aa6-0330-4359-9a37-2c2f2f528031")
 			(effects
 				(font
@@ -86249,6 +86378,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "e1857ea4-7657-4a1f-92e9-f04bee3ab9a0")
 			(effects
 				(font
@@ -86364,6 +86494,7 @@
 		(property "SourceInstance" "board-only:TP13"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "37cc077e-d323-47ea-bf48-7a7ec0767384")
 			(effects
 				(font
@@ -86376,6 +86507,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "b2c04801-e3b9-4442-8e21-e01da9cdb597")
 			(effects
 				(font
@@ -86491,6 +86623,7 @@
 		(property "SourceInstance" "board-only:TP28"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "cdd09bf7-4541-43c1-abe9-b3b4ffd78995")
 			(effects
 				(font
@@ -86503,6 +86636,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "260a8851-710b-4076-ad97-63d556c65f18")
 			(effects
 				(font
@@ -86618,6 +86752,7 @@
 		(property "SourceInstance" "board-only:TP6"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "54c635af-02aa-402f-813e-153ece5301be")
 			(effects
 				(font
@@ -86630,6 +86765,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "ef0c2422-220b-4cb8-89be-9f6f79ba3ca4")
 			(effects
 				(font
@@ -86745,6 +86881,7 @@
 		(property "SourceInstance" "board-only:TP48"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "d13926d7-2809-4c8d-b6d8-0d2f92ac8891")
 			(effects
 				(font
@@ -86757,6 +86894,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "9c226069-b196-4049-ae2c-0a031238c62b")
 			(effects
 				(font
@@ -86872,6 +87010,7 @@
 		(property "SourceInstance" "board-only:TP24"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "432ca59f-5247-4cee-8747-a3bc9a8c36cc")
 			(effects
 				(font
@@ -86884,6 +87023,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "c7161a09-b203-4767-b5b2-77467ebd258d")
 			(effects
 				(font
@@ -86999,6 +87139,7 @@
 		(property "SourceInstance" "board-only:TP35"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "19f5949b-a0c7-466a-b8f1-0c742572c8ab")
 			(effects
 				(font
@@ -87011,6 +87152,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "49153f79-79f0-48bd-8dc9-7fbcd81d3562")
 			(effects
 				(font
@@ -87126,6 +87268,7 @@
 		(property "SourceInstance" "board-only:TP39"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "26817e27-bf5d-42d8-b4e5-e2c623000d6a")
 			(effects
 				(font
@@ -87138,6 +87281,7 @@
 		(property "MPN" "board-only (no part)"
 			(at 0 0 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "681ab407-f444-4f82-936e-579d6daa58d4")
 			(effects
 				(font

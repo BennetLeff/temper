@@ -1,7 +1,7 @@
 # Certifier and owner question packet (native-21, board of record s57)
 
 Status: **draft, not sent.** Refreshed to s57 on 2026-11-25 (s53 refresh 2026-10-18; first written 2026-10-14). Board of record: stage 57, board
-SHA-256 `25596d8eff460eabab3c538c83daea0d88eb1135fd7ae1519d8cc30a4f32421a` (DECISIONS 87; `fab/FAB-NOTE.md`). Figures below not marked s57 are s53's; the s57 card
+SHA-256 `609c901d49151b26596b3a9f9eb6ba9d0b2f416e20076969d5b949a664dcac19` (DECISIONS 87; `fab/FAB-NOTE.md`). Figures below not marked s57 are s53's; the s57 card
 (`VR/10-benchmark/scorecard-native21s57.json`) gives the same value for touch current 0.241 mA, HOT to SELV / PE 8.047 / 8.507 mm and RES_A outer 13.375 mm;
 `cmti_gate_ratio_min` is 2.187 (s53 2.201).
 

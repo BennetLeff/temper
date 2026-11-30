@@ -3151,3 +3151,20 @@ Also corrected the same day: FAB-JLCPCB.md no longer claims JLC uses NP-155F. JL
     - **Enclosure M11 follow-up (OPEN-ITEMS S32):** mounting a JLC-soldered board onto the R45 enclosure's shared rigid 2.0 mm AlN tiles (which need ≤ 0.05 mm coplanarity) cannot use bare grease alone. Before an enclosed M11 build, either qualify per-FET shims narrower than the 16 mm tab (preserving `bus_p`/`sw_a`/`sw_b` isolation, checked against D-36's ≤ 0.7 °C/W `R_cs` budget) or a compliant interface, or use fixture-soldered boards for the enclosure build.
     - **Not changed:** board (`25596d8e`), Gerbers, order CPL, BR1/RV1/F1 owner-fit plan, `bench-sink-r1` verdicts, item 80 (four AlN stacks).
     - **Reverses if:** the enclosure M11 stack cannot meet its `R_cs` or isolation budget with shims/compliant interface on JLC-soldered FETs and the owner chooses fixture hand-soldering for later builds.
+
+92. **s57 silkscreen fix: board-only provenance fields hidden; copper unchanged (2026-11-30, owner: "go ahead and fix the s57 silkscreen").**
+    - **Defect:** the uploaded silk Gerber of board `25596d8e…` printed two footprint fields, `SourceInstance` ("board-only:TPnn") and `MPN` ("board-only (no part)"), on all 72 board-only parts (59 test points, 3 fiducials, 10 holes), over the test-point legends bring-up uses. `board_only21.py` added them with `SetField`, which makes a visible F.SilkS field. Found by the 2026-11-28 cross-board visual pass (C53 `evidence/c53-order/`); DRC, DFM, the CPL audit and `review_fab.py` all passed it, as none of them reads text.
+    - **Fix:**
+      - the board of record gets `(hide yes)` on those 144 fields, a text edit and nothing else (the diff is 144 inserted lines);
+      - board `609c901d…`, with copper key `copper_key.py` c9929fd7… before and after;
+      - from the fixed board, the fab block of `chain.sh` re-plots every copper, mask, paste, edge and drill Gerber, the drill report and the position file identical to the package apart from date lines;
+      - only `section-F_Silkscreen.gto` and `section-B_Silkscreen.gbo` change, plus `assembly-drawing.pdf`;
+      - `review_fab.py` still passes with `review.json` unchanged;
+      - new zip `d7840f3a…` differs from `f91513c5…` in those two members only (CRCs compared).
+      - `board.step` is unchanged (it carries no silk).
+    - **Analyses keyed on `25596d8e`** (B3, task 04, Kelvin, coil pickup, F1 necks, scorecard) stand: they read copper, and the copper key is unchanged.
+    - **Generator and gate:**
+      - `board_only21.py` now hides both fields when it adds a part. Stripping the 72 parts from the old board and re-adding them with the fixed script gives 0 offenders.
+      - New gate `native-21/layout/gates/silk_fields.py`: a visible footprint field other than Reference on F/B.SilkS fails. It is 144 FAIL on `25596d8e`, PASS on `609c901d`, and runs in `chain.sh`'s fab block before the Gerber export.
+    - **Updated to the new hashes:** FAB-NOTE, SHA256SUMS, PROTOTYPE-LOT, ORDER-PACKAGE, CERTIFIER-PACKET (not yet sent), and the s53 review packet's README and FILES.
+

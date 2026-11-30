@@ -122,7 +122,9 @@ case "$CUL" in F.Cu,*,B.Cu) ;; *) echo "layers21 failed: $CUL" >&2; exit 1;; esa
   python3 -c "import json;a=json.load(open('$E/native21-body-collisions.json'));b=json.load(open('$E/native21-in-r43.json'));print('FIT',a['solids'],a['unattributed'],len(a['part_overlaps']),'R43',b['bodies'],'hits',len(b['hits']),'new',len(b['new_hits']),'worse',len(b['worse_hits']),'stale',len(b['stale_expected']),'outside',len(b['outside_interior']))"
 ) > "$B/blk-fit.log" 2>&1 &
 P_FIT=$!
-( $KC pcb export gerbers --output $O/gerbers/ --layers $CUL,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts --subtract-soldermask $BP >/dev/null 2>&1
+( # 2026-11-30: s57 printed board_only21's provenance fields on the silk of all 72 board-only parts; text reaches no other gate
+  $KP $G/silk_fields.py $BP --json "$B/silk-fields.json" 2>/dev/null | tail -1; grep -q '"status": "PASS"' "$B/silk-fields.json" || exit 1
+  $KC pcb export gerbers --output $O/gerbers/ --layers $CUL,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts --subtract-soldermask $BP >/dev/null 2>&1
   $KC pcb export drill --output $O/gerbers/ --format excellon --excellon-units mm --excellon-separate-th --generate-map --map-format gerberx2 --generate-report --report-path $O/drill-report.txt $BP >/dev/null 2>&1
   $KC pcb export pos --output $O/positions-kicad.csv --format csv --units mm --side both $BP >/dev/null 2>&1
   $KP validation-results/08-manufacturing-package/native-21/scripts/bom_cpl_jlc.py $BP native-21/frozen/default.csv $O 2>&1 | grep -v -i "wxapp\|Debug:" | tail -1

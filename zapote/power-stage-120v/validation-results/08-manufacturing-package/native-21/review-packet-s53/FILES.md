@@ -7,8 +7,8 @@ Hashes checked 2026-10-18.
 ## Board of record now: stage 57 (TO-247 holes 1.5 to 1.8 mm on stage 56; README section 0; updated 2026-11-25)
 | File | Path | SHA-256 / note |
 |---|---|---|
-| Routed board, schematic, rules, STEP (in git) | `N21/board-of-record-s57/` | `SHA256SUMS` there; board `25596d8eff460eabab3c538c83daea0d88eb1135fd7ae1519d8cc30a4f32421a` |
-| Gerber zip | `N21/fab/native-21-gerbers.zip` | `f91513c5ce1163b758912ec1e4899f406645d0471d9a5bce69a232e08157cea9` |
+| Routed board, schematic, rules, STEP (in git) | `N21/board-of-record-s57/` | `SHA256SUMS` there; board `609c901d49151b26596b3a9f9eb6ba9d0b2f416e20076969d5b949a664dcac19` |
+| Gerber zip | `N21/fab/native-21-gerbers.zip` | `d7840f3aceb52758cef7ecc5078a8b664e08d3af486ac3ab212fe482ece70f37` |
 | Card | `VR/10-benchmark/scorecard-native21s57.json` | ACCEPT vs s56 (DECISIONS 87) |
 | Chain build (outside git) | `runs-native21/s57/c57b/` (log `runs-native21/s57/chain2.out`) | CHAIN_DONE |
 

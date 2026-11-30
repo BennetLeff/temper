@@ -36,8 +36,8 @@ disagree, this section wins.
 **Files for s57** (s56 with the TO-247 holes at 1.8 mm, DECISIONS 87; they replace the section 2 rows for the routed board, 3D model and Gerbers):
 - **Routed board:** now in git at `VR/08-manufacturing-package/native-21/board-of-record-s57/` (`section.kicad_pcb`,
   `.kicad_sch`, `.kicad_dru`, `board.step`, `SHA256SUMS`). Board SHA-256
-  `25596d8eff460eabab3c538c83daea0d88eb1135fd7ae1519d8cc30a4f32421a`, copper key `a4a2e176134f`.
-- **Gerbers:** zip SHA-256 `f91513c5ce1163b758912ec1e4899f406645d0471d9a5bce69a232e08157cea9`.
+  `609c901d49151b26596b3a9f9eb6ba9d0b2f416e20076969d5b949a664dcac19`, copper key `a4a2e176134f`.
+- **Gerbers:** zip SHA-256 `d7840f3aceb52758cef7ecc5078a8b664e08d3af486ac3ab212fe482ece70f37`.
 - **Card:** `VR/10-benchmark/scorecard-native21s57.json`.
 - **Counts:** 95 BOM lines, 374 placements, 786 vias (771 POFV 0.3 mm), 885 plated holes, DRC 0, JLC DFM PASS.
 

@@ -1,6 +1,6 @@
 # Native-21 prototype lot: order plan (prepared, NOT ordered)
 
-Re-pointed to stage 57 on 2026-11-25 (board `25596d8eff460eabab3c538c83daea0d88eb1135fd7ae1519d8cc30a4f32421a`, copper key `a4a2e176134f`; DECISIONS 85, 87, 91 — DECISIONS 91 reverses DECISIONS 86). `owner-items/order/scripts/check_order_docs.py` fails if this file, the order package or the CPL checklist drifts from the board of record: run it before ordering. Sources, one per block:
+Re-pointed to stage 57 on 2026-11-25 (board `609c901d49151b26596b3a9f9eb6ba9d0b2f416e20076969d5b949a664dcac19`, copper key `a4a2e176134f`; DECISIONS 85, 87, 91 — DECISIONS 91 reverses DECISIONS 86). `owner-items/order/scripts/check_order_docs.py` fails if this file, the order package or the CPL checklist drifts from the board of record: run it before ordering. Sources, one per block:
 
 | Block | Committed source |
 | --- | --- |
@@ -21,7 +21,7 @@ is carted or ordered. `owner-items/order/ORDER-PACKAGE.md` holds the supporting 
 
 | Item | Choice | Source |
 | --- | --- | --- |
-| Bare PCBs | **10 to 20** from `fab/native-21-gerbers.zip` (SHA-256 `f91513c5ce1163b758912ec1e4899f406645d0471d9a5bce69a232e08157cea9`); the stock gate is sized at 20 | owner decision 2026-10-16; FAB-NOTE |
+| Bare PCBs | **10 to 20** from `fab/native-21-gerbers.zip` (SHA-256 `d7840f3aceb52758cef7ecc5078a8b664e08d3af486ac3ab212fe482ece70f37`); the stock gate is sized at 20 | owner decision 2026-10-16; FAB-NOTE |
 | Size / layers | 290 × 190 mm L outline, **4 layers** (six layers was accepted on the data and not adopted on price, DECISIONS 40) | FAB-NOTE; DECISIONS 40 |
 | Stack-up | JLCPCB **JLC041622-7628**, 1.6 mm nominal; no thickness remark (DECISIONS 44) | FAB-NOTE; `stackup.json` |
 | Copper | **2 oz outer and 2 oz inner** | FAB-NOTE |

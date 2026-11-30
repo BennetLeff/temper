@@ -63,6 +63,8 @@ def place(lib, name, ref, value, at, net=None, bottom=False):
     fp.SetExcludedFromPosFiles(True)
     fp.SetField("SourceInstance", f"board-only:{ref}")     # the label tool's provenance fields
     fp.SetField("MPN", "board-only (no part)")
+    for name in ("SourceInstance", "MPN"):   # SetField makes a visible F.SilkS field: s57 printed both on all 72 (gates/silk_fields.py)
+        fp.GetField(name).SetVisible(False)
     board.Add(fp)
     if bottom:
         fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)

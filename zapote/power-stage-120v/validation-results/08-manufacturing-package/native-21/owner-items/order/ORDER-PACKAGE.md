@@ -8,8 +8,8 @@
 >   (`scripts/proto_stock.py`; dated read `../../sourcing/STOCK-2026-10-18-consign-r1.csv`);
 > - `CPL-PREVIEW-CHECKLIST.md`: the 31 NEEDS-PREVIEW parts to confirm in JLC's CPL preview, and the two JLC lines with no LCSC
 >   number (the bank, D3 / D17) to place in it (`scripts/cpl_preview_checklist.py`);
-> - board SHA-256 `25596d8eff460eabab3c538c83daea0d88eb1135fd7ae1519d8cc30a4f32421a`, gerbers
->   `fab/native-21-gerbers.zip` SHA-256 `f91513c5ce1163b758912ec1e4899f406645d0471d9a5bce69a232e08157cea9` (FAB-NOTE.md);
+> - board SHA-256 `609c901d49151b26596b3a9f9eb6ba9d0b2f416e20076969d5b949a664dcac19`, gerbers
+>   `fab/native-21-gerbers.zip` SHA-256 `d7840f3aceb52758cef7ecc5078a8b664e08d3af486ac3ab212fe482ece70f37` (FAB-NOTE.md);
 > - **JLC assembles 92 of the 95 BOM lines**, every fitted THT part included (J1, the FETs and C38–C41 too). Routes:
 >   - **JLC Global Sourcing** (in JLC's warehouse before the PCBA order): U41 / U42 RECOM R24C2T25/R-R (C9900245652; **reject
 >     the auto-match C22466894**; MSL 3 bake), the bank TDK B32643H8104J000 (private-library stock, no public number), C5 / C6,
