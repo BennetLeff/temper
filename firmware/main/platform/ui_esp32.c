@@ -1,6 +1,15 @@
 /*
- * UI board on J7 / SPI3 (zapote/controller DECISIONS C3, C26): SSD1322 OLED, MCP23S08 expander
- * (buttons, encoder, buzzer). ESP-IDF only; host doubles: firmware/test/state_machine_stubs.c.
+ * UI board Rev 2 on J7 / SPI3 (zapote/controller DECISIONS C3, C26; zapote/ui-board DECISIONS U19-U25):
+ * SSD1322 OLED, MCP23S08 expander (buttons, buzzer, the TMAG5170 and TMP122 select requests), the
+ * TMAG5170 magnetic knob on the sensor tab and the TMP122 fascia temperature sensor. ESP-IDF only; the
+ * logic is host-tested in components/platform/ui_qual.c, components/sensors/{tmag5170,knob,tmp122}.c;
+ * host doubles of this file's API: firmware/test/state_machine_stubs.c.
+ *
+ * SPI3 bus lock (U21 step 3): every SPI3 transfer below takes s_bus (a mutex; this file is the bus's
+ * only user). The qualified sequence holds it from the select write to the release write, so no OLED
+ * chunk or expander poll can fall inside a sensor frame. spi_device_acquire_bus() cannot do this job:
+ * it blocks every OTHER device on the bus (spi_master.h), and the sequence uses two (the expander's for
+ * OLAT, the no-CS device for the frame).
  *
  * Threading: the state machine (control task) only writes small shared fields under s_mux
  * (display lines, buzzer mode, button enables) and reads the debounced inputs. Every SPI
@@ -19,7 +28,10 @@
 #include "driver/gpio.h"
 #include "driver/spi_master.h"
 #include "esp_log.h"
+#include "esp_rom_sys.h"
+#include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
 #include "freertos/task.h"
 
 #include "controller_pins.h"
@@ -27,14 +39,27 @@
 #include "platform_logic.h"
 #include "state_machine.h"
 #include "ui_board_map.h"
+#include "ui_qual.h"
+#include "tmag5170.h"
+#include "knob.h"
+#include "tmp122.h"
+
+/* U21 item 2: CS_EXP# held >= 600 ns after the last clock; U22: sensor frames <= 2.5 MHz. */
+_Static_assert(UI_EXP_CS_POSTTRANS_CYCLES >= 3, "U21: cs_ena_posttrans >= 3 bit cycles");
+_Static_assert((long long)UI_EXP_CS_POSTTRANS_CYCLES * 1000000000LL >= 600LL * UI_EXP_SPI_CLOCK_HZ,
+               "U21: CS_EXP# must stay low >= 600 ns after the last clock");
+_Static_assert(UI_QUAL_SPI_CLOCK_HZ <= 2500000, "U22: TMAG5170 frames at <= 2.5 MHz");
 
 extern uint32_t get_time_ms(void); /* platform_esp32.c */
 
 static const char *TAG = "ui";
 
-static spi_device_handle_t s_oled, s_exp;
+static spi_device_handle_t s_oled, s_exp, s_qual; /* s_qual: no hardware CS, qualified frames only */
+static SemaphoreHandle_t s_bus;                      /* the UI bus lock: every SPI3 transfer */
+static StaticSemaphore_t s_bus_buf;
 static portMUX_TYPE s_mux = portMUX_INITIALIZER_UNLOCKED;
 static bool s_init_done;
+#define UI_BUS_LOCK_TIMEOUT_MS 20u
 
 /* Shared with the control task (s_mux). */
 static struct {
@@ -44,28 +69,48 @@ static struct {
     led_pattern_t led;
     platform_buzzer_t buzzer;
     uint8_t inputs;      /* debounced GP levels; 0xFF = all released */
-    int16_t enc_steps;   /* + = TEMP_UP pending, - = TEMP_DOWN pending */
+    int16_t enc_steps;   /* knob steps: + = TEMP_UP pending, - = TEMP_DOWN pending */
     uint8_t enabled;     /* bit per button_id_t */
     bool present;
-} s_ui = {.inputs = 0xFFu, .enabled = 0xFFu};
+    knob_state_t knob;   /* magnetic knob (U25) */
+    bool knob_pushed;
+    tmp122_svc_t fascia; /* TMP122 (U10): latest reading, fail-closed */
+} s_ui = {.inputs = 0xFFu, .enabled = 0xFFu, .knob = KNOB_ABSENT};
 
 /* UI task only. */
 static uint8_t s_fb[PLATFORM_OLED_FB_BYTES];
 static platform_debounce_t s_deb;
-static platform_quad_t s_quad;
-static bool s_buzz_written, s_buzz_last;
+static bool s_buzz_written, s_buzz_last; /* s_buzz_last: the buzzer bit every OLAT write carries */
+static tmag5170_t s_tmag;
+static knob_t s_knob;
+static ui_exp_watch_t s_watch;
 static platform_ui_link_t s_link;    /* UI-lost tracker, under s_mux (UI task polls, control task takes the STOP) */
 
-/* ---------------------------------------------------------------- MCP23S08 */
-static bool exp_write(uint8_t reg, uint8_t v)
+/* ---------------------------------------------------------------- UI bus lock */
+static bool bus_lock(void *ctx)
 {
+    (void)ctx;
+    return s_bus && xSemaphoreTake(s_bus, pdMS_TO_TICKS(UI_BUS_LOCK_TIMEOUT_MS)) == pdTRUE;
+}
+
+static void bus_unlock(void *ctx)
+{
+    (void)ctx;
+    xSemaphoreGive(s_bus);
+}
+
+/* ---------------------------------------------------------------- MCP23S08 (caller holds the lock) */
+static bool exp_write_raw(void *ctx, uint8_t reg, uint8_t v)
+{
+    (void)ctx;
     uint8_t tx[3] = {UI_EXP_OPCODE_WRITE, reg, v};
     spi_transaction_t t = {.length = 24, .tx_buffer = tx};
     return s_exp && spi_device_polling_transmit(s_exp, &t) == ESP_OK;
 }
 
-static bool exp_read(uint8_t reg, uint8_t *v)
+static bool exp_read_raw(void *ctx, uint8_t reg, uint8_t *v)
 {
+    (void)ctx;
     uint8_t tx[3] = {UI_EXP_OPCODE_READ, reg, 0x00u}, rx[3] = {0};
     spi_transaction_t t = {.length = 24, .tx_buffer = tx, .rx_buffer = rx};
     if (!s_exp || spi_device_polling_transmit(s_exp, &t) != ESP_OK) return false;
@@ -73,20 +118,77 @@ static bool exp_read(uint8_t reg, uint8_t *v)
     return true;
 }
 
-/* Buzzer latch 0 (off) before its pin becomes an output; then read the configuration back. An
- * absent board reads 0xFF on every register (MISO pull-up), which never matches UI_EXP_IODIR. */
+/* Exactly `bits` clocks with no chip select (U21 step 5): the qualification gate holds the selection. */
+static bool xfer_nocs(void *ctx, const uint8_t *tx, uint8_t *rx, unsigned bits)
+{
+    (void)ctx;
+    if (!s_qual || bits == 0u || bits > 32u) return false;
+    spi_transaction_t t = {.flags = SPI_TRANS_USE_TXDATA | SPI_TRANS_USE_RXDATA, .length = bits};
+    memcpy(t.tx_data, tx, bits / 8u);
+    if (spi_device_polling_transmit(s_qual, &t) != ESP_OK) return false;
+    memcpy(rx, t.rx_data, bits / 8u);
+    return true;
+}
+
+static void delay_us(void *ctx, uint32_t us)
+{
+    (void)ctx;
+    esp_rom_delay_us(us);
+}
+
+static const ui_qual_ops_t s_qops = {.bus_lock = bus_lock, .bus_unlock = bus_unlock, .exp_write = exp_write_raw,
+                                     .exp_read = exp_read_raw, .xfer_nocs = xfer_nocs, .delay_us = delay_us,
+                                     .ctx = NULL};
+
+/* Locked single transfers for the poll and the buzzer. */
+static bool exp_write(uint8_t reg, uint8_t v)
+{
+    if (!bus_lock(NULL)) return false;
+    bool ok = exp_write_raw(NULL, reg, v);
+    bus_unlock(NULL);
+    return ok;
+}
+
+static bool exp_read(uint8_t reg, uint8_t *v)
+{
+    if (!bus_lock(NULL)) return false;
+    bool ok = exp_read_raw(NULL, reg, v);
+    bus_unlock(NULL);
+    return ok;
+}
+
+/* U21 item 1 (ui_qual.c): OLAT (GP3, GP7 high, buzzer off) before IODIR, then read-back. An absent
+ * board reads 0xFF on every register (MISO pull-up), which never matches UI_EXP_IODIR. */
 static bool exp_configure(void)
 {
-    uint8_t iodir = 0, gppu = 0, olat = 0;
-    /* OLAT first: buzzer 0, GP7 (TMP122 CS#) high, so neither output ever starts in the wrong level. */
-    bool ok = exp_write(MCP23S08_IOCON, 0x00u) && exp_write(MCP23S08_OLAT, UI_EXP_OLAT_IDLE) &&
-              exp_write(MCP23S08_IPOL, 0x00u) && exp_write(MCP23S08_GPPU, UI_EXP_GPPU) &&
-              exp_write(MCP23S08_IODIR, UI_EXP_IODIR) && exp_read(MCP23S08_IODIR, &iodir) &&
-              exp_read(MCP23S08_GPPU, &gppu) && exp_read(MCP23S08_OLAT, &olat);
-    bool present = ok && iodir == UI_EXP_IODIR && gppu == UI_EXP_GPPU && olat == UI_EXP_OLAT_IDLE;
+    bool present = ui_qual_exp_configure(&s_qops);
     s_buzz_written = present;
     s_buzz_last = false;
     return present;
+}
+
+/* ---------------------------------------------------------------- TMAG5170 and TMP122 (qualified) */
+static bool tmag_xfer32(void *ctx, uint32_t tx, uint32_t *rx)
+{
+    (void)ctx;
+    uint8_t t[4] = {(uint8_t)(tx >> 24), (uint8_t)(tx >> 16), (uint8_t)(tx >> 8), (uint8_t)tx}, r[4] = {0};
+    if (!ui_qual_transfer(&s_qops, UI_QUAL_TMAG5170, s_buzz_last, t, r)) return false;
+    *rx = ((uint32_t)r[0] << 24) | ((uint32_t)r[1] << 16) | ((uint32_t)r[2] << 8) | r[3];
+    return true;
+}
+
+static uint32_t tmag_now_us(void *ctx)
+{
+    (void)ctx;
+    return (uint32_t)esp_timer_get_time();
+}
+
+static bool tmp122_read(uint16_t *word)
+{
+    uint8_t t[2] = {0x00u, 0x00u}, r[2] = {0}; /* no MOSI on the TMP122 (U10): tx is don't-care */
+    if (!ui_qual_transfer(&s_qops, UI_QUAL_TMP122, s_buzz_last, t, r)) return false;
+    *word = (uint16_t)(((uint16_t)r[0] << 8) | r[1]);
+    return true;
 }
 
 
@@ -94,9 +196,12 @@ static bool exp_configure(void)
 static bool oled_tx(bool data, const uint8_t *p, size_t n)
 {
     if (n == 0) return true;
-    if (gpio_set_level((gpio_num_t)CTRL_GPIO_UI_DC, data ? 1u : 0u) != ESP_OK) return false;
+    if (!bus_lock(NULL)) return false;
+    bool ok = gpio_set_level((gpio_num_t)CTRL_GPIO_UI_DC, data ? 1u : 0u) == ESP_OK;
     spi_transaction_t t = {.length = 8u * n, .tx_buffer = p};
-    return s_oled && spi_device_polling_transmit(s_oled, &t) == ESP_OK;
+    ok = ok && s_oled && spi_device_polling_transmit(s_oled, &t) == ESP_OK;
+    bus_unlock(NULL);
+    return ok;
 }
 
 /* SSD1322: the command byte with D/C low, its parameters with D/C high. */
@@ -152,19 +257,37 @@ static bool oled_window(void)
 }
 
 /* ---------------------------------------------------------------- UI I/O task */
+/* A board that answered again (presence retry or expander-reset recovery): every device on it may have
+ * just powered up. */
+static void ui_reacquired(uint32_t now, bool *oled_pending, uint32_t *oled_ready_at)
+{
+    platform_debounce_init(&s_deb);
+    memset(&s_watch, 0, sizeof s_watch);
+    tmag5170_invalidate(&s_tmag); /* U21 item 8: configure the sensor again */
+    portENTER_CRITICAL(&s_mux);
+    platform_ui_link_reacquired(&s_link, now); /* keeps a latched STOP until it is taken */
+    tmp122_svc_init(&s_ui.fascia, now);         /* TMP122 reads 0 C until its first conversion */
+    portEXIT_CRITICAL(&s_mux);
+    *oled_pending = true; /* U12/U14.3: the OLED RC reset may be fresh */
+    *oled_ready_at = now + UI_OLED_POWERUP_WAIT_MS;
+}
+
 static void ui_io_task(void *arg)
 {
     (void)arg;
-    uint32_t last_presence = 0, last_frame = 0;
+    uint32_t last_presence = 0, last_frame = 0, last_tmag = 0, last_tmp = 0;
     size_t frame_off = 0;
     bool frame_busy = false;
     bool present = false;
     bool oled_pending = false; /* re-acquired: wait UI_OLED_POWERUP_WAIT_MS before the first OLED write */
     uint32_t oled_ready_at = 0;
+    uint32_t tmag_rejects = 0, last_reject_log = 0;
+    tmag5170_err_t tmag_last_reject = TMAG5170_OK;
 
     portENTER_CRITICAL(&s_mux);
     present = s_ui.present;
     portEXIT_CRITICAL(&s_mux);
+    knob_init(&s_knob, get_time_ms());
 
     for (;;) {
         uint32_t now = get_time_ms();
@@ -174,14 +297,10 @@ static void ui_io_task(void *arg)
             last_presence = now;
             present = exp_configure();
             if (present) {
-                platform_debounce_init(&s_deb);
-                platform_quad_init(&s_quad);
-                portENTER_CRITICAL(&s_mux);
-                platform_ui_link_reacquired(&s_link, now); /* keeps a latched STOP until it is taken */
-                portEXIT_CRITICAL(&s_mux);
-                oled_pending = true; /* U12/U14.3: the OLED RC reset may be fresh */
-                oled_ready_at = now + UI_OLED_POWERUP_WAIT_MS;
+                ui_reacquired(now, &oled_pending, &oled_ready_at);
+                knob_init(&s_knob, now);
                 frame_busy = false;
+                last_tmag = last_tmp = now;
                 ESP_LOGI(TAG, "UI board present");
             }
         }
@@ -201,14 +320,33 @@ static void ui_io_task(void *arg)
              * power loss resets it to 0xFF; a stuck MISO reads 0x00 / 0xFF). One bad poll only skips
              * the sample; UI_LOST_STOP_MS without a good one is "UI lost". */
             uint8_t raw = 0xFFu, iodir = 0xFFu;
-            bool ok = exp_read(MCP23S08_GPIO, &raw) && exp_read(MCP23S08_IODIR, &iodir) &&
-                      iodir == UI_EXP_IODIR;
+            bool gpio_ok = exp_read(MCP23S08_GPIO, &raw);
+            bool iodir_ok = exp_read(MCP23S08_IODIR, &iodir);
+            bool ok = gpio_ok && iodir_ok && iodir == UI_EXP_IODIR;
+            /* U21 item 8: IODIR back at a value other than 0x37 on two polls in a row = the expander
+             * reset. Both selects float high through their pull-ups; restore the configuration now and
+             * count the outage as a UI loss (U14 item 2: a press in it was not seen). */
+            if (ui_exp_watch_step(&s_watch, iodir_ok, iodir) == UI_EXP_RESET) {
+                ESP_LOGE(TAG, "MCP23S08 reset (IODIR 0x%02X): STOP requested, re-configuring", iodir);
+                portENTER_CRITICAL(&s_mux);
+                platform_ui_link_reset_seen(&s_link);
+                portEXIT_CRITICAL(&s_mux);
+                if (exp_configure()) {
+                    ui_reacquired(now, &oled_pending, &oled_ready_at);
+                    frame_busy = false;
+                    ok = false; /* this poll's inputs are from before the reset */
+                } else {
+                    present = false;
+                    last_presence = now;
+                }
+            }
             portENTER_CRITICAL(&s_mux);
             bool lost = platform_ui_link_poll(&s_link, now, ok, UI_LOST_STOP_MS);
             portEXIT_CRITICAL(&s_mux);
-            if (ok) {
+            if (!present) {
+                ESP_LOGE(TAG, "UI board does not re-configure: STOP requested");
+            } else if (ok) {
                 stable = platform_debounce_step(&s_deb, raw, UI_DEBOUNCE_POLLS);
-                steps = platform_quad_step(&s_quad, (raw & UI_BIT_ENC_A) != 0, (raw & UI_BIT_ENC_B) != 0);
             } else if (lost) {
                 present = false; /* lost: buttons read released, STOP request latched */
                 ESP_LOGE(TAG, "UI board lost > %u ms: STOP requested", (unsigned)UI_LOST_STOP_MS);
@@ -218,21 +356,63 @@ static void ui_io_task(void *arg)
             }
         }
 
+        /* Knob: one TMAG5170 set every 5 ms (U23), interpreted by knob.c (U24, U25). */
+        knob_out_t ko;
+        if (present && now - last_tmag >= TMAG5170_POLL_MS) {
+            last_tmag = now;
+            tmag5170_set_t set;
+            bool was_ready = s_tmag.ready;
+            tmag5170_err_t e = tmag5170_poll(&s_tmag, now, &set);
+            knob_update(&s_knob, now, set.valid, set.x_mt, set.y_mt, set.z_mt, &ko);
+            steps = ko.steps;
+            if (s_tmag.ready && !was_ready) {
+                ESP_LOGI(TAG, "TMAG5170 configured (init %u)", (unsigned)s_tmag.n_init);
+            } else if (!s_tmag.ready && was_ready) {
+                ESP_LOGW(TAG, "TMAG5170 out of service: %s", tmag5170_err_name(e));
+            } else if (e != TMAG5170_OK && e != TMAG5170_ERR_NOT_READY) { /* a rejected set or a failed init */
+                tmag_rejects++;
+                tmag_last_reject = e;
+            }
+            /* Rejected sets and failed inits: at most one summary line a second. */
+            if (tmag_rejects && now - last_reject_log >= 1000u) {
+                ESP_LOGW(TAG, "TMAG5170 %s: %u failure(s) in the last second (last: %s)",
+                         s_tmag.ready ? "running" : "not configured", (unsigned)tmag_rejects,
+                         tmag5170_err_name(tmag_last_reject));
+                tmag_rejects = 0;
+                last_reject_log = now;
+            }
+            if (ko.state_changed)
+                ESP_LOGI(TAG, "knob %s (|B| %.1f mT, angle %.1f deg)", knob_state_name(ko.state), (double)ko.b_mt,
+                         (double)ko.angle_deg);
+            if (ko.push_edge) ESP_LOGI(TAG, "knob pushed (|B| %.1f mT)", (double)ko.b_mt);
+        }
+
+        /* Fascia temperature: one TMP122 word a second (U10, U21). */
+        if (present && now - last_tmp >= TMP122_POLL_MS) {
+            last_tmp = now;
+            uint16_t word = 0;
+            bool xok = tmp122_read(&word);
+            portENTER_CRITICAL(&s_mux);
+            tmp122_svc_update(&s_ui.fascia, now, xok, word);
+            portEXIT_CRITICAL(&s_mux);
+        }
+
         portENTER_CRITICAL(&s_mux);
         s_ui.present = present;
         s_ui.inputs = present ? stable : 0xFFu;
-        if (!present) {
-            s_ui.enc_steps = 0;
-        } else if (steps > 0 && s_ui.enc_steps < 100) {
-            s_ui.enc_steps++;
-        } else if (steps < 0 && s_ui.enc_steps > -100) {
-            s_ui.enc_steps--;
+        s_ui.knob = present ? s_knob.state : KNOB_ABSENT;
+        s_ui.knob_pushed = present && s_knob.pushed;
+        if (!present || s_knob.state != KNOB_PRESENT) {
+            s_ui.enc_steps = 0; /* no knob, no pending turns */
+        } else {
+            int v = s_ui.enc_steps + steps;
+            s_ui.enc_steps = (int16_t)(v > 100 ? 100 : v < -100 ? -100 : v);
         }
         buzz = platform_buzzer_output(&s_ui.buzzer, now);
         portEXIT_CRITICAL(&s_mux);
 
         if (present && (!s_buzz_written || buzz != s_buzz_last)) {
-            s_buzz_written = exp_write(MCP23S08_OLAT, (uint8_t)(UI_EXP_OLAT_IDLE | (buzz ? UI_BIT_BUZZER : 0x00u)));
+            s_buzz_written = exp_write(MCP23S08_OLAT, ui_qual_olat_idle(buzz));
             s_buzz_last = buzz;
         }
 
@@ -275,22 +455,31 @@ bool platform_ui_init(void)
     if (s_init_done) return platform_ui_present();
     s_init_done = true;
 
+    s_bus = xSemaphoreCreateMutexStatic(&s_bus_buf);
     spi_device_interface_config_t oled = {.mode = UI_SPI_MODE, .clock_speed_hz = UI_OLED_SPI_CLOCK_HZ,
                                           .spics_io_num = CTRL_GPIO_UI_CS_OLED_N, .queue_size = 1};
-    /* Expander (and a future TMP122) at <= 5 MHz, OLED at 8 MHz (U13). */
+    /* Expander at <= 5 MHz, OLED at 8 MHz (U13). CS_EXP# held UI_EXP_CS_POSTTRANS_CYCLES after the last
+     * clock so a GP output has settled before the qualification gate re-opens (U21 item 2). */
     spi_device_interface_config_t exp = {.mode = UI_SPI_MODE, .clock_speed_hz = UI_EXP_SPI_CLOCK_HZ,
-                                         .spics_io_num = CTRL_GPIO_UI_CS_EXP_N, .queue_size = 1};
+                                         .spics_io_num = CTRL_GPIO_UI_CS_EXP_N,
+                                         .cs_ena_posttrans = UI_EXP_CS_POSTTRANS_CYCLES, .queue_size = 1};
+    /* Qualified TMAG5170 / TMP122 frames: no hardware chip select (U21 step 5), <= 2.5 MHz (U22). */
+    spi_device_interface_config_t qual = {.mode = UI_SPI_MODE, .clock_speed_hz = UI_QUAL_SPI_CLOCK_HZ,
+                                          .spics_io_num = -1, .queue_size = 1};
     if (spi_bus_add_device(SPI3_HOST, &oled, &s_oled) != ESP_OK) s_oled = NULL;
     if (spi_bus_add_device(SPI3_HOST, &exp, &s_exp) != ESP_OK) s_exp = NULL;
-    if (!s_oled || !s_exp) {
+    if (spi_bus_add_device(SPI3_HOST, &qual, &s_qual) != ESP_OK) s_qual = NULL;
+    if (!s_bus || !s_oled || !s_exp || !s_qual) {
         ESP_LOGE(TAG, "UI SPI3 devices not added (bus missing?): no UI");
         return false;
     }
+    tmag5170_ops_t tops = {.xfer32 = tmag_xfer32, .now_us = tmag_now_us, .ctx = NULL};
+    tmag5170_attach(&s_tmag, &tops);
+    tmp122_svc_init(&s_ui.fascia, get_time_ms());
 
     bool present = exp_configure();
     if (present) {
         platform_debounce_init(&s_deb);
-        platform_quad_init(&s_quad);
         /* U12/U14.3: first OLED write no earlier than 30 ms after UI power-up; the UI rail is on from
          * controller power-up, so time since boot is a lower bound. */
         uint32_t wait = platform_ui_powerup_wait_remaining_ms(get_time_ms(), 0u, UI_OLED_POWERUP_WAIT_MS);
@@ -305,7 +494,7 @@ bool platform_ui_init(void)
     s_ui.dirty = true;
     portEXIT_CRITICAL(&s_mux);
 
-    if (xTaskCreatePinnedToCore(ui_io_task, "ui_io", 3072, NULL, 2, NULL, 0) != pdPASS) {
+    if (xTaskCreatePinnedToCore(ui_io_task, "ui_io", 4096, NULL, 2, NULL, 0) != pdPASS) {
         ESP_LOGE(TAG, "UI I/O task not created");
         portENTER_CRITICAL(&s_mux);
         s_ui.present = false;
@@ -321,6 +510,31 @@ bool platform_ui_present(void)
     bool p = s_ui.present;
     portEXIT_CRITICAL(&s_mux);
     return p;
+}
+
+bool platform_ui_fascia_temperature(float *temp_c)
+{
+    portENTER_CRITICAL(&s_mux);
+    bool ok = tmp122_svc_get(&s_ui.fascia, get_time_ms(), temp_c);
+    portEXIT_CRITICAL(&s_mux);
+    return ok;
+}
+
+float platform_ui_fascia_derate_temp_c(void)
+{
+    portENTER_CRITICAL(&s_mux);
+    float t = tmp122_svc_derate_temp_c(&s_ui.fascia, get_time_ms());
+    portEXIT_CRITICAL(&s_mux);
+    return t;
+}
+
+knob_state_t platform_ui_knob_state(bool *pushed)
+{
+    portENTER_CRITICAL(&s_mux);
+    knob_state_t k = s_ui.knob;
+    if (pushed) *pushed = s_ui.knob_pushed;
+    portEXIT_CRITICAL(&s_mux);
+    return k;
 }
 
 /* ---------------------------------------------------------------- state machine API */
@@ -411,7 +625,7 @@ bool button_is_pressed(button_id_t button)
         case BUTTON_START: pressed = (in & UI_BIT_BTN_START) == 0; break;
         case BUTTON_STOP: pressed = (in & UI_BIT_BTN_STOP) == 0; break;
         case BUTTON_BACK: pressed = (in & UI_BIT_BTN_BACK) == 0; break;
-        /* One encoder detent = one TEMP_UP / TEMP_DOWN press, consumed by the read. */
+        /* One knob step (15 degrees, knob.h) = one TEMP_UP / TEMP_DOWN press, consumed by the read. */
         case BUTTON_TEMP_UP:
             if (s_ui.enc_steps > 0) { s_ui.enc_steps--; pressed = true; }
             break;
@@ -435,7 +649,7 @@ void button_set_enabled(button_id_t button, bool enabled)
 }
 
 /* No indicator LED exists on this hardware: C26 deleted J5/J6/J8 and the UI board's MCP23S08 bits
- * are allocated to buttons, encoder, buzzer and a local CS/reset. The pattern is kept for
+ * are allocated to buttons, the buzzer and the two qualified selects (U20). The pattern is kept for
  * diagnostics only; the OLED carries the state text. */
 void led_set_pattern(led_pattern_t pattern)
 {

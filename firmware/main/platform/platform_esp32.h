@@ -8,10 +8,13 @@
  *
  *   platform_esp32.c : time, peripherals_*, sensors (RTD, DC bus current), blower request, NVS
  *                      fault log, POST self-tests.
- *   ui_esp32.c       : UI board on J7 / SPI3 (DECISIONS C26): SSD1322 OLED, MCP23S08 buttons,
- *                      encoder and buzzer; led_set_pattern.
+ *   ui_esp32.c       : UI board Rev 2 on J7 / SPI3 (DECISIONS C26, ui-board U19-U25): SSD1322 OLED,
+ *                      MCP23S08 buttons and buzzer, TMAG5170 magnetic knob, TMP122 fascia
+ *                      temperature; led_set_pattern.
  */
 #include <stdbool.h>
+
+#include "knob.h"
 
 /* Blower full-speed floor requested by the state machine (fan_set_speed(FAN_SPEED_MAX)), read by
  * thermal_blower_tick() (thermal_io.c) and applied on top of the fan law (never below it). */
@@ -22,5 +25,11 @@ bool platform_fan_full_speed_requested(void);
  * last configuration read-back. */
 bool platform_ui_init(void);
 bool platform_ui_present(void);
+/* Fascia temperature from the TMP122 (U10, 1 Hz): false and NaN with no reading younger than
+ * TMP122_STALE_MS. A derate must use platform_ui_fascia_derate_temp_c(), which fails closed (hot). */
+bool platform_ui_fascia_temperature(float *temp_c);
+float platform_ui_fascia_derate_temp_c(void);
+/* Magnetic knob (U25): seated / acquiring / absent, and pushed. */
+knob_state_t platform_ui_knob_state(bool *pushed);
 
 #endif

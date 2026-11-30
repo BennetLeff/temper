@@ -391,6 +391,12 @@ void platform_ui_link_reacquired(platform_ui_link_t *l, uint32_t now_ms)
     l->ok = true;
 }
 
+void platform_ui_link_reset_seen(platform_ui_link_t *l)
+{
+    l->ok = false;
+    l->stop_latched = true;
+}
+
 bool platform_ui_link_take_stop(platform_ui_link_t *l)
 {
     if (!l->stop_latched) return false;

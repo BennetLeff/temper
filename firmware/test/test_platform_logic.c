@@ -622,8 +622,9 @@ static void test_ui_gp7_deselected_output(void)
     assert(UI_BIT_TMP_CS == 0x80u);
     assert((UI_EXP_IODIR & UI_BIT_TMP_CS) == 0u);   /* output */
     assert((UI_EXP_IODIR & UI_BIT_BUZZER) == 0u);
-    assert(UI_EXP_IODIR == 0x3Fu);
+    assert(UI_EXP_IODIR == 0x37u);                    /* Rev 2 (U21): GP3, GP6, GP7 outputs */
     assert((UI_EXP_OLAT_IDLE & UI_BIT_TMP_CS) != 0u); /* CS# high = deselected */
+    assert((UI_EXP_OLAT_IDLE & UI_BIT_TMAG_CS) != 0u);
     assert((UI_EXP_OLAT_IDLE & UI_BIT_BUZZER) == 0u); /* buzzer off */
     assert((UI_EXP_GPPU & UI_BIT_TMP_CS) == 0u);
     /* every buzzer write keeps GP7 high */
@@ -699,6 +700,24 @@ static void test_ui_lost_short_outage_between_samples_still_reported(void)
     assert(!platform_ui_link_take_stop(&l));
 }
 
+/* U14.2 / U21 item 8: a confirmed expander reset (IODIR back at its POR value) is a UI loss: the
+ * board browned out and a press in that time was not seen. STOP latches at once, stays while the link
+ * is bad, and is reported once more after the board is re-configured. */
+static void test_ui_expander_reset_latches_stop(void)
+{
+    platform_ui_link_t l; uint32_t t = 100; bool stop = false;
+    platform_ui_link_init(&l, t);
+    run_polls(&l, &t, 0, true, 10, &stop);
+    assert(!stop);
+    platform_ui_link_reset_seen(&l);
+    assert(l.stop_latched && platform_ui_link_take_stop(&l) && platform_ui_link_take_stop(&l));
+    platform_ui_link_reacquired(&l, t);
+    assert(platform_ui_link_take_stop(&l));
+    assert(!platform_ui_link_take_stop(&l));
+    run_polls(&l, &t, 0, true, 10, &stop);
+    assert(!platform_ui_link_take_stop(&l));
+}
+
 static void test_ui_lost_clock_wrap(void)
 {
     platform_ui_link_t l; uint32_t t = 0xFFFFFFC0u; bool stop = false;
@@ -750,6 +769,7 @@ int main(void)
     TEST(test_ui_lost_over_100ms_stops_and_recovery_does_not_restart);
     TEST(test_ui_lost_short_outage_between_samples_still_reported);
     TEST(test_ui_lost_clock_wrap);
+    TEST(test_ui_expander_reset_latches_stop);
     printf("%u platform logic tests passed\n", tests);
     return 0;
 }

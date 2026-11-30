@@ -631,6 +631,32 @@ target_link_libraries(test_platform_logic m)
 target_compile_options(test_platform_logic PRIVATE -UNDEBUG -Wall -Wextra -Werror)
 add_test(NAME platform_logic_tests COMMAND test_platform_logic)
 
+# UI board Rev 2 (zapote/ui-board DECISIONS U20-U25): the qualified chip-select transport against an
+# MCP23S08 + gate model, the TMAG5170 knob sensor against a register-level part model, the knob
+# interpretation, and the TMP122 fascia temperature.
+add_executable(test_ui_qual test_ui_qual.c ../components/platform/ui_qual.c)
+target_include_directories(test_ui_qual PRIVATE ../components/platform/include ../main/platform)
+target_compile_options(test_ui_qual PRIVATE -UNDEBUG -Wall -Wextra -Werror)
+add_test(NAME ui_qual_tests COMMAND test_ui_qual)
+
+add_executable(test_tmag5170 test_tmag5170.c ../components/sensors/tmag5170.c)
+target_include_directories(test_tmag5170 PRIVATE ../components/sensors/include)
+target_link_libraries(test_tmag5170 m)
+target_compile_options(test_tmag5170 PRIVATE -UNDEBUG -Wall -Wextra -Werror)
+add_test(NAME tmag5170_tests COMMAND test_tmag5170)
+
+add_executable(test_knob test_knob.c ../components/sensors/knob.c)
+target_include_directories(test_knob PRIVATE ../components/sensors/include)
+target_link_libraries(test_knob m)
+target_compile_options(test_knob PRIVATE -UNDEBUG -Wall -Wextra -Werror)
+add_test(NAME knob_tests COMMAND test_knob)
+
+add_executable(test_tmp122 test_tmp122.c ../components/sensors/tmp122.c)
+target_include_directories(test_tmp122 PRIVATE ../components/sensors/include)
+target_link_libraries(test_tmp122 m)
+target_compile_options(test_tmp122 PRIVATE -UNDEBUG -Wall -Wextra -Werror)
+add_test(NAME tmp122_tests COMMAND test_tmp122)
+
 # Half-cycle RMS estimator scatter vs slot phase (evidence: build-evidence/rms-estimator)
 add_executable(test_rms_estimator test_rms_estimator.c
     ../components/power/n21_signal.c ../components/power/input_limits.c ../components/power/blower_aux.c)

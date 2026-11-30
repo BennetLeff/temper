@@ -11,7 +11,8 @@ Each now has a production implementation for the integrated SELV controller (`za
 | File | Built | Contents |
 |---|---|---|
 | `main/platform/platform_esp32.c` | ESP-IDF only (`main/CMakeLists.txt`, `#if defined(ESP_PLATFORM)`) | time, `peripherals_*`, sensors, blower request, NVS fault log, POST self-tests |
-| `main/platform/ui_esp32.c`, `ui_board_map.h` | ESP-IDF only | UI board on J7 / SPI3: SSD1322 OLED, MCP23S08 buttons / encoder / buzzer, `led_set_pattern` |
+| `main/platform/ui_esp32.c`, `ui_board_map.h` | ESP-IDF only | UI board Rev 2 on J7 / SPI3: SSD1322 OLED, MCP23S08 buttons / buzzer, TMAG5170 magnetic knob, TMP122 fascia temperature, `led_set_pattern` |
+| `components/platform/ui_qual.c`, `components/sensors/{tmag5170,knob,tmp122}.c` | host-tested | UI Rev 2 logic: U21 qualified chip-select sequence and expander configuration/reset detection; TMAG5170 frames, CRC, set acceptance, diagnostics; knob steps, removal, push; TMP122 decoding and fail-closed service |
 | `components/platform/platform_logic.c` | target and host | every decision: PT100 conversion and sentinels, blower floor, fault-log ring, display text and framebuffer, debounce, quadrature, buzzer timing |
 | `components/sensors/max31865.c`, `rtd_service.c` | target and host | added: RTD data-word read (`01h/02h`) on each DRDY completion, `rtd_service_latest_word()`, `max31865_rtd_word_to_ohm()`, `MAX31865_RREF_OHM` |
 | `main/thermal_io.c` | ESP-IDF only | one added line: the state machine's full-speed request applied to the fan law's command (`thermal_io.c:186`) |
@@ -168,13 +169,44 @@ heartbeat (IL_WDI) and the expander / RTD polls running, and the blower belongs 
 
 ### UI board (J7, SPI3, DECISIONS C26)
 
-Controller side fixed by C26: SCK 40, MOSI 41, MISO 44 (pulled up), CS_OLED# 47, CS_EXP# 48, D/C 45. The UI board is not
-designed yet (DECISIONS open item 3), so **the MCP23S08 bit map in `main/platform/ui_board_map.h` is PROVISIONAL**: it
-follows the C26 allocation order "3 buttons, encoder A/B/switch, buzzer, local CS/reset" (GP0 START, GP1 STOP, GP2 RESET,
-GP3/GP4 encoder A/B, GP5 encoder switch, GP6 buzzer output, GP7 left an input with pull-up) and the C16 convention
-(switch to GND, pull-up, active low). That table is the only place the map is encoded. All SPI traffic runs in one UI I/O
-task (1 ms poll as C26 asks, core 0, low priority); the control task only touches shared fields under a spinlock. Bus at
-8 MHz, mode 0 (both parts' maximum is 10 MHz; margin for the 120 mm jumper). Frames go out in 512-byte chunks, one per poll.
+Controller side fixed by C26: SCK 40, MOSI 41, MISO 44 (pulled up), CS_OLED# 47, CS_EXP# 48, D/C 45. The UI board is
+Rev 2 (zapote/ui-board DECISIONS U19-U25, laid out at ui-board-layout f02a4fb52); `main/platform/ui_board_map.h` follows its
+netlist: GP0 START, GP1 STOP, GP2 BACK (switch to GND, pull-up, active low), **GP3 TMAG5170 select (output, idle high)**,
+**GP4 TMAG5170 ALERT (input)**, GP5 spare input, GP6 buzzer output, **GP7 TMP122 select (output, idle high)**; OLAT idle
+0x88 written before IODIR 0x37. GP3 and GP7 reach their devices only through the U20 qualification gates (selected only
+while the GP is low and neither CS_EXP# nor CS_OLED# is active), so each sensor frame is the U21 sequence in
+`components/platform/ui_qual.c`: lock the UI bus, OLAT with only the target GP low (buzzer bit kept), >= 1 us, exactly 32
+(TMAG5170) or 16 (TMP122) clocks on a no-CS device at 1 MHz (U22 cap 2.5 MHz), >= 1 us, OLAT with both high, unlock. The
+UI bus lock is a mutex that every SPI3 transfer in `ui_esp32.c` takes (this file is SPI3's only user):
+`spi_device_acquire_bus()` would block the expander device the sequence itself needs. The expander device holds CS_EXP#
+3 bit cycles after its last clock (`cs_ena_posttrans`, U21 item 2). All SPI traffic runs in one UI I/O task (1 ms poll as
+C26 asks, core 0, low priority); the control task only touches shared fields under a spinlock. OLED at 8 MHz, expander at
+5 MHz (U13), mode 0. Frames go out in 512-byte chunks, one per poll.
+
+**Expander reset (U21 item 8).** IODIR is read back every poll; a value other than 0x37 on two consecutive polls is an
+expander reset: STOP latches at once (`platform_ui_link_reset_seen`, U14 item 2: a press during the outage was not seen),
+the expander is re-configured, the TMAG5170 re-initialised, the TMP122 reading dropped and the OLED re-initialised after
+its 30 ms wait. A single mismatching read only skips that poll, as before.
+
+**Knob (TMAG5170A1, U23-U25).** Init in configuration mode: DEVICE_CONFIG 0, clear and judge AFE/SYS_STATUS, refuse a part
+that is not an A1 or has CRC disabled (CRC is never disabled), SENSOR_CONFIG 0x01EA, SYSTEM_CONFIG 0x0000, DEVICE_CONFIG
+0x422C last, each read back. Every 5 ms: CONV_STATUS, X, Y, Z in four in-frame reads (SBASAF4 7.5.2.6.1: data returns in
+the same frame, not the next as U23 says); accepted only with good CRCs, no PREV_CRC/CFG_RESET/ALRT/ERROR_STAT, RDY, equal
+SET_COUNTs (CONV_STATUS before and Z after bracket the results), the four frames within 5 ms (the 3-bit count wraps at 10
+ms), a count that moved since the last set, and no axis at 98 % of range. A count mismatch is re-read once at once (the 5 ms
+poll is near phase-locked to the 1.25 ms set period, so a straddle would otherwise repeat for long enough to look like a
+removed knob). Once a second: AFE/SYS fault flags, OPERATING_STAT = continuous, die temperature. CFG_RESET, a diagnostic
+fault or 20 bad sets re-initialise. `knob.c`: 15 degree steps (the 24 detents of the encoder it replaces) with 1 degree
+hysteresis; |B| < 23.7 mT = removed at once, 100 ms without a valid set = absent, 200 ms of stable valid sets to re-accept
+(fresh angle reference, no step burst); push = |B| 8 % over a 10 s baseline. Steps are TEMP_UP / TEMP_DOWN presses only
+while the knob is present; the knob never starts anything.
+
+**Fascia temperature (TMP122, U10).** One 16-bit word a second; D15..D3 two's complement at 0.0625 C, D2 must be 1, D1..D0
+high impedance (ignored); 0x0000 (stuck low), all-ones (stuck high), a missing D2 or a value outside -55..150 C are rejected;
+reads in the first 320 ms after the board (re)appears are discarded (the part reads 0 C until its first conversion).
+`platform_ui_fascia_temperature()` returns false/NaN without a reading younger than 3.5 s; a derate must use
+`platform_ui_fascia_derate_temp_c()`, which fails closed at 150 C. The monitor task logs it every 10 s beside the bay
+temperature and fan, with the knob state.
 
 **`display_show_message`**, **`display_update_temperature`**, **`display_update_countdown`**, **`display_show_fault`** -
 implemented. SSD1322 (NHD-3.12-25664UCW2, 256 x 64, 4-bit grey; C3) on CS_OLED#, D/C 45 (command byte D/C low, parameters
@@ -183,9 +215,9 @@ countdown ("m:ss") or the fault name (`state_machine_get_fault_string()`). Rende
 host-tested) into an 8 KB framebuffer. RES# is not driven (C26: RC power-on reset on the UI board, or the spare expander bit,
 which stays an input with its pull-up). Failure: none visible to the state machine; a failed chunk re-sends the frame.
 
-**`button_is_pressed`**, **`button_set_enabled`** - implemented (provisional map). START / STOP / RESET: debounced level
-(10 identical 1 ms polls). TEMP_UP / TEMP_DOWN: one encoder detent (one full quadrature cycle) = one press, consumed by the
-read. `button_set_enabled` gates any button (the state machine uses START only, as the host double does). Failure: with
+**`button_is_pressed`**, **`button_set_enabled`** - implemented (UI Rev 2 map). START / STOP / BACK: debounced level
+(15 identical 1 ms polls). TEMP_UP / TEMP_DOWN: one knob step (15 degrees) = one press, consumed by the read; pending steps
+are dropped while the knob is not present. `button_set_enabled` gates any button (the state machine uses START only, as the host double does). Failure: with
 no UI board, or one that stops answering the configuration read-back (checked once a second), every button reads
 released. Nothing here can start heating on its own.
 
@@ -194,7 +226,7 @@ expander output (C26 owner decision; on/off only), timed in the UI task. A beep 
 output latch is written 0 before the pin becomes an output. Failure: no UI board, no sound (logged).
 
 **`led_set_pattern`** - **unsupported-safe (documented no-op).** No indicator LED exists: C26 deleted J5/J6/J8 and the
-UI-board expander bits are allocated to buttons, encoder, buzzer and a local CS/reset. The pattern is stored for
+UI-board expander bits are allocated to buttons, the buzzer and the two qualified selects (U20). The pattern is stored for
 diagnostics; the OLED carries the state text.
 
 ### POST self-tests (`run_self_test()`, STATE_INIT)
@@ -214,7 +246,7 @@ diagnostics; the OLED carries the state text.
 |---|---|
 | get_time_ms, read_rtd_resistance, read_pan_temperature, eeprom_log_fault, peripherals_init, fan_set_speed, fan_set_auto_mode | implemented |
 | display_show_message, display_update_temperature, display_update_countdown, display_show_fault | implemented (SSD1322) |
-| button_is_pressed, button_set_enabled, buzzer_beep, buzzer_beep_continuous, buzzer_stop | implemented, UI-board bit map provisional |
+| button_is_pressed, button_set_enabled, buzzer_beep, buzzer_beep_continuous, buzzer_stop | implemented, UI Rev 2 bit map |
 | test_adc_calibration, test_fan_operation, test_hardware_comparators, test_rtd_sensor, test_display_communication, test_eeprom_read | implemented (read-back / presence tests, see table) |
 | read_dc_bus_current | unsupported-safe and unused (D1): no measurement exists, `+INFINITY`, no caller in the state machine |
 | peripherals_enter_low_power, peripherals_exit_low_power, led_set_pattern | unsupported-safe: documented no-ops |
@@ -225,7 +257,9 @@ diagnostics; the OLED carries the state text.
 - **P2a (bench; manual cycle since 2026-11-24).** Confirm on hardware: the manual fault cycle's completion (CONFIG D3:D2 -> 00) within a tick, the
   first-conversion time after each restart (assumed ~52 ms, inside the 100 ms bound), and that a
   healthy probe reads 07h = 0x00 after it on the C49 front end (the waits are sensor-r3 model figures).
-- **P3 (UI board).** The MCP23S08 bit map, buzzer polarity, encoder detent ratio and OLED RES# source are provisional until
-  the UI board is captured (DECISIONS open item 3); update `ui_board_map.h` from its schematic. The SSD1322 init sequence and
-  nibble order follow the Newhaven example and need a bench check.
+- **P3 (UI board, bench).** Map settled by UI Rev 2 (above). Bench items: the SSD1322 init sequence and nibble order
+  (Newhaven example); the knob direction (`KNOB_CW_SIGN`, from the sensor's top-up mounting) and the 15 degree step; the
+  TMAG5170 at 1 MHz first, 2.5 MHz after a scope check of its MISO eye (U22); whether OPERATING_STAT reads 2 right after
+  DEVICE_CONFIG 0x422C (only the 1 Hz check requires it); stray-field and push/removal thresholds (U24, U25); TMP122
+  idle-low (U10). GP4 (ALERT) is mapped but not used: ALERT_CONFIG is left at its reset value.
 - **P4.** `test_fan_operation` can only see an active diagnosis; on a cold boot the stall detector may not have run yet.

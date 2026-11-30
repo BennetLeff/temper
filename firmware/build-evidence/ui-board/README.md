@@ -1,5 +1,9 @@
 # UI board firmware changes (zapote/ui-board DECISIONS U1-U18, branch controller-layout)
 
+> **Superseded in part by UI board Rev 2** (DECISIONS U19-U25): GP3-GP5 are now the TMAG5170 select, its ALERT and a
+> spare; OLAT idle 0x88, IODIR 0x37; the TMAG5170 and TMP122 drivers exist. See `build-evidence/esp-idf/PLATFORM.md`
+> (UI board section) and `test/mutants_ui_rev2.py`. Rows 4 and the IODIR value in row 6 below describe Rev 1.
+
 Base: integration 93276ac80, branch fw/ui-board. Unchanged: `components/power/`. TMP122 driver and encoder handling are
 deliberately not added (design lead: the encoder/buttons are being replaced, GP3-GP5 are pending the knob-sensor
 redesign; see the comment in `ui_board_map.h`).

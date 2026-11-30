@@ -189,7 +189,8 @@ void platform_debounce_init(platform_debounce_t *d);
 uint8_t platform_debounce_step(platform_debounce_t *d, uint8_t raw, uint8_t polls);
 
 /* Quadrature decoder: +1 / -1 per full Gray cycle (four valid transitions in one direction); an
- * invalid (double) transition resets the partial count. */
+ * invalid (double) transition resets the partial count. Unused since UI board Rev 2 (the encoder became
+ * the TMAG5170 knob, components/sensors/knob.c); kept with its tests. */
 typedef struct {
     uint8_t prev; /* (a << 1) | b */
     int8_t acc;
@@ -213,6 +214,9 @@ void platform_ui_link_init(platform_ui_link_t *l, uint32_t now_ms);
 bool platform_ui_link_poll(platform_ui_link_t *l, uint32_t now_ms, bool ok, uint32_t lost_ms);
 /* The board answered again (re-configured): link valid, a latched STOP is kept. */
 void platform_ui_link_reacquired(platform_ui_link_t *l, uint32_t now_ms);
+/* A confirmed expander reset (U21 item 8): the board lost power, so it is a UI loss NOW: STOP latches
+ * and the link counts as bad until platform_ui_link_reacquired(). */
+void platform_ui_link_reset_seen(platform_ui_link_t *l);
 /* BUTTON_STOP request: true while latched; the latch clears on the first call made while the link is ok. */
 bool platform_ui_link_take_stop(platform_ui_link_t *l);
 /* Milliseconds still to wait so that `wait_ms` have passed since `since_ms` (wrap-safe, 0 = done). */

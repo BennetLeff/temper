@@ -28,6 +28,7 @@
 #include "esp_timer.h"
 #include "rtd_service.h"
 #include "rtd_cal_console.h"
+#include "platform_esp32.h" /* UI board: fascia temperature, knob state */
 #include "power_service.h"
 #include "sdkconfig.h"
 #if CONFIG_TEMPER_POWER_HW_BINDING
@@ -207,11 +208,17 @@ static void monitor_task(void *arg) {
                 /* Pan calibration state: an aligned word written by the control task; a log read. */
                 float pan_gain = 1.0f;
                 rtd_cal_state_t pan_cal = rtd_service_cal_state(RTD_CAL_CH_PAN, &pan_gain, NULL);
-                ESP_LOGI(TAG, "bay %s %.1f C, face fan %s drive %u tach %u, food probe state %d %.2f C, "
-                              "pan rtd %s gain %.7f",
-                         bay_ok ? "ok" : "no reading", (double)bay_c, fan_ok ? "ok" : "unserviced",
-                         (unsigned)fan2.drive, (unsigned)fan2.tach_count, (int)food, (double)food_c,
-                         rtd_cal_state_name(pan_cal), (double)pan_gain);
+                /* UI board Rev 2: fascia TMP122 (U10) and the knob (U25), for bring-up records. */
+                float fascia_c = NAN;
+                bool fascia_ok = platform_ui_fascia_temperature(&fascia_c);
+                bool knob_pushed = false;
+                knob_state_t knob = platform_ui_knob_state(&knob_pushed);
+                ESP_LOGI(TAG, "bay %s %.1f C, fascia %s %.1f C, face fan %s drive %u tach %u, food probe "
+                              "state %d %.2f C, pan rtd %s gain %.7f, knob %s%s",
+                         bay_ok ? "ok" : "no reading", (double)bay_c, fascia_ok ? "ok" : "no reading",
+                         (double)fascia_c, fan_ok ? "ok" : "unserviced", (unsigned)fan2.drive,
+                         (unsigned)fan2.tach_count, (int)food, (double)food_c, rtd_cal_state_name(pan_cal),
+                         (double)pan_gain, knob_state_name(knob), knob_pushed ? " pushed" : "");
             }
         }
 

@@ -50,10 +50,14 @@ idf_component_register(
         "../components/sensors/rtd_food_service.c"
         "../components/sensors/rim_ntc.c"
         "../components/sensors/hs_ntc.c"
+        "../components/sensors/tmag5170.c"
+        "../components/sensors/knob.c"
+        "../components/sensors/tmp122.c"
         # Platform layer (ESP-IDF only; host doubles in test/state_machine_stubs.c)
         "platform/platform_esp32.c"
         "platform/ui_esp32.c"
         "../components/platform/platform_logic.c"
+        "../components/platform/ui_qual.c"
     INCLUDE_DIRS 
         "."
         ".."
