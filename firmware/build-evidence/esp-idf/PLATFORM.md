@@ -261,5 +261,9 @@ diagnostics; the OLED carries the state text.
   (Newhaven example); the knob direction (`KNOB_CW_SIGN`, from the sensor's top-up mounting) and the 15 degree step; the
   TMAG5170 at 1 MHz first, 2.5 MHz after a scope check of its MISO eye (U22); whether OPERATING_STAT reads 2 right after
   DEVICE_CONFIG 0x422C (only the 1 Hz check requires it); stray-field and push/removal thresholds (U24, U25); TMP122
-  idle-low (U10). GP4 (ALERT) is mapped but not used: ALERT_CONFIG is left at its reset value.
+  idle-low (U10). GP4 (ALERT) is mapped but not used: ALERT_CONFIG is left at its reset value. Knob removal is
+  deliberately not wired to the state machine yet (2026-11-30): bring-up runs before the GC1-M1 knob and 3 mm fascia
+  exist and before the 23.7 mT threshold is checked against real tilt and retention steel, so `absent -> STOP` would
+  block heating on the bench. Once the bench shows no false removals during turns and pushes, add lift-to-stop as a
+  transition-table change (U23: removal inhibits; replacement needs 200 ms of valid, stable data and an explicit Start).
 - **P4.** `test_fan_operation` can only see an active diagnosis; on a cold boot the stall detector may not have run yet.
