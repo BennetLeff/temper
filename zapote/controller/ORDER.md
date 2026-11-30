@@ -2,7 +2,7 @@
 
 **Nothing has been ordered, uploaded or paid. Ordering is the owner's decision, and the owner sends the JLC message.**
 
-**Status: orderable (owner, 2026-11-28)**, subject to the owner's two checks before paying: the J4 Molex drawing (§5.2) and the JLC placement preview (§3). CR-2 gate 1b's 0.04 K miss is accepted for this prototype (§5.1).
+**Status: orderable (owner, 2026-11-28)**, subject to the owner's JLC placement preview check before paying (§3). The J4 Molex drawing check (§5.2) is closed: pad n is Molex circuit n. CR-2 gate 1b's 0.04 K miss is accepted for this prototype (§5.1).
 
 The C49 package this file used to describe is in git history (ORDER.md before 2026-11-28). It is superseded.
 
@@ -10,7 +10,7 @@ The C49 package this file used to describe is in git history (ORDER.md before 20
 
 | Item | Value |
 |---|---|
-| Board | `pcb/controller.kicad_pcb`, sha256 `3efed65cf7fe28ec44d10adf0de652be7a9bdc9edd892fc93f6ca334d5ef5b2e`, branch `controller-c51` |
+| Board | `pcb/controller.kicad_pcb`, sha256 `5ed55782a28631ff10f23f5fa0d06f6706ad128939a9c447940dc30afedf9de7`, branch `controller-c51`. Same copper and fab files as the reviewed `3efed65c…`; only five 3D-model references differ (2026-11-30) |
 | Origin | C53 convergence set 11 run 2 (`e82e6140…`, 2 of 3 runs clean on routing code 1be33819a), plus the set 11 review M1 vias at L1.2 (`evidence/convergence.json` `post_proof_change`) |
 | Netlist | `frozen/default.net` `8471186c…` (`frozen/build-receipt.json`) |
 | Gates | DRC 0 errors / 0 unconnected / parity 0 (27 warnings, LAYOUT.md Results); JLC DFM PASS; 22/22 layout checks; gerbv PASS; `verify_controller.py` 270/270 |
@@ -100,10 +100,14 @@ One designator per LCSC code is enough; the rest of the code follows. The full l
    - The sensor-r3 check keeps reporting 1b as FAIL (`evidence/sensor-r3-checks/checks-as-built.json`): the acceptance is
      recorded here and in DECISIONS, not by loosening the gate.
    - Next layout: Kelvin Rref routing for the next layout: the same net may carry a force and a sense path if they meet only at Rref's pad, so the next layout should pre-route four locked tracks: U30.4 (BIAS) and U30.5 (REFIN+) each to R39.1, U30.6 (REFIN-) and U30.7 (ISENSOR) each to R39.2, never joined at the converter. That needs no netlist change. Then gate the resistance common to the force and sense paths, not the path length (check_layout rtd_rref_copper measures the latter today), and give R39 a pose beside the pin row (it faces the module courtyard 0.6 mm off on this placement).
-2. **J4 numbering.**
-   - Read circuit 1's position against the pegs on Molex's `430451600_sd.pdf` and record it in DECISIONS.
-   - KiCad's and JLC's footprints now agree on pin 1 relative to the body (set 11 review B1). That is not the Molex drawing.
-   - J4 cannot be inserted reversed, so only a numbering error in both libraries would transpose the 16 circuits.
+2. **J4 numbering: closed 2026-11-28, pad n is Molex circuit n** (`evidence/c53-order/j4-molex-drawing.md`, DECISIONS C53).
+   - Molex SD-43045-001 rev H1 (`430451600_sd.pdf`, component side): circuits 1..8 are in the row next to the Ø3.00 pegs,
+     circuit 1 at the right end with the pegs below; 9..16 in the far row, 16 at the upper left. The footprint matches
+     (pegs 16.70 apart, 4.32 from the pad 1..8 row).
+   - The power board's J4 (43045-1612 vertical, SD-43045-005) was read too: circuits 1..8 are in the row away from the
+     pegs, and its footprint matches. The crimped harness is circuit n to circuit n on both ends.
+   - `evidence/c53-order/cross_board_harness_audit.py` re-checks both against the drawings' geometry (it fails on a
+     mirror-image footprint) and checks all three inter-board harnesses position n to position n.
 
 ## 6. Have ready before the boards arrive
 

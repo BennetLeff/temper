@@ -1,0 +1,9 @@
+{
+ "board": "controller.kicad_pcb",
+ "parts_with_model": 342,
+ "missing": [],
+ "exempt": {
+  "Connector:Tag-Connect_TC2050-IDC-NL_2x05_P1.27mm_Vertical": "J11 is a flush Tag-Connect land, nothing fitted"
+ },
+ "status": "PASS"
+}

@@ -16974,6 +16974,17 @@
 			(uuid "3879c2bf-4e3b-424a-92ce-3348951ecadf")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/../layout/models3d/TPS389001DSER_WSON-6_DSE-envelope.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
@@ -34201,7 +34212,7 @@
 			(uuid "fbe57a0c-1f06-408e-8c53-5e1dd152b2fe")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/RF_Module.3dshapes/ESP32-S3-WROOM-1U.step"
+		(model "${KIPRJMOD}/../layout/models3d/ESP32-S3-WROOM-1U-envelope.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -49004,7 +49015,7 @@
 			(uuid "d22bcef3-c338-441d-a112-1b5ca47b3c58")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_Molex.3dshapes/Molex_Micro-Fit_3.0_43045-1600_2x08_P3.00mm_Horizontal.step"
+		(model "${KIPRJMOD}/../layout/models3d/Molex_Micro-Fit_3.0_43045-1600_2x08_P3.00mm_Horizontal-envelope.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -50832,6 +50843,17 @@
 			(uuid "841713b8-945e-41ba-893d-c9782fe0ac11")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/../layout/models3d/L_Sunlord_SWRB1205S-envelope.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
@@ -73866,7 +73888,7 @@
 			(uuid "b2e4cf07-cc33-49e1-9ccb-8912a5066cff")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Connector_JST.3dshapes/JST_VH_B2P-VH_1x02_P3.96mm_Vertical.step"
+		(model "${KIPRJMOD}/../layout/models3d/JST_VH_B2P-VH_1x02_P3.96mm_Vertical-envelope.step"
 			(offset
 				(xyz 0 0 0)
 			)

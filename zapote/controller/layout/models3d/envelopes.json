@@ -1,0 +1,57 @@
+{
+ "RF_Module:ESP32-S3-WROOM-1U": {
+  "step": "ESP32-S3-WROOM-1U-envelope.step",
+  "box": [
+   -9.05,
+   -9.65,
+   9.05,
+   9.65
+  ],
+  "h": 3.2,
+  "source": "ENCLOSURE-HANDOFF.md 'Height and cable exit': WROOM-1U 3.2 +/- 0.15 mm (Espressif WROOM-1/-1U DS v1.8 10.1); U.FL plug not drawn"
+ },
+ "Connector_Molex:Molex_Micro-Fit_3.0_43045-1600_2x08_P3.00mm_Horizontal": {
+  "step": "Molex_Micro-Fit_3.0_43045-1600_2x08_P3.00mm_Horizontal-envelope.step",
+  "box": [
+   -3.625,
+   -9.0683,
+   24.625,
+   1.04
+  ],
+  "h": 10.29,
+  "source": "ENCLOSURE-HANDOFF.md 'Height and cable exit': 43045 series mated height 10.29 mm; header footprint only, the plug's overhang past the edge is not drawn"
+ },
+ "Connector_JST:JST_VH_B2P-VH_1x02_P3.96mm_Vertical": {
+  "step": "JST_VH_B2P-VH_1x02_P3.96mm_Vertical-envelope.step",
+  "box": [
+   -2.0,
+   -3.75,
+   5.96,
+   4.9482
+  ],
+  "h": 16.5,
+  "source": "ENCLOSURE-HANDOFF.md 'Height and cable exit': B2P-VH mounting height 16.5 mm mated (JST eVH p.1)"
+ },
+ "Temper_Controller:L_Sunlord_SWRB1205S": {
+  "step": "L_Sunlord_SWRB1205S-envelope.step",
+  "box": [
+   -6.3,
+   -6.3,
+   6.3,
+   6.3
+  ],
+  "h": 6.0,
+  "source": "ENCLOSURE-HANDOFF.md 'Height and cable exit': SWRB1205S 6.0 mm max (Sunlord SWRB-S rev 2017/04/15)"
+ },
+ "Temper_RTD:TPS389001DSER_WSON-6_DSE": {
+  "step": "TPS389001DSER_WSON-6_DSE-envelope.step",
+  "box": [
+   -0.8,
+   -0.8,
+   0.8,
+   0.8
+  ],
+  "h": 0.8,
+  "source": "TI TPS389001 DSE package (WSON-6 1.5 x 1.5): 0.8 mm max"
+ }
+}

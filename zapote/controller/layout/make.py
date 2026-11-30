@@ -15,6 +15,7 @@ Steps (each fails the run on error):
   6. layout/check_layout.py     -> evidence/layout-check.json
   7. layout/fab.py              -> fab/
   8. layout/review_fab.py       -> evidence/fab-review.json (gerbv render of the Gerbers)
+  (after 6) layout/models3d.py check -> evidence/models3d.json (every part's 3D model resolves; envelopes in layout/models3d/)
 """
 from __future__ import annotations
 
@@ -74,6 +75,8 @@ def main():
         drc()
     step("jlc dfm", [KPY, "layout/jlc_dfm_check.py", "pcb/controller.kicad_pcb"], out=EV / "jlc-dfm.json")
     step("layout check", [KPY, "layout/check_layout.py", "pcb/controller.kicad_pcb"])
+    # 2026-11-30: kicad-cli only warns on a missing 3D model, so the STEP silently lost U4 / J4 / J13 / L2 / U34
+    step("3d models", [KPY, "layout/models3d.py", "check", "pcb/controller.kicad_pcb", "--json", "evidence/models3d.json"])
     step("fab", [KPY, "layout/fab.py"])
     step("fab review", [sys.executable, "layout/review_fab.py", "fab/gerbers", "evidence/fab-review.json"])
     print("ALL GATES PASS")
