@@ -10,7 +10,7 @@ The C49 package this file used to describe is in git history (ORDER.md before 20
 
 | Item | Value |
 |---|---|
-| Board | `pcb/controller.kicad_pcb`, sha256 `3efed65cf7fe28ec44d10adf0de652be7a9bdc9edd892fc93f6ca334d5ef5b2e`, branch `controller-c51` |
+| Board | `pcb/controller.kicad_pcb`, sha256 `5ed55782a28631ff10f23f5fa0d06f6706ad128939a9c447940dc30afedf9de7`, branch `controller-c51`. Same copper and fab files as the reviewed `3efed65c…`; only five 3D-model references differ (2026-11-30) |
 | Origin | C53 convergence set 11 run 2 (`e82e6140…`, 2 of 3 runs clean on routing code 1be33819a), plus the set 11 review M1 vias at L1.2 (`evidence/convergence.json` `post_proof_change`) |
 | Netlist | `frozen/default.net` `8471186c…` (`frozen/build-receipt.json`) |
 | Gates | DRC 0 errors / 0 unconnected / parity 0 (27 warnings, LAYOUT.md Results); JLC DFM PASS; 22/22 layout checks; gerbv PASS; `verify_controller.py` 270/270 |

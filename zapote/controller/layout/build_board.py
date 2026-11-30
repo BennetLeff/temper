@@ -28,6 +28,9 @@ from pathlib import Path
 
 import pcbnew
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import models3d  # noqa: E402  (envelope 3D models, 2026-11-30)
+
 HERE = Path(__file__).resolve().parent
 UNIT = HERE.parent
 sys.path.insert(0, str(HERE))
@@ -320,6 +323,7 @@ def main():
         shutil.copy2(src, dst / f"{name}.kicad_mod")
         libs.add(lib)
         fp = pcbnew.FootprintLoad(str(dst), name)
+        models3d.attach(fp, f"{lib}:{name}")   # parts with no shipped model get their tracked envelope (models3d.py)
         if name.startswith("ESP32-S3-WROOM"):
             body_courtyard(fp)
         if name == "VSSOP-8_2.3x2mm_P0.5mm":
