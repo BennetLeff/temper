@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""3D envelope models for the UI board parts that have no model, and the gate that every part has one.
+
+    KICAD_PY layout/models3d.py envelopes            # fab outlines of the vendored footprints -> layout/models3d/envelopes.json
+    uv run --offline --no-project --with cadquery-ocp python layout/models3d_step.py   # envelopes.json -> layout/models3d/*.step
+    KICAD_PY layout/models3d.py check pcb/ui.kicad_pcb [--json OUT]   # gate: every part's model resolves
+
+Why (2026-11-30): the UI board's STEP export drew SW1-SW3 (KSC223G) and BZ1 (GSD9605YB) with no body: their project
+footprints carry no model and kicad-cli only warns, so the mock-up and any STEP fit check silently missed them. Each now
+gets a tracked envelope, its F.Fab outline extruded to the documented height (a box, not the part's shape). build.py
+calls attach() as it loads each footprint, so make.py's byte-for-byte rebuild carries them. Same module as the
+controller's layout/models3d.py (C53, 2026-11-30); only SPEC differs.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+import pcbnew  # type: ignore[import-not-found]
+
+HERE = Path(__file__).resolve().parent
+MODELS = HERE / "models3d"
+PCB_LIBS = HERE.parent / "pcb" / "libs"
+REL = "${KIPRJMOD}/../layout/models3d"          # the board lives in pcb/, so KIPRJMOD = pcb/
+KICAD_3D = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/3dmodels"
+
+SPEC = {  # footprint "lib:name": (height above the board top, mm; source)
+    "Temper_UI:CK_KSC2_G_gullwing_6.2x6.2mm": (3.5, "DECISIONS.md (KSC223G LFG = Y31B13136FPLFG): actuator top 3.5 mm above the board"),
+    "Temper_UI:Buzzer_GSD9605YB_9.6x9.6mm_SMD": (5.0, "DECISIONS.md (GSD9605YB-5V2800): 9.6 x 9.6 x 5.0 mm"),
+}
+NO_BODY: dict = {}
+
+
+def step_name(fpid: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_.-]", "_", fpid.split(":", 1)[1]) + "-envelope.step"
+
+
+def attach(fp, fpid: str | None = None) -> bool:
+    """Replace the footprint's models with its envelope if it has one in SPEC; True if it did."""
+    fpid = fpid or fp.GetFPIDAsString()
+    if fpid not in SPEC:
+        return False
+    fp.Models().clear()
+    m = pcbnew.FP_3DMODEL()
+    m.m_Filename = f"{REL}/{step_name(fpid)}"
+    m.m_Show = True
+    fp.Models().push_back(m)
+    return True
+
+
+def envelopes():
+    """Fab-outline boxes in footprint-local mm (KiCad frame, Y down) from the vendored footprints."""
+    out = {}
+    for fpid, (h, src) in SPEC.items():
+        lib, name = fpid.split(":", 1)
+        fp = pcbnew.FootprintLoad(str(PCB_LIBS / f"{lib}.pretty"), name)
+        xs, ys = [], []
+        for g in fp.GraphicalItems():
+            if g.GetLayer() == pcbnew.F_Fab:
+                bb = g.GetBoundingBox()
+                xs += [bb.GetLeft(), bb.GetRight()]
+                ys += [bb.GetTop(), bb.GetBottom()]
+        if not xs:
+            raise SystemExit(f"{fpid}: no F.Fab outline")
+        out[fpid] = {"step": step_name(fpid), "box": [round(v / 1e6, 4) for v in (min(xs), min(ys), max(xs), max(ys))],
+                     "h": h, "source": src}
+    MODELS.mkdir(exist_ok=True)
+    (MODELS / "envelopes.json").write_text(json.dumps(out, indent=1) + "\n")
+    print(f"{len(out)} envelopes -> {MODELS / 'envelopes.json'}")
+
+
+def resolve(path: str, board_dir: Path) -> Path | None:
+    env = {"KIPRJMOD": str(board_dir), "KICAD10_3DMODEL_DIR": KICAD_3D, "KICAD9_3DMODEL_DIR": KICAD_3D}
+    p = Path(os.path.normpath(re.sub(r"\$\{(\w+)\}", lambda m: env.get(m.group(1), m.group(0)), path)))
+    if not p.is_absolute():
+        p = board_dir / p
+    for cand in (p, p.with_suffix(".step"), p.with_suffix(".stp")):
+        if cand.is_file():
+            return cand
+    return None
+
+
+def check(board_path: str):
+    b = pcbnew.LoadBoard(board_path)
+    bd = Path(board_path).resolve().parent
+    bad, ok = [], 0
+    for fp in b.GetFootprints():
+        if fp.IsBoardOnly() or fp.GetFPIDAsString() in NO_BODY:
+            continue
+        ms = [m for m in fp.Models() if m.m_Show]
+        if not any(resolve(m.m_Filename, bd) for m in ms):
+            bad.append({"ref": fp.GetReference(), "fp": fp.GetFPIDAsString(), "models": [m.m_Filename for m in ms]})
+        else:
+            ok += 1
+    return {"board": Path(board_path).name, "parts_with_model": ok, "missing": bad, "exempt": NO_BODY,
+            "status": "PASS" if not bad else "FAIL"}
+
+
+def main():
+    cmd = sys.argv[1]
+    if cmd == "envelopes":
+        envelopes()
+    elif cmd == "apply":
+        b = pcbnew.LoadBoard(sys.argv[2])
+        n = [fp.GetReference() for fp in b.GetFootprints() if attach(fp)]
+        pcbnew.SaveBoard(sys.argv[2], b)
+        print(f"envelope models on {len(n)}: {' '.join(sorted(n))}")
+    elif cmd == "check":
+        r = check(sys.argv[2])
+        if "--json" in sys.argv:
+            Path(sys.argv[sys.argv.index("--json") + 1]).write_text(json.dumps(r, indent=1) + "\n")
+        print(f"3D MODELS {r['status']}: {r['parts_with_model']} parts resolve, missing {[m['ref'] for m in r['missing']]}")
+        sys.exit(0 if r["status"] == "PASS" else 1)
+    else:
+        raise SystemExit(__doc__)
+
+
+if __name__ == "__main__":
+    main()

@@ -11,8 +11,8 @@ coordinator's decision with an open enclosure item E6 (§6); L1-fix-2 changed no
 
 | Item | Value |
 |---|---|
-| Panel | `panel/panel.kicad_pcb`, sha256 `d480bd3a403911b00186eb34b2f149d7b5acd7803226d9e12bb4ae17feacf3c6`, branch `ui-board-layout` |
-| Boards in it | `pcb/ui.kicad_pcb` `ef24952c…` (170 × 81 mm) ×1; `pcb/tab.kicad_pcb` `e9272bff…` (64 × 32 mm) ×2 |
+| Panel | `panel/panel.kicad_pcb`, sha256 `929a33357ad28fb05e6059807e0238a59c10f16e1c7148ba561daecedaaaf623` (was `d480bd3a…` before the 2026-11-30 3D models, DECISIONS; fab files unchanged), branch `ui-board-layout` |
+| Boards in it | `pcb/ui.kicad_pcb` `a2cb1b92…` (170 × 81 mm) ×1; `pcb/tab.kicad_pcb` `e9272bff…` (64 × 32 mm) ×2 |
 | Netlist | `frozen/default.net` `cf3bd3c3…` (`frozen/build-receipt.json`) |
 | Gates | `evidence/layout/gates.json`, 10/10 pass. **DRC:** 0 errors, 0 unconnected and 0 parity on ui, tab and panel; 0 warnings on either board. **Fabrication:** JLC DFM; land + CPL 59/59; via-in-pad 0. **Copper and netlist:** copper; netlist split. **Mechanical:** floorplan, incl. the OLED stack and the tab tolerance stack; J3 pin 1 from the Newhaven drawing; J8–J9 harness lay; panel |
 | Unit checks | `verify_ui.py` 200/200; `mutate_ui.py` 43/43; `floorplan.py` 53/53 (the OLED w stack against the enclosure carrier: "open, E6"); `freeze.py --check` fresh |

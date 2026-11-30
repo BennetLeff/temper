@@ -5951,6 +5951,17 @@
 			(uuid "071cd80a-0dc7-43c3-a833-d1ea92472ed4")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/../layout/models3d/Buzzer_GSD9605YB_9.6x9.6mm_SMD-envelope.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "NPTH"
 		(layer "F.Cu")
@@ -6786,6 +6797,17 @@
 			(uuid "43e47018-2478-4b0b-988f-500891865978")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/../layout/models3d/CK_KSC2_G_gullwing_6.2x6.2mm-envelope.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "NPTH"
 		(layer "F.Cu")
@@ -13255,6 +13277,17 @@
 			(uuid "3d23bdc5-6df3-485d-b535-1b88646c05f2")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/../layout/models3d/CK_KSC2_G_gullwing_6.2x6.2mm-envelope.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "NPTH"
 		(layer "F.Cu")
@@ -16345,6 +16378,17 @@
 			(uuid "70e8fa2d-cf6f-4350-91d2-610b6847b49f")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/../layout/models3d/CK_KSC2_G_gullwing_6.2x6.2mm-envelope.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "NPTH"
 		(layer "F.Cu")

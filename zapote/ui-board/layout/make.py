@@ -11,6 +11,7 @@ Steps (each fails the run on error):
   4. layout/panel.py        KiKit panel, panel/; then schematic.py panel (panel parity sheet)
   5. layout/fab.py          Gerbers, drill, BOM, CPL, manifest, fab/
   6. layout/gates.py        every gate -> evidence/layout/gates.json
+  7. layout/models3d.py     check: every part's 3D model resolves on ui, tab and panel (envelopes in layout/models3d/)
 """
 from __future__ import annotations
 
@@ -45,6 +46,10 @@ def main():
         step("panel parity sheet", [sys.executable, "layout/schematic.py", "panel", "panel/instances.json"])
         step("fab", [KIKIT_PY, "layout/fab.py"])
     step("gates", [KIKIT_PY, "layout/gates.py"])
+    # 2026-11-30: kicad-cli only warns on a missing 3D model; the STEP had silently lost SW1-SW3 and BZ1
+    kpy = "/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3"
+    for b in ("pcb/ui.kicad_pcb", "pcb/tab.kicad_pcb", "panel/panel.kicad_pcb"):
+        step(f"3d models {b}", [kpy, "layout/models3d.py", "check", b])
     print("ALL GATES PASS")
 
 

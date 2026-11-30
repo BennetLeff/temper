@@ -29,6 +29,7 @@ UNIT = HERE.parent
 sys.path.insert(0, str(HERE))
 import world as W  # noqa: E402
 import router as RT  # noqa: E402
+import models3d  # noqa: E402  (envelope 3D models, 2026-11-30)
 
 PCB = UNIT / "pcb"
 STOCK = Path("/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints")
@@ -454,6 +455,7 @@ def build(name, comps, nets, log):
                     p.SetDrillSize(V(W.DRILL_OVERRIDE[fpn], W.DRILL_OVERRIDE[fpn]))
             pcbnew.PCB_IO_MGR.FindPlugin(pcbnew.PCB_IO_MGR.KICAD_SEXP).FootprintSave(str(dst), fp)
             fp = pcbnew.FootprintLoad(str(dst), fpn)
+        models3d.attach(fp, f"{lib}:{fpn}")   # parts with no model get their tracked envelope (models3d.py)
         fp.SetReference(ref)
         fp.SetFPID(pcbnew.LIB_ID(lib, fpn))
         fp.SetValue(c["mpn"])

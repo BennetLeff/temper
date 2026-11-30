@@ -817,6 +817,17 @@
 			(uuid "14e8cd31-313b-48e6-b87a-558424c90514")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/../layout/models3d/Buzzer_GSD9605YB_9.6x9.6mm_SMD-envelope.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Temper_UI_holes:NPTH_7mm"
 		(layer "F.Cu")
@@ -1072,6 +1083,17 @@
 			(uuid "4d7a75da-d396-46c7-bccf-1410de2e9fee")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/../layout/models3d/CK_KSC2_G_gullwing_6.2x6.2mm-envelope.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
@@ -1887,6 +1909,17 @@
 			(uuid "582bd917-e5b7-4e07-bdd7-8839dd794eb5")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/../layout/models3d/CK_KSC2_G_gullwing_6.2x6.2mm-envelope.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
@@ -3681,6 +3714,17 @@
 			(uuid "c73aa12f-b68e-4ced-a7a7-cf27e4acbe4c")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/../layout/models3d/CK_KSC2_G_gullwing_6.2x6.2mm-envelope.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Temper_UI_holes:NPTH_3.4mm"
 		(layer "F.Cu")

@@ -1,0 +1,24 @@
+{
+ "Temper_UI:CK_KSC2_G_gullwing_6.2x6.2mm": {
+  "step": "CK_KSC2_G_gullwing_6.2x6.2mm-envelope.step",
+  "box": [
+   -3.15,
+   -3.15,
+   3.15,
+   3.15
+  ],
+  "h": 3.5,
+  "source": "DECISIONS.md (KSC223G LFG = Y31B13136FPLFG): actuator top 3.5 mm above the board"
+ },
+ "Temper_UI:Buzzer_GSD9605YB_9.6x9.6mm_SMD": {
+  "step": "Buzzer_GSD9605YB_9.6x9.6mm_SMD-envelope.step",
+  "box": [
+   -4.85,
+   -4.85,
+   4.85,
+   4.85
+  ],
+  "h": 5.0,
+  "source": "DECISIONS.md (GSD9605YB-5V2800): 9.6 x 9.6 x 5.0 mm"
+ }
+}
