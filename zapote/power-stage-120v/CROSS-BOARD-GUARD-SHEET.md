@@ -60,7 +60,8 @@ Gated, all 19 true: `drc_errors_0`, `drc_unconnected_0`, `drc_parity_0`, `barrie
 `res_a_creepage18`, `d5`, `jlc_dfm`, `return_path19`, `bypass`, `pi_distances`, `cu_temp_basis`, `pin_absmax`,
 `enclosure_fit`, `jet_strip_height`, `audit_rs`, `kelvin_floor`, `b3_ratings`, `bom_buildable_proto`.
 Also in `chain.sh`: `silk_fields` (DECISIONS 92). Separate tools: `tools/check_tab_gaps.py` (S34 baseline,
-`--selftest` 9/9).
+`--selftest` 9/9). Fuse-clip CPL orientation (`01250003H`, end-stop ears outboard: F1A 180°, F1B 0°,
+confirmed in JLC 3D preview): `validation-results/11-candidates/jlc-max-r1/README.md` §1.
 
 Floors: 8.0 mm HOT to SELV and HOT to PE for nets at or below 250 V rms; 12.6 mm on outer-surface paths for
 RES_A (DECISIONS items 7 and 18); 3.2 mm between HOT groups; MOT 130 °C at the release case `c17.5_h10`
@@ -84,9 +85,12 @@ that worsens one needs a DECISIONS entry; it does not fail the chain.
   tests 50/50.
 - `convergence.json`: the C51 rule is at least 2 of 3 clean full runs. It stands at 2 of 3.
 - `evidence/block-validators/`: no finding outside `WAIVERS.md`.
-- Strap pins (controller DECISIONS "Strap use", checked by `misc`): GPIO0 is I2C SCL and its 4.7 kΩ pull-up
-  holds the boot strap; GPIO45 is OLED D/C with a 100 kΩ pull-down; GPIO46 is a strap that must read 0
-  and carries the blower speed PWM (LAYOUT.md C28). A pin swap for routing has to pass that check and the firmware pin-map check.
+- Strap and console pins (controller DECISIONS "Strap use" and C26, checked by `misc` and firmware):
+  GPIO0 is I2C SCL and its 4.7 kΩ pull-up holds the boot strap; GPIO45 is OLED D/C with a 100 kΩ pull-down;
+  GPIO46 is a strap that must read 0 and carries the blower speed PWM (LAYOUT.md C28); GPIO44 (`U0RXD`) is
+  UI MISO, so the console stays USB-Serial-JTAG and the UART0 driver is never installed
+  (`fw-unified`: `controller_board_esp32.c`, `main.c`). A pin swap for routing has to pass that check and
+  the firmware pin-map check.
 - Interlock: no MCU track crosses the latch block or the PERMIT gate box. `layout-check.json` lists five MCU
   nets ending inside (`BUS_FAULT_RB`, `IL_RESET_N`, `IL_WDI`, `PERMIT_RB`, `RUN_EN`); the draft listed six.
 
@@ -94,12 +98,11 @@ that worsens one needs a DECISIONS entry; it does not fail the chain.
 
 Ten gates, all pass: `copper`, `dfm`, `drc`, `floorplan`, `harness`, `j3_pin1`, `land_cpl`, `netsplit`,
 `panel`, `via_in_pad`. Unit checks (ORDER.md §1): `verify_ui.py` 200/200, `mutate_ui.py` 43/43,
-`floorplan.py` 53/53, `freeze.py --check`, and the clean-export check. J3's pin 1 (square pad) is at the right
-end seen from the front (ORDER.md §3).
-
-Not carried over from the draft, because a search of the committed documents on 2026-12-01 did not find
-them: the F1A / F1B clip rotations, an "R = 12 mm" part-free radius around the Hall sensor (the UI DECISIONS
-has an R = 25 mm steel keep-out), the J3 pin-1 coordinate, and the GPIO44 note. Check the source before relying on any of them.
+`floorplan.py` 53/53, `freeze.py --check`, and the clean-export check. Within those gates:
+- `j3_pin1` verifies J3 pin 1 (square pad) at the right end seen from the front (`pin1_uv` in `gates.json`,
+  ORDER.md §3), with an end-for-end fault-injection check;
+- `floorplan` enforces `components_within_R12_other_than_U8_C16: []` around the Hall sensor on the board
+  (separate from the `R = 25 mm` enclosure steel keep-out in UI DECISIONS).
 
 ## 5. Accepted deviations in the baseline
 
