@@ -256,6 +256,16 @@ bool ctrl_board_expander_service(void);
  * only while the caller holds the RTD SPI bus (rtd_food_service.h), in the monitor task. */
 bool ctrl_board_food_cs_prepare(void);
 bool ctrl_board_food_cs(bool selected);
+/* Bench console (main/diag_console.c), monitor task only (the task that owns the keeper and the face fan).
+ *  - ctrl_board_i2c_probe(): one address-only probe (i2c_master_probe() on the bus handle, 100 kHz, at most
+ *    timeout_ms including the wait for the bus); the TCA9555 / EMC2301 device handles are not touched.
+ *    1 = ACK, 0 = NACK, -1 = no bus, bus error or timeout.
+ *  - ctrl_board_expander_keeper(): a copy of the F5 keeper (latch_ok and its counters).
+ *  - ctrl_board_face_fan_snapshot(): the drive last passed to ctrl_board_face_fan_service() and its last
+ *    successful poll; returns the part's ready flag. */
+int ctrl_board_i2c_probe(uint8_t addr, int timeout_ms);
+void ctrl_board_expander_keeper(ctrl_exp_keeper_t *out);
+bool ctrl_board_face_fan_snapshot(uint8_t *drive_cmd, emc2301_poll_t *last);
 #endif
 
 #endif

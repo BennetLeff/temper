@@ -13,6 +13,7 @@ idf_component_register(
         "soak_store_nvs.c"
         "rtd_cal_nvs.c"
         "rtd_cal_console.c"
+        "diag_console.c"
         "../config.c"
         "../components/control/thermal_mgmt.c"
         "../components/control/cascade_pid.c"
@@ -58,6 +59,7 @@ idf_component_register(
         "platform/ui_esp32.c"
         "../components/platform/platform_logic.c"
         "../components/platform/ui_qual.c"
+        "../components/platform/diag_cmd.c"
     INCLUDE_DIRS 
         "."
         ".."

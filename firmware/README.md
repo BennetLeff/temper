@@ -223,6 +223,34 @@ constants are bench-tunable (`components/power/COMMISSIONING.md` step 8b).
 `components/hal/include/temper_pins.h` is the legacy `elec/` board map, kept
 unchanged for the tools that read it; controller firmware must not include it.
 
+## Bench bring-up console (`diag`, controller C53 + UI board)
+
+USB-Serial-JTAG console, one command per line. Same reader as `rtdcal pan ...` (`main/rtd_cal_console.c`,
+the only `STDIN_FILENO` reader); `diag` lines run in the monitor task (`main/diag_console.c`). Parser, gate
+and override expiry are pure and host-tested: `components/platform/diag_cmd.c`, `test/test_diag_cmd.c`,
+fault injection `python3 test/mutants_diag_cmd.py`.
+
+| Command | Gated | What it does |
+|---|---|---|
+| `diag help` | no | one-line summary |
+| `diag status` | no | state + fault, RUN_EN low / killed, monitor stack; TCA9555 raw + decoded flags + snapshot age, F5 keeper counters; pan RTD (sample, 07h, cal state, gain), food probe, sink / coil / rim / bay NTC (+ raw ADC mV with `CONFIG_TEMPER_POWER_HW_BINDING`), fascia TMP122; blower J10 (duty, LEDC, rpm, diag, power cap, override); face fan J15 (programmed, drive, tach, override); UI summary |
+| `diag ui` | no | MCP23S08 raw / debounced buttons, TMAG5170 last set x/y/z, \|B\|, SET_COUNT, error counters, knob, pending steps, TMP122 (ok / stale / counts), MCP23S08 resets |
+| `diag i2c` | yes | probe 0x20 (TCA9555) and 0x2F (EMC2301), <= 10 ms each, plus their cached health |
+| `diag i2c scan` | yes | probe 0x08..0x77, 8 addresses per 100 ms tick; flags missing expected and unexpected ACKs |
+| `diag ui test` | yes | 100 ms beep and a 3 s "DIAG UI OK" screen with live buttons / knob, then the normal display |
+| `diag blower <0..100\|auto>` | yes (not `auto`) | replaces the fan law: 0 = off (FAN_OFF), 1..100 = drive %, through the inlet schedule and stall detector; logs rpm each second |
+| `diag facefan <0..100\|auto>` | yes (not `auto`) | EMC2301 drive pct * 255 / 100, applied at once; logs tach each second |
+
+Gate: RUN_EN provably low (`ctrl_board_run_en_low()`) AND state IDLE, FAULT or RUNAWAY_FAULT. An override
+ends (back to `auto`) on the first monitor tick or point of use where the gate fails, and after 60 s. The
+console never changes a state, asserts RUN_EN or touches an interlock.
+
+First-flash order (about 10 minutes): `diag status` (RUN_EN low, TCA9555 fresh, rail_ok / sup_run_ok, keeper
+latch_ok, pan RTD converting, temperatures plausible) -> `diag i2c` -> `diag i2c scan` -> `diag ui` (press
+START / STOP / BACK, turn and push the knob, re-run) -> `diag ui test` -> `diag blower 100`, `diag blower 30`,
+`diag blower 0`, `diag blower auto` (rpm follows) -> `diag facefan 100`, `diag facefan 30`, `diag facefan
+auto` (tach follows) -> `diag status`.
+
 ## Building
 
 ### Prerequisites

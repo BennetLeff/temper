@@ -28,6 +28,7 @@
 #include "esp_timer.h"
 #include "rtd_service.h"
 #include "rtd_cal_console.h"
+#include "diag_console.h"
 #include "platform_esp32.h" /* UI board: fascia temperature, knob state */
 #include "power_service.h"
 #include "sdkconfig.h"
@@ -94,7 +95,7 @@ static void rtd_startup_step(void *context)
 /* Task stack sizes */
 #define CONTROL_TASK_STACK_SIZE 4096
 #define UI_TASK_STACK_SIZE      2048
-#define MONITOR_TASK_STACK_SIZE 2048
+#define MONITOR_TASK_STACK_SIZE 4096 /* bench console status dump (diag_console.c) formats floats here */
 
 /* Control loop timing */
 #define CONTROL_LOOP_PERIOD_MS  10  /* 100 Hz */
@@ -124,6 +125,7 @@ static void control_task(void *arg) {
          * the sole state-machine owner. */
         rtd_service_control_tick();
         rtd_cal_console_control_tick(); /* CR-2 bench calibration commands, in rtd_service's task */
+        diag_console_control_tick();    /* bench console: publishes the pan RTD sample for "diag status" */
 
         /* Update state machine (handles PID, PLL internally) */
         state_machine_update();
@@ -178,6 +180,11 @@ static void monitor_task(void *arg) {
     unsigned face_fan_ticks = 0, face_fan_logs = 0;
     
     while (1) {
+        /* Bench console "diag ...": ends any override whose gate (RUN_EN low, IDLE / FAULT /
+         * RUNAWAY_FAULT) or 60 s limit has gone, before the blower and face fan below use it; runs one
+         * slice of an I2C scan (outside the food-probe hold). */
+        diag_console_tick();
+
         /* L3 blower (DECISIONS C28): fan law, GPIO46 duty, FG tach, stall derate, coil derate
          * (thermal_io.c / thermal_mgmt.c blower_ctrl_step()). 100 ms = its BLOWER_TICK_S. */
         thermal_blower_tick();
@@ -189,17 +196,21 @@ static void monitor_task(void *arg) {
         /* C51 food probe (J9): at most one short RTD-bus hold per tick (rtd_food_service.h). */
         food_rtd_tick();
 
-        /* CR-2 bench console: "rtdcal pan ..." lines, run by the control task. */
+        /* Bench console reader: "rtdcal pan ..." lines run by the control task, "diag ..." lines here. */
         rtd_cal_console_poll();
 
-        /* C51 face fan (J15): full drive until the bay-NTC fan law exists. Serviced once a second; the
+        /* C51 face fan (J15): full drive until the bay-NTC fan law exists (or a gated, self-expiring bench
+         * override: diag_console.h, applied at once when it starts or ends). Serviced once a second; the
          * EMC2301 watchdog takes it to 100 % if this task stops for 4 s. */
-        if (++face_fan_ticks >= EMC2301_SERVICE_PERIOD_MS / MONITOR_LOOP_PERIOD_MS) {
+        bool fan_changed = false;
+        uint8_t fan_drive = diag_console_facefan_drive(&fan_changed);
+        bool fan_due = ++face_fan_ticks >= EMC2301_SERVICE_PERIOD_MS / MONITOR_LOOP_PERIOD_MS;
+        if (fan_due || fan_changed) {
             face_fan_ticks = 0;
             emc2301_poll_t fan2 = {0};
-            bool fan_ok = ctrl_board_face_fan_service(EMC2301_DRIVE_FULL, &fan2);
+            bool fan_ok = ctrl_board_face_fan_service(fan_drive, &fan2);
             /* Bench record for the bay fan law (none yet): bay temperature and fan TACH every 10 s. */
-            if (++face_fan_logs >= 10u) {
+            if (fan_due && ++face_fan_logs >= 10u) {
                 face_fan_logs = 0;
                 float bay_c = NAN;
                 bool bay_ok = read_bay_temperature(&bay_c);

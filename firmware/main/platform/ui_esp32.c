@@ -23,6 +23,7 @@
 #if defined(ESP_PLATFORM)
 #include <stdbool.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 
 #include "driver/gpio.h"
@@ -43,6 +44,7 @@
 #include "tmag5170.h"
 #include "knob.h"
 #include "tmp122.h"
+#include "diag_cmd.h"
 
 /* U21 item 2: CS_EXP# held >= 600 ns after the last clock; U22: sensor frames <= 2.5 MHz. */
 _Static_assert(UI_EXP_CS_POSTTRANS_CYCLES >= 3, "U21: cs_ena_posttrans >= 3 bit cycles");
@@ -75,6 +77,9 @@ static struct {
     knob_state_t knob;   /* magnetic knob (U25) */
     bool knob_pushed;
     tmp122_svc_t fascia; /* TMP122 (U10): latest reading, fail-closed */
+    platform_ui_diag_t diag;  /* bench console copy (fields the UI task owns), refreshed every pass */
+    uint32_t diag_screen_until; /* bench test screen up while now < this (0 = off) */
+    bool diag_screen_on;
 } s_ui = {.inputs = 0xFFu, .enabled = 0xFFu, .knob = KNOB_ABSENT};
 
 /* UI task only. */
@@ -86,6 +91,7 @@ static knob_t s_knob;
 static ui_exp_watch_t s_watch;
 static platform_ui_link_t s_link;    /* UI-lost tracker, under s_mux (UI task polls, control task takes the STOP) */
 static knob_gate_t s_gate;           /* knob heating interlock (knob.h), under s_mux: same split as s_link */
+static uint32_t s_exp_resets;        /* UI task: MCP23S08 reset verdicts, for the bench console */
 #define UI_BUTTONS_MASK (UI_BIT_BTN_START | UI_BIT_BTN_STOP | UI_BIT_BTN_BACK)
 
 /* ---------------------------------------------------------------- UI bus lock */
@@ -285,6 +291,10 @@ static void ui_io_task(void *arg)
     uint32_t oled_ready_at = 0;
     uint32_t tmag_rejects = 0, last_reject_log = 0;
     tmag5170_err_t tmag_last_reject = TMAG5170_OK;
+    tmag5170_set_t diag_set = {0}; /* bench console: last accepted set */
+    uint32_t diag_set_ms = 0;
+    bool diag_have_set = false;
+    char diag_l1[32] = "", diag_l2[32] = ""; /* test screen text last rendered */
 
     portENTER_CRITICAL(&s_mux);
     present = s_ui.present;
@@ -317,6 +327,8 @@ static void ui_io_task(void *arg)
         uint8_t stable = 0xFFu;
         int steps = 0;
         bool buzz = false;
+        uint8_t diag_raw = 0xFFu;
+        bool diag_raw_ok = false;
         if (present) {
             /* A valid poll = the GPIO read worked AND the IODIR read-back is the configured value (a
              * power loss resets it to 0xFF; a stuck MISO reads 0x00 / 0xFF). One bad poll only skips
@@ -328,7 +340,10 @@ static void ui_io_task(void *arg)
             /* U21 item 8: IODIR back at a value other than 0x37 on two polls in a row = the expander
              * reset. Both selects float high through their pull-ups; restore the configuration now and
              * count the outage as a UI loss (U14 item 2: a press in it was not seen). */
+            diag_raw = raw;
+            diag_raw_ok = gpio_ok;
             if (ui_exp_watch_step(&s_watch, iodir_ok, iodir) == UI_EXP_RESET) {
+                s_exp_resets++;
                 ESP_LOGE(TAG, "MCP23S08 reset (IODIR 0x%02X): STOP requested, re-configuring", iodir);
                 portENTER_CRITICAL(&s_mux);
                 platform_ui_link_reset_seen(&s_link);
@@ -367,6 +382,11 @@ static void ui_io_task(void *arg)
             tmag5170_set_t set;
             bool was_ready = s_tmag.ready;
             tmag5170_err_t e = tmag5170_poll(&s_tmag, now, &set);
+            if (set.valid) {
+                diag_set = set;
+                diag_set_ms = now;
+                diag_have_set = true;
+            }
             knob_update(&s_knob, now, set.valid, set.x_mt, set.y_mt, set.z_mt, &ko);
             steps = ko.steps;
             if (s_tmag.ready && !was_ready) {
@@ -421,7 +441,50 @@ static void ui_io_task(void *arg)
             s_ui.enc_steps = (int16_t)(v > 100 ? 100 : v < -100 ? -100 : v);
         }
         buzz = platform_buzzer_output(&s_ui.buzzer, now);
+        /* Bench console copy (platform_ui_diag): plain fields the UI task owns. */
+        platform_ui_diag_t *d = &s_ui.diag;
+        d->raw_ok = present && diag_raw_ok;
+        if (d->raw_ok) d->raw_inputs = diag_raw;
+        d->tmag_ready = s_tmag.ready;
+        d->tmag_have_set = diag_have_set;
+        d->x_mt = diag_set.x_mt;
+        d->y_mt = diag_set.y_mt;
+        d->z_mt = diag_set.z_mt;
+        d->set_count = diag_set.set_count;
+        d->set_age_ms = diag_have_set ? now - diag_set_ms : 0u;
+        d->tmag_n_init = s_tmag.n_init;
+        d->tmag_n_sets = s_tmag.n_sets;
+        d->tmag_n_bad = s_tmag.n_bad;
+        d->tmag_n_retry = s_tmag.n_retry;
+        d->tmag_last_err = (int)s_tmag.last_err;
+        d->exp_resets = s_exp_resets;
+        /* Bench test screen: up until its deadline (or taken down by the console), then the normal lines. */
+        bool screen = s_ui.diag_screen_on && (int32_t)(s_ui.diag_screen_until - now) > 0;
+        if (s_ui.diag_screen_on && !screen) {
+            s_ui.diag_screen_on = false;
+            s_ui.dirty = true;
+        }
+        knob_state_t screen_knob = s_ui.knob;
+        bool screen_pushed = s_ui.knob_pushed;
         portEXIT_CRITICAL(&s_mux);
+        if (!screen) {
+            diag_l1[0] = diag_l2[0] = '\0';
+        } else {
+            /* 5 x 7 font: upper case only (platform_oled_render). 1 = pressed. */
+            char l1[32], l2[32];
+            snprintf(l1, sizeof l1, "DIAG UI OK KNOB %s%s",
+                     screen_knob == KNOB_PRESENT ? "PRESENT" : screen_knob == KNOB_ACQUIRING ? "ACQ" : "ABSENT",
+                     screen_pushed ? " PUSH" : "");
+            snprintf(l2, sizeof l2, "%s START %d STOP %d BACK %d", DIAG_BOARD_REV, (stable & UI_BIT_BTN_START) == 0,
+                     (stable & UI_BIT_BTN_STOP) == 0, (stable & UI_BIT_BTN_BACK) == 0);
+            if (strcmp(l1, diag_l1) != 0 || strcmp(l2, diag_l2) != 0) {
+                memcpy(diag_l1, l1, sizeof diag_l1);
+                memcpy(diag_l2, l2, sizeof diag_l2);
+                portENTER_CRITICAL(&s_mux);
+                s_ui.dirty = true;
+                portEXIT_CRITICAL(&s_mux);
+            }
+        }
         if (was_seated && !now_seated) ESP_LOGW(TAG, "knob not seated: STOP requested, Start needs the knob back");
 
         if (present && (!s_buzz_written || buzz != s_buzz_last)) {
@@ -439,6 +502,10 @@ static void ui_io_task(void *arg)
             memcpy(l1, s_ui.line1, sizeof l1);
             memcpy(l2, s_ui.line2, sizeof l2);
             portEXIT_CRITICAL(&s_mux);
+            if (diag_l1[0] != '\0') { /* bench test screen in place of the state text */
+                memcpy(l1, diag_l1, sizeof l1);
+                memcpy(l2, diag_l2, sizeof l2);
+            }
             if (dirty) {
                 platform_oled_render(s_fb, l1, l2);
                 frame_busy = oled_window();
@@ -549,6 +616,39 @@ knob_state_t platform_ui_knob_state(bool *pushed)
     if (pushed) *pushed = s_ui.knob_pushed;
     portEXIT_CRITICAL(&s_mux);
     return k;
+}
+
+bool platform_ui_diag(platform_ui_diag_t *out)
+{
+    uint32_t now = get_time_ms();
+    portENTER_CRITICAL(&s_mux);
+    *out = s_ui.diag;
+    out->present = s_ui.present;
+    out->inputs = s_ui.inputs;
+    out->knob = s_ui.knob;
+    out->pushed = s_ui.knob_pushed;
+    out->enc_steps = s_ui.enc_steps;
+    out->fascia_have = s_ui.fascia.have;
+    out->fascia_n_ok = s_ui.fascia.n_ok;
+    out->fascia_n_fail = s_ui.fascia.n_fail;
+    out->fascia_valid = tmp122_svc_get(&s_ui.fascia, now, &out->fascia_c);
+    out->test_screen = s_ui.diag_screen_on && (int32_t)(s_ui.diag_screen_until - now) > 0;
+    portEXIT_CRITICAL(&s_mux);
+    return out->present;
+}
+
+void platform_ui_diag_screen(uint32_t duration_ms)
+{
+    uint32_t now = get_time_ms();
+    portENTER_CRITICAL(&s_mux);
+    if (duration_ms == 0u) {
+        if (s_ui.diag_screen_on) s_ui.dirty = true; /* the UI task drops it at its next pass */
+        s_ui.diag_screen_until = now;
+    } else {
+        s_ui.diag_screen_on = true;
+        s_ui.diag_screen_until = now + duration_ms;
+    }
+    portEXIT_CRITICAL(&s_mux);
 }
 
 /* ---------------------------------------------------------------- state machine API */

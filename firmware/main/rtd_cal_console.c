@@ -10,6 +10,10 @@
  *     rtdcal pan clear
  *     rtdcal pan show
  * The gate (power stage provably off) is rtd_service's, not this file's.
+ *
+ * The same reader serves the bench bring-up console (diag_console.c): each line goes to it first and only a
+ * line it does not claim (first token not "diag") reaches rtd_cal_parse(), so "rtdcal ..." is unchanged.
+ * This is the only STDIN_FILENO reader in the firmware.
  */
 #include "rtd_cal_console.h"
 
@@ -18,6 +22,7 @@
 #include <string.h>
 #include <unistd.h>
 
+#include "diag_console.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
@@ -47,6 +52,11 @@ static void usage(void)
 static void line_done(void)
 {
     s_line[s_len] = '\0';
+    if (diag_console_line(s_line, s_overflow)) { /* "diag ..." (monitor task, like this reader) */
+        s_len = 0;
+        s_overflow = false;
+        return;
+    }
     rtd_cal_cmd_t c;
     rtd_cal_cmd_kind_t k = s_overflow ? RTD_CAL_CMD_INVALID : rtd_cal_parse(s_line, &c);
     if (s_overflow && strncmp(s_line, "rtdcal", 6) != 0) k = RTD_CAL_CMD_NONE;

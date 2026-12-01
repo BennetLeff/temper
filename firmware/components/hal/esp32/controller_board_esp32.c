@@ -43,6 +43,8 @@ static i2c_master_bus_handle_t s_i2c_bus;
 static i2c_master_dev_handle_t s_exp;
 static i2c_master_dev_handle_t s_fan2;  /* C51 EMC2301 face fan, 0x2F */
 static bool s_fan2_ready;               /* emc2301_init() succeeded since the last error */
+static uint8_t s_fan2_drive;            /* last drive requested (bench console snapshot) */
+static emc2301_poll_t s_fan2_last;      /* last successful service poll (bench console snapshot) */
 static portMUX_TYPE s_exp_mux = portMUX_INITIALIZER_UNLOCKED;
 static ctrl_exp_cache_t s_exp_cache;
 static ctrl_blw_pg_debounce_t s_blw_pg; /* zero = UNKNOWN; owned by the polling (control) task */
@@ -199,15 +201,39 @@ bool ctrl_board_face_fan_service(uint8_t drive, emc2301_poll_t *out)
                                   .device_address = EMC2301_I2C_ADDR, .scl_speed_hz = CTRL_I2C_HZ};
         if (i2c_master_bus_add_device(s_i2c_bus, &dc, &s_fan2) != ESP_OK) s_fan2 = NULL;
     }
-    emc2301_status_t st = s_fan2_ready ? emc2301_service(&s_fan2_ops, drive, out)
+    emc2301_poll_t poll = {0};
+    s_fan2_drive = drive;
+    emc2301_status_t st = s_fan2_ready ? emc2301_service(&s_fan2_ops, drive, &poll)
                                        : emc2301_init(&s_fan2_ops, drive);
+    if (s_fan2_ready && st == EMC2301_OK) s_fan2_last = poll;
+    if (out) *out = poll;
     bool was = s_fan2_ready;
     s_fan2_ready = st == EMC2301_OK;
     if (was != s_fan2_ready)
         ESP_LOGW(TAG, "face fan %s (EMC2301 status %d)", s_fan2_ready ? "programmed" : "lost: watchdog runs it at 100 %",
                  (int)st);
-    if (s_fan2_ready && out && out->watchdog_expired)
+    if (s_fan2_ready && poll.watchdog_expired)
         ESP_LOGW(TAG, "face fan watchdog expired (fan ran at 100 %%); drive re-written");
+    return s_fan2_ready;
+}
+
+/* ---------------------------------------------------------------- bench console (monitor task) */
+int ctrl_board_i2c_probe(uint8_t addr, int timeout_ms)
+{
+    if (!s_i2c_bus) return -1;
+    esp_err_t e = i2c_master_probe(s_i2c_bus, addr, timeout_ms);
+    return e == ESP_OK ? 1 : e == ESP_ERR_NOT_FOUND ? 0 : -1;
+}
+
+void ctrl_board_expander_keeper(ctrl_exp_keeper_t *out)
+{
+    *out = s_keeper;
+}
+
+bool ctrl_board_face_fan_snapshot(uint8_t *drive_cmd, emc2301_poll_t *last)
+{
+    if (drive_cmd) *drive_cmd = s_fan2_drive;
+    if (last) *last = s_fan2_last;
     return s_fan2_ready;
 }
 

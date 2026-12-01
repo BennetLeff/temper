@@ -43,6 +43,7 @@
 #include "blower_aux.h"
 #include "platform_logic.h"
 #include "platform/platform_esp32.h"
+#include "diag_console.h"
 #if CONFIG_TEMPER_POWER_HW_BINDING
 #include "n21_hw.h"
 #endif
@@ -150,6 +151,7 @@ static volatile blower_diag_t s_blower_diag = BLOWER_DIAG_OK;
 static volatile bool s_start_permitted = true;
 /* Latched by the state handlers' plausibility check (control task). */
 static volatile bool s_rim_sensor_fault, s_coil_sensor_fault;
+static diag_blower_snap_t s_snap; /* bench console (diag status), monitor task only */
 
 void thermal_set_sensor_faults(bool rim_fault, bool coil_fault)
 {
@@ -192,7 +194,18 @@ void thermal_blower_tick(void)
     blower_cmd_t cmd = blower_ctrl_decide(&s_blower, sink_c, coil_c, fault, BLOWER_TICK_S);
     /* State-machine request (fan_set_speed(FAN_SPEED_MAX), platform/platform_esp32.c): a full-speed
      * floor under the fan law's command, before the inlet schedule below; it never lowers it. */
-    platform_blower_apply_floor(platform_fan_full_speed_requested(), &cmd.on, &cmd.duty);
+    bool floor_req = platform_fan_full_speed_requested();
+    platform_blower_apply_floor(floor_req, &cmd.on, &cmd.duty);
+    /* Bench console override (diag_console.h): only with RUN_EN provably low in IDLE / FAULT /
+     * RUNAWAY_FAULT (re-checked here, at the point of use), at most 60 s. It replaces the fan law and the
+     * floor above, then goes through the inlet schedule and the stall detector like any command. */
+    bool ovr_on = true;
+    float ovr_duty = 0.0f;
+    bool ovr = diag_console_blower_override(&ovr_on, &ovr_duty);
+    if (ovr) {
+        cmd.on = ovr_on;
+        cmd.duty = ovr_duty;
+    }
     /* Inlet allowance first, then the blower (blower_aux.h). The fan law's fault path (any fault
      * or an invalid sink / coil reading) is urgent: full speed at once. */
     blower_aux_in_t ai = {.on = cmd.on, .duty = cmd.duty,
@@ -204,7 +217,8 @@ void thermal_blower_tick(void)
     if (b && !n21_set_aux_allowance(b, ao.allowance_a))
         ESP_LOGE(TAG, "aux allowance not applied: binding stays at the worst case");
 #endif
-    s_blower_write_ok = ctrl_board_blower_apply(ao.on, blower_ledc_counts(ao.duty, CTRL_BLOWER_LEDC_RES_BITS));
+    uint32_t ledc_counts = blower_ledc_counts(ao.duty, CTRL_BLOWER_LEDC_RES_BITS);
+    s_blower_write_ok = ctrl_board_blower_apply(ao.on, ledc_counts);
     if (!s_blower_write_ok)
         ESP_LOGW(TAG, "blower drive not applied (LEDC / FAN_OFF): blower at its full-speed default");
     blower_ctrl_finish(&s_blower, &cmd, ao.on, sink_c, coil_c, tach_ok, count, now_ms,
@@ -227,6 +241,16 @@ void thermal_blower_tick(void)
     s_blower_failed = cmd.blower_failed;
     s_blower_diag = cmd.diag;
     s_start_permitted = cmd.start_permitted;
+    s_snap = (diag_blower_snap_t){.valid = true, .on = ao.on, .duty = ao.duty, .ledc_counts = ledc_counts,
+                                  .write_ok = s_blower_write_ok, .rpm = s_blower.tach.rpm, .tach_count = count,
+                                  .tach_ok = tach_ok, .diag = cmd.diag, .power_cap_pct = cmd.power_cap_pct,
+                                  .stalled = s_blower.stall.stalled, .full_speed_floor = floor_req,
+                                  .override = ovr, .sink_c = sink_c, .coil_c = coil_c};
+}
+
+void thermal_blower_snapshot(diag_blower_snap_t *out)
+{
+    *out = s_snap;
 }
 
 blower_diag_t thermal_blower_diag(void)

@@ -1,0 +1,467 @@
+/**
+ * @file diag_console.c
+ * @brief Bench bring-up console "diag ..." on the USB-Serial-JTAG console (ESP-IDF glue).
+ *
+ * Every decision (parse, bench gate, override expiry, actuator mapping) is components/platform/diag_cmd.c,
+ * host-tested by test/test_diag_cmd.c; this file moves values. Lines arrive from rtd_cal_console.c's reader
+ * (the only STDIN_FILENO reader). Task ownership: diag_console.h.
+ *
+ * Safety: nothing here changes a state, asserts RUN_EN or touches an interlock. The actuator overrides and
+ * the I2C probes are refused unless RUN_EN provably reads low (ctrl_board_run_en_low()) and the state is
+ * IDLE / FAULT / RUNAWAY_FAULT; an override is re-checked every monitor tick and at its point of use, and
+ * ends at the first failed check or after DIAG_OVR_TIMEOUT_MS (diag_ovr_check()).
+ */
+#include "diag_console.h"
+
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "sdkconfig.h"
+#include "esp_log.h"
+#include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+
+#include "controller_board.h"
+#include "diag_cmd.h"
+#include "emc2301.h"
+#include "food_rtd.h"
+#include "knob.h"
+#include "platform/platform_esp32.h"
+#include "rtd_cal.h"
+#include "rtd_service.h"
+#include "state_machine.h"
+#include "tmag5170.h"
+#include "ui_board_map.h"
+#if CONFIG_TEMPER_POWER_HW_BINDING
+#include "n21_hw.h"
+#endif
+
+extern void buzzer_beep(uint32_t duration_ms);                          /* ui_esp32.c */
+extern float read_heatsink_temperature(void);                           /* thermal_io.c */
+extern float read_coil_temperature(void);                               /* thermal_io.c */
+extern bool read_rim_temperature_status(float *temp_c, bool *cold_or_open); /* thermal_io.c */
+extern bool read_bay_temperature(float *temp_c);                        /* thermal_io.c */
+
+static const char *TAG = "diag";
+
+/* Monitor task only. */
+static diag_ovr_t s_blower, s_fan, s_screen;
+static bool s_fan_changed;
+static uint32_t s_live_log_ms;
+static struct {
+    bool active;
+    uint8_t next;
+    unsigned acks, unexpected, errors, err_run;
+} s_scan;
+#define DIAG_SCAN_PER_TICK   8u /* addresses per 100 ms monitor tick: ~1.4 s for the range */
+#define DIAG_SCAN_MAX_ERRRUN 3u /* consecutive bus errors / timeouts that abort the scan */
+
+/* Pan RTD sample, published by the control task (rtd_service's owner). */
+static portMUX_TYPE s_rtd_mux = portMUX_INITIALIZER_UNLOCKED;
+static rtd_sample_t s_rtd;
+static bool s_rtd_ok, s_rtd_ready, s_rtd_converting;
+static uint32_t s_rtd_ms;
+
+static uint32_t now_ms(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
+
+static diag_gate_t gate_now(bool *run_en_low, system_state_t *st)
+{
+    *run_en_low = ctrl_board_run_en_low();
+    *st = state_machine_get_state();
+    return diag_gate(*run_en_low, *st);
+}
+
+/* Re-checks one override against the live gate and its time; logs an end once. */
+static diag_ovr_status_t check(diag_ovr_t *o, const char *what)
+{
+    bool run_en_low;
+    system_state_t st;
+    (void)gate_now(&run_en_low, &st);
+    diag_ovr_status_t r = diag_ovr_check(o, now_ms(), run_en_low, st);
+    if (r >= DIAG_OVR_END_RUN_EN)
+        ESP_LOGW(TAG, "%s override %s (state %s): back to auto", what, diag_ovr_status_name(r),
+                 state_machine_get_state_string(st));
+    return r;
+}
+
+static void refused(const char *what, diag_gate_t g)
+{
+    ESP_LOGW(TAG, "%s %s (RUN_EN low %d, killed %d, state %s)", what, diag_gate_name(g), ctrl_board_run_en_low(),
+             ctrl_board_run_en_killed(), state_machine_get_state_string(state_machine_get_state()));
+}
+
+/* ---------------------------------------------------------------- overrides (points of use) */
+bool diag_console_blower_override(bool *on, float *duty)
+{
+    if (check(&s_blower, "blower") != DIAG_OVR_HELD) return false;
+    float drive = 1.0f;
+    diag_blower_cmd(s_blower.pct, on, &drive);
+    *duty = blower_pwm_duty_from_drive(drive);
+    return true;
+}
+
+uint8_t diag_console_facefan_drive(bool *changed)
+{
+    diag_ovr_status_t r = check(&s_fan, "face fan");
+    if (r >= DIAG_OVR_END_RUN_EN) s_fan_changed = true;
+    if (changed) *changed = s_fan_changed;
+    s_fan_changed = false;
+    return r == DIAG_OVR_HELD ? diag_facefan_drive(s_fan.pct) : EMC2301_DRIVE_FULL;
+}
+
+/* ---------------------------------------------------------------- control task */
+void diag_console_control_tick(void)
+{
+    rtd_sample_t s;
+    bool ok = rtd_service_latest_sample(&s);
+    bool ready = rtd_service_is_ready(), conv = rtd_service_converting();
+    uint32_t t = now_ms();
+    portENTER_CRITICAL(&s_rtd_mux);
+    s_rtd_ok = ok;
+    s_rtd_ready = ready;
+    s_rtd_converting = conv;
+    if (ok) {
+        s_rtd = s;
+        s_rtd_ms = t;
+    }
+    portEXIT_CRITICAL(&s_rtd_mux);
+}
+
+/* ---------------------------------------------------------------- I2C */
+static const char *i2c_expected(uint8_t a)
+{
+    return a == CTRL_TCA9555_ADDR ? "TCA9555 U8" : a == EMC2301_I2C_ADDR ? "EMC2301 U52" : NULL;
+}
+
+static const char *ack_name(int r) { return r > 0 ? "ACK" : r == 0 ? "NACK" : "bus error/timeout"; }
+
+static void i2c_expected_probe(void)
+{
+    int r_exp = ctrl_board_i2c_probe(CTRL_TCA9555_ADDR, DIAG_I2C_TIMEOUT_MS);
+    int r_fan = ctrl_board_i2c_probe(EMC2301_I2C_ADDR, DIAG_I2C_TIMEOUT_MS);
+    ctrl_exp_cache_t c;
+    bool valid = ctrl_board_expander(&c);
+    uint64_t now = (uint64_t)esp_timer_get_time();
+    ctrl_exp_keeper_t k;
+    ctrl_board_expander_keeper(&k);
+    uint8_t drive = 0;
+    emc2301_poll_t fp;
+    bool fan_ready = ctrl_board_face_fan_snapshot(&drive, &fp);
+    ESP_LOGI(TAG, "i2c 0x%02X TCA9555: %s | cache %s raw 0x%04X age %lu ms | keeper latch_ok %d resets %lu "
+                  "restores %lu errors %lu", CTRL_TCA9555_ADDR, ack_name(r_exp),
+             valid ? (ctrl_exp_fresh(&c, now, CTRL_EXP_MAX_AGE_US) ? "fresh" : "STALE") : "never read",
+             (unsigned)c.raw, valid ? (unsigned long)((now - c.t_us) / 1000u) : 0ul, k.latch_ok,
+             (unsigned long)k.resets, (unsigned long)k.restores, (unsigned long)k.errors);
+    ESP_LOGI(TAG, "i2c 0x%02X EMC2301: %s | %s, drive %u, read back %u, tach %u", EMC2301_I2C_ADDR, ack_name(r_fan),
+             fan_ready ? "programmed" : "NOT programmed (its watchdog runs the fan at 100 %)", (unsigned)drive,
+             (unsigned)fp.drive, (unsigned)fp.tach_count);
+}
+
+static void scan_start(void)
+{
+    memset(&s_scan, 0, sizeof s_scan);
+    s_scan.active = true;
+    s_scan.next = DIAG_I2C_SCAN_FIRST;
+    ESP_LOGI(TAG, "i2c scan 0x%02X..0x%02X, %u per tick, %d ms per probe", DIAG_I2C_SCAN_FIRST,
+             DIAG_I2C_SCAN_LAST, DIAG_SCAN_PER_TICK, DIAG_I2C_TIMEOUT_MS);
+}
+
+/* A slice per monitor tick, outside the food-probe hold, so no tick stalls and the control task's 10 ms
+ * expander poll waits at most one probe (~0.1 ms at 100 kHz) for the bus. */
+static void scan_step(void)
+{
+    if (!s_scan.active) return;
+    bool run_en_low;
+    system_state_t st;
+    diag_gate_t g = gate_now(&run_en_low, &st);
+    if (g != DIAG_GATE_OK) {
+        s_scan.active = false;
+        ESP_LOGW(TAG, "i2c scan aborted at 0x%02X: %s", s_scan.next, diag_gate_name(g));
+        return;
+    }
+    for (unsigned i = 0; i < DIAG_SCAN_PER_TICK && s_scan.next <= DIAG_I2C_SCAN_LAST; i++, s_scan.next++) {
+        uint8_t a = s_scan.next;
+        int r = ctrl_board_i2c_probe(a, DIAG_I2C_TIMEOUT_MS);
+        const char *exp = i2c_expected(a);
+        if (r > 0) {
+            s_scan.acks++;
+            s_scan.err_run = 0;
+            if (!exp) s_scan.unexpected++;
+            ESP_LOGI(TAG, "i2c 0x%02X ACK %s", a, exp ? exp : "UNEXPECTED");
+        } else if (r == 0) {
+            s_scan.err_run = 0;
+            if (exp) ESP_LOGW(TAG, "i2c 0x%02X NACK: expected %s MISSING", a, exp);
+        } else {
+            s_scan.errors++;
+            ESP_LOGW(TAG, "i2c 0x%02X bus error/timeout%s%s", a, exp ? ": expected " : "", exp ? exp : "");
+            if (++s_scan.err_run >= DIAG_SCAN_MAX_ERRRUN) {
+                s_scan.active = false;
+                ESP_LOGE(TAG, "i2c scan aborted: %u bus errors in a row (SDA/SCL stuck? pull-ups?)", s_scan.err_run);
+                return;
+            }
+        }
+    }
+    if (s_scan.next > DIAG_I2C_SCAN_LAST) {
+        s_scan.active = false;
+        ESP_LOGI(TAG, "i2c scan done: %u ACK (%u unexpected), %u bus errors; expected 0x%02X TCA9555, 0x%02X EMC2301",
+                 s_scan.acks, s_scan.unexpected, s_scan.errors, CTRL_TCA9555_ADDR, EMC2301_I2C_ADDR);
+    }
+}
+
+/* ---------------------------------------------------------------- status */
+static const char *food_name(rtd_food_state_t s)
+{
+    switch (s) {
+    case RTD_FOOD_OK: return "ok";
+    case RTD_FOOD_UNPLUGGED: return "unplugged";
+    case RTD_FOOD_OPEN_LEAD: return "open lead";
+    case RTD_FOOD_INPUT_FAULT: return "input fault";
+    case RTD_FOOD_NO_READING: return "no reading";
+    case RTD_FOOD_LINK_STUCK: return "link stuck";
+    default: return "?";
+    }
+}
+
+static const char *blw_pg_name(ctrl_blw_pg_t p)
+{
+    return p == CTRL_BLW_PG_PRESENT ? "present" : p == CTRL_BLW_PG_ABSENT ? "ABSENT" : "unknown";
+}
+
+static const char *blower_diag_name(blower_diag_t d)
+{
+    switch (d) {
+    case BLOWER_DIAG_OK: return "ok";
+    case BLOWER_DIAG_STALL: return "STALL";
+    case BLOWER_DIAG_PS3_ABSENT: return "PS3 ABSENT";
+    case BLOWER_DIAG_BLOWER_FAILED: return "BLOWER FAILED";
+    default: return "?";
+    }
+}
+
+static void print_ovr(const char *what, const diag_ovr_t *o, uint32_t now)
+{
+    if (o->active)
+        ESP_LOGI(TAG, "  %s override %u %%, %lu s left", what, (unsigned)o->pct,
+                 (unsigned long)(diag_ovr_remaining_ms(o, now) / 1000u));
+}
+
+static void status_dump(void)
+{
+    uint32_t now = now_ms();
+    system_state_t st = state_machine_get_state();
+    fault_code_t f = state_machine_get_fault();
+    ESP_LOGI(TAG, "state %s, fault %s (%d) | RUN_EN low %d, killed %d | monitor stack min free %u B",
+             state_machine_get_state_string(st), state_machine_get_fault_string(f), (int)f, ctrl_board_run_en_low(),
+             ctrl_board_run_en_killed(), (unsigned)uxTaskGetStackHighWaterMark(NULL));
+
+    /* TCA9555 U8 (0x20): the control task's cached input snapshot, decoded; F5 keeper counters. */
+    ctrl_exp_cache_t c;
+    bool valid = ctrl_board_expander(&c);
+    uint64_t t_us = (uint64_t)esp_timer_get_time();
+    ctrl_exp_inputs_t in = ctrl_exp_decode(c.raw);
+    ctrl_exp_keeper_t k;
+    ctrl_board_expander_keeper(&k);
+    ESP_LOGI(TAG, "TCA9555 0x20 raw 0x%04X %s age %lu ms | rail_ok %d sup_run_ok %d rtd_drdy %d latched_fault %d "
+                  "rtd_fault %d hs_fault %d coil_fault %d blw_pg %s",
+             (unsigned)c.raw, valid ? (ctrl_exp_fresh(&c, t_us, CTRL_EXP_MAX_AGE_US) ? "fresh" : "STALE") : "NEVER READ",
+             valid ? (unsigned long)((t_us - c.t_us) / 1000u) : 0ul, in.rail_ok, in.sup_run_ok, in.rtd_drdy,
+             in.latched_fault, in.rtd_fault, in.hs_fault, in.coil_fault,
+             blw_pg_name(ctrl_exp_blw_pg(&c, t_us, CTRL_EXP_MAX_AGE_US)));
+    ESP_LOGI(TAG, "TCA9555 keeper (F5): latch_ok %d resets %lu restores %lu errors %lu fan_off %d", k.latch_ok,
+             (unsigned long)k.resets, (unsigned long)k.restores, (unsigned long)k.errors, k.fan_off);
+
+    /* Pan RTD (MAX31865, control task's sample) and its CR-2 calibration. */
+    rtd_sample_t r;
+    bool r_ok, r_ready, r_conv;
+    uint32_t r_ms;
+    portENTER_CRITICAL(&s_rtd_mux);
+    r = s_rtd;
+    r_ok = s_rtd_ok;
+    r_ready = s_rtd_ready;
+    r_conv = s_rtd_converting;
+    r_ms = s_rtd_ms;
+    portEXIT_CRITICAL(&s_rtd_mux);
+    float gain = 1.0f;
+    rtd_cal_reject_t why = RTD_CAL_REJECT_NONE;
+    rtd_cal_state_t cs = rtd_service_cal_state(RTD_CAL_CH_PAN, &gain, &why);
+    ESP_LOGI(TAG, "pan RTD: %s%s, %.2f C, %.3f ohm, code %u, 07h 0x%02X, spi %d, seq %lu, age %lu ms | cal %s%s%s gain "
+                  "%.7f",
+             r_ok ? "sample" : "NO SAMPLE", r_ready ? (r_conv ? " (converting)" : " (fault cycle)") : " (service STOPPED)",
+             (double)r.t_c, (double)r.r_ohm, (unsigned)r.code, (unsigned)r.fault_status, r.spi_ok,
+             (unsigned long)r.seq, (unsigned long)(now - r_ms), rtd_cal_state_name(cs),
+             cs == RTD_CAL_REJECTED ? " " : "", cs == RTD_CAL_REJECTED ? rtd_cal_reject_name(why) : "", (double)gain);
+
+    float food_c = NAN;
+    rtd_food_state_t food = food_rtd_read(&food_c);
+    float rim_c = NAN, bay_c = NAN;
+    bool rim_cold_or_open = false;
+    bool rim_ok = read_rim_temperature_status(&rim_c, &rim_cold_or_open);
+    bool bay_ok = read_bay_temperature(&bay_c);
+    float fascia_c = NAN;
+    bool fascia_ok = platform_ui_fascia_temperature(&fascia_c);
+    ESP_LOGI(TAG, "food probe J9: %s %.2f C | sink %.1f C, coil %.1f C, rim %s %.1f C, bay %s %.1f C | fascia TMP122 "
+                  "%s %.2f C",
+             food_name(food), (double)food_c, (double)read_heatsink_temperature(), (double)read_coil_temperature(),
+             rim_ok ? "ok" : (rim_cold_or_open ? "cold/open" : "no reading"), (double)rim_c,
+             bay_ok ? "ok" : "no reading", (double)bay_c, fascia_ok ? "ok" : "no reading", (double)fascia_c);
+#if CONFIG_TEMPER_POWER_HW_BINDING
+    float mv[N21_THERMAL_COUNT];
+    if (n21_hw_thermal_mv(mv, 50000u))
+        ESP_LOGI(TAG, "NTC ADC mV: hs %.1f, coil %.1f, bay %.1f, rim %.1f", (double)mv[N21_THERMAL_HS],
+                 (double)mv[N21_THERMAL_COIL], (double)mv[N21_THERMAL_BAY], (double)mv[N21_THERMAL_RIM]);
+    else
+        ESP_LOGW(TAG, "NTC ADC mV: no fresh ADC frame (n21_hw not running?)");
+#else
+    ESP_LOGI(TAG, "NTC ADC mV: n/a (CONFIG_TEMPER_POWER_HW_BINDING off: sink/coil/rim/bay have no reading)");
+#endif
+
+    /* L3 blower (J10) as the last monitor tick applied it; C51 face fan (J15, EMC2301). */
+    diag_blower_snap_t b;
+    thermal_blower_snapshot(&b);
+    ESP_LOGI(TAG, "blower J10: %s, %s duty %.3f (LEDC %lu), write %s, tach %s %.0f rpm, %s, power cap %u %%%s%s",
+             b.valid ? "ticking" : "NO TICK YET", b.on ? "on" : "OFF (FAN_OFF)", (double)b.duty,
+             (unsigned long)b.ledc_counts, b.write_ok ? "ok" : "FAILED", b.tach_ok ? "ok" : "FAILED", (double)b.rpm,
+             blower_diag_name(b.diag), (unsigned)b.power_cap_pct, b.full_speed_floor ? ", SM full-speed floor" : "",
+             b.override ? ", DIAG OVERRIDE" : "");
+    print_ovr("blower", &s_blower, now);
+    uint8_t drive_cmd = 0;
+    emc2301_poll_t fp;
+    bool fan_ready = ctrl_board_face_fan_snapshot(&drive_cmd, &fp);
+    ESP_LOGI(TAG, "face fan J15: %s, drive cmd %u, read back %u, tach %u, wd_expired %d drive_fail %d spin_fail %d%s",
+             fan_ready ? "programmed" : "NOT PROGRAMMED", (unsigned)drive_cmd, (unsigned)fp.drive,
+             (unsigned)fp.tach_count, fp.watchdog_expired, fp.drive_fail, fp.spin_fail,
+             s_fan.active ? ", DIAG OVERRIDE" : "");
+    print_ovr("face fan", &s_fan, now);
+
+    platform_ui_diag_t u;
+    bool present = platform_ui_diag(&u);
+    ESP_LOGI(TAG, "UI: %s, knob %s%s, buttons (1 = pressed) START %d STOP %d BACK %d", present ? "present" : "ABSENT",
+             knob_state_name(u.knob), u.pushed ? " pushed" : "", (u.inputs & UI_BIT_BTN_START) == 0,
+             (u.inputs & UI_BIT_BTN_STOP) == 0, (u.inputs & UI_BIT_BTN_BACK) == 0);
+}
+
+static void ui_dump(void)
+{
+    platform_ui_diag_t u;
+    bool present = platform_ui_diag(&u);
+    ESP_LOGI(TAG, "UI board: %s | MCP23S08 raw %s0x%02X debounced 0x%02X: START %d STOP %d BACK %d (1 = pressed), "
+                  "TMAG ALERT %d | resets %lu",
+             present ? "present" : "ABSENT", u.raw_ok ? "" : "(no read) ", (unsigned)u.raw_inputs, (unsigned)u.inputs,
+             (u.inputs & UI_BIT_BTN_START) == 0, (u.inputs & UI_BIT_BTN_STOP) == 0, (u.inputs & UI_BIT_BTN_BACK) == 0,
+             (u.raw_inputs & UI_BIT_TMAG_ALERT) == 0, (unsigned long)u.exp_resets);
+    float mag = sqrtf(u.x_mt * u.x_mt + u.y_mt * u.y_mt + u.z_mt * u.z_mt);
+    ESP_LOGI(TAG, "TMAG5170: %s, last set %s x %.2f y %.2f z %.2f mT |B| %.2f mT SET_COUNT %u age %lu ms | init %lu "
+                  "sets %lu bad %lu retry %lu last err %s",
+             u.tmag_ready ? "ready" : "NOT READY", u.tmag_have_set ? "" : "(none)", (double)u.x_mt, (double)u.y_mt,
+             (double)u.z_mt, (double)mag, (unsigned)u.set_count, (unsigned long)u.set_age_ms,
+             (unsigned long)u.tmag_n_init, (unsigned long)u.tmag_n_sets, (unsigned long)u.tmag_n_bad,
+             (unsigned long)u.tmag_n_retry, tmag5170_err_name((tmag5170_err_t)u.tmag_last_err));
+    ESP_LOGI(TAG, "knob %s%s, pending steps %d | TMP122 %s %.2f C%s (ok %lu fail %lu) | test screen %s",
+             knob_state_name(u.knob), u.pushed ? " pushed" : "", (int)u.enc_steps,
+             u.fascia_valid ? "ok" : "no reading", (double)u.fascia_c,
+             (u.fascia_have && !u.fascia_valid) ? " STALE" : "", (unsigned long)u.fascia_n_ok,
+             (unsigned long)u.fascia_n_fail, u.test_screen ? "up" : "off");
+}
+
+/* ---------------------------------------------------------------- line dispatch (monitor task) */
+static void set_override(diag_ovr_t *o, const diag_cmd_t *c, const char *what)
+{
+    uint32_t now = now_ms();
+    if (c->release) {
+        bool was = o->active;
+        diag_ovr_release(o);
+        ESP_LOGI(TAG, "%s: auto%s", what, was ? " (override released)" : "");
+        return;
+    }
+    bool run_en_low;
+    system_state_t st;
+    (void)gate_now(&run_en_low, &st);
+    diag_gate_t g = diag_ovr_start(o, c->pct, DIAG_OVR_TIMEOUT_MS, now, run_en_low, st);
+    if (g != DIAG_GATE_OK) {
+        refused(what, g);
+        return;
+    }
+    s_live_log_ms = now; /* first live line a second from now */
+    ESP_LOGI(TAG, "%s override %u %% for %lu s (\"diag %s auto\" ends it)", what, (unsigned)o->pct,
+             (unsigned long)(DIAG_OVR_TIMEOUT_MS / 1000u), o == &s_blower ? "blower" : "facefan");
+}
+
+bool diag_console_line(const char *line, bool overflow)
+{
+    diag_cmd_t c;
+    diag_cmd_kind_t k = diag_cmd_parse(line, &c);
+    if (k == DIAG_CMD_NONE) return false;
+    if (overflow) k = DIAG_CMD_INVALID; /* a truncated line never runs */
+    bool run_en_low;
+    system_state_t st;
+    diag_gate_t g;
+    switch (k) {
+    case DIAG_CMD_HELP: ESP_LOGI(TAG, "%s", diag_cmd_usage()); break;
+    case DIAG_CMD_STATUS: status_dump(); break;
+    case DIAG_CMD_UI: ui_dump(); break;
+    case DIAG_CMD_I2C:
+    case DIAG_CMD_I2C_SCAN:
+        if ((g = gate_now(&run_en_low, &st)) != DIAG_GATE_OK) {
+            refused(k == DIAG_CMD_I2C ? "i2c" : "i2c scan", g);
+        } else if (k == DIAG_CMD_I2C) {
+            i2c_expected_probe();
+        } else if (s_scan.active) {
+            ESP_LOGW(TAG, "i2c scan already running (at 0x%02X)", s_scan.next);
+        } else {
+            scan_start();
+        }
+        break;
+    case DIAG_CMD_UI_TEST:
+        (void)gate_now(&run_en_low, &st);
+        g = diag_ovr_start(&s_screen, 0, DIAG_UI_TEST_MS, now_ms(), run_en_low, st);
+        if (g != DIAG_GATE_OK) {
+            refused("ui test", g);
+            break;
+        }
+        buzzer_beep(DIAG_UI_TEST_BEEP_MS);
+        platform_ui_diag_screen(DIAG_UI_TEST_MS);
+        ESP_LOGI(TAG, "ui test: %u ms beep, test screen for %lu s%s", (unsigned)DIAG_UI_TEST_BEEP_MS,
+                 (unsigned long)(DIAG_UI_TEST_MS / 1000u), platform_ui_present() ? "" : " (UI board ABSENT)");
+        break;
+    case DIAG_CMD_BLOWER: set_override(&s_blower, &c, "blower"); break;
+    case DIAG_CMD_FACEFAN:
+        set_override(&s_fan, &c, "face fan");
+        s_fan_changed = true; /* apply (or release) at once, not at the next 1 s service */
+        break;
+    case DIAG_CMD_INVALID:
+    default: ESP_LOGW(TAG, "usage: %s", diag_cmd_usage()); break;
+    }
+    return true;
+}
+
+/* ---------------------------------------------------------------- monitor tick */
+void diag_console_tick(void)
+{
+    (void)check(&s_blower, "blower");
+    if (check(&s_fan, "face fan") >= DIAG_OVR_END_RUN_EN) s_fan_changed = true;
+    if (check(&s_screen, "ui test screen") >= DIAG_OVR_END_RUN_EN) platform_ui_diag_screen(0);
+    scan_step();
+
+    uint32_t now = now_ms();
+    if ((s_blower.active || s_fan.active) && now - s_live_log_ms >= 1000u) {
+        s_live_log_ms = now;
+        if (s_blower.active) {
+            diag_blower_snap_t b;
+            thermal_blower_snapshot(&b);
+            ESP_LOGI(TAG, "blower override %u %%: %s duty %.3f (LEDC %lu), tach %.0f rpm, %s, %lu s left",
+                     (unsigned)s_blower.pct, b.on ? "on" : "OFF", (double)b.duty, (unsigned long)b.ledc_counts,
+                     (double)b.rpm, blower_diag_name(b.diag),
+                     (unsigned long)(diag_ovr_remaining_ms(&s_blower, now) / 1000u));
+        }
+        if (s_fan.active) {
+            uint8_t drive_cmd = 0;
+            emc2301_poll_t fp;
+            bool ready = ctrl_board_face_fan_snapshot(&drive_cmd, &fp);
+            ESP_LOGI(TAG, "face fan override %u %%: drive %u (read back %u), tach %u, %s, %lu s left",
+                     (unsigned)s_fan.pct, (unsigned)drive_cmd, (unsigned)fp.drive, (unsigned)fp.tach_count,
+                     ready ? "programmed" : "NOT PROGRAMMED", (unsigned long)(diag_ovr_remaining_ms(&s_fan, now) / 1000u));
+        }
+    }
+}

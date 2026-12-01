@@ -639,6 +639,17 @@ target_include_directories(test_ui_qual PRIVATE ../components/platform/include .
 target_compile_options(test_ui_qual PRIVATE -UNDEBUG -Wall -Wextra -Werror)
 add_test(NAME ui_qual_tests COMMAND test_ui_qual)
 
+# Bench bring-up console (pure, components/platform/diag_cmd.c): the "diag ..." parser and its
+# non-interference with "rtdcal ...", the RUN_EN-low + non-heating gate, the self-expiring overrides, and
+# the blower / face-fan mapping. Fault injection: mutants_diag_cmd.py.
+add_executable(test_diag_cmd test_diag_cmd.c ../components/platform/diag_cmd.c
+    ../components/sensors/rtd_cal.c ../components/sensors/rtd_convert.c ../components/control/thermal_mgmt.c)
+target_include_directories(test_diag_cmd PRIVATE ../components/platform/include ../main
+    ../components/sensors/include ../components/control)
+target_link_libraries(test_diag_cmd m)
+target_compile_options(test_diag_cmd PRIVATE -UNDEBUG -Wall -Wextra -Werror)
+add_test(NAME diag_cmd_tests COMMAND test_diag_cmd)
+
 add_executable(test_tmag5170 test_tmag5170.c ../components/sensors/tmag5170.c)
 target_include_directories(test_tmag5170 PRIVATE ../components/sensors/include)
 target_link_libraries(test_tmag5170 m)

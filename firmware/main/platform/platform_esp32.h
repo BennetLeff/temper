@@ -13,6 +13,7 @@
  *                      temperature; led_set_pattern.
  */
 #include <stdbool.h>
+#include <stdint.h>
 
 #include "knob.h"
 
@@ -31,5 +32,34 @@ bool platform_ui_fascia_temperature(float *temp_c);
 float platform_ui_fascia_derate_temp_c(void);
 /* Magnetic knob (U25): seated / acquiring / absent, and pushed. */
 knob_state_t platform_ui_knob_state(bool *pushed);
+
+/* Bench console (main/diag_console.c): a copy of the UI I/O task's view, taken under its lock; no SPI3
+ * transfer happens in the caller. */
+typedef struct {
+    bool present;
+    bool raw_ok;            /* the last MCP23S08 GPIO read succeeded */
+    uint8_t raw_inputs;     /* MCP23S08 GPIO as last read (0 = pressed for START/STOP/BACK) */
+    uint8_t inputs;         /* debounced, 0xFF with no board */
+    bool tmag_ready;
+    bool tmag_have_set;     /* an accepted set since boot */
+    float x_mt, y_mt, z_mt; /* last accepted set */
+    uint8_t set_count;      /* its SET_COUNT */
+    uint32_t set_age_ms;
+    uint32_t tmag_n_init, tmag_n_sets, tmag_n_bad, tmag_n_retry;
+    int tmag_last_err;      /* tmag5170_err_t */
+    knob_state_t knob;
+    bool pushed;
+    int16_t enc_steps;      /* pending, not yet consumed by the state machine */
+    bool fascia_have;       /* a TMP122 reading exists */
+    bool fascia_valid;      /* younger than TMP122_STALE_MS */
+    float fascia_c;
+    uint32_t fascia_n_ok, fascia_n_fail;
+    uint32_t exp_resets;    /* ui_exp_watch RESET verdicts (MCP23S08 lost its configuration) */
+    bool test_screen;       /* the bring-up test screen is up */
+} platform_ui_diag_t;
+bool platform_ui_diag(platform_ui_diag_t *out);
+/* Bring-up test screen ("DIAG UI OK", board rev, live buttons and knob) for duration_ms, then the normal
+ * display again; 0 takes it down now. The UI I/O task also ends it on its own after duration_ms. */
+void platform_ui_diag_screen(uint32_t duration_ms);
 
 #endif
