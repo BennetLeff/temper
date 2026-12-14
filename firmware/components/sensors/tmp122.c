@@ -31,7 +31,7 @@ tmp122_status_t tmp122_decode(uint16_t word, float *temp_c)
     return TMP122_OK;
 }
 
-void tmp122_svc_init(tmp122_svc_t *s, uint32_t now_ms)
+void tmp122_svc_init(tmp122_svc_t *s, uint64_t now_ms)
 {
     s->have = false;
     s->temp_c = NAN;
@@ -42,10 +42,10 @@ void tmp122_svc_init(tmp122_svc_t *s, uint32_t now_ms)
     s->n_fail = 0;
 }
 
-void tmp122_svc_update(tmp122_svc_t *s, uint32_t now_ms, bool xfer_ok, uint16_t word)
+void tmp122_svc_update(tmp122_svc_t *s, uint64_t now_ms, bool xfer_ok, uint16_t word)
 {
     /* Before the first conversion completes the register reads 0 C: nothing to judge yet. */
-    if ((uint32_t)(now_ms - s->since_ms) < TMP122_CONV_MAX_MS) return;
+    if ((now_ms - s->since_ms) < TMP122_CONV_MAX_MS) return;
     float t = NAN;
     tmp122_status_t st = xfer_ok ? tmp122_decode(word, &t) : TMP122_ERR_BUS;
     s->last = st;
@@ -59,9 +59,9 @@ void tmp122_svc_update(tmp122_svc_t *s, uint32_t now_ms, bool xfer_ok, uint16_t 
     s->last_good_ms = now_ms;
 }
 
-bool tmp122_svc_get(const tmp122_svc_t *s, uint32_t now_ms, float *temp_c)
+bool tmp122_svc_get(const tmp122_svc_t *s, uint64_t now_ms, float *temp_c)
 {
-    if (!s->have || (uint32_t)(now_ms - s->last_good_ms) >= TMP122_STALE_MS) {
+    if (!s->have || (now_ms - s->last_good_ms) >= TMP122_STALE_MS) {
         *temp_c = NAN;
         return false;
     }
@@ -69,7 +69,7 @@ bool tmp122_svc_get(const tmp122_svc_t *s, uint32_t now_ms, float *temp_c)
     return true;
 }
 
-float tmp122_svc_derate_temp_c(const tmp122_svc_t *s, uint32_t now_ms)
+float tmp122_svc_derate_temp_c(const tmp122_svc_t *s, uint64_t now_ms)
 {
     float t;
     return tmp122_svc_get(s, now_ms, &t) ? t : TMP122_FAILSAFE_HOT_C;

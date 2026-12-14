@@ -120,8 +120,37 @@ static void test_derate_value_fails_closed_hot(void)
     assert(tmp122_svc_derate_temp_c(&s, 2100u) == TMP122_FAILSAFE_HOT_C);
 }
 
+/* A failed sensor may stay connected while the UI continues to answer.
+ * Freshness must survive both a nearby wrap and whole cycles without data. */
+static void test_service_long_outage(void)
+{
+    const uint64_t cycle = UINT64_C(1) << 32;
+    const uint64_t first = cycle - 800u;
+    tmp122_svc_t s;
+    float t;
+    tmp122_svc_init(&s, first - 1000u);
+    tmp122_svc_update(&s, first, true, 0x0C87);
+    assert(tmp122_svc_get(&s, first + TMP122_STALE_MS - 1u, &t) && t == 25.0f);
+    assert(!tmp122_svc_get(&s, first + TMP122_STALE_MS, &t) && isnan(t));
+    for (unsigned cycles = 1; cycles <= 2; ++cycles) {
+        const uint64_t later = first + cycles * cycle;
+        /* Even without intervening polls the old value must stay expired. */
+        assert(!tmp122_svc_get(&s, later, &t) && isnan(t));
+        tmp122_svc_update(&s, later + 704u, false, 0u);
+        assert(!tmp122_svc_get(&s, later + 704u, &t) && isnan(t));
+        assert(tmp122_svc_derate_temp_c(&s, later + 704u) == TMP122_FAILSAFE_HOT_C);
+    }
+    const uint64_t restart = first + 3u * cycle;
+    tmp122_svc_init(&s, restart);
+    tmp122_svc_update(&s, restart + TMP122_CONV_MAX_MS - 1u, true, 0x0007);
+    assert(!tmp122_svc_get(&s, restart + TMP122_CONV_MAX_MS, &t));
+    tmp122_svc_update(&s, restart + TMP122_CONV_MAX_MS, true, 0x3E87);
+    assert(tmp122_svc_get(&s, restart + TMP122_CONV_MAX_MS, &t) && t == 125.0f);
+}
+
 int main(void)
 {
+    test_service_long_outage();
     test_table_v_words_decode_to_their_temperatures();
     test_high_impedance_bits_are_ignored();
     test_lsb_is_one_sixteenth_degree_and_sign_extends();

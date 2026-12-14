@@ -1,0 +1,63 @@
+# Temper RFQ 03 decision log · U27–U33
+
+**13 December 2026, Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
+
+**Keep RFQ 03 unchanged. Hold payment, allocation, substitutions and manufacture.** Two controller parts now show zero in the JLC check. The display still needs a physical fit check. The new diagnostic remains INHIBITED. No order, supplier message, device installation, physical test or release occurred.
+
+## What the previous work established
+
+This continues the 44 entries in `ORDER-DECISIONS.md`. The original file and its dependencies remain in the three Mac worktrees. All 75 local links in that file resolved. The [source list](originals.sha256) pins the decision log, its companion records, the previous addendum, review, patch and board files. The [other inputs](inputs.sha256) identify the quote and diagnostic preparation. Keep the original log unchanged to preserve this replay.
+
+| Previous record | What carries forward | Evidence and limits |
+|---|---|---|
+| P01–P08 | Preserve s56/s57 pricing, assembly exceptions and historical power-stage decisions separately. | Earlier power-board and cross-board documents describe other revisions. They do not authorize an order. |
+| C01–C10 | Use the 343-placement R8-VIA proposal. R8 changed 17 values including R159 to 5.90 kΩ. The J11 revision moved six vias. The final drill map puts 1,326 vias in one fill-and-cap class. | Keep the R8 BOM, CPL and unit Gerbers together. Retain 55 larger plated holes and all unplated holes open. The 342-placement pilot and R7 diagnostic do not match. |
+| U01–U10 | Keep UI-K3 separate from the A1-Q1 tab, preserve the switch, Hall and resistor selections, and use the exact maker and ordering suffix. | The three RFQ jobs specify 3 × 343, 2 × 47 and 4 × 6 placements. Five controllers are fabricated. Only three are assembled. |
+| U11–U17 | Keep the UI window. Preserve the 54 rotation corrections, connector orientation sheets and quote data. | The prior replay reproduced the support miss, archived DRC and orientation reports, six CAM faces, and eight negative CAM controls. No new routing or fresh DRC measurement. JLC still needs to resolve 27 edge flags plus C45, D5 and R75, the U4 origin, U34 stencil, via treatment and through-hole operations. |
+| U18–U21 | Retain the diagnostic status-age correction, pan-probe history checks and OLED retries. | The first combined trial is historical. Its diagnostic hashes apply only to that trial. |
+| U22–U26 | Keep the loose gauge for the disconnected mock-up, paired idle/direction command and startup verification. | The old test reproduced 219 startup and 76 release cases, 132 frame interruptions and 45 host tests. It also identified the residual three-silent-write failure. U26 recorded ten U14 parts. Both of those findings informed the changes below. |
+
+### Recovered files and later conversation
+
+The previous work is identifiable by its contents. The files do not establish which model authored each edit. The original review and subsequent trial both replayed from disk. The saved `temper-tmp122-long-outage.patch` was a separate, unmerged proposal. Its SHA-256 was `9ea61672b029e854ae2b0d255dd502e9d889ce4ed2aa2e1f0b2c91bda10e5252`.
+
+The later conversation described independent button filtering, chip-select masking, 128-byte display writes outside knob polls and a fresh release before Start. I found no separate delivered source tree for that later trial. This branch implements those behaviors with new tests. The earlier report of 800 lost writes is historical. The results below come from this implementation.
+
+## New decisions
+
+All entries below are dated 13 December 2026 in Mexico City. They are engineering trials with no release or substitution approval. References such as “controller U14” identify components. U27–U33 identify decisions.
+
+| ID and affected assembly | Previous choice and change | Evidence and remaining check |
+|---|---|---|
+| U27 · R8-VIA and UI-K3 | U24 relied on three attempts. Mask sensor requests with the two existing chip selects, verify direction and latch, then expose only the intended frame. Require confirmed idle before the next transaction. | [Driver and tests](UI.md) covered 2,400 lost writes in eight bursts, all 132 startup cuts and 30 reported select errors. Verify pin timing, CPU-only reset and OLED behavior with physical captures. |
+| U28 · UI-K3 controls | A noisy input could delay another key. Filter each input independently. Require a confirmed release before each Start. Defer display work on both sensor passes and cap payloads at 128 bytes. | All 21 button/noise combinations and 106 injected OLED transfer failures passed. Capture actual Stop latency under load. |
+| U29 · R8 diagnostic | Retain full boot times for the TMP122 and UI link. A complete 32-bit interval without service could otherwise make an old reading look fresh. Preserve the existing 3,500 ms temperature limit. | [Clock and recovery checks](UI.md) cover a full missing cycle, re-seat and held Start. Diagnostic age display saturates. Confirm scheduling and actual fault behavior on a separately approved fixture. |
+| U30 · R8 diagnostic | Replace U25 hashes for this trial only. Apply the firmware changes once on the verified local R8 preparation. | [46 host targets and two matching builds](build.txt) passed. [Four hashes](images.sha256) identify the output. The original patch must not be stacked on this branch. No image was flashed. |
+| U31 · Controller J3 | A clear P11 and internally consistent history can admit an incorrect temperature. Add an independent resistance comparison and require a second characterized point for the contact-fault study. | [Pan-probe review](signals/README.md) rejected 28 additional synthetic histories. A constructed contact fault exactly matched the healthy 25 °C code. Test real leads and references with a reviewed uncertainty budget. |
+| U32 · UI-K3 and E6 | U22's loose bridge has no retention. Study a round flanged foot fastened to the OLED and reliefs in a copy of the old carrier. Keep all board holes and the cable window. | [Mechanical study](mechanics/README.md) found only 0.60 mm nominal glass clearance. The screws retain the feet on the OLED. Module retention, stiffness, the real harness and J7 extraction remain open. |
+| U33 · R8-VIA supply | U26 showed ten U14 and zero U21. The new check shows zero for both. Add an exact-part sourcing inquiry for U14 and retain the separate U21 G4 pricing request. | [Supply review](parts/README.md) covers 119 job rows and 110 codes. Recheck exact lots, allocation and 124 face-specific loss entries before purchase. Manufacturer and order-code changes require explicit approval. |
+
+## Revision identities
+
+| Input | SHA-256 |
+|---|---|
+| Original order log through U26 | `531b44d5a23d0d22a9655e90b41ff6b672e1bdd15a565bccc62f9926d29ce5c5` |
+| Original RFQ 03 quote-only archive | `8e496ef32ef50aff237feb4780daa034602fcaa299b82836aa8c59498809d09c` |
+| Controller R8-VIA | `6dc18e60b5d52bc079b11284bbcb4ebac08c07a96a4a2a672034d10ab7c0edea` |
+| UI-K3 | `6c56d55e49aab57f9a1e442295cd3f46e9f3c895fcc32295e9ea4c0e7dd9fefa` |
+| Tab A1-Q1 | `5893738d9b5d4676f3735a627afae4935cf3321f162cc9fbd2f098b3e401e6e7` |
+| U30 INHIBITED application | `abb6a135cfa1ef822eeb77fd35a9dd056337c3f2424fbf81d49a7f9beefea5ae` |
+
+## Reproduce the review
+
+Start in the integration checkout. The original Mac root must contain the unpushed order and board files. A clean clone alone lacks those inputs. The script checks the identities first, replays the historic controls on disposable copies, then tests the new work. The expected historical failures are confined to their respective controls. A mismatch stops the replay.
+
+```sh
+root=/Users/bennet/Desktop/temper
+order="$root/worktrees/ps-unified/zapote/power-stage-120v/validation-results/08-manufacturing-package/native-21/owner-items/order"
+sh docs/rfq03/check.sh "$root"
+```
+
+For the two target builds, activate ESP-IDF 5.3.6 and append `--images`. See the [UI environment](UI.md), [KiCad and ngspice requirements](signals/README.md) and [CAD environment](mechanics/README.md). The supply check replays recorded observations. It does not reserve stock or refresh availability.
+
+The original decision log is at `$order/ORDER-DECISIONS.md`. The earlier reviews are in `$order/review-rfq03` and `$order/next-rfq03`. For a future feasibility request, keep the prior `$order/review-rfq03/JLC-ADDENDUM.md` with the unchanged archive and the [new supply questions](parts/JLC-SUPPLY.md). Ask for tooling and panel disposition before committing to components. Reconcile the actual supplier previews, measured stack and instrumented diagnostic evidence against the same revision.

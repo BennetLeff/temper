@@ -88,7 +88,7 @@ void knob_gate_sample(knob_gate_t *g, uint32_t now_ms, bool seated, bool control
 /* STOP for the control task: true while not seated, and once for a latched inhibit. */
 bool knob_gate_take_stop(knob_gate_t *g, uint32_t now_ms);
 bool knob_gate_start_permitted(knob_gate_t *g, uint32_t now_ms);
-/* START for the control task: `pressed` is the debounced button; true only if permitted. */
+/* One START per confirmed release. An accepted press consumes the arm. */
 bool knob_gate_take_start(knob_gate_t *g, uint32_t now_ms, bool pressed);
 
 #ifdef __cplusplus

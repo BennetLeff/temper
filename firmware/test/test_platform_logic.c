@@ -638,7 +638,7 @@ static void test_ui_button_bits(void)
 }
 
 /* U14.2 / U15 / item 6, driven at the 1 kHz poll. */
-static bool run_polls(platform_ui_link_t *l, uint32_t *t, uint32_t from_good_end, bool ok, uint32_t n, bool *stop_seen)
+static bool run_polls(platform_ui_link_t *l, uint64_t *t, uint32_t from_good_end, bool ok, uint32_t n, bool *stop_seen)
 {
     (void)from_good_end;
     bool lost = false;
@@ -652,7 +652,7 @@ static bool run_polls(platform_ui_link_t *l, uint32_t *t, uint32_t from_good_end
 
 static void test_ui_lost_50ms_does_not_stop(void)
 {
-    platform_ui_link_t l; uint32_t t = 1000; bool stop = false;
+    platform_ui_link_t l; uint64_t t = 1000; bool stop = false;
     platform_ui_link_init(&l, t);
     run_polls(&l, &t, 0, true, 20, &stop);
     run_polls(&l, &t, 0, false, 50, &stop); /* 50 ms of failed polls */
@@ -663,7 +663,7 @@ static void test_ui_lost_50ms_does_not_stop(void)
 
 static void test_ui_lost_exactly_100ms_does_not_stop_101_does(void)
 {
-    platform_ui_link_t l; uint32_t t = 0; bool stop = false;
+    platform_ui_link_t l; uint64_t t = 0; bool stop = false;
     platform_ui_link_init(&l, t);
     run_polls(&l, &t, 0, false, 100, &stop); /* 100 ms since the last good read: not "more than" */
     assert(!stop);
@@ -673,7 +673,7 @@ static void test_ui_lost_exactly_100ms_does_not_stop_101_does(void)
 
 static void test_ui_lost_over_100ms_stops_and_recovery_does_not_restart(void)
 {
-    platform_ui_link_t l; uint32_t t = 5000; bool stop = false;
+    platform_ui_link_t l; uint64_t t = 5000; bool stop = false;
     platform_ui_link_init(&l, t);
     assert(run_polls(&l, &t, 0, false, 150, &stop));
     assert(stop);
@@ -690,7 +690,7 @@ static void test_ui_lost_short_outage_between_samples_still_reported(void)
 {
     /* The control task only samples take_stop() every few ms; a loss that has latched and recovered in
      * between must still be reported once. */
-    platform_ui_link_t l; uint32_t t = 0; bool unused = false;
+    platform_ui_link_t l; uint64_t t = 0; bool unused = false;
     platform_ui_link_init(&l, t);
     for (uint32_t i = 0; i < 120; i++) { t++; (void)platform_ui_link_poll(&l, t, false, UI_LOST_STOP_MS); }
     (void)unused;
@@ -705,7 +705,7 @@ static void test_ui_lost_short_outage_between_samples_still_reported(void)
  * is bad, and is reported once more after the board is re-configured. */
 static void test_ui_expander_reset_latches_stop(void)
 {
-    platform_ui_link_t l; uint32_t t = 100; bool stop = false;
+    platform_ui_link_t l; uint64_t t = 100; bool stop = false;
     platform_ui_link_init(&l, t);
     run_polls(&l, &t, 0, true, 10, &stop);
     assert(!stop);
@@ -720,12 +720,61 @@ static void test_ui_expander_reset_latches_stop(void)
 
 static void test_ui_lost_clock_wrap(void)
 {
-    platform_ui_link_t l; uint32_t t = 0xFFFFFFC0u; bool stop = false;
+    platform_ui_link_t l; uint64_t t = 0xFFFFFFC0u; bool stop = false;
     platform_ui_link_init(&l, t);
     run_polls(&l, &t, 0, false, 100, &stop);
     assert(!stop);
     run_polls(&l, &t, 0, false, 1, &stop);
     assert(stop);
+}
+
+static void test_independent_button_runs(void)
+{
+    for (unsigned button = 0; button < 3; ++button) {
+        for (unsigned noise = 0; noise < 8; ++noise) {
+            if (button == noise) continue;
+            platform_debounce_t d;
+            platform_debounce_init(&d);
+            const unsigned mask = 1u << button;
+            for (unsigned phase = 0; phase < 2; ++phase) {
+                for (unsigned n = 0; n < UI_DEBOUNCE_POLLS; ++n) {
+                    uint8_t raw = (uint8_t)(0xffu ^ (phase ? 0u : mask) ^ ((n & 1u) << noise));
+                    uint8_t result = platform_debounce_step(&d, raw, UI_DEBOUNCE_POLLS);
+                    bool pressed = (result & mask) == 0;
+                    assert(pressed == (phase ? n + 1 < UI_DEBOUNCE_POLLS : n + 1 == UI_DEBOUNCE_POLLS));
+                }
+            }
+        }
+    }
+}
+
+static void test_release_requires_observed_inputs(void)
+{
+    platform_debounce_t d;
+    platform_debounce_init(&d);
+    for (unsigned i = 0; i < 14; ++i) platform_debounce_step(&d, 0xff, 15);
+    assert(!platform_debounce_released(&d, 7, 15));
+    platform_debounce_gap(&d);
+    for (unsigned i = 0; i < 14; ++i) platform_debounce_step(&d, 0xff, 15);
+    assert(!platform_debounce_released(&d, 7, 15));
+    for (unsigned i = 0; i < 300; ++i) platform_debounce_step(&d, 0xff, 15);
+    assert(platform_debounce_released(&d, 7, 255));
+    platform_debounce_step(&d, 0xfe, 15);
+    assert(!platform_debounce_released(&d, 7, 15));
+    assert(platform_debounce_step(&d, 0xfd, 0) == 0xfd);
+    platform_debounce_gap(&d);
+    assert(d.stable == 0xfd);
+}
+
+static void test_first_good_poll_after_stall_latches_stop(void)
+{
+    platform_ui_link_t l;
+    platform_ui_link_init(&l, UINT32_MAX - 50u);
+    assert(!platform_ui_link_poll(&l, (uint64_t)UINT32_MAX + 51u, true, 100u));
+    assert(platform_ui_link_take_stop(&l));
+    assert(!platform_ui_link_take_stop(&l));
+    assert(platform_ui_link_poll(&l, l.last_good_ms + (1ULL << 32) + 1u, false, 100u));
+    assert(platform_ui_link_take_stop(&l));
 }
 
 int main(void)
@@ -757,6 +806,9 @@ int main(void)
     TEST(test_display_text);
     TEST(test_oled_framebuffer);
     TEST(test_debounce);
+    TEST(test_independent_button_runs);
+    TEST(test_release_requires_observed_inputs);
+    TEST(test_first_good_poll_after_stall_latches_stop);
     TEST(test_quadrature);
     TEST(test_buzzer);
     TEST(test_ui_spi_clocks);

@@ -49,25 +49,26 @@ const char *tmp122_status_name(tmp122_status_t st);
 /* Decode one 16-bit frame. *temp_c = NaN unless TMP122_OK. */
 tmp122_status_t tmp122_decode(uint16_t word, float *temp_c);
 
-/* 1 Hz service: latest valid reading, its age, and the fail-closed derate value. */
+/* Use a monotonic 64-bit millisecond clock throughout, including reads.
+ * The last successful sample can predate an entire 32-bit clock cycle. */
 typedef struct {
     bool have;              /* a valid reading exists */
     float temp_c;
-    uint32_t last_good_ms;
-    uint32_t since_ms;      /* (re)acquire time of the UI board: the TMP122 power-up reference */
+    uint64_t last_good_ms;
+    uint64_t since_ms;      /* (re)acquire time of the UI board: the TMP122 power-up reference */
     tmp122_status_t last;   /* status of the latest poll */
     uint32_t n_ok, n_fail;
 } tmp122_svc_t;
 
 /* (Re)start: the UI board (and the TMP122 with it) may have just powered up; reads within
  * TMP122_CONV_MAX_MS of now_ms are discarded (they would read 0 C). Drops any old reading. */
-void tmp122_svc_init(tmp122_svc_t *s, uint32_t now_ms);
+void tmp122_svc_init(tmp122_svc_t *s, uint64_t now_ms);
 /* One poll: xfer_ok = the qualified 16-bit transfer completed; word = what it read. */
-void tmp122_svc_update(tmp122_svc_t *s, uint32_t now_ms, bool xfer_ok, uint16_t word);
+void tmp122_svc_update(tmp122_svc_t *s, uint64_t now_ms, bool xfer_ok, uint16_t word);
 /* Latest reading if it is younger than TMP122_STALE_MS; otherwise false and *temp_c = NaN. */
-bool tmp122_svc_get(const tmp122_svc_t *s, uint32_t now_ms, float *temp_c);
+bool tmp122_svc_get(const tmp122_svc_t *s, uint64_t now_ms, float *temp_c);
 /* The reading, or TMP122_FAILSAFE_HOT_C when tmp122_svc_get() has none (fail closed = hot). */
-float tmp122_svc_derate_temp_c(const tmp122_svc_t *s, uint32_t now_ms);
+float tmp122_svc_derate_temp_c(const tmp122_svc_t *s, uint64_t now_ms);
 
 #ifdef __cplusplus
 }

@@ -1,0 +1,57 @@
+C31	GRM31C5C1H104JA01L	1=rtd_sense_p	2=rtd_sense_n
+C38	GRM31C5C1H104JA01L	1=rtd_sense_p_mid	2=rtd_sense_n_mid
+C39	C0603C102J5GACTU	1=rtd_sense_p	2=selv_gnd
+C40	C0603C102J5GACTU	1=rtd_sense_n	2=selv_gnd
+C41	GRM1885C1H103JA01D	1=rtd_pan.low_window-inp	2=selv_gnd
+C42	CC0603KRX7R9BB224	1=rtd_force_p	2=selv_gnd
+C43	CC0603KRX7R9BB224	1=rtd_sense_p_ext	2=selv_gnd
+C44	CC0603KRX7R9BB224	1=rtd_sense_n_ext	2=selv_gnd
+C45	CC0603KRX7R9BB224	1=rtd_force_n	2=selv_gnd
+C59	CC0603KRX7R9BB104	1=RUNAWAY_TH	2=selv_gnd
+D2	ESD5Z3.3T1G	1=rtd_force_p	2=selv_gnd
+D3	ESD5Z3.3T1G	1=rtd_sense_p_ext	2=selv_gnd
+D4	ESD5Z3.3T1G	1=rtd_sense_n_ext	2=selv_gnd
+D5	ESD5Z3.3T1G	1=rtd_force_n	2=selv_gnd
+J3	B4B-XH-A(LF)(SN)	1=rtd_force_p	2=rtd_sense_p_ext	3=rtd_sense_n_ext	4=rtd_force_n
+R39	PTFR0805B430RN9	1=p1	2=refin_n
+R40	RC0603FR-07499KL	1=rtd_sense_p_ext	2=p1
+R41	RC0603FR-07499KL	1=rtd_sense_n_ext	2=p1
+R42	RC0603FR-0733RL	1=RTD_SCK	2=rtd_pan.adc-sclk
+R43	RC0603FR-0733RL	1=RTD_SDI	2=rtd_pan.adc-sdi
+R44	RC0603FR-0733RL	1=RTD_CS_N	2=rtd_pan.adc-cs_n
+R45	RC0603FR-0733RL	1=rtd_pan.adc-sdo	2=RTD_SDO
+R46	BLM18AG121SN1D	1=v3v3	2=RTD_AVDD
+R47	RT0603BRD0761K9L	1=vbias	2=inn
+R48	ERA-3AEB103V	1=inn	2=rtd_sense_n_ext
+R49	ERA-3AEB5901V	1=vbias	2=rtd_pan.r_high_top-inp
+R50	ERA-3AEB103V	1=rtd_pan.r_high_top-inp	2=selv_gnd
+R51	RC0603FR-07100KL	1=rtd_sense_p_ext	2=rtd_pan.low_window-inp
+R52	RC0603FR-07100KL	1=y	2=selv_gnd
+R53	RT0603BRD0716K5L	1=RTD_AVDD	2=sense
+R54	ERA-3AEB103V	1=sense	2=selv_gnd
+R55	RC0603FR-0710KL	1=v3v3	2=RTD_RAIL_OK
+R56	RC0603FR-0710KL	1=v3v3	2=line
+R57	RT0603BRD071KL	1=rtd_sense_p_ext	2=rtd_sense_p_mid
+R58	RT0603BRD071KL	1=rtd_sense_n_ext	2=rtd_sense_n_mid
+R59	RT0603BRD071KL	1=rtd_sense_p_mid	2=rtd_sense_p
+R60	RT0603BRD071KL	1=rtd_sense_n_mid	2=rtd_sense_n
+R65	RC0603FR-0710KL	1=v3v3	2=line
+R66	RC0603FR-0710KL	1=v3v3	2=RUNAWAY_FAULT
+R76	RT0603BRD0720KL	1=p1	2=RUNAWAY_TH
+R77	RT0603BRD0710KL	1=RUNAWAY_TH	2=rtd_sense_n_ext
+U10	TLV3201AIDBVR	1=RUNAWAY_RTD	2=selv_gnd	3=rtd_pan.low_window-inp	4=RUNAWAY_TH	5=v3v3
+U20	SN74LVC1G74DCUR	1=reset_clock	2=v3v3	3=latched_fault	4=selv_gnd	5=PERMIT_LATCH	6=all_good	7=v3v3	8=v3v3
+U22	74HC30PW,118	1=ocp_healthy	2=ovp_healthy	3=hs_healthy	4=coil_healthy	5=rtd_healthy	6=runaway_healthy	7=selv_gnd	8=any_fault	9=nc9	10=nc10	11=aux_healthy	12=common_good	13=nc13	14=v3v3
+U23	SN74LVC14ADR	1=bus_fault	2=ocp_healthy	3=CAP_FAULT	4=ovp_healthy	5=HS_FAULT	6=hs_healthy	7=selv_gnd	8=coil_healthy	9=COIL_FAULT	10=rtd_healthy	11=line	12=runaway_healthy	13=RUNAWAY_FAULT	14=v3v3
+U24	SN74LVC14ADR	1=RAIL_FAULT	2=aux_healthy	3=any_fault	4=all_good	5=IL_RESET_N	6=reset_clock	7=selv_gnd	8=live_n	9=SENSOR_LIVE	10=live_buf	11=live_n	12=y6	13=selv_gnd	14=v3v3
+U29	REF2025AIDDCR	1=vbias	2=selv_gnd	3=v3v3	4=v3v3	5=vref
+U30	MAX31865AAP+T	1=RTD_DRDY	2=v3v3	3=RTD_AVDD	4=p1	5=p1	6=refin_n	7=refin_n	8=rtd_force_p	9=selv_gnd	10=rtd_sense_p	11=rtd_sense_n	12=rtd_force_n	13=selv_gnd	14=rtd_pan.adc-sdi	15=rtd_pan.adc-sclk	16=rtd_pan.adc-cs_n	17=rtd_pan.adc-sdo	18=selv_gnd	19=selv_gnd	20=rtd_pan.adc-nc3
+U31	TLV3201AIDBVR	1=rtd_pan.low_window-out	2=selv_gnd	3=rtd_pan.low_window-inp	4=inn	5=RTD_AVDD
+U32	TLV3201AIDBVR	1=rtd_pan.high_window-out	2=selv_gnd	3=rtd_pan.r_high_top-inp	4=rtd_pan.low_window-inp	5=RTD_AVDD
+U33	SN74LVC1G08QDBVRQ1	1=rtd_pan.low_window-out	2=rtd_pan.high_window-out	3=selv_gnd	4=y	5=RTD_AVDD
+U34	TPS389001DSER	1=sense	2=selv_gnd	3=v3v3	4=v3v3	5=rtd_pan.rail_monitor-ct	6=RTD_RAIL_OK
+U35	SN74LVC1G38DBVR	1=y	2=RTD_RAIL_OK	3=selv_gnd	4=line	5=v3v3
+U4	ESP32-S3-WROOM-1U-N8	1=selv_gnd	2=v3v3	3=MCU_EN	4=pwm_ha_mcu	5=pwm_la_mcu	6=HS_ADC	7=COIL_ADC	8=pwm_hb_mcu	9=pwm_lb_mcu	10=IL_RESET_N	11=IL_WDI	12=BAY_ADC	13=USB_DN	14=USB_DP	15=FAN_TACH	16=FAN_PWM	17=RIM_ADC	18=RTD_CS_N	19=RTD_SCK	20=RTD_SDO	21=RTD_SDI	22=RUN_EN	23=BUS_FAULT_RB	24=UI_CS_OLED_N	25=UI_CS_EXP_N	26=UI_DC	27=I2C_SCL_BOOT	28=BIAS_GOOD_RB	29=PERMIT_RB	30=I2C_SDA	31=CT_ZC_MCU	32=LINE_ZC_MCU	33=UI_SCK	34=UI_MOSI	35=EXT_ADC_CS_N	36=UI_MISO	37=UART0_TX	38=VBUS_ADC	39=CT_MON_ADC	40=selv_gnd	41=selv_gnd
+U41	SN74LVC1G32DBVR	1=RUNAWAY_RTD	2=RIM_HOT	3=selv_gnd	4=RUNAWAY_FAULT	5=v3v3
+U8	TCA9555PWR	1=int	2=selv_gnd	3=selv_gnd	4=CM_HA_OK_RB	5=CM_LA_OK_RB	6=RAIL_OK_RB	7=p03	8=p04	9=RTD2_DRDY	10=RTD2_CS_N	11=RTD_DRDY	12=selv_gnd	13=LATCHED_FAULT_RB	14=RTD_FAULT_RB	15=HS_FAULT_RB	16=COIL_FAULT_RB	17=SUP_RUN_OK_RB	18=FAN_OFF	19=BLW_PG	20=FAN2_ALERT	21=selv_gnd	22=I2C_SCL_BOOT	23=I2C_SDA	24=v3v3
+U9	SN74LVC244APWR	1=selv_gnd	2=permit	3=COIL_FAULT_RB	4=bus_fault	5=HS_FAULT_RB	6=wdt_good	7=RTD_FAULT_RB	8=RAIL_OK	9=LATCHED_FAULT_RB	10=selv_gnd	11=latched_fault	12=RAIL_OK_RB	13=line	14=SUP_RUN_OK_RB	15=HS_FAULT	16=BUS_FAULT_RB	17=COIL_FAULT	18=PERMIT_RB	19=selv_gnd	20=v3v3

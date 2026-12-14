@@ -639,6 +639,17 @@ target_include_directories(test_ui_qual PRIVATE ../components/platform/include .
 target_compile_options(test_ui_qual PRIVATE -UNDEBUG -Wall -Wextra -Werror)
 add_test(NAME ui_qual_tests COMMAND test_ui_qual)
 
+# Run the actual UI task against GPIO/SPI doubles, including the sensor register model.
+add_executable(test_ui_transport test_ui_transport.c ../components/platform/ui_qual.c
+    ../components/platform/platform_logic.c ../components/sensors/tmag5170.c
+    ../components/sensors/knob.c ../components/sensors/tmp122.c)
+target_include_directories(test_ui_transport PRIVATE ../components/platform/include ../main/platform
+    ../main ../components/sensors/include ../components/hal/include ../components/power/include ..)
+target_compile_features(test_ui_transport PRIVATE c_std_11)
+target_link_libraries(test_ui_transport m)
+target_compile_options(test_ui_transport PRIVATE -UNDEBUG -Wall -Wextra -Werror)
+add_test(NAME ui_transport_tests COMMAND test_ui_transport)
+
 # Bench bring-up console (pure, components/platform/diag_cmd.c): the "diag ..." parser and its
 # non-interference with "rtdcal ...", the RUN_EN-low + non-heating gate, the self-expiring overrides, and
 # the blower / face-fan mapping. Fault injection: mutants_diag_cmd.py.

@@ -31,6 +31,38 @@ uint8_t ui_qual_olat_select(ui_qual_dev_t dev, bool buzzer_on)
     return v;
 }
 
+/* A local SPI completion does not acknowledge the latch. Send independent
+ * transactions, including on error. A burst of two lost writes still leaves
+ * one idle command. A reported fault blocks normal traffic until readback. */
+static bool idle_locked(const ui_qual_ops_t *ops, uint8_t idle)
+{
+    bool ok = true;
+    for (unsigned i = 0; i < 3u; ++i) {
+        if (!ops->exp_write(ops->ctx, MCP23S08_OLAT, idle)) ok = false;
+    }
+    if (!ok && ops->guard) {
+        ops->guard->idle = idle;
+        ops->guard->pending = true;
+    }
+    return ok;
+}
+
+static bool matches_locked(const ui_qual_ops_t *ops, uint8_t reg, uint8_t expected)
+{
+    uint8_t value = 0;
+    return ops->exp_read(ops->ctx, reg, &value) && value == expected;
+}
+
+bool ui_qual_recover_locked(const ui_qual_ops_t *ops)
+{
+    if (!ops || !ops->guard) return false;
+    if (!ops->guard->pending) return true;
+    uint8_t idle = ops->guard->idle;
+    if (!idle_locked(ops, idle) || !matches_locked(ops, MCP23S08_OLAT, idle)) return false;
+    ops->guard->pending = false;
+    return true;
+}
+
 bool ui_qual_transfer(const ui_qual_ops_t *ops, ui_qual_dev_t dev, bool buzzer_on, const uint8_t *tx,
                       uint8_t *rx)
 {
@@ -38,14 +70,24 @@ bool ui_qual_transfer(const ui_qual_ops_t *ops, ui_qual_dev_t dev, bool buzzer_o
     if (!ops || bits == 0u || !tx || !rx) return false;
     if (!ops->bus_lock(ops->ctx)) return false;
 
-    bool ok = ops->exp_write(ops->ctx, MCP23S08_OLAT, ui_qual_olat_select(dev, buzzer_on));
+    /* Both readbacks run behind the physical select mask. A dropped request
+     * must not clock an unintended frame. Reject reset-to-input as well. */
+    uint8_t select = ui_qual_olat_select(dev, buzzer_on);
+    bool ok = ops->exp_write(ops->ctx, MCP23S08_OLAT, select) &&
+              matches_locked(ops, MCP23S08_IODIR, UI_EXP_IODIR) &&
+              matches_locked(ops, MCP23S08_OLAT, select);
     if (ok) {
         ops->delay_us(ops->ctx, UI_QUAL_SETTLE_US);
         ok = ops->xfer_nocs(ops->ctx, tx, rx, bits);
         ops->delay_us(ops->ctx, UI_QUAL_SETTLE_US);
     }
     /* Release whatever happened above: a failed select write may still have landed. */
-    bool released = ops->exp_write(ops->ctx, MCP23S08_OLAT, ui_qual_olat_idle(buzzer_on));
+    uint8_t idle = ui_qual_olat_idle(buzzer_on);
+    bool released = idle_locked(ops, idle) && matches_locked(ops, MCP23S08_OLAT, idle);
+    if (!released && ops->guard) {
+        ops->guard->idle = idle;
+        ops->guard->pending = true;
+    }
     ops->bus_unlock(ops->ctx);
     return ok && released;
 }
@@ -53,18 +95,31 @@ bool ui_qual_transfer(const ui_qual_ops_t *ops, ui_qual_dev_t dev, bool buzzer_o
 bool ui_qual_exp_configure(const ui_qual_ops_t *ops)
 {
     if (!ops || !ops->bus_lock(ops->ctx)) return false;
-    uint8_t iodir = 0, gppu = 0, olat = 0;
-    /* OLAT first (GP3, GP7 high, buzzer off), so no output ever starts at the wrong level. */
-    bool ok = ops->exp_write(ops->ctx, MCP23S08_IOCON, 0x00u) &&
-              ops->exp_write(ops->ctx, MCP23S08_OLAT, ui_qual_olat_idle(false)) &&
+    const uint8_t idle = ui_qual_olat_idle(false);
+
+    /* The MCU can reboot while the expander retains an earlier selection.
+     * Issue idle even on an IOCON transport failure. Verify polarity too:
+     * stale IPOL could invert a button. Read OLAT last before enabling. */
+    bool setup = ops->exp_write(ops->ctx, MCP23S08_IOCON, 0x00u);
+    bool ok = idle_locked(ops, idle) && setup &&
               ops->exp_write(ops->ctx, MCP23S08_IPOL, 0x00u) &&
               ops->exp_write(ops->ctx, MCP23S08_GPPU, UI_EXP_GPPU) &&
-              ops->exp_write(ops->ctx, MCP23S08_IODIR, UI_EXP_IODIR) &&
-              ops->exp_read(ops->ctx, MCP23S08_IODIR, &iodir) && ops->exp_read(ops->ctx, MCP23S08_GPPU, &gppu) &&
-              ops->exp_read(ops->ctx, MCP23S08_OLAT, &olat);
+              matches_locked(ops, MCP23S08_IOCON, 0x00u) &&
+              matches_locked(ops, MCP23S08_IPOL, 0x00u) &&
+              matches_locked(ops, MCP23S08_GPPU, UI_EXP_GPPU) &&
+              matches_locked(ops, MCP23S08_OLAT, idle);
+    if (ok) {
+        /* The ESP32 sends idle and direction in a single CS window.
+         * Still restore idle BEFORE the next read even if
+         * the write reported failure. GPPU recheck catches that reset. */
+        bool enabled = ops->exp_write(ops->ctx, MCP23S08_IODIR, UI_EXP_IODIR);
+        ok = idle_locked(ops, idle) && enabled &&
+             matches_locked(ops, MCP23S08_IODIR, UI_EXP_IODIR) &&
+             matches_locked(ops, MCP23S08_GPPU, UI_EXP_GPPU) &&
+             matches_locked(ops, MCP23S08_OLAT, idle);
+    }
     ops->bus_unlock(ops->ctx);
-    /* An absent board reads 0xFF on every register (MISO pull-up), which never matches. */
-    return ok && iodir == UI_EXP_IODIR && gppu == UI_EXP_GPPU && olat == ui_qual_olat_idle(false);
+    return ok;
 }
 
 ui_exp_verdict_t ui_exp_watch_step(ui_exp_watch_t *w, bool read_ok, uint8_t iodir)

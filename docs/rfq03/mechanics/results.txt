@@ -1,0 +1,33 @@
+Opposing bearing patch radii >= 0.490 mm (rounded)
+axis 49.4 71
+ui-NPTH.drl          7  gap >= 8.800 mm
+ui-PTH.drl         157  gap >= 3.758 mm
+top mask            86  gap >= 4.425 mm
+ink strokes+fills  469  gap >= 2.403 mm
+front bodies        14  gap >= 4.502 mm
+axis 49.4 33
+ui-NPTH.drl          7  gap >= 4.650 mm
+ui-PTH.drl         157  gap >= 14.320 mm
+top mask            86  gap >= 4.650 mm
+ink strokes+fills  469  gap >= 13.380 mm
+front bodies        14  gap >= 13.550 mm
+axis 132.6 71
+ui-NPTH.drl          7  gap >= 16.272 mm
+ui-PTH.drl         157  gap >= 1.200 mm
+top mask            86  gap >= 12.800 mm
+ink strokes+fills  469  gap >= 11.133 mm
+front bodies        14  gap >= 13.200 mm
+axis 132.6 33
+ui-NPTH.drl          7  gap >= 4.650 mm
+ui-PTH.drl         157  gap >= 14.320 mm
+top mask            86  gap >= 4.650 mm
+ink strokes+fills  469  gap >= 13.380 mm
+front bodies        14  gap >= 13.550 mm
+Rear budget 0.40, penetration min 2.80, tip reserve min 1.70, insulated gap min 1.50 mm
+Grip projection over C1, depth 1.335 mm
+Grip projection over C11, depth 0.885 mm
+Grip projection over C2, depth 0.885 mm
+Grip projection over R23, depth 0.535 mm
+Grip projection over U4, depth 1.635 mm
+Grip projection over U5, depth 1.635 mm
+J7 grip starting 2 mm off STEP Z0, model clearance 0.365 mm

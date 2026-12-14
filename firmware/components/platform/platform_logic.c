@@ -283,24 +283,34 @@ void platform_oled_render(uint8_t *fb, const char *line1, const char *line2)
 void platform_debounce_init(platform_debounce_t *d)
 {
     memset(d, 0, sizeof *d);
+    d->stable = 0xFFu; /* Active low. Initial state is not evidence of release. */
+}
+
+void platform_debounce_gap(platform_debounce_t *d)
+{
+    memset(d->run, 0, sizeof d->run);
+}
+
+bool platform_debounce_released(const platform_debounce_t *d, uint8_t mask, uint8_t polls)
+{
+    if ((d->stable & d->candidate & mask) != mask) return false;
+    for (unsigned i = 0; i < 8; ++i)
+        if ((mask & (1u << i)) && d->run[i] < (polls ? polls : 1u)) return false;
+    return true;
 }
 
 uint8_t platform_debounce_step(platform_debounce_t *d, uint8_t raw, uint8_t polls)
 {
     if (polls == 0) polls = 1;
-    if (!d->primed) {
-        /* The first read only starts a run: nothing is reported pressed until it has repeated. */
-        d->primed = true;
-        d->stable = 0xFFu; /* active-low inputs: all released */
-        d->candidate = raw;
-        d->run = 1;
-    } else if (raw == d->candidate) {
-        if (d->run < 0xFFu) d->run++;
-    } else {
-        d->candidate = raw;
-        d->run = 1;
+    /* A bouncing switch, ALERT or the buzzer must not defer another input. */
+    for (unsigned i = 0; i < 8; ++i) {
+        const uint8_t bit = (uint8_t)(1u << i);
+        if ((raw ^ d->candidate) & bit) d->run[i] = 0;
+        if (d->run[i] < UINT8_MAX) ++d->run[i];
+        if (d->run[i] >= polls)
+            d->stable = (uint8_t)((d->stable & ~bit) | (raw & bit));
     }
-    if (d->run >= polls) d->stable = d->candidate;
+    d->candidate = raw;
     return d->stable;
 }
 
@@ -363,29 +373,28 @@ bool platform_buzzer_output(platform_buzzer_t *b, uint32_t now_ms)
 }
 
 /* ---------------------------------------------------------------- UI link supervision */
-void platform_ui_link_init(platform_ui_link_t *l, uint32_t now_ms)
+void platform_ui_link_init(platform_ui_link_t *l, uint64_t now_ms)
 {
     l->last_good_ms = now_ms;
     l->ok = true;
     l->stop_latched = false;
 }
 
-bool platform_ui_link_poll(platform_ui_link_t *l, uint32_t now_ms, bool ok, uint32_t lost_ms)
+bool platform_ui_link_poll(platform_ui_link_t *l, uint64_t now_ms, bool ok, uint32_t lost_ms)
 {
+    /* A good first read after a scheduler stall must not erase the gap. */
+    bool expired = now_ms - l->last_good_ms > lost_ms;
+    if (expired) l->stop_latched = true;
     if (ok) {
         l->last_good_ms = now_ms;
         l->ok = true;
         return false;
     }
     l->ok = false;
-    if ((uint32_t)(now_ms - l->last_good_ms) > lost_ms) {
-        l->stop_latched = true;
-        return true;
-    }
-    return false;
+    return expired;
 }
 
-void platform_ui_link_reacquired(platform_ui_link_t *l, uint32_t now_ms)
+void platform_ui_link_reacquired(platform_ui_link_t *l, uint64_t now_ms)
 {
     l->last_good_ms = now_ms;
     l->ok = true;

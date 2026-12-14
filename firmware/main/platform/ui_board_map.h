@@ -51,18 +51,15 @@
  * Mode 0 suits all three (SSD1322 samples SDIN on SCLK rising edges; MCP23S08 modes 0,0 / 1,1). */
 #define UI_OLED_SPI_CLOCK_HZ 8000000
 #define UI_EXP_SPI_CLOCK_HZ  5000000 /* expander (U13); never above this */
-/* U21 item 2: CS_EXP# stays low >= 3 bit cycles (600 ns at 5 MHz) after the last clock, so a GP output
- * (valid up to TGPOV = 500 ns after the data clock) has settled before CS_EXP# rises; without it a late
- * GP edge gives the sensor a zero-clock select pulse of up to 355 ns. */
-#define UI_EXP_CS_POSTTRANS_CYCLES 3
+/* Manual CS overlap and post-clock hold. U21 requires >= 600 ns after the last clock. */
+#define UI_CS_HOLD_US 1u
 /* Qualified frames (no hardware CS, U21 step 5): TMAG5170 at <= 2.5 MHz (U22 cap; 1 MHz first, until a
  * scope check of the sensor's MISO eye) and the TMP122 (<= 5 MHz) share this one device configuration. */
 #define UI_QUAL_SPI_CLOCK_HZ 1000000
 #define UI_SPI_MODE       0
-/* Frame writes in <= 512-byte chunks, one per UI poll, so input polling is never starved (C26;
- * the SPI3 bus is created with max_transfer_sz = 512 in controller_board_esp32.c). */
-#define UI_FRAME_CHUNK    512u
-#define UI_POLL_PERIOD_MS 1u    /* C26: the expander is polled at >= 1 kHz */
+/* At most one 128 us payload per non-sensor poll at 8 MHz. */
+#define UI_FRAME_CHUNK    128u
+#define UI_POLL_PERIOD_MS 1u    /* Requested cadence. Verify actual intervals on the target. */
 #define UI_DEBOUNCE_POLLS 15u   /* 15 ms of identical reads: APEM contact bounce is 10 ms (U8, U14.1) */
 #define UI_FRAME_MIN_MS   50u   /* at most 20 screen updates per second */
 #define UI_PRESENCE_MS    1000u /* re-acquire (re-configure) a lost UI board once a second */

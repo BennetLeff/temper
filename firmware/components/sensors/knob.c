@@ -179,6 +179,7 @@ bool knob_gate_start_permitted(knob_gate_t *g, uint32_t now_ms)
 bool knob_gate_take_start(knob_gate_t *g, uint32_t now_ms, bool pressed)
 {
     if (!pressed || !knob_gate_start_permitted(g, now_ms)) return false;
+    g->armed = false; /* One accepted Start consumes the confirmed release. */
     g->stop_pending = false;
     return true;
 }

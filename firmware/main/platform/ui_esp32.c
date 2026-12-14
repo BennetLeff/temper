@@ -17,15 +17,20 @@
  * control loop never waits on the UI bus. The SPI3 bus itself is created by ctrl_board_init()
  * (controller_board_esp32.c, SCK 40 / MOSI 41 / MISO 44, MISO pulled up).
  *
- * Fail-safe behaviour: with no UI board (or one that stops answering) every button reads
- * released and test_display_communication() fails; nothing here can cause heating.
+ * Inhibited diagnostic only. A missing board suppresses Start and requests Stop.
+ * Pin levels, pulse widths and worst-case scheduling still require hardware evidence.
  */
-#if defined(ESP_PLATFORM)
+#if defined(ESP_PLATFORM) || defined(TEMPER_UI_HOST_TEST)
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
+#ifndef TEMPER_UI_HOST_TEST
+#include "sdkconfig.h"
+#if !CONFIG_TEMPER_POWER_HW_BINDING || !CONFIG_TEMPER_POWER_MODE_INHIBITED || CONFIG_TEMPER_POWER_MODE_BENCH || CONFIG_TEMPER_POWER_MODE_COMMISSIONED
+#error "RFQ03 UI trial requires INHIBITED hardware binding"
+#endif
 #include "driver/gpio.h"
 #include "driver/spi_master.h"
 #include "esp_log.h"
@@ -34,6 +39,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
+#endif
 
 #include "controller_pins.h"
 #include "platform_esp32.h"
@@ -46,13 +52,17 @@
 #include "tmp122.h"
 #include "diag_cmd.h"
 
-/* U21 item 2: CS_EXP# held >= 600 ns after the last clock; U22: sensor frames <= 2.5 MHz. */
-_Static_assert(UI_EXP_CS_POSTTRANS_CYCLES >= 3, "U21: cs_ena_posttrans >= 3 bit cycles");
-_Static_assert((long long)UI_EXP_CS_POSTTRANS_CYCLES * 1000000000LL >= 600LL * UI_EXP_SPI_CLOCK_HZ,
-               "U21: CS_EXP# must stay low >= 600 ns after the last clock");
+_Static_assert(UI_CS_HOLD_US * 1000u >= 600u, "U21: post-clock hold");
+_Static_assert(UI_FRAME_CHUNK <= 128u && UI_FRAME_CHUNK > 0u, "UI per-poll payload");
 _Static_assert(UI_QUAL_SPI_CLOCK_HZ <= 2500000, "U22: TMAG5170 frames at <= 2.5 MHz");
 
 extern uint32_t get_time_ms(void); /* platform_esp32.c */
+
+/* Keep the full boot clock for sample ages, even across long UI outages. */
+static uint64_t ui_now_ms(void)
+{
+    return (uint64_t)esp_timer_get_time() / 1000u;
+}
 
 static const char *TAG = "ui";
 
@@ -61,6 +71,7 @@ static SemaphoreHandle_t s_bus;                      /* the UI bus lock: every S
 static StaticSemaphore_t s_bus_buf;
 static portMUX_TYPE s_mux = portMUX_INITIALIZER_UNLOCKED;
 static bool s_init_done;
+static bool s_oled_boot_failed; /* written before creating ui_io_task, then read once at task start */
 #define UI_BUS_LOCK_TIMEOUT_MS 20u
 
 /* Shared with the control task (s_mux). */
@@ -95,10 +106,52 @@ static uint32_t s_exp_resets;        /* UI task: MCP23S08 reset verdicts, for th
 #define UI_BUTTONS_MASK (UI_BIT_BTN_START | UI_BIT_BTN_STOP | UI_BIT_BTN_BACK)
 
 /* ---------------------------------------------------------------- UI bus lock */
+static ui_qual_guard_t s_qual_guard;
+static const ui_qual_ops_t s_qops;
+static bool s_cs_fault; /* Stop all SPI clocks on a reported GPIO failure. */
+
+/* RFQ03 U9/U10: either low CS masks both sensor requests. Park with OLED
+ * low, SCLK idle and EXP high. Change ownership with an overlap at zero
+ * clocks. The OLED sees no expander clocks and the expander sees a fresh
+ * falling edge even on retries. The two existing pins are software CS. */
+static bool cs_level(gpio_num_t pin, unsigned level)
+{
+    if (s_cs_fault) return false;
+    if (gpio_set_level(pin, level) == ESP_OK) {
+        esp_rom_delay_us(UI_CS_HOLD_US);
+        return true;
+    }
+    s_cs_fault = true;
+    (void)gpio_set_level(CTRL_GPIO_UI_CS_OLED_N, 0);
+    (void)gpio_set_level(CTRL_GPIO_UI_CS_EXP_N, 0);
+    return false;
+}
+
+static bool init_selects(void)
+{
+    /* Set the output latches before enabling each GPIO driver. Mask first. */
+    const gpio_config_t oled = {.mode = GPIO_MODE_OUTPUT, .pin_bit_mask = 1ULL << CTRL_GPIO_UI_CS_OLED_N};
+    const gpio_config_t exp = {.mode = GPIO_MODE_OUTPUT, .pin_bit_mask = 1ULL << CTRL_GPIO_UI_CS_EXP_N};
+    return cs_level(CTRL_GPIO_UI_CS_OLED_N, 0) && gpio_config(&oled) == ESP_OK &&
+           cs_level(CTRL_GPIO_UI_CS_EXP_N, 1) && gpio_config(&exp) == ESP_OK;
+}
+
+static bool exp_transaction(spi_transaction_t *t)
+{
+    if (!s_exp || !cs_level(CTRL_GPIO_UI_CS_EXP_N, 0) || !cs_level(CTRL_GPIO_UI_CS_OLED_N, 1)) return false;
+    bool ok = spi_device_polling_transmit(s_exp, t) == ESP_OK;
+    /* Assert the other mask before lifting EXP even on a transport error. */
+    esp_rom_delay_us(UI_CS_HOLD_US);
+    return cs_level(CTRL_GPIO_UI_CS_OLED_N, 0) && cs_level(CTRL_GPIO_UI_CS_EXP_N, 1) && ok;
+}
+
 static bool bus_lock(void *ctx)
 {
     (void)ctx;
-    return s_bus && xSemaphoreTake(s_bus, pdMS_TO_TICKS(UI_BUS_LOCK_TIMEOUT_MS)) == pdTRUE;
+    if (s_cs_fault || !s_bus || xSemaphoreTake(s_bus, pdMS_TO_TICKS(UI_BUS_LOCK_TIMEOUT_MS)) != pdTRUE) return false;
+    if (ui_qual_recover_locked(&s_qops)) return true;
+    xSemaphoreGive(s_bus);
+    return false;
 }
 
 static void bus_unlock(void *ctx)
@@ -111,9 +164,20 @@ static void bus_unlock(void *ctx)
 static bool exp_write_raw(void *ctx, uint8_t reg, uint8_t v)
 {
     (void)ctx;
-    uint8_t tx[3] = {UI_EXP_OPCODE_WRITE, reg, v};
+    /* Configuration has just verified IOCON.SEQOP = 0. The MCP23S08
+     * increments OLAT (0x0A) to IODIR (0x00), DS20001919F section 1.3.1.
+     * Reassert idle inside the same CS window as output enable. A reset
+     * between transactions then cannot enable a zeroed latch. */
+    uint8_t tx[4] = {UI_EXP_OPCODE_WRITE, reg, v, 0};
     spi_transaction_t t = {.length = 24, .tx_buffer = tx};
-    return s_exp && spi_device_polling_transmit(s_exp, &t) == ESP_OK;
+    if (reg == MCP23S08_IODIR) {
+        if (v != UI_EXP_IODIR) return false;
+        tx[1] = MCP23S08_OLAT;
+        tx[2] = UI_EXP_OLAT_IDLE;
+        tx[3] = v;
+        t.length = 32;
+    }
+    return exp_transaction(&t);
 }
 
 static bool exp_read_raw(void *ctx, uint8_t reg, uint8_t *v)
@@ -121,7 +185,7 @@ static bool exp_read_raw(void *ctx, uint8_t reg, uint8_t *v)
     (void)ctx;
     uint8_t tx[3] = {UI_EXP_OPCODE_READ, reg, 0x00u}, rx[3] = {0};
     spi_transaction_t t = {.length = 24, .tx_buffer = tx, .rx_buffer = rx};
-    if (!s_exp || spi_device_polling_transmit(s_exp, &t) != ESP_OK) return false;
+    if (!exp_transaction(&t)) return false;
     *v = rx[2];
     return true;
 }
@@ -133,7 +197,12 @@ static bool xfer_nocs(void *ctx, const uint8_t *tx, uint8_t *rx, unsigned bits)
     if (!s_qual || bits == 0u || bits > 32u) return false;
     spi_transaction_t t = {.flags = SPI_TRANS_USE_TXDATA | SPI_TRANS_USE_RXDATA, .length = bits};
     memcpy(t.tx_data, tx, bits / 8u);
-    if (spi_device_polling_transmit(s_qual, &t) != ESP_OK) return false;
+    /* Only this window admits a sensor. OLAT and IODIR have been checked. */
+    if (!cs_level(CTRL_GPIO_UI_CS_OLED_N, 1)) return false;
+    esp_rom_delay_us(UI_QUAL_SETTLE_US);
+    bool ok = spi_device_polling_transmit(s_qual, &t) == ESP_OK;
+    esp_rom_delay_us(UI_QUAL_SETTLE_US);
+    if (!cs_level(CTRL_GPIO_UI_CS_OLED_N, 0) || !ok) return false;
     memcpy(rx, t.rx_data, bits / 8u);
     return true;
 }
@@ -146,7 +215,7 @@ static void delay_us(void *ctx, uint32_t us)
 
 static const ui_qual_ops_t s_qops = {.bus_lock = bus_lock, .bus_unlock = bus_unlock, .exp_write = exp_write_raw,
                                      .exp_read = exp_read_raw, .xfer_nocs = xfer_nocs, .delay_us = delay_us,
-                                     .ctx = NULL};
+                                     .ctx = NULL, .guard = &s_qual_guard};
 
 /* Locked single transfers for the poll and the buzzer. */
 static bool exp_write(uint8_t reg, uint8_t v)
@@ -205,9 +274,14 @@ static bool oled_tx(bool data, const uint8_t *p, size_t n)
 {
     if (n == 0) return true;
     if (!bus_lock(NULL)) return false;
-    bool ok = gpio_set_level((gpio_num_t)CTRL_GPIO_UI_DC, data ? 1u : 0u) == ESP_OK;
+    /* Normal traffic is admitted only after idle recovery. Give each
+     * OLED transaction its own CS edge and settle D/C before clocks. */
+    bool ok = cs_level(CTRL_GPIO_UI_CS_OLED_N, 1) &&
+              gpio_set_level((gpio_num_t)CTRL_GPIO_UI_DC, data ? 1u : 0u) == ESP_OK;
+    ok = cs_level(CTRL_GPIO_UI_CS_OLED_N, 0) && ok;
     spi_transaction_t t = {.length = 8u * n, .tx_buffer = p};
     ok = ok && s_oled && spi_device_polling_transmit(s_oled, &t) == ESP_OK;
+    esp_rom_delay_us(UI_CS_HOLD_US);
     bus_unlock(NULL);
     return ok;
 }
@@ -270,11 +344,12 @@ static bool oled_window(void)
 static void ui_reacquired(uint32_t now, bool *oled_pending, uint32_t *oled_ready_at)
 {
     platform_debounce_init(&s_deb);
+    knob_init(&s_knob, now);
     memset(&s_watch, 0, sizeof s_watch);
     tmag5170_invalidate(&s_tmag); /* U21 item 8: configure the sensor again */
     portENTER_CRITICAL(&s_mux);
-    platform_ui_link_reacquired(&s_link, now); /* keeps a latched STOP until it is taken */
-    tmp122_svc_init(&s_ui.fascia, now);         /* TMP122 reads 0 C until its first conversion */
+    platform_ui_link_reacquired(&s_link, ui_now_ms()); /* keeps a latched STOP until it is taken */
+    tmp122_svc_init(&s_ui.fascia, ui_now_ms()); /* TMP122 reads 0 C until its first conversion */
     portEXIT_CRITICAL(&s_mux);
     *oled_pending = true; /* U12/U14.3: the OLED RC reset may be fresh */
     *oled_ready_at = now + UI_OLED_POWERUP_WAIT_MS;
@@ -287,12 +362,12 @@ static void ui_io_task(void *arg)
     size_t frame_off = 0;
     bool frame_busy = false;
     bool present = false;
-    bool oled_pending = false; /* re-acquired: wait UI_OLED_POWERUP_WAIT_MS before the first OLED write */
-    uint32_t oled_ready_at = 0;
+    bool oled_pending = s_oled_boot_failed;
+    uint32_t oled_ready_at = get_time_ms() + UI_PRESENCE_MS;
     uint32_t tmag_rejects = 0, last_reject_log = 0;
     tmag5170_err_t tmag_last_reject = TMAG5170_OK;
     tmag5170_set_t diag_set = {0}; /* bench console: last accepted set */
-    uint32_t diag_set_ms = 0;
+    uint64_t diag_set_ms = 0;
     bool diag_have_set = false;
     char diag_l1[32] = "", diag_l2[32] = ""; /* test screen text last rendered */
 
@@ -310,25 +385,17 @@ static void ui_io_task(void *arg)
             present = exp_configure();
             if (present) {
                 ui_reacquired(now, &oled_pending, &oled_ready_at);
-                knob_init(&s_knob, now);
+                diag_have_set = false;
                 frame_busy = false;
                 last_tmag = last_tmp = now;
                 ESP_LOGI(TAG, "UI board present");
             }
         }
-        if (present && oled_pending && (int32_t)(now - oled_ready_at) >= 0) {
-            (void)oled_init();
-            oled_pending = false;
-            portENTER_CRITICAL(&s_mux);
-            s_ui.dirty = true;
-            portEXIT_CRITICAL(&s_mux);
-        }
-
         uint8_t stable = 0xFFu;
         int steps = 0;
         bool buzz = false;
         uint8_t diag_raw = 0xFFu;
-        bool diag_raw_ok = false;
+        bool diag_raw_ok = false, controls_ok = false;
         if (present) {
             /* A valid poll = the GPIO read worked AND the IODIR read-back is the configured value (a
              * power loss resets it to 0xFF; a stuck MISO reads 0x00 / 0xFF). One bad poll only skips
@@ -336,21 +403,26 @@ static void ui_io_task(void *arg)
             uint8_t raw = 0xFFu, iodir = 0xFFu;
             bool gpio_ok = exp_read(MCP23S08_GPIO, &raw);
             bool iodir_ok = exp_read(MCP23S08_IODIR, &iodir);
-            bool ok = gpio_ok && iodir_ok && iodir == UI_EXP_IODIR;
+            uint8_t polarity = 0xFFu;
+            bool ipol_ok = exp_read(MCP23S08_IPOL, &polarity);
+            bool ok = gpio_ok && iodir_ok && iodir == UI_EXP_IODIR && ipol_ok && polarity == 0;
+            /* A live inverted input could hide Stop. Treat it as a loss immediately. */
             /* U21 item 8: IODIR back at a value other than 0x37 on two polls in a row = the expander
              * reset. Both selects float high through their pull-ups; restore the configuration now and
              * count the outage as a UI loss (U14 item 2: a press in it was not seen). */
             diag_raw = raw;
             diag_raw_ok = gpio_ok;
-            if (ui_exp_watch_step(&s_watch, iodir_ok, iodir) == UI_EXP_RESET) {
+            if (ui_exp_watch_step(&s_watch, iodir_ok, iodir) == UI_EXP_RESET || (ipol_ok && polarity != 0)) {
                 s_exp_resets++;
-                ESP_LOGE(TAG, "MCP23S08 reset (IODIR 0x%02X): STOP requested, re-configuring", iodir);
+                ESP_LOGE(TAG, "MCP23S08 config (IODIR 0x%02X IPOL 0x%02X): STOP requested, re-configuring", iodir, polarity);
                 portENTER_CRITICAL(&s_mux);
                 platform_ui_link_reset_seen(&s_link);
                 portEXIT_CRITICAL(&s_mux);
                 if (exp_configure()) {
                     ui_reacquired(now, &oled_pending, &oled_ready_at);
                     frame_busy = false;
+                    diag_have_set = false;
+                    last_tmag = last_tmp = now;
                     ok = false; /* this poll's inputs are from before the reset */
                 } else {
                     present = false;
@@ -358,24 +430,31 @@ static void ui_io_task(void *arg)
                 }
             }
             portENTER_CRITICAL(&s_mux);
-            bool lost = platform_ui_link_poll(&s_link, now, ok, UI_LOST_STOP_MS);
+            uint64_t polled_ms = ui_now_ms();
+            bool gap = polled_ms - s_link.last_good_ms > UI_LOST_STOP_MS;
+            bool lost = platform_ui_link_poll(&s_link, polled_ms, ok, UI_LOST_STOP_MS);
+            if (gap || !ok) {
+                s_gate.armed = false;
+                platform_debounce_gap(&s_deb);
+            }
             portEXIT_CRITICAL(&s_mux);
             if (!present) {
                 ESP_LOGE(TAG, "UI board does not re-configure: STOP requested");
             } else if (ok) {
+                controls_ok = true;
                 stable = platform_debounce_step(&s_deb, raw, UI_DEBOUNCE_POLLS);
             } else if (lost) {
                 present = false; /* lost: buttons read released, STOP request latched */
                 ESP_LOGE(TAG, "UI board lost > %u ms: STOP requested", (unsigned)UI_LOST_STOP_MS);
                 last_presence = now;
             } else {
-                stable = s_ui.inputs; /* keep the last debounced state through a short glitch */
+                stable = s_deb.stable; /* Keep confirmed Stop. Never arm on an invalid poll. */
             }
         }
 
         /* Knob: one TMAG5170 set every 5 ms (U23), interpreted by knob.c (U24, U25). */
         knob_out_t ko;
-        bool knob_polled = false;
+        bool knob_polled = false, temp_polled = false;
         if (present && now - last_tmag >= TMAG5170_POLL_MS) {
             last_tmag = now;
             knob_polled = true;
@@ -384,7 +463,7 @@ static void ui_io_task(void *arg)
             tmag5170_err_t e = tmag5170_poll(&s_tmag, now, &set);
             if (set.valid) {
                 diag_set = set;
-                diag_set_ms = now;
+                diag_set_ms = ui_now_ms();
                 diag_have_set = true;
             }
             knob_update(&s_knob, now, set.valid, set.x_mt, set.y_mt, set.z_mt, &ko);
@@ -413,22 +492,30 @@ static void ui_io_task(void *arg)
 
         /* Fascia temperature: one TMP122 word a second (U10, U21). */
         if (present && now - last_tmp >= TMP122_POLL_MS) {
+            temp_polled = true;
             last_tmp = now;
             uint16_t word = 0;
+            const uint64_t sampled_ms = ui_now_ms();
             bool xok = tmp122_read(&word);
             portENTER_CRITICAL(&s_mux);
-            tmp122_svc_update(&s_ui.fascia, now, xok, word);
+            tmp122_svc_update(&s_ui.fascia, sampled_ms, xok, word);
             portEXIT_CRITICAL(&s_mux);
         }
 
         /* Heating interlock: one sample per knob update, and "not seated" on every pass without a board
          * (a missing knob poll is caught by the gate's own 100 ms). */
         bool seated = present && s_knob.state == KNOB_PRESENT;
-        bool released = (stable & UI_BUTTONS_MASK) == UI_BUTTONS_MASK && !s_knob.pushed;
+        bool released = controls_ok && !s_knob.pushed &&
+                        platform_debounce_released(&s_deb, UI_BUTTONS_MASK, UI_DEBOUNCE_POLLS);
 
         portENTER_CRITICAL(&s_mux);
         bool was_seated = s_gate.seated;
         if (knob_polled || !present) knob_gate_sample(&s_gate, now, seated, released);
+        /* Stop or Back wins even during debounce. A held Start cannot be
+         * admitted later just because the other control was released. */
+        const uint8_t inhibit = UI_BIT_BTN_STOP | UI_BIT_BTN_BACK;
+        if (!controls_ok || (stable & diag_raw & inhibit) != inhibit || s_knob.pushed)
+            s_gate.armed = false;
         bool now_seated = s_gate.seated;
         s_ui.present = present;
         s_ui.inputs = present ? stable : 0xFFu;
@@ -451,7 +538,8 @@ static void ui_io_task(void *arg)
         d->y_mt = diag_set.y_mt;
         d->z_mt = diag_set.z_mt;
         d->set_count = diag_set.set_count;
-        d->set_age_ms = diag_have_set ? now - diag_set_ms : 0u;
+        uint64_t age = diag_have_set ? ui_now_ms() - diag_set_ms : 0u;
+        d->set_age_ms = age > UINT32_MAX ? UINT32_MAX : (uint32_t)age;
         d->tmag_n_init = s_tmag.n_init;
         d->tmag_n_sets = s_tmag.n_sets;
         d->tmag_n_bad = s_tmag.n_bad;
@@ -492,8 +580,24 @@ static void ui_io_task(void *arg)
             s_buzz_last = buzz;
         }
 
-        /* Screen: render when dirty, then one chunk per poll. */
-        if (present && !oled_pending && !frame_busy && now - last_frame >= UI_FRAME_MIN_MS) {
+        /* Poll controls first. Never add display initialization, window or
+         * payload work to a sensor pass. Retry deadlines survive wrapping. */
+        bool display_slot = present && controls_ok && !knob_polled && !temp_polled;
+        if (display_slot && oled_pending && (int32_t)(now - oled_ready_at) >= 0) {
+            display_slot = false;
+            if (oled_init()) {
+                oled_pending = false;
+                portENTER_CRITICAL(&s_mux);
+                s_ui.dirty = true;
+                portEXIT_CRITICAL(&s_mux);
+            } else {
+                /* Keep polling controls. Inhibit frame traffic until the whole init sequence succeeds. */
+                oled_ready_at = now + UI_PRESENCE_MS;
+            }
+        }
+
+        /* Screen: render when dirty, then one chunk per permitted poll. */
+        if (display_slot && !oled_pending && !frame_busy && now - last_frame >= UI_FRAME_MIN_MS) {
             char l1[32], l2[32];
             bool dirty;
             portENTER_CRITICAL(&s_mux);
@@ -509,10 +613,15 @@ static void ui_io_task(void *arg)
             if (dirty) {
                 platform_oled_render(s_fb, l1, l2);
                 frame_busy = oled_window();
+                if (!frame_busy) {
+                    portENTER_CRITICAL(&s_mux);
+                    s_ui.dirty = true; /* retry from the first column command at the next frame slot */
+                    portEXIT_CRITICAL(&s_mux);
+                }
                 frame_off = 0;
                 last_frame = now;
             }
-        } else if (present && !oled_pending && frame_busy) {
+        } else if (display_slot && !oled_pending && frame_busy) {
             size_t n = sizeof s_fb - frame_off;
             if (n > UI_FRAME_CHUNK) n = UI_FRAME_CHUNK;
             if (!oled_tx(true, &s_fb[frame_off], n)) {
@@ -534,15 +643,15 @@ bool platform_ui_init(void)
 {
     if (s_init_done) return platform_ui_present();
     s_init_done = true;
+    ESP_LOGI(TAG, "RFQ03 UI v1 INHIBITED");
 
     s_bus = xSemaphoreCreateMutexStatic(&s_bus_buf);
+    if (!init_selects()) return false;
     spi_device_interface_config_t oled = {.mode = UI_SPI_MODE, .clock_speed_hz = UI_OLED_SPI_CLOCK_HZ,
-                                          .spics_io_num = CTRL_GPIO_UI_CS_OLED_N, .queue_size = 1};
-    /* Expander at <= 5 MHz, OLED at 8 MHz (U13). CS_EXP# held UI_EXP_CS_POSTTRANS_CYCLES after the last
-     * clock so a GP output has settled before the qualification gate re-opens (U21 item 2). */
+                                          .spics_io_num = -1, .queue_size = 1};
+    /* exp_transaction handles CS setup, overlap and hold. */
     spi_device_interface_config_t exp = {.mode = UI_SPI_MODE, .clock_speed_hz = UI_EXP_SPI_CLOCK_HZ,
-                                         .spics_io_num = CTRL_GPIO_UI_CS_EXP_N,
-                                         .cs_ena_posttrans = UI_EXP_CS_POSTTRANS_CYCLES, .queue_size = 1};
+                                         .spics_io_num = -1, .queue_size = 1};
     /* Qualified TMAG5170 / TMP122 frames: no hardware chip select (U21 step 5), <= 2.5 MHz (U22). */
     spi_device_interface_config_t qual = {.mode = UI_SPI_MODE, .clock_speed_hz = UI_QUAL_SPI_CLOCK_HZ,
                                           .spics_io_num = -1, .queue_size = 1};
@@ -555,7 +664,7 @@ bool platform_ui_init(void)
     }
     tmag5170_ops_t tops = {.xfer32 = tmag_xfer32, .now_us = tmag_now_us, .ctx = NULL};
     tmag5170_attach(&s_tmag, &tops);
-    tmp122_svc_init(&s_ui.fascia, get_time_ms());
+    tmp122_svc_init(&s_ui.fascia, ui_now_ms());
 
     bool present = exp_configure();
     if (present) {
@@ -564,12 +673,13 @@ bool platform_ui_init(void)
          * controller power-up, so time since boot is a lower bound. */
         uint32_t wait = platform_ui_powerup_wait_remaining_ms(get_time_ms(), 0u, UI_OLED_POWERUP_WAIT_MS);
         if (wait > 0u) vTaskDelay(pdMS_TO_TICKS(wait) + 1u);
-        if (!oled_init()) ESP_LOGE(TAG, "SSD1322 init transfer failed");
+        s_oled_boot_failed = !oled_init();
+        if (s_oled_boot_failed) ESP_LOGE(TAG, "SSD1322 init transfer failed, retry scheduled");
     } else {
         ESP_LOGE(TAG, "MCP23S08 not answering on CS_EXP# (GPIO%d): UI board absent", CTRL_GPIO_UI_CS_EXP_N);
     }
     portENTER_CRITICAL(&s_mux);
-    platform_ui_link_init(&s_link, get_time_ms());
+    platform_ui_link_init(&s_link, ui_now_ms());
     knob_gate_init(&s_gate, get_time_ms()); /* boot: no Start until the knob is seated and the controls released */
     s_ui.present = present;
     s_ui.dirty = true;
@@ -596,7 +706,7 @@ bool platform_ui_present(void)
 bool platform_ui_fascia_temperature(float *temp_c)
 {
     portENTER_CRITICAL(&s_mux);
-    bool ok = tmp122_svc_get(&s_ui.fascia, get_time_ms(), temp_c);
+    bool ok = tmp122_svc_get(&s_ui.fascia, ui_now_ms(), temp_c);
     portEXIT_CRITICAL(&s_mux);
     return ok;
 }
@@ -604,7 +714,7 @@ bool platform_ui_fascia_temperature(float *temp_c)
 float platform_ui_fascia_derate_temp_c(void)
 {
     portENTER_CRITICAL(&s_mux);
-    float t = tmp122_svc_derate_temp_c(&s_ui.fascia, get_time_ms());
+    float t = tmp122_svc_derate_temp_c(&s_ui.fascia, ui_now_ms());
     portEXIT_CRITICAL(&s_mux);
     return t;
 }
@@ -631,7 +741,7 @@ bool platform_ui_diag(platform_ui_diag_t *out)
     out->fascia_have = s_ui.fascia.have;
     out->fascia_n_ok = s_ui.fascia.n_ok;
     out->fascia_n_fail = s_ui.fascia.n_fail;
-    out->fascia_valid = tmp122_svc_get(&s_ui.fascia, now, &out->fascia_c);
+    out->fascia_valid = tmp122_svc_get(&s_ui.fascia, ui_now_ms(), &out->fascia_c);
     out->test_screen = s_ui.diag_screen_on && (int32_t)(s_ui.diag_screen_until - now) > 0;
     portEXIT_CRITICAL(&s_mux);
     return out->present;
@@ -726,13 +836,18 @@ void buzzer_stop(void)
 bool button_is_pressed(button_id_t button)
 {
     bool pressed = false;
-    uint32_t now = get_time_ms();
     portENTER_CRITICAL(&s_mux);
+    uint64_t full_now = ui_now_ms();
+    uint32_t now = (uint32_t)full_now;
     uint8_t in = s_ui.inputs;
     bool enabled = (s_ui.enabled & (1u << (unsigned)button)) != 0;
     /* UI lost for > UI_LOST_STOP_MS: STOP reads pressed (even if disabled) until the loss has been
      * reported once after recovery; the state machine's existing stop path ends heating and START
      * still needs a deliberate press (never an auto-restart). */
+    if (button == BUTTON_STOP && (full_now - s_link.last_good_ms) > UI_LOST_STOP_MS) {
+        platform_ui_link_reset_seen(&s_link);
+        s_gate.armed = false;
+    }
     if (button == BUTTON_STOP && platform_ui_link_take_stop(&s_link)) {
         pressed = true;
     } else if (button == BUTTON_STOP && knob_gate_take_stop(&s_gate, now)) {
@@ -743,7 +858,10 @@ bool button_is_pressed(button_id_t button)
         switch (button) {
         /* Never a restart by itself: only with the knob seated and every control seen released since
          * (knob_gate). */
-        case BUTTON_START: pressed = knob_gate_take_start(&s_gate, now, (in & UI_BIT_BTN_START) == 0); break;
+        case BUTTON_START:
+            pressed = s_link.ok && (full_now - s_link.last_good_ms) <= UI_LOST_STOP_MS &&
+                      knob_gate_take_start(&s_gate, now, (in & UI_BIT_BTN_START) == 0);
+            break;
         case BUTTON_STOP: pressed = (in & UI_BIT_BTN_STOP) == 0; break;
         case BUTTON_BACK: pressed = (in & UI_BIT_BTN_BACK) == 0; break;
         /* One knob step (15 degrees, knob.h) = one TEMP_UP / TEMP_DOWN press, consumed by the read. */
@@ -764,6 +882,8 @@ void button_set_enabled(button_id_t button, bool enabled)
 {
     if ((unsigned)button >= 8u) return;
     portENTER_CRITICAL(&s_mux);
+    /* IDLE entry must see a fresh release even if Start was held across cooldown. */
+    if (button == BUTTON_START) s_gate.armed = false;
     if (enabled) s_ui.enabled |= (uint8_t)(1u << (unsigned)button);
     else s_ui.enabled &= (uint8_t)~(1u << (unsigned)button);
     portEXIT_CRITICAL(&s_mux);

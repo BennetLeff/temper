@@ -1,0 +1,14 @@
+531b44d5a23d0d22a9655e90b41ff6b672e1bdd15a565bccc62f9926d29ce5c5  worktrees/ps-unified/zapote/power-stage-120v/validation-results/08-manufacturing-package/native-21/owner-items/order/ORDER-DECISIONS.md
+195b95a24cfe0446f266969f7bd88d4a4f3c130152f83a82a88b27882382ee27  worktrees/ps-unified/zapote/power-stage-120v/validation-results/08-manufacturing-package/native-21/owner-items/order/quote-jlc/README.md
+ff3b0df1a0b0f6858671591e8a9e3b9c3d7cbbc57750b60206ac52e9c64fed0e  worktrees/ps-unified/zapote/power-stage-120v/validation-results/08-manufacturing-package/native-21/owner-items/order/review-rfq03/README.md
+c52ec0de87b26a141f14aeb2d2880ad2a3732b338e3d7f6f3363522093f1bdf0  worktrees/ps-unified/zapote/power-stage-120v/validation-results/08-manufacturing-package/native-21/owner-items/order/review-rfq03/JLC-ADDENDUM.md
+c3e48040593218ad11eafb51e39d5d67c823f0202b2a1b9f4c6374e45f8e2735  worktrees/ps-unified/zapote/power-stage-120v/validation-results/08-manufacturing-package/native-21/owner-items/order/review-rfq03/SHA256SUMS
+b28c7c6023f1a063c4e66e7483c7fcffa1afe5d5135554189445a37b2c3c56b6  worktrees/ps-unified/zapote/power-stage-120v/validation-results/08-manufacturing-package/native-21/owner-items/order/next-rfq03/README.md
+d70dc9c1073970791f36fee75e5f3b327ed1b12c1a62511e5b1a5cc397e45c0c  worktrees/ps-unified/zapote/power-stage-120v/validation-results/08-manufacturing-package/native-21/owner-items/order/next-rfq03/ui-combined.patch
+a1f804ac8a1e1f763df28439bfa22fdd699ba796ad3acb288dbafeb5aa07ef26  worktrees/ps-unified/zapote/power-stage-120v/DECISIONS.md
+373bc9d81d70f3d0bc93edb9722b455838643a3fb7795e776a2893d6d74aaa6d  worktrees/ps-unified/zapote/power-stage-120v/CROSS-BOARD-GUARD-SHEET.md
+5381e787237a3fc9d4429dfd7f5c4874df3096466388fa12c8ec9b8460dff491  worktrees/ctrl-c51/zapote/ui-board/DECISIONS.md
+0df97ddcb840b6c8cc8d9acbe4c2d6e47a4e31c6ca3edc00c720fb39b8c7f298  worktrees/ctrl-c51/zapote/controller/DECISIONS.md
+6dc18e60b5d52bc079b11284bbcb4ebac08c07a96a4a2a672034d10ab7c0edea  worktrees/ctrl-c51/zapote/controller/evidence/c53-order/standard-vias/board/controller.kicad_pcb
+6c56d55e49aab57f9a1e442295cd3f46e9f3c895fcc32295e9ea4c0e7dd9fefa  worktrees/ctrl-c51/zapote/ui-board/pcb/ui.kicad_pcb
+5893738d9b5d4676f3735a627afae4935cf3321f162cc9fbd2f098b3e401e6e7  worktrees/ctrl-c51/zapote/ui-board/pcb/tab.kicad_pcb

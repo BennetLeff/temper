@@ -1,0 +1,16 @@
+corner 1 1 490.69792
+stud 1 1 59.21902
+carrier 1 1 18526.79657
+module 2.00000
+glass 0.60000
+lens 3.50000
+trim 1.52971
+screw 1.52971
+glass_edge 1.10000
+screw 1.52971
+glass_edge 2.30000
+screw 1.52971
+glass_edge 1.10000
+screw 1.52971
+glass_edge 2.30000
+J4 0.86597

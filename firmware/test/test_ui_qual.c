@@ -79,6 +79,8 @@ static bool m_read(void *c, uint8_t reg, uint8_t *v)
     case MCP23S08_IODIR: *v = x.iodir; break;
     case MCP23S08_OLAT: *v = x.olat; break;
     case MCP23S08_GPPU: *v = x.gppu; break;
+    case MCP23S08_IPOL: *v = x.ipol; break;
+    case MCP23S08_IOCON: *v = x.iocon; break;
     case MCP23S08_GPIO: *v = 0xFFu; break;
     default: *v = 0; break;
     }
@@ -149,8 +151,7 @@ static void test_rev2_gp_map(void)
 static void test_bus_timing_constants(void)
 {
     /* U21 item 2: CS_EXP# held >= 600 ns after the last clock (TGPOV 500 ns). */
-    assert(UI_EXP_CS_POSTTRANS_CYCLES >= 3);
-    assert((double)UI_EXP_CS_POSTTRANS_CYCLES * 1e9 / (double)UI_EXP_SPI_CLOCK_HZ >= 600.0);
+    assert(UI_CS_HOLD_US * 1000u >= 600u);
     assert(UI_EXP_SPI_CLOCK_HZ <= 5000000);
     /* U22: sensor frames at <= 2.5 MHz (1 MHz first); the TMP122 shares the device (<= 5 MHz). */
     assert(UI_QUAL_SPI_CLOCK_HZ <= 2500000 && UI_QUAL_SPI_CLOCK_HZ <= 5000000);
@@ -205,10 +206,12 @@ static void test_tmag_frame_is_32_bits_with_only_gp3_low(void)
         assert(x.violations == 0u);
         assert(x.xfers == 1u && x.xfer_bits == 32u && x.xfer_dev_selected == UI_QUAL_TMAG5170);
         assert(rx[0] == 0xA0u && rx[3] == 0xA3u);
-        /* exactly two OLAT writes: select (GP3 low, buzzer kept) then release (both high, buzzer kept) */
-        assert(x.n_w == 2u && x.w_reg[0] == MCP23S08_OLAT && x.w_reg[1] == MCP23S08_OLAT);
+        /* one select then three releases, with the buzzer unchanged */
+        assert(x.n_w == 4u && x.w_reg[0] == MCP23S08_OLAT && x.w_reg[1] == MCP23S08_OLAT);
         assert(x.w_val[0] == (uint8_t)(0x80u | (buzz ? 0x40u : 0u)));
         assert(x.w_val[1] == (uint8_t)(0x88u | (buzz ? 0x40u : 0u)));
+        assert(x.w_reg[2] == MCP23S08_OLAT && x.w_val[2] == x.w_val[1]);
+        assert(x.w_reg[3] == MCP23S08_OLAT && x.w_val[3] == x.w_val[1]);
         assert(x.us_before_release >= 1u);
         assert(!x.locked && pin(3) == 1u && pin(7) == 1u);
     }
@@ -252,7 +255,7 @@ static void test_failed_select_write_still_releases_and_skips_the_frame(void)
     uint8_t tx[4] = {0}, rx[4] = {0};
     assert(!ui_qual_transfer(&OPS, UI_QUAL_TMAG5170, false, tx, rx));
     assert(x.xfers == 0u);
-    assert(x.n_w == 1u && x.w_reg[0] == MCP23S08_OLAT && x.w_val[0] == 0x88u); /* release attempted */
+    assert(x.n_w == 3u && x.w_reg[0] == MCP23S08_OLAT && x.w_val[0] == 0x88u && x.w_val[1] == 0x88u); /* release attempted */
     assert(!x.locked && x.violations == 0u);
 }
 
@@ -262,7 +265,7 @@ static void test_failed_frame_still_releases(void)
     x.fail_xfer = 1;
     uint8_t tx[2] = {0}, rx[2] = {0};
     assert(!ui_qual_transfer(&OPS, UI_QUAL_TMP122, true, tx, rx));
-    assert(x.n_w == 2u && x.w_val[1] == 0xC8u);
+    assert(x.n_w == 4u && x.w_val[1] == 0xC8u && x.w_val[2] == 0xC8u);
     assert(!x.locked && pin(7) == 1u && x.violations == 0u);
 }
 
@@ -272,7 +275,7 @@ static void test_failed_release_is_reported(void)
     x.fail_write_at = 1;
     uint8_t tx[4] = {0}, rx[4] = {0};
     assert(!ui_qual_transfer(&OPS, UI_QUAL_TMAG5170, false, tx, rx));
-    assert(!x.locked);
+    assert(!x.locked && pin(3) == 1u && pin(7) == 1u);
 }
 
 static void test_no_lock_or_unknown_device_touches_nothing(void)

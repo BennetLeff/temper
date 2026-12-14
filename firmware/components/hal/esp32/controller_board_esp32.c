@@ -243,7 +243,7 @@ static bool ui_bus_create(void)
                             .miso_io_num = CTRL_GPIO_UI_MISO, .quadwp_io_num = -1,
                             .quadhd_io_num = -1, .max_transfer_sz = 512};
     if (spi_bus_initialize(SPI3_HOST, &bus, SPI_DMA_CH_AUTO) != ESP_OK) return false;
-    /* CS_OLED# (47) and CS_EXP# (48) are added by the UI driver as spics_io_num; they have 10 k
+    /* CS_OLED# (47) and CS_EXP# (48) are driven as GPIO by the UI driver. They have 10 k
      * pull-ups on the board. MISO: weak pull-up so an unplugged UI board reads 1s. */
     return gpio_pullup_en((gpio_num_t)CTRL_GPIO_UI_MISO) == ESP_OK;
 }

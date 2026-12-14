@@ -1,0 +1,35 @@
+RFQ03 J3 DC checks with explicit front end, nominal at 25 C
+VBIAS p1 0 2
+VREF vbias 0 1.25
+R39 p1 fp 430
+R40 p1 sp 499k
+R41 p1 sn 499k
+R47 vbias low 61.9k
+R48 low sn 10k
+R49 vbias high 5.90k
+R50 high 0 10k
+R51 sp w 100k
+R57 sp midp 1k
+R58 sn midn 1k
+R59 midp inp 1k
+R60 midn inn 1k
+R76 p1 threshold 20k
+R77 threshold sn 10k
+RSW fn 0 2
+RFP fp a 1.8
+RSP sp a 1.8
+RSN sn b 1.8
+RFN fn b 1.8
+RTD a b 109.73465625
+Rleak sp 0 1e15
+.control
+set numdgt=14
+op
+wrdata good.dat v(fp) v(inp) v(inn) v(fn) v(low) v(high) v(w) v(threshold)
+alter Rsp=1e15
+alter Rleak=150k
+op
+wrdata leak.dat v(fp) v(inp) v(inn) v(fn) v(low) v(high) v(w) v(threshold)
+quit
+.endc
+.end

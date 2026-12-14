@@ -182,11 +182,13 @@ void platform_oled_render(uint8_t *fb, const char *line1, const char *line2);
 typedef struct {
     uint8_t stable;
     uint8_t candidate;
-    uint8_t run;
-    bool primed;
+    uint8_t run[8];
 } platform_debounce_t;
 void platform_debounce_init(platform_debounce_t *d);
 uint8_t platform_debounce_step(platform_debounce_t *d, uint8_t raw, uint8_t polls);
+/* Drop partial runs on a missed poll, preserving any confirmed Stop. */
+void platform_debounce_gap(platform_debounce_t *d);
+bool platform_debounce_released(const platform_debounce_t *d, uint8_t mask, uint8_t polls);
 
 /* Quadrature decoder: +1 / -1 per full Gray cycle (four valid transitions in one direction); an
  * invalid (double) transition resets the partial count. Unused since UI board Rev 2 (the encoder became
@@ -206,14 +208,14 @@ int platform_quad_step(platform_quad_t *q, bool a, bool b);
  * least once, so a loss that ends before the control task samples still stops the cooker. A recovery
  * never produces a START: it only keeps/clears the STOP request. */
 typedef struct {
-    uint32_t last_good_ms;
+    uint64_t last_good_ms; /* Monotonic boot time. Do not truncate long outages. */
     bool ok;
     bool stop_latched;
 } platform_ui_link_t;
-void platform_ui_link_init(platform_ui_link_t *l, uint32_t now_ms);
-bool platform_ui_link_poll(platform_ui_link_t *l, uint32_t now_ms, bool ok, uint32_t lost_ms);
+void platform_ui_link_init(platform_ui_link_t *l, uint64_t now_ms);
+bool platform_ui_link_poll(platform_ui_link_t *l, uint64_t now_ms, bool ok, uint32_t lost_ms);
 /* The board answered again (re-configured): link valid, a latched STOP is kept. */
-void platform_ui_link_reacquired(platform_ui_link_t *l, uint32_t now_ms);
+void platform_ui_link_reacquired(platform_ui_link_t *l, uint64_t now_ms);
 /* A confirmed expander reset (U21 item 8): the board lost power, so it is a UI loss NOW: STOP latches
  * and the link counts as bad until platform_ui_link_reacquired(). */
 void platform_ui_link_reset_seen(platform_ui_link_t *l);
