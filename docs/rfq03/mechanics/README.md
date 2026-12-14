@@ -2,6 +2,8 @@
 
 The root hardware/CURRENT.tsv pins stage15b at `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed for 69 inputs. This mechanical study covers the separate RFQ 03 archive `8e496ef32ef50aff237feb4780daa034602fcaa299b82836aa8c59498809d09c`, UI and tab identities in [inputs.sha256](inputs.sha256). The R43 enclosure is a geometry donor only. No PCB, quote or enclosure revision changed.
 
+**Update** — the [E6b and E6c trials](envelope/README.md) found glass and cable clashes outside the original nominal check. Evaluate the wider carrier relief first. The relieved foot requires angular retention.
+
 **Try a screw-retained round foot on a disconnected dummy.** The previous loose rectangular gauge could rotate. A circular flange permits fastening the fourth support to the OLED before bringing the module to the PCB. The four screws hold the feet to the module only. J3 still carries separation force once soldered. E6 remains open for carrier retention, stiffness and physical fit.
 
 ## Prototype dimensions and checks

@@ -9,8 +9,13 @@ ASSERT-BASE OK: HEAD == 2a8d15a7b28bed9b8f87bd4f79bb26428467f12a (2a8d15a7b28bed
 ASSERT-BASE OK: HEAD == 21be6a71f0bdfcd0c2310209f2662e9b03dd4216 (21be6a71f0bdfcd0c2310209f2662e9b03dd4216)
 INHIBITED compile guard accepted the diagnostic and rejected BENCH and COMMISSIONED.
 100% tests passed out of 45
+U30 negative controls reproduced the eleven state and timer failures, missed Stop pulses and frozen Hall age.
 100% tests passed out of 46
 43 platform logic tests passed
+103 Tests 0 Failures 0 Ignored
+40 Tests 0 Failures 0 Ignored
+Paused 101 ms, reported Hall age 5 -> 106 ms, link 0, raw 0, seated 0.
+Missed 0 of 105 observed Stop pulses across five polling phases and 21 read delays.
 2400 release losses across both sensors, both buzzer states and both error modes. Recovery verified.
 132 startup frame cuts, reset and error combinations checked on the masked driver.
 30 single reported CS errors latched the bus off.
@@ -25,14 +30,16 @@ n21 binding: 40 tests passed
   0xF387 -> ok -25.0000 C (table -25.0000)
   0xE487 -> ok -55.0000 C (table -55.0000)
 tmp122: all tests passed
+AddressSanitizer and UndefinedBehaviorSanitizer
+100% tests passed out of 46
 #define CONFIG_APP_REPRODUCIBLE_BUILD 1
-[0;32mI (%lu) %s: RFQ03 UI v1 INHIBITED
+[0;32mI (%lu) %s: RFQ03 UI v2 INHIBITED
 induction_cooker.bin: OK
 induction_cooker.elf: OK
 bootloader/bootloader.bin: OK
 partition_table/partition-table.bin: OK
 #define CONFIG_APP_REPRODUCIBLE_BUILD 1
-[0;32mI (%lu) %s: RFQ03 UI v1 INHIBITED
+[0;32mI (%lu) %s: RFQ03 UI v2 INHIBITED
 induction_cooker.bin: OK
 induction_cooker.elf: OK
 bootloader/bootloader.bin: OK

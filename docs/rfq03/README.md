@@ -1,8 +1,10 @@
-# Temper RFQ 03 decision log · U27–U33
+# Temper RFQ 03 decision log · U27–U41
 
 **13 December 2026, Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
 
-**Keep RFQ 03 unchanged. Hold payment, allocation, substitutions and manufacture.** Two controller parts now show zero in the JLC check. The display still needs a physical fit check. The new diagnostic remains INHIBITED. No order, supplier message, device installation, physical test or release occurred.
+**Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
+
+**Keep RFQ 03 unchanged. Hold payment, allocation, substitutions and manufacture.** The last recorded JLC check showed zero stock for controller U14 and U21. The display still needs a physical fit check. The new diagnostic remains INHIBITED. No order, supplier message, device installation, physical test or release occurred.
 
 ## What the previous work established
 
@@ -25,17 +27,30 @@ The later conversation described independent button filtering, chip-select maski
 
 ## New decisions
 
-All entries below are dated 13 December 2026 in Mexico City. They are engineering trials with no release or substitution approval. References such as “controller U14” identify components. U27–U33 identify decisions.
+All entries below are dated 13 December 2026 in Mexico City. They are engineering trials with no release or substitution approval. References such as “controller U14” identify components. U27–U41 identify decisions.
 
 | ID and affected assembly | Previous choice and change | Evidence and remaining check |
 |---|---|---|
 | U27 · R8-VIA and UI-K3 | U24 relied on three attempts. Mask sensor requests with the two existing chip selects, verify direction and latch, then expose only the intended frame. Require confirmed idle before the next transaction. | [Driver and tests](UI.md) covered 2,400 lost writes in eight bursts, all 132 startup cuts and 30 reported select errors. Verify pin timing, CPU-only reset and OLED behavior with physical captures. |
 | U28 · UI-K3 controls | A noisy input could delay another key. Filter each input independently. Require a confirmed release before each Start. Defer display work on both sensor passes and cap payloads at 128 bytes. | All 21 button/noise combinations and 106 injected OLED transfer failures passed. Capture actual Stop latency under load. |
 | U29 · R8 diagnostic | Retain full boot times for the TMP122 and UI link. A complete 32-bit interval without service could otherwise make an old reading look fresh. Preserve the existing 3,500 ms temperature limit. | [Clock and recovery checks](UI.md) cover a full missing cycle, re-seat and held Start. Diagnostic age display saturates. Confirm scheduling and actual fault behavior on a separately approved fixture. |
-| U30 · R8 diagnostic | Replace U25 hashes for this trial only. Apply the firmware changes once on the verified local R8 preparation. | [46 host targets and two matching builds](build.txt) passed. [Four hashes](images.sha256) identify the output. The original patch must not be stacked on this branch. No image was flashed. |
+| U30 · R8 diagnostic | Replace U25 hashes for this trial only. Apply the firmware changes once on the verified local R8 preparation. | [46 host targets and two matching builds](u30/build.txt) passed. [Four historical hashes](u30/images.sha256) identify the output. The original patch must not be stacked on this branch. No image was flashed. |
 | U31 · Controller J3 | A clear P11 and internally consistent history can admit an incorrect temperature. Add an independent resistance comparison and require a second characterized point for the contact-fault study. | [Pan-probe review](signals/README.md) rejected 28 additional synthetic histories. A constructed contact fault exactly matched the healthy 25 °C code. Test real leads and references with a reviewed uncertainty budget. |
 | U32 · UI-K3 and E6 | U22's loose bridge has no retention. Study a round flanged foot fastened to the OLED and reliefs in a copy of the old carrier. Keep all board holes and the cable window. | [Mechanical study](mechanics/README.md) found only 0.60 mm nominal glass clearance. The screws retain the feet on the OLED. Module retention, stiffness, the real harness and J7 extraction remain open. |
 | U33 · R8-VIA supply | U26 showed ten U14 and zero U21. The new check shows zero for both. Add an exact-part sourcing inquiry for U14 and retain the separate U21 G4 pricing request. | [Supply review](parts/README.md) covers 119 job rows and 110 codes. Recheck exact lots, allocation and 124 face-specific loss entries before purchase. Manufacturer and order-code changes require explicit approval. |
+
+## Further local tests
+
+| ID and scope | What changed | Evidence and limits |
+|---|---|---|
+| U34 · Power and controller J4 | Block same-number mating. The other 15 contact names agree. Confirm the intended power revision and matching feedback circuit before any harness decision. | [KiCad audit](interface/README.md) compared 321 records and 27 fitted values and rejected 337 mutations. Reproducing this block counts as a successful regression. No cable or board was changed. |
+| U35 · State transitions | Withdraw requests before the NO PAN and COMPLETE delays. Cancel old message transitions on a new transition. Prioritize interlocks and Stop over normal progress in the tested cases. | [Old behavior](u30/expected.txt) included 5% and 20% requests during messages and a queued transition that overrode FAULT. Eight state cases and one C1 case now pass. Commands are host observations. |
+| U36 · UI controls and freshness | Latch an observed Stop low immediately. Require confirmed release and a fresh Start. Compute Hall age and link status at read time. | [Driver tests](UI.md) went from 105 missed Stop samples to zero. A 101 ms stall now invalidates the link. Noise can cause extra stops. Measure physical latency separately. |
+| U37 · Probe evidence | Reject impossible reference bands and ambiguous numeric formats. Account for compounded measurement error. | [J3 study](signals/README.md) exercised 729 error combinations and 24 wire permutations. Eight permutations and a modeled bridge can look valid. Verify identity and insulation independently. |
+| U38 · UI carrier and foot | E6b widens the carrier relief. E6c clears the modeled UI cable with a channel under the corner foot. | [CAD study](mechanics/envelope/README.md) found at least 0.36597 mm clearance in the assumed cable sweep. Rotation by 45° restores the clash. Retention, stiffness and physical fit remain open. |
+| U39 · UI logic traces | Reject expander handoffs with no overlap or less than 1 µs of overlap at either end. | The [old screen](UI.md#saved-logic-traces) accepted a missing handoff. Regression cases cover 999 and 1,000 ns and repeated samples. These are synthetic traces. |
+| U40 · Timer API | Anchor a new timer to the instant it is set and count through timestamp zero. | [C1 tests](../../firmware/test/test_c1_runtime.c) reproduce 30 ms wrongly charged and 10 ms skipped. No application caller of this setter was identified in the R8 preparation. |
+| U41 · R8 diagnostic | Use the new INHIBITED build for this study. Retain the U30 pins and replay the failures with the new tests against that implementation. | [Build record](build.txt) and [output hashes](images.sha256) cover 46 host targets, a separate sanitized run and two byte-identical target builds. No installation or hardware release. |
 
 ## Revision identities
 
@@ -47,6 +62,7 @@ All entries below are dated 13 December 2026 in Mexico City. They are engineerin
 | UI-K3 | `6c56d55e49aab57f9a1e442295cd3f46e9f3c895fcc32295e9ea4c0e7dd9fefa` |
 | Tab A1-Q1 | `5893738d9b5d4676f3735a627afae4935cf3321f162cc9fbd2f098b3e401e6e7` |
 | U30 INHIBITED application | `abb6a135cfa1ef822eeb77fd35a9dd056337c3f2424fbf81d49a7f9beefea5ae` |
+| U41 INHIBITED application | `c3929f1c7c0601d6364e42346ab789113c91b33cce5659eacd9afd02a3bcfff7` |
 
 ## Reproduce the review
 

@@ -18,6 +18,7 @@ fn inspect(csv: &str) -> Result<[usize; 4], String> {
     }
     let mut last = None;
     let mut prev = PARK;
+    let mut overlap = None;
     let mut frames = [0usize; 4];
     let mut active = [Pulse::default(); 4];
     for (i, line) in rows.enumerate() {
@@ -50,6 +51,18 @@ fn inspect(csv: &str) -> Result<[usize; 4], String> {
         }
         if row[1..] != prev[1..] && (prev[0] || row[0]) {
             return Err(err("CS changed on or during high clock"));
+        }
+        // Firmware holds both lines low at idle clock before transferring
+        // ownership in either direction. Simultaneous edges cannot prove this.
+        if row[1] != prev[1] && (prev[2] || row[2]) {
+            return Err(err("missing overlap at expander select"));
+        }
+        if !row[1] && !row[2] {
+            overlap.get_or_insert(ns);
+        } else if let Some(start) = overlap.take() {
+            if ns - start < 1000 {
+                return Err(err("short overlap at expander select"));
+            }
         }
         for j in 0..4 {
             if prev[j + 1] == row[j + 1] {
@@ -185,6 +198,24 @@ mod tests {
             [24, 0, 32, 16],
         ] {
             assert!(inspect(&fixture(lengths, 2000, 2000)).is_err());
+        }
+    }
+    #[test]
+    fn expander_overlap() {
+        let ok = fixture([24, 8, 32, 16], 1000, 1000);
+        // Entry and return must each have their own masked interval. Extra
+        // samples at unchanged levels must not reset the start of that interval.
+        for start in [1000u64, 27500] {
+            let edge = format!("{start},0,0,0,1,1\n");
+            let sample = format!("{},0,0,0,1,1\n", start + 1);
+            assert!(ok.contains(&edge));
+            assert!(inspect(&ok.replace(&edge, &format!("{edge}{sample}"))).is_ok());
+            for (replacement, message) in
+                [("", "missing overlap"), (sample.as_str(), "short overlap")]
+            {
+                let broken = ok.replace(&edge, replacement);
+                assert!(inspect(&broken).unwrap_err().contains(message));
+            }
         }
     }
     #[test]

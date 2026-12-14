@@ -1553,6 +1553,138 @@ void test_sm_fault_on_adc_stuck(void) {
     TEST_ASSERT_EQUAL(FAULT_ADC_STUCK, state_machine_get_fault());
 }
 
+/* Exercise the decision tick itself. The final state after two seconds can
+ * conceal both a nonzero command and an intervening fault being overwritten. */
+static void pending_no_pan(void)
+{
+    setup_test();
+    state_machine_update();
+    state_machine_set_target_temp(100.0f);
+    mock_sm_press_button(BUTTON_START);
+    mock_sm_advance_time(100);
+    state_machine_update();
+    mock_sm_release_button(BUTTON_START);
+    TEST_ASSERT_EQUAL(STATE_PAN_DET, state_machine_get_state());
+    TEST_ASSERT_TRUE(mock_sm_get_power_level() > 0);
+    mock_sm_set_pan_status(MOCK_PAN_ABSENT);
+    mock_sm_advance_time(PAN_DETECT_TIMEOUT_MS + 1u);
+    state_machine_update();
+    TEST_ASSERT_EQUAL_STRING("NO PAN", mock_sm_get_last_display_message());
+}
+
+static void test_no_pan_wait_has_zero_request(void)
+{
+    pending_no_pan();
+    TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
+    mock_sm_advance_time(MESSAGE_DISPLAY_TIME_MS - 1u);
+    state_machine_update();
+    TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
+    mock_sm_advance_time(1u);
+    state_machine_update();
+    TEST_ASSERT_EQUAL(STATE_IDLE, state_machine_get_state());
+}
+
+static void test_fault_cannot_be_replaced_by_old_message(void)
+{
+    for (unsigned which = 0; which < 3; ++which) {
+        for (unsigned delay = 0; delay <= MESSAGE_DISPLAY_TIME_MS; delay += MESSAGE_DISPLAY_TIME_MS / 2u) {
+            pending_no_pan();
+            mock_sm_advance_time(delay);
+            if (which == 0) state_machine_report_rtd_device_fault(false, true, NULL);
+            else if (which == 1) state_machine_report_rtd_frozen();
+            else state_machine_report_latched_fault(FAULT_CURRENT_SENSE);
+            TEST_ASSERT_EQUAL(STATE_FAULT, state_machine_get_state());
+            fault_code_t first = state_machine_get_fault();
+            mock_sm_advance_time(MESSAGE_DISPLAY_TIME_MS - delay + 1u);
+            state_machine_update();
+            TEST_ASSERT_EQUAL(STATE_FAULT, state_machine_get_state());
+            TEST_ASSERT_EQUAL(first, state_machine_get_fault());
+            TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
+        }
+    }
+}
+
+static void test_stop_wins_on_last_pan_confirmation(void)
+{
+    setup_test();
+    state_machine_force_state(STATE_PAN_DET);
+    mock_sm_set_pan_status(MOCK_PAN_PRESENT);
+    for (unsigned i = 0; i < PAN_CONFIDENCE_REQUIRED; ++i) {
+        if (i + 1 == PAN_CONFIDENCE_REQUIRED) mock_sm_press_button(BUTTON_STOP);
+        mock_sm_advance_time(10);
+        state_machine_update();
+    }
+    TEST_ASSERT_EQUAL(STATE_IDLE, state_machine_get_state());
+    TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
+}
+
+static void test_stop_wins_on_pan_return(void)
+{
+    setup_test();
+    state_machine_force_state(STATE_NO_PAN);
+    mock_sm_set_pan_status(MOCK_PAN_PRESENT);
+    mock_sm_press_button(BUTTON_STOP);
+    mock_sm_advance_time(10);
+    state_machine_update();
+    TEST_ASSERT_EQUAL(STATE_COOLDOWN, state_machine_get_state());
+    TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
+}
+
+static void test_stop_wins_on_target_handoff(void)
+{
+    enter_preheat();
+    mock_sm_set_pan_temperature(192.0f);
+    state_machine_reset_temp_baseline();
+    mock_sm_press_button(BUTTON_STOP);
+    mock_sm_advance_time(10);
+    state_machine_update();
+    TEST_ASSERT_EQUAL(STATE_COOLDOWN, state_machine_get_state());
+    TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
+}
+
+static void test_fault_wins_on_target_handoff(void)
+{
+    enter_preheat();
+    mock_sm_set_pan_temperature(192.0f);
+    state_machine_reset_temp_baseline();
+    mock_sm_set_heatsink_temperature(105.0f);
+    mock_sm_press_button(BUTTON_STOP);
+    mock_sm_advance_time(10);
+    state_machine_update();
+    TEST_ASSERT_EQUAL(STATE_FAULT, state_machine_get_state());
+    TEST_ASSERT_EQUAL(FAULT_OVER_TEMP, state_machine_get_fault());
+    TEST_ASSERT_EQUAL_UINT32(1, mock_sm_get_trigger_shutdown_count());
+}
+
+static void test_stop_wins_on_last_missing_pan_sample(void)
+{
+    enter_preheat();
+    mock_sm_set_pan_temperature(192.0f);
+    state_machine_reset_temp_baseline();
+    mock_sm_advance_time(10);
+    state_machine_update();
+    TEST_ASSERT_EQUAL(STATE_HEATING, state_machine_get_state());
+    mock_sm_set_pan_status(MOCK_PAN_ABSENT);
+    for (unsigned i = 0; i <= PAN_DEBOUNCE_COUNT; ++i) {
+        if (i == PAN_DEBOUNCE_COUNT) mock_sm_press_button(BUTTON_STOP);
+        mock_sm_advance_time(10);
+        state_machine_update();
+    }
+    TEST_ASSERT_EQUAL(STATE_COOLDOWN, state_machine_get_state());
+    TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
+}
+
+static void test_stop_wins_over_pan_removal(void)
+{
+    enter_preheat();
+    mock_sm_set_pan_status(MOCK_PAN_ABSENT);
+    mock_sm_press_button(BUTTON_STOP);
+    mock_sm_advance_time(10);
+    state_machine_update();
+    TEST_ASSERT_EQUAL(STATE_COOLDOWN, state_machine_get_state());
+    TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
+}
+
 /**
  * A safety interlock must be terminal for the current PREHEAT pass.  In
  * particular, a simultaneous pan-removal or STOP event must not replace the
@@ -2486,6 +2618,14 @@ void run_state_machine_tests(void) {
     RUN_TEST(test_sm_preheat_bus_fault_latches_igbt_short);
     RUN_TEST(test_sm_preheat_tank_trip_latches_over_current);
     RUN_TEST(test_sm_fault_on_adc_stuck);
+    RUN_TEST(test_no_pan_wait_has_zero_request);
+    RUN_TEST(test_fault_cannot_be_replaced_by_old_message);
+    RUN_TEST(test_stop_wins_on_last_pan_confirmation);
+    RUN_TEST(test_stop_wins_on_pan_return);
+    RUN_TEST(test_stop_wins_on_target_handoff);
+    RUN_TEST(test_fault_wins_on_target_handoff);
+    RUN_TEST(test_stop_wins_over_pan_removal);
+    RUN_TEST(test_stop_wins_on_last_missing_pan_sample);
     RUN_TEST(test_sm_preheat_interlock_is_terminal_and_cuts_hardware);
     RUN_TEST(test_sm_heating_runaway_is_terminal_and_cuts_hardware);
     RUN_TEST(test_sm_preheat_timeout_cuts_hardware);

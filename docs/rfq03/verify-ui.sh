@@ -32,11 +32,17 @@ cd r8/fw
 shasum -a 256 --quiet -c "$order/digital-rfq03/firmware.sha256"
 patch -s -F0 -p1 -i "$order/digital-rfq03/status-age.patch"
 printf '\nCONFIG_APP_REPRODUCIBLE_BUILD=y\n' >> sdkconfig.defaults
+sh "$here/u30/controls.sh" "$work/r8"
 # Never replace the R6 HAL file wholesale. Retain its input freshness fix.
 git -C "$src" diff --no-ext-diff --name-only "$base" -- firmware > "$work/paths"
 sed 's,^firmware/,,' "$work/paths" | cmp - "$here/overlay.txt"
-git -C "$src" diff --no-ext-diff --no-color "$base" -- firmware > "$work/overlay.diff"
+git -C "$src" diff --no-ext-diff --no-color "$base" -- firmware ':!firmware/main/state_handlers.c' > "$work/overlay.diff"
 patch -s -F0 -p2 -i "$work/overlay.diff"
+# The local R8 parent deliberately removes PLL calls from native builds.
+# Merge against the common Git ancestor and reject any content conflict.
+git -C "$src" show "$base:firmware/main/state_handlers.c" > "$work/base-handlers.c"
+git merge-file -p main/state_handlers.c "$work/base-handlers.c" "$src/firmware/main/state_handlers.c" > "$work/merged.c"
+cp "$work/merged.c" main/state_handlers.c
 shasum -a 256 --quiet -c "$here/integrated.sha256"
 cd ..
 cmake -S fw/test -B host > conf.log 2>&1 || { tail -25 conf.log; exit 1; }
@@ -45,16 +51,29 @@ ctest --test-dir host --output-on-failure -j4 > test.log || { tail -50 test.log;
 grep -E '^100% tests passed(, 0 tests failed)? out of 46$' test.log
 host/test_platform_logic > platform.log
 tail -1 platform.log
+for suite in test_state_machine_only test_c1_runtime_only; do
+  "host/$suite" > "$suite.log" || { tail -20 "$suite.log"; exit 1; }
+  grep 'Tests 0 Failures 0 Ignored' "$suite.log"
+done
 host/test_ui_transport
 host/test_n21_binding
 host/test_tmp122
+if test "${RFQ03_SANITIZE:-0}" = 1; then
+  cmake -S fw/test -B sanitize \
+    -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer" > san.log 2>&1 ||
+      { tail -25 san.log; exit 1; }
+  cmake --build sanitize -j4 >> san.log 2>&1 || { tail -25 san.log; exit 1; }
+  ctest --test-dir sanitize --output-on-failure -j3 > checked.log || { tail -50 checked.log; exit 1; }
+  echo 'AddressSanitizer and UndefinedBehaviorSanitizer'
+  grep -E '^100% tests passed(, 0 tests failed)? out of 46$' checked.log
+fi
 if test "$#" = 2; then
   for pass in first second; do
     mkdir "$pass"
     TMPDIR="$PWD/$pass" bash fw/tools/home-lab/verify-images.sh > "$pass/idf.log" 2>&1 || { tail -30 "$pass/idf.log"; exit 1; }
     (cd "$pass"/temper-images.*/INHIBITED
      grep -Fx '#define CONFIG_APP_REPRODUCIBLE_BUILD 1' config/sdkconfig.h
-     strings induction_cooker.elf | grep -F 'RFQ03 UI v1 INHIBITED'
+     strings induction_cooker.elf | grep -F 'RFQ03 UI v2 INHIBITED'
      for symbol in s_cs_fault s_qual_guard ui_qual_recover_locked exp_transaction platform_debounce_released tmp122_svc_get; do
        grep -Eq " [TtbB] $symbol$" symbols
      done

@@ -342,8 +342,64 @@ static void controls(unsigned t)
     }
 }
 
+/* Place one observed low sample at every phase of the knob poll. Read it
+ * immediately or only after the release is already debounced. */
+static unsigned pulse_at, consume_after;
+static bool pulse_seen, held, released_ok;
+static void stop_pulse(unsigned t)
+{
+    if (t + 1 == pulse_at) {
+        assert(s_gate.armed);
+        bus.buttons = 0xfdu;
+    }
+    if (t == pulse_at) bus.buttons = 0xffu;
+    if (t == pulse_at + consume_after) pulse_seen = button_is_pressed(BUTTON_STOP);
+    if (t == pulse_at + 14 && !consume_after) held = button_is_pressed(BUTTON_STOP);
+    if (t == pulse_at + 25) released_ok = !button_is_pressed(BUTTON_STOP);
+}
+
+static void test_stop_pulses(void)
+{
+    unsigned missed = 0;
+    for (unsigned phase = 0; phase < 5; ++phase) {
+        for (unsigned delay = 0; delay <= 20; ++delay) {
+            setup(0);
+            pulse_at = 330 + phase;
+            consume_after = delay;
+            pulse_seen = held = released_ok = false;
+            run_task(380, stop_pulse);
+            if (!pulse_seen) ++missed;
+            if (pulse_seen && !delay) assert(held);
+            assert(released_ok);
+        }
+    }
+    printf("Missed %u of 105 observed Stop pulses across five polling phases and 21 read delays.\n", missed);
+    assert(!missed);
+}
+
+static void test_stalled_task(void)
+{
+    setup(0);
+    run_task(330, NULL);
+    platform_ui_diag_t before, after;
+    assert(platform_ui_diag(&before) && before.tmag_have_set && before.raw_ok && before.knob == KNOB_PRESENT);
+    clock_ms += 101;
+    bool linked = platform_ui_diag(&after);
+    printf("Paused 101 ms, reported Hall age %u -> %u ms, link %d, raw %d, seated %d.\n",
+           before.set_age_ms, after.set_age_ms, linked, after.raw_ok, after.knob == KNOB_PRESENT);
+    assert(after.set_age_ms == before.set_age_ms + 101);
+    assert(!linked && !after.raw_ok && !after.tmag_ready && after.knob == KNOB_ABSENT);
+    assert(!platform_ui_present() && platform_ui_knob_state(NULL) == KNOB_ABSENT);
+    assert(button_is_pressed(BUTTON_STOP) && !button_is_pressed(BUTTON_START));
+    clock_ms += (1ULL << 32) - 101;
+    assert(!platform_ui_diag(&after) && after.set_age_ms == UINT32_MAX);
+    assert(!after.pushed && !after.enc_steps);
+}
+
 int main(void)
 {
+    test_stalled_task();
+    test_stop_pulses();
     test_release();
     test_gpio_error();
     setup(0);

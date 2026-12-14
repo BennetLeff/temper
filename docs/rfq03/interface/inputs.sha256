@@ -1,0 +1,7 @@
+9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94  hardware/native21-stage15b/section.kicad_pcb
+2c84b9c635655f9ff33796db300c029e1e6cfcbfacab78aedc4cff9758cfabf3  hardware/native21-stage15b/section.kicad_sch
+5e17c4aa00ce629b78695d741e852235b50c312860d6d3de27e486457c4054da  hardware/native21-stage15b/source/elec/src/power_stage_120v.ato
+9beab2162eb6cff669520082dc98b9bc4af9642c0c51ec09739fd298f71a9263  worktrees/ctrl-c51/zapote/controller/elec/src/controller.ato
+6dc18e60b5d52bc079b11284bbcb4ebac08c07a96a4a2a672034d10ab7c0edea  worktrees/ctrl-c51/zapote/controller/evidence/c53-order/standard-vias/board/controller.kicad_pcb
+dd32218d3e799ef7f30be0c6c888acb9cb3426c3050ace5cac008315dfc6ba52  worktrees/ctrl-c51/zapote/controller/evidence/c53-order/standard-vias/board/controller.kicad_sch
+8e496ef32ef50aff237feb4780daa034602fcaa299b82836aa8c59498809d09c  worktrees/ps-unified/zapote/power-stage-120v/validation-results/08-manufacturing-package/native-21/owner-items/order/quote-jlc/Temper-RFQ03-QUOTE-ONLY.zip

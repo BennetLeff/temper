@@ -256,7 +256,7 @@ fn main() {
     if let Some(file) = env::args().nth(1) {
         let s = fs::read_to_string(file).unwrap();
         match fixture::inspect(&s) {
-            Ok((v, u)) => println!("J3 six-pair screen consistent with supplied limits, pair uncertainty {u} ohm, estimates {} ohm", v.map(|r| format!("{r:.4}")).join(", ")),
+            Ok(p) => println!("J3 {} six-pair screen within supplied limits, pair uncertainty {} ohm, estimates {} ohm",p.id, p.uncertainty as f64 / fixture::SCALE as f64, p.estimates4.map(|r| format!("{:.5}", r as f64 / (4*fixture::SCALE) as f64)).join(", ")),
             Err(e) => {
                 eprintln!("J3 HOLD: {e}");
                 std::process::exit(1);

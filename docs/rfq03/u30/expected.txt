@@ -1,0 +1,13 @@
+test_no_pan_wait_has_zero_request:FAIL: Expected 0 Was 5
+test_fault_cannot_be_replaced_by_old_message:FAIL: Expected 7 Was 1
+test_stop_wins_on_last_pan_confirmation:FAIL: Expected 1 Was 3
+test_stop_wins_on_pan_return:FAIL: Expected 6 Was 3
+test_stop_wins_on_target_handoff:FAIL: Expected 6 Was 4
+test_fault_wins_on_target_handoff:FAIL: Expected 7 Was 4
+test_stop_wins_over_pan_removal:FAIL: Expected 6 Was 5
+test_stop_wins_on_last_missing_pan_sample:FAIL: Expected 6 Was 5
+test_timer_charges_only_time_since_set:FAIL: Expected 93 Was 63
+test_timer_counts_exact_zero_crossing:FAIL: Expected 0 Was 10
+test_expired_timer_withdraws_command_before_message:FAIL: Expected 0 Was 20
+Missed 105 of 105 observed Stop pulses across five polling phases and 21 read delays.
+Paused 101 ms, reported Hall age 4 -> 4 ms, link 1, raw 1, seated 1.

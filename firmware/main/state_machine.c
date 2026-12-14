@@ -327,11 +327,9 @@ void state_machine_update(void) {
         return;
     }
     
-    /* Calculate dt for timer decrement */
-    uint32_t dt_ms = 0;
-    if (sm_ctx.last_update_time_ms > 0) {
-        dt_ms = now - sm_ctx.last_update_time_ms;
-    }
+    /* The setter anchors an enabled timer. Zero is a valid sample when
+     * the millisecond clock wraps. Consecutive updates are < 2^32 ms apart. */
+    const uint32_t dt_ms = now - sm_ctx.last_update_time_ms;
     sm_ctx.last_update_time_ms = now;
     
     /* Decrement cooking timer if active */
@@ -390,6 +388,8 @@ const char* state_machine_get_state_string(system_state_t state) {
 }
 
 void state_machine_set_timer(bool enabled, uint32_t time_ms) {
+    /* Do not charge time from the prior tick to a new or replaced timer. */
+    sm_ctx.last_update_time_ms = get_time_ms();
     sm_ctx.cooking_timer_enabled = enabled;
     sm_ctx.cooking_time_ms = time_ms;
 }
@@ -438,6 +438,10 @@ void transition_to(system_state_t new_state) {
     if (sm_ctx.runaway_latched && new_state != STATE_RUNAWAY_FAULT) {
         return;
     }
+
+    /* A delayed message belongs to the state that scheduled it. A newer
+     * transition (including an RTD fault between ticks) supersedes it. */
+    sm_ctx.message_pending = false;
 
     /* Stop low-temperature control if transitioning out of heating state */
     if (sm_ctx.current_state == STATE_HEATING) {
@@ -569,7 +573,6 @@ static bool check_bias_good(void) {
         return false;
     }
     if (!stuck && !lost) return false;
-    sm_ctx.message_pending = false;
     enter_hardware_latched_fault(stuck ? FAULT_BIAS_GOOD_STUCK : FAULT_BIAS_GOOD_LOST);
     return true;
 }
@@ -735,6 +738,15 @@ bool fault_cleared(void) {
  * This replaces blocking delay_ms() calls.
  */
 void show_message_then_transition(const char *msg, system_state_t next_state) {
+    /* Every caller is ending a request. Stop before the display delay,
+     * including PAN_DET (which has no C1 loop) and normal completion. */
+    if (fault_already_latched()) return;
+#ifdef TEMPER_PAN_CONTROL_C1
+    if (sm_ctx.current_state == STATE_PREHEAT || sm_ctx.current_state == STATE_HEATING)
+        pan_control_stop();
+    else
+#endif
+        power_set_level(0);
     display_show_message(msg);
     sm_ctx.message_pending = true;
     sm_ctx.message_next_state = next_state;

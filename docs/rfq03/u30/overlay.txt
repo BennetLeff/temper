@@ -1,0 +1,16 @@
+components/hal/esp32/controller_board_esp32.c
+components/platform/include/platform_logic.h
+components/platform/include/ui_qual.h
+components/platform/platform_logic.c
+components/platform/ui_qual.c
+components/sensors/include/knob.h
+components/sensors/include/tmp122.h
+components/sensors/knob.c
+components/sensors/tmp122.c
+main/platform/ui_board_map.h
+main/platform/ui_esp32.c
+test/CMakeLists.txt
+test/test_platform_logic.c
+test/test_tmp122.c
+test/test_ui_qual.c
+test/test_ui_transport.c

@@ -28,6 +28,9 @@ verify 8e496ef32ef50aff237feb4780daa034602fcaa299b82836aa8c59498809d09c "$archiv
 verify 0df786a9a2f7f286363452f378d20c8171387da32c0e8133323e46ea9d09ff47 "$fw/components/sensors/rtd_convert.c"
 verify ddfa4d7b0145cdca09203802be809d398e0aee6edc61c5dfd6a6100c69a70e69 "$fw/components/sensors/include/rtd_convert.h"
 verify 7ec41d53a5bb72a8fe9a22db0edea1ff5fe76e55320add4324796150aa765907 "$fw/config.h"
+PAN_LOW=$(awk '$1=="#define" && $2=="RTD_SHORT_FAULT_OHM" {sub(/f$/, "", $3); print $3}' "$fw/config.h")
+PAN_HIGH=$(awk '$1=="#define" && $2=="RTD_OPEN_FAULT_OHM" {sub(/f$/, "", $3); print $3}' "$fw/config.h")
+export PAN_LOW PAN_HIGH
 t=$(mktemp -d)
 trap 'rm -rf "$t"' EXIT
 cd "$t"

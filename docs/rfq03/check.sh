@@ -18,10 +18,13 @@ echo 'Checking the new offline studies.'
 sh "$here/mechanics/check.sh" "$root" --cad > "$work/geometry"
 cat "$here/mechanics/results.txt" "$here/mechanics/cad.txt" | cmp - "$work/geometry"
 echo 'Support, connector and historical enclosure screens reproduced.'
+sh "$here/mechanics/envelope/replay.sh" "$root"
+# This succeeds only if the known electrical incompatibility is reproduced.
+sh "$here/interface/check.sh" "$root" --expect-conflict
 sh "$here/signals/check.sh" "$root" --history-tests
 sh "$here/parts/check.sh" "$order"
 rustc --edition=2021 -Dwarnings --test "$here/ui_trace.rs" -o "$work/trace-tests"
 "$work/trace-tests"
 sh "$here/verify-ui.sh" "$@"
 (cd "$root"; shasum -a 256 --quiet -c "$here/originals.sha256")
-echo 'RFQ 03 offline replay passed. Physical and supplier checks remain open.'
+echo 'RFQ 03 offline replay passed. Stage15b to R8-VIA J4 remains BLOCKED. Physical and supplier checks remain open.'

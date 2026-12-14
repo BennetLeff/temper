@@ -20,6 +20,7 @@
 #include "../components/sensors/include/rtd_service.h"
 
 extern void mock_sm_reset(void);
+extern void mock_sm_set_time(uint32_t ms);
 extern void mock_sm_advance_time(uint32_t ms);
 extern void mock_sm_set_pan_status(int status);
 extern uint32_t mock_sm_get_power_level(void);
@@ -223,6 +224,55 @@ static void refused_in(system_state_t st)
     TEST_ASSERT_EQUAL_INT(FAULT_NONE, state_machine_get_fault());
 }
 static void test_pan_refusal_while_heating_stops_without_a_fault(void) { refused_in(STATE_HEATING); }
+static void test_timer_charges_only_time_since_set(void)
+{
+    start(STATE_IDLE, 100.0f, 10u, 40.0f);
+    state_machine_update();
+    mock_sm_advance_time(30u);
+    state_machine_set_timer(true, 100u);
+    mock_sm_advance_time(7u);
+    state_machine_update();
+    TEST_ASSERT_EQUAL_UINT32(93u, sm_get_context()->cooking_time_ms);
+    mock_sm_advance_time(50u);
+    state_machine_set_timer(true, 20u);
+    mock_sm_advance_time(19u);
+    state_machine_update();
+    TEST_ASSERT_EQUAL_UINT32(1u, sm_get_context()->cooking_time_ms);
+    mock_sm_advance_time(1u);
+    state_machine_update();
+    TEST_ASSERT_EQUAL_UINT32(0u, sm_get_context()->cooking_time_ms);
+}
+
+static void test_timer_counts_exact_zero_crossing(void)
+{
+    start(STATE_IDLE, 100.0f, 10u, 40.0f);
+    mock_sm_set_time(UINT32_MAX - 9u);
+    state_machine_update();
+    state_machine_set_timer(true, 20u);
+    mock_sm_advance_time(10u); /* exactly zero */
+    state_machine_update();
+    TEST_ASSERT_EQUAL_UINT32(10u, sm_get_context()->cooking_time_ms);
+    mock_sm_advance_time(10u);
+    state_machine_update();
+    TEST_ASSERT_EQUAL_UINT32(0u, sm_get_context()->cooking_time_ms);
+}
+
+static void test_expired_timer_withdraws_command_before_message(void)
+{
+    start(STATE_HEATING, 200.0f, 10u, 100.0f);
+    s_hold_t = 100.0f;
+    TEST_ASSERT_TRUE(heat_until_power(20u));
+    state_machine_set_timer(true, 10u);
+    run_ms(10u, hold, &s_clock);
+    TEST_ASSERT_TRUE(sm_get_context()->message_pending);
+    TEST_ASSERT_EQUAL_UINT32(0u, mock_sm_get_power_level());
+    TEST_ASSERT_FALSE(pan_control_is_running());
+    run_ms(1990u, hold, &s_clock);
+    TEST_ASSERT_EQUAL_UINT32(0u, mock_sm_get_power_level());
+    run_ms(10u, hold, &s_clock);
+    TEST_ASSERT_EQUAL_INT(STATE_COOLDOWN, state_machine_get_state());
+}
+
 static void test_pan_refusal_in_preheat_stops_without_a_fault(void) { refused_in(STATE_PREHEAT); }
 
 /* Every command still passes the 250 C cap and the coil / blower derate. */
@@ -778,6 +828,9 @@ void run_c1_runtime_tests(void)
     RUN_TEST(test_stage_floor_power_is_not_disobedience);
     RUN_TEST(test_invalid_stage_power_while_heating_latches_current_sense);
     RUN_TEST(test_pan_refusal_while_heating_stops_without_a_fault);
+    RUN_TEST(test_timer_charges_only_time_since_set);
+    RUN_TEST(test_timer_counts_exact_zero_crossing);
+    RUN_TEST(test_expired_timer_withdraws_command_before_message);
     RUN_TEST(test_pan_refusal_in_preheat_stops_without_a_fault);
     RUN_TEST(test_thermal_cap_limits_the_loop);
     RUN_TEST(test_thermal_cap_does_not_wind_up_the_loop);

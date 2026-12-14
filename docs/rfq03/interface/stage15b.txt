@@ -1,0 +1,17 @@
+v15_selv J4.1 PS1.4
+selv_gnd PS1.3 J4.2 J4.4 J4.15
+v3v3 J4.3 U1.3 U1.8 U2.3 U2.8
+pwm_ha J4.5 U1.1
+pwm_la J4.6 U1.2
+pwm_hb J4.7 U2.1
+pwm_lb J4.8 U2.2
+permit J4.9 R6.1 R14.1
+leg_a-permit_gate R6.2 Q1.1
+leg_b-permit_gate R14.2 Q4.1
+bus_fault J4.10 U13.4
+vbus_p J4.11 U4.7
+vbus_n J4.12 U4.6
+ct_zc J4.13 U12.1
+ct_mon J4.14 R47.2
+ct_sense_mon R47.1 U12.3
+line_zc J4.16 U24.4

@@ -163,7 +163,6 @@ extern bool test_eeprom_read(void);
  * start withdraws the request and leaves through `next` with "NO POWER BIAS". */
 static bool bias_start_refused_exit(system_state_t next) {
     if (!power_bias_start_refused()) return false;
-    power_set_level(0);
     show_message_then_transition(MSG_NO_POWER_BIAS, next);
     watchdog_feed();
     return true;
@@ -174,11 +173,6 @@ static bool bias_start_refused_exit(system_state_t next) {
  * Checked before the loop runs: a refused stage draws nothing, which is not a dead current sense. */
 static bool pan_refused_exit(void) {
     if (!power_pan_refused()) return false;
-#ifdef TEMPER_PAN_CONTROL_C1
-    pan_control_stop();
-#else
-    power_set_level(0);
-#endif
     show_message_then_transition(MSG_PAN_REMOVED, STATE_COOLDOWN);
     watchdog_feed();
     return true;
@@ -341,7 +335,6 @@ void state_pan_det_entry(void) {
 void state_pan_det_update(void) {
     /* Start interlock (C33): PS3 absent before heating starts -> back to IDLE, no heating. */
     if (!thermal_blower_start_permitted()) {
-        power_set_level(0);
         show_message_then_transition(MSG_NO_BLOWER_SUPPLY, STATE_IDLE);
         watchdog_feed();
         return;
@@ -349,6 +342,12 @@ void state_pan_det_update(void) {
 
     /* B13 H2 check 2: the start was refused (BIAS_GOOD not high after RUN_EN) -> back to IDLE. */
     if (bias_start_refused_exit(STATE_IDLE)) return;
+
+    /* Check for cancel */
+    if (button_is_pressed(BUTTON_STOP)) {
+        transition_to(STATE_IDLE);
+        return;
+    }
 
     /* Run pan detection */
     pan_status_t result = detect_pan_presence();
@@ -381,12 +380,6 @@ void state_pan_det_update(void) {
     /* Check for timeout */
     if (sm_get_context()->state_duration > sm_get_context()->countdown_timer_ms) {
         show_message_then_transition("NO PAN", STATE_IDLE);
-        return;
-    }
-
-    /* Check for cancel */
-    if (button_is_pressed(BUTTON_STOP)) {
-        transition_to(STATE_IDLE);
         return;
     }
 
@@ -440,6 +433,23 @@ void state_preheat_update(void) {
         return;
     }
     
+    /* Interlocks precede Stop, pan decisions and new power commands. */
+    if (check_safety_interlocks()) {
+        return;
+    }
+
+    /* Check for stop button */
+    if (button_is_pressed(BUTTON_STOP)) {
+        transition_to(STATE_COOLDOWN);
+        return;
+    }
+
+    /* Check for pan removal */
+    if (detect_pan_presence() == PAN_ABSENT) {
+        transition_to(STATE_NO_PAN);
+        return;
+    }
+
 #ifdef TEMPER_PAN_CONTROL_C1
     {
         const pan_control_status_t pc = pan_control_step(sm_get_context()->target_temperature,
@@ -471,23 +481,6 @@ void state_preheat_update(void) {
     uint8_t clamped_power = (uint8_t)fminf((float)requested_power, intensity_max[sm_get_context()->intensity_level - 1] * 100.0f);
     power_set_level(state_handlers_apply_thermal_caps(clamped_power, current_temp));
 #endif
-
-    /* Safety checks */
-    if (check_safety_interlocks()) {
-        return;
-    }
-
-    /* Check for pan removal */
-    if (detect_pan_presence() == PAN_ABSENT) {
-        transition_to(STATE_NO_PAN);
-        return;
-    }
-
-    /* Check for stop button */
-    if (button_is_pressed(BUTTON_STOP)) {
-        transition_to(STATE_COOLDOWN);
-        return;
-    }
 
     /* Update display */
     display_update_temperature(current_temp);
@@ -543,6 +536,37 @@ void state_heating_update(void) {
     float current_temp = read_pan_temperature();
     uint32_t now = get_time_ms();
 
+    /* Interlocks precede Stop, pan decisions and new power commands. */
+    if (check_safety_interlocks()) {
+        watchdog_feed();
+        return;
+    }
+
+#ifndef TEMPER_PAN_CONTROL_C1
+    /* Thermal runaway detection. C1 builds: the supervisor in pan_control_step() replaces this latch
+     * (stage 1 holds power 0 above target + 10 K; 2a / 2b latch when the pan still heats). A hot pan
+     * placed above target or a lowered target tripped it falsely (sensor-r3 D-RUN). */
+    if (current_temp > (sm_get_context()->target_temperature + 10.0f)) {
+        watchdog_feed();
+        enter_hardware_latched_fault(FAULT_THERMAL_RUNAWAY);
+        return;
+    }
+#endif
+
+    /* User input */
+    if (button_is_pressed(BUTTON_STOP)) {
+        watchdog_feed();
+        transition_to(STATE_COOLDOWN);
+        return;
+    }
+
+    /* Timer check */
+    if (sm_get_context()->cooking_timer_enabled && sm_get_context()->cooking_time_ms == 0) {
+        watchdog_feed();
+        show_message_then_transition("COMPLETE", STATE_COOLDOWN);
+        return;
+    }
+
     /* 1. Update Profile if active */
     if (sm_get_context()->profile.active) {
         bool stage_changed = profile_update(&sm_get_context()->profile, current_temp, now);
@@ -595,23 +619,6 @@ void state_heating_update(void) {
     /* Update PLL for ZVS tracking */
     pll_update();
 
-    /* Safety checks */
-    if (check_safety_interlocks()) {
-        watchdog_feed();
-        return;
-    }
-
-#ifndef TEMPER_PAN_CONTROL_C1
-    /* Thermal runaway detection. C1 builds: the supervisor in pan_control_step() replaces this latch
-     * (stage 1 holds power 0 above target + 10 K; 2a / 2b latch when the pan still heats). A hot pan
-     * placed above target or a lowered target tripped it falsely (sensor-r3 D-RUN). */
-    if (current_temp > (sm_get_context()->target_temperature + 10.0f)) {
-        watchdog_feed();
-        enter_hardware_latched_fault(FAULT_THERMAL_RUNAWAY);
-        return;
-    }
-#endif
-
     /* Pan removal detection (with debouncing) */
     if (detect_pan_presence() == PAN_ABSENT) {
         sm_get_context()->pan_absent_count++;
@@ -622,13 +629,6 @@ void state_heating_update(void) {
         }
     } else {
         sm_get_context()->pan_absent_count = 0;
-    }
-
-    /* User input */
-    if (button_is_pressed(BUTTON_STOP)) {
-        watchdog_feed();
-        transition_to(STATE_COOLDOWN);
-        return;
     }
 
     if (button_is_pressed(BUTTON_TEMP_UP)) {
@@ -643,13 +643,6 @@ void state_heating_update(void) {
         if (sm_get_context()->target_temperature < MIN_TEMP) {
             sm_get_context()->target_temperature = MIN_TEMP;
         }
-    }
-
-    /* Timer check */
-    if (sm_get_context()->cooking_timer_enabled && sm_get_context()->cooking_time_ms == 0) {
-        watchdog_feed();
-        show_message_then_transition("COMPLETE", STATE_COOLDOWN);
-        return;
     }
 
     /* Update display */
@@ -684,6 +677,12 @@ void state_no_pan_entry(void) {
 }
 
 void state_no_pan_update(void) {
+    /* Check for immediate cancel */
+    if (button_is_pressed(BUTTON_STOP)) {
+        transition_to(STATE_COOLDOWN);
+        return;
+    }
+
     /* Check if pan replaced */
     if (detect_pan_presence() == PAN_PRESENT) {
         /* Verify impedance matches (within 10%) */
@@ -719,12 +718,6 @@ void state_no_pan_update(void) {
     /* Update countdown display */
     uint16_t seconds_remaining = (uint16_t)((sm_get_context()->countdown_timer_ms - sm_get_context()->state_duration) / 1000);
     display_update_countdown(seconds_remaining);
-
-    /* Check for immediate cancel */
-    if (button_is_pressed(BUTTON_STOP)) {
-        transition_to(STATE_COOLDOWN);
-        return;
-    }
 
     /* Feed watchdog */
     watchdog_feed();

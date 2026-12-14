@@ -81,7 +81,9 @@ static struct {
     bool dirty;
     led_pattern_t led;
     platform_buzzer_t buzzer;
-    uint8_t inputs;      /* debounced GP levels; 0xFF = all released */
+    uint8_t inputs;      /* active low. Stop asserts immediately and releases after debounce. */
+    bool stop_pending;   /* one observed low survives until sampled by the control task */
+    uint64_t set_ms;     /* last accepted Hall set, aged by the reader */
     int16_t enc_steps;   /* knob steps: + = TEMP_UP pending, - = TEMP_DOWN pending */
     uint8_t enabled;     /* bit per button_id_t */
     bool present;
@@ -402,6 +404,17 @@ static void ui_io_task(void *arg)
              * the sample; UI_LOST_STOP_MS without a good one is "UI lost". */
             uint8_t raw = 0xFFu, iodir = 0xFFu;
             bool gpio_ok = exp_read(MCP23S08_GPIO, &raw);
+            /* An observed Stop must not wait for a
+             * debounce run, the next sensor pass or the display. Release
+             * still requires 15 trusted high samples. Err toward a stop if
+             * the configuration checks that follow also fail. */
+            if (gpio_ok && !(raw & UI_BIT_BTN_STOP)) {
+                s_deb.stable &= (uint8_t)~UI_BIT_BTN_STOP;
+                portENTER_CRITICAL(&s_mux);
+                s_gate.armed = false;
+                s_ui.stop_pending = true;
+                portEXIT_CRITICAL(&s_mux);
+            }
             bool iodir_ok = exp_read(MCP23S08_IODIR, &iodir);
             uint8_t polarity = 0xFFu;
             bool ipol_ok = exp_read(MCP23S08_IPOL, &polarity);
@@ -411,7 +424,7 @@ static void ui_io_task(void *arg)
              * reset. Both selects float high through their pull-ups; restore the configuration now and
              * count the outage as a UI loss (U14 item 2: a press in it was not seen). */
             diag_raw = raw;
-            diag_raw_ok = gpio_ok;
+            diag_raw_ok = ok;
             if (ui_exp_watch_step(&s_watch, iodir_ok, iodir) == UI_EXP_RESET || (ipol_ok && polarity != 0)) {
                 s_exp_resets++;
                 ESP_LOGE(TAG, "MCP23S08 config (IODIR 0x%02X IPOL 0x%02X): STOP requested, re-configuring", iodir, polarity);
@@ -438,6 +451,12 @@ static void ui_io_task(void *arg)
                 platform_debounce_gap(&s_deb);
             }
             portEXIT_CRITICAL(&s_mux);
+            if (gap) {
+                /* Do not carry a seating window across a scheduler stall,
+                 * including a delay invisible to the short knob clock. */
+                knob_init(&s_knob, now);
+                diag_have_set = false;
+            }
             if (!present) {
                 ESP_LOGE(TAG, "UI board does not re-configure: STOP requested");
             } else if (ok) {
@@ -538,8 +557,7 @@ static void ui_io_task(void *arg)
         d->y_mt = diag_set.y_mt;
         d->z_mt = diag_set.z_mt;
         d->set_count = diag_set.set_count;
-        uint64_t age = diag_have_set ? ui_now_ms() - diag_set_ms : 0u;
-        d->set_age_ms = age > UINT32_MAX ? UINT32_MAX : (uint32_t)age;
+        s_ui.set_ms = diag_set_ms;
         d->tmag_n_init = s_tmag.n_init;
         d->tmag_n_sets = s_tmag.n_sets;
         d->tmag_n_bad = s_tmag.n_bad;
@@ -643,7 +661,7 @@ bool platform_ui_init(void)
 {
     if (s_init_done) return platform_ui_present();
     s_init_done = true;
-    ESP_LOGI(TAG, "RFQ03 UI v1 INHIBITED");
+    ESP_LOGI(TAG, "RFQ03 UI v2 INHIBITED");
 
     s_bus = xSemaphoreCreateMutexStatic(&s_bus_buf);
     if (!init_selects()) return false;
@@ -695,10 +713,21 @@ bool platform_ui_init(void)
     return present;
 }
 
+/* Caller holds s_mux. A stalled writer cannot refresh its own status. */
+static bool ui_present_locked(uint64_t now)
+{
+    return s_ui.present && now - s_link.last_good_ms <= UI_LOST_STOP_MS;
+}
+
+static bool knob_fresh_locked(uint64_t now)
+{
+    return ui_present_locked(now) && s_ui.diag.tmag_have_set && now - s_ui.set_ms < KNOB_LOST_MS;
+}
+
 bool platform_ui_present(void)
 {
     portENTER_CRITICAL(&s_mux);
-    bool p = s_ui.present;
+    bool p = ui_present_locked(ui_now_ms());
     portEXIT_CRITICAL(&s_mux);
     return p;
 }
@@ -722,26 +751,33 @@ float platform_ui_fascia_derate_temp_c(void)
 knob_state_t platform_ui_knob_state(bool *pushed)
 {
     portENTER_CRITICAL(&s_mux);
-    knob_state_t k = s_ui.knob;
-    if (pushed) *pushed = s_ui.knob_pushed;
+    bool fresh = knob_fresh_locked(ui_now_ms());
+    knob_state_t k = fresh ? s_ui.knob : KNOB_ABSENT;
+    if (pushed) *pushed = fresh && s_ui.knob_pushed;
     portEXIT_CRITICAL(&s_mux);
     return k;
 }
 
 bool platform_ui_diag(platform_ui_diag_t *out)
 {
-    uint32_t now = get_time_ms();
     portENTER_CRITICAL(&s_mux);
+    uint64_t stamp = ui_now_ms();
+    uint32_t now = (uint32_t)stamp;
+    bool fresh = knob_fresh_locked(stamp);
     *out = s_ui.diag;
-    out->present = s_ui.present;
-    out->inputs = s_ui.inputs;
-    out->knob = s_ui.knob;
-    out->pushed = s_ui.knob_pushed;
-    out->enc_steps = s_ui.enc_steps;
+    out->present = ui_present_locked(stamp);
+    out->raw_ok &= out->present;
+    out->tmag_ready &= out->present;
+    uint64_t age = out->tmag_have_set ? stamp - s_ui.set_ms : 0u;
+    out->set_age_ms = age > UINT32_MAX ? UINT32_MAX : (uint32_t)age;
+    out->inputs = out->present ? s_ui.inputs : 0xffu;
+    out->knob = fresh ? s_ui.knob : KNOB_ABSENT;
+    out->pushed = fresh && s_ui.knob_pushed;
+    out->enc_steps = fresh ? s_ui.enc_steps : 0;
     out->fascia_have = s_ui.fascia.have;
     out->fascia_n_ok = s_ui.fascia.n_ok;
     out->fascia_n_fail = s_ui.fascia.n_fail;
-    out->fascia_valid = tmp122_svc_get(&s_ui.fascia, ui_now_ms(), &out->fascia_c);
+    out->fascia_valid = tmp122_svc_get(&s_ui.fascia, stamp, &out->fascia_c);
     out->test_screen = s_ui.diag_screen_on && (int32_t)(s_ui.diag_screen_until - now) > 0;
     portEXIT_CRITICAL(&s_mux);
     return out->present;
@@ -848,19 +884,25 @@ bool button_is_pressed(button_id_t button)
         platform_ui_link_reset_seen(&s_link);
         s_gate.armed = false;
     }
-    if (button == BUTTON_STOP && platform_ui_link_take_stop(&s_link)) {
+    if (button == BUTTON_STOP && s_ui.stop_pending) {
+        s_ui.stop_pending = false;
+        pressed = true;
+    } else if (button == BUTTON_STOP && platform_ui_link_take_stop(&s_link)) {
         pressed = true;
     } else if (button == BUTTON_STOP && knob_gate_take_stop(&s_gate, now)) {
         /* Knob not seated (lifted, invalid set, stale) or an inhibit not yet taken (SPEC lines 50-51):
          * the same stop path, regardless of the enabled mask. */
         pressed = true;
-    } else if (s_ui.present && enabled) {
+    } else if (ui_present_locked(full_now) && enabled) {
         switch (button) {
         /* Never a restart by itself: only with the knob seated and every control seen released since
          * (knob_gate). */
         case BUTTON_START:
             pressed = s_link.ok && (full_now - s_link.last_good_ms) <= UI_LOST_STOP_MS &&
                       knob_gate_take_start(&s_gate, now, (in & UI_BIT_BTN_START) == 0);
+            /* IDLE polls Start alone. Only an accepted new press after a
+             * verified release can retire a Stop seen while idle. */
+            if (pressed) s_ui.stop_pending = false;
             break;
         case BUTTON_STOP: pressed = (in & UI_BIT_BTN_STOP) == 0; break;
         case BUTTON_BACK: pressed = (in & UI_BIT_BTN_BACK) == 0; break;

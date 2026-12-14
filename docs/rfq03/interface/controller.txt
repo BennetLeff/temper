@@ -1,0 +1,26 @@
+bias_good_j4 J4.1 R124.1
+BIAS_GOOD_RB R124.2 U4.28 R123.1 C97.1
+selv_gnd J4.2 J4.4 J4.15 R123.2 C97.2 J13.2
+V15_BLW J13.1 D9.2
+v15_selv D9.1 U1.3
+sw_3v3 U1.5 L1.1
+v3v3 L1.2 J4.3 U4.2
+pwm_ha J4.5 R1.2 R5.1
+pwm_la J4.6 R2.2 R6.1
+pwm_hb J4.7 R3.2 R7.1
+pwm_lb J4.8 R4.2 R8.1
+pwm_ha_mcu R1.1 U4.4
+pwm_la_mcu R2.1 U4.5
+pwm_hb_mcu R3.1 U4.8
+pwm_lb_mcu R4.1 U4.9
+permit J4.9 U37.4 U9.2
+bus_fault J4.10 U23.1 U9.4
+vbus_p J4.11 R79.1
+vbus_n J4.12 R78.1
+rx_a_p R79.2 U5.3
+rx_a_n R78.2 U5.2
+ct_zc J4.13 R9.1 U43.1
+CT_ZC_MCU R9.2 U4.31
+ct_mon J4.14 U6.3
+line_zc J4.16 R10.1
+LINE_ZC_MCU R10.2 U4.32
