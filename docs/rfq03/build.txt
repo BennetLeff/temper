@@ -10,6 +10,10 @@ ASSERT-BASE OK: HEAD == 21be6a71f0bdfcd0c2310209f2662e9b03dd4216 (21be6a71f0bdfc
 INHIBITED compile guard accepted the diagnostic and rejected BENCH and COMMISSIONED.
 100% tests passed out of 45
 U30 negative controls reproduced the eleven state and timer failures, missed Stop pulses and frozen Hall age.
+U41 readback control
+False trips: idle 6000/8000, run 6000/8000, early 999/1000, gap 999/1000, stale 1/2.
+Revised R8 readback
+False trips: idle 0/8000, run 0/8000, early 0/1000, gap 0/1000, stale 0/2.
 100% tests passed out of 46
 43 platform logic tests passed
 103 Tests 0 Failures 0 Ignored

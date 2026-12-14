@@ -1,0 +1,13 @@
+Aligned assembly reserve 0.050, total angle <= 2.2444 deg (rounded), swept wing v >= 4.0811
+Retained disk edge reserve 0.1911, eye envelope 6.400, minimum eye wall 1.350
+ui-NPTH.drl          7  gap >= 0.800 mm
+ui-PTH.drl         157  gap >= 8.297 mm
+top mask            86  gap >= 0.800 mm
+ink strokes+fills  469  gap >= 6.863 mm
+front bodies        14  gap >= 8.915 mm
+ui-NPTH.drl          7  gap >= 8.800 mm
+ui-PTH.drl         157  gap >= 3.758 mm
+top mask            86  gap >= 4.425 mm
+ink strokes+fills  469  gap >= 2.403 mm
+front bodies        14  gap >= 4.502 mm
+E6d geometric bounds reproduced for the captured eye. Physical retention remains open.

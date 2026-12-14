@@ -1,10 +1,12 @@
-# Temper RFQ 03 decision log · U27–U41
+# Temper RFQ 03 decision log · U27–U47
 
-**13 December 2026, Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
+**14 December 2026, Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
 
 **Keep RFQ 03 unchanged. Hold payment, allocation, substitutions and manufacture.** The last recorded JLC check showed zero stock for controller U14 and U21. The display still needs a physical fit check. The new diagnostic remains INHIBITED. No order, supplier message, device installation, physical test or release occurred.
+
+**Revision decision pending.** The [archived s57 comparison](pairing/README.md) found the later feedback path expected by R8. No power board has been substituted. Before integration, explicitly select the intended pair and review its own electrical, mechanical and protection evidence. The [instrument load study](margin/README.md) shows why measurement loading matters here.
 
 ## What the previous work established
 
@@ -27,7 +29,7 @@ The later conversation described independent button filtering, chip-select maski
 
 ## New decisions
 
-All entries below are dated 13 December 2026 in Mexico City. They are engineering trials with no release or substitution approval. References such as “controller U14” identify components. U27–U41 identify decisions.
+U27–U41 are dated 13 December 2026 in Mexico City. They are engineering trials with no release or substitution approval. References such as “controller U14” identify components. U27–U41 identify decisions.
 
 | ID and affected assembly | Previous choice and change | Evidence and remaining check |
 |---|---|---|
@@ -50,7 +52,18 @@ All entries below are dated 13 December 2026 in Mexico City. They are engineerin
 | U38 · UI carrier and foot | E6b widens the carrier relief. E6c clears the modeled UI cable with a channel under the corner foot. | [CAD study](mechanics/envelope/README.md) found at least 0.36597 mm clearance in the assumed cable sweep. Rotation by 45° restores the clash. Retention, stiffness and physical fit remain open. |
 | U39 · UI logic traces | Reject expander handoffs with no overlap or less than 1 µs of overlap at either end. | The [old screen](UI.md#saved-logic-traces) accepted a missing handoff. Regression cases cover 999 and 1,000 ns and repeated samples. These are synthetic traces. |
 | U40 · Timer API | Anchor a new timer to the instant it is set and count through timestamp zero. | [C1 tests](../../firmware/test/test_c1_runtime.c) reproduce 30 ms wrongly charged and 10 ms skipped. No application caller of this setter was identified in the R8 preparation. |
-| U41 · R8 diagnostic | Use the new INHIBITED build for this study. Retain the U30 pins and replay the failures with the new tests against that implementation. | [Build record](build.txt) and [output hashes](images.sha256) cover 46 host targets, a separate sanitized run and two byte-identical target builds. No installation or hardware release. |
+| U41 · R8 diagnostic | Use the new INHIBITED build for this study. Retain the U30 pins and replay the failures with the new tests against that implementation. | [Historical build record](u41/build.txt) and [output hashes](u41/images.sha256) cover 46 host targets, a separate sanitized run and two byte-identical target builds. No installation or hardware release. |
+
+## 14 December 2026 · Offline follow-up
+
+| Decision | Result | Remaining uncertainty |
+|---|---|---|
+| U42 · Revision pairing | Preserve the stage15b block. The [separate s57 and R8 study](pairing/README.md) matched 16 J4 contacts and 2,107 numbered schematic pins against their respective layouts. | The later feedback design is visible in the archives. Only a deliberate baseline decision can change the current candidate. |
+| U43 · Harness and parts | Reconcile both BOMs and placement lists, including [value changes and omissions](pairing/deltas.txt). Require individual same-number continuity in a detached harness record. Synthetic tests rejected 16 opens, 120 pair swaps and 120 bridges. | No cable was measured. Three return-wire swaps are invisible to net names. |
+| U44 · Readback margin | Keep the 2 ms firmware wait. In the [48-corner study](margin/README.md) with 500 pF cable loading, a modeled 1 MΩ / 15 pF instrument made the high level unreliable. A 10 MΩ / 15 pF load left 34 mV worst-case margin. | Actual capacitance, source loss, instrument characteristics, heat and leakage remain unmeasured. |
+| U45 · Fault timing | Separate judgement periods across intervening gate edges. Use microsecond ticks and check the full sampling gap. The [adapter replay](pairing/README.md#firmware-regression) removed false trips in five test groups and retained detection of sustained faults in the exercised sequences. | Repeated missed control ticks can still interrupt continuous-loss detection. Establish the real cadence. |
+| U46 · UI support | Prefer the [E6e prototype](mechanics/retention/corner-e6e.step) for a disconnected dummy. A second post limits rotation. The wider opening increased minimum modeled assembly clearance from 0.05 to 0.15 mm. | The [fit study](mechanics/retention/README.md) retains a 0.366 mm gap in the historical cable sweep. Confirm stiffness, post engagement and retention. |
+| U47 · R8 diagnostic | The [current record](build.txt) checks both previous firmware trials, 46 ordinary and 46 sanitized host targets, and two matching [INHIBITED target builds](images.sha256). Use hashes for identity. U41 and U47 share the same UI marker. | No image flashed. No power-mode release. |
 
 ## Revision identities
 
@@ -63,6 +76,7 @@ All entries below are dated 13 December 2026 in Mexico City. They are engineerin
 | Tab A1-Q1 | `5893738d9b5d4676f3735a627afae4935cf3321f162cc9fbd2f098b3e401e6e7` |
 | U30 INHIBITED application | `abb6a135cfa1ef822eeb77fd35a9dd056337c3f2424fbf81d49a7f9beefea5ae` |
 | U41 INHIBITED application | `c3929f1c7c0601d6364e42346ab789113c91b33cce5659eacd9afd02a3bcfff7` |
+| U47 INHIBITED application | `d55cdbe8897110b0e62db191720e52894033b59836081cfef4a526a9d9336184` |
 
 ## Reproduce the review
 
@@ -74,6 +88,6 @@ order="$root/worktrees/ps-unified/zapote/power-stage-120v/validation-results/08-
 sh docs/rfq03/check.sh "$root"
 ```
 
-For the two target builds, activate ESP-IDF 5.3.6 and append `--images`. See the [UI environment](UI.md), [KiCad and ngspice requirements](signals/README.md) and [CAD environment](mechanics/README.md). The supply check replays recorded observations. It does not reserve stock or refresh availability.
+For the additional sanitized host run, prefix the command with `RFQ03_SANITIZE=1`. For the two target builds, activate ESP-IDF 5.3.6 and append `--images`. See the [UI environment](UI.md), [KiCad and ngspice requirements](signals/README.md) and [CAD environment](mechanics/README.md). The supply check replays recorded observations. It does not reserve stock or refresh availability.
 
 The original decision log is at `$order/ORDER-DECISIONS.md`. The earlier reviews are in `$order/review-rfq03` and `$order/next-rfq03`. For a future feasibility request, keep the prior `$order/review-rfq03/JLC-ADDENDUM.md` with the unchanged archive and the [new supply questions](parts/JLC-SUPPLY.md). Ask for tooling and panel disposition before committing to components. Reconcile the actual supplier previews, measured stack and instrumented diagnostic evidence against the same revision.

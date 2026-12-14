@@ -89,33 +89,33 @@ void platform_bias_run_reset(platform_bias_run_t *r)
     memset(r, 0, sizeof *r);
 }
 
-bool platform_bias_run_step(platform_bias_run_t *r, platform_bias_level_t level, uint32_t now_ms,
-                            uint32_t debounce_ms)
+bool platform_bias_run_step(platform_bias_run_t *r, platform_bias_level_t level, uint32_t now_tick,
+                            uint32_t debounce_ticks)
 {
     if (level == PLATFORM_BIAS_NOT_FITTED || level == PLATFORM_BIAS_HIGH) {
         r->in_low = false;
         return false;
     }
     /* Unsigned differences: wrap-safe. */
-    if (!r->in_low || now_ms - r->last_ms > debounce_ms) {
+    if (!r->in_low || now_tick - r->last_tick > debounce_ticks) {
         r->in_low = true;
-        r->first_low_ms = now_ms;
-        r->last_ms = now_ms;
+        r->first_low_tick = now_tick;
+        r->last_tick = now_tick;
         return false;
     }
-    r->last_ms = now_ms;
-    return now_ms - r->first_low_ms >= debounce_ms;
+    r->last_tick = now_tick;
+    return now_tick - r->first_low_tick >= debounce_ticks;
 }
 
 bool platform_bias_lost_step(platform_bias_run_t *r, platform_bias_level_t level, bool permit_high,
-                             uint64_t permit_us, uint32_t rise_us, uint32_t now_ms,
-                             uint32_t debounce_ms)
+                             uint64_t permit_us, uint32_t rise_us, uint32_t now_tick,
+                             uint32_t debounce_ticks)
 {
     if (!permit_high || permit_us < rise_us) {
         platform_bias_run_reset(r);
         return false;
     }
-    return platform_bias_run_step(r, level, now_ms, debounce_ms);
+    return platform_bias_run_step(r, level, now_tick, debounce_ticks);
 }
 
 /* ---------------------------------------------------------------- blower request */

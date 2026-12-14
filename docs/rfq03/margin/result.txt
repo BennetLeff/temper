@@ -1,0 +1,18 @@
+Nominal 3.3 V, no losses, no extra C: pin 2.682927 V, tau 186.992 us
+Ideal DC fraction of VDD: 0.809948..0.816030
+48 corners, 120 mV output/path loss and adverse 50 nA pin current
+Cable_pF  latest_high_us  latest_low_us  high_spare_mV  low_spare_mV  open_spare_mV
+       0         686.968        346.013         81.230       676.395        350.063
+     100         746.686        369.243         81.096       676.226        281.638
+     500         988.194        462.487         78.987       673.578         28.123
+    1000        1293.244        579.413         69.006       661.267       -250.774
+    1500        1599.927        696.527         46.965       635.428       -473.130
+    2000        1907.450        813.738         12.500       596.394       -647.749
+    3000        2523.778       1048.307        -84.447       490.293       -901.137
+First 2 ms high boundary 2150.30 pF, disconnected low boundary 548.82 pF
+100 pF: max loss 220.135 mV, min source at 3.135 V 2.914865 V, extra cable sink at 120 mV loss 450.61 nA
+500 pF: max loss 217.615 mV, min source at 3.135 V 2.917385 V, extra cable sink at 120 mV loss 438.89 nA
+1000 pF: max loss 205.631 mV, min source at 3.135 V 2.929369 V, extra cable sink at 120 mV loss 383.43 nA
+500 pF plus pin instrument at 15 pF: minimum 5.576 Mohm, 1 Mohm spare -327.070 mV, 10 Mohm spare 34.243 mV
+Nominal pin 200 us after ideal U40 rise: 1.762260 V (undefined digital band)
+Independent SPICE checks pass within 10 ns and 2 uV.

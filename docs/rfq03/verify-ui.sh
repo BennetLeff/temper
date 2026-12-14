@@ -44,6 +44,10 @@ git -C "$src" show "$base:firmware/main/state_handlers.c" > "$work/base-handlers
 git merge-file -p main/state_handlers.c "$work/base-handlers.c" "$src/firmware/main/state_handlers.c" > "$work/merged.c"
 cp "$work/merged.c" main/state_handlers.c
 shasum -a 256 --quiet -c "$here/integrated.sha256"
+echo 'U41 readback control'
+sh "$here/u41/controls.sh" "$PWD"
+echo 'Revised R8 readback'
+sh "$here/pairing/sample.sh" "$PWD"
 cd ..
 cmake -S fw/test -B host > conf.log 2>&1 || { tail -25 conf.log; exit 1; }
 cmake --build host -j4 > build.log 2>&1 || { tail -25 build.log; exit 1; }
@@ -74,7 +78,7 @@ if test "$#" = 2; then
     (cd "$pass"/temper-images.*/INHIBITED
      grep -Fx '#define CONFIG_APP_REPRODUCIBLE_BUILD 1' config/sdkconfig.h
      strings induction_cooker.elf | grep -F 'RFQ03 UI v2 INHIBITED'
-     for symbol in s_cs_fault s_qual_guard ui_qual_recover_locked exp_transaction platform_debounce_released tmp122_svc_get; do
+     for symbol in power_bias_step platform_permit_step platform_bias_idle_step platform_bias_lost_step s_cs_fault s_qual_guard ui_qual_recover_locked exp_transaction platform_debounce_released tmp122_svc_get; do
        grep -Eq " [TtbB] $symbol$" symbols
      done
      shasum -a 256 -c "$here/images.sha256")

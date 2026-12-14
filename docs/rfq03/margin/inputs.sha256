@@ -1,0 +1,16 @@
+609c901d49151b26596b3a9f9eb6ba9d0b2f416e20076969d5b949a664dcac19  worktrees/ps-unified/zapote/power-stage-120v/validation-results/08-manufacturing-package/native-21/board-of-record-s57/section.kicad_pcb
+cced012ce8b9f703c281405bf8094c53ffeb9dd1f442c6a7832bcf676ec7045f  worktrees/ps-unified/zapote/power-stage-120v/validation-results/08-manufacturing-package/native-21/board-of-record-s57/section.kicad_sch
+8253ce50b32072a7621eb3ffaa1700ee48fd146998c8ce7f372cfe0ecffcc1fc  worktrees/ps-unified/zapote/power-stage-120v/validation-results/08-manufacturing-package/native-21/fab/bom-jlcpcb-order.csv
+8e496ef32ef50aff237feb4780daa034602fcaa299b82836aa8c59498809d09c  worktrees/ps-unified/zapote/power-stage-120v/validation-results/08-manufacturing-package/native-21/owner-items/order/quote-jlc/Temper-RFQ03-QUOTE-ONLY.zip
+6c5177e99ce241c3fb0f6a70031a883f8b742630a5ce3de32462e3041ac86016  worktrees/ps-unified/zapote/power-stage-120v/elec/src/power_stage_120v.ato
+a1f804ac8a1e1f763df28439bfa22fdd699ba796ad3acb288dbafeb5aa07ef26  worktrees/ps-unified/zapote/power-stage-120v/DECISIONS.md
+5f346622fba9deade906473aabf56036f2fb85d09972682cfb8690400f8ac0c8  worktrees/ps-unified/zapote/power-stage-120v/validation-results/11-candidates/c50-permit-gate/README.md
+6dc18e60b5d52bc079b11284bbcb4ebac08c07a96a4a2a672034d10ab7c0edea  worktrees/ctrl-c51/zapote/controller/evidence/c53-order/standard-vias/board/controller.kicad_pcb
+9beab2162eb6cff669520082dc98b9bc4af9642c0c51ec09739fd298f71a9263  worktrees/ctrl-c51/zapote/controller/elec/src/controller.ato
+0df97ddcb840b6c8cc8d9acbe4c2d6e47a4e31c6ca3edc00c720fb39b8c7f298  worktrees/ctrl-c51/zapote/controller/DECISIONS.md
+cc39bd4152618ab6d52fca6d377f69082dde7b83cb709a848a8ad9ebe7ce6ef5  worktrees/ctrl-c51/zapote/controller/tools/controller_calcs.py
+7ec41d53a5bb72a8fe9a22db0edea1ff5fe76e55320add4324796150aa765907  worktrees/fw-unified/firmware/config.h
+c82b455ece710074ac92fd6c31d2794313f44ae18989fbe836a8e1dbaca83c9f  worktrees/fw-unified/firmware/config.yaml
+eea86a553eab92c09535ac5cfe9cdfd335522e33647ef6eed3529f404b1c88a6  worktrees/fw-unified/firmware/components/power/n21_binding.c
+4a80f507d51faa85f2bebe22308fc87ebaf752e6aee0342aa5f8577f8a91031d  worktrees/fw-unified/firmware/components/hal/controller_board.c
+dd32218d3e799ef7f30be0c6c888acb9cb3426c3050ace5cac008315dfc6ba52  worktrees/ctrl-c51/zapote/controller/evidence/c53-order/standard-vias/board/controller.kicad_sch

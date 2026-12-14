@@ -183,13 +183,25 @@ void power_bias_step(bool *stuck, bool *lost)
         edge = t.gate_edge_us;
     }
 #endif
+    const uint32_t debounce_us = BIAS_GOOD_DROP_DEBOUNCE_MS * 1000u;
+    const uint64_t previous_start = s_permit.since_us;
+    const uint64_t gap = now - s_permit.last_us;
     uint64_t at_level = platform_permit_step(&s_permit, permit, now, edge);
+    /* A complete RUN_EN pulse can fit between polls. The new period may
+     * already be past its 2 ms blanking time. Never join its samples to
+     * the previous period, and never clear an already latched idle trip. */
+    if (s_permit.since_us != previous_start) {
+        s_bias_idle.history = 0;
+        platform_bias_run_reset(&s_bias_run);
+    } else if (gap > debounce_us) {
+        /* Check the full gap before passing modular microsecond ticks. */
+        platform_bias_run_reset(&s_bias_run);
+    }
     *stuck = platform_bias_idle_step(&s_bias_idle, level, permit, at_level,
                                      BIAS_GOOD_PERMIT_FALL_MS * 1000u, BIAS_GOOD_IDLE_TRIP_SAMPLES,
                                      BIAS_GOOD_IDLE_WINDOW_SAMPLES);
     *lost = platform_bias_lost_step(&s_bias_run, level, permit, at_level,
-                                    BIAS_GOOD_PERMIT_RISE_MS * 1000u, (uint32_t)(now / 1000u),
-                                    BIAS_GOOD_DROP_DEBOUNCE_MS);
+                                    BIAS_GOOD_PERMIT_RISE_MS * 1000u, (uint32_t)now, debounce_us);
 #else
     (void)s_permit;
     (void)s_bias_idle;

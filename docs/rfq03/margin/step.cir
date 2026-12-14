@@ -1,0 +1,44 @@
+Historical J4.1 corner, 3.135 V, U40 output and path drop 120 mV. Rise and fall independent.
+Vup drv1 0 PULSE(0 3.015 100u 1n 1n 5m 10m)
+R146a drv1 x 222.2k
+R124a x y 10.1k
+R123a y 0 990k
+C97a y 0 1052p
+Ca x 0 500p
+Ia y 0 50n
+Vdn drv2 0 PULSE(3.135 0.12 100u 1n 1n 5m 10m)
+R146b drv2 p 217.8k
+R124b p q 9.9k
+R123b q 0 1010k
+C97b q 0 952p
+Cb p 0 100p
+Ib 0 q 50n
+* A source opening with charge retained on the line and pin.
+Vsteady vdd 0 3.135
+Vctrl fresh 0 PULSE(1 0 100u 1n 1n 5m 10m)
+Sopen vdd line fresh 0 gone
+.model gone SW(Ron=0.01 Roff=1e15 Vt=0.5 Vh=0.001)
+R146c line w 217.8k
+R124c w z 9.9k
+R123c z 0 1010k
+C97c z 0 1052p
+Cc w 0 500p
+Ic 0 z 50n
+* 1 megohm instrument with 15 pF in parallel at the receiving pin.
+R146d drv1 t 222.2k
+R124d t r 10.1k
+R123d r 0 990k
+C97d r 0 1052p
+Cd t 0 500p
+Id r 0 50n
+Rinstrument r 0 1meg
+Cinstrument r 0 15p
+.options reltol=1e-8 abstol=1e-14
+.tran 100n 2200u
+.meas tran up when v(y)=2.35125 rise=1
+.meas tran down when v(q)=0.78375 fall=1
+.meas tran high find v(y) at=2086.4u
+.meas tran low find v(q) at=2009.7u
+.meas tran unplugged find v(z) at=2100u
+.meas tran loaded find v(r) at=2086.4u
+.end

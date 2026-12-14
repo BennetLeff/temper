@@ -1,0 +1,27 @@
+bias_good_j4 J4.1 R146.2
+bias_good U40.4 R146.1 U22.2 U23.2
+selv_gnd J4.2 J4.4 J4.15 R7.2 R15.2 C166.2 R133.2 D19.1 U46.3 U40.3 U22.3 U23.3
+v3v3 J4.3 U1.3 U1.8 U2.3 U2.8 U40.5 U46.5 U22.5 U23.5 R73.1 R76.1
+pwm_ha J4.5 U1.1
+pwm_la J4.6 U1.2
+pwm_hb J4.7 U2.1
+pwm_lb J4.8 U2.2
+permit J4.9 R6.1 R14.1 R135.1
+leg_a-permit_gate R6.2 U22.1 R7.1
+leg_b-permit_gate R14.2 U23.1 R15.1
+leg_a-driver_dis U22.4 U1.5 R73.2
+leg_b-driver_dis U23.4 U2.5 R76.2
+hsb_good R135.2 U46.1
+hb_rx U32.13 U46.2
+hb_bufo U46.4 R132.1
+hb_s R132.2 C164.1
+hb_m C164.2 C165.1
+hb_x C165.2 D19.3
+hb_hold D19.2 R133.1 C166.1 U40.2
+bus_fault J4.10 U13.4
+vbus_p J4.11 U4.7
+vbus_n J4.12 U4.6
+ct_zc J4.13 U12.1
+ct_mon J4.14 R47.2
+ct_sense_mon R47.1 U12.3
+line_zc J4.16 U24.4

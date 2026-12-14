@@ -96,22 +96,24 @@ bool platform_bias_idle_step(platform_bias_idle_t *s, platform_bias_level_t leve
                              uint64_t permit_us, uint32_t fall_us, unsigned trip, unsigned window);
 
 /* Check 3's low run, one call per judged sample. Tripped once the input has read anything but
- * high on consecutive samples spanning at least debounce_ms; a sample more than debounce_ms after
+ * high on consecutive samples spanning at least debounce_ticks; a sample more than debounce_ticks after
  * the previous one starts a new run (the samples were not continuous). A single sample can never
- * trip. reset() starts a new run. */
+ * trip. reset() starts a new run. Use the same unit for now_tick and
+ * debounce_ticks. The target uses microseconds. The caller must reset
+ * after a sampling gap longer than one full counter cycle. */
 typedef struct {
     bool in_low;
-    uint32_t first_low_ms;
-    uint32_t last_ms;
+    uint32_t first_low_tick;
+    uint32_t last_tick;
 } platform_bias_run_t;
 void platform_bias_run_reset(platform_bias_run_t *r);
-bool platform_bias_run_step(platform_bias_run_t *r, platform_bias_level_t level, uint32_t now_ms,
-                            uint32_t debounce_ms);
+bool platform_bias_run_step(platform_bias_run_t *r, platform_bias_level_t level, uint32_t now_tick,
+                            uint32_t debounce_ticks);
 /* Check 3, one call per control tick: judged only while PERMIT_RB reads high and has been high
  * >= rise_us (the J4.1 RC needs <= 0.53 ms after each PERMIT rise); otherwise the run restarts. */
 bool platform_bias_lost_step(platform_bias_run_t *r, platform_bias_level_t level, bool permit_high,
-                             uint64_t permit_us, uint32_t rise_us, uint32_t now_ms,
-                             uint32_t debounce_ms);
+                             uint64_t permit_us, uint32_t rise_us, uint32_t now_tick,
+                             uint32_t debounce_ticks);
 
 /* ---------------------------------------------------------------- blower request (C28) */
 /* The state machine's fan_set_speed()/fan_set_auto_mode() requests. The fan law in thermal_mgmt.c

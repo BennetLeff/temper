@@ -1,6 +1,6 @@
 # RFQ 03 UI driver and inhibited diagnostic
 
-**December 13, 2026 · engineering trial only.** The separate root `hardware/CURRENT.tsv` identifies stage15b, board SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. No power board is part of this test. [The order record](README.md) identifies the low-voltage boards and the exact quote.
+**December 14, 2026 · engineering trial only.** The separate root `hardware/CURRENT.tsv` identifies stage15b, board SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. No power board is part of this test. [The order record](README.md) identifies the low-voltage boards and the exact quote.
 
 ## What the firmware now does
 
@@ -21,6 +21,8 @@ This changes the waveform on two existing nets. Verify at the devices. The softw
 **Age the evidence on read.** Compute Hall age and the link deadline when the consumer reads them. A stalled producer cannot keep old inputs and knob seating valid. A link gap resets seating acquisition. A capture from the test double paused 101 ms and reported 5 → 106 ms. Link, raw input validity and seating all dropped. A full 32-bit interval also invalidated the stale evidence and saturated its age.
 
 **End the request before a message.** In the [state machine](../../firmware/main/state_machine.c), entering a delay for NO PAN or COMPLETE withdraws the request before the display call. A transition cancels the pending message transition. The [state handlers](../../firmware/main/state_handlers.c) check interlocks and Stop before normal preheat and heating progression. The timer API now accounts from the setter, including replacement between updates, and handles clock zero as a valid tick. This assumes successive updates less than one 32-bit clock period apart. The timer setter was exercised directly in tests. No application caller was identified.
+
+**Separate feedback periods.** The [U47 readback tests](pairing/README.md#firmware-regression) reproduce U41 timing failures against the archived implementation. The revised monitor records an intervening gate edge even when two consecutive polls see the same PERMIT level. It measures the existing 20 ms threshold in microseconds and discards stale running evidence across long gaps. The [U41 image hashes](u41/images.sha256) are historical. The UI v2 startup string is shared by both builds.
 
 ## Verification and reproduction
 
