@@ -1,0 +1,14 @@
+C55 replay: RC plus 6.5 ns = 107.02 ns. Single ideal pulse to lower threshold = 52.39 ns.
+Sensitivity: reduced high 134.89 ns, also adding 4.5 pF 140.40 ns (both include 6.5 ns).
+Fast RC from 0.4 V to 1.48 V toward 3.465 V = 40.86 ns.
+Two 40 ns pulses, 20 ns gap: 1.04951 V then 1.64057 V. Gap for second peak = 1.48 V: 53.13 ns.
+Open input: sink for exactly 2.7 V = 43.069 uA at 3.135 V and 10.1 kohm.
+10 uA: 3.0340 V, 3.0037 V with 1 Mohm. 500 pF to 2.7 V without instrument: 11.343 us.
+20 uA: 2.9330 V, 2.9037 V with 1 Mohm. 500 pF to 2.7 V without instrument: 13.021 us.
+40 uA: 2.7310 V, 2.7037 V with 1 Mohm. 500 pF to 2.7 V without instrument: 23.023 us.
+45 uA: 2.6805 V, 2.6537 V with 1 Mohm. 500 pF to 2.7 V without instrument: unreachable.
+20 uA,    0 pF + 9 pF: 2.0 V at 0.104 us, 2.7 V at 0.230 us.
+20 uA,  100 pF + 9 pF: 2.0 V at 1.261 us, 2.7 V at 2.788 us.
+20 uA,  500 pF + 9 pF: 2.0 V at 5.888 us, 2.7 V at 13.021 us.
+20 uA, 1000 pF + 9 pF: 2.0 V at 11.672 us, 2.7 V at 25.811 us.
+Six ngspice quantities agree. No end-to-end time bound.

@@ -1,0 +1,44 @@
+--- a/components/power/n21_binding.c
++++ b/components/power/n21_binding.c
+@@ -8,0 +9 @@
++#define RESET_OBSERVE_US 1000u
+@@ -491,2 +492,5 @@ static bool wait_since(n21_binding_t *b, uint64_t t0, uint32_t us)
+-    for (unsigned k = 0; k < 8u; k++) {
+-        uint64_t el = now_us(b) - t0;
++    uint64_t previous = t0;
++    for (unsigned k = 0; k <= 8u; k++) {
++        uint64_t now = now_us(b);
++        if (now < previous) return false;
++        uint64_t el = now - t0;
+@@ -493,0 +498,2 @@ static bool wait_since(n21_binding_t *b, uint64_t t0, uint32_t us)
++        if (k == 8u) break;
++        previous = now;
+@@ -496 +502 @@ static bool wait_since(n21_binding_t *b, uint64_t t0, uint32_t us)
+-    return now_us(b) - t0 >= us;
++    return false;
+@@ -673 +679 @@ bool n21_set_aux_allowance(n21_binding_t *b, float a)
+-bool n21_request_interlock_reset(n21_binding_t *b, bool confirmed)
++static bool reset_ready(n21_binding_t *b, uint64_t *observed)
+@@ -675,2 +681,2 @@ bool n21_request_interlock_reset(n21_binding_t *b, bool confirmed)
+-    if (!b || !b->initialized || b->mode == N21_MODE_INHIBITED || !n21_vbus_qualified(&b->cfg) ||
+-        !confirmed || b->pads_live || b->gate_on || b->bench_active)
++    if (!b->initialized || (b->mode != N21_MODE_BENCH && b->mode != N21_MODE_COMMISSIONED) ||
++        !n21_vbus_qualified(&b->cfg) || b->pads_live || b->gate_on || b->bench_active)
+@@ -691 +697,16 @@ bool n21_request_interlock_reset(n21_binding_t *b, bool confirmed)
+-    if (b->have_reset && now - b->last_reset_us < RESET_MIN_INTERVAL_US) return false;
++    if (b->have_reset && (now < b->last_reset_us ||
++                          now - b->last_reset_us < RESET_MIN_INTERVAL_US)) return false;
++    *observed = now;
++    return true;
++}
++
++bool n21_request_interlock_reset(n21_binding_t *b, bool confirmed)
++{
++    /* Two observations of the available inputs only. The expander can be
++     * cached and a fault between reads is invisible. No automatic retry. */
++    uint64_t first, now;
++    if (!b || !confirmed || !reset_ready(b, &first)) return false;
++    b->ops.delay_us(b->ops.ctx, RESET_OBSERVE_US);
++    uint64_t after = now_us(b);
++    if (after < first || after - first < RESET_OBSERVE_US ||
++        !reset_ready(b, &now) || now < after) return false;

@@ -1,0 +1,17 @@
+KiCad 10.0.4 | 9017 archived primitives reproduced
+Historical s57 | 371 BOM references, 374 placements | BR1, F1 and RV1 absent from the BOM
+bus_p BR1.1 → Q2.2 | In2.Cu | 2.052 × 0.061 mm | 1089.9 A²s | 0.637 × 1710
+bus_p BR1.1 → Q5.2 | In2.Cu | 2.052 × 0.061 mm | 1089.9 A²s | 0.637 × 1710
+sw_a Q2.3 → Q3.2 | B.Cu | 2.052 × 0.070 mm | 1435.2 A²s | 0.839 × 1710
+sw_b Q5.3 → Q6.2 | B.Cu | 2.052 × 0.070 mm | 1435.2 A²s | 0.839 × 1710
+leg_ret Q6.3 → R5.1 | F.Cu | 4.299 × 0.070 mm | 6300.4 A²s | 3.684 × 1710
+l_filt L1.4 → BR1.2 | B.Cu | 2.599 × 0.070 mm | 2302.2 A²s | 1.346 × 1710
+n_filt L1.3 → BR1.3 | F.Cu | 4.598 × 0.070 mm | 7207.4 A²s | 4.215 × 1710
+R5.1 leg_ret | land 13 × 0.30 mm 4752.5 | centre 12 actual drills 4049.4 | omit one 0.30 mm contributor 3402.6 A²s
+R5.4 hv_ret | land 6 × 0.30 mm 1012.4 | centre 6 actual drills 2341.5 | omit one 0.50 mm contributor 1581.8 A²s
+Direct minimum 1089.8996 A²s | matrix from rounded ratio 1089.3 A²s
+KLDR025.TXP | G4 only FAIL | 0.6374 × 1710 A²s | break-even area 125.26% of nominal
+CCMR020.TXP | G4 only PASS | 1.1873 × 918 A²s | break-even area 91.78% of nominal
+CCMR020 | sensitivity only | 95% width and 95% thickness → 0.9670 × 918 A²s
+CCMR020 | model carry 13.5 A at 50 °C, 12.75 A at 61 °C | G2 target 15.0 A
+CCMR020 | estimated melt 55.8–138.9 straddles 134 A²s | G5 unresolved | no power or release credit

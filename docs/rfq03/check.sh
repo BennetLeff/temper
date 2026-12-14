@@ -23,7 +23,8 @@ sh "$here/mechanics/retention/check.sh" "$root"
 # This succeeds only if the known electrical incompatibility is reproduced.
 sh "$here/interface/check.sh" "$root" --expect-conflict
 echo 'Separate archived s57 comparison. No revision selected or promoted.'
-sh "$here/pairing/check.sh" "$root"
+sh "$here/protection/check.sh" "$root"
+sh "$here/clearing/check.sh" "$root"
 sh "$here/margin/check.sh" "$root"
 sh "$here/signals/check.sh" "$root" --history-tests
 sh "$here/parts/check.sh" "$order"

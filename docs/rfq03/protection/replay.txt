@@ -1,0 +1,24 @@
+14 December 2026 · RFQ 03 · Selected offline replay output
+RFQ03_SANITIZE=1 sh docs/rfq03/check.sh "$root"
+
+section fault path: 74 pins, 13 exact nets, 18 BOM identities.
+controller fault path: 154 pins, 39 exact nets, 39 BOM identities.
+524288 settled logic cases. RTD fault reports HIGH at P11. No pulse, rail or recovery guarantee.
+Rejected fourteen altered protection records.
+Six ngspice quantities agree. No end-to-end time bound.
+Rejected six independently altered transient results.
+KiCad 10.0.4 | 9017 archived primitives reproduced
+Rejected twelve altered records.
+65536 expander words: P11 high means RTD fault. 4096 thermal-clear words.
+Rejected reversed RTD polarity in the hardware abstraction layer.
+R8 host control
+First request delay 0 us. Adverse schedules accepted 17/17. Backward clock accepted at reset 1, wait 1.
+Separate host candidate
+First request delay 1000 us. Adverse schedules accepted 0/17. Backward clock accepted at reset 0, wait 0.
+Residual: 200 us fault entirely between observations was invisible.
+n21 binding: 40 tests passed
+100% tests passed out of 46
+n21 binding: 40 tests passed
+AddressSanitizer and UndefinedBehaviorSanitizer
+100% tests passed out of 46
+RFQ 03 offline replay passed. Stage15b to R8-VIA J4 remains BLOCKED. Physical and supplier checks remain open.

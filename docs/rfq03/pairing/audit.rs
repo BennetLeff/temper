@@ -2,6 +2,11 @@
 use std::collections::{BTreeMap as Map, BTreeSet as Set};
 use std::{env, fs};
 
+#[path = "../protection/logic.rs"]
+mod logic;
+#[path = "../protection/path.rs"]
+mod protection;
+
 const PINS: [&str; 16] = [
     "bias_good_j4",
     "selv_gnd",
@@ -27,14 +32,14 @@ permit R103.1
 selv_gnd R102.2 R103.2 R71.2 U9.1 U9.19 U37.3
 v3v3 U37.5 U9.20";
 
-fn check_board(data: &str, side: &str) {
+fn check_board<'a>(data: &'a str, side: &str) -> logic::Pads<'a> {
     let power = side == "section";
     let mut pads = Map::new();
     let mut sch = Map::new();
     let mut refs = Map::new();
     let mut bom = Map::new();
     let mut cpl = Map::new();
-    let mut points = Set::new();
+    let mut points = Map::new();
     let mut twins = Set::new();
     for line in data.lines() {
         let fields: Vec<_> = line.split('\t').collect();
@@ -49,7 +54,9 @@ fn check_board(data: &str, side: &str) {
         match source {
             "pcb" if n.is_empty() => assert!(net.is_empty()),
             "pcb" if power && id.starts_with("TP") => {
-                assert!(n == "1" && net == val && !net.is_empty() && points.insert(id));
+                assert!(
+                    n == "1" && net == val && !net.is_empty() && points.insert(id, net).is_none()
+                );
             }
             "pcb" => {
                 if let Some(prior) = pads.insert(pin.clone(), (val, net)) {
@@ -92,7 +99,7 @@ fn check_board(data: &str, side: &str) {
         );
         assert_eq!(points.len(), 59);
         for i in 1..=59 {
-            assert!(points.contains(format!("TP{i}").as_str()));
+            assert!(points.contains_key(format!("TP{i}").as_str()));
         }
         assert!(!refs.contains_key("PS1"));
     } else {
@@ -199,7 +206,13 @@ fn check_board(data: &str, side: &str) {
         assert_eq!(&pads[&format!("J4.{}", i + 1)].1, net);
     }
     assert_eq!(pads.keys().filter(|x| x.starts_with("J4.")).count(), 16);
+    // Include the PCB-only test points when checking for extra branches.
+    for (id, net) in points {
+        assert!(pads.insert(format!("{id}.1"), (net, net)).is_none());
+    }
+    protection::check(side, &pads, &bom);
     println!("{side}: {} schematic pins agree with numbered pads, {} BOM references, {} placement rows. {} role checks.",counts.0,counts.2,counts.3,expected_nets.values().map(Set::len).sum::<usize>());
+    pads
 }
 
 // A detached harness has no common board returns. Require the identity matrix,
@@ -263,9 +276,9 @@ fn challenge() {
 }
 fn main() {
     let data = fs::read_to_string("pins.tsv").unwrap();
-    for side in ["section", "controller"] {
-        check_board(&data, side);
-    }
+    let power = check_board(&data, "section");
+    let controller = check_board(&data, "controller");
+    logic::exercise(&power, &controller);
     challenge();
     if let Some(path) = env::args().nth(1) {
         assert!(

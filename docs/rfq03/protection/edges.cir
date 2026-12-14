@@ -1,0 +1,30 @@
+Archived s57 filter and detached R8 input. Independent illustrative networks.
+* Rail-to-rail and reduced high at the slow corner. RC only, no gate model.
+Videal ideal 0 pulse(0 3.135 10n 1p 1p 1u 2u)
+Ri ideal a 1010
+Ci a 0 105p
+Vreduced drv 0 pulse(0 2.735 10n 1p 1p 1u 2u)
+R134 drv b 1010
+C167 b 0 105p
+Cu47 b 0 4.5p
+* Two 40 ns pulses 20 ns apart. 3.3 V, nominal R and C, plus typ Ci.
+Vpair pair 0 pwl(0 0 10n 0 10.001n 3.3 50n 3.3 50.001n 0 70n 0 70.001n 3.3 110n 3.3 110.001n 0)
+Rp pair c 1k
+Cp c 0 104.5p
+* Opening from low at the source, 500 pF retained + 4 and 5 pF at inputs.
+Vrail v 0 3.135
+Vcontact ctl 0 pulse(1 0 10n 1p 1p 20u 40u)
+.model wire sw(Ron=0.001 Roff=1e15 Vt=0.5 Vh=0.01)
+Scontact vbus 0 ctl 0 wire
+R61 v vbus 10100
+Isink vbus 0 20u
+Cline vbus 0 509p
+.options reltol=1e-8 abstol=1e-14
+.tran 0.05n 14u
+.meas tran ideal_t when v(a)=1.92 rise=1
+.meas tran reduced_t when v(b)=1.92 rise=1
+.meas tran first find v(c) at=50n
+.meas tran second find v(c) at=110n
+.meas tran logic_t when v(vbus)=2.0 rise=1
+.meas tran contract_t when v(vbus)=2.7 rise=1
+.end

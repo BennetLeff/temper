@@ -1,0 +1,26 @@
+# Exact PCB branches. Plus signs allow other loads on shared rails and analog nets.
+hot5_uv_sense R48.2 R49.1 U14.3
+ref25_wd R144.2 R145.1 U14.4
+hot5_uv_raw U14.1 U14.6 R50.2 U15.2
+hot5_ok_hot U15.4 U8.6
+ocp_ok_hot U6.1 U8.1
+ovp_ok_hot U7.1 U8.3
+bus_fault_hot U8.4 U9.4 TP7.1
+bus_fault_iso U9.13 R134.1
+bus_fault_flt R134.2 C167.1 U47.2
+bus_fault_st U47.4 U13.1
+ct_oc_pos U10.1 U13.3
+ct_oc_neg U11.1 U13.6
+bus_fault U13.4 TP20.1 J4.10
++hot5 U14.5 C48.1 R48.1 R50.1 U15.5 U6.5 U7.5 U8.5 U9.3
++ocp_kelvin_p U14.2 C48.2 R49.2 R145.2 U15.3 U6.2 U7.2 U8.2 U9.1 U9.7
++ref25 R144.1
++ocp_node U6.3
++ocp_thresh U6.4
++ovp_thresh U7.3
++vsense_in U7.4
++ct_sense_mon U10.3 U11.4
++ct_ref_hi U10.4
++ct_ref_lo U11.3
++selv_gnd U9.9 U9.16 C167.2 U47.3 U13.2 U10.2 U11.2
++v3v3 U9.14 U47.5 U13.5 U10.5 U11.5 J4.3

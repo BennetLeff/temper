@@ -22,7 +22,7 @@ The checker uses KiCad 10.0.4 to export the two schematic netlists again and pcb
 
 The power BOM has 371 references and 374 placement records. The historical P03 exceptions BR1, F1 and RV1 have positions only. R8 has 343 fitted references and 343 placement records. J11 is an unfitted land. [Every value difference and omission](deltas.txt) is explicit. The columns give side, schematic value, order value or dash, and affected references. This records existing differences including U21 and the R8 resistor changes. It grants no substitution approvals. The checker also verifies 12 exact part and catalog identities in the selected circuits. Placement rotations, physical pin order at the mating face, resistance under load and fabricated continuity remain separate checks.
 
-The [Rust test](audit.rs) rejects nine corruptions in the input replay, including changes made on the board and schematic together. On a synthetic disconnected cable it rejects every single open, pair swap and pair bridge. Three swaps among contacts 2, 4 and 15 would escape a check based only on ground names.
+The [fault path extension](../protection/README.md) covers 57 part identities and 228 pin roles, some shared with the original check. The [Rust test](audit.rs) rejects nine original and fourteen additional corruptions in the input replay, including changes made on the board and schematic together. On a synthetic disconnected cable it rejects every single open, pair swap and pair bridge. Three swaps among contacts 2, 4 and 15 would escape a check based only on ground names.
 
 ```sh
 root=/Users/bennet/Desktop/temper

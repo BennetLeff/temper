@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U47
+# Temper RFQ 03 decision log · U27–U52
 
 **14 December 2026, Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
 
@@ -6,7 +6,7 @@
 
 **Keep RFQ 03 unchanged. Hold payment, allocation, substitutions and manufacture.** The last recorded JLC check showed zero stock for controller U14 and U21. The display still needs a physical fit check. The new diagnostic remains INHIBITED. No order, supplier message, device installation, physical test or release occurred.
 
-**Revision decision pending.** The [archived s57 comparison](pairing/README.md) found the later feedback path expected by R8. No power board has been substituted. Before integration, explicitly select the intended pair and review its own electrical, mechanical and protection evidence. The [instrument load study](margin/README.md) shows why measurement loading matters here.
+**Revision decision pending.** The [archived s57 comparison](pairing/README.md) found the later feedback path expected by R8. No power board has been substituted. Before integration, explicitly select the intended pair and review its own electrical, mechanical and protection evidence. The [fault-path replay](protection/README.md) found a gap in the reset timing evidence. The [copper comparison](clearing/README.md) keeps S33 open.
 
 ## What the previous work established
 
@@ -64,6 +64,11 @@ U27–U41 are dated 13 December 2026 in Mexico City. They are engineering trials
 | U45 · Fault timing | Separate judgement periods across intervening gate edges. Use microsecond ticks and check the full sampling gap. The [adapter replay](pairing/README.md#firmware-regression) removed false trips in five test groups and retained detection of sustained faults in the exercised sequences. | Repeated missed control ticks can still interrupt continuous-loss detection. Establish the real cadence. |
 | U46 · UI support | Prefer the [E6e prototype](mechanics/retention/corner-e6e.step) for a disconnected dummy. A second post limits rotation. The wider opening increased minimum modeled assembly clearance from 0.05 to 0.15 mm. | The [fit study](mechanics/retention/README.md) retains a 0.366 mm gap in the historical cable sweep. Confirm stiffness, post engagement and retention. |
 | U47 · R8 diagnostic | The [current record](build.txt) checks both previous firmware trials, 46 ordinary and 46 sanitized host targets, and two matching [INHIBITED target builds](images.sha256). Use hashes for identity. U41 and U47 share the same UI marker. | No image flashed. No power-mode release. |
+| U48 · Fault wiring | [Trace the fault path](protection/README.md) on the two archives. Power U14 shares HOT5. The controller RTD fault reaches P11 active high. | The introductory power note and one controller table row need these corrections when reused. The source archives remain intact. |
+| U49 · Interlock | Verify 524,288 settled logic cases and all 65,536 expander input words. The [R8 decoder test](protection/expander.c) confirms the firmware uses the correct RTD polarity. | No propagation, brownout or clear-pulse guarantee follows. |
+| U50 · Filter timing | Replace the single 52 ns rejection assumption with a [pulse and loading study](protection/results.txt). Two 40 ns pulses can cross the modeled lower threshold. | Source levels, pulse spacing, retained capacitance and aggregate input current matter. Overall interruption time is unknown. |
+| U51 · Reset timing | Keep the [1 ms change](protection/README.md#reset-request) in a separate host test. It rejects immediate requests after a fault when the recheck fails and rejects time reversals. | A 200 µs fault between observations escaped detection. The U47 diagnostic remains INHIBITED and unchanged. |
+| U52 · F1 and copper | [Re-extract s57](clearing/README.md) from the archive. The nominal drain result is 1,089.9 A²s. The current matrix already includes the correction with rounding. | F1 is absent from the order BOM. Two paths depend on via sharing. Carry and selectivity remain unresolved. Keep S33 open. |
 
 ## Revision identities
 
