@@ -211,6 +211,28 @@ fn check_board<'a>(data: &'a str, side: &str) -> logic::Pads<'a> {
         assert!(pads.insert(format!("{id}.1"), (net, net)).is_none());
     }
     protection::check(side, &pads, &bom);
+    if power {
+        for (id, mpn, catalog) in [
+            ("F2", "3403.0279.23", "C3163739"),
+            ("R130", "AC05000001507JAC00", "C1382388"),
+            ("J11", "B2P3-VH-H(LF)(SN)", "C160900"),
+        ] {
+            assert_eq!(bom[id], (mpn, catalog), "tap part {id}");
+        }
+        assert_eq!(pads["F2.1"].1, "l_filt", "tap input");
+        assert_eq!(pads["J11.2"].1, "n_filt", "tap return");
+        for (net, pair) in [
+            ("blw_l", ["F2.2", "R130.1"]),
+            ("blw_lr", ["J11.1", "R130.2"]),
+        ] {
+            let endpoints: Vec<_> = pads
+                .iter()
+                .filter_map(|(id, p)| (p.1 == net).then_some(id.as_str()))
+                .collect();
+            assert_eq!(endpoints, pair, "tap series {net}");
+        }
+        println!("Archived F2, R130 and J11 series path verified against pads and order BOM.");
+    }
     println!("{side}: {} schematic pins agree with numbered pads, {} BOM references, {} placement rows. {} role checks.",counts.0,counts.2,counts.3,expected_nets.values().map(Set::len).sum::<usize>());
     pads
 }

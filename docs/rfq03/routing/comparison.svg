@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="367" viewBox="0 0 1080 367">
+<title>Historical s57, R130 bottom copper viewed from above</title>
+<rect width="1080" height="367" rx="9" fill="#10272d"/>
+<g font-family="Arial, sans-serif" fill="#f1f5ef">
+<text x="28" y="34" font-size="20" font-weight="bold">R130  /  Bottom copper viewed from above</text>
+<path d="M937 27h36" stroke="white" stroke-width="3"/><text x="985" y="33" font-size="17">1 mm</text>
+<path d="M360 57V321M720 57V321" stroke="#456064"/>
+<g transform="translate(0 0)">
+<text x="28" y="76" font-size="18" fill="#c5d4ce">Archived s57</text>
+<text x="332" y="76" text-anchor="end" font-size="22" font-weight="bold">0.235 mm</text>
+<g transform="translate(89 150) scale(36)">
+<path d="M5.08 0L3.240 0.000L-0.360 3.600L-1.800 3.600" stroke="#58bcae" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<rect x="-1.1" y="-1.1" width="2.2" height="2.2" fill="#f6af66"/>
+<circle cx="5.08" cy="0" r="1.1" fill="#58bcae"/>
+<g fill="#10272d"><circle r=".55"/><circle cx="5.08" r=".55"/></g>
+<path d="M1.1 1.1l0.166447 0.166447" stroke="#ffffff" stroke-width=".09"/>
+</g>
+<g text-anchor="middle" font-size="17"><text x="89" y="156">1</text><text x="271.88" y="156">2</text></g>
+</g>
+<g transform="translate(360 0)">
+<text x="28" y="76" font-size="18" fill="#c5d4ce">Same length</text>
+<text x="332" y="76" text-anchor="end" font-size="22" font-weight="bold">1.536 mm</text>
+<g transform="translate(89 150) scale(36)">
+<path d="M5.08 0L1.480 3.600L-1.800 3.600" stroke="#58bcae" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<rect x="-1.1" y="-1.1" width="2.2" height="2.2" fill="#f6af66"/>
+<circle cx="5.08" cy="0" r="1.1" fill="#58bcae"/>
+<g fill="#10272d"><circle r=".55"/><circle cx="5.08" r=".55"/></g>
+<path d="M1.1 1.1l1.086447 1.086447" stroke="#ffffff" stroke-width=".09"/>
+</g>
+<g text-anchor="middle" font-size="17"><text x="89" y="156">1</text><text x="271.88" y="156">2</text></g>
+</g>
+<g transform="translate(720 0)">
+<text x="28" y="76" font-size="18" fill="#c5d4ce">Wider gap</text>
+<text x="332" y="76" text-anchor="end" font-size="22" font-weight="bold">2.000 mm</text>
+<g transform="translate(89 150) scale(36)">
+<path d="M5.08 0L5.080 0.800L2.280 3.600L-1.800 3.600" stroke="#58bcae" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<rect x="-1.1" y="-1.1" width="2.2" height="2.2" fill="#f6af66"/>
+<circle cx="5.08" cy="0" r="1.1" fill="#58bcae"/>
+<g fill="#10272d"><circle r=".55"/><circle cx="5.08" r=".55"/></g>
+<path d="M0 1.1l0 2" stroke="#ffffff" stroke-width=".09"/>
+</g>
+<g text-anchor="middle" font-size="17"><text x="89" y="156">1</text><text x="271.88" y="156">2</text></g>
+</g>
+<text x="28" y="345" font-size="17" fill="#c5d4ce">White marks the shortest gap from pad 1 to the trace from pad 2. Only the local copper is shown.</text>
+</g>
+</svg>

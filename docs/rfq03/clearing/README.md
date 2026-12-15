@@ -23,6 +23,8 @@ The fresh KiCad 10.0.4 extraction from the archived board matches the original d
 
 Because the model scales as area squared, the latter reaches equality at **91.78% of nominal area**. Simultaneous 5% reductions in width and thickness produce a 0.9670 ratio. This is a sensitivity example, with no assumed production tolerance or failure probability. The separate 15 A carrying gate G2 fails under the project model (13.5 A at 50 °C and 12.75 A at 61 °C). The archived 55.8–138.9 A²s estimate for melting spans G5’s 134 A²s threshold, twice the 67 A²s F2 clearing estimate. Selectivity remains unresolved.
 
+**Update U55–U56.** The [F2 source audit](../coordination/README.md) traced 67 A²s to another fuse. Keep 134 A²s only for historical replay. Require clearing data for the exact downstream part.
+
 ## Two missing single-layer paths
 
 The hole-terminal minimum covers seven paths. It skips Q3.3 → R5.1 and R5.4 → BR1.4. Rust independently counted unique via centres on the matching nets against the exported R5 rectangles and replayed both historical proximity models, using their 20 µm plating assumption.

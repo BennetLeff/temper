@@ -1,0 +1,19 @@
+--- a/section.kicad_pcb
++++ b/section.kicad_pcb
+@@ -120114,2 +120114,2 @@
+-		(start 286.14 116.5)
+-		(end 282.54 120.1)
++		(start 287.98 116.5)
++		(end 284.38 120.1)
+@@ -120130 +120130 @@
+-		(start 282.54 120.1)
++		(start 284.38 120.1)
+@@ -120136,8 +120135,0 @@
+-	)
+-	(segment
+-		(start 287.98 116.5)
+-		(end 286.14 116.5)
+-		(width 1)
+-		(layer "B.Cu")
+-		(net "blw_lr")
+-		(uuid "9c19baec-e4fb-46d4-a0fc-cfafd7e8909b")

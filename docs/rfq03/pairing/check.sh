@@ -75,4 +75,8 @@ reject '/^controller.*R65.1.RC06/s/v3v3/selv_gnd/' 'fault pin R65.1'
 reject '/^controller.*U8.14.TCA/s/RTD_FAULT_RB/p03/' 'fault pin U8.14'
 reject '/^controller.bom.U35./s/C2867613/C840098/' 'fault part U35'
 echo 'Rejected fourteen altered protection records.'
+reject '/^section.bom.F2./s/C3163739/C1382388/' 'tap part F2'
+reject '/^section.*R130.1.AC05/s/blw_l/l_filt/' 'tap series blw_l'
+reject '/^section.*J11.2.B2P/s/n_filt/selv_gnd/' 'tap return'
+echo 'Rejected three altered blower tap records.'
 identity

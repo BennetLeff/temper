@@ -1,12 +1,12 @@
-# Temper RFQ 03 decision log · U27–U52
+# Temper RFQ 03 decision log · U27–U58
 
-**14 December 2026, Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
+**Updated 15 December 2026 UTC · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
 
 **Keep RFQ 03 unchanged. Hold payment, allocation, substitutions and manufacture.** The last recorded JLC check showed zero stock for controller U14 and U21. The display still needs a physical fit check. The new diagnostic remains INHIBITED. No order, supplier message, device installation, physical test or release occurred.
 
-**Revision decision pending.** The [archived s57 comparison](pairing/README.md) found the later feedback path expected by R8. No power board has been substituted. Before integration, explicitly select the intended pair and review its own electrical, mechanical and protection evidence. The [fault-path replay](protection/README.md) found a gap in the reset timing evidence. The [copper comparison](clearing/README.md) keeps S33 open.
+**Revision decision pending.** The [archived s57 comparison](pairing/README.md) found the later feedback path expected by R8. No power board has been substituted. Before integration, explicitly select the intended pair and review its own electrical, mechanical and protection evidence. The [fault-path replay](protection/README.md) found a gap in the reset timing evidence. The [reset history test](history/README.md) and [F2 study](coordination/README.md) explain why reset qualification and S33 remain open. The [two R130 route trials](routing/README.md) apply only to s57.
 
 ## What the previous work established
 
@@ -70,6 +70,17 @@ U27–U41 are dated 13 December 2026 in Mexico City. They are engineering trials
 | U51 · Reset timing | Keep the [1 ms change](protection/README.md#reset-request) in a separate host test. It rejects immediate requests after a fault when the recheck fails and rejects time reversals. | A 200 µs fault between observations escaped detection. The U47 diagnostic remains INHIBITED and unchanged. |
 | U52 · F1 and copper | [Re-extract s57](clearing/README.md) from the archive. The nominal drain result is 1,089.9 A²s. The current matrix already includes the correction with rounding. | F1 is absent from the order BOM. Two paths depend on via sharing. Carry and selectivity remain unresolved. Keep S33 open. |
 
+## 15 December 2026 UTC · Reset history, F2 and R130
+
+| Decision | Local evidence | What stays open |
+|---|---|---|
+| U53 · Reset observation | The [R8 host test](history/README.md) reproduced a latch grant for every one of 498,501 fault intervals strictly inside the 1 ms gap. Even ideal 200 µs polls missed 99,301 shorter intervals. | Two good readings cannot establish uninterrupted health. A second fault can leave an already-cleared latch unchanged. |
+| U54 · Receiving edge | The [conditional model](history/qualifier.h) rejected all 498,501 grants with complete event coverage. Omitting the 400–600 µs pulse restored the false grant. | This requires independent coverage, fault priority and an established timebase through the receiving edge. The board cannot supply this evidence through the existing polls. Keep the candidate off target. |
+| U55 · Correct F2 basis | The [s57 path and order check](coordination/README.md) confirms Schurter 3403.0279.23. The old 67 A²s estimate replays for Littelfuse 02153.15MXP. | Retire 67 A²s as a limit. The 39 A²s typical melting value for the specified F2 leaves arc energy unknown. |
+| U56 · Coordination | The [RL sweep](coordination/results.txt) gives 56.02 and 72.58 A²s for two 200 V scenarios. G5 then requires 112.04 and 145.16 A²s of upstream melting respectively. A 175 V stress example requires 222.26 A²s. | No F1 or F2 substitution. Obtain applicable clearing and melting limits, verify R130 pulse capability and retain the separate carry and copper checks. |
+| U57 · R130 route | On disposable s57 copies, [two routes](routing/README.md) increase the closest 0.235 mm gap to 1.536 mm or 2.000 mm. Prefer the latter for review. It adds 0.469 mm and preserves the nearest neutral spacing. | Both remain proposals. Zone refill and bottom plots agree with the intended changes. Full DRC and schematic parity remain unverified. |
+| U58 · Reproduction | The [offline replay](history/replay.txt) passed all 46 ordinary and 46 sanitized host targets. Two independent ESP-IDF builds reproduced U47 byte for byte. The [separate route replay](routing/results.txt) rejected five altered records. | The U47 image, quote, original decision log and selected power board remain unchanged. No hardware was exercised or released. |
+
 ## Revision identities
 
 | Input | SHA-256 |
@@ -91,8 +102,9 @@ Start in the integration checkout. The original Mac root must contain the unpush
 root=/Users/bennet/Desktop/temper
 order="$root/worktrees/ps-unified/zapote/power-stage-120v/validation-results/08-manufacturing-package/native-21/owner-items/order"
 sh docs/rfq03/check.sh "$root"
+sh docs/rfq03/routing/check.sh "$root"
 ```
 
-For the additional sanitized host run, prefix the command with `RFQ03_SANITIZE=1`. For the two target builds, activate ESP-IDF 5.3.6 and append `--images`. See the [UI environment](UI.md), [KiCad and ngspice requirements](signals/README.md) and [CAD environment](mechanics/README.md). The supply check replays recorded observations. It does not reserve stock or refresh availability.
+For the additional sanitized host run, prefix the first check script with `RFQ03_SANITIZE=1`. For the two target builds, activate ESP-IDF 5.3.6 and append `--images`. See the [UI environment](UI.md), [KiCad and ngspice requirements](signals/README.md) and [CAD environment](mechanics/README.md). The supply check replays recorded observations. It does not reserve stock or refresh availability.
 
 The original decision log is at `$order/ORDER-DECISIONS.md`. The earlier reviews are in `$order/review-rfq03` and `$order/next-rfq03`. For a future feasibility request, keep the prior `$order/review-rfq03/JLC-ADDENDUM.md` with the unchanged archive and the [new supply questions](parts/JLC-SUPPLY.md). Ask for tooling and panel disposition before committing to components. Reconcile the actual supplier previews, measured stack and instrumented diagnostic evidence against the same revision.

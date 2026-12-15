@@ -4,6 +4,8 @@
 
 The [s57 history](inputs.sha256) is separate. This comparison uses the exact s57 order board `609c901d49151b26596b3a9f9eb6ba9d0b2f416e20076969d5b949a664dcac19` and [R8-VIA controller](../interface/inputs.sha256) `6dc18e60b5d52bc079b11284bbcb4ebac08c07a96a4a2a672034d10ab7c0edea`. The quote includes no power board. The previous work had already documented the change. The new evidence independently checks the actual order artifacts and firmware timing.
 
+The [U55 check](../coordination/README.md) also verifies the s57 F2, R130 and J11 order identifiers and series nets. The [U57 route study](../routing/README.md) keeps both alternative traces on disposable copies.
+
 ## What changed on pin 1
 
 | Power revision | Documented contact role | Consequence for R8 |

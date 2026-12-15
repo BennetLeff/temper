@@ -1,0 +1,28 @@
+Legacy 02153.15MXP: 1 us steps 67.3642, continuous melt/zero 66.7238 A2s on the same 2 degree grid.
+3403.0279.23 | melt 39.0 | voltage-drop proxy 55.556 mohm
+Va V | nominal | proxy worst | zero-Rf worst | required F1 melt | phase deg / uH
+  0 |  3887.57 |  4183.52 |  8044.25 | 16088.51 | 164 / 2
+100 |   693.60 |   744.40 |  1404.57 |  2809.14 | 36 / 10
+150 |   160.97 |   170.61 |   294.26 |   588.53 | 58 / 10
+175 |    73.69 |    76.52 |   111.13 |   222.26 | 73 / 10
+200 |    56.02 |    57.38 |    72.58 |   145.16 | 87 / 10
+250 |    50.60 |    51.46 |    60.47 |   120.94 | 88 / 10
+300 |    47.94 |    48.58 |    55.04 |   110.08 | 88 / 10
+3403.0278.23 | melt 24.0 | voltage-drop proxy 82.000 mohm
+Va V | nominal | proxy worst | zero-Rf worst | required F1 melt | phase deg / uH
+  0 |  3044.10 |  3248.54 |  8032.55 | 16065.10 | 166 / 2
+100 |   536.82 |   571.81 |  1385.74 |  2771.47 | 36 / 10
+150 |   117.83 |   124.31 |   272.69 |   545.38 | 57 / 10
+175 |    49.04 |    50.80 |    88.71 |   177.42 | 72 / 10
+200 |    35.40 |    36.18 |    50.70 |   101.40 | 88 / 10
+250 |    31.72 |    32.21 |    40.43 |    80.85 | 88 / 10
+300 |    29.93 |    30.30 |    36.06 |    72.12 | 89 / 10
+F1 melt needed by the historical 2x screen at Va=200: nominal 112.04, stress 145.16, alternative F2 stress 101.40 A2s.
+Archived F1 comparison | allowed F2 clearing (melt / 2) | nominal | stress | 3x39 | alt stress
+KLDR025.TXP | 113.0 | meets | meets | below | meets
+CCMR020.TXP | unknown | ? | ? | ? | ?
+KLKR020 | unknown | ? | ? | ? | ?
+FWC-25A10F | 30.0 | below | below | below | below
+A60Q25-2 | unknown | ? | ? | ? | ?
+Bel 0ADEC9250-BE | 100.0 | meets | meets | below | meets
+Actual selectivity unresolved. F1 absent from order BOM. Arc voltage and clearing integral unverified.

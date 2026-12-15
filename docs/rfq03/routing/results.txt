@@ -1,0 +1,3 @@
+base: 5 segments, 29.152237 mm, gaps in mm to blw_l 0.235391, n_filt 3.304162, others 8.794191
+same: 4 segments, 29.152237 mm, gaps in mm to blw_l 1.536468, n_filt 3.304162, others 9.421225
+wider: 5 segments, 29.620866 mm, gaps in mm to blw_l 2.000000, n_filt 3.304162, others 9.421225

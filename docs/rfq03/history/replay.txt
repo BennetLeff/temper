@@ -1,0 +1,19 @@
+Archived F2, R130 and J11 series path verified against pads and order BOM.
+Rejected three altered blower tap records.
+Legacy 02153.15MXP: 1 us steps 67.3642, continuous melt/zero 66.7238 A2s on the same 2 degree grid.
+F1 melt needed by the historical 2x screen at Va=200: nominal 112.04, stress 145.16, alternative F2 stress 101.40 A2s.
+Rejected five substitutions of part, model, melting or clearing evidence.
+R8 model: 498501 requests, 498501 latch grants with a recovered fault between reads.
+Qualified model: 498501 requests, 0 latch grants with a recovered fault between reads.
+Negative control: omitted pulse events reproduce the false grant.
+638976 trace transitions agree with independent run-length check.
+1000 tick rule admits 499500/1000000 early offset pairs. 1001 ticks admits zero.
+Clock, validity, fresh-edge and fault-priority boundaries passed.
+100% tests passed out of 46
+AddressSanitizer and UndefinedBehaviorSanitizer
+100% tests passed out of 46
+induction_cooker.bin: OK
+induction_cooker.bin: OK
+Matched two independent INHIBITED builds byte for byte.
+UI replay passed. No flash, order, or physical qualification.
+RFQ 03 offline replay passed. Stage15b to R8-VIA J4 remains BLOCKED. Physical and supplier checks remain open.

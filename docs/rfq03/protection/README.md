@@ -51,6 +51,8 @@ The [candidate patch](reset.patch) is confined to a temporary copy of the exact 
 
 **Still unresolved.** A 200 µs fault from 400 to 600 µs passed unseen between the two observations. The expander can return the same cached sample twice. The reset API cannot establish continuous health for every source. Keep the patch experimental until independent evidence covers the entire interval, including input changes between samples. No reset or gate was exercised on a board.
 
+**Update U53–U54.** The [receiver study](../history/README.md) tests the entire interval grid, including the 200 µs case and a fault after the final observation. Only the model with continuous coverage rejected all recovered pulses.
+
 ## Replay
 
 Run from the integration checkout with the original Mac worktrees available.

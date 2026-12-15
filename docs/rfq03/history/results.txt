@@ -1,0 +1,11 @@
+R8 model: 498501 requests, 498501 latch grants with a recovered fault between reads.
+Qualified model: 498501 requests, 0 latch grants with a recovered fault between reads.
+Recovered 400..600 us pulse and pulse after final read both blocked with coverage.
+Negative control: omitted pulse events reproduce the false grant.
+638976 trace transitions agree with independent run-length check.
+Ideal 1000 us reads miss 498501/498501 intervals and 799/799 at 200 us.
+Ideal 250 us reads miss 124251/498501 intervals and 199/799 at 200 us.
+Ideal 200 us reads miss 99301/498501 intervals and 0/799 at 200 us.
+Ideal 100 us reads miss 49401/498501 intervals and 0/799 at 200 us.
+1000 tick rule admits 499500/1000000 early offset pairs. 1001 ticks admits zero.
+Clock, validity, fresh-edge and fault-priority boundaries passed.

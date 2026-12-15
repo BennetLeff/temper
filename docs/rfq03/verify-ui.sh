@@ -46,6 +46,7 @@ cp "$work/merged.c" main/state_handlers.c
 shasum -a 256 --quiet -c "$here/integrated.sha256"
 # This host comparison patches a private copy. Keep the verified U47 source intact.
 sh "$here/protection/reset.sh" "$PWD"
+sh "$here/history/check.sh" "$PWD"
 echo 'U41 readback control'
 sh "$here/u41/controls.sh" "$PWD"
 echo 'Revised R8 readback'

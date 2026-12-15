@@ -25,6 +25,7 @@ sh "$here/interface/check.sh" "$root" --expect-conflict
 echo 'Separate archived s57 comparison. No revision selected or promoted.'
 sh "$here/protection/check.sh" "$root"
 sh "$here/clearing/check.sh" "$root"
+sh "$here/coordination/check.sh" "$root"
 sh "$here/margin/check.sh" "$root"
 sh "$here/signals/check.sh" "$root" --history-tests
 sh "$here/parts/check.sh" "$order"
