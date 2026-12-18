@@ -1,0 +1,72 @@
+discarded .text.pan_detect_init
+discarded .text.pan_detect_set_timer
+4200a910 t read_pan_or_stop
+4200f2b8 T detect_pan_presence
+4200f194 T pan_detect_run
+42043aec T power_service_pan_pulse
+3fc9e81c b s_timer_handle
+4200a913:	049a65        	call8	4200f2b8 <detect_pan_presence>
+4200f2bb:	c73281        	l32r	a8, 42000f84 <_stext+0xf64> (3fc9e81c <s_timer_handle>)
+4200f305:	ffe8e5        	call8	4200f194 <pan_detect_run>
+4200f1dd:	3490e5        	call8	42043aec <power_service_pan_pulse>
+42043aec:	004136        	entry	a1, 32
+42043aef:	020c      	movi.n	a2, 0
+42043af1:	f01d      	retw.n
+4200f300:	220c      	movi.n	a2, 2
+4200a91a:	262ab6        	bltui	a10, 2, 4200a944 <read_pan_or_stop+0x34>
+4200a934:	04a225        	call8	4200f358 <profile_init_status>
+4200a93c:	fff465        	call8	4200a884 <show_message_then_transition>
+4200a898:	0180e5        	call8	4200c0a8 <pan_control_stop>
+4200a8a1:	124465        	call8	4201cce8 <power_set_level>
+4200abf8 <state_pan_det_update>:
+4200ac44:	ffcca5        	call8	4200a910 <read_pan_or_stop>
+4200ac47:	097a16        	beqz	a10, 4200ace2 <state_pan_det_update+0xea>
+4200ad08 <state_preheat_update>:
+4200ad74:	ffb9a5        	call8	4200a910 <read_pan_or_stop>
+4200ad77:	077a16        	beqz	a10, 4200adf2 <state_preheat_update+0xea>
+4200ad97:	0133a5        	call8	4200c0d0 <pan_control_step>
+4200b014 <state_no_pan_update>:
+4200b02f:	ff8e25        	call8	4200a910 <read_pan_or_stop>
+4200b032:	090a16        	beqz	a10, 4200b0c6 <state_no_pan_update+0xb2>
+4200ae30 <state_heating_update>:
+4200ae92:	00c816        	beqz	a8, 4200aea2 <state_heating_update+0x72>
+4200ae9b:	38cc      	bnez.n	a8, 4200aea2 <state_heating_update+0x72>
+4200aea7:	ffa6a5        	call8	4200a910 <read_pan_or_stop>
+4200aeaa:	124a16        	beqz	a10, 4200afd2 <state_heating_update+0x1a2>
+4200af14:	011ba5        	call8	4200c0d0 <pan_control_step>
+42043ae4:	004136        	entry	a1, 32
+42043ae7:	020c      	movi.n	a2, 0
+42043ae9:	f01d      	retw.n
+4200f174:	004136        	entry	a1, 32
+4200f177:	c78281        	l32r	a8, 42000f80 <_stext+0xf60> (3fc9e808 <s_initialized>)
+4200f17a:	000822        	l8ui	a2, a8, 0
+4200f17d:	00f216        	beqz	a2, 4200f190 <pan_detect_has_inputs+0x1c>
+4200f180:	c78181        	l32r	a8, 42000f84 <_stext+0xf64> (3fc9e81c <s_timer_handle>)
+4200f183:	00a022        	movi	a2, 0
+4200f186:	002882        	l32i	a8, a8, 0
+4200f189:	388c      	beqz.n	a8, 4200f190 <pan_detect_has_inputs+0x1c>
+4200f18b:	3495a5        	call8	42043ae4 <power_service_pan_pulse_supported>
+4200f18e:	0a2d      	mov.n	a2, a10
+4200f190:	f01d      	retw.n
+4200ab80:	045f25        	call8	4200f174 <pan_detect_has_inputs>
+4200ab83:	0a7d      	mov.n	a7, a10
+4200ab85:	02ca56        	bnez	a10, 4200abb5 <state_pan_det_entry+0x69>
+4200ab88:	ff66a5        	call8	4200a1f4 <sm_get_context>
+4200ab8b:	144a72        	s8i	a7, a10, 20
+4200ab8e:	ff6665        	call8	4200a1f4 <sm_get_context>
+4200ab91:	105a72        	s16i	a7, a10, 32
+4200ab94:	ff65e5        	call8	4200a1f4 <sm_get_context>
+4200ab97:	080c      	movi.n	a8, 0
+4200ab99:	6a89      	s32i.n	a8, a10, 24
+4200ab9b:	ff65a5        	call8	4200a1f4 <sm_get_context>
+4200ab9e:	30caa2        	addi	a10, a10, 48
+4200aba1:	047b65        	call8	4200f358 <profile_init_status>
+4200aba4:	d7c5a1        	l32r	a10, 42000ab8 <_stext+0xa98> (3c055c84 <_flash_rodata_start+0x5b64>)
+4200aba7:	1b0c      	movi.n	a11, 1
+4200aba9:	ffcda5        	call8	4200a884 <show_message_then_transition>
+4200abac:	d0a7a2        	movi	a10, 0x7d0
+4200abaf:	06d9e5        	call8	4201194c <watchdog_set_timeout>
+4200abb2:	000fc6        	j	4200abf5 <state_pan_det_entry+0xa9>
+4200abb5:	05a0a2        	movi	a10, 5
+4200abb8:	1212e5        	call8	4201cce8 <power_set_level>
+4200abf5:	f01d      	retw.n

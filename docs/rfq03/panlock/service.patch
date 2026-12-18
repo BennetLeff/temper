@@ -1,0 +1,31 @@
+--- a/components/control/pan_detect.c
++++ b/components/control/pan_detect.c
+@@ -109 +109,2 @@
+-    return s_initialized && s_timer_handle != NULL;
++    return s_initialized && s_timer_handle != NULL &&
++           power_service_pan_pulse_supported();
+--- a/components/power/include/power_service.h
++++ b/components/power/include/power_service.h
+@@ -29,0 +30,2 @@
++/* Query only. Neither requests a pulse nor grants permission. */
++bool power_service_pan_pulse_supported(void);
+--- a/components/power/power_service.c
++++ b/components/power/power_service.c
+@@ -116,0 +117,7 @@
++/* No native-21 provider. Immutable, with no binding or runtime setter. */
++static bool (*const pan_pulse_provider)(uint32_t) = NULL;
++bool power_service_pan_pulse_supported(void)
++{
++    return pan_pulse_provider != NULL;
++}
++
+@@ -119 +125,0 @@
+-    (void)duration_us;
+@@ -124 +130 @@
+-    return false;
++    return power_service_pan_pulse_supported() && pan_pulse_provider(duration_us);
+--- a/test/state_machine_stubs.c
++++ b/test/state_machine_stubs.c
+@@ -659,0 +660,2 @@
++/* The existing state-machine unit tests simulate a functional detector. */
++bool pan_detect_has_inputs(void) { return true; }

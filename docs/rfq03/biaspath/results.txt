@@ -1,0 +1,6 @@
+297 PCB and schematic endpoint checks passed.
+Rejected 12 source mutations including monitor loss, rail errors and inverted buffer.
+J4 role matches 0 full, 15/16 maximum. Only dropping controller J4.1 leaves 6 permutations.
+Only replacing the stage15b J4.1 role could match 16/16. The 6 permutations differ by returns.
+64 settled contract cases. Mismatches for BAD, !BAD, PERMIT, !BUS_FAULT, !DIS and qualified model: [58, 6, 30, 32, 2, 0].
+BLOCKED. Keep J4 disconnected. No manufacturing or power authorization.

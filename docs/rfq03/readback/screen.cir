@@ -1,0 +1,35 @@
+Archived s57 and R8, separate ideal DC stresses. All voltages share one ideal return.
+Vrail rail 0 3.3
+Vstress high 0 3.6
+.subckt check rail high healthy failed gate params: series=220k pad=10k bias=1meg
+* Healthy source
+Rhi rail intact {series}
+Rin intact healthy {pad}
+Rdn healthy 0 {bias}
+* 47 k leakage from asserted PERMIT to readback with U40 held low
+Rleak rail bridge 47k
+Rlo bridge 0 {series}
+Rin2 bridge failed {pad}
+Rdn2 failed 0 {bias}
+* Hard bridge, U40 held high and PERMIT driver high impedance
+R146 high wire {series}
+R124 wire pin {pad}
+R123 pin 0 {bias}
+R103 wire 0 10k
+R6 wire gate 100
+R7 gate 0 100k
+R14 wire other 100
+R15 other 0 100k
+.ends check
+Xbase rail high base_h base_f base_g check
+Xtrial rail high trial_h trial_f trial_g check series=10k bias=150k
+Xedge rail high edge_h edge_f edge_g check series=23.5k
+.control
+set numdgt=12
+op
+print v(base_h) v(base_f) v(base_g)
+print v(trial_h) v(trial_f) v(trial_g)
+print v(edge_h) v(edge_f) v(edge_g)
+quit
+.endc
+.end

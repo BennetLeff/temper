@@ -1,0 +1,25 @@
+U61 and R8-VIA illustrative 47 kohm fault, all voltages relative to one ideal return.
+* PERMIT rises at 100 us. Initially discharged, zero pin current.
+Vpermit permit 0 PWL(0 0 100u 0 100.001u 3.015)
+Vok source 0 PWL(0 0 113.6u 0 113.601u 3.015 12.1m 3.015 12.100001m 0)
+.subckt path driver wire pin
+R146 driver wire 217.8k
+Cwire wire 0 2n
+R124 wire pin 10.1k
+R123 pin 0 990k
+C97 pin 0 1052p
+.ends path
+Xhealthy source intact normal path
+Xfailed 0 fault masked path
+Xloss source during after path
+Rleak1 permit fault 47k
+Rleak2 permit during 47k
+.options reltol=1e-8 abstol=1e-14
+.tran 200n 22.2m
+.meas tran healthy_early find v(normal) at=150u
+.meas tran healthy_high find v(normal) at=2.1m
+.meas tran masked_early find v(masked) at=150u
+.meas tran masked_high find v(masked) at=2.1m
+.meas tran loss_intact find v(normal) at=22.1m
+.meas tran loss_masked find v(after) at=22.1m
+.end

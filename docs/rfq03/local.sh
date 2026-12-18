@@ -78,6 +78,14 @@ collect(){
             run panfresh panfresh/check.sh "$root"
             run panloop panloop/check.sh "$root"
             run panready panready/check.sh "$root"
+            run biaspath biaspath/check.sh "$root"
+            run stopproof stopproof/check.sh "$root"
+            run panlock panlock/check.sh "$root"
+            run stockroute stockroute/check.sh "$root"
+            run landrisk landrisk/check.sh "$root"
+            run u61path u61path/check.sh "$root"
+            run readback readback/check.sh "$root"
+            run u34fit u34fit/check.sh "$root"
             run availability availability/check.sh "$root"
             run shortages shortages/check.sh "$root"
             run fieldcheck fieldcheck/check.sh "$root"
@@ -103,6 +111,7 @@ collect(){
                 run lastbuild lastbuild/check.sh "$root"
                 run retrybuild retrybuild/check.sh "$root"
                 run panbuild panbuild/check.sh "$root"
+                run lockbuild lockbuild/check.sh "$root"
             fi
             ;;
     esac

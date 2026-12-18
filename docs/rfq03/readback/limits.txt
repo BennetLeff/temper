@@ -1,0 +1,9 @@
+47k rejection requires S <= 23.500000 kOhm. 3.6 V short screen requires S >= 26.355815 kOhm.
+Assumed U40 3.135 V: hard-bridge gate >= 0.815679 V for any divider satisfying both readback conditions.
+Assumed U40 3.300 V: hard-bridge gate >= 0.858610 V for any divider satisfying both readback conditions.
+Assumed U40 3.465 V: hard-bridge gate >= 0.901540 V for any divider satisfying both readback conditions.
+Assumed U40 3.600 V: hard-bridge gate >= 0.936665 V for any divider satisfying both readback conditions.
+case	R146_kOhm	R124_kOhm	R123_kOhm	healthy_V	leakage_V	hard_bridge_gate_V	H_ok	F_ok	gate_ok
+base	220	10	1000	2.682927	2.592765	0.130241	true	false	true
+trial	10	10	150	2.911765	0.516163	1.589711	true	true	false
+edge	23.5	10	1000	3.193033	1.072473	0.935882	true	false	false

@@ -1,0 +1,43 @@
+# Board, match, net, expected endpoints. = entire net, + subset. TP pads are PCB-only.
+section = monitor_ls-good U29.1 U29.2 U29.13 U29.14 D14.2 R89.2
+section = monitor_ls-base D14.1 Q7.1 R90.1
+section = monitor_ls-isoin Q7.3 R91.2 U32.4
+section + monitor_ls-v5 U32.3 R91.1
+section + v15_ls U29.3
+section + n_ls U29.12 Q7.2 U32.1 U32.7
+section = bias_ha.monitor-good U30.1 U30.2 U30.13 U30.14 D15.2 R107.2
+section = bias_ha.monitor-base D15.1 Q8.1 R108.1
+section = bias_ha.monitor-isoin Q8.3 R109.2 U33.4
+section + bias_ha.monitor-v5 U33.3 R109.1
+section + p_ha U30.3
+section + n_ha U30.12 Q8.2 U33.1 U33.7
+section = bias_hb.monitor-good U31.1 U31.2 U31.13 U31.14 D16.2 R122.2
+section = bias_hb.monitor-base D16.1 Q9.1 R123.1
+section = bias_hb.monitor-isoin Q9.3 R124.2 U34.4
+section + bias_hb.monitor-v5 U34.3 R124.1
+section + p_hb U31.3
+section + n_hb U31.12 Q9.2 U34.1 U34.7
+section = bias_ls_bad U32.13 U25.1
+section = bias_ha_bad U33.13 U25.3
+section = bias_hb_bad U34.13 U25.6
+section = bias_bad_raw U25.4 R126.1
+section = bias_bad_flt R126.2 C143.1 U40.2
+section = bias_bad U40.4 U22.2 U23.2 TP18.1
+section = permit J4.9 TP17.1 R6.1 R14.1
+section = leg_a-permit_gate R6.2 R7.1 Q1.1
+section = leg_b-permit_gate R14.2 R15.1 Q4.1
+section = leg_a-dis Q1.3 R8.1 U22.1
+section = leg_b-dis Q4.3 R16.1 U23.1
+section = leg_a-driver_dis R73.2 U22.4 U1.5
+section = leg_b-driver_dis R76.2 U23.4 U2.5
+section = bus_fault_iso U9.13 U13.1
+section = ct_oc_pos U10.1 U13.3
+section = ct_oc_neg U11.1 U13.6
+section = bus_fault U13.4 J4.10 TP19.1
+section + v3v3 J4.3 TP13.1 R8.2 R16.2 R73.1 R76.1 U32.14 U33.14 U34.14 U25.5 U40.5 U22.5 U23.5
+section + selv_gnd J4.2 J4.4 J4.15 PS1.3 C143.2 R7.2 R15.2 Q1.2 Q4.2 U32.9 U32.16 U33.9 U33.16 U34.9 U34.16 U25.2 U40.3 U22.3 U23.3
+section + v15_selv J4.1 PS1.4 TP12.1
+controller = bias_good_j4 J4.1 R124.1
+controller = BIAS_GOOD_RB R124.2 U4.28 R123.1 C97.1
+controller + selv_gnd R123.2 C97.2 J4.2 J4.4 J4.15
+controller + v3v3 J4.3 L1.2

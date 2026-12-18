@@ -1,0 +1,7 @@
+measurement	ngspice_V	analytical_V	logic
+healthy_early	0.128967	0.128969	LOW
+healthy_high	2.385663	2.385663	HIGH
+masked_early	0.730162	0.730169	LOW
+masked_high	2.363459	2.363459	HIGH
+loss_intact	0.000000	0.000000	LOW
+loss_masked	2.363459	2.363459	HIGH

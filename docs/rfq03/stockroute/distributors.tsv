@@ -1,0 +1,7 @@
+Provider	Query	Match	SKU	Maker	MPN	Packaging	Stock	MOQ	Observed_UTC	URL
+mouser	TPS3823A-33DBVRG4	exact	595-PS3823A-33DBVRG4	Texas Instruments	TPS3823A-33DBVRG4	Cut Tape	1140	1	2026-12-16T01:42:19+00:00	https://www.mouser.ca/en/ProductDetail/Texas-Instruments/TPS3823A-33DBVRG4?qs=7%2F6SraaimPRIG%2FSuPSGUWA%3D%3D
+mouser	TPS3823A-33DBVR	exact	595-TPS3823A-33DBVR	Texas Instruments	TPS3823A-33DBVR	MouseReel	0	1	2026-12-16T01:42:19+00:00	https://www.mouser.ca/en/ProductDetail/Texas-Instruments/TPS3823A-33DBVR?qs=7GxONfNUZSiFGrhP81jEKA%3D%3D
+mouser	TPS389001DSER	exact	595-TPS389001DSER	Texas Instruments	TPS389001DSER	MouseReel	125	1	2026-12-16T01:42:19+00:00	https://www.mouser.ca/en/ProductDetail/Texas-Instruments/TPS389001DSER?qs=dSktwyqbRaVzajqGyLNKAA%3D%3D
+mouser	AD8436ARQZ-R7	exact	584-AD8436ARQZ-R7	Analog Devices	AD8436ARQZ-R7	MouseReel	0	1	2026-12-16T01:42:19+00:00	https://www.mouser.ca/en/ProductDetail/Analog-Devices/AD8436ARQZ-R7?qs=%2FtpEQrCGXCwxh704Gy3r4A%3D%3D
+digikey	AD8436ARQZ-R7	exact	505-AD8436ARQZ-R7CT-ND	Analog Devices Inc.	AD8436ARQZ-R7	Cut Tape (CT)	1007	1	2026-12-17T15:37:37+00:00	https://www.digikey.com/en/products/detail/analog-devices-inc/AD8436ARQZ-R7/3542851
+digikey	TPS3823A-33DBVR	exact	296-37124-1-ND	Texas Instruments	TPS3823A-33DBVR	Cut Tape (CT)	0	1	2026-12-17T15:37:28+00:00	https://www.digikey.com/en/products/detail/texas-instruments/TPS3823A-33DBVR/4502088

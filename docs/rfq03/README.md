@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U437
+# Temper RFQ 03 decision log · U27–U465
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -6,9 +6,9 @@
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
 
-**Keep RFQ 03 unchanged. Hold payment, allocation, substitutions and manufacture.** The last recorded JLC check showed zero stock for controller U14 and U21. [A new native export](fieldcheck/README.md) would lose 25 reviewed part-number changes. The display still needs a physical fit check. The new diagnostic remains INHIBITED. No order, supplier message, device installation, physical test or release occurred.
+**Keep RFQ 03 unchanged. Hold payment, allocation, substitutions and manufacture.** The [latest stock check](stockroute/README.md) found zero for controller U14 and U21 and one for U34. Each needs three before process losses. The [updated sourcing questions](parts/JLC-SUPPLY.md) remain unsent. [A new native export](fieldcheck/README.md) would lose 25 reviewed part-number changes. The display still needs a physical fit check. The new diagnostic remains INHIBITED. No order, supplier message, device installation, physical test or release occurred.
 
-**Keep s57/U61 as a separate evaluation.** The [feedback study](j4hold/README.md) concerns the archived s57 design only. U61 needs its own verification. The [source rebuild and revised-board check](integration/README.md) reproduced the corrected board and all 16 expected J4 assignments. Stage15b remains selected. Before integration, explicitly select the intended pair and review its own electrical, mechanical and protection evidence. The [fault-path replay](protection/README.md) found a gap in the reset timing evidence. The [reset history test](history/README.md) and [F2 study](coordination/README.md) explain why reset qualification and S33 remain open. The [two R130 route trials](routing/README.md) apply only to s57.
+**Keep s57/U61 as a separate evaluation.** The [feedback study](j4hold/README.md) concerns the archived s57 design only. The [independent U61 rebuild](u61path/README.md) also reproduces a false healthy indication under the tested leakage assumption. The [source rebuild and revised-board check](integration/README.md) reproduced the corrected board and all 16 expected J4 assignments. Stage15b remains selected. Before integration, explicitly select the intended pair and review its own electrical, mechanical and protection evidence. The [fault-path replay](protection/README.md) found a gap in the reset timing evidence. The [reset history test](history/README.md) and [F2 study](coordination/README.md) explain why reset qualification and S33 remain open. The [two R130 route trials](routing/README.md) apply only to s57.
 
 **Fresh KiCad checks.** All three RFQ units passed six checks each with the original project settings. [Enabling all five ignored checks](coverage/README.md) exposed 20 track warnings and ten missing courtyards. Centering clears the track warnings. The [two-sided mounting trial](mounts/README.md) clears all ten remaining warnings on the UI and tab copies. The [warning review](native/README.md) separates the selected stage15b board, the archived s57 artwork, old panel results and current assembly flags. It includes [539 s57 silkscreen conflicts](native/s57-warnings.tsv) and two isolated power-board studies. Neither study is a manufacturing revision.
 
@@ -24,7 +24,7 @@
 
 **Rotation materially changes the mask result.** The [combined registration study](maskangle/README.md) on U337 reaches 234 front overlaps at ±0.050° and 50 µm travel, up from 172 for translation alone. At the peak, 70 of 73 new contacts involve locked vias. The rear remains clear. The [seven trial additions](clockstitch/reserve.tsv) remain clear by at least 416.676 µm under that same motion. The resulting board has 1,335 vias. Keep all filled and capped. Obtain actual supplier registration, fill and cap data.
 
-**Current trials.** The [U4 stencil study](stencilreserve/README.md) improves clearance without reducing paste area. The [inhibited diagnostic](panbuild/README.md) distinguishes failed detection from valid absence. Independent [C1 tests](panloop/README.md), [entry checks](panready/README.md), [capture validation](panfresh/README.md) and [Stop timing](stopcapture/README.md) show the remaining limits.
+**Current trials.** The [U4 stencil study](stencilreserve/README.md) improves clearance without reducing paste area. The [latest inhibited diagnostic](lockbuild/README.md) blocks a 5% software request when the detector service is unavailable. The [Stop challenge](stopproof/README.md) still admits a false release. Independent [C1 tests](panloop/README.md), [entry checks](panready/README.md), [capture validation](panfresh/README.md) and [Stop timing](stopcapture/README.md) show the remaining limits.
 
 **Earlier host trials.** The [Stop replay](stopread/README.md) closes an unlocked write and detects a single false release on the first read. [Detector loss](panfault/README.md) and [pan replacement](panreturn/README.md) now have separate trials. No hardware was activated. The [inspection list](maskpriority/README.md) identifies the two extra pad contacts and six limiting U4 drills.
 
@@ -537,6 +537,34 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U435 · Before the first read | [Start by button and profile](panready/bridge.c). | After simulated successful self-test the 5% software request persists for 10, 20 or 100 ms until the first failed check. |
 | U436 · Entry prerequisites | [Require initialized capture and a timer](panready/ready.patch). | With missing prerequisites, application requests fall from 12/12 to 0/12. The service stays unbound throughout. |
 | U437 · Refused pulse | [Test dummy handles and native refusal](panready/results.tsv). | Both handles are present but the service refuses the pulse. All six cases still issue the request until the next check. Real unbound startup remains in FAULT. |
+| U438 · Monitor paths | [Trace the three bias monitors](biaspath/paths.txt) through U40.4 to TP18 and both driver disables. | 297 PCB and schematic endpoint checks identify an internal active-high fault. |
+| U439 · Passive remapping | [Check every role-preserving assignment](biaspath/check.rs) on the selected board pair. | No complete mapping exists. Only replacing the power-side J4.1 role can preserve all 15 other roles. |
+| U440 · Feedback qualification | [Compare 64 settled cases](biaspath/cases.tsv) and reject 12 source mutations. | Inverting TP18 misses six cases. Inverting ideal driver disable misses two. Keep J4 disconnected. |
+| U441 · Start challenge | [Require a Stop cycle](stopproof/proof.patch) in the host experiment. | Three runs of 15 polls block pre-existing stuck-high and flag-only faults. Permission expires at 1,000 ms. The trial disables direct profile starts. |
+| U442 · False release | [Hold Stop while GP1 fails high](stopproof/results.tsv). | Failure during release still admits a request. A later hidden Stop withdraws the request in 0 of 10 phases. |
+| U443 · Back veto | [Test GP2 on the same U1](stopproof/README.md). | Back catches 10 of 10 hidden Stop demands. False Back cancels 10 of 10 too. A shared failure defeats both. |
+| U444 · Disabled pulse service | [Check service support before admission](panlock/service.patch). | An immutable missing provider keeps both the support query and pulse call false. |
+| U445 · Dummy handles | [Replay both Start paths](panlock/results.tsv). | Dummy-handle requests fall from 6 of 6 to zero. A separate control reproduces all 30 U437 trial outcomes. |
+| U446 · Handoff and fault priority | [Test support loss and pending IDLE](panlock/README.md). | All 36 native cases issue zero requests. Latched faults supersede pending IDLE. After simulated admission, refusal still withdraws the request at the next update. |
+| U447 · Target overlay | [Add U446 to U431](lockbuild/apply.sh) on disposable copies only. | Exclude the Stop challenge and keep operation INHIBITED. |
+| U448 · Linked admission | [Inspect both ELFs](lockbuild/target.tsv) at the support query, entry guard and four update sites. | The false result bypasses the 5% request. Both service functions return zero. |
+| U449 · Image repeatability | [Compare four artifacts](lockbuild/images.sha256) from two independent builds. | All match. Regular and sanitized tests each pass 46 of 46. No positive native pan measurement is possible here. |
+| U450 · New stock deficit | [Refresh the 20 smallest balances](stockroute/balances.tsv). | U34 falls from 11 to 1. With U14 and U21 at zero, 107 of 110 codes cover fitted demand before losses. |
+| U451 · Preserve U21 suffix | [Check both TI listings and package data](stockroute/README.md). | TI pairs G4 with the specified A device. Preserve the distinct order code, finish and presentation for approval. |
+| U452 · Separate supply routes | [Check full lots independently](stockroute/routes.tsv). | Two exact distributor leads and one carrier option. Keep all three on hold until availability, losses and factory acceptance are confirmed. |
+| U453 · U21 lead envelope | [Compare the quoted lands](landrisk/README.md) to the DBV drawing. | Centered margins are 300 µm past the tip, 225 µm inward of the gauge proxy and 50 µm laterally. A 51 µm shift can exceed the side. |
+| U454 · U21 stencil | [Inset the opening by 33 µm](landrisk/bounds.tsv) for 0.660555 mm² against TI’s example 0.657854 mm². | At 34 µm the maximal fully contained opening falls below that area. Check registration against copper and mask independently. |
+| U455 · Projection stress | [Bound the projected overlap](landrisk/screen.rs) under axis offsets and print travel. | At least 0.070200 mm² for the 33 µm trial. Actual heel, registration, paste transfer and unpowered joints require inspection. |
+| U456 · U61 rebuild | [Compare fresh exports](u61path/evaluate.sh) of U61 and archived s57 independently against R8-VIA. | The PCBs differ. The schematic bytes and complete sorted component, pad, pin and net exports agree. |
+| U457 · Supervision | [Verify 134 endpoints](u61path/endpoints.tsv) for three monitor domains, PERMIT, U40, both driver disables and GPIO35. | The observed connections and modeled values agree. This check establishes no physical fault tolerance. |
+| U458 · Simulated leakage | [Independently simulate a 47 kΩ bridge](u61path/readings.tsv) with U40 low on the U61 model. | The two samples still classify LOW then HIGH. The 2 ms reading is 2.363459 V. |
+| U459 · Divider limit | [Bound the healthy and failed readings](readback/README.md) for archived s57. | A guaranteed LOW under a 47 kΩ bridge and a valid healthy HIGH require R146 ≤23.5 kΩ under the stated DC model. |
+| U460 · Hard short | [Retain both gate branches and the controller pull-down](readback/bounds.rs). | The 3.6 V short model requires at least 26.355815 kΩ. No three-resistor choice can pass both limits. |
+| U461 · Independent check | [Compare nine ngspice voltages](readback/limits.txt) and challenge all nine plus R103 connectivity. | The trial that improves readback fails the hard-short limit. Keep the original parts on hold and evaluate a different supervision design. |
+| U462 · U34 identity | [Check TPS389001DSER](u34fit/README.md) across both BOMs and six native pads. | Pin 1 is upper left. Preserve C1509297 and verify the actual tape against the numbered overlay. |
+| U463 · U34 exposure | [Compare three front plots](u34fit/contacts.tsv) at nominal registration. | Mask windows expose 53.0694% of the pin 1 paste area, 52.0671% for pins 2–3 and 100% for pins 4–6. Confirm transfer at the 150 µm windows. |
+| U464 · U34 drill | [Check all 1,326 quoted via drills](u34fit/audit.rs) and reject seven controls. | U34.6 has −25 µm to mask and +25 µm to paste. Keep the U134 move separate and verify cap profile. |
+| U465 · Pricing questions | [Check the unsent draft](stockroute/brief.rs) for three exact lines and 31 numbered pad locations. | Five altered drafts fail. Keep G4 price-only and the [questions](parts/JLC-SUPPLY.md) separate from the original RFQ. |
 
 ## Revision identities
 
@@ -553,7 +581,7 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 
 ## Reproduce the review
 
-Use the [local replay instructions](LOCAL.md) for 48 host suites and 16 optional target configurations. The individual commands below cover selected controls and host tests. Start in the integration checkout. The original Mac root must contain the unpushed order and board files. A clean clone alone lacks those inputs. The script checks the identities first, replays the historic controls on disposable copies, then tests the new work. The expected historical failures are confined to their respective controls. A mismatch stops the replay.
+Use the [local replay instructions](LOCAL.md) for 56 host suites and 17 optional target configurations. The individual commands below cover selected controls and host tests. Start in the integration checkout. The original Mac root must contain the unpushed order and board files. A clean clone alone lacks those inputs. The script checks the identities first, replays the historic controls on disposable copies, then tests the new work. The expected historical failures are confined to their respective controls. A mismatch stops the replay.
 
 ```sh
 root=/Users/bennet/Desktop/temper
@@ -586,6 +614,14 @@ sh docs/rfq03/requestguard/check.sh "$root"
 sh docs/rfq03/fasteners/check.sh "$root"
 sh docs/rfq03/availability/check.sh "$root"
 sh docs/rfq03/shortages/check.sh "$root"
+sh docs/rfq03/biaspath/check.sh "$root"
+sh docs/rfq03/stopproof/check.sh "$root"
+sh docs/rfq03/panlock/check.sh "$root"
+sh docs/rfq03/stockroute/check.sh "$root"
+sh docs/rfq03/landrisk/check.sh "$root"
+sh docs/rfq03/u61path/check.sh "$root"
+sh docs/rfq03/readback/check.sh "$root"
+sh docs/rfq03/u34fit/check.sh "$root"
 sh docs/rfq03/fieldcheck/check.sh "$root"
 sh docs/rfq03/j4hold/phase.sh "$root"
 ```

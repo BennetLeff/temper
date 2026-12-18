@@ -1,0 +1,6 @@
+67d9a78ef81c5650f040dfd29dfbfff4f1b7ff6f49e97c4d0cab518d2639cc97  ../originals.sha256
+f09a4679eebb938a1bc58cf74ce76bd082e73936dff4c020b9aa682b7c9ed187  ../interface/inputs.sha256
+d9a74e6d5ec1cd4967008602157310a2e82060243f7208b8169bd976db961e8f  ../interface/compare.rs
+4b4c9b87e4daf081b871a3cdb711559dfa32019f7a3a9058986a6ba3b9a7e677  ../interface/export.py
+18a998988f3d1cc94ac448c4ccb1e84f7ee8fde3a40a46815aa65332fd6bd7eb  ../interface/endpoints.tsv
+7ae3ad6663bbcb5630cdd38ce407ed45cd41fd1aa14fe534e5dab228c0703952  ../../../firmware/README.md

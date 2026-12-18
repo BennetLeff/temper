@@ -1,0 +1,77 @@
+--- a/test/ui_esp32.c
++++ b/test/ui_esp32.c
+@@ -99,0 +100,2 @@
++    unsigned proof_step, proof_polls;
++    uint64_t proof_ms;
+@@ -326 +328 @@
+-static bool exp_read(uint8_t reg, uint8_t *v)
++static bool exp_read_checked(uint8_t reg, uint8_t *v, bool *low)
+@@ -335,0 +338 @@
++    if (low) *low = ok && flags == UI_BIT_BTN_STOP && !(*v & UI_BIT_BTN_STOP);
+@@ -338,0 +342,35 @@
++}
++
++static bool exp_read(uint8_t reg, uint8_t *v)
++{
++    return exp_read_checked(reg, v, NULL);
++}
++
++/* Under s_mux. One permission from three consecutive stable runs.
++ * No synthetic interrupt, veto read or early Start can supply a step. */
++static void proof_reset(void)
++{
++    s_ui.proof_step = s_ui.proof_polls = 0;
++}
++
++static void proof_poll(bool trusted, uint8_t pins, bool low, uint64_t now)
++{
++    bool released = (pins & UI_BIT_BTN_STOP) != 0;
++    if (!trusted || !(pins & UI_BIT_BTN_BACK) ||
++        (s_ui.proof_step != 3 && !(pins & UI_BIT_BTN_START)) ||
++        (!released && !low)) {
++        proof_reset();
++        return;
++    }
++    if (s_ui.proof_step == 3) {
++        if (!released || now - s_ui.proof_ms >= 1000u) proof_reset();
++        return;
++    }
++    if (released != (s_ui.proof_step != 1)) {
++        s_ui.proof_polls = 0;
++        return;
++    }
++    if (++s_ui.proof_polls == UI_DEBOUNCE_POLLS) {
++        s_ui.proof_polls = 0;
++        if (++s_ui.proof_step == 3) s_ui.proof_ms = now;
++    }
+@@ -533 +571,3 @@
+-            bool gpio_ok = stop_config_valid() && exp_read(MCP23S08_GPIO, &raw);
++            bool low1 = false, low2 = false;
++            bool gpio_ok = stop_config_valid() && exp_read_checked(MCP23S08_GPIO, &raw, &low1);
++            if (gpio_ok && !(raw & UI_BIT_BTN_BACK)) ui_latch_stop();
+@@ -550 +590,2 @@
+-            bool again_ok = exp_read(MCP23S08_GPIO, &again);
++            bool again_ok = exp_read_checked(MCP23S08_GPIO, &again, &low2);
++            if (again_ok && !(again & UI_BIT_BTN_BACK)) ui_latch_stop();
+@@ -585,0 +627 @@
++            proof_poll(ok && !gap, raw & again, low1 && low2, polled_ms);
+@@ -740,0 +783 @@
++        if (!controls_ok || !seated) proof_reset();
+@@ -1191 +1234,3 @@
+-    bool allowed = stamp != 0 && !s_ui.sampling && !s_ui.stop_pending &&
++    bool proven = s_ui.proof_step == 3 && ui_now_ms() - s_ui.proof_ms < 1000u;
++    proof_reset();
++    bool allowed = proven && stamp != 0 && !s_ui.sampling && !s_ui.stop_pending &&
+@@ -1204 +1249,4 @@
+-    if (button == BUTTON_START) s_ui.entry_us = 0;
++    if (button == BUTTON_START) {
++        proof_reset();
++        s_ui.entry_us = 0;
++    }
+--- a/main/state_handlers.c
++++ b/main/state_handlers.c
+@@ -341 +341,3 @@
+-    if (physical_start && !platform_ui_take_start_entry()) {
++    /* In this trial even a profile needs a physical Start. No API bypass. */
++    if (!physical_start || !platform_ui_take_start_entry()) {
++        profile_init_status(&sm_get_context()->profile);

@@ -323,3 +323,21 @@ panbuild	1	32f2c01a8ccb7087e62bc53bd1e1a9df22dd476093d1ab03a396146ea45566b0  boo
 panbuild	1	e32c4a560e9ac35824fe822485712a768792f40afc73ef4fb8ca04f4ff327852  partition_table/partition-table.bin
 panbuild	1	U430 verified the detector guard, both C1 call sites and pulse refusal in both ELFs.
 panbuild	1	U431 matched two INHIBITED detector-loss builds.
+biaspath	1	U440 verified no complete passive J4 remap and rejected unqualified feedback.
+stopproof	1	U443 verified Stop challenge, alternate veto and blind inputs. Host only.
+panlock	1	U446 verified native detector refusal, two Start paths and fault priority with unbound power. Host only.
+stockroute	1	U452 reproduced 107 of 110 fitted balances, three holds and eleven rejected changes.
+landrisk	1	U455 verified five U21 pads and a 33 µm modeled stencil limit. No process approval.
+lockbuild	2	100% tests passed out of 46
+lockbuild	1	AddressSanitizer and UndefinedBehaviorSanitizer
+lockbuild	1	Matched two independent INHIBITED builds byte for byte.
+lockbuild	1	df2c42662a670b7767e2765eb981a61c66fd0c51d9d81a6d2dcb5769c1a334d2  induction_cooker.bin
+lockbuild	1	7f65ce41a049e46bc0bdbf39410298f5d69690adff7503ed6c99778f87f50c15  induction_cooker.elf
+lockbuild	1	32f2c01a8ccb7087e62bc53bd1e1a9df22dd476093d1ab03a396146ea45566b0  bootloader/bootloader.bin
+lockbuild	1	e32c4a560e9ac35824fe822485712a768792f40afc73ef4fb8ca04f4ff327852  partition_table/partition-table.bin
+lockbuild	1	U448 verified the pre-request branch, false support and pulse functions, and four update checks in both ELFs.
+lockbuild	1	U449 matched two INHIBITED disabled-detector builds.
+u61path	1	U458 verified the conditional U61 leakage counterexample. Stage15b J4 stays disconnected.
+u34fit	1	U464 verified six U34 contacts, three Gerber layers, via distances and seven controls. Assembly hold.
+stockroute	1	U465 verified three quote lines and 31 land centers. Five altered drafts rejected. Unsent.
+readback	1	U461 verified conflicting passive feedback and short-circuit constraints. Archived s57 only.
