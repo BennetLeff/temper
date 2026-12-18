@@ -1,0 +1,54 @@
+R8
+Paused 101 ms, reported Hall age 5 -> 106 ms, link 0, raw 0, seated 0.
+Missed 0 of 105 observed Stop pulses across five polling phases and 21 read delays.
+2400 release losses across both sensors, both buzzer states and both error modes. Recovery verified.
+132 startup frame cuts, reset and error combinations checked on the masked driver.
+30 single reported CS errors latched the bus off.
+Recovered all 106 injected OLED transfer failures across wrap. No display clocks on sensor passes.
+Persistent OLED failure, independent Stop, held Start, link outage, re-seat and polarity recovery passed.
+Back down: 10 mid-poll, 0 after, 0 Stops checked, 10 fresh presses out of 10 cases
+GPIO fail: 10 mid-poll, 0 after, 0 Stops checked, 10 fresh presses out of 10 cases
+IODIR bad: 10 mid-poll, 0 after, 0 Stops checked, 10 fresh presses out of 10 cases
+IPOL hides Stop: 10 mid-poll, 0 after, 10 Stops checked, 10 fresh presses out of 10 cases
+Stop down: 0 mid-poll, 0 after, 10 Stops checked, 10 fresh presses out of 10 cases
+Clean Start: 10 mid-poll, 0 after, 0 Stops checked, 10 fresh presses out of 10 cases
+Back GPIO fail: 10 mid-poll, 10 after, 0 Stops checked, 10 fresh presses out of 10 cases
+Clean step: 10 mid-poll, 0 after, 0 Stops checked, 0 fresh presses out of 10 cases
+20 scheduled reads deferred until after publication, zero challenged Starts.
+Back down during Hall frame: 10 Starts in 10 cases
+U152
+Paused 101 ms, reported Hall age 5 -> 106 ms, link 0, raw 0, seated 0.
+Missed 0 of 105 observed Stop pulses across five polling phases and 21 read delays.
+2400 release losses across both sensors, both buzzer states and both error modes. Recovery verified.
+132 startup frame cuts, reset and error combinations checked on the masked driver.
+30 single reported CS errors latched the bus off.
+Recovered all 106 injected OLED transfer failures across wrap. No display clocks on sensor passes.
+Persistent OLED failure, independent Stop, held Start, link outage, re-seat and polarity recovery passed.
+Back down: 10 mid-poll, 0 after, 0 Stops checked, 10 fresh presses out of 10 cases
+GPIO fail: 10 mid-poll, 0 after, 0 Stops checked, 10 fresh presses out of 10 cases
+IODIR bad: 10 mid-poll, 0 after, 0 Stops checked, 10 fresh presses out of 10 cases
+IPOL hides Stop: 10 mid-poll, 0 after, 10 Stops checked, 10 fresh presses out of 10 cases
+Stop down: 0 mid-poll, 0 after, 10 Stops checked, 10 fresh presses out of 10 cases
+Clean Start: 10 mid-poll, 0 after, 0 Stops checked, 10 fresh presses out of 10 cases
+Back GPIO fail: 10 mid-poll, 0 after, 0 Stops checked, 10 fresh presses out of 10 cases
+Clean step: 10 mid-poll, 0 after, 0 Stops checked, 0 fresh presses out of 10 cases
+20 scheduled reads deferred until after publication, zero challenged Starts.
+Back down during Hall frame: 10 Starts in 10 cases
+U231
+Paused 101 ms, reported Hall age 5 -> 106 ms, link 0, raw 0, seated 0.
+Missed 0 of 105 observed Stop pulses across five polling phases and 21 read delays.
+2400 release losses across both sensors, both buzzer states and both error modes. Recovery verified.
+132 startup frame cuts, reset and error combinations checked on the masked driver.
+30 single reported CS errors latched the bus off.
+Recovered all 106 injected OLED transfer failures across wrap. No display clocks on sensor passes.
+Persistent OLED failure, independent Stop, held Start, link outage, re-seat and polarity recovery passed.
+Back down: 0 mid-poll, 0 after, 0 Stops checked, 10 fresh presses out of 10 cases
+GPIO fail: 0 mid-poll, 0 after, 0 Stops checked, 10 fresh presses out of 10 cases
+IODIR bad: 0 mid-poll, 0 after, 0 Stops checked, 10 fresh presses out of 10 cases
+IPOL hides Stop: 0 mid-poll, 0 after, 10 Stops checked, 10 fresh presses out of 10 cases
+Stop down: 0 mid-poll, 0 after, 10 Stops checked, 10 fresh presses out of 10 cases
+Clean Start: 0 mid-poll, 10 after, 0 Stops checked, 10 fresh presses out of 10 cases
+Back GPIO fail: 0 mid-poll, 0 after, 0 Stops checked, 10 fresh presses out of 10 cases
+Clean step: 0 mid-poll, 10 after, 0 Stops checked, 0 fresh presses out of 10 cases
+20 scheduled reads deferred until after publication, zero challenged Starts.
+Back down during Hall frame: 0 Starts in 10 cases

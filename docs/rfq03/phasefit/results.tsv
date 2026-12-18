@@ -1,0 +1,72 @@
+back.patch
+action	first_outside	by_420	421_to_434	later	missed
+Start	320	10	0	0	0
+Start	385	10	0	0	0
+Start	421	10	0	0	0
+Start	425	10	0	0	0
+Start	430	10	0	0	0
+Start	435	10	0	0	0
+Start	1320	10	0	0	0
+Start	1350	10	0	0	0
+Back	320	10	0	0	0
+Back	385	10	0	0	0
+Back	421	10	0	0	0
+Back	425	10	0	0	0
+Back	430	10	0	0	0
+Back	435	10	0	0	0
+Back	1320	10	0	0	0
+Back	1350	10	0	0	0
+Turn	320	10	0	0	0
+Turn	385	10	0	0	0
+Turn	421	10	0	0	0
+Turn	425	10	0	0	0
+Turn	430	10	0	0	0
+Turn	435	10	0	0	0
+Turn	1320	10	0	0	0
+Turn	1350	10	0	0	0
+Stop	320	10	0	0	0
+Stop	385	10	0	0	0
+Stop	421	10	0	0	0
+Stop	425	10	0	0	0
+Stop	430	10	0	0	0
+Stop	435	10	0	0	0
+Stop	1320	10	0	0	0
+Stop	1350	10	0	0	0
+Hall age 99 ms, queued 0, accepted 0, Stop 0
+Hall age 100 ms, queued 0, accepted 0, Stop 10
+sample.patch
+action	first_outside	by_420	421_to_434	later	missed
+Start	320	10	0	0	0
+Start	385	10	0	0	0
+Start	421	0	10	0	0
+Start	425	0	10	0	0
+Start	430	0	5	0	5
+Start	435	0	0	0	10
+Start	1320	0	0	0	10
+Start	1350	0	0	0	10
+Back	320	10	0	0	0
+Back	385	10	0	0	0
+Back	421	0	10	0	0
+Back	425	0	10	0	0
+Back	430	0	5	0	5
+Back	435	0	0	0	10
+Back	1320	0	0	0	10
+Back	1350	0	0	0	10
+Turn	320	10	0	0	0
+Turn	385	10	0	0	0
+Turn	421	0	10	0	0
+Turn	425	0	10	0	0
+Turn	430	0	5	5	0
+Turn	435	0	0	10	0
+Turn	1320	0	0	10	0
+Turn	1350	0	0	0	10
+Stop	320	10	0	0	0
+Stop	385	10	0	0	0
+Stop	421	10	0	0	0
+Stop	425	10	0	0	0
+Stop	430	10	0	0	0
+Stop	435	10	0	0	0
+Stop	1320	10	0	0	0
+Stop	1350	10	0	0	0
+Hall age 99 ms, queued 10, accepted 10, Stop 0
+Hall age 100 ms, queued 10, accepted 0, Stop 10

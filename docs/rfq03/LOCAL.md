@@ -1,4 +1,4 @@
-# RFQ 03 local review · through U222
+# RFQ 03 local review · through U248
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
 
@@ -9,6 +9,7 @@ The original root's `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-2
 | Check | Earlier result | Latest result and limit |
 |---|---|---|
 | [Return projections](joined/README.md) | 16 UI, 7 J7 and 38 RTD nominal gaps at their respective controls | Zero on all three through +0.130 mm. All 22 analog projections retained. The farthest shared RTD stitch is still 7.034640 mm away. |
+| [Rim sensor](rimnext/README.md) | 0.172189 mm to the rail group and 11 nominal gaps on U217 | 0.295820 mm and five nominal gaps. Three front and two In2 gaps remain. |
 | [J3 and adjacent parts](j3limit/README.md) | U193 guarantees 1.000405 mm at ±0.250° and 0.100 mm radial motion each | The revised group clears 44 comparisons with at least 1.006508 mm under the same assumptions. At ±0.320° only 1.000070 mm remains. A 0.327° pose fails. |
 | [Historical R43 chassis](j3limit/fit.tsv) | 8 mm project screen | J3 has 7.211875 mm at the original mounts and 9.711875 mm if all six supports move forward 2.5 mm. Applies only to the s57/U61 overlay. |
 | [J12 and J7](maskfit/README.md) | Rear mask gaps of 0.096227 and 0.101692 mm | 0.188155 and 0.180562 mm after moving J12 and the J7 supply via. J12 shifts 0.100 mm from the agreed center. [Expanded withdrawal](joinfit/README.md) leaves 1.144049 mm to C75. |
@@ -18,7 +19,13 @@ The original root's `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-2
 | [Panel separation](joinart/README.md) | 21 or 27 joints after separation | Nine if the supplier can support independent cuts and a 4 mm upper web. No fixture or process approval. |
 | [Parts](availability/README.md) | 110 exact order codes | 108 covered fitted demand before loss. U14 and U21 showed zero at JLC. [Distributor records](shortages/README.md) identify a U14 lead. U21 remains short. |
 
-**J3 and J12 remain on hold.** The [combined trial](joined/README.md) passed three KiCad runs, DFM and 22 layout checks. The two edits combine without overlapping changes across 8,447 item identities. [J3 routing](relief/README.md) leaves 1.213255 mm at the affected drill pair against 1.200 mm required. Both positive force and external negative sense exposure to digital routing increase. The rim channel is outside the 22-net test and comes within 0.172189 mm of an RTD_RAIL_OK via. Test sensor noise and confirm actual placement, plug travel and wire exit.
+**J3 and J12 remain on hold.** The [combined trial](joined/README.md) passed three KiCad runs, DFM and 22 layout checks. The two edits combine without overlapping changes across 8,447 item identities. [J3 routing](relief/README.md) leaves 1.213255 mm at the affected drill pair against 1.200 mm required. Both positive force and external negative sense exposure to digital routing increase. The rim channel is outside the 22-net test. Test sensor noise and confirm actual placement, plug travel and wire exit.
+
+**The combined copy passed all 12 export comparisons.** Both source trials use [the U225 rim route](rim/README.md). The [U240 routing copy](rimnext/README.md) pairs five affected segments with four local In4 ground regions at 0.195 mm clearance. The nominal back gaps fall from five to zero. At +0.130 mm there are still six back gaps covering 0.120046 mm². Check reduced clearance, fan proximity, return current and sensor accuracy on hardware. The separate [U243 stencil copy](windows/README.md) uses nine 0.960 × 0.843750 mm windows. They preserve total nominal area. The [combined motion model](windowfit/README.md) leaves 3.613 µm of land margin and 4.031 µm to the nearest drill. Pure X movement of 0.070 mm can still cause contact. The [combined replay](union/README.md) checks the two edits on one disposable board. Neither has been adopted.
+
+**UI scheduling remains open.** The [publication guard](input/README.md) blocked all 50 tested mid-poll Starts during Back and fault cases. In the [timing model](phasefit/README.md), a 100 ms Start or Back press can go unread if every eligible call overlaps the poll. An old turn can survive newer Hall updates. Using [individual 100 ms lifetimes](expiry/README.md) discarded all 20 one-second-old steps while retaining all 20 fresh reversals. Review intentional slow inputs, the additional 800 host bytes and worst-case time under the lock. The model does not establish device latency or power behavior.
+
+**Include U8 in the film clearance check.** A hypothetical [Ø18 mm insulating disk](seat/README.md) at the Hall axis clears U8 by 0.280 mm and C16 by at least 0.455 mm at 0.20 mm installed build under the modeled support displacements. The model assumes an aligned new coupon. Electrical insulation, materials and adhesive remain unverified.
 
 **Check mask and paste independently.** With ±0.050° rotation and 0.050 mm radial translation, [each rear layer](joinart/README.md) retains at least 0.034575 mm. Different-net rear paste clearance at rest drops from 0.345 to 0.330 mm. [Two-point limits](joinart/limits.tsv) assume rigid motion. One upper pattern remains lost relative to U168 across 736 panel combinations. All eight sites in the J10-only sequence remain viable in the model.
 
@@ -30,7 +37,7 @@ The original root's `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-2
 
 ### Verification record
 
-The audit verified all 20 suite logs in batches with the image option. Earlier runs supply unchanged checks. The two standalone controller trials, joined routing, STEP, artwork and fresh coupon checks ran separately with pinned inputs. The joined artwork checker also rejected the standalone J12 and J7 board. The combined record includes 18 RFQ checks, seven fresh stable power-board trials, the full [extended controller reconstruction](extended.sh), the hardware holds and both firmware configurations. Each configuration passed 46 host tests normally and with ASan and UBSan. Two independent INHIBITED builds per configuration matched byte for byte within the pair. The [original image](images.sha256) and [trial image](firmware-audit/images.sha256) have different application hashes.
+The audit checked 26 suite logs in batches with the image option. Earlier runs supply unchanged checks. New routing, mask and paste, film, input timing and queue trials ran separately with pinned inputs. The combined record includes 18 RFQ checks, seven stable power-board trials, the extended controller studies and four firmware configurations. Each firmware configuration passed 46 host tests normally and with ASan and UBSan. Each pair of ESP32-S3 INHIBITED builds matched byte for byte within the pair. The [original](images.sha256), [freshness](firmware-audit/images.sha256), [publication](samplebuild/images.sha256) and [queue](queuebuild/images.sha256) trials have distinct application hashes. No device was flashed.
 
 The [log audit](receipts/audit.rs) checked the batch logs against the [expected evidence](receipts/markers.tsv). The [collector fixtures](test-collector.sh) also checked serial and parallel ordering, failures in independent groups, reused output directories and altered reports. A pass means the expected result was reproduced, including known failures of fit, feedback or stock. The run did not order parts, install firmware or qualify hardware.
 
@@ -67,7 +74,7 @@ The first five comparisons use U114 or its unchanged U100 placement as the start
 
 ## Run again
 
-Start in the integration checkout on the Mac with the original worktrees. The [KiCad and CAD instructions](coverage/README.md) describe the required executables and inputs. Set `KICAD_DEV_CLI` to the pinned 10.99.0 executable. The coupon replay requires Rust, C++17, pdftotext and OpenCascade (tested with Homebrew 7.9.3). For both pairs of image builds also activate [ESP-IDF 5.3.6 with Python 3.12](UI.md).
+Start in the integration checkout on the Mac with the original worktrees. The [KiCad and CAD instructions](coverage/README.md) describe the required executables and inputs. Set `KICAD_DEV_CLI` to the pinned 10.99.0 executable. The coupon replay requires Rust, C++17, pdftotext and OpenCascade (tested with Homebrew 7.9.3). For all four pairs of image builds also activate [ESP-IDF 5.3.6 with Python 3.12](UI.md).
 
 ```sh
 root=/Users/bennet/Desktop/temper
@@ -77,7 +84,7 @@ cat "$logs/results/status.tsv"
 sh docs/rfq03/receipts/check.sh "$logs/results" --images
 ```
 
-The parallel option runs the power, controller and remaining checks in three groups. Omit `RFQ03_PARALLEL=1` for serial execution. Omit `--images` from both commands to skip the two target suites. The [collector](local.sh) requires a new output directory, checks the hardware baseline at both ends and stores each suite's log separately. A failure remains visible, subsequent independent checks still run and the final exit status is nonzero. A missing baseline stops the run. The [collector test](test-collector.sh) uses disposable stand-ins to exercise failure propagation, reuse, log tampering and a failed baseline.
+The parallel option runs the power, controller and remaining checks in three groups. Omit `RFQ03_PARALLEL=1` for serial execution. Omit `--images` from both commands to skip the four target suites. The [collector](local.sh) requires a new output directory, checks the hardware baseline at both ends and stores each suite's log separately. A failure remains visible, subsequent independent checks still run and the final exit status is nonzero. A missing baseline stops the run. The [collector test](test-collector.sh) uses disposable stand-ins to exercise failure propagation, reuse, log tampering and a failed baseline.
 
 The [standalone geometry test](test-offset.sh) first reproduces the measured budget and then rejects seven changes to interval coverage, displacement limits and part identity. Run these fast checks without KiCad from the integration checkout.
 

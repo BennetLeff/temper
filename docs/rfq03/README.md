@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U222
+# Temper RFQ 03 decision log · U27–U248
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -15,6 +15,10 @@
 **Review the [combined controller trial](joined/README.md).** At 0.100 mm radial motion per body and ±0.250° rotation the [minimum local clearance](j3limit/README.md) rises from 1.000405 to 1.006508 mm. The [rear mask and paste](joinart/README.md) now both clear 0.150 mm of translation. These gains require a 0.100 mm shift to J12 and change two vias near J3. Review [plug withdrawal](joinfit/README.md), drill margins, registration and sensor noise before adoption. All three clock projections retain +0.130 mm coverage.
 
 **Keep the mechanical comparisons revision-specific.** A [fresh WP2 coupon model](tapfit/README.md) resolves the H3 offset with A1-Q1. The old and new pilot bores overlap. Do not rework the donor. [Screw-tip clearance](stack/README.md) can still fall to 0.14 mm against 0.30 mm required. [All three seats](matching/README.md), screw size and retention need confirmation. R43 still misses the original mount gap. The [J10 sequence](webs/README.md) offers fewer late joints subject to fixture approval.
+
+**Rim sensor and stencil trials.** The [first route](rim/README.md) raises the gap to RTD_RAIL_OK from 0.172189 to 0.295820 mm. On a separate [follow-up copy](rimnext/README.md) the rim projection drops from 11 nominal gaps on U217 to five. Four local In4 windows require review. The [U4 stencil trial](windows/README.md) uses U225 and preserves nominal paste area, with just 3.613 µm modeled margin at the land. The [combined copy](union/README.md) checks both changes together. Keep fill and cap on every trial via.
+
+**UI input timing.** During [50 challenged reads](input/README.md) a held Start could still pass while Back or a poll fault was being processed. Waiting for publication blocked those reads but [repeated overlap](phasefit/README.md) can hide valid presses. The [queue trial](expiry/README.md) limits individual adjustments to less than 100 ms. This assumption needs timing and usability review. All firmware trials remain INHIBITED.
 
 ## Local verification goal
 
@@ -306,6 +310,32 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U220 · Joined artwork | [Rear paste and mask](joinart/README.md) both reach a 0.159439 mm minimum. The different-net rear paste gap drops to 0.330000 mm. | Keep all vias filled and capped. Review the 193 front contacts. |
 | U221 · Paired motion | At ±0.050° and 0.050 mm translation [both rear layers](joinart/twist.tsv) retain at least 0.034575 mm. | Check registration separately on each layer. Use the rigid-motion assumptions only where justified. |
 | U222 · Panel | The [joined panel check](joinart/README.md) reproduces the U198 result across 736 combinations and 32 sites. | Retain the nine-joint J10 option for supplier review. Keep manufacturing on hold. |
+| U223 · Rim clearance | [Moving one back-layer bend](rim/README.md) increases RIM_SENSE separation from RTD_RAIL_OK from 0.172189 to 0.295820 mm. | Keep the 0.250 mm comparison and check noise during rail switching. |
+| U224 · Rim coverage | [Independent rim projection](rim/rim-planes.tsv) finds 11 nominal gaps before and ten after. The previous 22-net screen excludes this net. | Track it separately. Retain the 0.200 mm terminal allowance for comparisons. |
+| U225 · Rebuild | [Two identical builds](rim/README.md) preserve the drill file and five copper layers. The route grows by 0.255992 mm. | Check the affected back fill, additional fan proximity and actual return current. |
+| U226 · Film extent | [C16 and U8 courtyard edges](seat/README.md) can reach the same location in separate permitted tab positions. | Include both packages in the E5 height calculation. |
+| U227 · Film radius | A hypothetical [Ø18 mm disk](seat/README.md) covers the modeled envelopes with 0.906 mm or more to spare and stays 4 mm from the nearest WP2 pocket. | Keep the film off the seats. Check registration, material and adhesive. |
+| U228 · Tilt | At 0.20 mm total film build [displaced supports](seat/README.md) leave at least 0.280 mm to U8 and 0.455 mm to C16. | This assumes the new H3 pilot and nominal M2 shafts. Thread and insulation approval remain open. |
+| U229 · Pending Start | [Mid-poll reads](input/results.txt) admitted 40 of 40 challenged Starts on R8 and U152 after Back or a bus or configuration fault. | Keep this separate from a state transition or a power request. |
+| U230 · Hall interval | [Presses during the next Hall transfer](input/README.md) still passed 10/10 times after Back on the earlier builds. | Include the interval through publication in the test. |
+| U231 · Sampling guard | [The trial](input/sample.patch) blocked all 50 challenged reads while preserving the Stop controls and clean retries. | Check timing for valid inputs before considering adoption. |
+| U232 · U4 centering | [Three paste openings](windows/README.md) move right 0.004394 mm. Minimum drill and land clearance becomes 0.100000 mm. | Keep full area as a control. Tangency still occurs at 0.100 mm translation. |
+| U233 · Shared motion | [At 0.140 mm translation](windows/bounds.tsv) up to eight thermal vias can touch the original openings and six can touch the centered openings. | Count simultaneous contacts separately from individual possibilities. |
+| U234 · Narrow openings | [0.840 mm squares](windows/README.md) clear both screens but reduce area by 12.89%. | Keep all vias filled and capped. Check alternatives that preserve nominal area. |
+| U235 · Guarded diagnostic | The [two-patch diagnostic](samplebuild/README.md) passes all 46 host tests twice including sanitizers. Two INHIBITED builds match. | Preserve a distinct image identity for this timing trial. |
+| U236 · Missed presses | In the [10 ms reader model](phasefit/README.md), all ten phases miss a 100 ms Start or Back press if outside reads resume at tick 435. | Measure task timing before using the guard. |
+| U237 · Deferred knob | A [pending step](phasefit/results.tsv) survives a second of newer Hall samples. Post-publication opportunities every 20 ms recover clean Back and turn reads in all 20 cases each. | Bound pending command age independently. Leave task scheduling unchanged pending target traces. |
+| U238 · Second rim route | [Five B.Cu segments](rimnext/README.md) change while the via and component positions remain fixed. Rail gap stays at 0.295820 mm. | Check increased route length and proximity to FAN_TACH. |
+| U239 · Independent controls | [Trace-only, plane-only and paired changes](rimnext/cross.tsv) leave five, two and zero nominal rear gaps respectively. | Require review of four In4 windows at 0.195 mm clearance in place of 0.250 mm. |
+| U240 · Residuals | [Three front and two In2 gaps](rimnext/rim-planes.tsv) remain at nominal. Rear uncovered area at +0.130 mm drops from 0.314791 to 0.120046 mm². | Keep the expanded comparison and bench review open. |
+| U241 · U4 rotation | [Simultaneous rotation and translation](windowfit/limits.tsv) permit contact on the centered 0.900 mm grid. A 0.851 mm square clears the land by just 35 nm. | Check both land and drill limits. |
+| U242 · Equal-area search | Only [one of seven rectangles](windowfit/README.md) on the centered grid with integer half-dimensions in nm retains 0.810 mm² and passes the combined motion screen. | Review the 0.960 × 0.843750 mm orientation. Swapping X and Y fails. |
+| U243 · Fourth plot | The [exported rectangles](windows/README.md) retain 7.290 mm² total area with 3.613 µm modeled land margin and 4.031 µm to drills. | Review the reduced 0.440 mm stencil web and weaker pure X translation limit. |
+| U244 · Age boundary | [Expiry trial](expiry/results.tsv) delivers all 20 steps at 99 ms and none at 100 or 1,000 ms, including across clock rollover. | Treat 100 ms as a trial assumption. |
+| U245 · Direction reversal | [Expiring before cancellation](expiry/README.md) restores 20/20 fresh reversals after a stale turn. | Preserve individual timestamps and test mixed ages. |
+| U246 · Queue cost | [440 sanitizer scenarios](expiry/README.md) pass across two versions. The host structure grows by 800 bytes. | Check memory and time spent clearing up to 100 entries under the lock. |
+| U247 · Target replay | The [three-patch INHIBITED build](queuebuild/README.md) has separate host, source and paired target checks. | Keep the trial isolated. Physical timing, input handling and installation remain on hold. |
+| U248 · Combined replay | The [combined board](union/README.md) compares all six copper layers with U240 and both masks, both paste faces and both drill files with U243. | Keep the isolated trials as controls. No transfer to the order or supplier package. |
 
 ## Revision identities
 

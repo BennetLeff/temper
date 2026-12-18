@@ -1,0 +1,9 @@
+At x=-3.350, C16 and U8 courtyard centerlines y=2.020/1.520 meet at 1.770 under opposite 0.250 translations
+C16 inset 1.124260, slope bound 0.01284293, displaced supports at film 0.200 gap 0.455910
+C16 min weight 0.05790909, pad boxes R6.507784, including courtyard stroke R6.893282, needs R8.093282, trial reserve 0.906718
+U8 inset 3.305071, slope bound 0.01284293, displaced supports at film 0.200 gap 0.280000
+U8 min weight 0.15900000, pad boxes R3.436313, including courtyard stroke R3.795000, needs R4.995000, trial reserve 4.005000
+Patch reaches R9.750, nearest of 10 maximal pockets 4.000, nearest of 3 floating spacers 15.650
+Film 0 um with adhesive, U8 gap 480 um, C16 gap 680 um
+Film 200 um with adhesive, U8 gap 280 um, C16 gap 480 um
+Film 480 um with adhesive, U8 gap 0 um, C16 gap 200 um

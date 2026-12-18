@@ -1,0 +1,58 @@
+--- a/ui_esp32.c
++++ b/ui_esp32.c
+@@ -76,0 +77 @@
++#define TURN_CAPACITY 100u
+@@ -88,0 +90,2 @@
++    uint64_t turn_ms[TURN_CAPACITY];
++    uint8_t turn_head;
+@@ -99,0 +103,36 @@
++/* Only under s_mux. Each queued adjustment has the timestamp of the Hall
++ * set that created it. A newer set cannot refresh an older command. */
++static unsigned turn_count_locked(void)
++{
++    return (unsigned)(s_ui.enc_steps < 0 ? -s_ui.enc_steps : s_ui.enc_steps);
++}
++
++static void drop_turn_locked(void)
++{
++    s_ui.enc_steps += s_ui.enc_steps > 0 ? -1 : 1;
++    s_ui.turn_head = (s_ui.turn_head + 1u) % TURN_CAPACITY;
++}
++
++static void expire_turns_locked(uint64_t now)
++{
++    while (s_ui.enc_steps && now - s_ui.turn_ms[s_ui.turn_head] >= KNOB_LOST_MS)
++        drop_turn_locked();
++}
++
++static void add_turns_locked(int steps, uint64_t sample, uint64_t now)
++{
++    expire_turns_locked(now);
++    if (!steps || now - sample >= KNOB_LOST_MS) return;
++    int dir = steps > 0 ? 1 : -1;
++    while (steps && s_ui.enc_steps * dir < 0) {
++        drop_turn_locked(); /* cancel the oldest live opposite step first */
++        steps -= dir;
++    }
++    while (steps && turn_count_locked() < TURN_CAPACITY) {
++        unsigned tail = (s_ui.turn_head + turn_count_locked()) % TURN_CAPACITY;
++        s_ui.turn_ms[tail] = sample;
++        s_ui.enc_steps += dir;
++        steps -= dir;
++    }
++}
++
+@@ -556,2 +595 @@
+-            int v = s_ui.enc_steps + steps;
+-            s_ui.enc_steps = (int16_t)(v > 100 ? 100 : v < -100 ? -100 : v);
++            add_turns_locked(steps, diag_set_ms, ui_now_ms());
+@@ -785,0 +824 @@
++    expire_turns_locked(stamp);
+@@ -922 +961,2 @@
+-            if (knob_fresh_locked(full_now) && s_ui.enc_steps > 0) { s_ui.enc_steps--; pressed = true; }
++            expire_turns_locked(full_now);
++            if (knob_fresh_locked(full_now) && s_ui.enc_steps > 0) { drop_turn_locked(); pressed = true; }
+@@ -925 +965,2 @@
+-            if (knob_fresh_locked(full_now) && s_ui.enc_steps < 0) { s_ui.enc_steps++; pressed = true; }
++            expire_turns_locked(full_now);
++            if (knob_fresh_locked(full_now) && s_ui.enc_steps < 0) { drop_turn_locked(); pressed = true; }

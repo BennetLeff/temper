@@ -48,6 +48,10 @@ collect(){
             run stack stack/check.sh "$root"
             run matching matching/check.sh "$root"
             run tapfit tapfit/check.sh "$root"
+            run seat seat/check.sh "$root"
+            run input input/check.sh "$root"
+            run phasefit phasefit/check.sh "$root"
+            run expiry expiry/check.sh "$root"
             run availability availability/check.sh "$root"
             run shortages shortages/check.sh "$root"
             run fieldcheck fieldcheck/check.sh "$root"
@@ -59,6 +63,8 @@ collect(){
                 run images verify-ui.sh "$root" --images
                 export RFQ03_SANITIZE=1
                 run trial verify-ui.sh "$root" --trial-images
+                run samplebuild samplebuild/check.sh "$root"
+                run queuebuild queuebuild/check.sh "$root"
             fi
             ;;
     esac

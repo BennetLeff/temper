@@ -1,0 +1,5 @@
+trace	plane	strokes	pads	gaps	mm2	gaps125	mm2_125	gaps130	mm2_130
+../rim/balanced	../rim/balanced	9	0	5	0.047171068	6	0.301091351	6	0.314790750
+../rim/balanced	balanced	9	0	2	0.003582177	5	0.159442511	5	0.170355447
+balanced	../rim/balanced	9	0	5	0.037268739	7	0.238855955	7	0.250822189
+balanced	balanced	9	0	0	0.000000000	6	0.111327577	6	0.120045871

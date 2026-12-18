@@ -31,4 +31,9 @@ sh "$here/maskfit/art.sh" "$PWD/maskfit" "$PWD/combined"
 sh "$here/joined/run.sh" "$root"
 (cd joined; sh "$here/joinfit/check.sh" "$root")
 sh "$here/joinart/check.sh" "$PWD/joined" "$PWD/combined" "$root" "$PWD/stencil"
+sh "$here/rim/run.sh" "$root"
+(cd rim; sh "$here/rim/locate.sh")
+sh "$here/windows/check.sh" "$root"
+sh "$here/rimnext/run.sh" "$root"
+sh "$here/union/check.sh" "$root"
 echo 'Controller trials reproduced. No placement, panel or assembly release.'

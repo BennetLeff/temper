@@ -1,0 +1,38 @@
+--- a/ui_esp32.c
++++ b/ui_esp32.c
+@@ -83,6 +83,7 @@
+     platform_buzzer_t buzzer;
+     uint8_t inputs;      /* active low. Stop asserts immediately and releases after debounce. */
+     bool back_ready;     /* Host trial. Require a confirmed release after a gap. */
++    bool sampling;       /* Withhold requests until this poll has been published. */
+     bool stop_pending;   /* one observed low survives until sampled by the control task */
+     uint64_t set_ms;     /* last accepted Hall set, aged by the reader */
+     int16_t enc_steps;   /* knob steps: + = TEMP_UP pending, - = TEMP_DOWN pending */
+@@ -405,6 +406,9 @@
+              * power loss resets it to 0xFF; a stuck MISO reads 0x00 / 0xFF). One bad poll only skips
+              * the sample; UI_LOST_STOP_MS without a good one is "UI lost". */
+             uint8_t raw = 0xFFu, iodir = 0xFFu;
++            portENTER_CRITICAL(&s_mux);
++            s_ui.sampling = true;
++            portEXIT_CRITICAL(&s_mux);
+             bool gpio_ok = exp_read(MCP23S08_GPIO, &raw);
+             /* An observed Stop must not wait for a
+              * debounce run, the next sensor pass or the display. Release
+@@ -540,6 +544,7 @@
+             s_gate.armed = false;
+         bool now_seated = s_gate.seated;
+         s_ui.present = present;
++        s_ui.sampling = false;
+         if (controls_ok && platform_debounce_released(&s_deb, UI_BIT_BTN_BACK, UI_DEBOUNCE_POLLS))
+             s_ui.back_ready = true;
+         s_ui.inputs = present ? stable : 0xFFu;
+@@ -898,7 +903,8 @@
+         /* Knob not seated (lifted, invalid set, stale) or an inhibit not yet taken (SPEC lines 50-51):
+          * the same stop path, regardless of the enabled mask. */
+         pressed = true;
+-    } else if (ui_present_locked(full_now) && enabled) {
++    } else if (ui_present_locked(full_now) && enabled &&
++               (button == BUTTON_STOP || !s_ui.sampling)) {
+         switch (button) {
+         /* Never a restart by itself: only with the knob seated and every control seen released since
+          * (knob_gate). */

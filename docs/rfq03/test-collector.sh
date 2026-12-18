@@ -12,7 +12,7 @@ printf 'hardware-baseline-check:\n\t@test ! -f stop\n' > Makefile
 echo 'test "$1" = --board && test "$2" = hardware/native21-stage15b/section.kicad_pcb' > scripts/check_hardware_baseline.sh
 cp "$here/local.sh" suites
 cp -R "$here/receipts" suites/
-for task in coverage/check.sh native/power.sh integration/check.sh routing/check.sh trunk/check.sh placement/check.sh margins/check.sh mounts/check.sh extended.sh fasteners/check.sh matching/check.sh tapfit/check.sh stack/check.sh availability/check.sh shortages/check.sh fieldcheck/check.sh j4hold/phase.sh check.sh verify-ui.sh;do
+for task in coverage/check.sh native/power.sh integration/check.sh routing/check.sh trunk/check.sh placement/check.sh margins/check.sh mounts/check.sh extended.sh fasteners/check.sh matching/check.sh tapfit/check.sh seat/check.sh input/check.sh phasefit/check.sh expiry/check.sh samplebuild/check.sh queuebuild/check.sh stack/check.sh availability/check.sh shortages/check.sh fieldcheck/check.sh j4hold/phase.sh check.sh verify-ui.sh;do
     mkdir -p "suites/$(dirname "$task")"
     cat >"suites/$task" <<'FIXTURE'
 set -eu
@@ -48,11 +48,13 @@ run(){
     sh suites/local.sh "$work" "$@" >run.log 2>&1
 }
 run standard
-test "$(grep -c 'pass$' standard/status.tsv)" = 18
+test "$(grep -c 'pass$' standard/status.tsv)" = 22
 test ! -f standard/images.log
+test ! -f standard/samplebuild.log
+test ! -f standard/queuebuild.log
 if run standard;then exit 1;fi
 run targets --images
-test "$(grep -c 'pass$' targets/status.tsv)" = 20
+test "$(grep -c 'pass$' targets/status.tsv)" = 26
 export RFQ03_PARALLEL=1
 run parallel --images
 cmp targets/status.tsv parallel/status.tsv
@@ -65,6 +67,12 @@ audit_changed(){
 cp parallel/images.log parallel/trial.log
 audit_changed 'trial:'
 cp targets/trial.log parallel/
+cp parallel/trial.log parallel/samplebuild.log
+audit_changed 'samplebuild:'
+cp targets/samplebuild.log parallel/
+sed -i.bak '/^U242 matched/d' parallel/controller.log
+audit_changed 'controller:'
+cp targets/controller.log parallel/
 sed -i.bak '/^BLOCKED: J4/d' parallel/integration.log
 audit_changed 'integration:'
 cp targets/integration.log parallel/
@@ -84,7 +92,7 @@ echo 'power	pass' >>parallel/status.tsv
 audit_changed 'duplicate suite'
 touch suites/routing/check.sh.fail
 if run negative --images;then exit 1;fi
-awk '$1=="routing" && $2=="fail"{fail++} $1=="images" && $2=="pass"{after++} END{exit !(fail==1 && after==1 && NR==21)}' negative/status.tsv
+awk '$1=="routing" && $2=="fail"{fail++} $1=="images" && $2=="pass"{after++} END{exit !(fail==1 && after==1 && NR==27)}' negative/status.tsv
 (cd negative; shasum -a 256 --quiet -c checks.sha256)
 echo changed >>negative/images.log
 if (cd negative; shasum -a 256 --quiet -c checks.sha256) >/dev/null 2>&1;then exit 1;fi
