@@ -114,3 +114,51 @@ queuebuild	1	3c5419a4287e77cdd9e33919f64f41e667ff4e22125b6c47e270fe31f2792beb  i
 queuebuild	1	32f2c01a8ccb7087e62bc53bd1e1a9df22dd476093d1ab03a396146ea45566b0  bootloader/bootloader.bin
 queuebuild	1	e32c4a560e9ac35824fe822485712a768792f40afc73ef4fb8ca04f4ff327852  partition_table/partition-table.bin
 controller	1	d1183fa0d7a44f1b703b06540789908db4160570905dad61171e24ceb8586c37  controller.kicad_pcb
+controller	1	U251 verified rim projections on all four signal layers and preserved all drill identities.
+controller	1	U254 matched every new aperture and drill record.
+controller	1	U254 verified individual U4 windows and area limits.
+controller	1	grid 1328 vias, 193 contacts, 181 paste, 12 between, 16 back apertures
+controller	1	8eeb5d4bb8c7cca57288f5669205068fb965f850230cd7c3177b9ab712c64c3e  controller.kicad_pcb
+controller	1	U262 matched the U4 grid, retained copper and 524 expanded rim samples.
+polling	1	Fixed launch uncertainty +/- 1 ticks, passing offset mask 0x18c
+polling	1	Fixed launch uncertainty +/- 2 ticks, passing offset mask 0x000
+polling	1	POLLING_U255_U257_OK host phase only, hold remains
+turntime	1	shared bytes 352
+turntime	1	prefix splits across all head positions: 515000
+turntime	1	ordered mixed operations: 250000
+turntime	1	guarded clock and ordering controls passed
+turntime	1	U259 matched the 64-bit turn queue across all prefix splits and ordered streams.
+timetarget	2	100% tests passed out of 46
+timetarget	1	AddressSanitizer and UndefinedBehaviorSanitizer
+timetarget	1	Matched two independent INHIBITED builds byte for byte.
+timetarget	1	U260 matched two compact queue INHIBITED builds.
+timetarget	1	U261 verified both ESP32-S3 UI symbol sizes against pinned ELFs.
+timetarget	1	611a2560ab4a7fd721042c4e4c9330efbb4c209836463bdf349b67665b5f1b80  induction_cooker.bin
+timetarget	1	ba6231f3789371f15ca3b38606a60a4bb114790e1d72120d8099341ce538c93a  induction_cooker.elf
+timetarget	1	32f2c01a8ccb7087e62bc53bd1e1a9df22dd476093d1ab03a396146ea45566b0  bootloader/bootloader.bin
+timetarget	1	e32c4a560e9ac35824fe822485712a768792f40afc73ef4fb8ca04f4ff327852  partition_table/partition-table.bin
+timetarget	1	queuebuild s_ui 1040
+timetarget	1	turntime s_ui 352
+controller	1	U263 rejected an equal-area aperture swap and one shifted drill in both readers.
+controller	1	U266 verified rim reserve and exact drill identities.
+controller	1	U269 matched the retained U254 export including every hole.
+controller	1	U269 verified shifted U4 rectangle bounds and exact-area infeasibility.
+controller	1	1cb455584f88d57978bb70bf805d1b11e42e7ae120851c369d9248c51ad59e59  ../oblong/balanced/controller.kicad_pcb
+controller	1	267e124fa756802bd3253dfaeff8fccf0648003cb20688ceafe55eca2e5f57b0  ../oblong/balanced/controller.kicad_pcb
+controller	2	minimum_nm	7290000000000	20497	20906	web=410000
+controller	1	U275 rejected four altered uniform Gerbers.
+controller	1	U275 rejected four altered equal Gerbers.
+controller	1	U275 verified two shaped grids on U266, all nine areas and every unchanged plot.
+readphase	2	Rejected all 300 challenged Starts
+readphase	1	stagger ticks 320..1189 Hall 183 short intervals 45
+readphase	1	READPHASE_U270_U272_OK host stagger only, hold remains
+phasebuild	2	100% tests passed out of 46
+phasebuild	1	AddressSanitizer and UndefinedBehaviorSanitizer
+phasebuild	1	Matched two independent INHIBITED builds byte for byte.
+phasebuild	1	U276 matched two INHIBITED staggered polling builds.
+drift	2	Rejected all 100 challenged Starts
+drift	1	U277 verified both polling schedules across 120 stimulus times and ten phases.
+phasebuild	1	6756c4f37ba6958f102cba98c0d4ab067af8222f337e8bdcac30bf83499ffaac  induction_cooker.bin
+phasebuild	1	0f5d3d4ab85cd08bb03a67af3d3cefceb81d705dfd6f6f83cfb0771a0db4c497  induction_cooker.elf
+phasebuild	1	32f2c01a8ccb7087e62bc53bd1e1a9df22dd476093d1ab03a396146ea45566b0  bootloader/bootloader.bin
+phasebuild	1	e32c4a560e9ac35824fe822485712a768792f40afc73ef4fb8ca04f4ff327852  partition_table/partition-table.bin

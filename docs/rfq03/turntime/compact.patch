@@ -1,0 +1,73 @@
+--- a/ui_esp32.c
++++ b/ui_esp32.c
+@@ -90 +90,2 @@
+-    uint64_t turn_ms[TURN_CAPACITY];
++    uint64_t turn_checked;
++    uint8_t turn_ms[TURN_CAPACITY];
+@@ -109,0 +111,7 @@
++static void remove_turns_locked(unsigned count)
++{
++    int n = (int)count;
++    s_ui.enc_steps += s_ui.enc_steps > 0 ? -n : n;
++    s_ui.turn_head = (s_ui.turn_head + count) % TURN_CAPACITY;
++}
++
+@@ -112,2 +120 @@
+-    s_ui.enc_steps += s_ui.enc_steps > 0 ? -1 : 1;
+-    s_ui.turn_head = (s_ui.turn_head + 1u) % TURN_CAPACITY;
++    remove_turns_locked(1);
+@@ -115,0 +123,10 @@
++/* At the previous check all live ages were below KNOB_LOST_MS. If
++ * another whole lifetime passed, discard everything before narrowing.
++ * Otherwise each age is at most twice (KNOB_LOST_MS - 1). */
++_Static_assert(KNOB_LOST_MS > 0 && KNOB_LOST_MS <= 128, "turn age fits uint8_t");
++static uint8_t turn_age_locked(unsigned offset, uint64_t now)
++{
++    unsigned i = (s_ui.turn_head + offset) % TURN_CAPACITY;
++    return (uint8_t)(now - s_ui.turn_ms[i]);
++}
++
+@@ -118,2 +135,17 @@
+-    while (s_ui.enc_steps && now - s_ui.turn_ms[s_ui.turn_head] >= KNOB_LOST_MS)
+-        drop_turn_locked();
++    uint64_t elapsed = now - s_ui.turn_checked;
++    s_ui.turn_checked = now;
++    unsigned lo = 0, hi = turn_count_locked();
++    if (elapsed >= KNOB_LOST_MS) {
++        remove_turns_locked(hi);
++        return;
++    }
++    /* The single Hall producer publishes in sample order. Expired
++     * entries form a prefix even when the ring or clock byte wraps. */
++    while (lo < hi) {
++        unsigned mid = lo + (hi - lo) / 2;
++        if (turn_age_locked(mid, now) >= KNOB_LOST_MS)
++            lo = mid + 1;
++        else
++            hi = mid;
++    }
++    if (lo) remove_turns_locked(lo);
+@@ -125,0 +158,2 @@
++    unsigned n = turn_count_locked();
++    if (n && now - sample > turn_age_locked(n - 1, now)) return;
+@@ -127,9 +161,5 @@
+-    while (steps && s_ui.enc_steps * dir < 0) {
+-        drop_turn_locked(); /* cancel the oldest live opposite step first */
+-        steps -= dir;
+-    }
+-    while (steps && turn_count_locked() < TURN_CAPACITY) {
+-        unsigned tail = (s_ui.turn_head + turn_count_locked()) % TURN_CAPACITY;
+-        s_ui.turn_ms[tail] = sample;
+-        s_ui.enc_steps += dir;
+-        steps -= dir;
++    unsigned count = steps > 0 ? (unsigned)steps : 0u - (unsigned)steps;
++    if (s_ui.enc_steps * dir < 0) {
++        unsigned cancel = n < count ? n : count;
++        remove_turns_locked(cancel);
++        count -= cancel;
+@@ -136,0 +167,5 @@
++    n = turn_count_locked();
++    if (count > TURN_CAPACITY - n) count = TURN_CAPACITY - n;
++    for (unsigned i = 0; i < count; ++i)
++        s_ui.turn_ms[(s_ui.turn_head + n + i) % TURN_CAPACITY] = (uint8_t)sample;
++    s_ui.enc_steps += dir * (int)count;

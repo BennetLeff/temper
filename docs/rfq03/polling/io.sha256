@@ -1,0 +1,2 @@
+c9b5cc724e1c37199cba5cf4d584a954e4dd32b857ad8dcfb89f54236929eff7  components/hal/include/controller_pins.h
+5f7168f196097baa691c8403b2e54e5c5ff0f6cae26f1532895031d3c3aec346  components/hal/esp32/controller_board_esp32.c

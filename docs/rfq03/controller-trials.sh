@@ -36,4 +36,8 @@ sh "$here/rim/run.sh" "$root"
 sh "$here/windows/check.sh" "$root"
 sh "$here/rimnext/run.sh" "$root"
 sh "$here/union/check.sh" "$root"
+sh "$here/rimfront/run.sh" "$root"
+sh "$here/windowshift/replay.sh" "$root"
+sh "$here/rimreserve/run.sh" "$root"
+sh "$here/scallop/check.sh" "$root"
 echo 'Controller trials reproduced. No placement, panel or assembly release.'

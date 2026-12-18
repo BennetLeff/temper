@@ -12,7 +12,7 @@ printf 'hardware-baseline-check:\n\t@test ! -f stop\n' > Makefile
 echo 'test "$1" = --board && test "$2" = hardware/native21-stage15b/section.kicad_pcb' > scripts/check_hardware_baseline.sh
 cp "$here/local.sh" suites
 cp -R "$here/receipts" suites/
-for task in coverage/check.sh native/power.sh integration/check.sh routing/check.sh trunk/check.sh placement/check.sh margins/check.sh mounts/check.sh extended.sh fasteners/check.sh matching/check.sh tapfit/check.sh seat/check.sh input/check.sh phasefit/check.sh expiry/check.sh samplebuild/check.sh queuebuild/check.sh stack/check.sh availability/check.sh shortages/check.sh fieldcheck/check.sh j4hold/phase.sh check.sh verify-ui.sh;do
+for task in coverage/check.sh native/power.sh integration/check.sh routing/check.sh trunk/check.sh placement/check.sh margins/check.sh mounts/check.sh extended.sh fasteners/check.sh matching/check.sh tapfit/check.sh seat/check.sh input/check.sh phasefit/check.sh expiry/check.sh polling/check.sh turntime/check.sh turntime/build.sh readphase/check.sh drift/check.sh phasebuild/check.sh samplebuild/check.sh queuebuild/check.sh stack/check.sh availability/check.sh shortages/check.sh fieldcheck/check.sh j4hold/phase.sh check.sh verify-ui.sh;do
     mkdir -p "suites/$(dirname "$task")"
     cat >"suites/$task" <<'FIXTURE'
 set -eu
@@ -31,6 +31,7 @@ esac
 # line must still fail even when the substituted script exits zero.
 case "$0" in
     verify-ui.sh) if test "$2" = --images;then key=images;else key=trial;fi;;
+    turntime/build.sh) key=timetarget;;
     native/*) key=power;;
     trunk/*) key=harness;;
     placement/*) key=front;;
@@ -40,7 +41,7 @@ case "$0" in
     *) key=${0%/*};;
 
 esac
-awk -F '\t' -v key="$key" '$1==key{for (i=0;i<$2;i++)print $3}' receipts/markers.tsv
+awk -F '\t' -v key="$key" '$1==key{for (i=0;i<$2;i++)print substr($0,length($1)+length($2)+3)}' receipts/markers.tsv
 test ! -f "$0.fail"
 FIXTURE
 done
@@ -48,13 +49,15 @@ run(){
     sh suites/local.sh "$work" "$@" >run.log 2>&1
 }
 run standard
-test "$(grep -c 'pass$' standard/status.tsv)" = 22
+test "$(grep -c 'pass$' standard/status.tsv)" = 26
 test ! -f standard/images.log
 test ! -f standard/samplebuild.log
 test ! -f standard/queuebuild.log
+test ! -f standard/timetarget.log
+test ! -f standard/phasebuild.log
 if run standard;then exit 1;fi
 run targets --images
-test "$(grep -c 'pass$' targets/status.tsv)" = 26
+test "$(grep -c 'pass$' targets/status.tsv)" = 32
 export RFQ03_PARALLEL=1
 run parallel --images
 cmp targets/status.tsv parallel/status.tsv
@@ -64,6 +67,18 @@ audit_changed(){
     if sh suites/receipts/check.sh parallel --images >reject.log 2>&1; then exit 1; fi
     grep -Fq "$1" reject.log
 }
+cp parallel/timetarget.log parallel/phasebuild.log
+audit_changed 'phasebuild:'
+cp targets/phasebuild.log parallel/
+sed -i.bak '/^U275 verified/d' parallel/controller.log
+audit_changed 'controller:'
+cp targets/controller.log parallel/
+cp parallel/queuebuild.log parallel/timetarget.log
+audit_changed 'timetarget:'
+cp targets/timetarget.log parallel/
+sed -i.bak '/^U262 matched/d' parallel/controller.log
+audit_changed 'controller:'
+cp targets/controller.log parallel/
 cp parallel/images.log parallel/trial.log
 audit_changed 'trial:'
 cp targets/trial.log parallel/
@@ -92,7 +107,7 @@ echo 'power	pass' >>parallel/status.tsv
 audit_changed 'duplicate suite'
 touch suites/routing/check.sh.fail
 if run negative --images;then exit 1;fi
-awk '$1=="routing" && $2=="fail"{fail++} $1=="images" && $2=="pass"{after++} END{exit !(fail==1 && after==1 && NR==27)}' negative/status.tsv
+awk '$1=="routing" && $2=="fail"{fail++} $1=="images" && $2=="pass"{after++} END{exit !(fail==1 && after==1 && NR==33)}' negative/status.tsv
 (cd negative; shasum -a 256 --quiet -c checks.sha256)
 echo changed >>negative/images.log
 if (cd negative; shasum -a 256 --quiet -c checks.sha256) >/dev/null 2>&1;then exit 1;fi

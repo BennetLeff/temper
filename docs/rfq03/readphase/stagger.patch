@@ -1,0 +1,23 @@
+--- a/ui_esp32.c
++++ b/ui_esp32.c
+@@ -438,6 +438,7 @@
+ {
+     (void)arg;
+     uint32_t last_presence = 0, last_frame = 0, last_tmag = 0, last_tmp = 0;
++    unsigned hall_phase = 0;
+     size_t frame_off = 0;
+     bool frame_busy = false;
+     bool present = false;
+@@ -555,7 +556,10 @@
+-        /* Knob: one TMAG5170 set every 5 ms (U23), interpreted by knob.c (U24, U25). */
++        /* Diagnostic trial only. Advance every fourth Hall poll by one tick
++         * to break alignment with a 10 ms reader. No catch-up or wait. */
++        _Static_assert(TMAG5170_POLL_MS == 5u, "review Hall stagger");
+         knob_out_t ko;
+         bool knob_polled = false, temp_polled = false;
+-        if (present && now - last_tmag >= TMAG5170_POLL_MS) {
++        if (present && now - last_tmag >= TMAG5170_POLL_MS - (hall_phase == 3u)) {
++            hall_phase = (hall_phase + 1u) % 4u;
+             last_tmag = now;
+             knob_polled = true;
+             tmag5170_set_t set;

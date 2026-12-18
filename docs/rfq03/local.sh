@@ -52,6 +52,10 @@ collect(){
             run input input/check.sh "$root"
             run phasefit phasefit/check.sh "$root"
             run expiry expiry/check.sh "$root"
+            run polling polling/check.sh "$root"
+            run turntime turntime/check.sh "$root"
+            run readphase readphase/check.sh "$root"
+            run drift drift/check.sh "$root"
             run availability availability/check.sh "$root"
             run shortages shortages/check.sh "$root"
             run fieldcheck fieldcheck/check.sh "$root"
@@ -65,6 +69,8 @@ collect(){
                 run trial verify-ui.sh "$root" --trial-images
                 run samplebuild samplebuild/check.sh "$root"
                 run queuebuild queuebuild/check.sh "$root"
+                run timetarget turntime/build.sh "$root"
+                run phasebuild phasebuild/check.sh "$root"
             fi
             ;;
     esac

@@ -1,0 +1,103 @@
+compact ticks 320..1189 Hall 174 short intervals 0
+us	jitter	key	seen	cases	latest_first_ticks
+30	0	Start	0	10	0
+30	0	Back	0	10	0
+30	0	Turn	0	10	0
+30	0	Stop	10	10	10
+31	0	Start	8	10	24
+31	0	Back	8	10	24
+31	0	Turn	8	10	14
+31	0	Stop	10	10	10
+113	0	Start	152	190	24
+113	0	Back	152	190	24
+113	0	Turn	152	190	14
+113	0	Stop	190	190	10
+113	1	Start	76	190	24
+113	1	Back	76	190	24
+113	1	Turn	76	190	13
+113	1	Stop	190	190	10
+113	2	Start	0	190	0
+113	2	Back	0	190	0
+113	2	Turn	0	190	0
+113	2	Stop	190	190	10
+478	0	Start	8	10	24
+478	0	Back	8	10	24
+478	0	Turn	8	10	14
+478	0	Stop	10	10	10
+479	0	Start	10	10	24
+479	0	Back	10	10	24
+479	0	Turn	10	10	14
+479	0	Stop	10	10	10
+911	0	Start	10	10	24
+911	0	Back	10	10	24
+911	0	Turn	10	10	14
+911	0	Stop	10	10	10
+Rejected all 300 challenged Starts
+stagger ticks 320..1189 Hall 183 short intervals 45
+us	jitter	key	seen	cases	latest_first_ticks
+30	0	Start	0	10	0
+30	0	Back	0	10	0
+30	0	Turn	0	10	0
+30	0	Stop	10	10	10
+31	0	Start	10	10	44
+31	0	Back	10	10	44
+31	0	Turn	10	10	30
+31	0	Stop	10	10	10
+113	0	Start	190	190	44
+113	0	Back	190	190	44
+113	0	Turn	190	190	34
+113	0	Stop	190	190	10
+113	1	Start	190	190	84
+113	1	Back	190	190	84
+113	1	Turn	190	190	73
+113	1	Stop	190	190	11
+113	2	Start	0	190	0
+113	2	Back	0	190	0
+113	2	Turn	0	190	0
+113	2	Stop	190	190	14
+478	0	Start	10	10	44
+478	0	Back	10	10	44
+478	0	Turn	10	10	30
+478	0	Stop	10	10	10
+479	0	Start	10	10	24
+479	0	Back	10	10	24
+479	0	Turn	10	10	20
+479	0	Stop	10	10	10
+911	0	Start	10	10	24
+911	0	Back	10	10	24
+911	0	Turn	10	10	10
+911	0	Stop	10	10	10
+Rejected all 300 challenged Starts
+Paused 101 ms, reported Hall age 2 -> 103 ms, link 0, raw 0, seated 0.
+Missed 0 of 105 observed Stop pulses across five polling phases and 21 read delays.
+2400 release losses across both sensors, both buzzer states and both error modes. Recovery verified.
+132 startup frame cuts, reset and error combinations checked on the masked driver.
+30 single reported CS errors latched the bus off.
+Recovered all 106 injected OLED transfer failures across wrap. No display clocks on sensor passes.
+Persistent OLED failure, independent Stop, held Start, link outage, re-seat and polarity recovery passed.
+Back down: 0 mid-poll, 0 after, 0 Stops checked, 10 fresh presses out of 10 cases
+GPIO fail: 0 mid-poll, 0 after, 0 Stops checked, 10 fresh presses out of 10 cases
+IODIR bad: 0 mid-poll, 0 after, 0 Stops checked, 10 fresh presses out of 10 cases
+IPOL hides Stop: 0 mid-poll, 0 after, 10 Stops checked, 10 fresh presses out of 10 cases
+Stop down: 0 mid-poll, 0 after, 10 Stops checked, 10 fresh presses out of 10 cases
+Clean Start: 0 mid-poll, 10 after, 0 Stops checked, 10 fresh presses out of 10 cases
+Back GPIO fail: 0 mid-poll, 0 after, 0 Stops checked, 10 fresh presses out of 10 cases
+Clean step: 0 mid-poll, 10 after, 0 Stops checked, 0 fresh presses out of 10 cases
+20 scheduled reads deferred until after publication, zero challenged Starts.
+Back down during Hall frame: 0 Starts in 10 cases
+shared bytes 352
+age_ms	second_after_ms	second_relative	cases	steps_relative_sum
+99	0	0	20	20
+100	0	0	20	0
+1000	0	0	20	0
+99	76	1	20	40
+100	76	1	20	20
+176	76	1	20	0
+99	76	-1	20	0
+115	114	1	20	20
+115	114	-1	20	-20
+989	988	1	20	20
+989	988	-1	20	-20
+prefix splits across all head positions: 515000
+ordered mixed operations: 250000
+guarded clock and ordering controls passed

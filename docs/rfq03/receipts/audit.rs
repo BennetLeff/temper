@@ -8,7 +8,12 @@ fn audit(dir: &Path, images: bool) -> Result<(), String> {
     for row in include_str!("markers.tsv").lines().skip(1) {
         let mut fields = row.splitn(3, '\t');
         let name = fields.next().unwrap();
-        if !images && matches!(name, "images" | "trial" | "samplebuild" | "queuebuild") {
+        if !images
+            && matches!(
+                name,
+                "images" | "trial" | "samplebuild" | "queuebuild" | "timetarget" | "phasebuild"
+            )
+        {
             continue;
         }
         let count = fields.next().unwrap().parse().unwrap();

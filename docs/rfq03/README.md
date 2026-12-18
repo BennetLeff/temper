@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U248
+# Temper RFQ 03 decision log · U27–U277
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -16,9 +16,9 @@
 
 **Keep the mechanical comparisons revision-specific.** A [fresh WP2 coupon model](tapfit/README.md) resolves the H3 offset with A1-Q1. The old and new pilot bores overlap. Do not rework the donor. [Screw-tip clearance](stack/README.md) can still fall to 0.14 mm against 0.30 mm required. [All three seats](matching/README.md), screw size and retention need confirmation. R43 still misses the original mount gap. The [J10 sequence](webs/README.md) offers fewer late joints subject to fixture approval.
 
-**Rim sensor and stencil trials.** The [first route](rim/README.md) raises the gap to RTD_RAIL_OK from 0.172189 to 0.295820 mm. On a separate [follow-up copy](rimnext/README.md) the rim projection drops from 11 nominal gaps on U217 to five. Four local In4 windows require review. The [U4 stencil trial](windows/README.md) uses U225 and preserves nominal paste area, with just 3.613 µm modeled margin at the land. The [combined copy](union/README.md) checks both changes together. Keep fill and cap on every trial via.
+**The [latest rim trial](rimreserve/README.md) keeps zero nominal projection gaps.** The first In2 miss moved from +2 to +42 µm with the last local clearance restored to 0.195 mm. The rear now limits the screen at +16 µm and 12 regions remain uncovered at +130 µm. The [shaped U4 apertures](scallop/README.md) increase the modeled minimum margin from 7.970 to 20.497 µm while preserving 0.810000 mm² per opening. Confirm stencil quality, registration and sensor noise. Keep fill and cap for all 1,328 vias.
 
-**UI input timing.** During [50 challenged reads](input/README.md) a held Start could still pass while Back or a poll fault was being processed. Waiting for publication blocked those reads but [repeated overlap](phasefit/README.md) can hide valid presses. The [queue trial](expiry/README.md) limits individual adjustments to less than 100 ms. This assumption needs timing and usability review. All firmware trials remain INHIBITED.
+**UI input timing.** During [50 challenged reads](input/README.md) a held Start could still pass while Back or a poll fault was being processed. Waiting for publication blocked those reads but [repeated overlap](phasefit/README.md) can hide valid presses. The [queue trial](expiry/README.md) limits individual adjustments to less than 100 ms. This assumption needs timing and usability review. In the [polling model](polling/README.md) no phase tolerates a fixed ±2 tick error at the 113 µs offset. The [compact queue](turntime/README.md) saves 688 ESP32-S3 bytes while preserving the tested behavior. In the [extended timing replay](drift/README.md) staggering helped with ±1 tick of jitter at 113 µs. Both schedules failed with ±2 ticks there and both succeeded at 479 µs. Measure dispatch and publication times before changing the Hall cadence. All firmware trials remain INHIBITED.
 
 ## Local verification goal
 
@@ -336,6 +336,35 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U246 · Queue cost | [440 sanitizer scenarios](expiry/README.md) pass across two versions. The host structure grows by 800 bytes. | Check memory and time spent clearing up to 100 entries under the lock. |
 | U247 · Target replay | The [three-patch INHIBITED build](queuebuild/README.md) has separate host, source and paired target checks. | Keep the trial isolated. Physical timing, input handling and installation remain on hold. |
 | U248 · Combined replay | The [combined board](union/README.md) compares all six copper layers with U240 and both masks, both paste faces and both drill files with U243. | Keep the isolated trials as controls. No transfer to the order or supplier package. |
+| U249 · Rim ground | Add [four local In1 ground regions](rimfront/README.md) on a copy of U240. No pad, drill or signal moves. | In1 gains 0.106542373 mm². Review the last region at 0.175 mm against the surrounding 0.200 mm. |
+| U250 · Clearance sensitivity | [Refill the last region](rimfront/sensitivity.tsv) at 0.195 and 0.180 mm. | Each leaves one In2 gap. At 0.180 mm the residual is just 0.000006489 mm². Retain both controls. |
+| U251 · Rim projection | The [four-layer replay](rimfront/rim-planes.tsv) clears three front and two In2 gaps at nominal geometry. | Twelve regions remain at +0.130 mm. Retain the fan and sensor noise review. |
+| U252 · U4 openings | Vary [nine centered apertures](windowmargin/grid.tsv) separately at fixed pitch and total 7.29 mm². | The lower bounds are 7.970 µm to drills and 7.983 µm to land edges. Minimum web is 0.4295 mm. |
+| U253 · Area constraint | [Search whole µm dimensions](windowmargin/README.md) from 800 to 1,000 µm using the same rigid movement. | The exact total is attainable at 7.970 µm and impossible at 7.971 µm within this family. |
+| U254 · Extra margin | [Compare stencil area](windowmargin/alternatives.tsv) at 10, 20 and 25 µm minimum reserve. | At 10 µm the minimum area cost is 0.063724 mm². Confirm transfer and voiding before changing paste. |
+| U255 · Poll duration | [Count mock transactions](polling/trace.tsv) from GPIO read to publication over 1,000 passes. | Buttons, Hall and temperature paths take 30, 478 and 910 µs respectively in the model. Measure dispatch and bus delays on target. |
+| U256 · Read timing | [Sweep ten schedules](polling/README.md) at six relative offsets. At 113 µs eight phases deliver clean Start, Back and turn inputs. | All 60 Stop cases registered within ten ticks. All 300 challenged Starts stayed blocked. No state transition claim. |
+| U257 · Phase error | [Test fixed launch error](polling/timing.c) at 113 µs. | Four phases tolerate ±1 tick and none tolerate ±2. Timing alone cannot guarantee the tested input behavior without a measured bound. |
+| U258 · Queue storage | Store the [low byte of each turn time](turntime/compact.patch) with a full last-check time. Keep the 100 ms assumption. | Each surviving age is at most 198 ms before the next short-interval check. Expiry probes at most seven ages. Appends may write 100 bytes inside the lock. |
+| U259 · Queue behavior | Compare with [full timestamps](turntime/compare.c) for 515,000 expiry splits and 250,000 ordered mixed operations under sanitizers. | Counts, heads and live ages match. Separately reject regressing time and unordered additions. |
+| U260 · Compact target | Run 46 host tests normally and with sanitizers. Compare [four ESP32-S3 artifacts](turntime/images.sha256) from two INHIBITED builds. | Byte-identical within the pair. No flash or change to the production source. |
+| U261 · Target memory | Measure [the UI symbol](turntime/sizes.txt) in separately rebuilt, hash-matched U247 and U260 ELFs. | The target symbol falls from 1,040 to 352 bytes. Heap, stack and lock timing remain unmeasured. |
+| U262 · Combined export | Apply the optimized U4 openings to U251. Verify the [plots and contacts](finegrid/README.md) and [sweep 524 rim projections](finegrid/clearance.tsv). | Only front paste changes among the 12 plots and drills. The first In2 miss appears at +2 µm. Keep 193 contacts under review and all 1,328 vias filled and capped. |
+| U263 · Plot controls | [Exchange two equal-height openings](finegrid/reject.sh) without changing total area or the size inventory. Move one thermal via by 10 µm in a separate trial. | Both artwork readers reject each mutation. Keep the controls with the combined replay. |
+| U264 · In2 rim exit | [Straighten four segments](rimreserve/README.md) and reopen the last In1 clearance to 0.195 mm. | Track length and drill identities hold. All four local In1 regions now use 0.195 mm. |
+| U265 · Rim sensitivity | The [first sampled In2 miss](rimreserve/samples.tsv) moves from 2 to 42 µm. The rear limits overall coverage at 16 µm. | At +125 µm In2 gains one region while missed area falls. At +130 µm In2 missed area falls from 0.025427 to 0.014301 mm². |
+| U266 · Refill control | [Restoring 0.200 mm](rimreserve/sensitivity.tsv) reopens one nominal gap. The 0.195 mm version passes DRC, DFM and 22 layout checks. | Keep the 0.195 mm trial isolated. Verify clearance capability, interference and actual sensor noise. |
+| U267 · Shift limits | Bound [independent movement](windowshift/README.md) of each rectangular opening within ±250 µm of its cell center. | Opposing land edges and drills constrain movement even without a web requirement. |
+| U268 · Discrete search | For sides 800–1,000 µm and whole-µm shifts, [enumerate feasible sizes](windowshift/solve.rs) at 7.970 and 7.971 µm. | At 7.971 µm the exact 7.29 mm² sum remains impossible. Keep centered U254 as the rectangular control. |
+| U269 · Continuous bound | [Relax dimensions and centers](windowshift/bounds.tsv) to real values in the same range. | At 8.660 µm the total area cap is below 7.29 mm². Evaluate shaped apertures. |
+| U270 · Hall timing | Apply [5, 5, 5, 4 ms polling](readphase/stagger.patch) to the INHIBITED U260 diagnostic. | The nominal rate rises from 200 to about 211 Hz. Review poll-count diagnostics and sensor load. |
+| U271 · Adversarial timing | At 113 µs and ±1 tick [all 190 cases per clean action](readphase/README.md) register, up from 76. | At ±2 ticks both versions miss all clean cases. Some valid presses take 84 ticks. |
+| U272 · Guard replay | [Challenge both versions](readphase/results.tsv) with Back, faults, polarity and Stop. Replay publication, expiry and queue controls. | All 620 Stop pulses registered and all 300 challenged Starts were blocked per version. No device claim. |
+| U273 · Shaped U4 apertures | Extend corners beside each via row. The [first profile](scallop/uniform.tsv) keeps total area fixed but redistributes paste between rows. | Minimum web decreases from 0.4295 to 0.410 mm. Review cut quality and transfer. |
+| U274 · Exported clearance | [Read actual Gerber polygons](scallop/verify.rs) and bound the rotated edges and drills over the prior motion envelope. | Minimum modeled reserve increases from 7.970 to 20.497 µm. Validate registration and corner rounding. |
+| U275 · Equal-area stencil | [Vary the extension lengths](scallop/README.md) to preserve all nine individual 0.81 mm² areas on U266. | Same bound, no change to copper, masks, rear paste or drills. Both profiles reject four altered Gerbers each. Retain all fill and cap requirements. |
+| U276 · Target replay | The [staggered build](phasebuild/README.md) passes 46 host tests normally and with sanitizers. Two ESP32-S3 builds match the same four hashes. | INHIBITED only. No install, device timing or power release. |
+| U277 · Read offset | [Sweep 120 stimulus times and ten phases](drift/README.md) per offset and jitter level. At 479 µs both schedules register all 1,200 clean cases per action even at ±2 ticks. | At 113 µs both still lose all clean cases at ±2 ticks. Measure publication and read timing before changing cadence. |
 
 ## Revision identities
 
@@ -352,7 +381,7 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 
 ## Reproduce the review
 
-Start in the integration checkout. The original Mac root must contain the unpushed order and board files. A clean clone alone lacks those inputs. The script checks the identities first, replays the historic controls on disposable copies, then tests the new work. The expected historical failures are confined to their respective controls. A mismatch stops the replay.
+Use the [local replay instructions](LOCAL.md) for all 32 suites, including six target configurations. The individual commands below cover selected controls and host tests. Start in the integration checkout. The original Mac root must contain the unpushed order and board files. A clean clone alone lacks those inputs. The script checks the identities first, replays the historic controls on disposable copies, then tests the new work. The expected historical failures are confined to their respective controls. A mismatch stops the replay.
 
 ```sh
 root=/Users/bennet/Desktop/temper
@@ -370,6 +399,10 @@ sh docs/rfq03/margins/check.sh "$root" --full
 sh docs/rfq03/corridor/check.sh "$root"
 sh docs/rfq03/mounts/check.sh "$root"
 sh docs/rfq03/extended.sh "$root"
+sh docs/rfq03/polling/check.sh "$root"
+sh docs/rfq03/turntime/check.sh "$root"
+sh docs/rfq03/readphase/check.sh "$root"
+sh docs/rfq03/drift/check.sh "$root"
 sh docs/rfq03/fasteners/check.sh "$root"
 sh docs/rfq03/availability/check.sh "$root"
 sh docs/rfq03/shortages/check.sh "$root"
@@ -377,6 +410,6 @@ sh docs/rfq03/fieldcheck/check.sh "$root"
 sh docs/rfq03/j4hold/phase.sh "$root"
 ```
 
-For the front-side control and chassis rebuild, append `--full` to the placement command. For the independent underside trial, run `sh docs/rfq03/placement/reverse.sh "$root"`. Both require the pinned `KICAD_DEV_CLI`. For fresh enclosure, RFQ body and expanded DRC checks, set `KICAD_DEV_CLI` as described in the [coverage replay](coverage/README.md) and append `--full` to the coverage command. The trunk command includes the earlier harness checks. Append `--full` to it to rebuild both sets of CAD measurements. For the additional sanitized host run, prefix the first check script with `RFQ03_SANITIZE=1`. For the two target builds, activate ESP-IDF 5.3.6 and append `--images`. See the [UI environment](UI.md), [KiCad and ngspice requirements](signals/README.md) and [CAD environment](mechanics/README.md). The supply check replays recorded observations. It does not reserve stock or refresh availability.
+For the front-side control and chassis rebuild, append `--full` to the placement command. For the independent underside trial, run `sh docs/rfq03/placement/reverse.sh "$root"`. Both require the pinned `KICAD_DEV_CLI`. For fresh enclosure, RFQ body and expanded DRC checks, set `KICAD_DEV_CLI` as described in the [coverage replay](coverage/README.md) and append `--full` to the coverage command. The trunk command includes the earlier harness checks. Append `--full` to it to rebuild both sets of CAD measurements. For the additional sanitized host run, prefix the first check script with `RFQ03_SANITIZE=1`. For the compact target and symbol comparisons, activate ESP-IDF 5.3.6 and run `sh docs/rfq03/turntime/build.sh "$root"`. See the [UI environment](UI.md), [KiCad and ngspice requirements](signals/README.md) and [CAD environment](mechanics/README.md). The supply check replays recorded observations. It does not reserve stock or refresh availability.
 
 The original decision log is at `$order/ORDER-DECISIONS.md`. The earlier reviews are in `$order/review-rfq03` and `$order/next-rfq03`. For a future feasibility request, keep the prior `$order/review-rfq03/JLC-ADDENDUM.md` with the unchanged archive and the [new supply questions](parts/JLC-SUPPLY.md). Ask for tooling and panel disposition before committing to components. Reconcile the actual supplier previews, measured stack and instrumented diagnostic evidence against the same revision.
