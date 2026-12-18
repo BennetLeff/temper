@@ -1,0 +1,9 @@
+upper threshold must exceed 0.517260 V and stay below 0.580359 V
+center range 528..570 mV, best grid center 550 mV, minimum slack 8.654016 ns
+0.800..0.900 V: healthy slack 113.711618 ns, merged slack -150.253778 ns
+0.650..0.750 V: healthy slack 51.678149 ns, merged slack -77.086838 ns
+0.550..0.570 V: healthy slack 12.484978 ns, merged slack 4.530346 ns
+0.540..0.560 V: healthy slack 8.654016 ns, merged slack 8.885589 ns
+254 ns merged HIGH at fast corner: 0.732920 V
+98 ns HIGH at slow corner: cold 0.259641 V, divider 0.286507 V
+healthy accepted 6912, nominal merges rejected 6912, limiting merges rejected 64
