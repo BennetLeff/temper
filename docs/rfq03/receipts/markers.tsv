@@ -254,3 +254,37 @@ agebuild	1	b972de2fa4bc20e49ce190fe962deef0337617fbfc40d5f5e9b40bb6deddc595  ind
 agebuild	1	32f2c01a8ccb7087e62bc53bd1e1a9df22dd476093d1ab03a396146ea45566b0  bootloader/bootloader.bin
 agebuild	1	e32c4a560e9ac35824fe822485712a768792f40afc73ef4fb8ca04f4ff327852  partition_table/partition-table.bin
 agebuild	1	U345 matched two INHIBITED age-bounded builds.
+wakebuild	2	100% tests passed out of 46
+wakebuild	1	AddressSanitizer and UndefinedBehaviorSanitizer
+wakebuild	1	Matched two independent INHIBITED builds byte for byte.
+wakebuild	1	2f312c7673c2d617db0ddeb10b25bca89f5240077b60102f4abdc9de53603b4b  induction_cooker.bin
+wakebuild	1	1db2641bfb0ad74ef5cc50aaa8e07ff9e64ee556f261901832fd6df21c0c9baa  induction_cooker.elf
+wakebuild	1	32f2c01a8ccb7087e62bc53bd1e1a9df22dd476093d1ab03a396146ea45566b0  bootloader/bootloader.bin
+wakebuild	1	e32c4a560e9ac35824fe822485712a768792f40afc73ef4fb8ca04f4ff327852  partition_table/partition-table.bin
+wakebuild	1	U359 matched two INHIBITED publication-wait builds.
+confirmbuild	2	100% tests passed out of 46
+confirmbuild	1	AddressSanitizer and UndefinedBehaviorSanitizer
+confirmbuild	1	Matched two independent INHIBITED builds byte for byte.
+confirmbuild	1	a83b51efb0a1360efe673b0e786a083538ee294dd3cf16fa61ace487331f7e56  induction_cooker.bin
+confirmbuild	1	c0830899e37774e7b232e4d00cf726a3bd8f7c1921e009b0d5f40c1dd182f9c9  induction_cooker.elf
+confirmbuild	1	32f2c01a8ccb7087e62bc53bd1e1a9df22dd476093d1ab03a396146ea45566b0  bootloader/bootloader.bin
+confirmbuild	1	e32c4a560e9ac35824fe822485712a768792f40afc73ef4fb8ca04f4ff327852  partition_table/partition-table.bin
+confirmbuild	1	U363 matched two INHIBITED expander-confirmation builds.
+startwindow	1	U348 verified 190 early Starts, 950 Stops and the one-tick wake limits.
+startconfirm	1	U362 verified the post-Hall controls, five fault cases and the 70 us expiry boundary.
+controller	1	U351 verified continuous rigid mask limits, locked exposure and signed registration controls.
+controller	1	U354 verified sixteen pads, four cathode bars and eight rejected polarity or placement changes.
+controller	1	U355 verified 24 clock vias on the plotted ground planes and 21263 candidate sites.
+controller	1	U358 verified seven extra ground vias, fourteen erosion comparisons and unchanged stencil geometry.
+lastbuild	2	100% tests passed out of 46
+lastbuild	1	AddressSanitizer and UndefinedBehaviorSanitizer
+lastbuild	1	Matched two independent INHIBITED builds byte for byte.
+lastbuild	1	d1bb40cd0fc8f14c2db523aac785b4b89318e9be014eab0495668a033dacd7e3  induction_cooker.bin
+lastbuild	1	6f35fd947e55fe4a3fe6bee317de6e4c7d795551ce00d651eb579fb3c16d7afe  induction_cooker.elf
+lastbuild	1	32f2c01a8ccb7087e62bc53bd1e1a9df22dd476093d1ab03a396146ea45566b0  bootloader/bootloader.bin
+lastbuild	1	e32c4a560e9ac35824fe822485712a768792f40afc73ef4fb8ca04f4ff327852  partition_table/partition-table.bin
+lastbuild	1	U373 matched two INHIBITED final-input builds.
+lastread	1	U366 verified both GPIO orders, six fault vetoes and the 60 us expiry boundary.
+controller	1	U369 verified three mask datums, continuous residual limits and the two-left-mark counterexample.
+controller	1	U372 verified 40 clock approaches, 16 shorter witnesses and both reference planes.
+handoff	1	U381 verified six control replays, timing limits and inhibited power through reset and refusal.

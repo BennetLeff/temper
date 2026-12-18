@@ -12,7 +12,7 @@ printf 'hardware-baseline-check:\n\t@test ! -f stop\n' > Makefile
 echo 'test "$1" = --board && test "$2" = hardware/native21-stage15b/section.kicad_pcb' > scripts/check_hardware_baseline.sh
 cp "$here/local.sh" suites
 cp -R "$here/receipts" suites/
-for task in coverage/check.sh native/power.sh integration/check.sh routing/check.sh trunk/check.sh placement/check.sh margins/check.sh mounts/check.sh extended.sh fasteners/check.sh matching/check.sh tapfit/check.sh seat/check.sh input/check.sh phasefit/check.sh expiry/check.sh polling/check.sh turntime/check.sh turntime/build.sh readphase/check.sh drift/check.sh phasebuild/check.sh earlyread/check.sh turnguard/check.sh cancelbuild/check.sh guardbuild/check.sh jitterguard/check.sh liftguard/check.sh framebuild/check.sh freshstart/check.sh releasebuild/check.sh demandbuild/check.sh agebuild/check.sh samplebuild/check.sh queuebuild/check.sh stack/check.sh availability/check.sh shortages/check.sh fieldcheck/check.sh j4hold/phase.sh check.sh verify-ui.sh;do
+for task in coverage/check.sh native/power.sh integration/check.sh routing/check.sh trunk/check.sh placement/check.sh margins/check.sh mounts/check.sh extended.sh fasteners/check.sh matching/check.sh tapfit/check.sh seat/check.sh input/check.sh phasefit/check.sh expiry/check.sh polling/check.sh turntime/check.sh turntime/build.sh readphase/check.sh drift/check.sh phasebuild/check.sh earlyread/check.sh turnguard/check.sh cancelbuild/check.sh guardbuild/check.sh jitterguard/check.sh liftguard/check.sh framebuild/check.sh freshstart/check.sh startwindow/check.sh startconfirm/check.sh lastread/check.sh handoff/check.sh releasebuild/check.sh demandbuild/check.sh agebuild/check.sh wakebuild/check.sh confirmbuild/check.sh lastbuild/check.sh samplebuild/check.sh queuebuild/check.sh stack/check.sh availability/check.sh shortages/check.sh fieldcheck/check.sh j4hold/phase.sh check.sh verify-ui.sh;do
     mkdir -p "suites/$(dirname "$task")"
     cat >"suites/$task" <<'FIXTURE'
 set -eu
@@ -49,7 +49,7 @@ run(){
     sh suites/local.sh "$work" "$@" >run.log 2>&1
 }
 run standard
-test "$(grep -c 'pass$' standard/status.tsv)" = 32
+test "$(grep -c 'pass$' standard/status.tsv)" = 36
 test ! -f standard/images.log
 test ! -f standard/samplebuild.log
 test ! -f standard/queuebuild.log
@@ -60,9 +60,12 @@ test ! -f standard/guardbuild.log
 test ! -f standard/releasebuild.log
 test ! -f standard/demandbuild.log
 test ! -f standard/agebuild.log
+test ! -f standard/wakebuild.log
+test ! -f standard/confirmbuild.log
+test ! -f standard/lastbuild.log
 if run standard;then exit 1;fi
 run targets --images
-test "$(grep -c 'pass$' targets/status.tsv)" = 43
+test "$(grep -c 'pass$' targets/status.tsv)" = 50
 export RFQ03_PARALLEL=1
 run parallel --images
 cmp targets/status.tsv parallel/status.tsv
@@ -102,6 +105,12 @@ cp targets/demandbuild.log parallel/
 sed -i.bak "/^U345 /d" parallel/agebuild.log
 audit_changed "agebuild:"
 cp targets/agebuild.log parallel/
+for entry in startwindow:348 startconfirm:362 wakebuild:359 confirmbuild:363 lastread:366 lastbuild:373 handoff:381 controller:369 controller:372 controller:351 controller:354 controller:355 controller:358;do
+    name=${entry%:*}
+    sed -i.bak "/^U${entry#*:} /d" "parallel/$name.log"
+    audit_changed "$name:"
+    cp "targets/$name.log" parallel/
+done
 sed -i.bak "/^U339 /d" parallel/controller.log
 audit_changed "controller:"
 cp targets/controller.log parallel/
@@ -154,7 +163,7 @@ echo 'power	pass' >>parallel/status.tsv
 audit_changed 'duplicate suite'
 touch suites/routing/check.sh.fail
 if run negative --images;then exit 1;fi
-awk '$1=="routing" && $2=="fail"{fail++} $1=="images" && $2=="pass"{after++} END{exit !(fail==1 && after==1 && NR==44)}' negative/status.tsv
+awk '$1=="routing" && $2=="fail"{fail++} $1=="images" && $2=="pass"{after++} END{exit !(fail==1 && after==1 && NR==51)}' negative/status.tsv
 (cd negative; shasum -a 256 --quiet -c checks.sha256)
 echo changed >>negative/images.log
 if (cd negative; shasum -a 256 --quiet -c checks.sha256) >/dev/null 2>&1;then exit 1;fi

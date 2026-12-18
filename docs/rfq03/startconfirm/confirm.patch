@@ -1,0 +1,34 @@
+--- a/ui_esp32.c
++++ b/ui_esp32.c
+@@ -647,0 +648,31 @@
++        /* One veto-only snapshot after a demanded Hall read. Do not grant a
++         * second debounce count or refresh the original link/Hall timestamps. */
++        if (knob_polled && start_demand) {
++            uint8_t confirm = 0xff, direction = 0xff, polarity = 0xff;
++            bool read_ok = exp_read(MCP23S08_GPIO, &confirm);
++            if (read_ok && !(confirm & UI_BIT_BTN_STOP)) {
++                s_deb.stable &= (uint8_t)~UI_BIT_BTN_STOP;
++                stable = s_deb.stable;
++                portENTER_CRITICAL(&s_mux);
++                s_gate.armed = false;
++                s_ui.stop_pending = true;
++                portEXIT_CRITICAL(&s_mux);
++            }
++            bool dir_ok = exp_read(MCP23S08_IODIR, &direction);
++            bool pol_ok = exp_read(MCP23S08_IPOL, &polarity);
++            if (!read_ok || !dir_ok || !pol_ok || direction != UI_EXP_IODIR || polarity != 0) {
++                controls_ok = diag_raw_ok = false;
++                platform_debounce_gap(&s_deb);
++                portENTER_CRITICAL(&s_mux);
++                s_ui.back_ready = false;
++                s_gate.armed = false;
++                s_ui.stop_pending = true;
++                portEXIT_CRITICAL(&s_mux);
++            } else {
++                /* Retain any original veto and the new raw Start release. */
++                const uint8_t veto = UI_BIT_BTN_STOP | UI_BIT_BTN_BACK;
++                if ((diag_raw & veto) != veto) controls_ok = false;
++                diag_raw = confirm;
++            }
++        }
++

@@ -1,0 +1,171 @@
+control
+Paused 101 ms, reported Hall age 2 -> 103 ms, link 0, raw 0, seated 0.
+Missed 0 of 105 observed Stop pulses across five polling phases and 21 read delays.
+2400 release losses across both sensors, both buzzer states and both error modes. Recovery verified.
+132 startup frame cuts, reset and error combinations checked on the masked driver.
+30 single reported CS errors latched the bus off.
+Recovered all 106 injected OLED transfer failures across wrap. No display clocks on sensor passes.
+Persistent OLED failure, independent Stop, held Start, link outage, re-seat and polarity recovery passed.
+read_us	wake_us	trial	hits	cases	latest_ticks	waits	signals
+113	1	Start	190	190	44	190	190
+113	1	Stop	190	190	10	0	0
+479	1	Start	190	190	44	190	190
+479	1	Stop	190	190	10	0	0
+577	1	Start	190	190	44	0	0
+577	1	Stop	190	190	10	0	0
+578	1	Start	0	190	0	0	0
+578	1	Stop	190	190	10	0	0
+999	1	Start	0	190	0	0	0
+999	1	Stop	190	190	10	0	0
+113	69	Start	190	190	44	190	190
+113	70	Start	0	190	0	703	703
+113	1	Timeout	0	190	0	703	0
+113	1	Stale	0	190	0	703	0
+held_checks 37 extra_transfers 111 extra_us 1110
+latest_wait_open_us 30 max_modeled_pause_us 465
+challenge	Stop	0	0	0
+challenge	Back	0	0	0
+challenge	Release	0	0	0
+challenge	GPIO	0	0	0
+challenge	Hall	0	1	1
+challenge	Lift	0	1	1
+challenge	AfterSample	1	1	1
+challenge	Disabled	0	1	1
+challenge	Pause	0	1	1
+challenge	Wrap	0	1	1
+challenge	LaterFrame	0	1	1
+challenge	LateRelease	0	1	1
+challenge	LateBack	0	1	1
+challenge	LateStop	0	1	1
+challenge	GPIOError	0	1	1
+challenge	DirectionError	0	1	1
+challenge	PolarityError	0	1	1
+challenge	DirectionChange	0	1	1
+challenge	PolarityChange	0	1	1
+challenge	AfterStop	1	1	1
+challenge	AfterBack	1	1	1
+challenge	AfterRelease	1	1	1
+challenge	BriefStop	0	1	1
+challenge	BriefBack	0	1	1
+challenge	BriefRelease	0	1	1
+challenge	MissedStop	1	1	1
+challenge	MissedBack	1	1	1
+challenge	MissedRelease	1	1	1
+challenge	GapStop	1	1	1
+challenge	GapBack	1	1	1
+challenge	GapRelease	1	1	1
+order
+Paused 101 ms, reported Hall age 2 -> 103 ms, link 0, raw 0, seated 0.
+Missed 0 of 105 observed Stop pulses across five polling phases and 21 read delays.
+2400 release losses across both sensors, both buzzer states and both error modes. Recovery verified.
+132 startup frame cuts, reset and error combinations checked on the masked driver.
+30 single reported CS errors latched the bus off.
+Recovered all 106 injected OLED transfer failures across wrap. No display clocks on sensor passes.
+Persistent OLED failure, independent Stop, held Start, link outage, re-seat and polarity recovery passed.
+read_us	wake_us	trial	hits	cases	latest_ticks	waits	signals
+113	1	Start	190	190	44	190	190
+113	1	Stop	190	190	10	0	0
+479	1	Start	190	190	44	190	190
+479	1	Stop	190	190	10	0	0
+577	1	Start	190	190	44	0	0
+577	1	Stop	190	190	10	0	0
+578	1	Start	0	190	0	0	0
+578	1	Stop	190	190	10	0	0
+999	1	Start	0	190	0	0	0
+999	1	Stop	190	190	10	0	0
+113	69	Start	190	190	44	190	190
+113	70	Start	0	190	0	703	703
+113	1	Timeout	0	190	0	703	0
+113	1	Stale	0	190	0	703	0
+held_checks 37 extra_transfers 111 extra_us 1110
+latest_wait_open_us 30 max_modeled_pause_us 465
+challenge	Stop	0	0	0
+challenge	Back	0	0	0
+challenge	Release	0	0	0
+challenge	GPIO	0	0	0
+challenge	Hall	0	1	1
+challenge	Lift	0	1	1
+challenge	AfterSample	1	1	1
+challenge	Disabled	0	1	1
+challenge	Pause	0	1	1
+challenge	Wrap	0	1	1
+challenge	LaterFrame	0	1	1
+challenge	LateRelease	0	1	1
+challenge	LateBack	0	1	1
+challenge	LateStop	0	1	1
+challenge	GPIOError	0	1	1
+challenge	DirectionError	0	1	1
+challenge	PolarityError	0	1	1
+challenge	DirectionChange	0	1	1
+challenge	PolarityChange	0	1	1
+challenge	AfterStop	0	1	1
+challenge	AfterBack	0	1	1
+challenge	AfterRelease	0	1	1
+challenge	BriefStop	1	1	1
+challenge	BriefBack	1	1	1
+challenge	BriefRelease	1	1	1
+challenge	MissedStop	1	1	1
+challenge	MissedBack	1	1	1
+challenge	MissedRelease	1	1	1
+challenge	LateIPOL	1	1	1
+challenge	GapStop	1	1	1
+challenge	GapBack	1	1	1
+challenge	GapRelease	1	1	1
+final
+Paused 101 ms, reported Hall age 2 -> 103 ms, link 0, raw 0, seated 0.
+Missed 0 of 105 observed Stop pulses across five polling phases and 21 read delays.
+2400 release losses across both sensors, both buzzer states and both error modes. Recovery verified.
+132 startup frame cuts, reset and error combinations checked on the masked driver.
+30 single reported CS errors latched the bus off.
+Recovered all 106 injected OLED transfer failures across wrap. No display clocks on sensor passes.
+Persistent OLED failure, independent Stop, held Start, link outage, re-seat and polarity recovery passed.
+read_us	wake_us	trial	hits	cases	latest_ticks	waits	signals
+113	1	Start	190	190	44	190	190
+113	1	Stop	190	190	10	0	0
+479	1	Start	190	190	44	190	190
+479	1	Stop	190	190	10	0	0
+577	1	Start	190	190	44	0	0
+577	1	Stop	190	190	10	0	0
+578	1	Start	0	190	0	0	0
+578	1	Stop	190	190	10	0	0
+999	1	Start	0	190	0	0	0
+999	1	Stop	190	190	10	0	0
+113	59	Start	190	190	44	190	190
+113	60	Start	0	190	0	703	703
+113	1	Timeout	0	190	0	703	0
+113	1	Stale	0	190	0	703	0
+held_checks 37 extra_transfers 148 extra_us 1480
+latest_wait_open_us 30 max_modeled_pause_us 465
+challenge	Stop	0	0	0
+challenge	Back	0	0	0
+challenge	Release	0	0	0
+challenge	GPIO	0	0	0
+challenge	Hall	0	1	1
+challenge	Lift	0	1	1
+challenge	AfterSample	1	1	1
+challenge	Disabled	0	1	1
+challenge	Pause	0	1	1
+challenge	Wrap	0	1	1
+challenge	LaterFrame	0	1	1
+challenge	LateRelease	0	1	1
+challenge	LateBack	0	1	1
+challenge	LateStop	0	1	1
+challenge	GPIOError	0	1	1
+challenge	DirectionError	0	1	1
+challenge	PolarityError	0	1	1
+challenge	DirectionChange	0	1	1
+challenge	PolarityChange	0	1	1
+challenge	AfterStop	0	1	1
+challenge	AfterBack	0	1	1
+challenge	AfterRelease	0	1	1
+challenge	FinalGPIO	0	1	1
+challenge	BriefStop	0	1	1
+challenge	BriefBack	0	1	1
+challenge	BriefRelease	0	1	1
+challenge	MissedStop	1	1	1
+challenge	MissedBack	1	1	1
+challenge	MissedRelease	1	1	1
+challenge	LateIPOL	1	1	1
+challenge	GapStop	1	1	1
+challenge	GapBack	1	1	1
+challenge	GapRelease	1	1	1

@@ -1,0 +1,26 @@
+--- a/ui_esp32.c
++++ b/ui_esp32.c
+@@ -648 +648 @@
+-        /* One veto-only snapshot after a demanded Hall read. Do not grant a
++        /* Two veto-only snapshots after a demanded Hall read. Do not grant a
+@@ -663 +663,13 @@
+-            if (!read_ok || !dir_ok || !pol_ok || direction != UI_EXP_IODIR || polarity != 0) {
++            /* Check the pins again after the two register transfers. This is
++             * veto-only. No debounce credit or extension of the Hall deadline. */
++            uint8_t last = 0xff;
++            bool last_ok = exp_read(MCP23S08_GPIO, &last);
++            if (last_ok && !(last & UI_BIT_BTN_STOP)) {
++                s_deb.stable &= (uint8_t)~UI_BIT_BTN_STOP;
++                stable = s_deb.stable;
++                portENTER_CRITICAL(&s_mux);
++                s_gate.armed = false;
++                s_ui.stop_pending = true;
++                portEXIT_CRITICAL(&s_mux);
++            }
++            if (!last_ok || !read_ok || !dir_ok || !pol_ok || direction != UI_EXP_IODIR || polarity != 0) {
+@@ -674,2 +686,3 @@
+-                if ((diag_raw & veto) != veto) controls_ok = false;
+-                diag_raw = confirm;
++                if ((diag_raw & confirm & veto) != veto || (confirm & UI_BIT_BTN_START))
++                    controls_ok = false;
++                diag_raw = last;

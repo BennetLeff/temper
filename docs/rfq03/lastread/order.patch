@@ -1,0 +1,8 @@
+--- a/ui_esp32.c
++++ b/ui_esp32.c
+@@ -651,0 +652,2 @@
++            bool dir_ok = exp_read(MCP23S08_IODIR, &direction);
++            bool pol_ok = exp_read(MCP23S08_IPOL, &polarity);
+@@ -661,2 +662,0 @@
+-            bool dir_ok = exp_read(MCP23S08_IODIR, &direction);
+-            bool pol_ok = exp_read(MCP23S08_IPOL, &polarity);

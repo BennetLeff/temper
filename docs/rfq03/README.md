@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U345
+# Temper RFQ 03 decision log · U27–U381
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -18,13 +18,15 @@
 
 **The [combined controller](dualroute/README.md) now clears the rim projection through +141 µm.** Shifting three rear junctions moves the first rear miss from +131 to +146 µm. Front and In2 first miss at +142 µm. The new path runs 0.133099 mm farther within 1 mm of FAN_TACH. The [R86.1 via move](maskreserve/README.md) improves drill clearance to the mask while adding 0.239200 mm to ct_mon. Three clock and 22 analog results match the previous trial. Check actual noise and timing before adoption.
 
-**Keep the [placement changes](placementdelta/README.md) with the trial.** The original 343 rows reproduce exactly on R8-VIA. The revised board would need twelve updates, including moving C42–C45 and D2–D5 to the back. U325 and U337 give identical placement results. Confirm polarity, underside rotations, connector positions and the assembly sequence before any order change.
+**The [seven added ground vias](clockstitch/README.md) shorten the distance to a shared ground at clock crossings.** Across the 20 vias changing reference groups, RTD falls from 7.034640 to 3.551408 mm maximum and UI from 5.894065 to 3.172697 mm. The largest distance across all 24 vias is 4.426621 mm at a transition that keeps the same reference. All fourteen 3.3 V erosion comparisons retain their connected pairs. The trial passes three KiCad checks, 22 layout checks and DFM. Actual impedance and sensor noise still need measurement.
 
-The trial retains 166 land contacts and 154 paste overlaps. [Common mask translation](dualroute/continuous.tsv) can add six front overlaps within 50 µm, down from seven. Keep fill and cap on all 1,328 vias.
+**Keep the [placement changes](placementdelta/README.md) with the trial.** The original 343 rows reproduce exactly on R8-VIA. The revised board would need twelve updates, including moving C42–C45 and D2–D5 to the back. U325 and U337 give identical placement results. Confirm polarity, underside rotations, connector positions and the assembly sequence before any order change. The [rear polarity check](backpolarity/README.md) verifies all 16 pad identities and four cathode marks locally. The supplier preview remains open.
+
+**Rotation materially changes the mask result.** The [combined registration study](maskangle/README.md) on U337 reaches 234 front overlaps at ±0.050° and 50 µm travel, up from 172 for translation alone. At the peak, 70 of 73 new contacts involve locked vias. The rear remains clear. The [seven trial additions](clockstitch/reserve.tsv) remain clear by at least 416.676 µm under that same motion. The resulting board has 1,335 vias. Keep all filled and capped. Obtain actual supplier registration, fill and cap data.
 
 **UI input timing.** During [50 challenged reads](input/README.md) a held Start could still pass while Back or a poll fault was being processed. Waiting for publication blocked those reads but [repeated overlap](phasefit/README.md) can hide valid presses. The [queue trial](expiry/README.md) limits individual adjustments to less than 100 ms. This assumption needs timing and usability review. In the [polling model](polling/README.md) no phase tolerates a fixed ±2 tick error at the 113 µs offset. The [compact queue](turntime/README.md) saves 688 ESP32-S3 bytes while preserving the tested behavior. In the [extended timing replay](drift/README.md) staggering helped with ±1 tick of jitter at 113 µs. Both schedules failed with ±2 ticks there and both succeeded at 479 µs. Measure dispatch and publication times before changing the Hall cadence. The [cancellation trial](earlyread/README.md) clears interrupted turns. Early publication admitted 20 Starts during simulated knob lifts and pushes and was rejected. The [release trial](turnguard/README.md) blocks delayed steps spanning a knob push by taking a new reference angle. It can discard intentional input during a push. The [new release guard](jitterguard/README.md) cancels an unread Start when the raw button releases. Slower polling extends the post-lift exposure and stays out of the [diagnostic build](releasebuild/README.md). All firmware trials remain INHIBITED.
 
-**Start timing remains unresolved.** The [same-frame rule](liftguard/README.md) blocked all 70 integer-tick lift cases but [failed the unchanged host test](framebuild/README.md). [Demand sampling](freshstart/README.md) restores that test and captures 190/190 clean Starts at 479 µs. It still misses all 190 at 113 µs. Requiring a reading less than 100 µs old rejects later clean presses and can still admit a lift immediately after observation. An unread held Start raises the observed Hall poll count from 18 to 37 in 86 ticks. Keep both versions isolated pending bus, conversion and scheduling measurements.
+**The early Start trial recovers valid presses within a narrow window.** At a 113 µs read offset, [waiting for Hall publication](startwindow/README.md) and [checking the buttons again](startconfirm/README.md) raises capture from 0/190 to 190/190 with 1 µs wake delay. All 950 separate Stop cases pass. The second check blocks three late button changes and five injected faults, adding 30 µs in the model. At 70 µs of wake delay, all 190 Starts are missed again. A lift after Hall or Stop, Back or release after the final snapshot can still allow Start. Keep these INHIBITED diagnostics isolated. Verify scheduling and bus timing on hardware before considering adoption.
 
 ## Local verification goal
 
@@ -439,6 +441,42 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U343 · Read window | [Sweep five offsets](freshstart/results.tsv) on the previous strict and two demand variants. | At 479 µs Start rises from 186/190 to 190/190. All miss every Start at 113 µs. Each captures 950/950 separate Stop cases. |
 | U344 · Demand build | [Build the demand-only diagnostic](demandbuild/images.sha256) twice. | 46/46 normal and sanitized host checks. Four INHIBITED artifacts match across both builds. |
 | U345 · Bounded build | [Build the 100 µs variant](agebuild/images.sha256) twice. | The host and sanitizer suites pass 46/46. Both INHIBITED builds match each other. Neither timing trial establishes device readiness. |
+| U346 · Publication wait | [Allow one tick of waiting](startwindow/README.md) for an in-progress Hall transaction on an eligible idle Start. | The binary semaphore signals publication. The consumer still validates generation, gate, buttons and observation age. Stop reads never wait. |
+| U347 · Early consumer | [Replay two threads](startwindow/results.tsv) at the former blind offset of 113 µs. | At 1 and 99 µs of wake delay the diagnostic captures 190/190. At 100 µs it misses all. Each of 950 independent Stops registers. |
+| U348 · Late input | [Challenge the observation order](startwindow/probe.c) and force stale or missing wakeups. | A release, Back or Stop after the first GPIO read can still admit Start during Hall. A lift after Hall also escapes detection. |
+| U349 · Mask rotation | [Combine rotation and travel](maskangle/envelope.tsv) about the board datum. | At 50 µm, the maximum rises from 172 without rotation to 213 at ±0.025° and 234 at ±0.050°. The rear stays clear. |
+| U350 · Locked population | [Trace the peak](maskangle/exposure.tsv) at −0.050°. | Of 73 additions, 70 are locked. Five nominal overlaps clear at this pose. All reachable pairs share their net. |
+| U351 · First increase | [Bracket the 173rd hit](maskangle/thresholds.tsv). | At 50 µm the angle lies above 0.01265° and at or below 0.01270°. At ±0.050° the radial threshold lies between 5.20 and 5.25 µm. |
+| U352 · Underside identity | [Match the netlist and copper](backpolarity/README.md) for all eight parts moving to the rear. | Sixteen numbered pads retain their assignments. Each diode cathode is on the J3 signal. |
+| U353 · Diode orientation | [Compare pad numbering](backpolarity/results.tsv) with the archived C61148 footprint and mirrored positions. | Centred pad residual is 12.286 µm versus 1,411.209 µm reversed. Require a supplier preview. |
+| U354 · Assembly controls | [Check the four cathode marks](backpolarity/check.sh) and reject eight changes to geometry or placement. | Nominal bar-to-mask gap is 200 µm. The minimum legend gap is 190 µm. |
+| U355 · Crossing inventory | [Recompute both reference planes](clockstitch/before.tsv) on the current trial. | 413 ground vias reach both planes. Twenty of 24 clock vias change reference groups. |
+| U356 · Rejected ground sites | [Compare candidate sites](clockstitch/README.md) with the 3.3 V erosion and saved-fill checks. | One version loses 87 pairs at 450 µm. Another yields a 0.1104 mm front connection against 0.1500 mm required. Reject both. |
+| U357 · Ground returns | [Add seven ground vias](clockstitch/sites.tsv) to a U337 copy. | Maximum crossing distance falls to 3.551408 mm for RTD and 3.172697 mm for UI. All 14 supply sets match. |
+| U358 · Artwork | [Check the seven drill hits](clockstitch/art.sh) and the full aperture geometry. | At least 416.676 µm of mask and paste clearance remains for each new drill under the modeled rigid shift. Keep all 1,335 vias filled and capped. |
+| U359 · Wake build | [Build the waiting diagnostic twice](wakebuild/images.sha256). | 46/46 normal and sanitized host tests pass. All four INHIBITED outputs match. The two-thread fixture tests the wake branch separately. |
+| U360 · Second snapshot | [Sample GPIO after Hall](startconfirm/confirm.patch) and recheck direction and polarity. | All three prior late changes veto Start. The second snapshot gives no extra debounce count. |
+| U361 · Error handling | [Inject five read or configuration failures](startconfirm/audit.inc). | All reject Start and latch Stop. Three added transfers cost 30 µs per demanded poll in the model. |
+| U362 · Residual race | [Measure the new read window](startconfirm/results.tsv). | 190/190 at 69 µs of wake delay and zero at 70 µs. All 950 separate Stops register. A change after the second snapshot can still admit Start. |
+| U363 · Confirmation build | [Rebuild the post-Hall diagnostic](confirmbuild/images.sha256). | The two INHIBITED artifact sets match and both host suites pass 46/46. Keep it isolated pending real scheduling and bus measurements. |
+| U364 · Input order | [Move GPIO last](lastread/order.patch) after the Hall observation. | Catches held changes during the direction read but misses all three first-transfer pulses. Reject reordering alone. |
+| U365 · Two veto reads | [Read GPIO before and after direction and polarity](lastread/final.patch). | Blocks six held changes, three early pulses and six injected faults. A pulse between GPIO snapshots and a new polarity inversion can still escape. |
+| U366 · Wake budget | [Measure read timing](lastread/results.tsv) without extending the 100 µs limit. | 190/190 at 59 µs of wake delay and 0/190 at 60 µs. Post-Hall transfers increase from 111 to 148 over the modeled hold. |
+| U367 · Fiducial spacing | [Use the plotted mask centres](maskdatum/angles.tsv) relative to the drill frame. | FID1 and FID3 span 197.339 mm. A 50 µm radial bound at both constrains rigid rotation to about ±0.029035°. |
+| U368 · Registration constraints | [Limit residuals at all three marks](maskdatum/envelope.tsv) on U337. | At 50 µm the front peaks at 172 hits. Constraining only the two left marks allows 298. Require independent rear evidence. |
+| U369 · Registration thresholds | [Bracket the increase in overlap count](maskdatum/thresholds.tsv). | A 173rd hit needs more than 55.10 µm and occurs at 55.15 µm. The 180th lies above 57.30 through 57.35 µm. These are model bounds only. |
+| U370 · Radial ground paths | [Check both planes](stitchpaths/README.md) with plotted ground and all drill holes. | Seven extra ground vias increase direct 0.150 mm wide radial paths from 32 to 40 of 40. |
+| U371 · Actual approaches | [Start on the clock stroke](stitchpaths/after-paths.tsv). | Both boards have 40 continuous modeled paths. Direct paths rise from 14 to 17. Sixteen verified routes shorten and 24 retain their lengths. |
+| U372 · Alternate ground vias | [Screen all 420 shared barrels](stitchpaths/alternatives.tsv). | Six RTD crossings have a shorter pair of modeled paths through another barrel. Actual impedance and current distribution remain open. |
+| U373 · Target reproducibility | [Build U366 twice](lastbuild/images.sha256) under INHIBITED. | Matching application, ELF, bootloader and partition table. Both host runs pass 46/46 including the sanitized run. No flash. |
+| U374 · Application handoff | [Link the UI and state handlers](handoff/bridge.c) in a host simulation of successful startup. | U366 blocks all three direction-read changes. After publication, a Stop can still leave a 5% request until the next update. No power service is bound. |
+| U375 · Deferred Start | [Require two separate fresh reads](handoff/hold.patch) within 35 ms. | Blocks the first late change but leaves the same race on acceptance. Only 38/190 short taps register at 36 ms. Keep it host-only. |
+| U376 · Regular confirmation | [Alternate two and three ticks](handoff/even.patch) while waiting. | Captures 190/190 at 61 ms. Only four of ten fixed phase shifts pass. |
+| U377 · Shifted reads | [Cover ten fixed offsets](handoff/cover.patch) after the first observation. | Ten fixed phases pass. Only six of ten alternating phases pass. |
+| U378 · Combined schedule | [Include ticks 10 and 20](handoff/both.patch) while covering all fixed offsets. | Both phase sweeps pass. Four of 27 independent interval triples still miss. Short-tap capture remains 95/190. |
+| U379 · Timing limit | [Enumerate 17,991 publication patterns](handoff/counts.tsv) in the 35 ms model. | At best 26/27 interval triples pass. Requiring tick 10 and both phase sweeps lowers the ceiling to 23/27. Reject adoption. |
+| U380 · Boot and reset | [Exercise the default native-21 binding](handoff/binding.c) and real unbound PWM check. | All six variants remain in self-test fault through repeated Back. The simulated gate and pads stay low after initialization. |
+| U381 · Start refusals | [Challenge blower and bias checks](handoff/results.tsv) after simulated successful startup. | Loss of blower permission on entry prevents a request. Simulated low bias withdraws the request at the next control update. J4 remains incompatible. |
 
 ## Revision identities
 
@@ -455,7 +493,7 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 
 ## Reproduce the review
 
-Use the [local replay instructions](LOCAL.md) for all 34 suites, including seven target configurations. The individual commands below cover selected controls and host tests. Start in the integration checkout. The original Mac root must contain the unpushed order and board files. A clean clone alone lacks those inputs. The script checks the identities first, replays the historic controls on disposable copies, then tests the new work. The expected historical failures are confined to their respective controls. A mismatch stops the replay.
+Use the [local replay instructions](LOCAL.md) for 36 host suites and 14 optional target configurations. The individual commands below cover selected controls and host tests. Start in the integration checkout. The original Mac root must contain the unpushed order and board files. A clean clone alone lacks those inputs. The script checks the identities first, replays the historic controls on disposable copies, then tests the new work. The expected historical failures are confined to their respective controls. A mismatch stops the replay.
 
 ```sh
 root=/Users/bennet/Desktop/temper
@@ -478,6 +516,8 @@ sh docs/rfq03/turntime/check.sh "$root"
 sh docs/rfq03/readphase/check.sh "$root"
 sh docs/rfq03/drift/check.sh "$root"
 sh docs/rfq03/earlyread/check.sh "$root"
+sh docs/rfq03/lastread/check.sh "$root"
+sh docs/rfq03/handoff/check.sh "$root"
 sh docs/rfq03/fasteners/check.sh "$root"
 sh docs/rfq03/availability/check.sh "$root"
 sh docs/rfq03/shortages/check.sh "$root"

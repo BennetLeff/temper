@@ -1,0 +1,62 @@
+--- a/ui_esp32.c
++++ b/ui_esp32.c
+@@ -17 +17,2 @@
+- * control loop never waits on the UI bus. The SPI3 bus itself is created by ctrl_board_init()
++ * control loop never takes the UI bus lock. During an eligible idle Start, this
++ * diagnostic can wait up to one RTOS tick for a pending Hall publication. The SPI3 bus itself is created by ctrl_board_init()
+@@ -71,0 +73,11 @@
++/* The stock host transport fixture lacks binary semaphores. Its existing
++ * checks run without the wait. The interleaving fixture supplies this API. */
++#if !defined(TEMPER_UI_HOST_TEST) || defined(TEMPER_UI_WAKE_REPLAY)
++#define UI_START_WAKE 1
++static StaticSemaphore_t s_start_buf;
++static SemaphoreHandle_t s_start_ready;
++static bool s_start_sampling, s_start_wait;
++static uint32_t s_start_generation;
++#else
++#define UI_START_WAKE 0
++#endif
+@@ -569 +580,0 @@
+-        portEXIT_CRITICAL(&s_mux);
+@@ -572,0 +584,7 @@
++#if UI_START_WAKE
++        const uint8_t blocked = UI_BIT_BTN_BACK | UI_BIT_BTN_STOP;
++        s_start_sampling = start_demand && present && now - last_tmag >= interval &&
++                           (stable & diag_raw & blocked) == blocked;
++        if (s_start_sampling) ++s_start_generation;
++#endif
++        portEXIT_CRITICAL(&s_mux);
+@@ -650 +668,5 @@
+-        s_ui.start_frame = knob_polled && controls_ok && s_gate.seated && s_gate.armed &&
++#if UI_START_WAKE
++        bool wake_start = s_start_wait;
++        s_start_wait = s_start_sampling = false;
++#endif
++        s_ui.start_frame = observed_us != 0 && knob_polled && controls_ok && s_gate.seated && s_gate.armed &&
+@@ -693,0 +716,3 @@
++#if UI_START_WAKE
++        if (wake_start) (void)xSemaphoreGive(s_start_ready);
++#endif
+@@ -784,0 +810,4 @@
++#if UI_START_WAKE
++    s_start_ready = xSemaphoreCreateBinaryStatic(&s_start_buf);
++    if (!s_start_ready) return false;
++#endif
+@@ -994,0 +1024,17 @@
++#if UI_START_WAKE
++    /* Only the control owner in IDLE reads Start. Never wait on Stop, for a
++     * future sample, under s_mux, or after a release or fault was observed. */
++    if (button == BUTTON_START && s_start_sampling && s_ui.sampling &&
++        s_gate.armed && (s_ui.enabled & (1u << BUTTON_START))) {
++        uint32_t generation = s_start_generation;
++        s_start_wait = true;
++        portEXIT_CRITICAL(&s_mux);
++        bool signalled = xSemaphoreTake(s_start_ready, 1) == pdTRUE;
++        portENTER_CRITICAL(&s_mux);
++        s_start_wait = false;
++        if (!signalled || s_start_sampling || generation != s_start_generation) {
++            portEXIT_CRITICAL(&s_mux);
++            return false;
++        }
++    }
++#endif

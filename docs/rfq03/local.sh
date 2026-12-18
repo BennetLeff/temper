@@ -62,6 +62,10 @@ collect(){
             run liftguard liftguard/check.sh "$root"
             run framebuild framebuild/check.sh "$root"
             run freshstart freshstart/check.sh "$root"
+            run startwindow startwindow/check.sh "$root"
+            run startconfirm startconfirm/check.sh "$root"
+            run lastread lastread/check.sh "$root"
+            run handoff handoff/check.sh "$root"
             run availability availability/check.sh "$root"
             run shortages shortages/check.sh "$root"
             run fieldcheck fieldcheck/check.sh "$root"
@@ -82,6 +86,9 @@ collect(){
                 run releasebuild releasebuild/check.sh "$root"
                 run demandbuild demandbuild/check.sh "$root"
                 run agebuild agebuild/check.sh "$root"
+                run wakebuild wakebuild/check.sh "$root"
+                run confirmbuild confirmbuild/check.sh "$root"
+                run lastbuild lastbuild/check.sh "$root"
             fi
             ;;
     esac

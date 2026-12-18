@@ -1,0 +1,33 @@
+--- a/ui_esp32.c
++++ b/ui_esp32.c
+@@ -454,7 +454,7 @@
+ {
+     (void)arg;
+     uint32_t last_presence = 0, last_frame = 0, last_tmag = 0, last_tmp = 0;
+-    unsigned hall_phase = 0, start_phase = 0;
++    unsigned hall_phase = 0, start_phase = 0, confirm_phase = 0;
+     size_t frame_off = 0;
+     bool frame_busy = false;
+     bool present = false;
+@@ -583,6 +583,11 @@
+         if (!start_demand) start_phase = 0;
+         unsigned interval = start_demand ? (start_phase == 2u ? 3u : 2u) :
+                             TMAG5170_POLL_MS - (hall_phase == 3u);
++        /* Seek a second independent publication at +10 ms in the ideal model.
++         * Keep the original stagger until the first consumer observation. */
++        bool rechecking = start_demand && s_ui.waiting_start;
++        if (rechecking) interval = 2u + confirm_phase;
++        else confirm_phase = 0;
+ #if UI_START_WAKE
+         const uint8_t blocked = UI_BIT_BTN_BACK | UI_BIT_BTN_STOP;
+         s_start_sampling = start_demand && present && now - last_tmag >= interval &&
+@@ -591,7 +596,8 @@
+ #endif
+         portEXIT_CRITICAL(&s_mux);
+         if (present && now - last_tmag >= interval) {
+-            if (start_demand) start_phase = (start_phase + 1u) % 3u;
++            if (rechecking) confirm_phase ^= 1u;
++            else if (start_demand) start_phase = (start_phase + 1u) % 3u;
+             else hall_phase = (hall_phase + 1u) % 4u;
+             last_tmag = now;
+             knob_polled = true;

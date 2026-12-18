@@ -22,6 +22,9 @@ fn audit(dir: &Path, images: bool) -> Result<(), String> {
                     | "releasebuild"
                     | "demandbuild"
                     | "agebuild"
+                    | "wakebuild"
+                    | "confirmbuild"
+                    | "lastbuild"
             )
         {
             continue;

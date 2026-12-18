@@ -1,0 +1,54 @@
+--- a/ui_esp32.c
++++ b/ui_esp32.c
+@@ -107,6 +107,8 @@
+     bool present;
+     knob_state_t knob;   /* magnetic knob (U25) */
+     bool knob_pushed;
++    uint64_t first_start_ms;
++    bool waiting_start;
+     bool start_frame;    /* Start held through debounce and a Hall observation in this poll */
+     uint16_t start_sub_us; /* fractional completion time in the published millisecond */
+     tmp122_svc_t fascia; /* TMP122 (U10): latest reading, fail-closed */
+@@ -705,7 +707,11 @@
+         bool start_released = (diag_raw & UI_BIT_BTN_START) && !(stable & UI_BIT_BTN_START);
+         if (!controls_ok || (stable & diag_raw & inhibit) != inhibit || s_knob.pushed ||
+             start_released)
++            s_gate.armed = false;
++        /* Expiry consumes the armed press. It cannot restart the timer while held. */
++        if (s_ui.waiting_start && ui_now_ms() - s_ui.first_start_ms > 35u)
+             s_gate.armed = false;
++        if (!s_gate.armed) s_ui.waiting_start = false;
+         bool now_seated = s_gate.seated;
+         s_ui.present = present;
+         s_ui.sampling = false;
+@@ -1112,7 +1118,20 @@
+             pressed = s_link.ok && s_ui.start_frame && full_now == s_ui.set_ms &&
+                       full_now == s_link.last_good_ms &&
+                       (uint64_t)esp_timer_get_time() - (full_now*1000u + s_ui.start_sub_us) < 100u &&
+-                      knob_gate_take_start(&s_gate, now, (in & UI_BIT_BTN_START) == 0);
++                      !(in & UI_BIT_BTN_START) && knob_gate_start_permitted(&s_gate, now);
++            if (pressed && !s_ui.waiting_start) {
++                s_ui.first_start_ms = full_now;
++                s_ui.waiting_start = true;
++                pressed = false;
++            } else if (pressed) {
++                uint64_t elapsed = full_now - s_ui.first_start_ms;
++                if (elapsed > 35u) {
++                    s_ui.waiting_start = s_gate.armed = false;
++                }
++                pressed = elapsed > 0 && elapsed <= 35u &&
++                          knob_gate_take_start(&s_gate, now, true);
++                if (pressed) s_ui.waiting_start = false;
++            }
+             /* IDLE polls Start alone. Only an accepted new press after a
+              * verified release can retire a Stop seen while idle. */
+             if (pressed) s_ui.stop_pending = false;
+@@ -1140,7 +1159,7 @@
+     if ((unsigned)button >= 8u) return;
+     portENTER_CRITICAL(&s_mux);
+     /* IDLE entry must see a fresh release even if Start was held across cooldown. */
+-    if (button == BUTTON_START) s_gate.armed = false;
++    if (button == BUTTON_START) s_ui.waiting_start = s_gate.armed = false;
+     if (enabled) s_ui.enabled |= (uint8_t)(1u << (unsigned)button);
+     else s_ui.enabled &= (uint8_t)~(1u << (unsigned)button);
+     portEXIT_CRITICAL(&s_mux);

@@ -1,0 +1,432 @@
+U363
+scenario	input_tick	request_tick	withdraw_tick	final_request_pct
+unbound_post	340	0	0	0
+clean	340	340	0	5
+no_blower	340	0	0	0
+no_start	340	0	0	0
+dir_stop	340	340	350	0
+dir_back	340	340	0	5
+dir_release	340	340	0	5
+late_stop	340	340	350	0
+late_back	340	340	0	5
+late_release	340	340	0	5
+stop_one_poll	340	340	350	0
+lift	340	340	350	0
+input_failure	340	340	0	5
+disable_enable	340	340	0	5
+skip_three	340	340	0	5
+stop_at_acceptance	340	340	350	0
+hold_ms	36	hits	148/190	latest_ms	36
+hold_ms	61	hits	190/190	latest_ms	44
+hold_ms	86	hits	190/190	latest_ms	44
+phase_step	6	hits	190/190	latest_gap_ms	0
+phase_step	7	hits	190/190	latest_gap_ms	0
+phase_step	8	hits	190/190	latest_gap_ms	0
+phase_step	9	hits	190/190	latest_gap_ms	0
+phase_step	10	hits	190/190	latest_gap_ms	0
+phase_step	11	hits	190/190	latest_gap_ms	0
+phase_step	12	hits	190/190	latest_gap_ms	0
+phase_step	13	hits	190/190	latest_gap_ms	0
+phase_step	14	hits	190/190	latest_gap_ms	0
+phase_step	15	hits	190/190	latest_gap_ms	0
+alternating	6	hits	190/190	latest_gap_ms	0
+alternating	7	hits	190/190	latest_gap_ms	0
+alternating	8	hits	190/190	latest_gap_ms	0
+alternating	9	hits	190/190	latest_gap_ms	0
+alternating	10	hits	190/190	latest_gap_ms	0
+alternating	11	hits	190/190	latest_gap_ms	0
+alternating	12	hits	190/190	latest_gap_ms	0
+alternating	13	hits	190/190	latest_gap_ms	0
+alternating	14	hits	190/190	latest_gap_ms	0
+alternating	15	hits	190/190	latest_gap_ms	0
+intervals	9,9,9	request	340	gap_ms	0
+intervals	9,9,10	request	340	gap_ms	0
+intervals	9,9,11	request	340	gap_ms	0
+intervals	9,10,9	request	340	gap_ms	0
+intervals	9,10,10	request	340	gap_ms	0
+intervals	9,10,11	request	340	gap_ms	0
+intervals	9,11,9	request	340	gap_ms	0
+intervals	9,11,10	request	340	gap_ms	0
+intervals	9,11,11	request	340	gap_ms	0
+intervals	10,9,9	request	340	gap_ms	0
+intervals	10,9,10	request	340	gap_ms	0
+intervals	10,9,11	request	340	gap_ms	0
+intervals	10,10,9	request	340	gap_ms	0
+intervals	10,10,10	request	340	gap_ms	0
+intervals	10,10,11	request	340	gap_ms	0
+intervals	10,11,9	request	340	gap_ms	0
+intervals	10,11,10	request	340	gap_ms	0
+intervals	10,11,11	request	340	gap_ms	0
+intervals	11,9,9	request	340	gap_ms	0
+intervals	11,9,10	request	340	gap_ms	0
+intervals	11,9,11	request	340	gap_ms	0
+intervals	11,10,9	request	340	gap_ms	0
+intervals	11,10,10	request	340	gap_ms	0
+intervals	11,10,11	request	340	gap_ms	0
+intervals	11,11,9	request	340	gap_ms	0
+intervals	11,11,10	request	340	gap_ms	0
+intervals	11,11,11	request	340	gap_ms	0
+captured	27/27
+unbound_back	self_tests	6	requests	0
+blower_drop	checks	3	requests	0
+bias_low	request	340	withdraw	350
+U366
+scenario	input_tick	request_tick	withdraw_tick	final_request_pct
+unbound_post	340	0	0	0
+clean	340	340	0	5
+no_blower	340	0	0	0
+no_start	340	0	0	0
+dir_stop	340	0	0	0
+dir_back	340	0	0	0
+dir_release	340	0	0	0
+late_stop	340	340	350	0
+late_back	340	340	0	5
+late_release	340	340	0	5
+stop_one_poll	340	340	350	0
+lift	340	340	350	0
+input_failure	340	340	0	5
+disable_enable	340	340	0	5
+skip_three	340	340	0	5
+stop_at_acceptance	340	340	350	0
+hold_ms	36	hits	148/190	latest_ms	36
+hold_ms	61	hits	190/190	latest_ms	44
+hold_ms	86	hits	190/190	latest_ms	44
+phase_step	6	hits	190/190	latest_gap_ms	0
+phase_step	7	hits	190/190	latest_gap_ms	0
+phase_step	8	hits	190/190	latest_gap_ms	0
+phase_step	9	hits	190/190	latest_gap_ms	0
+phase_step	10	hits	190/190	latest_gap_ms	0
+phase_step	11	hits	190/190	latest_gap_ms	0
+phase_step	12	hits	190/190	latest_gap_ms	0
+phase_step	13	hits	190/190	latest_gap_ms	0
+phase_step	14	hits	190/190	latest_gap_ms	0
+phase_step	15	hits	190/190	latest_gap_ms	0
+alternating	6	hits	190/190	latest_gap_ms	0
+alternating	7	hits	190/190	latest_gap_ms	0
+alternating	8	hits	190/190	latest_gap_ms	0
+alternating	9	hits	190/190	latest_gap_ms	0
+alternating	10	hits	190/190	latest_gap_ms	0
+alternating	11	hits	190/190	latest_gap_ms	0
+alternating	12	hits	190/190	latest_gap_ms	0
+alternating	13	hits	190/190	latest_gap_ms	0
+alternating	14	hits	190/190	latest_gap_ms	0
+alternating	15	hits	190/190	latest_gap_ms	0
+intervals	9,9,9	request	340	gap_ms	0
+intervals	9,9,10	request	340	gap_ms	0
+intervals	9,9,11	request	340	gap_ms	0
+intervals	9,10,9	request	340	gap_ms	0
+intervals	9,10,10	request	340	gap_ms	0
+intervals	9,10,11	request	340	gap_ms	0
+intervals	9,11,9	request	340	gap_ms	0
+intervals	9,11,10	request	340	gap_ms	0
+intervals	9,11,11	request	340	gap_ms	0
+intervals	10,9,9	request	340	gap_ms	0
+intervals	10,9,10	request	340	gap_ms	0
+intervals	10,9,11	request	340	gap_ms	0
+intervals	10,10,9	request	340	gap_ms	0
+intervals	10,10,10	request	340	gap_ms	0
+intervals	10,10,11	request	340	gap_ms	0
+intervals	10,11,9	request	340	gap_ms	0
+intervals	10,11,10	request	340	gap_ms	0
+intervals	10,11,11	request	340	gap_ms	0
+intervals	11,9,9	request	340	gap_ms	0
+intervals	11,9,10	request	340	gap_ms	0
+intervals	11,9,11	request	340	gap_ms	0
+intervals	11,10,9	request	340	gap_ms	0
+intervals	11,10,10	request	340	gap_ms	0
+intervals	11,10,11	request	340	gap_ms	0
+intervals	11,11,9	request	340	gap_ms	0
+intervals	11,11,10	request	340	gap_ms	0
+intervals	11,11,11	request	340	gap_ms	0
+captured	27/27
+unbound_back	self_tests	6	requests	0
+blower_drop	checks	3	requests	0
+bias_low	request	340	withdraw	350
+hold
+scenario	input_tick	request_tick	withdraw_tick	final_request_pct
+unbound_post	340	0	0	0
+clean	340	370	0	5
+no_blower	340	0	0	0
+no_start	340	0	0	0
+dir_stop	340	0	0	0
+dir_back	340	0	0	0
+dir_release	340	0	0	0
+late_stop	340	0	0	0
+late_back	340	0	0	0
+late_release	340	0	0	0
+stop_one_poll	340	0	0	0
+lift	340	0	0	0
+input_failure	340	0	0	0
+disable_enable	340	0	0	0
+skip_three	340	0	0	0
+stop_at_acceptance	370	370	380	0
+hold_ms	36	hits	38/190	latest_ms	35
+hold_ms	61	hits	152/190	latest_ms	60
+hold_ms	86	hits	190/190	latest_ms	74
+phase_step	6	hits	190/190	latest_gap_ms	26
+phase_step	7	hits	190/190	latest_gap_ms	7
+phase_step	8	hits	190/190	latest_gap_ms	28
+phase_step	9	hits	190/190	latest_gap_ms	19
+phase_step	10	hits	190/190	latest_gap_ms	30
+phase_step	11	hits	190/190	latest_gap_ms	21
+phase_step	12	hits	190/190	latest_gap_ms	32
+phase_step	13	hits	190/190	latest_gap_ms	33
+phase_step	14	hits	190/190	latest_gap_ms	14
+phase_step	15	hits	190/190	latest_gap_ms	35
+alternating	6	hits	171/190	latest_gap_ms	26
+alternating	7	hits	190/190	latest_gap_ms	7
+alternating	8	hits	190/190	latest_gap_ms	28
+alternating	9	hits	114/190	latest_gap_ms	9
+alternating	10	hits	190/190	latest_gap_ms	30
+alternating	11	hits	95/190	latest_gap_ms	31
+alternating	12	hits	190/190	latest_gap_ms	32
+alternating	13	hits	171/190	latest_gap_ms	33
+alternating	14	hits	190/190	latest_gap_ms	14
+alternating	15	hits	190/190	latest_gap_ms	35
+intervals	9,9,9	request	349	gap_ms	9
+intervals	9,9,10	request	349	gap_ms	9
+intervals	9,9,11	request	349	gap_ms	9
+intervals	9,10,9	request	349	gap_ms	9
+intervals	9,10,10	request	349	gap_ms	9
+intervals	9,10,11	request	349	gap_ms	9
+intervals	9,11,9	request	349	gap_ms	9
+intervals	9,11,10	request	349	gap_ms	9
+intervals	9,11,11	request	349	gap_ms	9
+intervals	10,9,9	request	368	gap_ms	28
+intervals	10,9,10	request	0	gap_ms	0
+intervals	10,9,11	request	370	gap_ms	30
+intervals	10,10,9	request	0	gap_ms	0
+intervals	10,10,10	request	370	gap_ms	30
+intervals	10,10,11	request	0	gap_ms	0
+intervals	10,11,9	request	361	gap_ms	21
+intervals	10,11,10	request	361	gap_ms	21
+intervals	10,11,11	request	361	gap_ms	21
+intervals	11,9,9	request	351	gap_ms	11
+intervals	11,9,10	request	351	gap_ms	11
+intervals	11,9,11	request	351	gap_ms	11
+intervals	11,10,9	request	351	gap_ms	11
+intervals	11,10,10	request	351	gap_ms	11
+intervals	11,10,11	request	351	gap_ms	11
+intervals	11,11,9	request	351	gap_ms	11
+intervals	11,11,10	request	351	gap_ms	11
+intervals	11,11,11	request	351	gap_ms	11
+captured	24/27
+unbound_back	self_tests	6	requests	0
+blower_drop	checks	3	requests	0
+bias_low	request	370	withdraw	380
+even
+scenario	input_tick	request_tick	withdraw_tick	final_request_pct
+unbound_post	340	0	0	0
+clean	340	350	0	5
+no_blower	340	0	0	0
+no_start	340	0	0	0
+dir_stop	340	0	0	0
+dir_back	340	0	0	0
+dir_release	340	0	0	0
+late_stop	340	0	0	0
+late_back	340	0	0	0
+late_release	340	0	0	0
+stop_one_poll	340	0	0	0
+lift	340	0	0	0
+input_failure	340	0	0	0
+disable_enable	340	0	0	0
+skip_three	340	0	0	0
+stop_at_acceptance	350	350	360	0
+hold_ms	36	hits	95/190	latest_ms	35
+hold_ms	61	hits	190/190	latest_ms	54
+hold_ms	86	hits	190/190	latest_ms	54
+phase_step	6	hits	0/190	latest_gap_ms	0
+phase_step	7	hits	190/190	latest_gap_ms	7
+phase_step	8	hits	0/190	latest_gap_ms	0
+phase_step	9	hits	0/190	latest_gap_ms	0
+phase_step	10	hits	190/190	latest_gap_ms	10
+phase_step	11	hits	0/190	latest_gap_ms	0
+phase_step	12	hits	190/190	latest_gap_ms	12
+phase_step	13	hits	0/190	latest_gap_ms	0
+phase_step	14	hits	0/190	latest_gap_ms	0
+phase_step	15	hits	190/190	latest_gap_ms	15
+alternating	6	hits	190/190	latest_gap_ms	20
+alternating	7	hits	190/190	latest_gap_ms	7
+alternating	8	hits	190/190	latest_gap_ms	20
+alternating	9	hits	190/190	latest_gap_ms	20
+alternating	10	hits	190/190	latest_gap_ms	10
+alternating	11	hits	190/190	latest_gap_ms	20
+alternating	12	hits	190/190	latest_gap_ms	12
+alternating	13	hits	190/190	latest_gap_ms	20
+alternating	14	hits	190/190	latest_gap_ms	20
+alternating	15	hits	190/190	latest_gap_ms	15
+intervals	9,9,9	request	367	gap_ms	27
+intervals	9,9,10	request	0	gap_ms	0
+intervals	9,9,11	request	0	gap_ms	0
+intervals	9,10,9	request	0	gap_ms	0
+intervals	9,10,10	request	0	gap_ms	0
+intervals	9,10,11	request	370	gap_ms	30
+intervals	9,11,9	request	360	gap_ms	20
+intervals	9,11,10	request	360	gap_ms	20
+intervals	9,11,11	request	360	gap_ms	20
+intervals	10,9,9	request	350	gap_ms	10
+intervals	10,9,10	request	350	gap_ms	10
+intervals	10,9,11	request	350	gap_ms	10
+intervals	10,10,9	request	350	gap_ms	10
+intervals	10,10,10	request	350	gap_ms	10
+intervals	10,10,11	request	350	gap_ms	10
+intervals	10,11,9	request	350	gap_ms	10
+intervals	10,11,10	request	350	gap_ms	10
+intervals	10,11,11	request	350	gap_ms	10
+intervals	11,9,9	request	360	gap_ms	20
+intervals	11,9,10	request	360	gap_ms	20
+intervals	11,9,11	request	360	gap_ms	20
+intervals	11,10,9	request	370	gap_ms	30
+intervals	11,10,10	request	0	gap_ms	0
+intervals	11,10,11	request	372	gap_ms	32
+intervals	11,11,9	request	362	gap_ms	22
+intervals	11,11,10	request	362	gap_ms	22
+intervals	11,11,11	request	362	gap_ms	22
+captured	22/27
+unbound_back	self_tests	6	requests	0
+blower_drop	checks	3	requests	0
+bias_low	request	350	withdraw	360
+cover
+scenario	input_tick	request_tick	withdraw_tick	final_request_pct
+unbound_post	340	0	0	0
+clean	340	350	0	5
+no_blower	340	0	0	0
+no_start	340	0	0	0
+dir_stop	340	0	0	0
+dir_back	340	0	0	0
+dir_release	340	0	0	0
+late_stop	340	0	0	0
+late_back	340	0	0	0
+late_release	340	0	0	0
+stop_one_poll	340	0	0	0
+lift	340	0	0	0
+input_failure	340	0	0	0
+disable_enable	340	0	0	0
+skip_three	340	0	0	0
+stop_at_acceptance	350	350	360	0
+hold_ms	36	hits	95/190	latest_ms	35
+hold_ms	61	hits	190/190	latest_ms	54
+hold_ms	86	hits	190/190	latest_ms	54
+phase_step	6	hits	190/190	latest_gap_ms	6
+phase_step	7	hits	190/190	latest_gap_ms	27
+phase_step	8	hits	190/190	latest_gap_ms	8
+phase_step	9	hits	190/190	latest_gap_ms	19
+phase_step	10	hits	190/190	latest_gap_ms	10
+phase_step	11	hits	190/190	latest_gap_ms	21
+phase_step	12	hits	190/190	latest_gap_ms	12
+phase_step	13	hits	190/190	latest_gap_ms	23
+phase_step	14	hits	190/190	latest_gap_ms	14
+phase_step	15	hits	190/190	latest_gap_ms	25
+alternating	6	hits	190/190	latest_gap_ms	6
+alternating	7	hits	190/190	latest_gap_ms	27
+alternating	8	hits	190/190	latest_gap_ms	8
+alternating	9	hits	0/190	latest_gap_ms	0
+alternating	10	hits	190/190	latest_gap_ms	10
+alternating	11	hits	0/190	latest_gap_ms	0
+alternating	12	hits	190/190	latest_gap_ms	12
+alternating	13	hits	0/190	latest_gap_ms	0
+alternating	14	hits	190/190	latest_gap_ms	14
+alternating	15	hits	0/190	latest_gap_ms	0
+intervals	9,9,9	request	367	gap_ms	27
+intervals	9,9,10	request	0	gap_ms	0
+intervals	9,9,11	request	0	gap_ms	0
+intervals	9,10,9	request	359	gap_ms	19
+intervals	9,10,10	request	359	gap_ms	19
+intervals	9,10,11	request	359	gap_ms	19
+intervals	9,11,9	request	0	gap_ms	0
+intervals	9,11,10	request	370	gap_ms	30
+intervals	9,11,11	request	0	gap_ms	0
+intervals	10,9,9	request	350	gap_ms	10
+intervals	10,9,10	request	350	gap_ms	10
+intervals	10,9,11	request	350	gap_ms	10
+intervals	10,10,9	request	350	gap_ms	10
+intervals	10,10,10	request	350	gap_ms	10
+intervals	10,10,11	request	350	gap_ms	10
+intervals	10,11,9	request	350	gap_ms	10
+intervals	10,11,10	request	350	gap_ms	10
+intervals	10,11,11	request	350	gap_ms	10
+intervals	11,9,9	request	0	gap_ms	0
+intervals	11,9,10	request	370	gap_ms	30
+intervals	11,9,11	request	0	gap_ms	0
+intervals	11,10,9	request	361	gap_ms	21
+intervals	11,10,10	request	361	gap_ms	21
+intervals	11,10,11	request	361	gap_ms	21
+intervals	11,11,9	request	0	gap_ms	0
+intervals	11,11,10	request	372	gap_ms	32
+intervals	11,11,11	request	0	gap_ms	0
+captured	19/27
+unbound_back	self_tests	6	requests	0
+blower_drop	checks	3	requests	0
+bias_low	request	350	withdraw	360
+both
+scenario	input_tick	request_tick	withdraw_tick	final_request_pct
+unbound_post	340	0	0	0
+clean	340	350	0	5
+no_blower	340	0	0	0
+no_start	340	0	0	0
+dir_stop	340	0	0	0
+dir_back	340	0	0	0
+dir_release	340	0	0	0
+late_stop	340	0	0	0
+late_back	340	0	0	0
+late_release	340	0	0	0
+stop_one_poll	340	0	0	0
+lift	340	0	0	0
+input_failure	340	0	0	0
+disable_enable	340	0	0	0
+skip_three	340	0	0	0
+stop_at_acceptance	350	350	360	0
+hold_ms	36	hits	95/190	latest_ms	35
+hold_ms	61	hits	190/190	latest_ms	54
+hold_ms	86	hits	190/190	latest_ms	54
+phase_step	6	hits	190/190	latest_gap_ms	26
+phase_step	7	hits	190/190	latest_gap_ms	7
+phase_step	8	hits	190/190	latest_gap_ms	18
+phase_step	9	hits	190/190	latest_gap_ms	29
+phase_step	10	hits	190/190	latest_gap_ms	10
+phase_step	11	hits	190/190	latest_gap_ms	31
+phase_step	12	hits	190/190	latest_gap_ms	22
+phase_step	13	hits	190/190	latest_gap_ms	13
+phase_step	14	hits	190/190	latest_gap_ms	24
+phase_step	15	hits	190/190	latest_gap_ms	15
+alternating	6	hits	190/190	latest_gap_ms	20
+alternating	7	hits	190/190	latest_gap_ms	7
+alternating	8	hits	190/190	latest_gap_ms	20
+alternating	9	hits	190/190	latest_gap_ms	20
+alternating	10	hits	190/190	latest_gap_ms	10
+alternating	11	hits	190/190	latest_gap_ms	20
+alternating	12	hits	190/190	latest_gap_ms	20
+alternating	13	hits	190/190	latest_gap_ms	13
+alternating	14	hits	190/190	latest_gap_ms	20
+alternating	15	hits	190/190	latest_gap_ms	15
+intervals	9,9,9	request	358	gap_ms	18
+intervals	9,9,10	request	358	gap_ms	18
+intervals	9,9,11	request	358	gap_ms	18
+intervals	9,10,9	request	0	gap_ms	0
+intervals	9,10,10	request	369	gap_ms	29
+intervals	9,10,11	request	0	gap_ms	0
+intervals	9,11,9	request	360	gap_ms	20
+intervals	9,11,10	request	360	gap_ms	20
+intervals	9,11,11	request	360	gap_ms	20
+intervals	10,9,9	request	350	gap_ms	10
+intervals	10,9,10	request	350	gap_ms	10
+intervals	10,9,11	request	350	gap_ms	10
+intervals	10,10,9	request	350	gap_ms	10
+intervals	10,10,10	request	350	gap_ms	10
+intervals	10,10,11	request	350	gap_ms	10
+intervals	10,11,9	request	350	gap_ms	10
+intervals	10,11,10	request	350	gap_ms	10
+intervals	10,11,11	request	350	gap_ms	10
+intervals	11,9,9	request	360	gap_ms	20
+intervals	11,9,10	request	360	gap_ms	20
+intervals	11,9,11	request	360	gap_ms	20
+intervals	11,10,9	request	0	gap_ms	0
+intervals	11,10,10	request	371	gap_ms	31
+intervals	11,10,11	request	0	gap_ms	0
+intervals	11,11,9	request	362	gap_ms	22
+intervals	11,11,10	request	362	gap_ms	22
+intervals	11,11,11	request	362	gap_ms	22
+captured	23/27
+unbound_back	self_tests	6	requests	0
+blower_drop	checks	3	requests	0
+bias_low	request	350	withdraw	360
