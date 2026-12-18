@@ -1,4 +1,4 @@
-# RFQ 03 local review · through U633
+# RFQ 03 local review · through U652
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
 
@@ -7,6 +7,10 @@
 The original root's `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks verified all 69 inputs. The [original source list](originals.sha256) also matched. The controller study starts from the unchanged RFQ 03 R8-VIA. All modifications and image builds use disposable copies.
 
 **All 97 suites passed in batches on 18 December.** The [joint record](receipts/README.md) verifies 429 expected observations and all 80 shared logs. The [controller replay](replayids/README.md) resumed after U199 and finished all 123 controller checkpoints. U217 and U225 matched byte for byte. All 17 INHIBITED image pairs matched. These results include deliberate failure cases. The release hold remains in force.
+
+**Four additional checks passed from published inputs.** Run `sh docs/rfq03/risecheck/review.sh` from the repository root for the [digital timing](capture/README.md), [header fit](xhfit/README.md), [watchdog](reelreview/README.md) and [line-model](risecheck/README.md) replays. They are separate from the 97-suite record. The source files were retrieved from the U633 GitHub commit after the Mac workspace disconnected. These checks do not rebuild the board projects or rerun the target builds.
+
+**The 2 ms feedback decision remains unresolved.** The new timing rejects all 264 earlier false admissions, but the stepped disturbance defeats all three proposed checks. No measured source, qualified input circuit or independent shutdown path is established.
 
 ### Latest controller trial
 
@@ -40,6 +44,11 @@ The original root's `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-2
 | [U625–U628](pulsetrain/README.md) | The trial rejects the earlier 40 and 72 µs failures. Repeated pulses and a longer disturbance can still allow false startup. The 60% input threshold is hypothetical. |
 | [U629–U630](receipts/README.md) | The new joint audit checks host evidence across the two records. On the resumed controller run the U217 and U225 PCBs are byte-identical to the retained files. |
 | [U631–U633](receipts/README.md) | Full controller replay complete. The U531 and U546 projects matched the independent copies. All 97 suites passed in batches, including 17 pairs of matching images. |
+| [U634–U637](capture/README.md) | All four delayed confirmation options miss the 2 ms deadline. Two longer pulses satisfy even the eighth edge. |
+| [U638–U640](xhfit/README.md) | A 0.04950 mm spacing-vector error defeats ideal rigid insertion. Separate templates check bore fit and installed J3 rear clearance. |
+| [U641–U643](reelreview/README.md) | U21 still needs three base devices. An expired HIGH on P14 can look like a watchdog fault at 50,001 µs. The proposed commissioning correction requires an independent observation. |
+| [U644–U647](capture/results.txt) | The three-pair timing trial accepts 998,784 weighted starts. A separate count catches transitions missed at 10 µs. All 1,195 simulated running faults expire within 700 µs. |
+| [U648–U652](risecheck/README.md) | The timing change eliminates the earlier false admissions. Two thresholds also reject the new pulse cases, but all 18 stepped disturbances pass. The falling-edge allowance is only 1.788 µs in the load trial. |
 
 The [compiled trial PCB](sourceboard/trial.sha256) has SHA-256 `e9875429f8a6d2eb3fc9143f3aef6f16053d9ba0a726d698dcd44c886a00345e`. Two complete source replays using the retained U546 routing produced identical review directories. Keep these files out of production. Set `RFQ03_CONTROLLER_REVIEW` to a new absolute directory to keep the [intermediate U531 copy](j16parts/README.md). Use a different new absolute `RFQ03_BIAS_REVIEW` during the extended replay for U546 and follow the [separate compiler instructions](sourceboard/README.md) for the compiled board and sheet. Offline package lookup alone did not disable telemetry. The compiler runner verifies opt-out in a private home and blocks Python socket calls.
 

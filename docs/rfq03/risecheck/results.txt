@@ -1,0 +1,38 @@
+40 earliest prefixes, 1 before all four previous fall gates, 4 tails. Cycle 2390 us.
+499392 matched through fall 3, 1997568 delayed through fall 4 at 0 us flight.
+499392 matched through fall 3, 1997568 delayed through fall 4 at 30 us flight.
+800 us source rejected by fall spacing. 200 us source aliases for 1024 blocks. First hidden pair by 210 us.
+25%-75% crossing envelope: release >= 19.30833 us, maintained clamp <= 14.20301 us.
+format	pF	input	sampled	counted	eighth
+U622	1052	paired	101	101	101
+U644	1052	true	101	101	-
+U644	1052	long232	96	96	-
+U644	1052	six	7	0	-
+U644	1052	shaped	101	101	-
+U622	1152	paired	101	101	101
+U644	1152	true	101	101	-
+U644	1152	long232	90	90	-
+U644	1152	five45	1	0	-
+U644	1152	six	8	1	-
+U644	1152	shaped	101	101	-
+30 archived admission counts matched. Largest difference at the decision or final-window minimum 98.1 uV.
+264 old false admissions, 0 at the sixth edge, 0 on the revised schedule. Extended faults: 202 sampled, 187 counted.
+Two thresholds: 36 intact, shortest rise 57.95 us. 252 prior and 342 new disturbance cases rejected.
+Shaped forcing evades both checks in 18 comparator cases.
+added_pF	probe_Mohm	rise_76pct_us	fall_24pct_us
+0	Infinity	150.556032	47.941782
+0	10	151.237118	47.814050
+0	1	157.801311	46.704150
+15	Infinity	151.161449	48.429822
+15	10	151.844350	48.300576
+15	1	158.426170	47.177539
+50	Infinity	152.575829	49.572140
+50	10	153.262993	49.439352
+50	1	159.886216	48.285578
+100	Infinity	154.600478	51.212086
+100	10	155.293800	51.074217
+100	1	161.976830	49.876348
+921600 paired corners. All 24 earlier 4 nF boundary times reproduced within 1 ps.
+Remaining time after 1 us timestamp allowance: 21.023170 us rising, 1.787914 us falling.
+After 53 us LOW max 0.2354577 rail. After 183 us HIGH min 0.7924062 rail.
+At 23% of supply the slowest fall takes 55.475402 us, exceeding 54 us before capture.

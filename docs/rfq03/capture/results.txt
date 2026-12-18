@@ -1,0 +1,14 @@
+U479 rejects U644 in both 499392-case profiles.
+U593 rejects U644 in both 499392-case profiles.
+U612 rejects U644 in both 499392-case profiles.
+1997568 delayed starts through edge 8, 0 us common flight delay.
+1997568 delayed starts through edge 8, 30 us common flight delay.
+594 faults denied. Stable seventh rejects 13 early drops. Held HIGH after edge 7 still passes that gate.
+U622 rejects U644 in both 499392-case profiles.
+Fall spacing rejects the 800 us source at 1160 us.
+U644 accepts 499392 starts per profile through fall 3. U479, U593, U612 and U622 denied.
+Recovery at 2000 denies admission. Missing fall expires at 2280 us. Late rises rejected at 860 and 1800 us.
+2048 cells checked. All 2026 multiple-transition cells and incoherent counts denied.
+200 us source admitted for 1024 sampled blocks. Extra changes rejected at 210 us. Exact imitation still passes.
+1195 logic-only running faults expire by 700 us. Silence, PERMIT loss and unreadable samples expire immediately at the tick.
+Without fall spacing the 800 us source survives the entire 2000 to 2009 us grant.

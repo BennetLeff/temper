@@ -1,0 +1,38 @@
+--- a/receiver.h
++++ b/receiver.h
+@@ -16,3 +16,3 @@
+     uint32_t epoch;
+-    int64_t next, last_edge, last_rise;
++    int64_t next, last_edge, last_rise, first_fall;
+     unsigned edges;
+@@ -42,8 +42,8 @@
+     const int64_t age=s.us-o->last_edge;
+-    const unsigned phase=o->edges%4;
+-    const int64_t shortest[4]={140,410,350,140};
+-    const int64_t longest[4]={390,660,600,390};
++    const unsigned phase=o->edges%6;
++    const int64_t shortest[6]={270,140,140,240,440,410};
++    const int64_t longest[6]={520,390,390,490,690,660};
+     if (s.high!=o->high) {
+-        static const int64_t earliest[]={10,600,1000,1330,1530,2120};
+-        static const int64_t latest[]={320,790,1340,1540,1870,2350};
++        static const int64_t earliest[]={10,330,530,960,1450,2040};
++        static const int64_t latest[]={320,520,850,1160,1790,2270};
+         if (o->edges<6 && !within(s.us,earliest[o->edges],latest[o->edges]))
+@@ -53,3 +53,3 @@
+             const int64_t period=s.us-o->last_rise;
+-            if (o->edges && !(phase==2 ? within(period,810,1210) : within(period,340,720)))
++            if (o->edges && !(phase==2 ? within(period,340,720) : within(period,730,1130)))
+                 return frame_error(o);
+@@ -57,2 +57,4 @@
+         }
++        if (o->edges==1) o->first_fall=s.us;
++        if (o->edges==3 && !within(s.us-o->first_fall,560,700)) return frame_error(o);
+         o->last_edge=s.us;
+@@ -60,4 +62,4 @@
+         // Only the first post-admission fall gets a startup window.
+-        if (++o->edges==10) o->edges=6;
+-    } else if ((o->edges==5 && s.us>2350) || age>(o->edges ? longest[phase]:320)) return frame_error(o);
++        if (++o->edges==12) o->edges=6;
++    } else if ((o->edges==5 && s.us>2270) || age>(o->edges ? longest[phase]:320)) return frame_error(o);
+     if (s.us==2000) {

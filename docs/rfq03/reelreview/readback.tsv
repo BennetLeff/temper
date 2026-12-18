@@ -1,0 +1,15 @@
+age_us	valid	cached_P14	fresh	safety_sup_run_ok
+0	1	1	1	1
+50000	1	1	1	1
+50001	1	1	0	0
+900000	1	1	0	0
+2500000	1	1	0	0
+0	1	0	1	0
+0	0	1	0	0
+feed_number	WDI_level
+1	1
+2	0
+3	1
+4	0
+5	1
+6	0

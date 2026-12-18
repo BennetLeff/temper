@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U633
+# Temper RFQ 03 decision log · U27–U652
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -743,6 +743,25 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U631 · Complete controller replay | [Verify all 123 distinct controller checkpoints](receipts/README.md). | All 143 expected line occurrences were present. The U531 and U546 projects matched the earlier independent directories byte for byte. |
 | U632 · Finish target builds | [Retain the 17 image records](receipts/run-20261218.tsv). | Five configurations completed before interruption and twelve more in two batches. Both INHIBITED builds matched for each configuration. No device was flashed. |
 | U633 · Review the joint record | [Verify the host and full manifests and record digests](receipts/record-20261218.sha256). | All 97 suites passed in batches with 429 required observations. All 80 common logs matched. The 69 original inputs still match. Keep J4 disconnected and hold manufacture. |
+| U634 · Later admission | [Compare four confirmation points](capture/README.md). | The first waits until 2,350 µs. All four exceed the 2,000–2,009 µs decision window. |
+| U635 · Confirm complete frames | [Sweep eight transitions](capture/confirm.c). | Both profiles accept 1,997,568 weighted healthy schedules each. All 594 sample faults deny confirmation at the affected tick. |
+| U636 · Missing feedback | [Repeat the 28 earlier fault traces](risecheck/README.md). | Waiting for the sixth edge excludes all 264 prior false admissions and retains both controls across all thresholds. |
+| U637 · Delayed imitation | [Force two longer pulses](risecheck/line.cjs). | Even the eighth edge accepts 202 of 202 trials with 600 and 300 µs forcing. Waiting longer cannot prove source identity. |
+| U638 · Straight posts | [Compare six rows and 31 centers](xhfit/results.tsv). | Nominal Ø0.950 mm bores allow 0.472397° yaw for J3 and only 0.129186° for J7 in the rigid model. |
+| U639 · Insertion witness | [Displace only hole 2 in each row](xhfit/README.md). | A 0.04950 mm spacing-vector error prevents insertion at every rigid yaw on all six idealized rows. Actual post compliance is unknown. |
+| U640 · Keep fit checks separate | [Screen measured insertion and rear envelopes](xhfit/fit.py). | All 32 archived rear pairs reproduce within the stated guard. The minimum is 1.010765 mm. No lot was measured. |
+| U641 · U21 stock credit | [Reconcile the saved distributor and JLC records](reelreview/README.md). | Three base parts are still missing before losses. The 1,140 G4 cut-tape observation is a separate pricing lead. |
+| U642 · Timing conditions | [Check the watchdog timing supply](reelreview/commissioning.patch). | The 1.6 s value is nominal. The 2.5 s maximum has conditions. A 3.135 V rail misses the full-threshold supply screen by 65 mV. |
+| U643 · Stale HIGH | [Replay the P14 accessor and WDI writes](reelreview/readback.tsv). | A cached HIGH returns false at 50,001 µs. Halting the polling task cannot establish physical reset timing from that reading. |
+| U644 · Earlier final rise | [Search three pulse pairs](risecheck/timing.cjs). | The 330/200, 430/500 and 600/330 µs trial permits 210 µs recovery. Rise two can fail with just 1 µs extra flight delay. |
+| U645 · Format distinction | [Check the temporary receiver](capture/cycle.patch). | All 998,784 weighted matched starts pass. U479, U593, U612 and U622 fail both ways. The 1,195 simulated running faults expire by 700 µs. |
+| U646 · Unequal propagation | [Check the time between falls](capture/cycle.c). | Requiring 560–700 µs rejects the 800 µs source at 1,160 µs. Omitting that check admits it through 2,009 µs. |
+| U647 · Missed transitions | [Count changes between ticks](capture/results.txt). | A 200 µs source aliases for 1,024 blocks. A coherent count rejects it at 210 µs. An exact imitation still passes. |
+| U648 · Pulse spacing | [Shift the disturbance relative to the earlier cutoff](risecheck/results.txt). | The revised timing rejects all earlier cases. Five 2 µs pulses at 45 µs spacing pass once at 1,152 pF. |
+| U649 · Count crossings | [Compare 10 and 0.05 µs sampling](risecheck/line.cjs). | Counting removes 15 of 16 new short-burst admissions. All 186 long-pulse admissions remain. |
+| U650 · Rise time | [Bound two threshold crossings](risecheck/README.md). | Under stated assumptions a normal release takes at least 19.308 µs and a sustained hard clamp at most 14.204 µs. No comparator path is installed. |
+| U651 · Added load | [Sweep 921,600 paired cases](risecheck/loading.cjs). | A 24% falling threshold leaves 1.788 µs after timestamp allowance. At 23% the slowest modeled fall misses the deadline. |
+| U652 · Stepped disturbance | [Preserve both successes and false grants](risecheck/results.txt). | Two thresholds reject 594 disturbance cases and admit all 36 healthy controls. Stepped forcing passes all 18 cases. Keep J4 disconnected and manufacture on hold. |
 
 ## Revision identities
 

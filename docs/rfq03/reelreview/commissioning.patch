@@ -1,0 +1,7 @@
+--- a/firmware/components/power/COMMISSIONING.md
++++ b/firmware/components/power/COMMISSIONING.md
+@@ -171 +171,3 @@
+-   - SUP_RUN_OK (TCA9555 P14 since R36, DECISIONS C27; read from the expander snapshot) reads high while the WDI (GPIO18) heartbeat runs. It drops within 0.9–1.6 s when the heartbeat stops (halt the control task).
++   - **U21 watchdog.** Hold for a separately authorized, isolated controller test with J4 disconnected. Confirm the A device and WDI pull-down first. A fresh TCA9555 P14 reading should be high during normal GPIO18 activity. Stopping the control task stops regular input polling. A cached high older than 50 ms yields false even if the pin stays high.
++   - Require an independent record of WDI, RESET_N at U21.1 and local VDD. Reference the first reset assertion to the last valid falling WDI edge, with no later transition of either polarity. Record pulse duration and the separate latch response. An expired P14 sample cannot confirm an electrical transition.
++   - TI SLVS165O §§6.6–6.8 give 0.9–2.5 s to watchdog assertion (1.6 s nominal) and 120–300 ms reset duration at the stated conditions. The switching table assumes 25 °C, 1 MΩ, 50 pF and VDD at least 0.2 V above the falling threshold. Use 3.20 V to cover that condition across tolerance. Review actual loading, supply, temperature and the system deadline separately.
