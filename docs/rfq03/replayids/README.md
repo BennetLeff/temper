@@ -60,3 +60,16 @@ node stress.cjs "$R8_VIA_PCB" "$RETAINED_REPLAY/combined/balanced/controller.kic
 [The stress test](stress.cjs) first requires the exact original, the full U159 PCB digest and a matching regenerated table. It changes all 379 generated IDs and reverses their order within each class. This moves 378 objects. All IDs recover and 17 altered boards or ledgers fail. A second run on the unchanged reference requires zero substitutions.
 
 The separate [legacy capture diagnosis](diagnose.cjs) can classify redundant straight vertices inside filled polygons and permutations of independent flashes or complete move/draw pairs within an unchanged Gerber state. It keeps polygon order, tool changes, net attributes, polarity, all region drawing and the remaining file fixed. It accepts no rounding. The tests include a one-nanometre corner, backtracking and a changed region. Run `node diagnose.cjs "$R8_VIA_PCB" "$RETAINED_REPLAY" "$NEW_CAPTURE"` from this directory. This classification never participates in the build or overrides a digest mismatch.
+
+## Captured controls on 18 December
+
+The Mac launcher with the legacy U534 runner reproduced the original symptom from R8-VIA. Both U225 hashes failed. The following archived digests identify this specific control run. The scratch files from the first U532 failure no longer exist.
+
+| Stage | Captured PCB SHA-256 | Captured rear plot SHA-256 |
+|---|---|---|
+| U217 | `1004ef275ab6ccccd1ac63e42d75a3f8d21102f55f305aa1c82ba6741a1ea4bc` | `1b9ec32763a3939bfadc2f9ba9dbe8e4b113853a6ba3ae3129d7ffabfd93aa11` |
+| U225 | `2df70726f0d0f257e493b403d9a3761689a45b5b588ffa368d147e55d28e489b` | `8c211f4f91d1e49f5d968c922137a678502e3b1d08c67f8f95366d08b523a08f` |
+
+The strict comparison rejected the legacy boards. The independent diagnostic recovered the same 379 ID pairs on both, with 1,051 changed record positions and three extra collinear fill points in each historical reference. Each rear file differed in the ordering of 237 flash positions and 108 stroke positions. All remaining bytes matched after the limited diagnostic normalization.
+
+The correction starting from saved pre-U159 files passed both rear hashes. Both U217 and U225 had **zero changed IDs and zero reordered items** in the strict comparison. No digest or acceptance check was relaxed.

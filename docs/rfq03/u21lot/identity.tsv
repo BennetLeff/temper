@@ -1,0 +1,6 @@
+marking	order_number	TI_status	finish	carrier_context	use
+PYPI	TPS3823A-33DBVR	active	NiPdAu_or_Sn	3000	RFQ
+PYPI	TPS3823A-33DBVR.A	active	Sn	3000	alias_of_DBVR
+PYPI	TPS3823A-33DBVRG4	active	NiPdAu	3000	separate_review
+PYPI	TPS3823A-33DBVRG4.A	active	NiPdAu	3000	alias_of_DBVRG4
+PYPI	TPS3823A-33DBVT	obsolete	unknown	250_historical	exclude

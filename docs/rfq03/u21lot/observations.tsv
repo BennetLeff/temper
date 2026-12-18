@@ -1,0 +1,6 @@
+supplier	sku	mfr_order_number	maker	presentation	units	minimum	observed_utc
+JLCPCB	C702191	TPS3823A-33DBVR	Texas Instruments	SOT-23-5	0	-	2026-12-18T15:16:44.551066+00:00
+DigiKey	296-37124-6-ND	TPS3823A-33DBVR	Texas Instruments	Digi-Reel	0	1	2026-12-18T15:16:00+00:00
+JLCPCB	C2066847	TPS3823A-33DBVT	Texas Instruments	SOT-23-5	0	-	2026-12-18T15:14:20.000333+00:00
+DigiKey	296-37179-1-ND	TPS3823A-33DBVT	Texas Instruments	Cut Tape (CT)	0	1	2026-12-18T15:14:26+00:00
+Mouser	595-TPS3823A-33DBVT	TPS3823A-33DBVT	Texas Instruments	MouseReel	0	1	2026-12-18T15:14:26+00:00

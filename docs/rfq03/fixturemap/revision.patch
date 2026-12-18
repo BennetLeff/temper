@@ -1,0 +1,5 @@
+--- a/evidence/c53-order/FIRST-LOT.md
++++ b/evidence/c53-order/FIRST-LOT.md
+@@ -49,0 +50,2 @@
++**J11 revision note.** The 0.382 mm clearance below belongs to the earlier C53 review. The [service-clearance comparison](service-clearance/README.md) covers the subsequent R8-J11 copper. On R8-VIA, the closest via copper is 0.789245 mm from the edge of pad 7 and 0.671300 mm across all ten contacts. These geometry checks leave actual cable continuity, access and clip fit open.
++

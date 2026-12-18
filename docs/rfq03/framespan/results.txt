@@ -1,0 +1,19 @@
+Original: 378494/499392 split-delay starts, including 254592 with combined delay at most 50 us. Other format accepted 0.
+Schedule: 1680 us period, 630 us second HIGH, 500 us second LOW. Latest sampled width 690 us.
+Revised: 499392/499392 split-delay starts, including 254592 with combined delay at most 50 us. Other format accepted 0.
+51 launch delays accepted. Late launch and idle stuck high denied.
+Worst delay for losses between observations: 709 us.
+3360 one-tick losses of U40 or conditioned heartbeat held through the request and detected.
+SPICE channel 0: 101 of 101 thresholds accepted.
+SPICE channel 1: 101 of 101 thresholds accepted.
+SPICE channel 2: 0 of 101 thresholds accepted.
+SPICE channel 3: 0 of 101 thresholds accepted.
+SPICE channel 4: 0 of 101 thresholds accepted.
+4896 start, clock and independent edge-delay combinations accepted.
+401 unknown, 401 epoch and 401 duplicate-time mutations rejected. 196 PERMIT dropouts rejected.
+202 level or single-rise inputs and 19900 fixed-period inputs rejected.
+336 permanent level faults expired within 700 us on the sampled observer. Frozen input expires at 10 us.
+Exact imitation and late held-high remain indistinguishable at admission.
+12 traces verified at 101 switching thresholds on each of five channels.
+All 20 prior handoff results reproduced, including the exposure during release.
+Serial monitor: 840 trips, 700 us latest observed withdrawal, no repeat start.

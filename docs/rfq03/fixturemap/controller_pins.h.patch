@@ -1,0 +1,5 @@
+--- a/components/hal/include/controller_pins.h
++++ b/components/hal/include/controller_pins.h
+@@ -99 +99 @@
+-#define CTRL_GPIO_UART_TX          43   /* module TXD0, ROM log only (J11.3) */
++#define CTRL_GPIO_UART_TX          43   /* module TXD0, ROM log only (J11.4). J11.3 is GPIO0 / I2C SCL. */

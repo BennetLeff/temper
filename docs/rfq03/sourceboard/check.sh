@@ -101,6 +101,8 @@ echo 'U560 reproduced the complete KiCad XML after binding the J16 instance and 
 sh "$here/../openanalog/check.sh" "$root" "$w/first/frozen" "$w/model/pcb"
 sh "$here/../opendigital/check.sh" "$root" "$w/first/frozen" "$w/model/pcb"
 sh "$here/../railsense/check.sh" "$root" "$w/first/frozen"
+sh "$here/../railwindow/check.sh" "$root" "$w/first/frozen"
+sh "$here/../fixturemap/check.sh" "$root" "$w/model/pcb"
 identity
 if test "$#" = 3;then
     mkdir "$3"

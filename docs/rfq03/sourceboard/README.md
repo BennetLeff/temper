@@ -38,7 +38,7 @@ The first ERC pass reported 345 missing symbol-library references and 28 isolate
 
 The [ERC replay](erc.sh) requires the original [28 names and IDs](singletons.tsv) in each pass. All-rule ERC reports an isolated pin and a single-use global label on each one. The [12 analog](../openanalog/README.md) and [16 digital](../opendigital/README.md) reviews keep those warnings visible. No rule was disabled and no extra no-connect was added to silence a warning.
 
-The [U3 timing study](../railsense/README.md) also checks seven parts against the compiled data. Its passive alternatives are simulations only.
+The [U3 timing study](../railsense/README.md) also checks seven parts against the compiled data. Its passive alternatives and the [precision redesign](../railwindow/README.md) are simulations only. The [fixture verification](../fixturemap/README.md) rechecks physical clearances and USB identity on the original board and this copy.
 
 ## Replay
 

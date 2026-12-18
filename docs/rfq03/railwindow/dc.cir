@@ -1,0 +1,32 @@
+U591 KCL check of four fixed output states. Positive extremes for all ten inputs.
+Vrail rail 0 3.3
+Vref ref 0 4.100096
+Vdrop rail healthy 50m
+Vlow fault 0 0.8
+Rut ref uref 2789.0646
+Rub uref 0 10011
+Iur uref 0 100n
+Vuv target uref 1.5m
+Rus rail up 1020
+Ius up 0 100n
+Ruh healthy up 336600
+Ruf rail uf 1020
+Iuf uf 0 100n
+Rul fault uf 336600
+Ros rail om 1020
+Ios om 0 100n
+Vov om thresh 1.5m
+Rot ref op 2062.266
+Rob op 0 10011
+Ior op 0 100n
+Roh healthy op 571200
+Rotf ref of 2062.266
+Robf of 0 10011
+Iof of 0 100n
+Rol fault of 571200
+.dc Vrail 3.1 3.5 0.0001
+.meas dc uvtrip when v(up)=v(target)
+.meas dc uvrel when v(uf)=v(target)
+.meas dc ovtrip when v(thresh)=v(op)
+.meas dc ovrel when v(thresh)=v(of)
+.end

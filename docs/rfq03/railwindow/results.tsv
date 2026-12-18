@@ -1,0 +1,32 @@
+channel	trip_min_V	trip_max_V	release_min_V	release_max_V	hys_min_mV	hys_max_mV	k_max
+UV	3.1967883	3.2102202	3.2039281	3.2201875	6.8335	10.2817	0.0031540
+OV	3.3897456	3.4029578	3.3793755	3.3950474	7.5678	10.7217	0.0031159
+rail	FB_span_mV	IFB_nA	ripple_pp_mV	lo_V	hi_V	ideal_UV_half_mV	ideal_OV_half_mV	UV_spare_mV	OV_spare_mV	UV_recovery_mV	OV_recovery_mV
+owner	12	0	7.68508	3.2385403	3.3703965	9.2702	4.8018	28.3201	19.3491	18.3528	8.9790
+old	12	150	7.69054	3.2352309	3.3737225	7.6155	3.1387	25.0107	16.0231	15.0434	5.6530
+old	12	300	7.69599	3.2319215	3.3770485	5.9607	1.4757	21.7012	12.6971	11.7339	2.3270
+old	16	150	7.71771	3.2187585	3.3903201	-0.6207	-5.1600	8.5383	-0.5745	-1.4290	-10.9446
+trial	12	150	7.66283	3.2432000	3.3568628	11.6000	11.5686	32.9798	32.8828	23.0125	22.5127
+trial	12	300	7.66530	3.2416993	3.3583647	10.8497	10.8177	31.4791	31.3809	21.5118	21.0108
+aged	12	150	7.66618	3.2412313	3.3588975	10.6156	10.5512	31.0110	30.8481	21.0437	20.4780
+aged	12	300	7.66865	3.2397312	3.3604000	9.8656	9.8000	29.5110	29.3456	19.5437	18.9755
+trial	16	150	7.68999	3.2266964	3.3733864	3.3482	3.3068	16.4762	16.3592	6.5089	5.9891
+required_change	UV_mV	OV_mV
+old_unrestricted_center_same_width	0.00000	6.93467
+old_fixed_center_rail_shift	4.98932	13.97690
+old_max_FB_span_mV	trial_max_FB_span_mV	trial_max_IFB_nA	trial_max_R_tol_ppm
+8.63159	12.69786	437.9255	966.6252
+ref_budget_used_ppm	ref_load_bound_mA	aged_max_ref_ppm	aged_max_pin_nA
+519.50	0.667951	1249.7932	410.3584
+timing_rail	lo_V	hi_V
+aged	3.2412313	3.3588975
+UV_overdrive_mV	OV_overdrive_mV	UV_to_5mV_us	OV_to_5mV_us	UV_pulse_spare_mV	OV_pulse_spare_mV
+6.78834	7.02036	841.9719	819.2475	1.85749	1.69451
+aged_max_IFB_nA	min_pulse_C_nF	max_5mV_1ms_C_nF
+234.6691	138.7539	215.5654
+uvtime_spice_us	839.3246
+ovtime_spice_us	819.2438
+uvtrip_spice_V	3.208240
+uvrel_spice_V	3.215390
+ovtrip_spice_V	3.401030
+ovrel_spice_V	3.393420

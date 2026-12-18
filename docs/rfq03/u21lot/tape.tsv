@@ -1,0 +1,4 @@
+order_number	pins	spq	reel_diameter_mm	W1_mm	A0_mm	B0_mm	K0_mm	P1_mm	W_mm	pin_1
+TPS3823A-33DBVR	5	3000	178.0	9.0	3.3	3.2	1.4	4.0	8.0	Q3
+TPS3823A-33DBVR	5	3000	180.0	8.4	3.2	3.2	1.4	4.0	8.0	Q3
+TPS3823A-33DBVRG4	5	3000	178.0	9.0	3.3	3.2	1.4	4.0	8.0	Q3

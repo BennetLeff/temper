@@ -1,0 +1,96 @@
+--- a/edgeframe/receiver.h
++++ b/edgeframe/receiver.h
+@@ -44,2 +44,2 @@
+-    const int64_t shortest[4]={140,150,140,760};
+-    const int64_t longest[4]={400,420,400,1030};
++    const int64_t shortest[4]={440,160,140,440};
++    const int64_t longest[4]={690,410,390,690};
+@@ -47,2 +47,2 @@
+-        static const int64_t earliest[]={10,340,540,1490,1690};
+-        static const int64_t latest[]={240,470,800,1640,1970};
++        static const int64_t earliest[]={10,350,550,1170,1670};
++        static const int64_t latest[]={280,510,840,1350,1980};
+@@ -54 +54 @@
+-            if (o->edges && !(phase==2 ? within(period,350,750) : within(period,950,1370)))
++            if (o->edges && !(phase==2 ? within(period,360,740) : within(period,930,1330)))
+@@ -60,2 +60,3 @@
+-        ++o->edges;
+-    } else if (age>(o->edges ? longest[phase]:240)) return frame_error(o);
++        // After admission retain phases without ever wrapping back to startup.
++        if (++o->edges==9) o->edges=5;
++    } else if (age>(o->edges ? longest[phase]:280)) return frame_error(o);
+--- a/edgeframe/encoder.c
++++ b/edgeframe/encoder.c
+@@ -22,2 +22,2 @@
+-    bool bit=q->phase<350 || (q->phase>=550 && q->phase<1510);
+-    q->phase=(q->phase+1)%1710;
++    bool bit=q->phase<350 || (q->phase>=550 && q->phase<1180);
++    q->phase=(q->phase+1)%1680;
+@@ -39,0 +40 @@
++static int worst;
+@@ -61 +62,2 @@
+-    assert(q.lost && trip>=when && trip<=when+1040);
++    if (trip-when>worst) worst=trip-when;
++    assert(q.lost && trip>=when && trip<=when+709);
+@@ -67 +69 @@
+-    for(int t=2000;t<3710;t++){
++    for(int t=2000;t<3680;t++){
+@@ -75 +77,3 @@
+-    puts("3420 one-tick losses of U40 or conditioned heartbeat held through the request and detected.");
++    assert(worst==709);
++    printf("Worst delay for losses between observations: %d us.\n",worst);
++    puts("3360 one-tick losses of U40 or conditioned heartbeat held through the request and detected.");
+--- a/edgeframe/trial.c
++++ b/edgeframe/trial.c
+@@ -15 +15 @@
+-    const int nominal[]={0,350,550,1510,1710};
++    const int nominal[]={0,350,550,1180,1680};
+@@ -66 +66 @@
+-    for(int fault=2000;fault<3710;fault+=10) for(int stuck=0;stuck<2;stuck++) {
++    for(int fault=2000;fault<3680;fault+=10) for(int stuck=0;stuck<2;stuck++) {
+@@ -69,2 +69,2 @@
+-            int pos=(us-100)%1710;
+-            bool high=us>=100 && (pos<350 || (pos>=550 && pos<1510));
++            int pos=(us-100)%1680;
++            bool high=us>=100 && (pos<350 || (pos>=550 && pos<1180));
+@@ -85 +85,2 @@
+-    printf("342 permanent level faults expired within %d us on the sampled observer. Frozen input expires at 10 us.\n",max_delay);
++    assert(max_delay==700);
++    printf("336 permanent level faults expired within %d us on the sampled observer. Frozen input expires at 10 us.\n",max_delay);
+@@ -88 +89 @@
+-    edges((int[]){100,450,650,1610,1810});
++    edges((int[]){100,450,650,1280,1780});
+--- a/j16bias/bias.rs
++++ b/j16bias/bias.rs
+@@ -72,2 +72,2 @@
+-            1660.0005,
+-            1860.0005,
++            1330.0005,
++            1830.0005,
+@@ -79 +79 @@
+-                || (1660.0005..1860.0005).contains(&start);
++                || (1330.0005..1830.0005).contains(&start);
+@@ -220 +220 @@
+-    assert!(matches!(pf, 2000 | 5000) && matches!(ohm, 39000 | 47000));
++    assert!(matches!(pf, 2000 | 4000 | 5000) && matches!(ohm, 39000 | 47000));
+--- a/j16bias/drive.cir
++++ b/j16bias/drive.cir
+@@ -4 +4 @@
+-Vsend pull 0 PWL(0 3.3 150u 3.3 150.001u 0 500u 0 500.001u 3.3 700u 3.3 700.001u 0 1660u 0 1660.001u 3.3 1860u 3.3 1860.001u 0)
++Vsend pull 0 PWL(0 3.3 150u 3.3 150.001u 0 500u 0 500.001u 3.3 700u 3.3 700.001u 0 1330u 0 1330.001u 3.3 1830u 3.3 1830.001u 0 2180u 0 2180.001u 3.3)
+--- a/runproof/late.c
++++ b/runproof/late.c
+@@ -81 +81 @@
+-    for(int mode=0;mode<5;mode++)for(int at=2010;at<3720;at+=10){
++    for(int mode=0;mode<5;mode++)for(int at=2010;at<3690;at+=10){
+@@ -88 +88 @@
+-            int i=FIRST+(t%1710)/10;
++            int i=FIRST+(t%1680)/10;
+@@ -91 +91 @@
+-            if(t%1710<=290)i+=171;
++            if(t%1680<=320)i+=168;
+@@ -105 +105 @@
+-        assert(trip>=at && trip<=at+1040);
++        assert(trip>=at && trip<=at+700);
+@@ -115,0 +116 @@
++    assert(count==840 && worst==700);

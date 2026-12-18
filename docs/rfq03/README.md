@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U582
+# Temper RFQ 03 decision log · U27–U594
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -6,11 +6,11 @@
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
 
-**Keep RFQ 03 unchanged. Hold payment, allocation, substitutions and manufacture.** The [18 December stock review](lotcheck/README.md) covers fitted quantities for 109 of 110 exact codes. U14 had 32 and U34 had 78. U21 had zero against three required before loading losses. G4 remains unapproved. The [supplier questions](parts/JLC-SUPPLY.md) are unsent. The display needs a physical fit check. All diagnostic images remain INHIBITED.
+**Keep RFQ 03 unchanged. Hold payment, allocation, substitutions and manufacture.** The [18 December stock review](lotcheck/README.md) covers fitted quantities for 109 of 110 exact codes. U14 had 32 and U34 had 78. U21 had zero against three required before loading losses. [The additional U21 presentation](u21lot/README.md) had zero stock. G4 remains unapproved. The [supplier questions](parts/JLC-SUPPLY.md) are unsent. The display needs a physical fit check. All diagnostic images remain INHIBITED.
 
-**Controller rebuild in progress.** The U532 failure at U225 is still recorded. The [revised replay](replayids/README.md) restores 295 identities before filling and 379 afterward. U159 matches its pinned bytes from a saved intermediate copy. The independent controller rebuild from the original RFQ must still pass both rear copper hashes and all later checks.
+**The revised runner passed both U225 copper checks from the saved J3 stage.** [The legacy capture](replayids/README.md) reproduced both failures. Reinstating stable identities before the fill restores the original bytes. The independent run from the unmodified RFQ has matched U159. Full controller and firmware replays are still in progress.
 
-**The [compiled controller trial](sourceboard/README.md) isolates J4.1 and introduces J16.** It combines [J3 placement](j3gap/README.md), [nine U4 stencil openings](u4print/README.md), 25 part corrections and [revised feedback routing](biasroute/README.md). All nine DRC and schematic parity runs passed. The 28 isolated labels remain visible. The [rail study](railsense/README.md) cannot establish 1 ms shutdown. The [return tests](j16return/README.md) show why the feedback signal alone cannot supervise all grounds. The trial has no qualified source, harness, protection or target firmware. The original controller still routes J4.1 to logic.
+**The [compiled controller trial](sourceboard/README.md) isolates J4.1 and introduces J16.** It combines [J3 placement](j3gap/README.md), [nine U4 stencil openings](u4print/README.md), 25 part corrections and [revised feedback routing](biasroute/README.md). All nine DRC and schematic parity runs passed. The 28 isolated labels remain visible. The [new rail window](railwindow/README.md) is conditional and cannot establish 1 ms shutdown. The [revised timing](framespan/README.md) reduced sampled feedback withdrawal from 1,040 to 700 µs on the host. The [return tests](j16return/README.md) show why the feedback signal alone cannot supervise all grounds. The trial has no qualified source, harness, protection or target firmware. The original controller still routes J4.1 to logic.
 
 **Keep s57/U61 as a separate evaluation.** The [feedback study](j4hold/README.md) concerns the archived s57 design only. The [independent U61 rebuild](u61path/README.md) also reproduces a false healthy indication under the tested leakage assumption. The [source rebuild and revised-board check](integration/README.md) reproduced the corrected board and all 16 expected J4 assignments. Stage15b remains selected. Before integration, explicitly select the intended pair and review its own electrical, mechanical and protection evidence. The [fault-path replay](protection/README.md) found a gap in the reset timing evidence. The [reset history test](history/README.md) and [F2 study](coordination/README.md) explain why reset qualification and S33 remain open. The [two R130 route trials](routing/README.md) apply only to s57.
 
@@ -688,6 +688,18 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U580 · Detection | [Test five window choices against the regulator and fault bands](railsense/README.md). | The full fault endpoints and allocated transient and recovery reserves cannot all be guaranteed with the assumed accuracy. |
 | U581 · Input network | [Compare two passive U3 input changes](railsense/results.tsv). | The 100 Ω option misses a dip test. The 120 Ω and 62 kΩ model gives at least 3.151498 V UV and at most 3.463170 V OV under the stated assumptions. |
 | U582 · Limited timing | [Check the threshold crossings in ngspice](railsense/check.sh). | The passive model reaches the threshold within 671 µs on the tested steps. No end-to-end 1 ms guarantee or component change follows. |
+| U583 · U21 identity | [Separate base parts from aliases](u21lot/README.md). | DBVR.A adds no ordering route. The former DBVT carrier is obsolete. Do not pool non-A or G4 stock. |
+| U584 · U21 quantity | [Look up the exact Digi-Reel SKU](u21lot/observations.tsv). | 296-37124-6-ND matches the part. No stock was available at the lookup. The deficit stays at three before losses. |
+| U585 · Lot dimensions | [Size the strip from explicit inputs](u21lot/check.sh). | Twelve controls fail. Leader and trailer length cannot make up for missing devices. |
+| U586 · J11 contacts | [Reconcile the fixture and monitor contacts](fixturemap/contacts.tsv). | J11.3 shares IO0 and the I²C clock. J11.4 carries UART TX. The trial comment patch leaves firmware tokens unchanged. |
+| U587 · USB polarity | [Verify each line independently](fixturemap/verify_controller.py.patch). | Seven displaced, swapped or absent USB connections passed the old combined check. All seven now fail. |
+| U588 · Fixture reach | [Compare both PCB copies](fixturemap/README.md). | Ten contacts and three guide holes agree. USB_DP has 0.789245 mm to the nearest via copper. Verify the actual clip and wiring. |
+| U589 · Detector precision | [Compute the allowed threshold intervals](railwindow/README.md). | The original regulator under assumed feedback loading leaves only ±3.139 mV symmetric OV error at the best center. |
+| U590 · Conditional redesign | [Exercise 2,048 channel corners](railwindow/results.tsv). | The changed feedback divider and two comparator channels retain 31.01 and 30.85 mV in the aged model. The required feedback-current bound is unverified. |
+| U591 · Overdrive | [Check the passive filter separately](railwindow/check.sh). | The filter reaches 5 mV overdrive within 842 µs under the trial bounds. Neither comparator delay nor withdrawal is established. |
+| U592 · Launch timing | [Separate permit arrival from transmitter qualification](framespan/windows.c). | Both original delays can be 50 µs. The old format accepts 378,494 of 499,392 cases in this expanded test. |
+| U593 · Duty split | [Change the second HIGH and LOW to 630 and 500 µs](framespan/timing.patch). | All 499,392 matching cases pass. Neither observer admits the other format on the grid. Require coordinated revision and independent withdrawal. |
+| U594 · Running faults | [Compare twelve simulations with the receiver and run the host binding](framespan/README.md). | The 840 sampled trips took at most 700 µs. Loss between samples reached 709 µs in the separate logic model. A fault during release remains exposed. |
 
 ## Revision identities
 

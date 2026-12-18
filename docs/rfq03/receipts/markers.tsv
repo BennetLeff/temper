@@ -375,3 +375,6 @@ controller	1	U536 verified byte-identical U159 copper and 379 generated item ide
 controller	1	U537 verified all 379 regenerated identities, 378 reordered items and 17 negative controls.
 controller	1	U546 verified the BIAS_GOOD_RB reroute. Manufacturing remains on hold.
 controller	1	U555 verified the fitted bypasses and rejected ten controls. J4 and manufacturing remain on hold.
+u21lot	1	U585 verified exact U21 carrier identities and lot sizing. Twelve controls rejected. Procurement and manufacturing remain on hold.
+fixturemap	1	U588 verified the J11 fixture map and comment-only firmware correction. No device or manufacturing release.
+framespan	1	U594 verified 499392 startup cases and 840 simulated trips. No target, shutdown or release claim.

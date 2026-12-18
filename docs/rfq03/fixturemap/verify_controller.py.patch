@@ -1,0 +1,16 @@
+--- a/tools/verify_controller.py
++++ b/tools/verify_controller.py
+@@ -1386,0 +1387,5 @@
++    # Preserve polarity and the exact J11 contact numbers. A shared union of the
++    # two USB nets also accepts a missing leg or a swapped pair.
++    en_pin = nl.net_of(next(r for r, mp in nl.mpn.items() if mp == MCU_MPN), "3")
++    expected = [V3, en_pin, gm[0], gm[43], GND, gm[19], gm[20], GND, "p9", "p10"]
++    actual = [nl.net_of("J11", p) for p in range(1, 11)]
+@@ -1388,2 +1393,5 @@
+-              len(dbg) == 1 and {nl.mpn[r] for r, _ in nl.nets[gm[19]] + nl.nets[gm[20]]} >= {"TC2050-IDC-NL-LAND"}
+-              and "Tag-Connect_TC2050-IDC-NL" in nl.footprint.get(dbg[0], ""), dbg)
++              dbg == ["J11"] and actual == expected and None not in actual
++              and len(set(actual)) == 9 and gm[44] not in actual
++              and all(len(nl.nets[name]) == 2 for name in (gm[19], gm[20], gm[43]))
++              and all(len(nl.nets[name]) == 1 for name in ("p9", "p10"))
++              and "Tag-Connect_TC2050-IDC-NL" in nl.footprint.get("J11", ""), actual)

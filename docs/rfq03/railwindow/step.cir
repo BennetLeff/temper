@@ -1,0 +1,27 @@
+U591 Independent pre-trip circuits held healthy to examine 5 mV overdrive
+Vu ur 0 PWL(0 3.3588975 1u 3.3588975 1.001u 3.190)
+Vru ru 0 4.091904
+Rtu ru uref 2789.0646
+Rbu uref 0 9989
+Iru uref 0 100n
+Vdu ur hu -50m
+Rsu ur pu 1020
+Rhu hu pu 323400
+Iu pu 0 -100n
+Cu pu 0 181.5n
+Bdu du 0 V=v(uref)-0.0015-v(pu)
+Vo orail 0 PWL(0 3.2412313 1u 3.2412313 1.001u 3.410)
+Vro ro 0 4.100096
+Rto ro oref 2057.734
+Rbo oref 0 10011
+Iro oref 0 -100n
+Vdo orail ho -50m
+Rso orail mo 1020
+Rho ho oref 548800
+Io mo 0 100n
+Co mo 0 181.5n
+Bdo od 0 V=v(mo)-v(oref)-0.0015
+.tran 0.1u 1m
+.meas tran uvtime TRIG v(ur) val=3.27444875 fall=1 TARG v(du) val=0.005 rise=1
+.meas tran ovtime TRIG v(orail) val=3.32561565 rise=1 TARG v(od) val=0.005 rise=1
+.end
