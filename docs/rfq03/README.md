@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U621
+# Temper RFQ 03 decision log · U27–U628
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -12,7 +12,7 @@
 
 **Use the [shifted controller](reviewpair/README.md) for the next fit review.** [Moving D2 and D4](tailmove/README.md) improves both straight-tail examples from 0.991125 to 1.071125 mm. All 32 modeled rear clearances exceed 1 mm under the stated limits. The [new post sections](j3posts/README.md) also explain why the uninstalled solid models cannot prove seating. Confirm the actual parts, installed shape, pitch, finished bores and solder.
 
-**The [new startup comparison](pulseguard/README.md) reproduces false admission.** The [reordered timing](phaseorder/README.md) rejects the 2 µs pulse that defeats the earlier observer. A 40 µs pulse can still complete the missing final rise. The [rail study](railbudget/README.md) shortens one modeled delay, but neither trial demonstrates independent physical shutdown.
+**The [earlier feedback cutoff](earlyframe/README.md) rejects the [40 and 72 µs failures](pulseguard/README.md) in simulation.** [Four short pulses](pulsetrain/README.md) can still complete a missing final rise. The timing variants can accept each other’s traffic. A hypothetical input threshold improves rejection but leaves other false admissions. The [rail study](railbudget/README.md) shortens one modeled delay. No trial establishes independent physical shutdown.
 
 **The [compiled controller trial](sourceboard/README.md) isolates J4.1 and introduces J16.** It combines [J3 placement](j3gap/README.md), [nine U4 stencil openings](u4print/README.md), 25 part corrections and [revised feedback routing](biasroute/README.md). All nine DRC and schematic parity runs passed. The 28 isolated labels remain visible. The [new rail window](railwindow/README.md) is conditional and cannot establish 1 ms shutdown. The [revised timing](framespan/README.md) reduced sampled feedback withdrawal from 1,040 to 700 µs on the host. The [return tests](j16return/README.md) show why the feedback signal alone cannot supervise all grounds. The trial has no qualified source, harness, protection or target firmware. The original controller still routes J4.1 to logic.
 
@@ -731,6 +731,13 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U619 · Missing last rise | [Hold the sink closed and impose one 2 µs pulse](pulseguard/pulse.cir). | U593 admits a false start in 11 of 101 simulated switching thresholds with 1,052 pF and 10 with 1,152 pF. The undisturbed cases fail as required. |
 | U620 · Recovery | [Bound the falling transition at four times](pulseguard/recovery.rs). | At 48 µs after forcing ends, all 921,600 sampled corners clear the modeled LOW threshold by at least 1.038 mV. This assumes an effective sink and no further disturbance. |
 | U621 · Keep the failure case | [Test the 1,930 µs edge deadline](pulseguard/README.md). | U612 rejects 2 and 22 µs pulses but admits 40 and 72 µs cases. The 40 µs pulse ends over 31 µs before the decision. Keep shutdown independent. |
+| U622 · Earlier cutoff | [Compare 600/410/330/200 µs](earlyframe/grid.rs). | The latest final rise moves to 1,870 µs. This gives a 130 µs recovery interval but reduces rise-interval separation to 90 µs. |
+| U623 · Timing ambiguity | [Test both directions of format mismatch](earlyframe/README.md). | Either receiver can accept 1,024 periods from the other transmitter. Timing alone cannot identify the pair. |
+| U624 · Expiry | [Replay the earlier cutoff](earlyframe/results.txt). | Both 499,392-case profiles pass, and 770 simulated trips latch by 670 µs. A held HIGH can still pass startup. |
+| U625 · Missing rise | [Test the long-pulse cases](pulsetrain/results.txt). | A single pulse through 82 µs is rejected under the stated model. Earlier onset of a 132 µs pulse increases admissions to 96 of 101 thresholds without the extra pin load. |
+| U626 · Stored charge | [Distinguish one end reading from 14 successive samples](pulsetrain/sample.c). | Four 2 µs pulses 40 µs apart can be mistaken for a sustained HIGH. A 60% threshold rejects this case and still admits the valid control. |
+| U627 · Repeated pulse limit | [Compare 921,600 corners per spacing](pulsetrain/bounds.rs). | The largest peak is 52.541% of the rail at 40 µs spacing and 60.839% at 20 µs. Independent ngspice peaks agree within 10 µV. |
+| U628 · Sample timing | [Check recovery before the next sample](pulsetrain/README.md). | After 10 µs the 20 µs train falls below 57.503% of supply. The rejection argument requires a working sink, known initial charge, 2 µs pulse limit and a memoryless 60% threshold. |
 
 ## Revision identities
 

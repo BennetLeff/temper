@@ -1,0 +1,34 @@
+Pulse train during a missing edge, U566 adverse falling mask 52
+.global supply permit low
+Vdd supply 0 3
+Vbridge permit 0 3
+Vlow low 0 0.1
+.model force sw(Ron=0.001 Roff=1e14 Vt=1.5)
+.subckt pair trigger pin
+Rup supply wire 12830.4
+Rbridge permit wire 39k
+Iw 0 wire 1u
+Rsink wire low 2029.6
+Sforce supply wire trigger 0 force
+R124 wire pin 9900
+R123 pin 0 1.01meg
+Ip 0 pin 50n
+C97 pin 0 952p
+Cwire wire 0 4n
+.ends
+V20 a 0 PULSE(0 3 10u 1n 1n 1.999u 20u)
+V30 b 0 PULSE(0 3 10u 1n 1n 1.999u 30u)
+V40 c 0 PULSE(0 3 10u 1n 1n 1.999u 40u)
+X20 a p20 pair
+X30 b p30 pair
+X40 c p40 pair
+.options reltol=1e-9 abstol=1e-14
+.tran .01u 1m 0 .01u
+.control
+run
+meas tran peak20 max v(p20) from=850u to=990u
+meas tran peak30 max v(p30) from=850u to=990u
+meas tran peak40 max v(p40) from=850u to=990u
+quit
+.endc
+.end

@@ -1,0 +1,37 @@
+Grid with rise by 1870 and fall by 2350 us: 606 long-first, 0 short-first. Best gap 90 us at 10 schedules.
+Ties [[510, 500, 330, 200], [520, 490, 330, 200], [530, 480, 330, 200], [540, 470, 330, 200], [550, 460, 330, 200], [560, 450, 330, 200], [570, 440, 330, 200], [580, 430, 330, 200], [590, 420, 330, 200], [600, 410, 330, 200]].
+Smallest maximum width among ties: 630 us at [570, 440, 330, 200].
+Latest minimum fall among ties: [600, 410, 330, 200], maximum width 660 us.
+Latest rise 1869.40, earliest next fall 2118.60 us.
+Common delay ceiling from each fixed edge gate in 0.01 us: [3600, 3000, 3590, 3260, 3060, 3460].
+First disjoint elapsed-time bound after 14 full periods: 21960 vs 21990 us.
+U479 rejected the replacement in both 499392-case sweeps.
+U593 rejected the replacement in both 499392-case sweeps.
+U612 receiving U622 with 0 us common: 144398 admissions, 115544 through sixth edge of 499392.
+U612 receiving U622 with 30 us common: 180974 admissions, 139261 through sixth edge of 499392.
+U612 also admits 1024 periods of the other long-first format.
+U622 receiving U612 with 0 us common: 189658 admissions, 152240 through sixth edge of 499392.
+U622 receiving U612 with 30 us common: 132638 admissions, 103252 through sixth edge of 499392.
+U622 also admits 1024 periods of the other long-first format.
+Recovery sampled at 1990 or 2000 prevents admission. At 2010 the earlier admission survives until that sample.
+First post-admission fall accepted through 2350 us; missing or one tick late expires at 2360 us.
+Replacement accepts 499392 original and 499392 stressed starts through the sixth edge. U479 and U593 rejected.
+65535 phase wraps preserved; stale capture and first omitted tick rejected.
+First post-admission fall accepted through 2320 us; missing or one tick late expires at 2330 us.
+Tighter fall gate accepts all 499392 original-delay cases but rejects the stressed late fall.
+51 launch delays accepted. Late launch and idle stuck high denied.
+Worst delay for losses between observations: 619 us.
+3080 one-tick losses of U40 or conditioned heartbeat held through the request and detected.
+SPICE channel 0: 101 of 101 thresholds accepted.
+SPICE channel 1: 101 of 101 thresholds accepted.
+SPICE channel 2: 0 of 101 thresholds accepted.
+SPICE channel 3: 0 of 101 thresholds accepted.
+SPICE channel 4: 0 of 101 thresholds accepted.
+4896 start, clock and independent edge-delay combinations accepted.
+401 unknown, 401 epoch and 401 duplicate-time mutations rejected. 196 PERMIT dropouts rejected.
+202 level or single-rise inputs and 19900 fixed-period inputs rejected.
+308 permanent level faults expired within 670 us on the sampled observer. Frozen input expires at 10 us.
+Exact imitation and late held-high remain indistinguishable at admission.
+12 traces verified at 101 switching thresholds on each of five channels.
+All 20 prior handoff results reproduced, including the exposure during release.
+Serial monitor: 770 trips, 670 us latest observed withdrawal, no repeat start.
