@@ -1,0 +1,10 @@
+--- a/ui_esp32.c
++++ b/ui_esp32.c
+@@ -500,3 +500,2 @@
+         uint8_t diag_raw = 0xFFu;
+-            s_ui.entry_us = 0;
+         bool diag_raw_ok = false, controls_ok = false;
+@@ -509,2 +508,3 @@
+             s_ui.sampling = true;
++            s_ui.entry_us = 0;
+             portEXIT_CRITICAL(&s_mux);

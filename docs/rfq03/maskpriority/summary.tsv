@@ -1,0 +1,5 @@
+face	layer	local_nm	nominal	union	peak	added_at_peak	lost_at_peak	angle_udeg	u_nm	v_nm
+F	Mask	25000	166	373	357	192	1	-52	35011	35640
+F	Paste	25000	154	361	345	192	1	-52	35011	35640
+B	Mask	50000	0	2	2	2	0	40496	-37722	-32814
+B	Paste	50000	0	2	2	2	0	40496	-37722	-32814

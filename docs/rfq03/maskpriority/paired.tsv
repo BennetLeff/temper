@@ -1,0 +1,5 @@
+face	layer	x_nm	y_nm	net	nominal_pad	second_pad	miss_nm	hit_nm	angle_udeg	u_nm	v_nm
+F	Mask	172451000	63307000	selv_gnd	U8.2	U8.3	21728	21777	-1	-8925	-49195
+F	Mask	207700000	37800000	refin_n	U30.7	U30.6	-	0	0	30000	-40000
+F	Paste	172451000	63307000	selv_gnd	U8.2	U8.3	21728	21777	-1	-8925	-49195
+F	Paste	207700000	37800000	refin_n	U30.7	U30.6	-	0	0	30000	-40000

@@ -1,0 +1,18 @@
+--- a/ui_esp32.c
++++ b/ui_esp32.c
+@@ -524,3 +524,14 @@
+             if (!ipol_ok || polarity != 0) ui_latch_stop();
+-            bool ok = gpio_ok && iodir_ok && iodir == UI_EXP_IODIR && ipol_ok && polarity == 0;
++            /* Host trial. Keep either observed low, even on disagreement.
++             * This is the same pin and bus. Never count two release polls. */
++            uint8_t again = 0xff;
++            bool again_ok = exp_read(MCP23S08_GPIO, &again);
++            if (!again_ok || !(again & UI_BIT_BTN_STOP)) {
++                if (again_ok) {
++                    raw &= (uint8_t)~UI_BIT_BTN_STOP;
++                    s_deb.stable &= (uint8_t)~UI_BIT_BTN_STOP;
++                }
++                ui_latch_stop();
++            }
++            bool ok = gpio_ok && again_ok && iodir_ok && iodir == UI_EXP_IODIR && ipol_ok && polarity == 0;
+             /* A live inverted input could hide Stop. Treat it as a loss immediately. */

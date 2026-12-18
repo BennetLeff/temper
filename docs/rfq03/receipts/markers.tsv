@@ -305,3 +305,7 @@ entryage	1	U397 verified button handoff expiry, mid-poll vetoes, fresh retries a
 panpath	1	U400 verified unbound startup, mock pan entry, 501 native checks and the disabled pulse path.
 requestguard	1	U406 verified four host replays with the combined button, Stop and blower changes.
 retrybuild	1	U407 matched both U394 link maps at the pan detector and blower refusal checks.
+stopread	1	U410 verified both Stop reads, pin timing, lock coverage and inhibited power. Host only.
+panfault	1	U413 compared detector loss against valid absence in four states with the power service unbound.
+panreturn	1	U419 verified replacement timing, interrupted confidence and detector edge controls. Host only.
+controller	1	U416 verified all 1335 via sites, 377 reachable opening pairs and six U4 tangencies at 30 um.

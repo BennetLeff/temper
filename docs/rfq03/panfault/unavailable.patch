@@ -1,0 +1,80 @@
+--- a/components/control/pan_detect.c
++++ b/components/control/pan_detect.c
+@@ -172 +172 @@
+-        return PAN_ABSENT;
++        return PAN_UNAVAILABLE;
+@@ -177 +177 @@
+-        return PAN_ABSENT;
++        return PAN_UNAVAILABLE;
+@@ -185 +185,2 @@
+-    return PAN_ABSENT;
++    if (result == PAN_DETECT_NONE || result == PAN_DETECT_NON_FERROUS) return PAN_ABSENT;
++    return PAN_UNAVAILABLE;
+--- a/components/control/pan_detect.h
++++ b/components/control/pan_detect.h
+@@ -46 +46,2 @@
+-    PAN_PRESENT
++    PAN_PRESENT,
++    PAN_UNAVAILABLE
+@@ -105 +106 @@
+- * Wrapper that returns simple present/absent based on pan_detect_run()
++ * Preserve unavailable inputs separately from a valid negative reading.
+@@ -107 +108 @@
+- * @return PAN_PRESENT if ferrous pan detected, PAN_ABSENT otherwise
++ * @return PAN_PRESENT, PAN_ABSENT, or PAN_UNAVAILABLE on detector failure
+--- a/main/state_handlers.c
++++ b/main/state_handlers.c
+@@ -11,0 +12 @@
++#include "../components/control/pan_detect.h"
+@@ -136,5 +136,0 @@
+-/* Pan detection stubs */
+-typedef enum { PAN_ABSENT, PAN_PRESENT } pan_status_t;
+-extern pan_status_t detect_pan_presence(void);
+-extern float get_pan_impedance(void);
+-
+@@ -167,0 +164,14 @@
++
++/* Host trial. A failed observation ends this request even if the next
++ * observation would be positive. Do not enter automatic pan replacement. */
++static bool read_pan_or_stop(pan_status_t *status, system_state_t next)
++{
++    *status = detect_pan_presence();
++    if (*status == PAN_PRESENT || *status == PAN_ABSENT) return true;
++    sm_get_context()->pan_detect_confidence = 0;
++    sm_get_context()->initial_pan_impedance = 0.0f;
++    profile_init_status(&sm_get_context()->profile);
++    show_message_then_transition("PAN SENSOR", next);
++    watchdog_feed();
++    return false;
++}
+@@ -382 +392,2 @@
+-    pan_status_t result = detect_pan_presence();
++    pan_status_t result;
++    if (!read_pan_or_stop(&result, STATE_IDLE)) return;
+@@ -478 +489,3 @@
+-    if (detect_pan_presence() == PAN_ABSENT) {
++    pan_status_t pan;
++    if (!read_pan_or_stop(&pan, STATE_COOLDOWN)) return;
++    if (pan == PAN_ABSENT) {
+@@ -598,0 +612,5 @@
++
++    /* Resolve detector failure before a new profile or power command.
++     * Retain the existing debounce for valid negative observations. */
++    pan_status_t pan;
++    if (!read_pan_or_stop(&pan, STATE_COOLDOWN)) return;
+@@ -654 +672 @@
+-    if (detect_pan_presence() == PAN_ABSENT) {
++    if (pan == PAN_ABSENT) {
+@@ -718 +736,3 @@
+-    if (detect_pan_presence() == PAN_PRESENT) {
++    pan_status_t pan;
++    if (!read_pan_or_stop(&pan, STATE_COOLDOWN)) return;
++    if (pan == PAN_PRESENT) {
+--- a/main/state_machine.c
++++ b/main/state_machine.c
+@@ -121,5 +120,0 @@
+-/* Pan detection stubs */
+-typedef enum { PAN_ABSENT, PAN_PRESENT } pan_status_t;
+-extern pan_status_t detect_pan_presence(void);
+-extern float get_pan_impedance(void);
+-

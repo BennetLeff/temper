@@ -1,0 +1,53 @@
+--- a/main/state_handlers.c
++++ b/main/state_handlers.c
+@@ -718,0 +719 @@
++    sm_get_context()->pan_detect_confidence = 0;
+@@ -735 +736,8 @@
+-    /* Check if pan replaced */
++    /* Reject a late observation even if the detector itself consumed the
++     * last of the replacement window. The clock is modulo 2^32 ms. */
++    const uint32_t start = sm_get_context()->state_entry_time;
++    const uint32_t limit = sm_get_context()->countdown_timer_ms;
++    if ((uint32_t)(get_time_ms() - start) >= limit) {
++        transition_to(STATE_COOLDOWN);
++        return;
++    }
+@@ -739,7 +747,5 @@
+-        /* Verify impedance matches (within 10%) */
+-        float current_impedance = get_pan_impedance();
+-
+-        /* Guard against division by zero */
+-        if (sm_get_context()->initial_pan_impedance <= 0.0f) {
+-            /* No valid initial impedance - accept any pan */
+-            transition_to(STATE_PREHEAT);
++        const float reference = sm_get_context()->initial_pan_impedance;
++        const float measured = get_pan_impedance();
++        if (!isfinite(reference) || reference <= 0.0f ||
++            !isfinite(measured) || measured <= 0.0f) {
++            show_message_then_transition("PAN SENSOR", STATE_COOLDOWN);
+@@ -748,10 +754 @@
+-
+-        float impedance_error = fabsf(current_impedance - sm_get_context()->initial_pan_impedance) /
+-                               sm_get_context()->initial_pan_impedance;
+-
+-        if (impedance_error < 0.10f) {
+-            /* Same pan: resume heating */
+-            transition_to(STATE_PREHEAT);
+-            return;
+-        } else {
+-            /* Different pan detected */
++        if (fabsf(measured - reference) / reference >= 0.10f) {
+@@ -760,0 +758,3 @@
++        ++sm_get_context()->pan_detect_confidence;
++    } else {
++        sm_get_context()->pan_detect_confidence = 0;
+@@ -762,3 +762 @@
+-
+-    /* Check timeout */
+-    if (sm_get_context()->state_duration > sm_get_context()->countdown_timer_ms) {
++    if ((uint32_t)(get_time_ms() - start) >= limit) {
+@@ -767,0 +766,4 @@
++    if (sm_get_context()->pan_detect_confidence >= PAN_CONFIDENCE_REQUIRED) {
++        transition_to(STATE_PREHEAT);
++        return;
++    }
