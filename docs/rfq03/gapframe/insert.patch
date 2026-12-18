@@ -1,0 +1,13 @@
+--- a/skew.h
++++ b/skew.h
+@@ -1 +1,2 @@
++#include "gap.h"
+ // Same two-pole model. Bound each make/break transition by the two
+@@ -23,2 +24,3 @@
+     state falling=propagate(high,floor,325.7);
++    gap(n,low,high,off,floor,ceiling,rising,falling);
+     inside(rising,(box){low.dc,ceiling});
+@@ -66,2 +68,3 @@
+ static void summary(void) {
++    report_gap();
+     limits *r=&spread.bound;

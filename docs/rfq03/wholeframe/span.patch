@@ -1,0 +1,6 @@
+--- a/receiver.h
++++ b/receiver.h
+@@ -53,2 +53,3 @@
+             const int64_t period=s.us-o->last_rise;
++            if (o->edges==4 && !within(period,910,950)) return frame_error(o);
+             if (o->edges && !(phase==2 ? within(period,340,720) : within(period,730,1130)))

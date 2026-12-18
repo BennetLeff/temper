@@ -1,0 +1,4 @@
+U659 reproduced seven P14 cache cases. At 50001 us the cached HIGH expires independently of RESET.
+U660 verified inclusive timing limits, 1600 and 2000 ms, and eight outside or uncertain cases.
+U660 matched 13500 interval triples to direct enumeration. Disjoint RESET requirements rejected.
+U661 rejected 13 unqualified and 25 malformed or incomplete records.

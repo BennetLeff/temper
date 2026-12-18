@@ -1,0 +1,111 @@
+--- a/trace.cjs
++++ b/trace.cjs
+@@ -8,3 +8,4 @@
+ const serial=1910, shunt=49.9, end=330000;
+-const slots=[320,520,900,1300,...Array.from({length:20},(_,i)=>1800+10*i)];
++assert(parallel);
++const slots=[320,520,900,1300,...Array.from({length:21},(_,i)=>1790+10*i)];
+ const released=t=>t!==520 && t!==1300;
+@@ -20,2 +21,3 @@
+     oneAndForce:tests.U655, commonDrive:[], lossAt1999:[], sharedBreak:[],
++    stuckEnd:[],stuckEndAndBreak:[],allDrive:[],lossAt1989:[],
+ });
+@@ -23,6 +25,10 @@
+ // spans the contact, including its modeled offset. Return node idealized.
+-function branch(closed,kind,final) {
++function branch(closed,kind,final,gap=false) {
+     const sense=(kind==='shorted'?0:shunt);
+     if(kind==='broken' && final)return {r:Infinity,bias:0,sense};
+-    const eol=kind==='noEnd'?Infinity:end;
++    // Normally open resistor path. Independent command agrees with
++    // release except in the deliberate 23 us absence and named faults.
++    const activeEnd=['stuckEnd','stuckEndAndBreak'].includes(kind) ||
++        (kind!=='noEnd' && (!closed || (final && kind==='allDrive')) && !gap);
++    const eol=activeEnd?end+1:Infinity;
+     if(parallel){
+@@ -32,3 +38,3 @@
+         if(final && (kind==='contactOpen'||kind==='oneAndForce'))count=1;
+-        if(final && (kind==='commonDrive'||kind==='sharedBreak'))count=0;
++        if(final && ['commonDrive','sharedBreak','stuckEndAndBreak','allDrive'].includes(kind))count=0;
+         const active=count/(3900+1);
+@@ -70,4 +76,6 @@
+         const last=t>=1590*ticks;
+-        const lost=kind==='lossAt1999' && t===1999.5*ticks;
+-        if(lost || t===50*ticks || edges[0]===t || forces[0]?.[0]===t){
++        const gap=t>=1942*ticks && t<1965*ticks;
++        const lost=(kind==='lossAt1999' && t===1999.5*ticks) ||
++                   (kind==='lossAt1989' && t===1989.5*ticks);
++        if(lost || t===1942*ticks || t===1965*ticks || t===50*ticks || edges[0]===t || forces[0]?.[0]===t){
+             if(t===50*ticks)permit=3;
+@@ -76,3 +84,3 @@
+                 closed=!closed;
+-                if(last && !['intact','contactOpen','shorted','noEnd','lossAt1999'].includes(kind))closed=true;
++                if(last && !['intact','contactOpen','shorted','noEnd','lossAt1999','lossAt1989','stuckEnd'].includes(kind))closed=true;
+                 if(kind==='stuckOn')closed=true;
+@@ -81,6 +89,6 @@
+             if(forces[0]?.[0]===t)drive=forces.shift()[1];
+-            actual=branch(closed,kind,last);
++            actual=branch(closed,kind,last,gap);
+             // Disturbance injects precisely I_closed(W)-I_open(W) into
+             // the wire, restoring the intact trajectory at both voltages.
+-            const effective=last && kind==='cancellation'?branch(false,kind,true):actual;
++            const effective=last && kind==='cancellation'?branch(false,kind,true,gap):actual;
+             model=advance(pf,permit,effective,drive);
+@@ -88,3 +96,3 @@
+         if(kind==='cancellation' && last){
+-            const inject=(v.w-actual.bias)/actual.r-v.w/branch(false,kind,true).r;
++            const inject=(v.w-actual.bias)/actual.r-v.w/branch(false,kind,true,gap).r;
+             assert(inject>0);
+@@ -105,11 +113,3 @@
+ // or out-of-sequence pair invalidates the trial. This is additional evidence.
+-function qualifies(rows) {
+-    return Array.isArray(rows) && rows.length===slots.length && slots.every((us,i)=>{
+-        const r=rows[i];
+-        if(!r || typeof r!=='object')return false;
+-        if(r.us!==us || r.coherent!==true || !Number.isFinite(r.wire) || !Number.isFinite(r.uv))return false;
+-        if(released(r.us))return r.wire>=1.8 && r.uv>=150 && r.uv<=1000;
+-        return r.uv>=2000;
+-    });
+-}
++const {qualifies}=require('./window.cjs');
+ function edges(pin,level,interval) {
+@@ -147,7 +147,2 @@
+         assert.equal(qualifies(rows.map(r=>({...r,wire:r.wire+w,uv:r.uv+v}))),pass);
+-    for(const r of rows){
+-        if(released(r.us) && (r.wire+.06<1.8 || r.uv+100<150 || r.uv-100>1000))return assert(!pass);
+-        if(!released(r.us) && r.uv+100<2000)return assert(!pass);
+-    }
+-    assert(pass);
+ }
+@@ -156,3 +151,3 @@
+     for(let i=0;i<rows.length;i++){
+-        for(const patch of [{us:rows[i].us+1},{coherent:false},{wire:NaN},{uv:NaN},{uv:0},{uv:released(rows[i].us)?1001:1999}]){
++        for(const patch of [{us:rows[i].us+1},{coherent:false},{wire:NaN},{uv:NaN},{uv:175},{uv:released(rows[i].us)?1001:1999}]){
+             assert(!qualifies(rows.map((r,j)=>i===j?{...r,...patch}:r))); n++;
+@@ -164,5 +159,5 @@
+     assert(!qualifies(sparse) && !qualifies(rows.concat(rows[0])) && !qualifies(null));
+-    assert.equal(n,168);
++    assert.equal(n,175);
+ }
+-console.log(parallel?'Two 3900 ohm normally closed branches':'One 1910 ohm branch');
++console.log(parallel?'Two 3900 ohm branches with a switched end resistor':'One 1910 ohm branch');
+ console.log('pF\tinput\ttimed_counted\tspan\tpaired\treturn\tfirst_final_uV');
+@@ -175,6 +170,6 @@
+         const pass=name==='intact'||(!parallel && name==='contactOpen') ||
+-            ['commonDrive','sharedBreak','lossAt1999'].includes(name);
++            ['allDrive','lossAt1999'].includes(name);
+         assert.equal(qualifies(rows),pass);
+         bounds(rows,pass);
+-        if(['commonDrive','sharedBreak'].includes(name)||(!parallel && name==='contactOpen')||
++        if(name==='allDrive'||(!parallel && name==='contactOpen')||
+            name==='cancellation'||name==='intact'){
+@@ -185,2 +180,4 @@
+         }
++        if(['sharedBreak','commonDrive','stuckEnd','stuckEndAndBreak'].includes(name))
++            assert.deepEqual(outcome,[101,101,9]);
+         if(name==='lossAt1999'){
+@@ -194,3 +191,3 @@
+ }
+-console.log('342 timing, integrity and reading controls denied.');
++console.log('356 timing, integrity and reading controls denied.');
+ if(parallel)console.log('Loss at 1999.5 us survives the last planned reading. At 2000 us the modeled shunt exceeds the HIGH limit.');

@@ -1,0 +1,44 @@
+3686400 networks, 11059200 two-cycle replays, 132710400 transitions.
+Peak initial LOW 0.20075110, minimum HIGH 0.83655090 rail.
+Rise 1.435154..169.867225 us, fall 1.438655..50.666901 us.
+Slew lower bound 21.500179 us, 0 negative coefficients.
+Settled-pair lag 0.075528701 us.
+Latest replayed 23% crossing 55.070456 us.
+edge   sample_us    following_width_us
+1        10.. 310    150..390
+2       330.. 520    140..380
+3       530.. 840    250..490
+4       960..1160    440..680
+5      1450..1780    420..660
+6      2040..2270    270..510
+Nominal 530 us interval 350..710 us.
+Nominal 930 us interval 750..1110 us.
+Nominal 630 us interval 570..690 us.
+Fixed threshold inter-rise span 910..950 us.
+Third fall in nominal-rate 23% control 55.026074 us.
+14745600 paired third intervals with 23 us nominal end interruption.
+At earliest gap, wire >= 0.8551457 and pin >= 0.8375209 rail.
+Max extra voltage at restoration, wire 127.908043 mV and pin 100.839310 mV.
+Max residual on pin at fall 2862.054169 uV and next rise 0.000003 uV.
+Slowest paired 24% fall 50.669253 us.
+Mixed modes, all transitions complete in 1 us, 3686400 networks.
+Rise 1.419264..170.919166 us, fall 1.435986..52.183219 us.
+End of skew: LOW at most 0.2245999, HIGH at least 0.7859729 rail.
+Wire HIGH after 183 us at least 0.8038025, LOW after 53 us at most 0.2106904 rail.
+Fixed threshold delay difference at most 2.8575055 us.
+edge   sample_us    following_width_us
+1        10.. 310    150..390
+2       330.. 520    140..380
+3       530.. 840    250..490
+4       960..1160    440..680
+5      1450..1780    420..660
+6      2040..2270    270..510
+Nominal 530 us interval 350..710 us.
+Nominal 930 us interval 740..1120 us.
+Nominal 630 us interval 570..690 us.
+Fixed threshold inter-rise span 910..950 us.
+24 observation apertures within fixed contact phases.
+Mixed-mode passive rise >= 19.308327 us before timestamp error.
+At 320 us shunt 415.880 uV, delayed end branch 0 uV. Pin 0.936253 and 0.959870 rail.
+First fall with 0 us open interval 513.944127 us, sampled 520 us.
+First fall with 10 us open interval 524.019296 us, sampled 530 us.

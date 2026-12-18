@@ -1,0 +1,16 @@
+fixture	window	budget	result	rows	bound_pm	leaves
+centered	all	256	WITNESS	6	22451446	0
+rotated	zero	256	EXCLUDED	6	0	6
+rotated-J3	small	256	WITNESS	1	152662	0
+rotated-J7	small	256	EXCLUDED	1	0	1
+rotated-J9	small	256	WITNESS	1	152661	0
+rotated-J10	small	256	WITNESS	1	3995915	0
+rotated-J12	small	256	WITNESS	1	3995915	0
+rotated-J15	small	256	EXCLUDED	1	0	3
+rotated	all	2	UNRESOLVED	6	20449451	12
+rotated	all	256	WITNESS	6	20448827	0
+turn	all	256	WITNESS	6	22451447	0
+hole2	all	256	EXCLUDED	6	0	146
+small	all	256	EXCLUDED	6	0	12
+bent	all	256	EXCLUDED	6	0	12
+tangent	zero	256	UNRESOLVED	6	1	6

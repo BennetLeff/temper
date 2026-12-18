@@ -1,0 +1,29 @@
+1843200 networks, 5529600 two-cycle replays, 66355200 transitions.
+Peak initial LOW 0.19971686, minimum HIGH 0.86659906 rail.
+Rise 1.445339..152.313330 us, fall 1.886543..50.688598 us.
+Slew lower bound 20.359884 us, 0 negative coefficients.
+Settled-pair lag 0.076025333 us.
+Latest replayed 23% crossing 54.952028 us.
+edge   sample_us    following_width_us
+1        10.. 290    170..390
+2       330.. 520    140..360
+3       530.. 820    270..490
+4       960..1160    440..660
+5      1450..1760    440..660
+6      2050..2270    270..490
+Nominal 530 us interval 370..690 us.
+Nominal 930 us interval 760..1100 us.
+Nominal 630 us interval 570..690 us.
+Fixed threshold inter-rise span 910..950 us.
+Third fall in nominal-rate 23% control 54.952011 us.
+intact tick span 930..930 us, 18/18 matching rise durations.
+U652 tick span 1010..1050 us, 0/18 matching rise durations.
+retimed tick span 910..950 us, 18/18 matching rise durations.
+Independent 180 us rise-delay profile: 249696 of 499392 would fail the extra gate.
+Independent 184 us rise-delay profile: 249696 of 499392 would fail the extra gate.
+U644 intact 202/202 admitted.
+U644 U652 202/202 admitted.
+U644 retimed 202/202 admitted.
+Revised intact 202/202 admitted.
+Revised U652 0/202 admitted.
+Revised retimed 202/202 admitted.

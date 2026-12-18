@@ -1,0 +1,30 @@
+{
+  "source": "synthetic",
+  "complete": true,
+  "independent_clock": true,
+  "wdi_nonfloating": true,
+  "pins": {"wdi": "U21.4", "reset_n": "U21.1", "mr_n": "U21.3", "vdd": "U21.5"},
+  "conditions": {
+    "part": "TPS3823A-33",
+    "ambient_mC": 25000,
+    "load_ohm": 1000000,
+    "load_pF": 50,
+    "vdd_min_mV": 3200,
+    "vdd_max_mV": 3371,
+    "mr_min_permille": 990,
+    "wdi_low_max_permille": 75,
+    "wdi_high_min_permille": 910,
+    "wdi_max_ns_per_V": 25
+  },
+  "events_ns": [
+    ["begin_low_reset_high", 0, 0],
+    ["wdi_rise", 9999900, 10000100],
+    ["wdi_fall", 19999900, 20000100],
+    ["wdi_rise", 29999900, 30000100],
+    ["last_wdi_fall", 39999900, 40000100],
+    ["reset_fall", 2039999900, 2040000100],
+    ["reset_rise", 2239999900, 2240000100],
+    ["end", 2250000000, 2250000000]
+  ],
+  "p14": [[50000, true, true], [50001, true, true]]
+}

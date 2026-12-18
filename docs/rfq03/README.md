@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U652
+# Temper RFQ 03 decision log · U27–U676
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -762,6 +762,30 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U650 · Rise time | [Bound two threshold crossings](risecheck/README.md). | Under stated assumptions a normal release takes at least 19.308 µs and a sustained hard clamp at most 14.204 µs. No comparator path is installed. |
 | U651 · Added load | [Sweep 921,600 paired cases](risecheck/loading.cjs). | A 24% falling threshold leaves 1.788 µs after timestamp allowance. At 23% the slowest modeled fall misses the deadline. |
 | U652 · Stepped disturbance | [Preserve both successes and false grants](risecheck/results.txt). | Two thresholds reject 594 disturbance cases and admit all 36 healthy controls. Stepped forcing passes all 18 cases. Keep J4 disconnected and manufacture on hold. |
+| U653 · Retain charge | [Replay 5,529,600 two-cycle trajectories](wholeframe/README.md). | Whole-frame bounds meet the U644 windows across both fixed source profiles. |
+| U654 · Threshold timing | [Bound the time from 26% to 74%](wholeframe/frames.c). | The lower bound is 20.35988 µs. At a 23% threshold one fall still takes 54.952011 µs. |
+| U655 · Fixed-threshold spacing | [Compare the last two rises](wholeframe/results.txt). | Requiring 910–950 µs rejects 202 stepped disturbances. Retiming the drive admits all 202 and all 18 paired controls. |
+| U656 · Rigid insertion | [Find one pose per header](fitpose/README.md). | All six rows of the rotated fixture fit with free yaw. Restricting yaw to ±0.499616° excludes J7 and J15. |
+| U657 · Exclude poses | [Cover both rotation charts](fitpose/pose.py). | The 0.035 mm shift of hole 2 in both axes defeats every pose in 146 terminal cells across the six rows. |
+| U658 · Fit controls | [Replay the guarded witnesses](fitpose/results.tsv). | Tangency and insufficient search budgets remain unresolved. Modified certificates and malformed inputs fail. |
+| U659 · Physical reset evidence | [Separate P14 from the U21 edge record](watchtrace/README.md). | Seven cache cases reproduce the 50,001 µs expiry. It proves no physical reset. |
+| U660 · One assertion | [Require a shared RESET_N edge](watchtrace/evaluate.py). | Separate timeout and pulse-width intervals can each look plausible with no common solution. Direct enumeration agrees on 13,500 interval triples. |
+| U661 · Reject weak records | [Exercise the trace evaluator](watchtrace/results.txt). | Thirteen unqualified and 25 malformed records fail. Physical timeout and reset width remain unmeasured. |
+| U662 · Measure the return | [Model simultaneous voltage and return observations](returncheck/README.md). | Moving resistance to a hypothetical controller shunt needs new circuitry. A 1.8 kΩ remote resistor exceeds the 6 mA screen if the shunt shorts. |
+| U663 · End resistance | [Compare 921,600 load pairs per value](returncheck/steps.cjs). | 240 kΩ misses 52 deadlines. With 330 kΩ all meet the 183 and 53 µs step budgets. |
+| U664 · One contact | [Reproduce matched voltages with different currents](returncheck/trace.cjs). | The current observation rejects the injected signal but admits a single false opening at the release edge. |
+| U665 · Two paths | [Bound the reading with either path still closed](returncheck/separation.cjs). | All 12,800 rejection controls fail as expected. Leakage and mismatched readings can defeat the screen. |
+| U666 · Carry the new load | [Test 1,843,200 networks](returncheck/parallel.patch). | The two-branch trial meets the full-frame timing checks at fixed conditions. The 23% control still fails. |
+| U667 · One failed open | [Combine forcing with a failed contact](returncheck/results.txt). | The 202 spacing tests still admit the retimed fault. Simultaneous current rejects it at both loads. |
+| U668 · Retain false grants | [Test shared opens and late loss](returncheck/README.md). | Both low paths opening together with the end resistor intact imitate authorization. Loss after the final sample can escape. |
+| U669 · Controlled end resistance | [Switch the third path separately](gatedframe/README.md). | Across 3,686,400 networks, 11,059,200 two-cycle traces preserve the timing gates with synchronous changes. |
+| U670 · Contact order | [Enclose mixed passive states](gatedframe/skew.h). | Any order within 1 µs after each command fits the stated limits. A 10 µs open interval moves the first fall from tick 520 to 530 µs. |
+| U671 · Current interruption | [Test the end contact in both states](gatecheck/README.md). | Three open paths can exceed the previous 150 µV threshold. Use 190 µV for the simulated enabled state and require a separate OFF interval. |
+| U672 · Require one gap | [Enumerate 2,097,152 masks and 105,381 timing schedules](gatecheck/proof.cjs). | Independent end control rejects shared low-path opens and a stuck end contact. A common command to all three still passes. |
+| U673 · Late withdrawal | [Sweep 381 loss instants](gatecheck/results.txt). | At 1 µs latency a 2 ms recheck misses 20 of 201 withdrawals at or before grant. Keep independent shutdown open. |
+| U674 · Common J3 pose | [Check the same displacement at the bore and rear](fitjoint/README.md). | With a synthetic +0.020 mm bore shift, centering fails rear clearance. Zero translation passes both checks with 0.003095 mm insertion reserve. |
+| U675 · Joint exclusion | [Bound J3.1 to D2 across all insertion poses](fitjoint/results.tsv). | At +0.050 mm the separate checks can pass at different poses. No shared one reaches 1 mm under the stated model. |
+| U676 · Residual charge | [Compare 14,745,600 interrupted and plain intervals](gapframe/README.md). | Added pin voltage falls below 2.863 mV by fall three and the next rise stays in bounds. Keep J4 disconnected and manufacturing on hold. |
 
 ## Revision identities
 

@@ -1,0 +1,66 @@
+weakest 223.018 uV
+strongest 699.769 uV
+absent 155.186 uV
+conducting 19956.855 uV
+oldFalse 154.640 uV
+falseEnd 195.805 uV
+First settle 183.40, bookend margins 1.88 and 4.65, visible gap 18.77..27.23 us.
+54 single gaps accepted, 2097098 rejected final masks.
+105381 timing schedules, OFF sample counts 1/2/3: 1157/71342/32882.
+delay_us  missed_at_1990  missed_at_2000  max_exposure_us_1990/2000/continuous
+0	200	0	10/9.95/0
+0.25	201	5	10/10/0.25
+0.5	201	10	10/10/0.5
+1	201	20	10/10/1
+2	201	40	10/10/2
+5	201	100	10/10/5
+10	201	200	10/10/10
+Window exposure only. No physical veto or latency bound established.
+remote_parallel_ohm	steps_each	rise_us	fall_us	wire_min_at_183_fraction	fail_183_or_53
+parallel	230400	179.764826	51.708180	0.7939151	0
+Two 3900 ohm branches with a switched end resistor
+pF	input	timed_counted	span	paired	return	first_final_uV
+1052	intact	101	101	9	1	432.5
+1052	held	0	0	0	0	12435.6
+1052	force232	95	0	0	0	72340.5
+1052	five	0	0	0	0	45901.7
+1052	six	0	0	0	0	72340.5
+1052	U652	101	0	0	0	72340.5
+1052	U655	101	101	7	0	72340.5
+1052	broken	101	101	9	0	0.0
+1052	shorted	101	101	9	0	0.0
+1052	noEnd	101	101	9	0	0.0
+1052	stuckOn	0	0	0	0	12435.6
+1052	cancellation	101	101	9	0	68859.7
+1052	contactOpen	12	9	0	0	10681.1
+1052	oneAndForce	101	101	7	0	36627.1
+1052	commonDrive	101	101	9	0	0.0
+1052	lossAt1999	101	101	9	1	432.5
+1052	sharedBreak	101	101	9	0	0.0
+1052	stuckEnd	101	101	9	0	432.5
+1052	stuckEndAndBreak	101	101	9	0	432.5
+1052	allDrive	101	101	9	1	432.5
+1052	lossAt1989	92	92	0	0	432.5
+1152	intact	101	101	9	1	431.9
+1152	held	0	0	0	0	12435.6
+1152	force232	90	0	0	0	72340.5
+1152	five	0	0	0	0	45825.3
+1152	six	0	0	0	0	72340.5
+1152	U652	101	0	0	0	72340.5
+1152	U655	101	101	5	0	72340.5
+1152	broken	101	101	9	0	0.0
+1152	shorted	101	101	9	0	0.0
+1152	noEnd	101	101	9	0	0.0
+1152	stuckOn	0	0	0	0	12435.6
+1152	cancellation	101	101	9	0	68760.8
+1152	contactOpen	12	8	0	0	10681.1
+1152	oneAndForce	101	101	5	0	36627.1
+1152	commonDrive	101	101	9	0	0.0
+1152	lossAt1999	101	101	9	1	431.9
+1152	sharedBreak	101	101	9	0	0.0
+1152	stuckEnd	101	101	9	0	431.9
+1152	stuckEndAndBreak	101	101	9	0	431.9
+1152	allDrive	101	101	9	1	431.9
+1152	lossAt1989	95	95	0	0	431.9
+356 timing, integrity and reading controls denied.
+Loss at 1999.5 us survives the last planned reading. At 2000 us the modeled shunt exceeds the HIGH limit.

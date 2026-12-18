@@ -1,0 +1,56 @@
+--- a/frames.c
++++ b/frames.c
+@@ -147,9 +147,9 @@
+     double g=1/(1e4*tol(m,1));
+-    // Two normally closed 3.90k branches. Their common return
+-    // is sensed through 49.9 ohm. Independent 330k across the pair.
++    // Extreme effective combinations for shunt, both LOW paths
++    // and the gated end network. Bit 6 chooses the effective HIGH path.
+     const double sense=49.9*tol(m,4);
+-    const double one=3900*tol(m,4)+(m&32?50:0);
+-    const double end=sign<0?326700.:333300.;
+-    const double opened=1/(1/end+(sign<0?2/1e7:0));
+-    const double closed=1/(1/end+2/one);
++    const double one=m&32?3989.:3861.;
++    const double end=m&64?333350.:326700.;
++    const double opened=1/(1/end+(m&64?0:2/1e7));
++    const double closed=1/((m&32?0:1/1e7)+2/one);
+     return (network){rail,1/(3240*sections*tol(m,0)),1/bridge,g,
+@@ -162,2 +162,2 @@
+-static void verify(limits r) {
++static void windows(limits r,double lag) {
+     // Independent +/-1 us event errors. Absolute samples round up.
+@@ -169,3 +169,2 @@
+     assert(first[0]>0 && first[1]>0 && last[0]<184 && last[1]<54);
+-    assert(r.negative==0 && r.slew>19 && r.loose>54 && r.lag<.077);
+     int phase=0;
+@@ -189,5 +188,10 @@
+     }
+-    int a=down(.99*930-.077-2),b=up(1.01*930+.077+2);
++    int a=down(.99*930-lag-2),b=up(1.01*930+lag+2);
+     assert(a==910 && b==950);
+     printf("Fixed threshold inter-rise span %d..%d us.\n",a,b);
++}
++
++static void verify(limits r) {
++    assert(r.negative==0 && r.slew>19 && r.loose>54 && r.lag<.077);
++    windows(r,.077);
+     // Repeat the failing complete nominal case without an ideal initial rail.
+@@ -201,2 +205,3 @@
+ }
++#include "skew.h"
+ int main(void) {
+@@ -209,6 +214,7 @@
+     for(int v=0;v<5;v++)for(int s=4;s<=5;s++)for(int k=0;k<3;k++)
+-    for(int m=0;m<64;m++) {
++    for(int m=0;m<128;m++) {
+         inspect(&r,select_case(loads[i],probes[j],line,rails[v],s,bridges[k],m,sign));
++        skew(select_case(loads[i],probes[j],line,rails[v],s,bridges[k],m,sign));
+     }
+-    assert(r.count==1843200);
++    assert(r.count==3686400);
+     printf("%ld networks, %ld two-cycle replays, %ld transitions.\n",r.count,3*r.count,36*r.count);
+@@ -220,2 +226,3 @@
+     verify(r);
++    summary();missed();
+ }

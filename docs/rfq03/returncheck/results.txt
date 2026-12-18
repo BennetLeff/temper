@@ -1,0 +1,115 @@
+Driven collision mA, with the return shunt shorted:
+1800 ohm remote: 6.101847
+1910 ohm remote: 5.985501
+1960 ohm remote: 5.936933
+Trial intact limit 1959.9 ohm, 5.937028 mA.
+320..320 us: minimum settled 188.00, before next edge 4.70 us.
+520..520 us: minimum settled 54.70, before next edge 2.70 us.
+900..900 us: minimum settled 232.70, before next edge 48.40 us.
+1300..1300 us: minimum settled 198.40, before next edge 143.40 us.
+1800..1990 us: minimum settled 193.40, before next edge 47.40 us.
+Settled LOW wire floor 0.258143 V. Closed shunt floor 3849.42 uV.
+Released shunt bounds 321.21..559.75 uV before error.
+Permitted error 100 uV. Smallest release margin 71.21 uV. Broken loop margin 50 uV.
+At a qualifying wire reading the closed shunt must read at least 39.8200 mV.
+remote_parallel_ohm	steps_each	rise_us	fall_us	wire_min_at_183_fraction	fail_183_or_53
+Infinity	921600	161.976830	51.212086	0.8244392	0
+240000	921600	186.121184	51.208515	0.7856900	52
+330000	921600	178.360882	51.208605	0.7958933	0
+parallel	230400	179.764826	51.322544	0.7939151	0
+One 1910 ohm branch
+pF	input	timed_counted	span	paired	return	first_final_uV
+1052	intact	101	101	9	1	431.1
+1052	held	0	0	0	0	12478.2
+1052	force232	95	0	0	0	73797.7
+1052	five	0	0	0	0	20479.7
+1052	six	0	0	0	0	26084.4
+1052	U652	101	0	0	0	73797.7
+1052	U655	101	101	7	0	73797.7
+1052	broken	101	101	9	0	0.0
+1052	shorted	101	101	9	0	0.0
+1052	noEnd	101	101	9	0	0.0
+1052	stuckOn	0	0	0	0	12478.2
+1052	cancellation	101	101	9	0	70430.2
+1052	contactOpen	101	101	9	1	431.1
+1152	intact	101	101	9	1	430.5
+1152	held	0	0	0	0	12478.2
+1152	force232	90	0	0	0	73797.7
+1152	five	0	0	0	0	20377.8
+1152	six	0	0	0	0	25958.5
+1152	U652	101	0	0	0	73797.7
+1152	U655	101	101	5	0	73797.7
+1152	broken	101	101	9	0	0.0
+1152	shorted	101	101	9	0	0.0
+1152	noEnd	101	101	9	0	0.0
+1152	stuckOn	0	0	0	0	12478.2
+1152	cancellation	101	101	9	0	70342.6
+1152	contactOpen	101	101	9	1	430.5
+342 timing, integrity and reading controls denied.
+Two branches, return shunt bypassed: 5.957467 mA collision, 42.53 uA remaining.
+High branch equivalent at least 306662.66 ohm. Closed wire at least 0.260989 V.
+Readout bounds in uV after 100 uV error:
+highMin 223.066
+highMax 699.769
+missingMax 136.791
+oneClosed 19956.855
+lowMin 3789.205
+loose 163.821
+2560 expected HIGH states and 12800 rejections over the return corners.
+Using the current at 30 mV with a later 3 V wire reading creates a false HIGH.
+Two 3900 ohm normally closed branches
+pF	input	timed_counted	span	paired	return	first_final_uV
+1052	intact	101	101	9	1	433.5
+1052	held	0	0	0	0	12450.5
+1052	force232	95	0	0	0	72772.1
+1052	five	0	0	0	0	20488.1
+1052	six	0	0	0	0	26048.5
+1052	U652	101	0	0	0	72772.1
+1052	U655	101	101	7	0	72772.1
+1052	broken	101	101	9	0	0.0
+1052	shorted	101	101	9	0	0.0
+1052	noEnd	101	101	9	0	0.0
+1052	stuckOn	0	0	0	0	12450.5
+1052	cancellation	101	101	9	0	69442.7
+1052	contactOpen	12	8	0	0	10681.1
+1052	oneAndForce	101	101	7	0	37069.5
+1052	commonDrive	101	101	9	1	433.5
+1052	lossAt1999	101	101	9	1	433.5
+1052	sharedBreak	101	101	9	1	433.5
+1152	intact	101	101	9	1	433.0
+1152	held	0	0	0	0	12450.5
+1152	force232	90	0	0	0	72772.1
+1152	five	0	0	0	0	20386.1
+1152	six	0	0	0	0	25923.2
+1152	U652	101	0	0	0	72772.1
+1152	U655	101	101	5	0	72772.1
+1152	broken	101	101	9	0	0.0
+1152	shorted	101	101	9	0	0.0
+1152	noEnd	101	101	9	0	0.0
+1152	stuckOn	0	0	0	0	12450.5
+1152	cancellation	101	101	9	0	69356.6
+1152	contactOpen	12	8	0	0	10681.1
+1152	oneAndForce	101	101	5	0	37069.5
+1152	commonDrive	101	101	9	1	433.0
+1152	lossAt1999	101	101	9	1	433.0
+1152	sharedBreak	101	101	9	1	433.0
+342 timing, integrity and reading controls denied.
+Loss at 1999.5 us survives the last planned reading. At 2000 us the modeled shunt exceeds the HIGH limit.
+1843200 networks, 5529600 two-cycle replays, 66355200 transitions.
+Peak initial LOW 0.19994924, minimum HIGH 0.83654891 rail.
+Rise 1.455707..169.919166 us, fall 1.435986..50.283725 us.
+Slew lower bound 21.500359 us, 0 negative coefficients.
+Settled-pair lag 0.074536142 us.
+Latest replayed 23% crossing 54.578122 us.
+edge   sample_us    following_width_us
+1        10.. 310    150..390
+2       330.. 520    140..380
+3       530.. 840    250..490
+4       960..1160    440..680
+5      1450..1780    420..660
+6      2040..2270    270..510
+Nominal 530 us interval 350..710 us.
+Nominal 930 us interval 750..1110 us.
+Nominal 630 us interval 570..690 us.
+Fixed threshold inter-rise span 910..950 us.
+Third fall in nominal-rate 23% control 54.578109 us.
