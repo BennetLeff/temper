@@ -1,0 +1,47 @@
+--- a/ui_esp32.c
++++ b/ui_esp32.c
+@@ -110,0 +111 @@
++    uint64_t entry_us;   /* One consumed button press awaiting entry. Zero means none. */
+@@ -499,0 +501 @@
++            s_ui.entry_us = 0;
+@@ -1118 +1120,4 @@
+-            if (pressed) s_ui.stop_pending = false;
++            if (pressed) {
++                s_ui.stop_pending = false;
++                s_ui.entry_us = full_now * 1000u + s_ui.start_sub_us;
++            }
+@@ -1137,0 +1143,15 @@
++/* Host experiment. Only the synchronous IDLE button path calls this.
++ * Discard a grant if a new UI pass has started or another owner has
++ * disabled the button. Recheck the original Hall timestamp under s_mux. */
++bool platform_ui_take_start_entry(void)
++{
++    portENTER_CRITICAL(&s_mux);
++    uint64_t stamp = s_ui.entry_us;
++    s_ui.entry_us = 0;
++    bool allowed = stamp != 0 && !s_ui.sampling && !s_ui.stop_pending &&
++                   (s_ui.enabled & (1u << BUTTON_START)) &&
++                   (uint64_t)esp_timer_get_time() - stamp < 100u;
++    portEXIT_CRITICAL(&s_mux);
++    return allowed;
++}
++
+@@ -1143,0 +1164 @@
++    if (button == BUTTON_START) s_ui.entry_us = 0;
+--- a/state_handlers.c
++++ b/state_handlers.c
+@@ -266,0 +267,5 @@
++
++/* Host experiment. The control task owns these synchronous transitions.
++ * Profile and forced state entry remain separate from the physical button. */
++static bool physical_start;
++extern bool platform_ui_take_start_entry(void);
+@@ -279,0 +285 @@
++        physical_start = true;
+@@ -280,0 +287 @@
++        physical_start = false;
+@@ -329,0 +337,4 @@
++    if (physical_start && !platform_ui_take_start_entry()) {
++        transition_to(STATE_IDLE);
++        return;
++    }

@@ -288,3 +288,20 @@ lastread	1	U366 verified both GPIO orders, six fault vetoes and the 60 us expiry
 controller	1	U369 verified three mask datums, continuous residual limits and the two-left-mark counterexample.
 controller	1	U372 verified 40 clock approaches, 16 shorter witnesses and both reference planes.
 handoff	1	U381 verified six control replays, timing limits and inhibited power through reset and refusal.
+retrybuild	2	100% tests passed out of 46
+retrybuild	1	AddressSanitizer and UndefinedBehaviorSanitizer
+retrybuild	1	Matched two independent INHIBITED builds byte for byte.
+retrybuild	1	c94d377972ccf9a39a9cf9cb26f6788184f37e4bd4b505779de2cc34d321812b  induction_cooker.bin
+retrybuild	1	cc03a49635af34cad9f27054575b88052eb5085d1919872f3473ad8a4bea253f  induction_cooker.elf
+retrybuild	1	32f2c01a8ccb7087e62bc53bd1e1a9df22dd476093d1ab03a396146ea45566b0  bootloader/bootloader.bin
+retrybuild	1	e32c4a560e9ac35824fe822485712a768792f40afc73ef4fb8ca04f4ff327852  partition_table/partition-table.bin
+retrybuild	1	U394 matched two INHIBITED blower-refusal builds.
+controller	1	U384 verified 40 approaches at 200 um and located two anchor limits at 201 um.
+controller	1	U387 verified local mask and drill budgets, three-mark tradeoffs and independent rear limits.
+controller	1	U403 verified 1335 plated via drills, 1129 mask openings and all three local-error tables.
+stopage	1	U390 verified 2790 post-Start schedules, three transport suites and unbound power. Host only.
+blowerretry	1	U393 verified 92 blower retry cases including stale detection, fresh restart and unbound startup.
+entryage	1	U397 verified button handoff expiry, mid-poll vetoes, fresh retries and the final sampling limit.
+panpath	1	U400 verified unbound startup, mock pan entry, 501 native checks and the disabled pulse path.
+requestguard	1	U406 verified four host replays with the combined button, Stop and blower changes.
+retrybuild	1	U407 matched both U394 link maps at the pan detector and blower refusal checks.

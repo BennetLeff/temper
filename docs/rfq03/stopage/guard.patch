@@ -1,0 +1,30 @@
+--- a/ui_esp32.c
++++ b/ui_esp32.c
+@@ -448,0 +449,8 @@
++}
++
++static void ui_latch_stop(void)
++{
++    portENTER_CRITICAL(&s_mux);
++    s_gate.armed = false;
++    s_ui.stop_pending = true;
++    portEXIT_CRITICAL(&s_mux);
+@@ -495,2 +503,2 @@
+-             * power loss resets it to 0xFF; a stuck MISO reads 0x00 / 0xFF). One bad poll only skips
+-             * the sample; UI_LOST_STOP_MS without a good one is "UI lost". */
++             * power loss resets it to 0xFF; a stuck MISO reads 0x00 / 0xFF).
++             * Host trial: unreadable or untrusted inputs also request Stop. */
+@@ -506,6 +514,3 @@
+-            if (gpio_ok && !(raw & UI_BIT_BTN_STOP)) {
+-                s_deb.stable &= (uint8_t)~UI_BIT_BTN_STOP;
+-                portENTER_CRITICAL(&s_mux);
+-                s_gate.armed = false;
+-                s_ui.stop_pending = true;
+-                portEXIT_CRITICAL(&s_mux);
++            if (!gpio_ok || !(raw & UI_BIT_BTN_STOP)) {
++                if (gpio_ok) s_deb.stable &= (uint8_t)~UI_BIT_BTN_STOP;
++                ui_latch_stop();
+@@ -513,0 +519 @@
++            if (!iodir_ok || iodir != UI_EXP_IODIR) ui_latch_stop();
+@@ -515,0 +522 @@
++            if (!ipol_ok || polarity != 0) ui_latch_stop();

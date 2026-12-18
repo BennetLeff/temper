@@ -34,4 +34,6 @@ cmp supply.tsv "$here/supply.tsv"
 cmp after.tsv "$here/after.tsv"
 shasum -a256 --quiet -c "$here/outputs.sha256"
 sh "$here/../stitchpaths/check.sh" "$1" "$PWD"
+sh "$here/../stitchmargin/check.sh" "$1" "$PWD"
+sh "$here/../stitchedmask/check.sh" "$2" "$PWD"
 echo 'U358 verified seven extra ground vias, fourteen erosion comparisons and unchanged stencil geometry.'

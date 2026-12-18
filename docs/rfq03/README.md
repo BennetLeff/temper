@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U381
+# Temper RFQ 03 decision log · U27–U407
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -477,6 +477,32 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U379 · Timing limit | [Enumerate 17,991 publication patterns](handoff/counts.tsv) in the 35 ms model. | At best 26/27 interval triples pass. Requiring tick 10 and both phase sweeps lowers the ceiling to 23/27. Reject adoption. |
 | U380 · Boot and reset | [Exercise the default native-21 binding](handoff/binding.c) and real unbound PWM check. | All six variants remain in self-test fault through repeated Back. The simulated gate and pads stay low after initialization. |
 | U381 · Start refusals | [Challenge blower and bias checks](handoff/results.tsv) after simulated successful startup. | Loss of blower permission on entry prevents a request. Simulated low bias withdraws the request at the next control update. J4 remains incompatible. |
+| U382 · Ground path reserve | [Measure the 40 plotted paths](stitchmargin/margins.tsv) at 150 µm width. | One shortcut leaves only 4 nm of modeled fill margin. Search for other paths before rejecting the crossing. |
+| U383 · Tighter geometry | [Apply fill retreat and drill displacement independently](stitchmargin/summary.tsv). | At 150 µm width with 50 µm fill loss and 24 µm drill motion, only 13 original paths hold. All 40 have feasible routes to the nearest stitch after a fresh search. |
+| U384 · Destination angle | [Vary the approach to each via](stitchmargin/README.md). | All 40 pass at 200 µm under those same allowances with a 275 µm target radius. Two fixed In4 anchors fail at 201 µm regardless of destination. |
+| U385 · Local mask error | [Add independent radial error](maskerror/envelope.tsv) to the three-point 50 µm rigid model. | The front maximum moves from 172 to 357 at 25 µm extra allowance. Count radial growth, wander and radius variation once each. |
+| U386 · Locked exposure | [Identify newly reachable openings](maskerror/exposure.tsv) and [test registration tradeoffs](maskerror/tradeoff.tsv). | All 196 vias newly exposed individually at 25 µm local allowance are locked. A 16.4 µm mark bound retains the 172 maximum in this model. |
+| U387 · Independent rear motion | [Use the rear centre and angle limits](maskerror/README.md). | No rear overlap through 34.65 µm local error. At 34.67 µm C44.2 can be reached. Do not sum the two face maxima. |
+| U388 · Stop timing | [Replay one-poll inputs](stopage/results.tsv) with independent task stalls. | Visible Stops withdraw the simulated request in 1–11 ms normally and 121–130 ms with twelve skipped control updates. |
+| U389 · Failed transaction | [Latch Stop on an unreadable button or invalid register](stopage/guard.patch). | A lost GPIO sample during a one-poll Stop improves from 0/10 to 10/10 withdrawals. A falsely high pin with clean readbacks still misses all ten. |
+| U390 · Missing poll | [Cancel on one missed UI period](stopage/age.patch). | Also withdraws in 10/10 paired no-press tests with a single missed poll. Keep this aggressive timeout out of the combined trial. |
+| U391 · Blower recovery | [Start, stop and retry](blowerretry/retry.c) with simulated positive pan readings. | Two earlier observations survive Stop. A refused retry can reach PREHEAT one control tick later if permission recovers. |
+| U392 · Prior state | [Separate cold starts from interrupted detection](blowerretry/results.tsv). | With a prior active timer and zero, one or two earlier positives, a refused button retry reaches PREHEAT after 30, 20 or 10 ms. No new detection request occurs. |
+| U393 · Refusal handling | [Clear detection state and the profile](blowerretry/deny.patch) and finish the return to IDLE. | PREHEAT after transient refusal falls from 12/21 to 0/21. All 46 cases per variant repeat across three independent runs. |
+| U394 · Refusal build | [Build the isolated change on U366](retrybuild/images.sha256). | Both INHIBITED outputs match across all four artifacts. Normal and sanitized host suites each pass 46/46. |
+| U395 · Handoff interruption | [Pause the consumer during either blower check](entryage/results.tsv). | The original handler can issue a request after Stop is already latched and the accepted Hall sample has expired. |
+| U396 · Single-use check | [Recheck the original button grant before requesting detection](entryage/entry.patch). | Blocks an observed Stop, a changed enable state or a new poll. Accepts at 99 µs and vetoes at 100 µs. |
+| U397 · Retry and limits | [Release and press again](entryage/README.md). | A deliberate retry succeeds. All 190 long presses register at each tested duration. An unread Stop or suspension after the last check remains unresolved. |
+| U398 · Linked pan detector | [Inspect the U373 ELF and link map](panpath/target.tsv). | Both detector initialization functions were discarded. The state handler still calls the legacy detector. |
+| U399 · Real wrapper | [Substitute native detection for the positive mock](panpath/results.tsv). | Only the positive mock reaches PREHEAT. With simulated successful startup, the native wrapper reports absent 501 times before timeout. |
+| U400 · Disabled pulse | [Exercise the service with dummy peripheral handles](panpath/README.md). | All 501 legacy pulse attempts are refused. Unbound startup makes no request. No device was tested. |
+| U401 · Final mask plots | [Compare U337 and U357 exports](stitchedmask/plots.tsv). | Both mask plots agree. The 1,328 earlier via records survive and seven ground drills account for the difference. |
+| U402 · Repeat the error model | [Run the same solver on all 1,335 vias](stitchedmask/README.md). | Envelope, exposure and tradeoff tables match. The 166 nominal front contacts remain. Keep all vias filled and capped. |
+| U403 · Added stitch limit | [Bound the new drills independently](stitchedmask/limits.tsv). | Under the three 50 µm front limits, the first added stitch reaches U4.33 at 500 µm extra local allowance. This is a geometric sensitivity result. |
+| U404 · Combine the trials | [Apply the latch, button veto and blower fix together](requestguard/patched.sha256). | Both source hashes match across four host drivers. Keep the extra input changes out of U394. |
+| U405 · Stop and handoff | [Compare both guarded transcripts](requestguard/replay.sh). | All 930 fault-latch schedules and the two-thread handoff results reproduce. Neither change can prevent every late Stop. |
+| U406 · Refusal and detection | [Check 46 patched retry cases and five detector controls](requestguard/README.md). | All match the individual results. Positive mock responses remain separate from native behavior. |
+| U407 · Latest image | [Compare the U394 link evidence](retrybuild/target.tsv) in both builds. | The refusal handler calls the profile reset and delayed transition. Both detector setup functions remain discarded and the legacy pulse service returns false. |
 
 ## Revision identities
 
@@ -493,7 +519,7 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 
 ## Reproduce the review
 
-Use the [local replay instructions](LOCAL.md) for 36 host suites and 14 optional target configurations. The individual commands below cover selected controls and host tests. Start in the integration checkout. The original Mac root must contain the unpushed order and board files. A clean clone alone lacks those inputs. The script checks the identities first, replays the historic controls on disposable copies, then tests the new work. The expected historical failures are confined to their respective controls. A mismatch stops the replay.
+Use the [local replay instructions](LOCAL.md) for 41 host suites and 15 optional target configurations. The individual commands below cover selected controls and host tests. Start in the integration checkout. The original Mac root must contain the unpushed order and board files. A clean clone alone lacks those inputs. The script checks the identities first, replays the historic controls on disposable copies, then tests the new work. The expected historical failures are confined to their respective controls. A mismatch stops the replay.
 
 ```sh
 root=/Users/bennet/Desktop/temper
@@ -518,6 +544,11 @@ sh docs/rfq03/drift/check.sh "$root"
 sh docs/rfq03/earlyread/check.sh "$root"
 sh docs/rfq03/lastread/check.sh "$root"
 sh docs/rfq03/handoff/check.sh "$root"
+sh docs/rfq03/stopage/check.sh "$root"
+sh docs/rfq03/blowerretry/check.sh "$root"
+sh docs/rfq03/entryage/check.sh "$root"
+sh docs/rfq03/panpath/check.sh "$root"
+sh docs/rfq03/requestguard/check.sh "$root"
 sh docs/rfq03/fasteners/check.sh "$root"
 sh docs/rfq03/availability/check.sh "$root"
 sh docs/rfq03/shortages/check.sh "$root"

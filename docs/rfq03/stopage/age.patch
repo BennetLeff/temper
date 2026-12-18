@@ -1,0 +1,16 @@
+--- a/ui_esp32.c
++++ b/ui_esp32.c
+@@ -549,0 +550,4 @@
++            /* Diagnostic only. Count a missed poll as Stop even when
++             * the first fresh reading is high. */
++            bool late = polled_ms - s_link.last_good_ms > UI_POLL_PERIOD_MS;
++            if (late) s_ui.stop_pending = true;
+@@ -551 +555 @@
+-            if (gap || !ok) {
++            if (late || !ok) {
+@@ -1102,0 +1107,5 @@
++    /* Do not wait for a stalled producer to report its own delay. */
++    if (button == BUTTON_STOP && full_now - s_link.last_good_ms > UI_POLL_PERIOD_MS) {
++        s_gate.armed = false;
++        s_ui.stop_pending = true;
++    }

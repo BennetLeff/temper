@@ -1,0 +1,9 @@
+width_um	fill_loss_um	drill_offset_um	target_um	fixed	direct	detour	anchor	target	unresolved	nearest_pairs	any_pairs	shorter_pairs	angled_nearest_pairs
+150	24	24	250	16	16	24	0	0	0	20	20	6	-
+150	50	24	250	13	13	27	0	0	0	20	20	6	-
+150	75	24	250	9	9	30	0	0	1	19	20	5	-
+150	25	25	250	2	2	4	0	34	0	3	12	0	-
+150	50	49	275	-	13	26	0	0	1	19	20	5	20
+200	50	24	275	-	9	28	0	2	1	17	20	5	20
+201	50	24	275	-	7	28	2	2	1	15	18	5	18
+202	50	24	275	-	1	4	7	28	0	2	8	0	4

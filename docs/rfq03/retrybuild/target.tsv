@@ -1,0 +1,17 @@
+discarded .text.pan_detect_init
+discarded .text.pan_detect_set_timer
+4200ab84 T state_pan_det_update
+4200f1fc T detect_pan_presence
+4200f0d8 T pan_detect_run
+42043a1c T power_service_pan_pulse
+3fc9e81c b s_timer_handle
+4200abcc:	0462e5        	call8	4200f1fc <detect_pan_presence>
+4200f1ff:	c76881        	l32r	a8, 42000fa0 <_stext+0xf80> (3fc9e81c <s_timer_handle>)
+4200f249:	ffe8e5        	call8	4200f0d8 <pan_detect_run>
+4200f121:	348fa5        	call8	42043a1c <power_service_pan_pulse>
+42043a1c:	004136        	entry	a1, 32
+42043a1f:	020c      	movi.n	a2, 0
+42043a21:	f01d      	retw.n
+4200ab12:	00eea5        	call8	4200b9fc <thermal_blower_start_permitted>
+4200ab2b:	0476a5        	call8	4200f294 <profile_init_status>
+4200ab34:	ffd465        	call8	4200a87c <show_message_then_transition>

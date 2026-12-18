@@ -1,0 +1,14 @@
+discarded .text.pan_detect_init
+discarded .text.pan_detect_set_timer
+4200ab70 T state_pan_det_update
+4200f1e8 T detect_pan_presence
+4200f0c4 T pan_detect_run
+42043a08 T power_service_pan_pulse
+3fc9e81c b s_timer_handle
+4200abb8:	0462e5        	call8	4200f1e8 <detect_pan_presence>
+4200f1eb:	c76d81        	l32r	a8, 42000fa0 <_stext+0xf80> (3fc9e81c <s_timer_handle>)
+4200f235:	ffe8e5        	call8	4200f0c4 <pan_detect_run>
+4200f10d:	348fa5        	call8	42043a08 <power_service_pan_pulse>
+42043a08:	004136        	entry	a1, 32
+42043a0b:	020c      	movi.n	a2, 0
+42043a0d:	f01d      	retw.n

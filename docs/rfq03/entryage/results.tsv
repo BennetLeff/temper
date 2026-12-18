@@ -1,0 +1,104 @@
+U366
+Paused 101 ms, reported Hall age 2 -> 103 ms, link 0, raw 0, seated 0.
+Missed 0 of 105 observed Stop pulses across five polling phases and 21 read delays.
+2400 release losses across both sensors, both buzzer states and both error modes. Recovery verified.
+132 startup frame cuts, reset and error combinations checked on the masked driver.
+30 single reported CS errors latched the bus off.
+Recovered all 106 injected OLED transfer failures across wrap. No display clocks on sensor passes.
+Persistent OLED failure, independent Stop, held Start, link outage, re-seat and polarity recovery passed.
+stage	challenge	before_us	during_us	accepted_age_us	request_tick	withdraw_tick	recorder_age_us
+1	clean	0	0	40	340	0	40
+1	delay	0	59	40	340	0	99
+1	delay	0	60	40	340	0	100
+1	delay	59	0	99	340	0	99
+1	delay	59	1	99	340	0	100
+1	wrap32ms	0	0	40	340	350	4294967296040
+1	disable	0	0	40	340	0	40
+1	reenable	0	0	40	340	0	40
+1	stop_latch	0	0	40	340	350	40
+1	unread_stop	0	0	40	340	350	40
+1	next_gpio	0	0	40	341	0	524
+1	seen_stop	0	0	40	341	350	534
+1	published_stop	0	0	40	341	350	552
+2	clean	0	0	40	340	0	40
+2	delay	0	59	40	340	0	99
+2	delay	0	60	40	340	0	100
+2	delay	59	0	99	340	0	99
+2	delay	59	1	99	340	0	100
+2	wrap32ms	0	0	40	340	350	4294967296040
+2	disable	0	0	40	340	0	40
+2	reenable	0	0	40	340	0	40
+2	stop_latch	0	0	40	340	350	40
+2	unread_stop	0	0	40	340	350	40
+2	next_gpio	0	0	40	341	0	524
+2	seen_stop	0	0	40	341	350	534
+2	published_stop	0	0	40	341	350	552
+3	clean	0	0	40	340	0	40
+3	delay	0	59	40	340	0	99
+3	delay	0	60	40	340	0	100
+3	delay	59	0	99	340	0	99
+3	delay	59	1	99	340	0	100
+3	wrap32ms	0	0	40	340	350	4294967296040
+3	disable	0	0	40	340	0	40
+3	reenable	0	0	40	340	0	40
+3	stop_latch	0	0	40	340	350	40
+3	unread_stop	0	0	40	340	350	40
+3	next_gpio	0	0	40	341	0	524
+3	seen_stop	0	0	40	341	350	534
+3	published_stop	0	0	40	341	350	552
+width_ms	36	accepted	148/190	latest_ms	36
+width_ms	61	accepted	190/190	latest_ms	44
+width_ms	86	accepted	190/190	latest_ms	44
+guard
+Paused 101 ms, reported Hall age 2 -> 103 ms, link 0, raw 0, seated 0.
+Missed 0 of 105 observed Stop pulses across five polling phases and 21 read delays.
+2400 release losses across both sensors, both buzzer states and both error modes. Recovery verified.
+132 startup frame cuts, reset and error combinations checked on the masked driver.
+30 single reported CS errors latched the bus off.
+Recovered all 106 injected OLED transfer failures across wrap. No display clocks on sensor passes.
+Persistent OLED failure, independent Stop, held Start, link outage, re-seat and polarity recovery passed.
+stage	challenge	before_us	during_us	accepted_age_us	request_tick	withdraw_tick	recorder_age_us
+1	clean	0	0	40	340	0	40
+1	delay	0	59	40	340	0	99
+1	delay	0	60	40	0	0	0
+1	delay	59	0	99	340	0	99
+1	delay	59	1	99	0	0	0
+1	wrap32ms	0	0	40	0	0	0
+1	disable	0	0	40	0	0	0
+1	reenable	0	0	40	0	0	0
+1	stop_latch	0	0	40	0	0	0
+1	unread_stop	0	0	40	340	350	40
+1	next_gpio	0	0	40	0	0	0
+1	seen_stop	0	0	40	0	0	0
+1	published_stop	0	0	40	0	0	0
+1	fresh_retry	0	60	40	420	0	40
+2	clean	0	0	40	340	0	40
+2	delay	0	59	40	340	0	99
+2	delay	0	60	40	0	0	0
+2	delay	59	0	99	340	0	99
+2	delay	59	1	99	0	0	0
+2	wrap32ms	0	0	40	0	0	0
+2	disable	0	0	40	0	0	0
+2	reenable	0	0	40	0	0	0
+2	stop_latch	0	0	40	0	0	0
+2	unread_stop	0	0	40	340	350	40
+2	next_gpio	0	0	40	0	0	0
+2	seen_stop	0	0	40	0	0	0
+2	published_stop	0	0	40	0	0	0
+2	fresh_retry	0	60	40	420	0	40
+3	clean	0	0	40	340	0	40
+3	delay	0	59	40	340	0	99
+3	delay	0	60	40	340	0	100
+3	delay	59	0	99	340	0	99
+3	delay	59	1	99	340	0	100
+3	wrap32ms	0	0	40	340	350	4294967296040
+3	disable	0	0	40	340	0	40
+3	reenable	0	0	40	340	0	40
+3	stop_latch	0	0	40	340	350	40
+3	unread_stop	0	0	40	340	350	40
+3	next_gpio	0	0	40	341	0	524
+3	seen_stop	0	0	40	341	350	534
+3	published_stop	0	0	40	341	350	552
+width_ms	36	accepted	148/190	latest_ms	36
+width_ms	61	accepted	190/190	latest_ms	44
+width_ms	86	accepted	190/190	latest_ms	44

@@ -25,6 +25,7 @@ fn audit(dir: &Path, images: bool) -> Result<(), String> {
                     | "wakebuild"
                     | "confirmbuild"
                     | "lastbuild"
+                    | "retrybuild"
             )
         {
             continue;

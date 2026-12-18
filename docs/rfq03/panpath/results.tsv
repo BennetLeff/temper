@@ -1,0 +1,6 @@
+case	request	preheat	withdraw	idle	checks	warnings	pulse_refusals
+unbound_post	0	0	0	0	0	0	0
+mock_present	340	370	0	0	3	0	0
+native_default	340	0	5350	7350	501	501	0
+dummy_timer	340	0	5350	7350	501	501	0
+dummy_handles	340	0	5350	7350	501	0	501

@@ -66,6 +66,11 @@ collect(){
             run startconfirm startconfirm/check.sh "$root"
             run lastread lastread/check.sh "$root"
             run handoff handoff/check.sh "$root"
+            run stopage stopage/check.sh "$root"
+            run blowerretry blowerretry/check.sh "$root"
+            run entryage entryage/check.sh "$root"
+            run panpath panpath/check.sh "$root"
+            run requestguard requestguard/check.sh "$root"
             run availability availability/check.sh "$root"
             run shortages shortages/check.sh "$root"
             run fieldcheck fieldcheck/check.sh "$root"
@@ -89,6 +94,7 @@ collect(){
                 run wakebuild wakebuild/check.sh "$root"
                 run confirmbuild confirmbuild/check.sh "$root"
                 run lastbuild lastbuild/check.sh "$root"
+                run retrybuild retrybuild/check.sh "$root"
             fi
             ;;
     esac

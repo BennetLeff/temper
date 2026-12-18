@@ -1,0 +1,15 @@
+--- a/main/state_handlers.c
++++ b/main/state_handlers.c
+@@ -318,6 +318,10 @@
+      * (C33): no detection power; state_pan_det_update() returns to IDLE. */
+     if (!thermal_blower_start_permitted()) {
+-        power_set_level(0);
+-        display_show_message(MSG_NO_BLOWER_SUPPLY);
++        /* Finish this refusal even if permission returns before the next tick.
++         * A previous detection must never supply confidence for a denied entry. */
++        sm_get_context()->pan_detect_confidence = 0;
++        sm_get_context()->countdown_timer_ms = 0;
++        profile_init_status(&sm_get_context()->profile);
++        show_message_then_transition(MSG_NO_BLOWER_SUPPLY, STATE_IDLE);
+         watchdog_set_timeout(WDT_TIMEOUT_MONITOR_MS);
+         return;
