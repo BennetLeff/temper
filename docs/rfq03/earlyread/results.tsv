@@ -1,0 +1,98 @@
+mode early
+action	event	delay	Hall_read	after	fresh	cases
+Start	clean	0	10	0	10	10
+Start	Back	0	0	0	10	10
+Start	Stop	0	0	0	10	10
+Start	GPIO	0	0	0	10	10
+Start	direction	0	0	0	10	10
+Start	push	0	10	0	10	10
+Start	lift	0	10	0	10	10
+Start	polarity	0	0	0	10	10
+mode compact
+action	event	delay	Hall_read	after	fresh	cases
+Start	clean	0	0	10	10	10
+Start	Back	0	0	0	10	10
+Start	Stop	0	0	0	10	10
+Start	GPIO	0	0	0	10	10
+Start	direction	0	0	0	10	10
+Start	push	0	0	0	10	10
+Start	lift	0	0	0	10	10
+Start	polarity	0	0	0	10	10
+turn	clean	0	0	20	20	20
+turn	clean	20	0	20	20	20
+turn	Back	0	0	20	20	20
+turn	Back	20	0	20	20	20
+turn	Stop	0	0	20	20	20
+turn	Stop	20	0	20	20	20
+turn	GPIO	0	0	20	20	20
+turn	GPIO	20	0	20	20	20
+turn	direction	0	0	0	20	20
+turn	direction	20	0	0	20	20
+turn	push	0	0	20	20	20
+turn	push	20	0	20	20	20
+turn	lift	0	0	0	20	20
+turn	lift	20	0	0	20	20
+turn	polarity	0	0	0	20	20
+turn	polarity	20	0	0	20	20
+release_polls	read	fresh	cases
+0	6	6	6
+1	6	6	6
+2	6	6	6
+3	6	6	6
+4	6	6	6
+5	6	6	6
+6	6	6	6
+7	6	6	6
+8	6	6	6
+9	6	6	6
+10	6	6	6
+11	6	6	6
+12	6	6	6
+13	6	6	6
+14	6	6	6
+15	6	6	6
+16	6	6	6
+mode cancel
+action	event	delay	Hall_read	after	fresh	cases
+Start	clean	0	0	10	10	10
+Start	Back	0	0	0	10	10
+Start	Stop	0	0	0	10	10
+Start	GPIO	0	0	0	10	10
+Start	direction	0	0	0	10	10
+Start	push	0	0	0	10	10
+Start	lift	0	0	0	10	10
+Start	polarity	0	0	0	10	10
+turn	clean	0	0	20	20	20
+turn	clean	20	0	20	20	20
+turn	Back	0	0	0	20	20
+turn	Back	20	0	0	20	20
+turn	Stop	0	0	0	20	20
+turn	Stop	20	0	0	20	20
+turn	GPIO	0	0	0	20	20
+turn	GPIO	20	0	0	20	20
+turn	direction	0	0	0	20	20
+turn	direction	20	0	0	20	20
+turn	push	0	0	0	20	20
+turn	push	20	0	0	20	20
+turn	lift	0	0	0	20	20
+turn	lift	20	0	0	20	20
+turn	polarity	0	0	0	20	20
+turn	polarity	20	0	0	20	20
+release_polls	read	fresh	cases
+0	0	6	6
+1	0	6	6
+2	0	6	6
+3	0	6	6
+4	0	6	6
+5	0	6	6
+6	0	6	6
+7	0	6	6
+8	0	6	6
+9	0	6	6
+10	0	6	6
+11	0	6	6
+12	0	6	6
+13	0	6	6
+14	0	6	6
+15	6	6	6
+16	6	6	6

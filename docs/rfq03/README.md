@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U277
+# Temper RFQ 03 decision log · U27–U309
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -16,9 +16,9 @@
 
 **Keep the mechanical comparisons revision-specific.** A [fresh WP2 coupon model](tapfit/README.md) resolves the H3 offset with A1-Q1. The old and new pilot bores overlap. Do not rework the donor. [Screw-tip clearance](stack/README.md) can still fall to 0.14 mm against 0.30 mm required. [All three seats](matching/README.md), screw size and retention need confirmation. R43 still misses the original mount gap. The [J10 sequence](webs/README.md) offers fewer late joints subject to fixture approval.
 
-**The [latest rim trial](rimreserve/README.md) keeps zero nominal projection gaps.** The first In2 miss moved from +2 to +42 µm with the last local clearance restored to 0.195 mm. The rear now limits the screen at +16 µm and 12 regions remain uncovered at +130 µm. The [shaped U4 apertures](scallop/README.md) increase the modeled minimum margin from 7.970 to 20.497 µm while preserving 0.810000 mm² per opening. Confirm stencil quality, registration and sensor noise. Keep fill and cap for all 1,328 vias.
+**The [combined controller](viafan/README.md) clears 27 via contacts and preserves the shaped U4 stencil.** The [In2 reroute](rimin2/README.md) leaves four expanded rim gaps at +130 µm, down from seven. The first miss is now on the rear at +66 µm. All three clocks and 22 analog projections retain coverage. The 166 remaining land contacts include 154 paste overlaps. Under a common 50 µm mask shift, up to ten more front holes can overlap openings on the sampled grid. Confirm registration, noise and fill and cap on all 1,328 vias.
 
-**UI input timing.** During [50 challenged reads](input/README.md) a held Start could still pass while Back or a poll fault was being processed. Waiting for publication blocked those reads but [repeated overlap](phasefit/README.md) can hide valid presses. The [queue trial](expiry/README.md) limits individual adjustments to less than 100 ms. This assumption needs timing and usability review. In the [polling model](polling/README.md) no phase tolerates a fixed ±2 tick error at the 113 µs offset. The [compact queue](turntime/README.md) saves 688 ESP32-S3 bytes while preserving the tested behavior. In the [extended timing replay](drift/README.md) staggering helped with ±1 tick of jitter at 113 µs. Both schedules failed with ±2 ticks there and both succeeded at 479 µs. Measure dispatch and publication times before changing the Hall cadence. All firmware trials remain INHIBITED.
+**UI input timing.** During [50 challenged reads](input/README.md) a held Start could still pass while Back or a poll fault was being processed. Waiting for publication blocked those reads but [repeated overlap](phasefit/README.md) can hide valid presses. The [queue trial](expiry/README.md) limits individual adjustments to less than 100 ms. This assumption needs timing and usability review. In the [polling model](polling/README.md) no phase tolerates a fixed ±2 tick error at the 113 µs offset. The [compact queue](turntime/README.md) saves 688 ESP32-S3 bytes while preserving the tested behavior. In the [extended timing replay](drift/README.md) staggering helped with ±1 tick of jitter at 113 µs. Both schedules failed with ±2 ticks there and both succeeded at 479 µs. Measure dispatch and publication times before changing the Hall cadence. The [cancellation trial](earlyread/README.md) clears interrupted turns. Early publication admitted 20 Starts during simulated knob lifts and pushes and was rejected. The [release trial](turnguard/README.md) blocks delayed steps spanning a knob push by taking a new reference angle. It can discard intentional input during a push. All firmware trials remain INHIBITED.
 
 ## Local verification goal
 
@@ -365,6 +365,38 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U275 · Equal-area stencil | [Vary the extension lengths](scallop/README.md) to preserve all nine individual 0.81 mm² areas on U266. | Same bound, no change to copper, masks, rear paste or drills. Both profiles reject four altered Gerbers each. Retain all fill and cap requirements. |
 | U276 · Target replay | The [staggered build](phasebuild/README.md) passes 46 host tests normally and with sanitizers. Two ESP32-S3 builds match the same four hashes. | INHIBITED only. No install, device timing or power release. |
 | U277 · Read offset | [Sweep 120 stimulus times and ten phases](drift/README.md) per offset and jitter level. At 479 µs both schedules register all 1,200 clean cases per action even at ±2 ticks. | At 113 µs both still lose all clean cases at ±2 ticks. Measure publication and read timing before changing cadence. |
+| U278 · Rear rim route | [Redirect eight rear segments](rimrear/README.md). All clearances, pads and vias stay fixed. | The route shortens by 0.498393 mm. Exposure within 1 mm of RTD_RAIL_OK grows by 0.036712 mm. Review noise. |
+| U279 · Rejected elbow | A [more aggressive bend](rimrear/README.md) clears the expanded projection but conflicts with a ground via near (182, 27) mm. | Retain the two DRC findings as a negative control. |
+| U280 · Rear projection | The [first sampled rear miss](rimrear/samples.tsv) moves from +16 to +66 µm. The rear has one region at +130 µm, down from six. | In2 limits the screen at +42 µm. Seven expanded regions remain across the board. |
+| U281 · Corner radius | [Fit circular arcs](fillets/README.md) to both concave and convex corners in the U275 export. | At 46.986 µm adjacent tangencies overlap on a 60 µm flat. At 46.985 µm they still fit. |
+| U282 · Aperture sensitivity | A [25 µm radius](fillets/openings.tsv) leaves at least 28.075 µm of straight edge. | Modeled area drops by 0.066235%. Confirm cutting and transfer. |
+| U283 · Web sensitivity | [Extra growth of 5 µm per edge](fillets/allowances.tsv) consumes the 10 µm web reserve. | The nominal 20.497 µm land bound falls to 15.497 µm. Supplier capability remains open. |
+| U284 · Start publication | [Read after GPIO but before Hall](earlyread/README.md) in a host-only counterexample. | Reject early publication. It accepts 10 of 10 Starts on a lift and 10 of 10 on a push. |
+| U285 · Interrupted turn | [Cancel pending turns](earlyread/cancel.patch) on invalid controls, interruption or knob push. | Pending turns returned after four challenges fall from 160 to zero. This also discards intended push-and-turn gestures. |
+| U286 · Release timing | [Sweep release counts](earlyread/edge.c) after Back, Stop or failed GPIO. | The candidate discards 90 of 90 early steps through 14 release samples. It keeps all 12 at 15–16 and all 102 subsequent fresh turns. Two-tick starvation remains. |
+| U287 · Front contacts | [Follow the existing second trace](frontdrill/README.md) to move unlocked vias. Check thermal net classes and both endpoint angles. | The initial 24-move board violates clearance at U18.1. The next 23 introduce two front reversals. |
+| U288 · Clock regression | [22 moves](frontdrill/moves.tsv) pass DRC and leave 171 contacts. | Reject the layout. An [In2 RTD_SCK gap](frontdrill/pilot.diff) covers 0.032159984 mm² at +130 µm. |
+| U289 · Return guard | [Drop nine moves](frontdrill/filter.sh) that reduce a measured gap to below 0.500 mm. | All three clocks, 22 analog nets and 524 rim samples match U280 on the 13-move board. |
+| U290 · Drill identity | Verify the [native and exported changes](frontdrill/delta.sh) against every selected center. | The 13 moves shorten total route length by about 0.953 mm. Minimum modeled drill-to-land gap among moved vias is 0.164502 mm. |
+| U291 · Cancellation build | [Apply the queue cancellation trial](cancelbuild/README.md) to U260 at the original Hall cadence. | All 46 host tests pass normally and with sanitizers. Two INHIBITED builds match. No premature publication or installation. |
+| U292 · Neighborhood search | [Check the 22-via trial](viaexposure/README.md) against all routed items on each board. | The C34.1 via approaches RTD_SCK at 0.258602 mm, down from 0.349983 mm. |
+| U293 · Signal exposure | [Compare 98 close pairs](viaexposure/pairs.tsv) around the 22 moves. | No close parallel length increases. Other approaches worsen, including COIL_REF to COIL_SENSE and BIAS_GOOD_RB to UI_MISO. |
+| U294 · Retained layout | [Recompute the 47 local comparisons](frontdrill/retained-pairs.tsv) after keeping only 13 moves. | No closer approach ending below 0.500 mm or increase in close parallel length remains. Verify electrical behavior separately. |
+| U295 · Combined trial | [Apply U275 to the retained board](assembled/README.md). Only front paste changes among the 12 outputs relative to the 13-move control. | 180 via-to-land contacts remain, 168 at paste. Preserve fill and cap on all 1,328 vias. No manufacturing release. |
+| U296 · In2 rim route | [Redirect eleven segments](rimin2/README.md) between the same vias. The rail gap increases from 0.295820 to 0.425000 mm. | Route length grows by 0.117157 mm. Review increased exposure to line and v3v3. |
+| U297 · Bend controls | [Flatten the middle jog or restore the 45° exit](rimin2/limits.tsv) independently against the plotted plane. | Either change restores one miss at +130 µm. The retained route first misses on In2 at +142 µm. |
+| U298 · Exported rim | [All 131 In2 samples](rimin2/samples.tsv) through +130 µm have full coverage. Five other copper plots and all drills match U280. | At +130 µm seven regions fall to four. Front and rear remain, with the first rear miss at +66 µm. |
+| U299 · Release carryover | [Test motion at push release](turnguard/results.tsv) on U286 with and without staggered polling. | Both admit 20 of 20 adjustments at 99 ms. Dropping only the release step leaves a residual angle. |
+| U300 · New turn origin | [Reset the angle at push release](turnguard/release.patch) and drop the crossing step. | Zero of 20 delayed turns pass. All 20 genuine reversals register. Intentional motion during release can be lost. |
+| U301 · Fresh motion | [Check both sides of the threshold](turnguard/README.md) and replay the timing and fault cases with sanitizers. | 15.937° is rejected, 17.914° gives one step. The ±2 tick failure at 113 µs remains. |
+| U302 · Two-axis relief | [Search in 50 µm increments](viascan/scan.rs) from U294 while retaining its 13 moves. | Limit total local growth to 0.250 mm per move. Exclude projected clocks and analog channels. |
+| U303 · Extra moves | [Keep 14 additional moves](viascan/moves.tsv), eleven changing both coordinates. | Rounded lengths increase by 0.487627 mm relative to U294. The largest increase is 0.218163 mm at U27.1. |
+| U304 · Exposure prediction | [Check all 121 proximity rows](viascan/predicted.tsv). C34.1 now moves away from RTD_SCK. | No closer approach ending below 0.500 mm or increase in close parallel length. Review U11.2 near v3v3. |
+| U305 · Combined target | [Combine the queue, cancellation, stagger and release patches](guardbuild/README.md). | Two INHIBITED builds match. All 46 tests pass normally and with sanitizers. No device installation. |
+| U306 · Integrate route changes | [Apply all 27 moves to U298](viafan/route.sha256). Compare native geometry, micron-grid drill hits and plotted copper. | All 121 predicted rows, three clock projections, 22 analog projections and 524 rim samples agree with their controls. |
+| U307 · Combined stencil | [Apply the U275 apertures](viafan/outputs.sha256) to U306. Only front paste changes among the 12 plots. | 166 contacts, 154 at paste and twelve between openings. Preserve fill and cap for every via. |
+| U308 · Common mask shift | [Sweep both faces](viafan/grid.tsv) in whole microns through 50 and 100 µm radial motion. | At 50 µm the largest sampled front count is 176. At 100 µm it is 358. Rear stays clear. Confirm actual registration. |
+| U309 · Pad identity | [Identify every mask pair](viafan/nets.tsv) within the modeled 100 µm limit. Reject an altered R8.1 net. | All 387 pairs share their respective net. U8 and U30 each have a hole within reach of two openings. Assembly review remains open. |
 
 ## Revision identities
 
@@ -381,7 +413,7 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 
 ## Reproduce the review
 
-Use the [local replay instructions](LOCAL.md) for all 32 suites, including six target configurations. The individual commands below cover selected controls and host tests. Start in the integration checkout. The original Mac root must contain the unpushed order and board files. A clean clone alone lacks those inputs. The script checks the identities first, replays the historic controls on disposable copies, then tests the new work. The expected historical failures are confined to their respective controls. A mismatch stops the replay.
+Use the [local replay instructions](LOCAL.md) for all 34 suites, including seven target configurations. The individual commands below cover selected controls and host tests. Start in the integration checkout. The original Mac root must contain the unpushed order and board files. A clean clone alone lacks those inputs. The script checks the identities first, replays the historic controls on disposable copies, then tests the new work. The expected historical failures are confined to their respective controls. A mismatch stops the replay.
 
 ```sh
 root=/Users/bennet/Desktop/temper
@@ -403,6 +435,7 @@ sh docs/rfq03/polling/check.sh "$root"
 sh docs/rfq03/turntime/check.sh "$root"
 sh docs/rfq03/readphase/check.sh "$root"
 sh docs/rfq03/drift/check.sh "$root"
+sh docs/rfq03/earlyread/check.sh "$root"
 sh docs/rfq03/fasteners/check.sh "$root"
 sh docs/rfq03/availability/check.sh "$root"
 sh docs/rfq03/shortages/check.sh "$root"

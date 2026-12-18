@@ -1,0 +1,11 @@
+--- a/ui_esp32.c
++++ b/ui_esp32.c
+@@ -572,0 +573 @@
++            bool was_pushed = s_knob.pushed;
+@@ -574,0 +576,6 @@
++            /* A step spanning a push release has no trusted start angle.
++             * Use the release sample as the origin for subsequent turns. */
++            if (was_pushed && !ko.pushed && ko.state == KNOB_PRESENT) {
++                s_knob.ref_deg = s_knob.last_deg;
++                steps = 0;
++            }

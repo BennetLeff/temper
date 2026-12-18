@@ -56,6 +56,8 @@ collect(){
             run turntime turntime/check.sh "$root"
             run readphase readphase/check.sh "$root"
             run drift drift/check.sh "$root"
+            run earlyread earlyread/check.sh "$root"
+            run turnguard turnguard/check.sh "$root"
             run availability availability/check.sh "$root"
             run shortages shortages/check.sh "$root"
             run fieldcheck fieldcheck/check.sh "$root"
@@ -71,6 +73,8 @@ collect(){
                 run queuebuild queuebuild/check.sh "$root"
                 run timetarget turntime/build.sh "$root"
                 run phasebuild phasebuild/check.sh "$root"
+                run cancelbuild cancelbuild/check.sh "$root"
+                run guardbuild guardbuild/check.sh "$root"
             fi
             ;;
     esac

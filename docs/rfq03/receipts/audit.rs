@@ -11,7 +11,14 @@ fn audit(dir: &Path, images: bool) -> Result<(), String> {
         if !images
             && matches!(
                 name,
-                "images" | "trial" | "samplebuild" | "queuebuild" | "timetarget" | "phasebuild"
+                "images"
+                    | "trial"
+                    | "samplebuild"
+                    | "queuebuild"
+                    | "timetarget"
+                    | "phasebuild"
+                    | "cancelbuild"
+                    | "guardbuild"
             )
         {
             continue;

@@ -12,7 +12,7 @@ printf 'hardware-baseline-check:\n\t@test ! -f stop\n' > Makefile
 echo 'test "$1" = --board && test "$2" = hardware/native21-stage15b/section.kicad_pcb' > scripts/check_hardware_baseline.sh
 cp "$here/local.sh" suites
 cp -R "$here/receipts" suites/
-for task in coverage/check.sh native/power.sh integration/check.sh routing/check.sh trunk/check.sh placement/check.sh margins/check.sh mounts/check.sh extended.sh fasteners/check.sh matching/check.sh tapfit/check.sh seat/check.sh input/check.sh phasefit/check.sh expiry/check.sh polling/check.sh turntime/check.sh turntime/build.sh readphase/check.sh drift/check.sh phasebuild/check.sh samplebuild/check.sh queuebuild/check.sh stack/check.sh availability/check.sh shortages/check.sh fieldcheck/check.sh j4hold/phase.sh check.sh verify-ui.sh;do
+for task in coverage/check.sh native/power.sh integration/check.sh routing/check.sh trunk/check.sh placement/check.sh margins/check.sh mounts/check.sh extended.sh fasteners/check.sh matching/check.sh tapfit/check.sh seat/check.sh input/check.sh phasefit/check.sh expiry/check.sh polling/check.sh turntime/check.sh turntime/build.sh readphase/check.sh drift/check.sh phasebuild/check.sh earlyread/check.sh turnguard/check.sh cancelbuild/check.sh guardbuild/check.sh samplebuild/check.sh queuebuild/check.sh stack/check.sh availability/check.sh shortages/check.sh fieldcheck/check.sh j4hold/phase.sh check.sh verify-ui.sh;do
     mkdir -p "suites/$(dirname "$task")"
     cat >"suites/$task" <<'FIXTURE'
 set -eu
@@ -49,15 +49,17 @@ run(){
     sh suites/local.sh "$work" "$@" >run.log 2>&1
 }
 run standard
-test "$(grep -c 'pass$' standard/status.tsv)" = 26
+test "$(grep -c 'pass$' standard/status.tsv)" = 28
 test ! -f standard/images.log
 test ! -f standard/samplebuild.log
 test ! -f standard/queuebuild.log
 test ! -f standard/timetarget.log
 test ! -f standard/phasebuild.log
+test ! -f standard/cancelbuild.log
+test ! -f standard/guardbuild.log
 if run standard;then exit 1;fi
 run targets --images
-test "$(grep -c 'pass$' targets/status.tsv)" = 32
+test "$(grep -c 'pass$' targets/status.tsv)" = 36
 export RFQ03_PARALLEL=1
 run parallel --images
 cmp targets/status.tsv parallel/status.tsv
@@ -67,6 +69,21 @@ audit_changed(){
     if sh suites/receipts/check.sh parallel --images >reject.log 2>&1; then exit 1; fi
     grep -Fq "$1" reject.log
 }
+cp parallel/phasebuild.log parallel/cancelbuild.log
+audit_changed 'cancelbuild:'
+cp targets/cancelbuild.log parallel/
+cp parallel/cancelbuild.log parallel/guardbuild.log
+audit_changed "guardbuild:"
+cp targets/guardbuild.log parallel/
+sed -i.bak "/^U308 verified/d" parallel/controller.log
+audit_changed "controller:"
+cp targets/controller.log parallel/
+sed -i.bak "/^U300 verified/d" parallel/turnguard.log
+audit_changed "turnguard:"
+cp targets/turnguard.log parallel/
+sed -i.bak '/^U288 rejected/d' parallel/controller.log
+audit_changed 'controller:'
+cp targets/controller.log parallel/
 cp parallel/timetarget.log parallel/phasebuild.log
 audit_changed 'phasebuild:'
 cp targets/phasebuild.log parallel/
@@ -107,7 +124,7 @@ echo 'power	pass' >>parallel/status.tsv
 audit_changed 'duplicate suite'
 touch suites/routing/check.sh.fail
 if run negative --images;then exit 1;fi
-awk '$1=="routing" && $2=="fail"{fail++} $1=="images" && $2=="pass"{after++} END{exit !(fail==1 && after==1 && NR==33)}' negative/status.tsv
+awk '$1=="routing" && $2=="fail"{fail++} $1=="images" && $2=="pass"{after++} END{exit !(fail==1 && after==1 && NR==37)}' negative/status.tsv
 (cd negative; shasum -a 256 --quiet -c checks.sha256)
 echo changed >>negative/images.log
 if (cd negative; shasum -a 256 --quiet -c checks.sha256) >/dev/null 2>&1;then exit 1;fi

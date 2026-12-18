@@ -1,0 +1,9 @@
+face	radius_um	poses	maximize	dx_um	dy_um	added	lost	total
+F	50	7845	added	38	-25	10	0	176
+F	50	7845	total	38	-25	10	0	176
+F	100	31417	added	43	83	198	6	358
+F	100	31417	total	54	53	196	4	358
+B	50	7845	added	0	0	0	0	0
+B	50	7845	total	0	0	0	0	0
+B	100	31417	added	0	0	0	0	0
+B	100	31417	total	0	0	0	0	0

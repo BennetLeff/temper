@@ -1,0 +1,62 @@
+{
+  "$schema": "https://schemas.kicad.org/drc.v1.json",
+  "coordinate_units": "mm",
+  "ignored_checks": [],
+  "included_severities": [
+    "error",
+    "warning",
+    "exclusion"
+  ],
+  "kicad_version": "10.99.0",
+  "schematic_parity": [],
+  "source": "controller.kicad_pcb",
+  "unconnected_items": [],
+  "violations": [
+    {
+      "description": "Clearance violation (netclass 'Plane' clearance 0.1500 mm; actual 0.0373 mm)",
+      "items": [
+        {
+          "description": "Via [selv_gnd] on F.Cu - B.Cu",
+          "pos": {
+            "x": 182.0,
+            "y": 27.0
+          },
+          "uuid": "82f608b7-ec0d-4832-9111-495357e798b4"
+        },
+        {
+          "description": "Track [RIM_SENSE] on B.Cu, length 4.7807 mm",
+          "pos": {
+            "x": 181.65,
+            "y": 28.2
+          },
+          "uuid": "b1c25903-278a-43bc-96a9-9de618fce1c7"
+        }
+      ],
+      "severity": "error",
+      "type": "clearance"
+    },
+    {
+      "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.1873 mm)",
+      "items": [
+        {
+          "description": "Track [RIM_SENSE] on B.Cu, length 4.7807 mm",
+          "pos": {
+            "x": 181.65,
+            "y": 28.2
+          },
+          "uuid": "b1c25903-278a-43bc-96a9-9de618fce1c7"
+        },
+        {
+          "description": "Via [selv_gnd] on F.Cu - B.Cu",
+          "pos": {
+            "x": 182.0,
+            "y": 27.0
+          },
+          "uuid": "82f608b7-ec0d-4832-9111-495357e798b4"
+        }
+      ],
+      "severity": "error",
+      "type": "hole_clearance"
+    }
+  ]
+}

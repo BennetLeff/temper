@@ -145,9 +145,9 @@ controller	1	U269 matched the retained U254 export including every hole.
 controller	1	U269 verified shifted U4 rectangle bounds and exact-area infeasibility.
 controller	1	1cb455584f88d57978bb70bf805d1b11e42e7ae120851c369d9248c51ad59e59  ../oblong/balanced/controller.kicad_pcb
 controller	1	267e124fa756802bd3253dfaeff8fccf0648003cb20688ceafe55eca2e5f57b0  ../oblong/balanced/controller.kicad_pcb
-controller	2	minimum_nm	7290000000000	20497	20906	web=410000
+controller	4	minimum_nm	7290000000000	20497	20906	web=410000
 controller	1	U275 rejected four altered uniform Gerbers.
-controller	1	U275 rejected four altered equal Gerbers.
+controller	3	U275 rejected four altered equal Gerbers.
 controller	1	U275 verified two shaped grids on U266, all nine areas and every unchanged plot.
 readphase	2	Rejected all 300 challenged Starts
 readphase	1	stagger ticks 320..1189 Hall 183 short intervals 45
@@ -162,3 +162,42 @@ phasebuild	1	6756c4f37ba6958f102cba98c0d4ab067af8222f337e8bdcac30bf83499ffaac  i
 phasebuild	1	0f5d3d4ab85cd08bb03a67af3d3cefceb81d705dfd6f6f83cfb0771a0db4c497  induction_cooker.elf
 phasebuild	1	32f2c01a8ccb7087e62bc53bd1e1a9df22dd476093d1ab03a396146ea45566b0  bootloader/bootloader.bin
 phasebuild	1	e32c4a560e9ac35824fe822485712a768792f40afc73ef4fb8ca04f4ff327852  partition_table/partition-table.bin
+controller	1	Rejected the rear elbow with copper and drill conflicts at (182, 27) mm.
+controller	1	U280 verified rear rim return and exact drill identities.
+controller	1	U283 verified equal-area rounding, web limits and transfer geometry.
+controller	1	U288 rejected 22 moves after one RTD_SCK return gap reappeared.
+controller	2	U289 retained the three clocks, 22 RTD nets and all 524 rim samples.
+controller	1	U293 verified 22 via neighborhoods and both changed traces per via.
+controller	1	U294 verified 13 retained moves against the native board, both plots and drill records.
+controller	1	712f8d630727d0fdbbc766554b0b9bc20db2c662c8c8f8157fdf9a630befbaa2  ../oblong/balanced/controller.kicad_pcb
+controller	1	rim 1328 vias, 180 contacts, 168 paste, 12 between, 16 back apertures
+controller	1	U295 verified 180 land contacts, 168 at paste, on the combined board.
+earlyread	1	U286 verified queue cancellation and rejected premature Hall publication.
+cancelbuild	2	100% tests passed out of 46
+cancelbuild	1	AddressSanitizer and UndefinedBehaviorSanitizer
+cancelbuild	1	Matched two independent INHIBITED builds byte for byte.
+cancelbuild	1	U291 matched two INHIBITED turn cancellation builds.
+cancelbuild	1	70af0437740189dd67388f4fcd85c4f19d1f6a62897b120af118c4f71ea0293d  induction_cooker.bin
+cancelbuild	1	e84e906ff4ddbae90a353f692b4e188de83dbb6ea4601d3715161d2dc64e9449  induction_cooker.elf
+cancelbuild	1	32f2c01a8ccb7087e62bc53bd1e1a9df22dd476093d1ab03a396146ea45566b0  bootloader/bootloader.bin
+cancelbuild	1	e32c4a560e9ac35824fe822485712a768792f40afc73ef4fb8ca04f4ff327852  partition_table/partition-table.bin
+controller	1	U304 verified the two-axis selection and all combined via proximity comparisons.
+controller	1	U298 verified In2 rim route and exact drill identities.
+controller	1	U306 matched all moved items, projected returns, drill centers and 121 proximity rows.
+controller	1	f7f0ea902bef61dc69306c4384ccf15a13cd0641d36548164d89880394e30a5c  ../oblong/balanced/controller.kicad_pcb
+controller	1	rim 1328 vias, 166 contacts, 154 paste, 12 between, 16 back apertures
+controller	1	U307 combined the In2 rim route, 27 via moves and equal-area apertures.
+controller	1	U308 verified both mask layers across 7845 and 31417 offsets each.
+controller	1	F nominal 166, additional at 50 um 16, at 100 um 219
+controller	1	B nominal 0, additional at 50 um 0, at 100 um 0
+turnguard	1	U300 verified cancellation, the post-push turn threshold and all 17 release counts.
+turnguard	1	U301 verified push-release reanchoring, staggered polling and all prior guards.
+guardbuild	2	100% tests passed out of 46
+guardbuild	1	AddressSanitizer and UndefinedBehaviorSanitizer
+guardbuild	1	Matched two independent INHIBITED builds byte for byte.
+guardbuild	1	9a6c942e3f07b33ed08a40208209a53d5b8aa2b353abb06a1d7865a2b7e5fd8f  induction_cooker.bin
+guardbuild	1	ad34015a06a614948c8ec04c21baa20604630c31ac2e0e2dd7bae24f906af838  induction_cooker.elf
+guardbuild	1	32f2c01a8ccb7087e62bc53bd1e1a9df22dd476093d1ab03a396146ea45566b0  bootloader/bootloader.bin
+guardbuild	1	e32c4a560e9ac35824fe822485712a768792f40afc73ef4fb8ca04f4ff327852  partition_table/partition-table.bin
+guardbuild	1	U305 matched two INHIBITED turn guard builds.
+controller	1	U309 matched same-net openings at 0, 50 and 100 um, incremental pairs [166, 17, 204].

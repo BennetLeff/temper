@@ -1,0 +1,10 @@
+--- a/ui_esp32.c
++++ b/ui_esp32.c
+@@ -627,2 +627,5 @@
+-        if (!present || s_knob.state != KNOB_PRESENT) {
+-            s_ui.enc_steps = 0; /* no knob, no pending turns */
++        /* Drop both pending and newly sampled motion during an untrusted
++         * button poll, a knob push, or until Back and Stop confirm release. */
++        if (!present || s_knob.state != KNOB_PRESENT || s_knob.pushed || !controls_ok ||
++            !platform_debounce_released(&s_deb, inhibit, UI_DEBOUNCE_POLLS)) {
++            s_ui.enc_steps = 0;
