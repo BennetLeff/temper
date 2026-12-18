@@ -1,0 +1,7 @@
+--- a/elec/src/controller.ato
++++ b/elec/src/controller.ato
+@@ -597 +597,3 @@
+-    interlock.aggregate.mpn = "74HC30PW,118"      # U22: CD74HC30PWR (2 in stock) -> C546857, same TSSOP-14 pinout
++    interlock.aggregate.mpn = "74HC30PW,118"
++    interlock.aggregate.manufacturer = "Nexperia"
++    interlock.aggregate.datasheet = "https://assets.nexperia.com/documents/data-sheet/74HC_HCT30.pdf"

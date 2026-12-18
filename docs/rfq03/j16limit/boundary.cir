@@ -1,0 +1,70 @@
+Original 1 nF C97 filter, worst masks just inside and outside six sampled boundaries
+Vmax vmax 0 3.6
+Vloss lost 0 2.88
+Vlow low 0 2.4
+Vdrive drive 0 3
+Vdrop drop 0 0.1
+.subckt tied supply pin params: line=15224p cp=1052p
+Cup pair 0 {line} ic=3.6
+Ru supply pair 12830.4
+Rd pair 0 1220.08
+Iextra 0 pair 33u
+Ipin 0 pin 50n
+R124 pair pin 10100
+R123 pin 0 1010000
+C97 pin 0 {cp} ic=3.6
+.ends tied
+.subckt rise supply permit pin params: line=5306p cp=1052p load=1e20
+Cwire wire 0 {line} ic=0
+Ru supply wire 16362
+Rbridge permit wire 1e12
+Iwire wire 0 1u
+Ipin pin 0 50n
+R124 wire pin 10100
+R123 pin 0 990000
+Rprobe pin 0 {load}
+C97 pin 0 {cp} ic=0
+.ends rise
+.subckt fall supply ret pin params: line=5484p cp=1052p
+Cwire wire 0 {line} ic=3.05
+Ru supply wire 12830.4
+Rbridge supply wire 39k
+Rlim wire ret 2029.6
+Iwire 0 wire 1u
+Ipin 0 pin 50n
+R124 wire pin 10100
+R123 pin 0 1010000
+C97 pin 0 {cp} ic=3.05
+.ends fall
+Xta vmax ta tied
+Xtb vmax tb tied line=15225p
+Xtc vmax tc tied line=14276p cp=1152p
+Xtd vmax td tied line=14277p cp=1152p
+Xra lost low ra rise
+Xrb lost low rb rise line=5307p
+Xrc lost low rc rise line=4857p cp=1152p load=1meg
+Xrd lost low rd rise line=4858p cp=1152p load=1meg
+Xfa drive drop fa fall
+Xfb drive drop fb fall line=5485p
+Xfc drive drop fc fall line=4642p cp=1152p
+Xfd drive drop fd fall line=4643p cp=1152p
+.options reltol=1e-9 abstol=1e-14
+.tran 2n 181u 0 2n uic
+.control
+run
+set numdgt=12
+meas tran ta_v find v(ta) at=50u
+meas tran tb_v find v(tb) at=50u
+meas tran tc_v find v(tc) at=50u
+meas tran td_v find v(td) at=50u
+meas tran ra_v find v(ra) at=180u
+meas tran rb_v find v(rb) at=180u
+meas tran rc_v find v(rc) at=180u
+meas tran rd_v find v(rd) at=180u
+meas tran fa_v find v(fa) at=50u
+meas tran fb_v find v(fb) at=50u
+meas tran fc_v find v(fc) at=50u
+meas tran fd_v find v(fd) at=50u
+quit
+.endc
+.end

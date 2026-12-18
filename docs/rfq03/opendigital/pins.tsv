@@ -1,0 +1,17 @@
+pin	label	part	signal	review
+U30.20	rtd_pan.adc-nc3	MAX31865AAP+T	NC3	do-not-connect
+U50.20	rtd_food.adc-nc3	MAX31865AAP+T	NC3	do-not-connect
+U22.9	nc9	74HC30PW,118	NC9	package-nc
+U22.10	nc10	74HC30PW,118	NC10	package-nc
+U22.13	nc13	74HC30PW,118	NC13	package-nc
+U24.12	y6	SN74LVC14ADR	Y6	unused-output
+U45.1	u_cm_inv_ha-nc1	SN74LVC1G14DBVR	NC1	package-nc
+U46.1	u_cm_inv_la-nc1	SN74LVC1G14DBVR	NC1	package-nc
+U12.1	u_rail_inv-nc1	SN74LVC1G14DBVR	NC1	package-nc
+U8.1	int	TCA9555PWR	INT	unused-open-drain
+U8.7	p03	TCA9555PWR	P03	internal-pullup
+U8.8	p04	TCA9555PWR	P04	internal-pullup
+U39.4	io3	SRV05-4	IO3	spare-clamp
+U39.6	io4	SRV05-4	IO4	spare-clamp
+J11.9	p9	TC2050-IDC-NL-LAND	p9	spare-contact
+J11.10	p10	TC2050-IDC-NL-LAND	p10	spare-contact

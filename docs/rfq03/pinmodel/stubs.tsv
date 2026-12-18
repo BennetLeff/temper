@@ -1,0 +1,3 @@
+pin	cap	net	pad_mm	ic_stub_mm	cap_stub_mm	via_spacing_mm
+U21.5	C50.1	v3v3	1.979598	0.723750	0.777087	2.092138
+U21.2	C50.2	selv_gnd	4.899619	1.004747	0.777087	4.433353

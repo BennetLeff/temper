@@ -1,0 +1,52 @@
+U3 passive front end only. No internal comparator delay, MCU, permit logic or power.
+* Steps start at 10 us. Endpoints include the owner ripple allocation.
+Vuv fall 0 PWL(0 3.370396488116 10u 3.370396488116 10.001u 3.150)
+Vov rise 0 PWL(0 3.238540341818 10u 3.238540341818 10.001u 3.465)
+Vp dip 0 PWL(0 3.238540341818 10u 3.238540341818 10.001u 3.138540341818 60.001u 3.138540341818 60.002u 3.238540341818)
+* Original open divider, zero input current, low UV threshold.
+Rold fall old 1000
+Cold old 0 1u
+* Proposed divider at an adverse UV corner.
+Ruv fall down 102
+Rguv down 0 57324
+Iuv 0 down 1.5u
+Cuv down 0 1.1u
+* Adverse OV corner.
+Rov rise up 102
+Rgov up 0 55076
+Iov up 0 1.5u
+Cov up 0 1.1u
+* 100 mV temporary dip, highest UV threshold.
+Rp dip pulse 98
+Rgp pulse 0 55076
+Ip pulse 0 1.5u
+Cp pulse 0 0.9u
+* Second comparison. 120 ohm / 62k, faster than original but stronger filtering.
+R2uv fall u2 122.4
+R2guv u2 0 63240
+I2uv 0 u2 1.5u
+C2uv u2 0 1.1u
+R2ov rise o2 122.4
+R2gov o2 0 60760
+I2ov o2 0 1.5u
+C2ov o2 0 1.1u
+R2p dip p2 117.6
+R2gp p2 0 60760
+I2p p2 0 1.5u
+C2p p2 0 0.9u
+.options reltol=1e-9 abstol=1e-14
+.tran 20n 1020u 0 20n
+.control
+run
+meas tran old_v find v(old) at=1010u
+meas tran uv_s when v(down)=3.145824 fall=1
+meas tran ov_s when v(up)=3.456024 rise=1
+meas tran pulse_v find v(pulse) at=60u
+meas tran low_s when v(pulse)=3.190176 fall=1
+meas tran high_s when v(pulse)=3.190176 rise=1
+meas tran uv2_s when v(u2)=3.145824 fall=1
+meas tran ov2_s when v(o2)=3.456024 rise=1
+meas tran other_v find v(p2) at=60u
+quit
+.endc
+.end

@@ -1,0 +1,80 @@
+--- a/bias.rs
++++ b/bias.rs
+@@ -27,7 +27,7 @@
+             up: UP * f64::from(sections),
+             b: 1e4,
+             d: 1e6,
+-            c: 1.002e-9,
++            c: 392e-12,
+             h: line * 1e-12,
+             sink: LIMIT + 20.,
+             bridge,
+@@ -44,7 +44,7 @@
+                 x.up *= r(0);
+                 x.b *= r(1);
+                 x.d *= r(2);
+-                x.c = if m & 8 == 0 { 952e-12 } else { 1052e-12 };
++                x.c = if m & 8 == 0 { 372.5e-12 } else { 411.5e-12 };
+                 x.sink = LIMIT * r(4) + if m & 32 == 0 { 0. } else { 50. };
+                 rise = rise.max(x.bound(false));
+                 // A separate 3 V check permits the U37 reference HIGH to sag to 2.4 V.
+@@ -111,7 +111,7 @@
+         a.v = rail + leak * a.up;
+         a.sink = DOWN * r(0) / f64::from(down);
+         a.b *= r(2);
+-        a.c = if mask & 8 == 0 { 952e-12 } else { 1052e-12 };
++        a.c = if mask & 8 == 0 { 372.5e-12 } else { 411.5e-12 };
+         a.d = 1.01e6;
+         let end = a.step(
+             State {
+@@ -138,9 +138,14 @@
+             }
+         }
+     }
+-    // Two bypassed sections and an excessive unbridged line are negative controls.
+-    assert!(linear::edges(3, 5000., 39000.).1 > 50.);
+-    assert!(linear::edges(5, 6000., 1e12).0 > 180.);
++    // Re-evaluate both prior stress points. Keep the original limits.
++    let fall = linear::edges(3, 5000., 39000.).1;
++    let rise = linear::edges(5, 6000., 1e12).0;
++    println!("three_sections_fall_us\t6nF_rise_us");
++    println!("{fall:.6}\t{rise:.6}");
++    assert!(fall <= 50. && rise <= 180.);
++    assert!(linear::edges(2, 5000., 39000.).1 > 50.);
++    assert!(linear::edges(5, 7000., 1e12).0 > 180.);
+     println!("sections\tshunts\ttied_V\twith_R135_V");
+     for up in [5, 4] {
+         for down in [6, 5] {
+@@ -299,9 +304,7 @@
+     {
+         let dt = (band[i].unwrap() - upper[i].unwrap()) * 1e3 / 1.2;
+         let t = crossing[i].unwrap();
+-        if i != 1 {
+-            assert!(t < 50.);
+-        }
++        assert!(t < 50.);
+         if i == 3 || i == 4 {
+             assert!(dt > 10.);
+         }
+--- a/drive.cir
++++ b/drive.cir
+@@ -13,7 +13,7 @@
+ Rup5 m4 wire 3240
+ R124 wire pin 10k
+ R123 pin 0 1meg
+-C97 pin 0 1.002n
++C97 pin 0 392p
+ Cwire wire 0 5n
+ Rbridge permit wire {leak}
+ Rlim wire drain 1960
+--- a/decay.cir
++++ b/decay.cir
+@@ -16,7 +16,7 @@
+ Ctied line 0 20n ic={supply}
+ R124 line pin 10100
+ R123 pin 0 1010000
+-C97 pin 0 1052p ic={supply}
++C97 pin 0 411.5p ic={supply}
+ .ends lost
+ * Fully concentrated 25+8 uA on reduced circuit. No R103 or legacy gate returns credited.
+ Xreduced rail a ap lost

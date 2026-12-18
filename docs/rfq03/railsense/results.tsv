@@ -1,0 +1,26 @@
+VFB_span_V	min_DC_V	max_DC_V	ripple_pp_V	min_rail_V	max_rail_V
+0.012	3.242383	3.366554	0.007685	3.238540	3.370396
+0.016	3.225924	3.383138	0.007712	3.222068	3.386994
+window_percent	min_UV_V	max_OV_V	UV_recovery_spare_mV	UV_trip_spare_mV	OV_trip_spare_mV
+3	3.178593	3.424308	-12.169	13.618	4.811
+4	3.145824	3.457539	21.328	46.849	37.580
+5	3.113055	3.490770	54.825	80.080	70.349
+6	3.080286	3.524001	88.322	113.311	103.118
+7	3.047517	3.557232	121.818	146.542	135.887
+full_FMEA_min_worst_UV_V	allowed_UV_V	full_FMEA_max_worst_OV_V	allowed_OV_V
+3.234975	3.208540	3.362592	3.400396
+owner_R27_ohm	shunt_ohm	UV_min_V	UV_max_V	OV_min_V	OV_max_V	UV_spare_mV	OV_spare_mV	UV_recovery_mV	OV_recovery_mV
+100	56200	3.151055	3.196237	3.413655	3.462578	42.303	43.259	16.735	15.948
+cross_UV_us	cross_OV_us	min_C_dip_uF	max_C_cross_uF	dip_spare_0.9uF_mV	dip_spare_0.5uF_mV
+598.290959	508.233529	0.929348	1.838570	-1.026	-21.717
+owner_R27_ohm	shunt_ohm	UV_min_V	UV_max_V	OV_min_V	OV_max_V	UV_spare_mV	OV_spare_mV	UV_recovery_mV	OV_recovery_mV
+120	62000	3.151498	3.196786	3.414137	3.463170	41.754	43.741	16.181	16.426
+cross_UV_us	cross_OV_us	min_C_dip_uF	max_C_cross_uF	dip_spare_0.9uF_mV	dip_spare_0.5uF_mV
+670.773196	647.454259	0.788149	1.639899	4.047	-15.589
+wide_VFB_R27_ohm	shunt_ohm	UV_min_V	UV_max_V	OV_min_V	OV_max_V	UV_spare_mV	OV_spare_mV	UV_recovery_mV	OV_recovery_mV
+100	56200	3.151055	3.196237	3.413655	3.462578	25.831	26.661	0.262	-0.649
+wide_VFB_R27_ohm	shunt_ohm	UV_min_V	UV_max_V	OV_min_V	OV_max_V	UV_spare_mV	OV_spare_mV	UV_recovery_mV	OV_recovery_mV
+120	62000	3.151498	3.196786	3.414137	3.463170	25.282	27.143	-0.291	-0.172
+R27_ohm	SPICE_UV_us	SPICE_OV_us	SPICE_50us_dip_V
+100	577.6500	508.1972	3.189390
+120	651.4517	647.4037	3.194474

@@ -21,7 +21,23 @@ export KICAD_CONFIG_HOME="$work/preparation"
     cp -R "$src/board/." .
     cp ../../j3fit/balanced/controller.kicad_pcb .
     touch .scratch
+    # Restore the J3 input order before the one required zone fill. The
+    # polygon clipper may otherwise retain different collinear vertices.
+    restore_ids(){
+        node "$here/../replayids/stable.cjs" "$1" "$src/board/controller.kicad_pcb" controller.kicad_pcb
+        run "$here/../replayids/save.py"
+        mv ordered.kicad_pcb "$1.kicad_pcb"
+        # LoadBoard uses an alternate basename. Do not carry its project settings forward.
+        cp "$src/board/controller.kicad_pro" .
+    }
+    restore_ids fit
     run ../apply.py
+    # Anchor identities only after the original placement and fill checks.
+    # A second refill would change the evidence, even for identical outlines.
+    restore_ids restore
+    shasum -a256 --quiet -c "$here/identity.sha256"
+    echo 'U536 verified byte-identical U159 copper and 379 generated item identities.'
+    node "$here/../replayids/stress.cjs" "$src/board/controller.kicad_pcb" controller.kicad_pcb
     shasum -a 256 controller.kicad_pcb controller.kicad_sch controller.kicad_dru >saved.sha256
     sed 's/else 7) and all(/else 25) and all(/' ../adapters/seven.py >../adapters/rtd.py
     run ../adapters/rtd.py final

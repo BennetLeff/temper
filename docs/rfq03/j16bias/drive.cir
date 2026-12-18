@@ -1,0 +1,37 @@
+U538 J16 floating output contact, controller-referenced return, ideal driven PERMIT
+Vcc rail 0 3.3
+Vperm permit 0 PULSE(0 3.3 100u 1n 1n 4m 9m)
+Vsend pull 0 PWL(0 3.3 150u 3.3 150.001u 0 500u 0 500.001u 3.3 700u 3.3 700.001u 0 1660u 0 1660.001u 3.3 1860u 3.3 1860.001u 0)
+Vbad fault 0 3.3
+Vopen inactive 0 0
+.model sink sw(Ron=20 Roff=1e12 Vt=1.65)
+.subckt pair rail permit pull pin params: leak=1e12
+Rup1 rail m1 3240
+Rup2 m1 m2 3240
+Rup3 m2 m3 3240
+Rup4 m3 m4 3240
+Rup5 m4 wire 3240
+R124 wire pin 10k
+R123 pin 0 1meg
+C97 pin 0 1.002n
+Cwire wire 0 5n
+Rbridge permit wire {leak}
+Rlim wire drain 1960
+Sout drain 0 pull 0 sink
+.ends pair
+Xok rail permit pull a pair
+Xleak rail permit pull b pair leak=47k
+Xbad rail permit fault c pair leak=47k
+Xopen rail permit inactive d pair leak=47k
+Xshort rail permit fault e pair leak=0.1
+.options reltol=1e-8 abstol=1e-14
+.tran 0.1u 2.2m 0 0.1u
+.control
+run
+set wr_singlescale
+set wr_vecnames
+set numdgt=12
+wrdata traces.dat v(a) v(b) v(c) v(d) v(e)
+quit
+.endc
+.end

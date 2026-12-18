@@ -365,3 +365,13 @@ controller	1	U522 generated stable 3 passed
 controller	1	U528 verified the corrected trial fields in nine DRC runs. Manufacturing held.
 controller	1	U531 verified the J16 bend. Nominal nonterminal gaps fell from one to zero. Hold remains.
 controller	1	U531 retained 344 positions and IPC-D-356 with all 22 layout checks and DFM passing. Review only.
+j16bias	1	U540 verified 3 V Schmitt input screens and rejected nine mutations. Model only. Keep disconnected.
+atonames	1	U543 verified the isolated naming trial and comparator. Keep J4 disconnected and manufacturing on hold.
+tabbore	1	U549 verified 36 shaft clearances on the revised tab stack. Fit and manufacturing remain on hold.
+lotcheck	1	U552 verified 109 of 110 fitted balances covered. U21 lacks three before losses. Twelve alterations rejected.
+j16filter	1	U558 verified the C97 field trial and 1,063 unchanged connections. Pulse filtering regresses. Hold.
+j16limit	1	U567 verified the original filter load bounds and rejected six altered simulations. Hardware held.
+controller	1	U536 verified byte-identical U159 copper and 379 generated item identities.
+controller	1	U537 verified all 379 regenerated identities, 378 reordered items and 17 negative controls.
+controller	1	U546 verified the BIAS_GOOD_RB reroute. Manufacturing remains on hold.
+controller	1	U555 verified the fitted bypasses and rejected ten controls. J4 and manufacturing remain on hold.

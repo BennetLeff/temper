@@ -1,0 +1,29 @@
+Additional currents at GPIO35 and a separate connector pulse
+Vref rail 0 3.6
+Ru rail tied 12830.4
+Rd tied 0 1220.08
+Iextra 0 tied 33u
+Ctied tied 0 20n ic=3.6
+R124 tied pin 10100
+R123 pin 0 1010000
+Ipin 0 pin 50n
+C97 pin 0 426.5p ic=3.6
+* Force a 2 us pulse at the receiver connector in two independent examples.
+Vtest noise 0 PWL(0 3.3 2u 3.3 2.0001u 0)
+Ra noise old 10k
+Rb noise new 10k
+Rpa old 0 1meg
+Rpb new 0 1meg
+Ca old 0 1002p ic=0
+Cb new 0 392p ic=0
+.options reltol=1e-8 abstol=1e-14
+.tran 2n 100u 0 2n uic
+.control
+run
+set wr_singlescale
+set wr_vecnames
+set numdgt=12
+wrdata filter.dat v(tied) v(pin) v(old) v(new)
+quit
+.endc
+.end

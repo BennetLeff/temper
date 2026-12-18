@@ -1,0 +1,22 @@
+Settled LOW before a strong externally forced connector pulse. Simulation only.
+Vrail supply 0 3.3
+Rup supply wire 16200
+Rbridge supply wire 1e12
+Rlim wire 0 1980
+Cwire wire 0 4n
+R124 wire pin 10000
+R123 pin 0 1meg
+C97 pin 0 1002p
+* DC operating point includes the finite LOW imposed by the active sink.
+Vcontrol on 0 PWL(0 0 99.999n 0 100.001n 3.3 2100.001n 3.3 2100.003n 0)
+Sdrive supply wire on 0 force
+.model force sw(Ron=0.001 Roff=1e14 Vt=1.65)
+.options reltol=1e-9 abstol=1e-14
+.tran 0.1n 2.2u
+.control
+run
+meas tran base_v find v(pin) at=50n
+meas tran peak_v find v(pin) at=2.1u
+quit
+.endc
+.end

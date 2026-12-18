@@ -1,0 +1,50 @@
+U539 charged hard tie after loss of drive, one shorted pull-up and one open shunt
+.param supply=3.6
+Vref rail 0 {supply}
+.subckt lost ref line pin
+* Four of five 3240 ohm sections at -1%, five of six 6040 ohm branches at +1%.
+Ru1 ref m1 3207.6
+Ru2 m1 m2 3207.6
+Ru3 m2 m3 3207.6
+Ru4 m3 line 3207.6
+Rd1 line 0 6100.4
+Rd2 line 0 6100.4
+Rd3 line 0 6100.4
+Rd4 line 0 6100.4
+Rd5 line 0 6100.4
+Iextra 0 line 25u
+Ctied line 0 20n ic={supply}
+R124 line pin 10100
+R123 pin 0 1010000
+C97 pin 0 1052p ic={supply}
+.ends lost
+* Fully concentrated 25+8 uA on reduced circuit. No R103 or legacy gate returns credited.
+Xreduced rail a ap lost
+Iinputs 0 a 8u
+* Locate the 8 uA on the four receiving paths in the loaded circuit.
+Xloaded rail b bp lost
+R103 b 0 10100
+R6 b ga 101
+R14 b gb 101
+R7 ga 0 101000
+R15 gb 0 101000
+Cga ga 0 5p ic={supply}
+Cgb gb 0 5p ic={supply}
+Iga 0 ga 1u
+Igb 0 gb 1u
+R135 b check 101000
+Ccheck check 0 5p ic={supply}
+Icheck 0 check 1u
+Cbuf b 0 5p ic={supply}
+Ibuf 0 b 5u
+.options reltol=1e-8 abstol=1e-14
+.tran 2n 100u 0 2n uic
+.control
+run
+set wr_singlescale
+set wr_vecnames
+set numdgt=12
+wrdata decay.dat v(a) v(ap) v(b) v(ga) v(gb) v(check)
+quit
+.endc
+.end

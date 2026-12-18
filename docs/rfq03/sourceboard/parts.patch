@@ -1,0 +1,80 @@
+--- a/elec/src/bay_fan_block.ato
++++ b/elec/src/bay_fan_block.ato
+@@ -55 +55 @@
+-    r_fb_top.mpn = "RT0603BRD07140KL"
++    r_fb_top.mpn = "TNPW0603140KBEEA"
+--- a/elec/src/controller.ato
++++ b/elec/src/controller.ato
+@@ -459 +459 @@
+-    r_fb12_top.mpn = "RT0603BRD07140KL"
++    r_fb12_top.mpn = "TNPW0603140KBEEA"
+@@ -464 +464 @@
+-    r_fb12_bot.mpn = "RT0603BRD0711K5L"
++    r_fb12_bot.mpn = "TNPW060311K5BEEA"
+@@ -576 +576 @@
+-    rtd_pan.r_low_top.mpn = "RT0603BRD0761K9L"    # R47 C52: ERA-3AEB6192V (2 in stock) -> C861498, 61.9 k 0.1 % 25 ppm
++    rtd_pan.r_low_top.mpn = "TNPW060361K9BEEA"    # R47 RFQ 03 field trial
+--- a/elec/src/interlock_block.ato
++++ b/elec/src/interlock_block.ato
+@@ -70 +70 @@
+-    mpn = "TPS3823-33DBVR"
++    mpn = "TPS3823A-33DBVR"
+@@ -173 +173 @@
+-    fault_inv_bypass.mpn = "C0603C104K5RACTU"
++    fault_inv_bypass.mpn = "C0603C104K5RAC7867"
+@@ -178 +178 @@
+-    control_inv_bypass.mpn = "C0603C104K5RACTU"
++    control_inv_bypass.mpn = "C0603C104K5RAC7867"
+@@ -183 +183 @@
+-    aggregate_bypass.mpn = "C0603C104K5RACTU"
++    aggregate_bypass.mpn = "C0603C104K5RAC7867"
+@@ -188 +188 @@
+-    latch_bypass.mpn = "C0603C104K5RACTU"
++    latch_bypass.mpn = "C0603C104K5RAC7867"
+@@ -193 +193 @@
+-    watchdog_bypass.mpn = "C0603C104K5RACTU"
++    watchdog_bypass.mpn = "C0603C104K5RAC7867"
+@@ -198 +198 @@
+-    common_bypass.mpn = "C0603C104K5RACTU"
++    common_bypass.mpn = "C0603C104K5RAC7867"
+--- a/elec/src/thermal_block.ato
++++ b/elec/src/thermal_block.ato
+@@ -103 +103 @@
+-    hs_bypass.mpn = "C0603C104K5RACTU"
++    hs_bypass.mpn = "C0603C104K5RAC7867"
+@@ -111 +111 @@
+-    coil_bypass.mpn = "C0603C104K5RACTU"
++    coil_bypass.mpn = "C0603C104K5RAC7867"
+@@ -128 +128 @@
+-    hs_open_bypass.mpn = "C0603C104K5RACTU"
++    hs_open_bypass.mpn = "C0603C104K5RAC7867"
+@@ -132 +132 @@
+-    coil_open_bypass.mpn = "C0603C104K5RACTU"
++    coil_open_bypass.mpn = "C0603C104K5RAC7867"
+@@ -136 +136 @@
+-    hs_or_bypass.mpn = "C0603C104K5RACTU"
++    hs_or_bypass.mpn = "C0603C104K5RAC7867"
+@@ -140 +140 @@
+-    coil_or_bypass.mpn = "C0603C104K5RACTU"
++    coil_or_bypass.mpn = "C0603C104K5RAC7867"
+--- a/elec/src/rtd_c1_block.ato
++++ b/elec/src/rtd_c1_block.ato
+@@ -90 +90 @@
+-    c_vdd.mpn = "C0603C104K5RACTU"
++    c_vdd.mpn = "C0603C104K5RAC7867"
+@@ -99 +99 @@
+-    c_dvdd.mpn = "C0603C104K5RACTU"
++    c_dvdd.mpn = "C0603C104K5RAC7867"
+@@ -214,6 +214,6 @@
+-    c_reference.mpn = "C0603C104K5RACTU"
+-    c_low_window.mpn = "C0603C104K5RACTU"
+-    c_high_window.mpn = "C0603C104K5RACTU"
+-    c_window_and.mpn = "C0603C104K5RACTU"
+-    c_rail_monitor.mpn = "C0603C104K5RACTU"
+-    c_fault_nand.mpn = "C0603C104K5RACTU"
++    c_reference.mpn = "C0603C104K5RAC7867"
++    c_low_window.mpn = "C0603C104K5RAC7867"
++    c_high_window.mpn = "C0603C104K5RAC7867"
++    c_window_and.mpn = "C0603C104K5RAC7867"
++    c_rail_monitor.mpn = "C0603C104K5RAC7867"
++    c_fault_nand.mpn = "C0603C104K5RAC7867"

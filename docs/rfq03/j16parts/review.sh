@@ -60,3 +60,9 @@ if test "$#" = 4;then
     (cd "$4";shasum -a256 --quiet -c "$here/../j16gap/trial.sha256")
 fi
 echo 'U531 retained 344 positions and IPC-D-356 with all 22 layout checks and DFM passing. Review only.'
+sh "$here/../pinmodel/check.sh" "$root" "$w/balanced"
+if test -n "${RFQ03_BIAS_REVIEW:-}";then
+    sh "$here/../biasroute/check.sh" "$root" "$w/balanced" "$RFQ03_BIAS_REVIEW"
+else
+    sh "$here/../biasroute/check.sh" "$root" "$w/balanced"
+fi

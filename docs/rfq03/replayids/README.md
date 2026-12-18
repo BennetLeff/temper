@@ -1,6 +1,6 @@
-# Cold controller replay · U532–U534
+# Cold controller replay · U532–U537
 
-**The fresh controller replay failed.** The earlier 88-log audit used batches, including the retained U357 controller. Keep J4 disconnected and manufacturing on hold. No original source, check, output digest or project rule changed in this investigation. The selected power board remains native-21 stage15b with PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`.
+**The initial U532 replay failed.** The earlier 88-log audit used batches, including the retained U357 controller. Keep J4 disconnected and manufacturing on hold. No original source, check, output digest or project rule changed in this investigation. The selected power board remains native-21 stage15b with PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`.
 
 ## U532 · Reproduce the two failures
 
@@ -13,7 +13,7 @@ Three exports of each retained board matched its original digest. An independent
 | U217 joined | `e08ddd82b7ff6bdcbb166dd0611eebd38434ead89f93dabf2b593e1bb7d20334` | `e50ce84f74d098c6ecadd77dd95bfd41423607e4a5a6473925b94a3bae18b6c7` |
 | U225 rim | `b538e8fef3a50fcc76321904b78a36ecf0a601a2d0c85f2b36a7201183349d74` | `8507cebd02cbcbe0f24048e1b6710b68f1c1b9450963b081f2220d3519aa572c` |
 
-Fresh IDs can enter through [the offset edits](../returns/apply.py) and [RTD edits](../rtd/apply.py). The retained combined, register and joined boards share 359 generated IDs relative to the original, including 253 segments and 106 zones. All 14,154 U217 IDs survive into U357. The later 15 additions use explicit IDs. These observations make item ordering a reproducible explanation of this failure pattern. A real shape, fill or connection change must still fail.
+Fresh IDs can enter through [the offset edits](../returns/apply.py) and [RTD edits](../rtd/apply.py). The original diagnostic counted 359 generated IDs relative to an intermediate board. See U535 for the corrected reference. All 14,154 U217 IDs survive into U357. The later 15 additions use explicit IDs. These observations make item ordering a reproducible explanation of this failure pattern. A real shape, fill or connection change must still fail.
 
 ## U533 · Preserve new evidence
 
@@ -30,10 +30,33 @@ After a failed check, inspect the original failure first. If both boards are pre
 node docs/rfq03/replayids/audit.cjs "$R8_VIA_PCB" "$RETAINED_REPLAY" "$NEW_CAPTURE"
 ```
 
-The [read-only comparison](audit.cjs) checks the original and reference hashes, preserves the original identities and requires one unique match per item. Only the generated IDs and the sequence of segment or zone records may differ. It compares every other byte, including filled polygons, requires both reconstructed files to equal the pinned references in memory and requires the same ID mapping for both boards. The output describes a possible correspondence. Nothing is written to either PCB. A match does not clear a failing artwork gate. A mismatch still requires investigation.
+The [read-only comparison](audit.cjs) checks the original and reference hashes, preserves the original identities and requires one unique match per item. Only the generated IDs and the sequence of segment, via or zone records may differ. It compares every other byte, including filled polygons, requires both reconstructed files to equal the pinned references in memory and requires the same ID mapping for both boards. The output describes a possible correspondence. Nothing is written to either PCB. A match does not clear a failing artwork gate. A mismatch still requires investigation.
 
 ## U534 · Verification limits
 
-[The comparison fixtures](test.cjs) used saved track and via records and a synthetic zone. Two positive cases passed and twelve alterations were rejected, including changed width, drill, net, layer, endpoint, fill, original identity and duplicate geometry. A synthetic 14,154-ID case recovered all 359 generated identities. The launcher insertion matched the current driver and rejected missing and repeated invocation sites. These tests ran in V8 with the file reads supplied from GitHub. The Node file and process calls and an actual captured pair still need a Mac replay.
+[The comparison fixtures](test.cjs) used saved track and via records and a synthetic zone. Two positive cases passed and twelve alterations were rejected, including changed width, drill, net, layer, endpoint, fill, original identity and duplicate geometry. A synthetic 14,154-ID case recovered all 359 generated identities. The launcher insertion matched the current driver and rejected missing and repeated invocation sites. These tests ran in V8 with the file reads supplied from GitHub. U535 supersedes that synthetic count. This earlier exercise did not run the Mac file and process operations.
 
-Keep all existing checksums. If the captured pair proves ID-only drift, assign deterministic identities at the common generation stage before the register, rescue, maskfit and joined comparisons. Verify a second independent build from the original through the final [U531 board](../j16gap/trial.sha256). Do not use this comparison to skip DRC or substitute a retained PCB for a new build.
+## U535 · Use the frozen input
+
+The earlier 359 count compared against the intermediate board named `replay/original`. That file already contains 16 new segments and four new vias from [the reverse edit](../placement/reverse.py). The unchanged RFQ R8-VIA PCB has SHA-256 `6dc18e60b5d52bc079b11284bbcb4ebac08c07a96a4a2a672034d10ab7c0edea` and 14,112 IDs. U159, U217 and U225 each contain 14,154 IDs including **379 generated IDs** relative to that input. There are 269 segments, four vias and 106 zones. Other original objects were removed, so the difference in total counts alone cannot give the number created.
+
+The revised [diagnostic](audit.cjs) accepts the pinned references on the Mac and the [synthetic test](test.cjs) now exercises all three generated item types. A new U159 control from the unmodified driver changed all 379 IDs and 1,051 record positions. After accounting for item order the retained board had three extra intermediate points on straight horizontal filled edges at (170.452853, 43.6555), (165.742853, 71.8255) and (176.682853, 55.3255) mm. The corresponding rear plot differed at 237 flash positions and 108 stroke positions.
+
+## U536 · Restore the order before filling
+
+A first fix after the fill worked on three repeats of the U159 edit starting from a retained J3 board. Each had 87 new IDs. The same fix starting from the actual RFQ still failed the PCB hash. A later save cannot repair earlier fill ordering. The [revised runner](../combined/run.sh) therefore restores the 295 generated [J3 identities](j3fit.tsv) on a scratch copy before the existing U159 fill. It then restores [the U159 identities](combined.tsv) without another refill and [lets KiCad serialize the result](save.py). It restores the original project file after each serialization because saving a board loaded from another basename can write default project settings.
+
+The [identity assignment](stable.cjs) keys each generated item by the exact serialized block with only its own UUID blanked. A hash includes coordinates, net, layer, width, drill, fill and every other field present. Missing, ambiguous or cross-assigned items fail. The ledger contains no replacement copper or polygon data. The full [U159 board, schematic and design rule hashes](../combined/identity.sha256) must match before the existing DRC and artwork checks proceed. The J3 ledger identifies 211 segments, four vias and 80 zones. Recreate the two ledgers for independent comparison from the pinned historical boards as follows.
+
+```sh
+cd docs/rfq03/replayids
+node stable.cjs fit-index "$R8_VIA_PCB" "$RETAINED_REPLAY/j3fit/balanced/controller.kicad_pcb" | cmp - j3fit.tsv
+node stable.cjs index "$R8_VIA_PCB" "$RETAINED_REPLAY/combined/balanced/controller.kicad_pcb" | cmp - combined.tsv
+node stress.cjs "$R8_VIA_PCB" "$RETAINED_REPLAY/combined/balanced/controller.kicad_pcb"
+```
+
+## U537 · Test the actual board
+
+[The stress test](stress.cjs) first requires the exact original, the full U159 PCB digest and a matching regenerated table. It changes all 379 generated IDs and reverses their order within each class. This moves 378 objects. All IDs recover and 17 altered boards or ledgers fail. A second run on the unchanged reference requires zero substitutions.
+
+The separate [legacy capture diagnosis](diagnose.cjs) can classify redundant straight vertices inside filled polygons and permutations of independent flashes or complete move/draw pairs within an unchanged Gerber state. It keeps polygon order, tool changes, net attributes, polarity, all region drawing and the remaining file fixed. It accepts no rounding. The tests include a one-nanometre corner, backtracking and a changed region. Run `node diagnose.cjs "$R8_VIA_PCB" "$RETAINED_REPLAY" "$NEW_CAPTURE"` from this directory. This classification never participates in the build or overrides a digest mismatch.

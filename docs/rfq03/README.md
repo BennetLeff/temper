@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U534
+# Temper RFQ 03 decision log · U27–U582
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -6,11 +6,11 @@
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
 
-**Keep RFQ 03 unchanged. Hold payment, allocation, substitutions and manufacture.** The [latest stock check](j4source/sourcing.tsv) found zero for controller U14 and U21 and one for U34. Each needs three before process losses. The [updated sourcing questions](parts/JLC-SUPPLY.md) remain unsent. [A new native export](fieldcheck/README.md) would lose 25 reviewed part-number changes. The display still needs a physical fit check. The new diagnostic remains INHIBITED. No order, supplier message, device installation, physical test or release occurred.
+**Keep RFQ 03 unchanged. Hold payment, allocation, substitutions and manufacture.** The [18 December stock review](lotcheck/README.md) covers fitted quantities for 109 of 110 exact codes. U14 had 32 and U34 had 78. U21 had zero against three required before loading losses. G4 remains unapproved. The [supplier questions](parts/JLC-SUPPLY.md) are unsent. The display needs a physical fit check. All diagnostic images remain INHIBITED.
 
-**The latest full controller replay failed at U225.** Both rear copper plots missed their pinned digests after U222. [A one-character ID change](replayids/README.md) reproduced the failure pattern. The original failed files were cleaned up, so the cause of that run remains unconfirmed. The U531 review copy passed its own checks using retained inputs. The 88-log batch audit does not establish a clean rebuild from the originals.
+**Controller rebuild in progress.** The U532 failure at U225 is still recorded. The [revised replay](replayids/README.md) restores 295 identities before filling and 379 afterward. U159 matches its pinned bytes from a saved intermediate copy. The independent controller rebuild from the original RFQ must still pass both rear copper hashes and all later checks.
 
-**The [new controller trial](j4split/README.md) isolates J4.1 and moves the input to J16.** It combines the [revised J3 placement](j3gap/README.md), [nine new U4 stencil openings](u4print/README.md), [corrected part numbers](j16parts/README.md) and [a revised feedback trace](j16gap/README.md). The [new cable tests](j16return/README.md) show that feedback alone cannot supervise the return conductors. No qualified transmitter, cable, protection or target firmware accompanies this trial. The original controller still routes J4.1 to a logic input.
+**The [compiled controller trial](sourceboard/README.md) isolates J4.1 and introduces J16.** It combines [J3 placement](j3gap/README.md), [nine U4 stencil openings](u4print/README.md), 25 part corrections and [revised feedback routing](biasroute/README.md). All nine DRC and schematic parity runs passed. The 28 isolated labels remain visible. The [rail study](railsense/README.md) cannot establish 1 ms shutdown. The [return tests](j16return/README.md) show why the feedback signal alone cannot supervise all grounds. The trial has no qualified source, harness, protection or target firmware. The original controller still routes J4.1 to logic.
 
 **Keep s57/U61 as a separate evaluation.** The [feedback study](j4hold/README.md) concerns the archived s57 design only. The [independent U61 rebuild](u61path/README.md) also reproduces a false healthy indication under the tested leakage assumption. The [source rebuild and revised-board check](integration/README.md) reproduced the corrected board and all 16 expected J4 assignments. Stage15b remains selected. Before integration, explicitly select the intended pair and review its own electrical, mechanical and protection evidence. The [fault-path replay](protection/README.md) found a gap in the reset timing evidence. The [reset history test](history/README.md) and [F2 study](coordination/README.md) explain why reset qualification and S33 remain open. The [two R130 route trials](routing/README.md) apply only to s57.
 
@@ -640,6 +640,54 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U532 · Cold replay | [Reproduce both rear plot mismatches](replayids/README.md) by changing a generated RTD_SCK ID and saving in KiCad. | Restoring the ID restores both boards and all six plots. The original failed copies are unavailable. Keep the artwork pins. |
 | U533 · Capture and compare | [Preserve failed copies](replayids/capture.cjs) and [compare exact item bodies](replayids/audit.cjs) in an optional diagnostic. | The diagnostic requires the same ID correspondence on both boards. It leaves the original collector and checksums unchanged. |
 | U534 · Controls | [Exercise two positive and twelve negative cases](replayids/test.cjs) plus a synthetic 14,154-ID inventory. | The V8 checks recovered 359 generated IDs. The Mac launcher, real comparison and end-to-end rebuild remain open. |
+| U535 · Reference | [Measure IDs from the frozen R8 board](replayids/README.md). | The intermediate reference omitted 16 new tracks and four vias. The corrected count is 379. |
+| U536 · Stable fills | [Restore 295 input identities before refilling and 379 afterward](combined/run.sh). | Three extra collinear vertices explained why restoring IDs after the fill alone missed the exact U159 hash. Keep all original plot checks. |
+| U537 · Recovery controls | [Reverse generated item order and change every generated ID](replayids/stress.cjs). | All 379 IDs recover, 378 objects move and 17 altered cases fail. The legacy diagnosis cannot authorize a plot. |
+| U538 · J16 bias | [Distribute the pull-up and shunts](j16bias/README.md). | 11,520 edge cases pass through 5 nF under the proposed assumptions. An open shunt and shorted pull section remain in the test. |
+| U539 · Charged wire | [Model loss of drive with the lines tied](j16bias/results.tsv). | At 20 nF the line meets 50 µs while GPIO35 takes 59.619 µs at 3.6 V. |
+| U540 · Thresholds | [Separate the NAND and GPIO timing](j16bias/README.md). | Schmitt behavior is screened at 3 V. A full supply and temperature guarantee is missing. |
+| U541 · RTD labels | [Name the six-pin RTD network and isolated J4.1 explicitly](atonames/names.patch). | A real build without the overrides renamed p1 to rtd_pan.adc-p1. The patch preserves p1. |
+| U542 · Compare by address | [Match each actual instance and endpoint](atonames/compare.rs). | 244 changed net numbers and a changed J16 ID are immaterial. The comparator rejects six network changes. |
+| U543 · Source evidence | [Run Atopile 0.2.69 in a private home](atonames/README.md). | Verify the telemetry opt-out and block Python socket operations. The compiler receipt and full endpoint comparison pass. |
+| U544 · Readback | [Locate the ten nominal gaps](biasroute/before.tsv). | One front gap is away from a same-net via. |
+| U545 · Route | [Move nine strokes and leave the drill file fixed](biasroute/route.patch). | The last remote nominal gap closes. One C97 gap grows slightly, and total expanded front area falls 72%. |
+| U546 · Keep the fixed holes | [Compare the refilled board and exports](biasroute/README.md). | Nine DRC runs, 22 layout checks and DFM pass. Reject a via shift that adds OLED gaps and an inner detour that adds a nominal gap. |
+| U547 · Tab holes | [Enlarge three board-only holes to Ø3.3](tabbore/README.md). | Nine checks pass. Only the drill tool and two mask aperture definitions change in 14 exports. |
+| U548 · Free bores | [Budget tab, spacer and shim eccentricity separately](tabbore/witness.cpp). | The proposed bounds give 0.250 mm radial clearance. Free play cannot guarantee alignment. |
+| U549 · Grip | [Retest the four new-panel examples](tabbore/witness.txt). | All 36 shaft clearances pass and minimum tip gap stays 0.315 mm. Bearing, engagement and retention need evidence. |
+| U550 · Refresh inventory | [Check all 110 codes and verify the 16 tight or absent rows live](lotcheck/README.md). | U14 now shows 32 and U34 shows 78. The absent daily U21 record resolves to zero live. |
+| U551 · Setup losses | [Calculate the balance by job and face](lotcheck/balances.tsv). | 109 codes cover fitted demand. Three U21s are missing before any of the 124 loading allowances. |
+| U552 · Carrier | [Refresh exact U21 distributor SKUs](lotcheck/distributors.tsv). | Both exact results are zero. Keep 1,140 G4 units on a separate review line without substitution. |
+| U553 · U21 model | [Distinguish the A suffix and pin functions](pinmodel/roles.patch). | Pin 3 is manual reset, pin 5 is VDD. Both connect to 3.3 V. |
+| U554 · Supply coverage | [Reconcile generic power measurements](pinmodel/supplies.tsv). | Remove one false assignment, add four VIN pads and U50.3, and verify 52 supply rows. |
+| U555 · Bypass proof | [Make C50 do not populate on a temporary copy](pinmodel/README.md). | Historical layout and DFM reports still pass byte for byte. The revised fitted audit rejects that case and nine others. |
+| U556 · Filter | [Try 390 pF at C97](j16filter/README.md). | Worst modeled GPIO discharge reaches 49.318 µs at 20 nF with additional loading. |
+| U557 · Noise | [Check short disturbances and contention](j16filter/README.md). | A 2 µs pulse can enter an undefined range. Accidental output contention can exceed 6 mA. |
+| U558 · Field trial | [Compare schematic connectivity after the value edit](j16filter/check.sh). | All 1,063 assignments match. Reject adoption of the reduced filter without a noise budget and a qualified part. |
+| U559 · Compile | [Apply the 25 active part changes to five Atopile files](sourceboard/parts.patch). | Real output matches the required net and pin changes and preserves the remaining assignments. |
+| U560 · Bind the sheet | [Replace the synthetic J16 path with the compiler ID](sourceboard/bind.rs). | J4.1 is explicitly unconnected. The XML matches after the checked instance change and removal of date and first comment. |
+| U561 · Review board | [Run both KiCad versions on the compiled sheet and U546 routing](sourceboard/README.md). | All nine DRC and parity passes succeed. No artwork was approved. |
+| U562 · Compiler aliases | [Compare raw library labels to resolved parts](netidentity/aliases.tsv). | 272 labels identify a different MPN. Never infer procurement identity from this field. |
+| U563 · Fitted mapping | [Join exact addresses, CSV, catalog, board and RFQ records](netidentity/mapping.tsv). | 343 quoted references, J16 and four board-only features reconcile. |
+| U564 · Maker conflict | [Run identity mutation controls](netidentity/README.md). | Twelve changes fail. The first compilation retained TI metadata at U22 despite a Nexperia part number. |
+| U565 · Cable loading | [Find timing boundaries with the original C97](j16limit/README.md). | The unloaded model tolerates 15.224 nF total tied capacitance. Input loading lowers this bound. |
+| U566 · Error budget | [Check 4 nF feedback and 13 nF tied separately](j16limit/check.sh). | Timing stays inside the test windows with the stated loading assumptions. No harness measurement exists. |
+| U567 · Noise limit | [Test disturbed LOW from the settled voltage](j16limit/README.md). | A 2 µs pulse reaches 0.887 V in the example. Keep the original filter and the qualification hold. |
+| U568 · U22 order code | [Check the package and manufacturer](sourceboard/README.md). | 74HC30PW,118 is Nexperia. The inherited manufacturer and URL are inconsistent. |
+| U569 · U22 source | [Override manufacturer and data sheet together](sourceboard/maker.patch). | Only the two resolved properties and their source provenance change. |
+| U570 · Recompile | [Run a second clean source build](sourceboard/maker.sha256). | Normalized netlist and CSV are byte-identical. This correction confers no supplier approval. |
+| U571 · ERC baseline | [Count warnings on the compiled sheet](sourceboard/erc.sh). | 345 missing local definitions and 28 single-pin labels explain all 373 warnings. |
+| U572 · Local definitions | [Extract the complete Ctl library](sourceboard/library.py). | All 345 references resolve. The passive pin model still limits electrical coverage. |
+| U573 · Enable all rules | [Verify every label UUID](sourceboard/singletons.tsv). | No ERC errors. All-rule ERC reports two warnings for each of the same 28 singletons. |
+| U574 · Buck clocks | [Check three RT selections against the actual parts](openanalog/README.md). | Open RT selects nominal 500 kHz. Blower control still depends on PWM limits. |
+| U575 · Rail timing | [Separate recovery from fault assertion](openanalog/results.tsv). | The U3 nominal step to 3.14 V takes 1.743 ms before downstream delays. U34's typical timing is not a guaranteed minimum. |
+| U576 · Analog opens | [Review all 12 analog and regulator labels](openanalog/pins.tsv). | Two AD8436 factory pins must remain open. Signal behavior and limits remain to be measured. |
+| U577 · Digital opens | [Verify all 16 digital labels and pads](opendigital/pins.tsv). | Unused pins, spare contacts and dedicated NC pins stay isolated. No ERC exceptions added. |
+| U578 · Expander | [Check the actual GPIO direction and polling path](opendigital/README.md). | U8 INT has no consumer. TI's expander checklist allows the unused open-drain output to float. |
+| U579 · Fixture | [Compare schematic, PCB and firmware](opendigital/review.py). | UART TX is J11.4. J11.3 carries the boot I²C clock despite a conflicting comment. Check fixture continuity. |
+| U580 · Detection | [Test five window choices against the regulator and fault bands](railsense/README.md). | The full fault endpoints and allocated transient and recovery reserves cannot all be guaranteed with the assumed accuracy. |
+| U581 · Input network | [Compare two passive U3 input changes](railsense/results.tsv). | The 100 Ω option misses a dip test. The 120 Ω and 62 kΩ model gives at least 3.151498 V UV and at most 3.463170 V OV under the stated assumptions. |
+| U582 · Limited timing | [Check the threshold crossings in ngspice](railsense/check.sh). | The passive model reaches the threshold within 671 µs on the tested steps. No end-to-end 1 ms guarantee or component change follows. |
 
 ## Revision identities
 

@@ -1,0 +1,5 @@
+Common bearing annulus 1.900000..2.100000 area 2.513274 mm2
+WP2 new panel 2.850000 grip 3.640000 shaft to tab, spacer and shim 0.250000, tip gap 0.460000
+WP2 new panel 3.000000 grip 3.380000 shaft to tab, spacer and shim 0.250000, tip gap 0.480000
+WP2 new panel 3.150000 grip 3.120000 shaft to tab, spacer and shim 0.250000, tip gap 0.400000
+WP2 new panel 3.000000 grip 3.370000 shaft to tab, spacer and shim 0.250000, tip gap 0.315000

@@ -1,0 +1,22 @@
+buck	nominal_V	static_min_V	static_max_V
+U1	3.304249	3.233261	3.375448
+U51	12.000000	11.738070	12.262871
+U2_PWM	mean_V
+low	12.178955
+85%	6.429321
+high	5.414679
+external_100k_only	11.204609
+U3	min_V	nominal_V	max_V
+UV	3.145824	3.168000	3.190176
+OV	3.407976	3.432000	3.456024
+hot_static_release_margin_mV	UV	OV
+divider_only	17.563473	5.264132
+step_end_V	tau_ms	UV_nominal_crossing_ms	SENSE_after_1ms_V
+3.14	1	1.742969	3.198861
+U34	min_V	nominal_V	max_V
+fall	3.013272	3.047500	3.081812
+rise	3.031613	3.066050	3.100571
+U29_VBIAS_V	low_offset_V	low_RTD_N_factor	high_V
+1.25	0.173853	0.860918	0.786164
+U14_input_gain	output_gain	CAVG_nF	LPF_nF	CCF
+1	4	100	10	open

@@ -1,0 +1,41 @@
+reference	source_instance	resolved_MPN	value	pin_nets_in_order
+U1	u_3v3	TPS62933FDRLR		u_3v3-rt,en_3v3,v15_selv,selv_gnd,sw_3v3,bst_3v3,ss_3v3,fb_3v3
+U2	u_12	TPS62933DRLR		u_12-rt,en_12,V15_BLW,selv_gnd,sw_12,bst_12,ss_12,fb_12
+U51	bay_fan.u_buck	TPS62933DRLR		bay_fan.u_buck-rt,en,V15_BLW,selv_gnd,sw_fan2,bst,ss,fb
+U3	u_rail	TPS3703A4330DSERQ1		rail_sense,v3v3,u_rail-ct,RAIL_OK,selv_gnd,mr
+U34	rtd_pan.rail_monitor	TPS389001DSER		sense,selv_gnd,v3v3,v3v3,rtd_pan.rail_monitor-ct,RTD_RAIL_OK
+U14	u_rms	AD8436ARQZ-R7		sum,dnc2,rms_core_in,rms_ibuf,rms_ibuf,rms_in,ibufgn,dnc8,selv_gnd,CT_RMS_CORE,selv_gnd,rms_ignd,CT_RMS_CORE,rms_fb,rms_obuf,v15_selv,v15_selv,v15_selv,ccf,rms_cavg
+U29	rtd_pan.reference	REF2025AIDDCR		vbias,selv_gnd,v3v3,v3v3,vref
+R13	r_fb3_top	RT0603BRD0722K1L	22.1kohm +/- 0.1%	v3v3,fb_3v3
+R14	r_fb3_bot	RT0603BRD077K06L	7.06kohm +/- 0.1%	fb_3v3,selv_gnd
+R20	r_fan_pwm_pd	RC0603FR-07100KL	100kohm +/- 1%	FAN_PWM,selv_gnd
+R21	r_fan_pwm_filt	RC0603FR-0712K1L	12.1kohm +/- 1%	FAN_PWM,fan_ctl
+R22	r_fan_inj	RC0603FR-0756K2L	56.2kohm +/- 1%	fan_ctl,fb_12
+R23	r_fb12_top	TNPW0603140KBEEA	140kohm +/- 0.1%	V_BLOWER,fb_12
+R24	r_fb12_bot	TNPW060311K5BEEA	11.5kohm +/- 0.1%	fb_12,selv_gnd
+R27	r_rail_sense	RC0603FR-071KL	1kohm +/- 1%	v3v3,rail_sense
+R28	r_rail_pu	RC0603FR-0710KL	10kohm +/- 1%	v3v3,RAIL_OK
+R47	rtd_pan.r_low_top	TNPW060361K9BEEA	61.9kohm +/- 0.1%	vbias,inn
+R48	rtd_pan.r_low_bottom	ERA-3AEB103V	10kohm +/- 0.1%	inn,rtd_sense_n_ext
+R49	rtd_pan.r_high_top	ERA-3AEB5901V	5.9kohm +/- 0.1%	vbias,rtd_pan.r_high_top-inp
+R50	rtd_pan.r_high_bottom	ERA-3AEB103V	10kohm +/- 0.1%	rtd_pan.r_high_top-inp,selv_gnd
+R53	rtd_pan.r_avdd_top	RT0603BRD0716K5L	16.5kohm +/- 0.1%	RTD_AVDD,sense
+R54	rtd_pan.r_avdd_bottom	ERA-3AEB103V	10kohm +/- 0.1%	sense,selv_gnd
+R55	rtd_pan.r_rail_ok_pullup	RC0603FR-0710KL	10kohm +/- 1%	v3v3,RTD_RAIL_OK
+R101	r_rms_bias	RC0603FR-0710ML	10Mohm +/- 1%	rms_in,rms_ignd
+R104	r_rms_gf	RT0603BRD0730KL	30kohm +/- 0.1%	rms_obuf,rms_fb
+R105	r_rms_gg	RT0603BRD0710KL	10kohm +/- 0.1%	rms_fb,selv_gnd
+R152	bay_fan.r_fb_top	TNPW0603140KBEEA	140kohm +/- 0.1%	V12_FAN2,fb
+R153	bay_fan.r_fb_bot	RT0603BRD0710KL	10kohm +/- 0.1%	fb,selv_gnd
+C2	c_ss_3v3	CL10B103KB8NNNC	10nF +/- 10%	ss_3v3,selv_gnd
+C10	c_fan_ctl	CL10A105KB8NNNC	1uF +/- 10%	fan_ctl,selv_gnd
+C11	c_ss_12	CL10B103KB8NNNC	10nF +/- 10%	ss_12,selv_gnd
+C19	c_rail_sense	CL10A105KB8NNNC	1uF +/- 10%	rail_sense,selv_gnd
+C32	rtd_pan.c_reference	C0603C104K5RAC7867	100nF	v3v3,selv_gnd
+C36	rtd_pan.c_rail_monitor	C0603C104K5RAC7867	100nF	v3v3,selv_gnd
+C80	c_rms_in	GRM31C5C1H104JA01L	100nF +/- 5%	ct_buf_out,rms_in
+C81	c_rms_core	GRM31C5C1H104JA01L	100nF +/- 5%	rms_ibuf,rms_core_in
+C82	c_rms_avg	GRM31C5C1H104JA01L	100nF +/- 5%	rms_cavg,v15_selv
+C83	c_rms_ignd	CL10A105KB8NNNC	1uF +/- 10%	rms_ignd,selv_gnd
+C84	c_rms_lpf	GRM1885C1H103JA01D	10nF +/- 5%	CT_RMS_CORE,selv_gnd
+C120	bay_fan.c_ss	CL10B103KB8NNNC	10nF +/- 10%	ss,selv_gnd

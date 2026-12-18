@@ -1,0 +1,18 @@
+--- a/elec/src/controller.ato
++++ b/elec/src/controller.ato
+@@ -165,6 +165,7 @@
+     # Retain contacts 2–16. Keep cavity 1 empty on the new cable.
+     j4 = new MicroFitRA16
+     j4.designator = "J4"
++    j4.p1.override_net_name = "j4-p1"
+     # No connection to j4.p1. Keep its isolated plated pad.
+     j_feedback = new GhFeedback2
+     j_feedback.designator = "J16"
+@@ -810,6 +811,7 @@
+     u_runaway.VCC ~ v3v3
+     u_runaway.GND ~ selv_gnd
+     r_runaway_top = new Resistor
++    r_runaway_top.p1.override_net_name = "p1"
+     r_runaway_top.value = 20kohm +/- 0.1%
+     r_runaway_top.mpn = "RT0603BRD0720KL"
+     r_runaway_top.p1 ~ rtd_pan.adc.BIAS

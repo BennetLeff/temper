@@ -1,0 +1,4 @@
+Supplier	SKU	Maker	Model	Packaging	Stock	Minimum	Observed_UTC
+digikey	296-37124-1-ND	Texas Instruments	TPS3823A-33DBVR	Cut Tape (CT)	0	1	2026-12-18T14:42:11+00:00
+mouser	595-TPS3823A-33DBVR	Texas Instruments	TPS3823A-33DBVR	MouseReel	0	1	2026-12-18T14:42:11+00:00
+mouser	595-PS3823A-33DBVRG4	Texas Instruments	TPS3823A-33DBVRG4	Cut Tape	1140	1	2026-12-18T14:42:11+00:00

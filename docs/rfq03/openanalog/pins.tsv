@@ -1,0 +1,13 @@
+decision	pin	ERC_label	MPN	function	review_basis
+U574	U1.1	u_3v3-rt	TPS62933FDRLR	RT	Open selects 500 kHz nominal in FCCM
+U574	U2.1	u_12-rt	TPS62933DRLR	RT	Open selects 500 kHz nominal with PFM at light load
+U574	U51.1	bay_fan.u_buck-rt	TPS62933DRLR	RT	Open selects 500 kHz nominal with PFM at light load
+U575	U3.3	u_rail-ct	TPS3703A4330DSERQ1	CT	A option open selects 10 ms nominal recovery delay
+U575	U3.6	mr	TPS3703A4330DSERQ1	MR	Unused manual reset with internal pull-up
+U575	U34.5	rtd_pan.rail_monitor-ct	TPS389001DSER	CT	No added delay capacitor, 25 us typical rising delay at 3.3 V
+U576	U14.1	sum	AD8436ARQZ-R7	SUM	Unused summing path in the Figure 40 topology
+U576	U14.2	dnc2	AD8436ARQZ-R7	DNC	Factory test, must remain open
+U576	U14.7	ibufgn	AD8436ARQZ-R7	IBUFGN	Optional gain resistor unused with follower
+U576	U14.8	dnc8	AD8436ARQZ-R7	DNC	Factory test, must remain open
+U576	U14.19	ccf	AD8436ARQZ-R7	CCF	No enhanced crest factor capacitor, performance unverified
+U576	U29.5	vref	REF2025AIDDCR	VREF	Unloaded 2.5 V output, VBIAS drives the dividers

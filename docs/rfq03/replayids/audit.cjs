@@ -7,7 +7,7 @@ function requireMatch(ok, reason) {
 }
 
 const uuid = /\(uuid "([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"\)/g;
-const item = /^\t\((segment|zone)\n[\s\S]*?^\t\)$/gm;
+const item = /^\t\((segment|via|zone)\n[\s\S]*?^\t\)$/gm;
 
 function ids(text) {
     const list = Array.from(text.matchAll(uuid), m => m[1]);
@@ -20,7 +20,7 @@ function inventory(text, original) {
     const all = ids(text);
     const records = new Map();
     const order = [];
-    const counts = { segment: 0, zone: 0 };
+    const counts = { segment: 0, via: 0, zone: 0 };
     const rest = text.replace(item, (block, type) => {
         const found = [...block.matchAll(uuid)];
         requireMatch(found.length === 1, "unexpected item format");
@@ -28,10 +28,10 @@ function inventory(text, original) {
         const generated = !original.has(id);
         // Preserve every byte except one generated identity. In particular, include
         // complete filled polygons, net names, widths, endpoints and layer names.
-        const key = generated ? block.replace(id, "<generated-id>") : block;
+        const key = generated ? block.replace(found[0][0], "<generated-id>") : block;
         requireMatch(!records.has(key), "ambiguous item geometry");
         if (generated) counts[type]++;
-        records.set(key, { block, id, generated });
+        records.set(key, { block, id, generated, type });
         order.push(key);
         return "\t(" + type + " <checked>)";
     });
@@ -44,7 +44,7 @@ function compare(original, reference, fresh, expected) {
     const b = inventory(fresh, originalIds);
     for (const rec of [a, b]) {
         requireMatch(rec.all.size === expected.total, "board identity count");
-        for (const kind of ["segment", "zone"]) {
+        for (const kind of ["segment", "via", "zone"]) {
             requireMatch(rec.counts[kind] === expected[kind], "generated " + kind + " count");
         }
     }
@@ -62,7 +62,7 @@ function compare(original, reference, fresh, expected) {
         requireMatch(source.generated && target.generated, "original UUID changed");
         requireMatch(!a.all.has(source.id) && !b.all.has(target.id), "cross-assigned UUID");
         mapping.push([source.id, target.id]);
-        return source.block.replace(source.id, target.id);
+        return source.block.replace(uuid, '(uuid "' + target.id + '")');
     });
     requireMatch(next === a.order.length && recovered === reference, "byte comparison failed");
     return { reordered, mapping };
@@ -87,7 +87,7 @@ function run(args) {
     const [board, retained, fresh] = args;
     const original = read(board, "6dc18e60b5d52bc079b11284bbcb4ebac08c07a96a4a2a672034d10ab7c0edea");
     const observed = {};
-    const expected = { total: 14154, segment: 253, zone: 106 };
+    const expected = { total: 14154, segment: 269, via: 4, zone: 106 };
     for (const [name, pin] of Object.entries(pins)) {
         const rel = "/" + name + "/balanced/controller.kicad_pcb";
         const result = compare(original, read(retained + rel, pin), read(fresh + rel), expected);
@@ -100,5 +100,5 @@ function run(args) {
     console.log(JSON.stringify(observed, null, 2));
 }
 
-module.exports = { compare };
+module.exports = { compare, inventory, ids, item };
 if (require.main === module) run(process.argv.slice(2));

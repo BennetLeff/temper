@@ -1,0 +1,18 @@
+--- a/layout/check_layout.py
++++ b/layout/check_layout.py
+@@ -272 +272 @@
+-    supplies = {"v3v3", "v15_selv", "V15_BLW", "RTD_AVDD", "V5_UI", "v5_drop", "V_BLOWER"}
++    supplies = {"v3v3", "v15_selv", "V15_BLW", "RTD_AVDD", "RTD2_AVDD", "V5_UI", "v5_drop", "V_BLOWER"}
+--- a/tools/verify_controller.py
++++ b/tools/verify_controller.py
+@@ -91,2 +91,2 @@
+-    "TPS62933FDRLR": _ic([], [4], ins=[1, 2, 8], other=[3, 5, 6, 7]),
+-    "TPS62933DRLR": _ic([], [4], ins=[1, 2, 8], other=[3, 5, 6, 7]),
++    "TPS62933FDRLR": _ic([3], [4], ins=[1, 2, 8], other=[5, 6, 7]),
++    "TPS62933DRLR": _ic([3], [4], ins=[1, 2, 8], other=[5, 6, 7]),
+@@ -134,0 +135,2 @@
++    "TPS3823A-33DBVR": _ic([5], [2], ins=[3, 4], outs=[1], ma=0.025,
++                           basis="TI SLVS165O 6.6: IDD only, WDI, MR and outputs open", logic="free:wdt_ok"),
+@@ -162 +164 @@
+-    "TLV76050DBZR": Model({"1": "out", "2": "other", "3": "gnd"}, 0.0, "TLV760: on v15_selv, not v3v3"),
++    "TLV76050DBZR": Model({"1": "out", "2": "vcc", "3": "gnd"}, 0.0, "TLV760: on v15_selv, not v3v3"),
