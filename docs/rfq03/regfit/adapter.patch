@@ -1,0 +1,10 @@
+--- a/step.py
++++ b/step.py
+@@ -35 +35 @@
+-    delta = gp_Vec(0, -float(board_y), 0)
++    delta = gp_Vec(dx + tx if ref == "C42" else -tx, -float(board_y), 0)
+@@ -41 +41,3 @@
+-    a, b, alpha, beta, dy = request.split()
++    a, b, alpha, beta, dy, *extra = request.split()
++    assert (a, b) == ("C42", "J3")
++    dx, tx = map(float, extra) if extra else (0.054, 0.0)

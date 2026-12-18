@@ -1,0 +1,32 @@
+um | G3 screening only | ideal thread, exact stated dimensions unless varied
+E5 grip 3120..3640 penetration 360..880 tip gap 140..660 post-chamfer 160..680 fixed-L depth >= 1180 for gap alone
+max head reach from rear datum 4940 | from nominal front 7940
+  E=0 L+/-0 nominal L 3840..3840 | min D at free L 1020 | min sheet 3000 | fixed nominal L accepts grips 3280..3800
+  E=400 L+/-0 nominal L 4240..3840 EMPTY | min D at free L 1420 | min sheet 3400 | fixed nominal L accepts grips 3280..3400
+  E=400 L+/-50 nominal L 4290..3790 EMPTY | min D at free L 1520 | min sheet 3500 | fixed nominal L accepts grips 3330..3350
+  individually matched spacers cover PCB 1440..1720
+  PCB 1440 needs spacer 1840..1880
+  PCB 1600 needs spacer 1680..1800
+  PCB 1760 needs spacer 1680..1640 EMPTY
+WP sensitivity grip 3170..3590 penetration 410..830 tip gap 190..610 post-chamfer 210..630 fixed-L depth >= 1130 for gap alone
+max head reach from rear datum 4890 | from nominal front 7890
+  E=0 L+/-0 nominal L 3790..3890 | min D at free L 920 | min sheet 2900 | fixed nominal L accepts grips 3280..3800
+  E=400 L+/-0 nominal L 4190..3890 EMPTY | min D at free L 1320 | min sheet 3300 | fixed nominal L accepts grips 3280..3400
+  E=400 L+/-50 nominal L 4240..3840 EMPTY | min D at free L 1420 | min sheet 3400 | fixed nominal L accepts grips 3330..3350
+  individually matched spacers cover PCB 1450..1670
+  PCB 1440 needs spacer 1840..1830 EMPTY
+  PCB 1600 needs spacer 1730..1800
+  PCB 1760 needs spacer 1730..1640 EMPTY
+exact PEEK grip 3220..3540 penetration 460..780 tip gap 240..560 post-chamfer 260..580 fixed-L depth >= 1080 for gap alone
+max head reach from rear datum 4840 | from nominal front 7840
+  E=0 L+/-0 nominal L 3740..3940 | min D at free L 820 | min sheet 2800 | fixed nominal L accepts grips 3280..3800
+  E=400 L+/-0 nominal L 4140..3940 EMPTY | min D at free L 1220 | min sheet 3200 | fixed nominal L accepts grips 3280..3400
+  E=400 L+/-50 nominal L 4190..3890 EMPTY | min D at free L 1320 | min sheet 3300 | fixed nominal L accepts grips 3330..3350
+  individually matched spacers cover PCB 1500..1620
+  PCB 1440 needs spacer 1840..1780 EMPTY
+  PCB 1600 needs spacer 1780..1780
+  PCB 1760 needs spacer 1780..1640 EMPTY
+sheet 2850 fixed-drill web 1350 depth ceiling 870
+sheet 2900 fixed-drill web 1400 depth ceiling 920
+sheet 3000 fixed-drill web 1500 depth ceiling 1020
+sheet 3175 fixed-drill web 1675 depth ceiling 1195

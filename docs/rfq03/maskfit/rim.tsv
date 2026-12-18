@@ -1,0 +1,7 @@
+board	analog_net	group	trace_mm	closest_net	layer	closest_type	gap_mm	within_0.25_mm	within_0.50_mm	within_1.00_mm	parallel_0.50_mm
+../register/balanced	RIM_SENSE	RTD	32.191713	RTD_SCK	In2.Cu	trace	1.450000	0.000000	0.000000	0.000000	0.000000
+../register/balanced	RIM_SENSE	UI	32.191713	UI_CS_EXP_N	F.Cu	via	1.179928	0.000000	0.000000	0.000000	0.000000
+../register/balanced	RIM_SENSE	rail	32.191713	RTD_RAIL_OK	B.Cu	via	0.172189	0.604016	2.691503	7.069861	0.000000
+balanced	RIM_SENSE	RTD	32.095610	RTD_SCK	In2.Cu	trace	1.450000	0.000000	0.000000	0.000000	0.000000
+balanced	RIM_SENSE	UI	32.095610	UI_CS_EXP_N	F.Cu	via	1.212549	0.000000	0.000000	0.000000	0.000000
+balanced	RIM_SENSE	rail	32.095610	RTD_RAIL_OK	B.Cu	via	0.172189	0.604016	2.691503	7.069861	0.000000

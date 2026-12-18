@@ -1,0 +1,8 @@
+STEP panel mm3 25561.616992 trial 25561.616992 old-only 2.333981 new-only 2.333981
+screw vs simplified tab mm3 before 3.348511 after 0.000000 | screw vs pilot stock before/after 0.583917
+PEEK vs P0 magnet mm before 5.000000 after 3.500000 | magnet vs simplified tab 1.230000
+pilot pair shared volume mm3 0.038104 (straight portions only)
++28 pilot/thread envelope to max pocket 4.950/4.750 | max pocket to floating PEEK 3.150
+limiting PEEK radii pocket/R25/tab edge/zone/panel edge [5.650000, 2.900000, 3.550000, 2.549597, 26.900000] | diameter ceiling 5.099195
+radial mark corridor 22.250..25.400 (zero process reserve)
+analytic panel volume 25561.616992 mm3 | overlap width 0.100

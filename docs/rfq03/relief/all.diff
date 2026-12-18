@@ -1,0 +1,40 @@
+1086,1087c1086,1087
+< balanced	B.Cu	rtd_force_n	2	5.446042
+< balanced	B.Cu	rtd_force_p	2	4.864213
+---
+> balanced	B.Cu	rtd_force_n	2	5.446257
+> balanced	B.Cu	rtd_force_p	2	4.859505
+1094,1095c1094,1095
+< balanced	B.Cu	rtd_sense_n_ext	2	4.188849
+< balanced	B.Cu	rtd_sense_p_ext	2	4.192821
+---
+> balanced	B.Cu	rtd_sense_n_ext	2	4.193040
+> balanced	B.Cu	rtd_sense_p_ext	2	4.215629
+1101c1101
+< balanced	B.Cu	selv_gnd	8	8.394007
+---
+> balanced	B.Cu	selv_gnd	8	8.426350
+1180c1180
+< balanced	F.Cu	RTD_SCK	15	32.178195
+---
+> balanced	F.Cu	RTD_SCK	15	32.181461
+1281c1281
+< balanced	F.Cu	rtd_force_n	21	13.255300
+---
+> balanced	F.Cu	rtd_force_n	21	13.245418
+1296c1296
+< balanced	F.Cu	rtd_sense_p_ext	8	14.286593
+---
+> balanced	F.Cu	rtd_sense_p_ext	8	14.275785
+1343c1343
+< balanced	In2.Cu	RTD_SCK	27	41.634797
+---
+> balanced	In2.Cu	RTD_SCK	27	41.634679
+1376c1376
+< balanced	In2.Cu	rtd_force_p	1	5.535053
+---
+> balanced	In2.Cu	rtd_force_p	1	5.522722
+1383c1383
+< balanced	In2.Cu	rtd_sense_n_ext	87	93.256865
+---
+> balanced	In2.Cu	rtd_sense_n_ext	87	93.247666

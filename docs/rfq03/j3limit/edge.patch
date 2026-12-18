@@ -1,0 +1,8 @@
+--- a/step.py
++++ b/step.py
+@@ -41,0 +42,5 @@
++    if b == "edge":
++        bounds = Bnd_Box()
++        BRepBndLib.AddOptimal_s(pose(a, alpha, dy), bounds, False, False)
++        print(*bounds.Get(), flush=True)
++        continue

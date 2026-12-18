@@ -6,7 +6,7 @@ review=$(cd "$(dirname "$0")" && pwd)
 export review
 root=$(cd "${1:?original Temper root}" && pwd)
 identity(){
-    for dir in stencil offset/chassis assembly webs rtd j3fit combined registration rear backvias; do
+    for dir in stencil offset/chassis assembly webs rtd j3fit combined registration rear backvias rotation angular anglefit angleart register regfit regart relief j3limit maskfit joined joinfit joinart; do
         (cd "$review/$dir"; shasum -a 256 --quiet -c results.sha256)
     done
     (cd "$review/backvias"; shasum -a 256 --quiet -c cad.sha256)

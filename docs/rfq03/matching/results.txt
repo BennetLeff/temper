@@ -1,0 +1,18 @@
+um | target die depth 4000 | WP2 nominal rest 6300 stop 5200 | rest with face variation 5533..7067
+rise 780 spacer 1780 nominal sheet board range 1500..1620
+rise 830 spacer 1830 nominal sheet board range 1450..1570
+rise 880 spacer 1880 nominal sheet board range 1440..1520
+nominal Hall rear shim 0 board 1500..1620
+nominal Hall rear shim 100 board 1440..1520
+sheet [3000, 3050, 3100] board [1480, 1550, 1670] plane 4830 spacers [1830, 1780, 1730] grip [3310, 3330, 3400] web=true E5=true common=4800..4830 original=true trial shims=Some([312, 208, 208])
+sheet [3000, 3000, 3000] board [1440, 1600, 1720] plane 4780 spacers [1780, 1780, 1780] grip [3220, 3380, 3500] web=true E5=true common=4840..4680 original=false trial shims=Some([416, 208, 104])
+sheet [3000, 3000, 3000] board [1760, 1760, 1760] plane 4780 spacers [1780, 1780, 1780] grip [3540, 3540, 3540] web=true E5=true common=4680..4640 original=false trial shims=Some([0, 0, 0])
+sheet [3175, 3175, 3175] board [1600, 1600, 1600] plane 4780 spacers [1605, 1605, 1605] grip [3205, 3205, 3205] web=true E5=false common=4855..4975 original=false trial shims=None
+sheet [2999, 2999, 2999] board [1600, 1600, 1600] plane 4780 spacers [1781, 1781, 1781] grip [3381, 3381, 3381] web=false E5=true common=4679..4799 original=false trial shims=None
+continuous grip 3120..3640 bins 5 trial length 4248 reserve +/-8 max head rear reach 4940
+grip 3536..3640 shim 0 penetration 608..712
+grip 3432..3536 shim 104 penetration 608..712
+grip 3328..3432 shim 208 penetration 608..712
+grip 3224..3328 shim 312 penetration 608..712
+grip 3120..3224 shim 416 penetration 608..712
+tilt witness [1730, 1830, 1780] at 1560 penetration [710, 610, 660] projected centre spacer 1780 angle 0.260434 deg

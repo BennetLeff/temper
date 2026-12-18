@@ -52,3 +52,31 @@ trial	2	induction_cooker.elf: OK
 trial	2	bootloader/bootloader.bin: OK
 trial	2	partition_table/partition-table.bin: OK
 trial	1	Matched two independent INHIBITED builds byte for byte.
+fieldcheck	1	11 negative controls passed. Original metadata remains unsuitable for direct re-export. J4 disconnected. Release held.
+fieldcheck	1	all: 343 fitted references, 93 codes, 240 nets, 1061 schematic nodes
+fieldcheck	2	base: 343 fitted references, 93 codes, 240 nets, 1061 schematic nodes
+fieldcheck	1	u21: 343 fitted references, 93 codes, 240 nets, 1061 schematic nodes
+controller	1	Verified 44 clearance relationships per angular range and four failing translation controls.
+controller	1	Angular trial verified against U168. No changes to vias or locked routes.
+controller	1	Verified 44 independent rotation bounds, U168 and trial witnesses, and historical R43 overlay.
+controller	1	angular 1328 vias, 193 contacts, 181 paste, 12 between, 16 back apertures
+controller	1	Angular artwork passed through 75 millidegrees and reproduced both C42.2 contacts at 76.
+controller	1	Rechecked angular trial across 736 web combinations and 32 cut sites. Supplier review required.
+stack	1	Reproduced the G3 clearance shortfall and conditional engagement limits. Hold remains.
+controller	1	U193 registration placement, eight rear branches and all unchanged drills verified.
+controller	1	Verified U193 STEP placement, 44 angular bounds, alternate C42 poses and historical R43 overlay.
+controller	1	register 1328 vias, 193 contacts, 181 paste, 12 between, 16 back apertures
+controller	1	Restoring only the C42 body recovered the 6 mm upper pattern with J10 and J15 deferred.
+controller	1	Rechecked register trial across 736 web combinations and 32 cut sites. Supplier review required.
+controller	1	U199 verified rear paste through 150 um radial displacement and paired registration limits.
+matching	1	MATCHING_U200_U202_OK conditional geometric checks only, hold remains
+controller	1	U211 verified four placement changes, two vias, one In2 bend and all controller projections.
+controller	1	Verified J3 placement limits, 44 continuous bounds through 0.320 degrees and both R43 poses.
+controller	1	U208 verified J12 and J7 trial geometry, four drill changes and both plane comparisons.
+controller	1	U208 verified maskfit plots, IPC drill identities and registration limits.
+controller	1	U217 verified joined controller geometry, both independent deltas and plane coverage.
+controller	1	Verified J12 body shift, 30 mm withdrawal and both historical R43 poses.
+controller	1	joined 1328 vias, 193 contacts, 181 paste, 12 between, 16 back apertures
+controller	1	Joined trial reproduced 736 web combinations and 32 cut sites. Supplier review required.
+controller	1	U222 verified joined IPC, all rear openings, angular contacts and cut sites.
+tapfit	1	TAPFIT_U212_U214_OK model trial only, hold remains

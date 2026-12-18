@@ -45,8 +45,12 @@ collect(){
             run margins margins/check.sh "$root" --full
             run mounts mounts/check.sh "$root"
             run fasteners fasteners/check.sh "$root"
+            run stack stack/check.sh "$root"
+            run matching matching/check.sh "$root"
+            run tapfit tapfit/check.sh "$root"
             run availability availability/check.sh "$root"
             run shortages shortages/check.sh "$root"
+            run fieldcheck fieldcheck/check.sh "$root"
             run phase j4hold/phase.sh "$root"
             export RFQ03_SANITIZE=1
             run offline check.sh "$root"

@@ -1,0 +1,17 @@
+08644660ab51af42721af9fb925c1394ddcf3615fe3133529a6d68d85a2df18b  worktrees/ctrl-c51/zapote/ui-board/ORDER.md
+5381e787237a3fc9d4429dfd7f5c4874df3096466388fa12c8ec9b8460dff491  worktrees/ctrl-c51/zapote/ui-board/DECISIONS.md
+236eea5e8868683aff747e3a031c9d5aaaace50ed8b2cf36ff876f3b0837e7ab  worktrees/ctrl-c51/zapote/ui-board/tools/floorplan.py
+5893738d9b5d4676f3735a627afae4935cf3321f162cc9fbd2f098b3e401e6e7  worktrees/ctrl-c51/zapote/ui-board/pcb/tab.kicad_pcb
+6c56d55e49aab57f9a1e442295cd3f46e9f3c895fcc32295e9ea4c0e7dd9fefa  worktrees/ctrl-c51/zapote/ui-board/pcb/ui.kicad_pcb
+538ff6a076a3baa89cabc3ed0b0887f9f71d6a8752b06c0cf3ffcbdc1d51107d  output/temper-knob-contract/wp2/r5.4-cap-only/README.md
+9b5f0edde6d5185a7c1898b0d0a38d6e3e071f005d60fbb39e13467cfecda141  output/temper-knob-contract/wp2/r5.4-cap-only/src/puck_a54.py
+30ea70990654283041185ca8e1b7f5f8c73bc24c46729ee4ff2c06340ade80fb  output/temper-knob-contract/wp2/r5.4-cap-only/parts.csv
+69d3a2e314055f245440c2d3ee72c77569197f9de671cb662b97c42c5a726743  output/temper-knob-contract/wp2/r5.4-cap-only/build/coupon-5052-shop.dxf
+adf2bb72f91b5f704553fb135360e1044ce37662fbf11e58105e339227e5e00d  hardware/CURRENT.tsv
+bd5bd2978a63cf9a8b735478de2040aca3de739baf64c7b090e41831fdd40a5f  output/temper-knob-contract/CAD-WORKFLOW.md
+20d81b9cb2c4cdaf4748a03a15831008d33b1b626ca3515a7301add88ee50e8a  output/temper-knob-contract/wp1/pockets.md
+5119139faef1f27e80125f79e135c5a9342b6177fdf4a2d14920c02f8a211d30  output/temper-knob-contract/wp2/r5.4-cap-only/src/drawings.py
+f65ef9d5555242e53067f67c89484f68f287d99543e748d3571e881550c81da1  output/temper-knob-contract/wp2/r5.4-cap-only/STEP/a54cap-coupon.step
+66fcb189e1f4f23cb54fac06032cf6a211246ab914322055b7a59ec269834180  output/temper-knob-contract/wp2/r5.4-cap-only/STEP/a54cap-parts/fascia_coupon_5052.step
+66fcb189e1f4f23cb54fac06032cf6a211246ab914322055b7a59ec269834180  output/temper-knob-contract/wp2/r5.4-cap-only/build/fascia-coupon-5052.step
+b96d78d8f8043804b65f9315451f378b4cee3bc35e15538f1f9a9e58f4bee58a  output/temper-knob-contract/wp2/r5.4-cap-only/build/drawing-coupon-5052.pdf

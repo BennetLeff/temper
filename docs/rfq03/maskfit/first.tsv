@@ -1,0 +1,5 @@
+board	face	layer	land	opening_x_nm	opening_y_nm	land_net	via_x_nm	via_y_nm	via_net	association	signed_gap_mm	touch_after_plus60_plus80_um
+maskfit	F	Paste	R8.1	28646481	51321024	pwm_lb	29200000	51500000	pwm_lb	same	0.003519	1
+maskfit	F	Paste	U34.1	181450000	32000000	sense	182190000	31560000	RTD_RAIL_OK	different	0.334158	0
+maskfit	F	Mask	R8.1	28646481	51321024	pwm_lb	29200000	51500000	pwm_lb	same	0.003519	1
+maskfit	B	Paste	D4.2	213855000	25432000	selv_gnd	214650000	25525000	rtd_force_n	different	0.345000	0

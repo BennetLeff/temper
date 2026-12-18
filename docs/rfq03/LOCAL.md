@@ -1,4 +1,4 @@
-# RFQ 03 local review · through U172
+# RFQ 03 local review · through U222
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
 
@@ -8,22 +8,31 @@ The original root's `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-2
 
 | Check | Earlier result | Latest result and limit |
 |---|---|---|
-| [Return projections](combined/README.md) | 16 UI, 7 J7 and 38 RTD nominal gaps at their respective controls | Zero on all three through +0.130 mm. All 22 analog projections retained. The farthest shared RTD stitch is still 7.034640 mm away. |
-| [J3 and adjacent parts](backvias/README.md) | 0.966125 mm D3/J3 with 0.100 mm translation per part | 1.010 mm minimum over the placement checks with the same translation allowance. The result excludes rotation. |
-| [Chassis](backvias/fit.tsv) | 8 mm project screen | Original mounts give 7.193875 mm. Forward mounts give 9.693875 mm in the modeled assembly. The forward case moves six supports. |
-| [Via-to-SMD and paste contacts](rear/README.md) | 198 / 186 on U126 | 193 / 181, all on the front. No nominal rear contact. Keep fill and cap for all 1,328 vias and check actual registration. |
+| [Return projections](joined/README.md) | 16 UI, 7 J7 and 38 RTD nominal gaps at their respective controls | Zero on all three through +0.130 mm. All 22 analog projections retained. The farthest shared RTD stitch is still 7.034640 mm away. |
+| [J3 and adjacent parts](j3limit/README.md) | U193 guarantees 1.000405 mm at ±0.250° and 0.100 mm radial motion each | The revised group clears 44 comparisons with at least 1.006508 mm under the same assumptions. At ±0.320° only 1.000070 mm remains. A 0.327° pose fails. |
+| [Historical R43 chassis](j3limit/fit.tsv) | 8 mm project screen | J3 has 7.211875 mm at the original mounts and 9.711875 mm if all six supports move forward 2.5 mm. Applies only to the s57/U61 overlay. |
+| [J12 and J7](maskfit/README.md) | Rear mask gaps of 0.096227 and 0.101692 mm | 0.188155 and 0.180562 mm after moving J12 and the J7 supply via. J12 shifts 0.100 mm from the agreed center. [Expanded withdrawal](joinfit/README.md) leaves 1.144049 mm to C75. |
+| [Via and paste contacts](joinart/README.md) | 198 / 186 on U126 | 193 / 181, all front. Closest rear paste and mask gaps are both 0.159439 mm. Keep all 1,328 vias filled and capped. |
 | [UI input recovery](firmware-audit/README.md) | Back asserted for 1,514 stale observations with repeated misses. 30 of 50 stale knob steps accepted. | Zero for both cases with the isolated patch. A fresh press still registered. Require review before changing firmware. |
-| [Hardware fit](fasteners/README.md) | Ten missing courtyards resolved on individual board copies | A1-Q1 and the WP2 cap-only coupon differ by 1.50 mm at H3. The R43 H5 screw model and BOM disagree by 0.6 mm. These comparisons use specific mechanical revisions. |
-| [Panel separation](webs/README.md) | 21 or 27 joints after separation | Nine if the supplier can support independent cuts and a 4 mm upper web. No fixture or process approval. |
+| [Hardware fit](fasteners/README.md) | Ten missing courtyards resolved on individual board copies | A1-Q1 and the WP2 cap-only coupon differ by 1.50 mm at H3. [Screw tip clearance](stack/README.md) falls to 0.14 mm against 0.30 mm required even if aligned. The R43 H5 model and BOM disagree by 0.6 mm. |
+| [Panel separation](joinart/README.md) | 21 or 27 joints after separation | Nine if the supplier can support independent cuts and a 4 mm upper web. No fixture or process approval. |
 | [Parts](availability/README.md) | 110 exact order codes | 108 covered fitted demand before loss. U14 and U21 showed zero at JLC. [Distributor records](shortages/README.md) identify a U14 lead. U21 remains short. |
+
+**J3 and J12 remain on hold.** The [combined trial](joined/README.md) passed three KiCad runs, DFM and 22 layout checks. The two edits combine without overlapping changes across 8,447 item identities. [J3 routing](relief/README.md) leaves 1.213255 mm at the affected drill pair against 1.200 mm required. Both positive force and external negative sense exposure to digital routing increase. The rim channel is outside the 22-net test and comes within 0.172189 mm of an RTD_RAIL_OK via. Test sensor noise and confirm actual placement, plug travel and wire exit.
+
+**Check mask and paste independently.** With ±0.050° rotation and 0.050 mm radial translation, [each rear layer](joinart/README.md) retains at least 0.034575 mm. Different-net rear paste clearance at rest drops from 0.345 to 0.330 mm. [Two-point limits](joinart/limits.tsv) assume rigid motion. One upper pattern remains lost relative to U168 across 736 panel combinations. All eight sites in the J10-only sequence remain viable in the model.
+
+**Use a fresh model for H3.** [Relocating the pilot to +28 mm](tapfit/README.md) eliminates screw intrusion into a simplified A1-Q1 slab. The old and new bores overlap. Do not redrill the donor. At nominal sheet and die rise, the [rear shim trial](matching/README.md) covers 1.44–1.62 mm tab thickness with the exact 4 mm screw and the one-pitch assumption. Check all three seats, screw size, axial clearance and retention.
+
+**Avoid regenerating the order from native fields.** The [metadata review](fieldcheck/README.md) found 25 drawing-number differences across 343 fitted controller references. Updating only the copy preserved 240 nets, 1,061 schematic nodes and identical IPC-D-356 data. Eight other display aliases remain separate.
 
 **The selected board pair still fails the J4 test.** The additional [feedback leakage model](j4hold/README.md) applies only to archived s57 and RFQ 03 R8-VIA. In that model a 47 kΩ bridge could mimic the expected feedback at both sample times with U40 low. The host model did not demonstrate gate drive. Keep the hardware inhibit and evaluate any replacement pairing independently.
 
 ### Verification record
 
-The 16 suite logs were collected in batches. They include 18 RFQ checks, seven fresh stable power-board trials, the full [extended controller reconstruction](extended.sh), the hardware holds and both firmware configurations. Each configuration passed 46 host tests normally and with ASan and UBSan. Two independent INHIBITED builds per configuration matched byte for byte within the pair. The [original image](images.sha256) and [trial image](firmware-audit/images.sha256) have different application hashes.
+The audit verified all 20 suite logs in batches with the image option. Earlier runs supply unchanged checks. The two standalone controller trials, joined routing, STEP, artwork and fresh coupon checks ran separately with pinned inputs. The joined artwork checker also rejected the standalone J12 and J7 board. The combined record includes 18 RFQ checks, seven fresh stable power-board trials, the full [extended controller reconstruction](extended.sh), the hardware holds and both firmware configurations. Each configuration passed 46 host tests normally and with ASan and UBSan. Two independent INHIBITED builds per configuration matched byte for byte within the pair. The [original image](images.sha256) and [trial image](firmware-audit/images.sha256) have different application hashes.
 
-The [log audit](receipts/audit.rs) verified the recorded checkpoints on the batch logs. The [collector fixtures](test-collector.sh) also checked serial and parallel ordering, failures in independent groups, reused output directories and altered reports. A pass means the expected result was reproduced, including known failures of fit, feedback or stock. The run did not order parts, install firmware or qualify hardware.
+The [log audit](receipts/audit.rs) checked the batch logs against the [expected evidence](receipts/markers.tsv). The [collector fixtures](test-collector.sh) also checked serial and parallel ordering, failures in independent groups, reused output directories and altered reports. A pass means the expected result was reproduced, including known failures of fit, feedback or stock. The run did not order parts, install firmware or qualify hardware.
 
 ## Earlier controls through U137
 
@@ -58,7 +67,7 @@ The first five comparisons use U114 or its unchanged U100 placement as the start
 
 ## Run again
 
-Start in the integration checkout on the Mac with the original worktrees. The [KiCad and CAD instructions](coverage/README.md) describe the required executables and inputs. Set `KICAD_DEV_CLI` to the pinned 10.99.0 executable. For both pairs of image builds also activate [ESP-IDF 5.3.6 with Python 3.12](UI.md).
+Start in the integration checkout on the Mac with the original worktrees. The [KiCad and CAD instructions](coverage/README.md) describe the required executables and inputs. Set `KICAD_DEV_CLI` to the pinned 10.99.0 executable. The coupon replay requires Rust, C++17, pdftotext and OpenCascade (tested with Homebrew 7.9.3). For both pairs of image builds also activate [ESP-IDF 5.3.6 with Python 3.12](UI.md).
 
 ```sh
 root=/Users/bennet/Desktop/temper
@@ -68,7 +77,7 @@ cat "$logs/results/status.tsv"
 sh docs/rfq03/receipts/check.sh "$logs/results" --images
 ```
 
-Omit `RFQ03_PARALLEL=1` for serial execution. Omit `--images` from both commands to skip the two target suites. The [collector](local.sh) requires a new output directory, checks the hardware baseline at both ends and stores each suite's log separately. A failure remains visible, subsequent independent checks still run and the final exit status is nonzero. A missing baseline stops the run. The [collector test](test-collector.sh) uses disposable stand-ins to exercise failure propagation, reuse, log tampering and a failed baseline.
+The parallel option runs the power, controller and remaining checks in three groups. Omit `RFQ03_PARALLEL=1` for serial execution. Omit `--images` from both commands to skip the two target suites. The [collector](local.sh) requires a new output directory, checks the hardware baseline at both ends and stores each suite's log separately. A failure remains visible, subsequent independent checks still run and the final exit status is nonzero. A missing baseline stops the run. The [collector test](test-collector.sh) uses disposable stand-ins to exercise failure propagation, reuse, log tampering and a failed baseline.
 
 The [standalone geometry test](test-offset.sh) first reproduces the measured budget and then rejects seven changes to interval coverage, displacement limits and part identity. Run these fast checks without KiCad from the integration checkout.
 

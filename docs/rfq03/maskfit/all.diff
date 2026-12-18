@@ -1,0 +1,16 @@
+1021c1021
+< balanced	B.Cu	RIM_SENSE	9	18.517814
+---
+> balanced	B.Cu	RIM_SENSE	9	18.515024
+1104c1104
+< balanced	B.Cu	v3v3	117	205.622088
+---
+> balanced	B.Cu	v3v3	117	205.552284
+1170c1170
+< balanced	F.Cu	RIM_SENSE	4	8.576842
+---
+> balanced	F.Cu	RIM_SENSE	4	8.483529
+1389c1389
+< balanced	In2.Cu	v3v3	117	120.234956
+---
+> balanced	In2.Cu	v3v3	117	120.334956

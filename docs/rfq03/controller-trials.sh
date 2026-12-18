@@ -16,5 +16,19 @@ sh "$here/combined/run.sh" "$root"
 sh "$here/combined/read.sh" "$root"
 sh "$here/registration/check.sh" "$PWD/combined"
 sh "$here/backvias/run.sh" "$root"
+(cd backvias; sh "$here/rotation/check.sh" "$root")
 sh "$here/rear/check.sh" "$PWD/backvias" "$PWD/combined" "$root" "$PWD/stencil"
+sh "$here/angular/run.sh" "$root"
+(cd angular; sh "$here/anglefit/check.sh" "$root")
+sh "$here/angleart/check.sh" "$PWD/angular" "$PWD/combined" "$root" "$PWD/stencil"
+sh "$here/register/run.sh" "$root"
+(cd register; sh "$here/regfit/check.sh" "$root")
+sh "$here/regart/check.sh" "$PWD/register" "$PWD/combined" "$root" "$PWD/stencil"
+sh "$here/relief/run.sh" "$root"
+(cd rescue; sh "$here/j3limit/check.sh" "$root")
+sh "$here/maskfit/run.sh" "$root"
+sh "$here/maskfit/art.sh" "$PWD/maskfit" "$PWD/combined"
+sh "$here/joined/run.sh" "$root"
+(cd joined; sh "$here/joinfit/check.sh" "$root")
+sh "$here/joinart/check.sh" "$PWD/joined" "$PWD/combined" "$root" "$PWD/stencil"
 echo 'Controller trials reproduced. No placement, panel or assembly release.'

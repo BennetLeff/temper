@@ -1,0 +1,5 @@
+item	unchanged	maskfit_only	relief_only	joined_changes
+pad	1065	3	10	13
+part	342	1	4	5
+route	5670	4	20	24
+via	1325	1	2	3
