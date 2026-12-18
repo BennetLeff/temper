@@ -1,0 +1,11 @@
+--- a/layout/check_layout.py
++++ b/layout/check_layout.py
+@@ -83,0 +84,2 @@
++    if fp.IsFlipped() and layer == pcbnew.F_CrtYd:
++        layer = pcbnew.B_CrtYd
+@@ -160 +162 @@
+-            cy = f.GetCourtyard(pcbnew.F_CrtYd)
++            cy = f.GetCourtyard(pcbnew.B_CrtYd if f.IsFlipped() else pcbnew.F_CrtYd)
+@@ -235 +237 @@
+-        cy = f.GetCourtyard(pcbnew.F_CrtYd)
++        cy = f.GetCourtyard(pcbnew.B_CrtYd if f.IsFlipped() else pcbnew.F_CrtYd)

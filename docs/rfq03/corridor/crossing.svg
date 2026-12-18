@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1230" height="710" viewBox="0 0 1230 710" font-family="Arial, Helvetica, sans-serif">
+<title>UI clock and positive external sense traces, viewed through In2 and In3</title>
+<desc>In U109 the two layers line up along the center of this crop. The new route separates those parallel runs. The traces still cross.</desc>
+<rect width="1230" height="710" fill="#fcfaf6"/>
+<text x="54" y="51" font-size="31" font-weight="bold" fill="#163338">Clock and sensor overlap</text>
+<path stroke="#007e88" stroke-width="9" d="M675 42 h40"/><text x="727" y="49" font-size="20" fill="#163338">In2 · Positive sense</text>
+<path stroke="#c74b21" stroke-width="9" d="M952 42 h40"/><text x="1004" y="49" font-size="20" fill="#163338">In3 · UI clock</text>
+<defs><clipPath id="frame"><rect width="1122" height="211.2"/></clipPath></defs>
+<g transform="translate(54 118)">
+<text y="-14" font-size="21" fill="#163338" font-weight="bold">U109</text>
+<text x="1122" y="-14" font-size="20" fill="#163338" text-anchor="end">8.645 mm parallel overlap</text>
+<rect width="1122" height="211.2" fill="#f0f1eb"/>
+<g clip-path="url(#frame)">
+<path stroke="#d6dcd5" d="M52.8 0v212"/>
+<path stroke="#d6dcd5" d="M118.8 0v212"/>
+<path stroke="#d6dcd5" d="M184.8 0v212"/>
+<path stroke="#d6dcd5" d="M250.8 0v212"/>
+<path stroke="#d6dcd5" d="M316.8 0v212"/>
+<path stroke="#d6dcd5" d="M382.8 0v212"/>
+<path stroke="#d6dcd5" d="M448.8 0v212"/>
+<path stroke="#d6dcd5" d="M514.8 0v212"/>
+<path stroke="#d6dcd5" d="M580.8 0v212"/>
+<path stroke="#d6dcd5" d="M646.8 0v212"/>
+<path stroke="#d6dcd5" d="M712.8 0v212"/>
+<path stroke="#d6dcd5" d="M778.8 0v212"/>
+<path stroke="#d6dcd5" d="M844.8 0v212"/>
+<path stroke="#d6dcd5" d="M910.8 0v212"/>
+<path stroke="#d6dcd5" d="M976.8 0v212"/>
+<path stroke="#d6dcd5" d="M1042.8 0v212"/>
+<path stroke="#d6dcd5" d="M1108.8 0v212"/>
+<path stroke="#d6dcd5" d="M0 36.3h1122"/>
+<path stroke="#d6dcd5" d="M0 102.3h1122"/>
+<path stroke="#d6dcd5" d="M0 168.3h1122"/>
+<g stroke="#007e88" opacity="1" fill="none" stroke-linecap="round">
+<path stroke-width="9.9000" d="M26.40000 9.90000L198.00000 168.30000"/>
+<path stroke-width="9.9000" d="M198.00000 168.30000L264.00000 168.30000"/>
+<path stroke-width="9.9000" d="M264.00000 168.30000L277.20000 168.30000"/>
+<path stroke-width="9.9000" d="M277.20000 168.30000L303.60000 141.90000"/>
+<path stroke-width="9.9000" d="M303.60000 141.90000L310.20000 141.90000"/>
+<path stroke-width="9.9000" d="M310.20000 141.90000L316.80000 135.30000"/>
+<path stroke-width="9.9000" d="M316.80000 135.30000L382.80000 135.30000"/>
+<path stroke-width="9.9000" d="M382.80000 135.30000L389.40000 135.30000"/>
+<path stroke-width="9.9000" d="M389.40000 135.30000L396.00000 128.70000"/>
+<path stroke-width="9.9000" d="M396.00000 128.70000L402.60000 128.70000"/>
+<path stroke-width="9.9000" d="M402.60000 128.70000L409.20000 118.14000"/>
+<path stroke-width="9.9000" d="M409.20000 118.14000L475.20000 119.46000"/>
+<path stroke-width="9.9000" d="M475.20000 119.46000L501.60000 122.10000"/>
+<path stroke-width="9.9000" d="M501.60000 122.10000L525.36000 98.34000"/>
+<path stroke-width="9.9000" d="M525.36000 98.34000L805.20000 98.34000"/>
+<path stroke-width="9.9000" d="M805.20000 98.34000L937.20000 102.30000"/>
+<path stroke-width="9.9000" d="M937.20000 102.30000L957.00000 108.90000"/>
+<path stroke-width="9.9000" d="M957.00000 108.90000L1009.14000 163.68000"/>
+<path stroke-width="9.9000" d="M1009.14000 163.68000L1017.72000 169.48800"/>
+<path stroke-width="9.9000" d="M1017.72000 169.48800L1028.94000 176.22000"/>
+<path stroke-width="9.9000" d="M1028.94000 176.22000L1057.98000 176.22000"/>
+<path stroke-width="9.9000" d="M1057.98000 176.22000L1075.80000 170.28000"/>
+<path stroke-width="9.9000" d="M1075.80000 170.28000L1089.00000 153.12000"/>
+<path stroke-width="9.9000" d="M1079.10000 36.30000L1089.00000 -89.10000"/>
+<path stroke-width="9.9000" d="M1089.00000 153.12000L1094.28000 133.98000"/>
+<path stroke-width="9.9000" d="M1094.28000 133.98000L1079.10000 36.30000"/>
+</g>
+<g stroke="#c74b21" opacity="0.8" fill="none" stroke-linecap="round">
+<path stroke-width="9.9000" d="M310.20000 168.30000L-316.80000 122.10000"/>
+<path stroke-width="9.9000" d="M310.20000 168.30000L349.80000 168.30000"/>
+<path stroke-width="9.9000" d="M349.80000 168.30000L396.00000 122.10000"/>
+<path stroke-width="9.9000" d="M396.00000 122.10000L528.00000 122.10000"/>
+<path stroke-width="9.9000" d="M528.00000 122.10000L534.60000 122.10000"/>
+<path stroke-width="9.9000" d="M534.60000 122.10000L554.40000 102.30000"/>
+<path stroke-width="9.9000" d="M554.40000 102.30000L976.80000 102.30000"/>
+<path stroke-width="9.9000" d="M976.80000 102.30000L990.00000 102.30000"/>
+<path stroke-width="9.9000" d="M990.00000 102.30000L1016.40000 75.90000"/>
+<path stroke-width="9.9000" d="M1016.40000 75.90000L1392.60000 75.90000"/>
+</g>
+</g></g>
+<g transform="translate(54 410)">
+<text y="-14" font-size="21" fill="#163338" font-weight="bold">Revised</text>
+<text x="1122" y="-14" font-size="20" fill="#163338" text-anchor="end">0 mm parallel overlap</text>
+<rect width="1122" height="211.2" fill="#f0f1eb"/>
+<g clip-path="url(#frame)">
+<path stroke="#d6dcd5" d="M52.8 0v212"/>
+<path stroke="#d6dcd5" d="M118.8 0v212"/>
+<path stroke="#d6dcd5" d="M184.8 0v212"/>
+<path stroke="#d6dcd5" d="M250.8 0v212"/>
+<path stroke="#d6dcd5" d="M316.8 0v212"/>
+<path stroke="#d6dcd5" d="M382.8 0v212"/>
+<path stroke="#d6dcd5" d="M448.8 0v212"/>
+<path stroke="#d6dcd5" d="M514.8 0v212"/>
+<path stroke="#d6dcd5" d="M580.8 0v212"/>
+<path stroke="#d6dcd5" d="M646.8 0v212"/>
+<path stroke="#d6dcd5" d="M712.8 0v212"/>
+<path stroke="#d6dcd5" d="M778.8 0v212"/>
+<path stroke="#d6dcd5" d="M844.8 0v212"/>
+<path stroke="#d6dcd5" d="M910.8 0v212"/>
+<path stroke="#d6dcd5" d="M976.8 0v212"/>
+<path stroke="#d6dcd5" d="M1042.8 0v212"/>
+<path stroke="#d6dcd5" d="M1108.8 0v212"/>
+<path stroke="#d6dcd5" d="M0 36.3h1122"/>
+<path stroke="#d6dcd5" d="M0 102.3h1122"/>
+<path stroke="#d6dcd5" d="M0 168.3h1122"/>
+<g stroke="#007e88" opacity="1" fill="none" stroke-linecap="round">
+<path stroke-width="9.9000" d="M26.40000 9.90000L198.00000 168.30000"/>
+<path stroke-width="9.9000" d="M198.00000 168.30000L264.00000 168.30000"/>
+<path stroke-width="9.9000" d="M264.00000 168.30000L277.20000 168.30000"/>
+<path stroke-width="9.9000" d="M277.20000 168.30000L303.60000 141.90000"/>
+<path stroke-width="9.9000" d="M303.60000 141.90000L310.20000 141.90000"/>
+<path stroke-width="9.9000" d="M310.20000 141.90000L316.80000 135.30000"/>
+<path stroke-width="9.9000" d="M316.80000 135.30000L382.80000 135.30000"/>
+<path stroke-width="9.9000" d="M382.80000 135.30000L389.40000 135.30000"/>
+<path stroke-width="9.9000" d="M389.40000 135.30000L396.00000 128.70000"/>
+<path stroke-width="9.9000" d="M396.00000 128.70000L402.60000 128.70000"/>
+<path stroke-width="9.9000" d="M402.60000 128.70000L409.20000 118.14000"/>
+<path stroke-width="9.9000" d="M409.20000 118.14000L475.20000 119.46000"/>
+<path stroke-width="9.9000" d="M475.20000 119.46000L501.60000 122.10000"/>
+<path stroke-width="9.9000" d="M501.60000 122.10000L528.00000 104.94000"/>
+<path stroke-width="9.9000" d="M528.00000 104.94000L642.84000 104.94000"/>
+<path stroke-width="9.9000" d="M642.84000 104.94000L649.44000 98.34000"/>
+<path stroke-width="9.9000" d="M649.44000 98.34000L805.20000 98.34000"/>
+<path stroke-width="9.9000" d="M805.20000 98.34000L937.20000 102.30000"/>
+<path stroke-width="9.9000" d="M937.20000 102.30000L957.00000 108.90000"/>
+<path stroke-width="9.9000" d="M957.00000 108.90000L1009.14000 163.68000"/>
+<path stroke-width="9.9000" d="M1009.14000 163.68000L1017.72000 169.48800"/>
+<path stroke-width="9.9000" d="M1017.72000 169.48800L1028.94000 176.22000"/>
+<path stroke-width="9.9000" d="M1028.94000 176.22000L1057.98000 176.22000"/>
+<path stroke-width="9.9000" d="M1057.98000 176.22000L1075.80000 170.28000"/>
+<path stroke-width="9.9000" d="M1075.80000 170.28000L1089.00000 153.12000"/>
+<path stroke-width="9.9000" d="M1079.10000 36.30000L1089.00000 -89.10000"/>
+<path stroke-width="9.9000" d="M1089.00000 153.12000L1094.28000 133.98000"/>
+<path stroke-width="9.9000" d="M1094.28000 133.98000L1079.10000 36.30000"/>
+</g>
+<g stroke="#c74b21" opacity="0.8" fill="none" stroke-linecap="round">
+<path stroke-width="9.9000" d="M-26.40000 157.74000L184.80000 128.70000"/>
+<path stroke-width="9.9000" d="M184.80000 128.70000L289.08000 128.70000"/>
+<path stroke-width="9.9000" d="M289.08000 128.70000L326.04000 91.74000"/>
+<path stroke-width="9.9000" d="M326.04000 91.74000L376.20000 91.74000"/>
+<path stroke-width="9.9000" d="M376.20000 91.74000L455.40000 82.50000"/>
+<path stroke-width="9.9000" d="M455.40000 82.50000L564.30000 93.06000"/>
+<path stroke-width="9.9000" d="M564.30000 93.06000L630.96000 93.06000"/>
+<path stroke-width="9.9000" d="M630.96000 93.06000L660.66000 63.36000"/>
+<path stroke-width="9.9000" d="M660.66000 63.36000L1003.86000 63.36000"/>
+<path stroke-width="9.9000" d="M1003.86000 63.36000L1016.40000 75.90000"/>
+<path stroke-width="9.9000" d="M1016.40000 75.90000L1392.60000 75.90000"/>
+</g>
+</g></g>
+<text x="54" y="668" font-size="18" fill="#38535c">Top view · 1 mm grid · Only the two traces are shown. Overlap lengths use the full routes.</text>
+<path stroke="#163338" stroke-width="3" d="M1044 651v12m0 -6h132m0 -6v12"/>
+<text x="1110" y="688" font-size="19" text-anchor="middle" fill="#163338">2 mm</text>
+</svg>

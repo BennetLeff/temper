@@ -1,0 +1,9 @@
+J3_pin	net	part	original_center_mm	trial_center_mm	original_box_gap_mm	trial_box_gap_mm
+1	rtd_force_p	C42	7.39	7.39	5.45	5.45
+1	rtd_force_p	D2	6.36	6.36	4.79	4.79
+2	rtd_sense_p_ext	C43	5.58	6.0	3.68	4.09
+2	rtd_sense_p_ext	D3	5.94	5.94	4.67	4.67
+3	rtd_sense_n_ext	C44	4.8	5.14	3.27	3.6
+3	rtd_sense_n_ext	D4	6.36	6.36	4.79	4.79
+4	rtd_force_n	C45	4.22	4.22	2.83	2.83
+4	rtd_force_n	D5	5.99	5.99	4.75	4.75

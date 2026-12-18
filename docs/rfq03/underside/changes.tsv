@@ -1,0 +1,6 @@
+before	after	layer	net	changed_mm2	outside_mm2
+original	pour	In4.Cu	selv_gnd	1.829806791	0.000000000
+moved	final	In4.Cu	selv_gnd	1.829806791	0.000000000
+original	moved	B.Cu	selv_gnd	2.683819853	0.000173081
+original	final	B.Cu	selv_gnd	2.683819853	0.000173081
+original	final	In4.Cu	selv_gnd	1.829806791	0.000000000

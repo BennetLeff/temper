@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temper · RFQ 03 verification</title>
+<style>
+:root{--ink:#152e34;--muted:#52666a;--line:#d7e0df;--teal:#006b63;--rust:#a4321e}
+*{box-sizing:border-box}body{margin:0;background:#f6f7f4;color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1390px;margin:auto;padding:28px clamp(15px,4vw,58px)}
+header,.row,.pager,.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,.bar{justify-content:space-between}header{font:600 12px ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:14px}
+h1{margin:20px 0 6px;font-size:clamp(31px,4vw,47px);line-height:1.1;letter-spacing:-1.7px}
+p{margin:7px 0;color:var(--muted)}.hold{background:#fce9df;color:var(--rust);padding:6px 10px;border-radius:5px}
+.alert{padding:12px 15px;border-left:4px solid var(--rust);background:#fff0e8;margin:20px 0;color:#672616}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:19px 0 10px}
+button,input,select{font:inherit;border:1px solid #c3cfcd;color:var(--ink);background:white;border-radius:6px;padding:8px 12px;min-height:39px;max-width:100%}
+button{cursor:pointer;font-size:14px;font-weight:550}button:disabled{opacity:.52;cursor:default}
+button:enabled:hover,button[aria-pressed=true]{border-color:var(--teal);background:#e2f3ec;color:#004b46}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #4f9fec}
+nav button{text-align:left;padding:13px 15px;line-height:1.35}
+nav strong{display:block;font-size:28px;letter-spacing:-.6px;font-variant-numeric:tabular-nums;margin-bottom:4px}
+#filters{margin-top:24px;align-items:flex-end}
+label{display:grid;gap:6px;font-weight:550;font-size:13px}label:first-child{flex:1;min-width:180px}
+input,select{font-size:14px;font-weight:400}
+.bar{margin:14px 0;font-size:14px}.pager{gap:7px}.pager button{min-height:32px;padding:5px 10px}
+.results{border:1px solid var(--line);border-radius:8px;background:white;overflow:auto;max-height:66vh}
+table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;min-width:840px}
+th,td{text-align:left;vertical-align:top;padding:13px 15px;border-bottom:1px solid #e5ebe9;overflow-wrap:anywhere}
+th{position:sticky;top:0;background:#17363b;color:#fff;font-size:12px;letter-spacing:.5px}
+td{font-size:14px}td:first-child{font-weight:600}td:last-child{color:#384f53}
+small{display:block;font-size:12px;font-weight:450;color:var(--muted);margin-top:5px}
+tbody tr:hover{background:#f2f7f6}tr:last-child td{border:0}
+.tag{display:inline-block;font-weight:600;letter-spacing:.1px;font-size:12px;border-radius:4px;background:#edf1f3;color:#344b58;padding:4px 8px}
+.Blocked{background:#ffe4dc;color:#8b2316}.Review{background:#ffefcb;color:#775000}.Screened{background:#dff2ed;color:#005249}
+details,footer{font-size:13px;color:var(--muted);margin:14px 0}summary{cursor:pointer;font-weight:600}
+#empty{padding:20px}#range{font-variant-numeric:tabular-nums}
+@media(max-width:850px){nav{grid-template-columns:repeat(2,1fr)}nav button:last-child{grid-column:span 2}nav strong{display:inline;margin-right:8px;font-size:21px}nav button{padding:9px}#filters label{flex:1;min-width:42%}#filters label:first-child{min-width:100%}header{font-size:11px}}
+@media(max-width:650px){table,tbody,tr,td{display:block;min-width:0;width:100%}thead{display:none}td{padding:4px 12px;border:none}tr{padding:8px 0;border-bottom:1px solid var(--line)}td:last-child:before{content:'Next check  ';font-weight:bold}td:first-child{font-size:16px}.results{max-height:none}nav button{font-size:13px}#filters label{min-width:100%}}
+</style>
+<main>
+<header><span>Temper &nbsp; / &nbsp; RFQ 03 &nbsp; / &nbsp; 15 Dec 2026</span><span class="hold">Manufacturing on hold</span></header>
+<h1>Verification coverage</h1>
+<p>2,106 records across five board designs. RFQ 03 covers R8-VIA, UI-K3 and A1-Q1 only.</p>
+<div class="alert"><b>Keep stage15b and R8 disconnected.</b> J4 pin 1 carries 15 V on the selected power board. R8 expects logic feedback. Only the separate U61 trial matches all 16 signal names.</div>
+<nav aria-label="Focus on a group of records">
+<button data-area="DRC warnings"><strong>30</strong>Extra DRC warnings</button>
+<button data-area="R8 connectors" data-status="Blocked"><strong>4</strong>R8 harness gaps</button>
+<button data-area="Fit findings"><strong>5</strong>U61 fit findings</button>
+<button data-area="R8 proximity"><strong>8</strong>R8 pairs under 1 mm</button>
+<button data-area="Footprints"><strong>1,254</strong>Board footprints</button>
+</nav>
+<p>Enabling five ignored rules exposed 20 track warnings at nine vias and ten mounting holes without courtyards. The routing trial clears the track warnings. The original boards remain unchanged.</p>
+<details><summary>How to read the evidence</summary>
+<p>Blocked means an unresolved incompatibility, missing route, fit or order constraint. Review marks an open check. Screened applies only to the test shown. Inventory and Recorded carry source information. Feature, Excluded and Replaced distinguish items outside the fitted set or a particular comparison.</p>
+<p>Rows may describe the same issue from several angles. The prior ledger lists historical assumptions. R43 is the donor enclosure. Its original mated J4 and the bare R8 header have different geometry. A static clearance cannot establish installed fit, insulation or protection.</p>
+<p>KiCad 10.0.4 ran the original settings and independently checked the trial via alignment. A separate 10.99.0 diagnostic enabled all five additional rules. Historical stock observations are not live supplier data.</p></details>
+<noscript>Enable JavaScript to filter this offline report, or open coverage.tsv for all records.</noscript>
+<div class="row" id="filters">
+<label>Search all columns<input type="search" id="query" placeholder="Try J4, UI_MISO or fallback box"></label>
+<label>Area<select id="area"></select></label><label>Scope<select id="scope"></select></label><label>Status<select id="state"></select></label>
+<button id="clear">Show all</button>
+</div>
+<div class="bar"><b id="range" aria-live="polite"></b><div class="pager"><button id="prev">Previous</button><button id="next">Next</button><button id="save">Export filtered TSV</button></div></div>
+<div class="results" tabindex="0" aria-label="Evidence records">
+<table><thead><tr><th style="width:23%">Item · scope</th><th style="width:13%">Status</th><th style="width:33%">Evidence</th><th>Next check</th></tr></thead><tbody></tbody></table>
+<div hidden id="empty">No matching records. Try fewer filters or choose Show all.</div>
+</div>
+<footer>Local engineering review · U75–U78 · All dimensions in mm unless noted. No hardware qualification or order authorization.</footer>
+</main>
+<pre id="source" hidden>{{ROWS}}</pre>
+<script>
+'use strict';
+const el=id=>document.getElementById(id),data=el('source').textContent.trimEnd().split('\n'),header=data.shift();
+const rows=data.map(line=>line.split('\t')),fields=[['area',0],['scope',1],['state',3]],buttons=document.querySelectorAll('nav button');
+let page=0,matches=[];
+const limit=50;
+for(const [id,k] of fields){
+  el(id).add(new Option('All '+({area:'areas',scope:'scopes',state:'statuses'})[id],''));
+  for(const value of [...new Set(rows.map(row=>row[k]))].sort())el(id).add(new Option(value,value));
+  el(id).onchange=()=>show(0);
+}
+function node(tag,text,cls){
+  const item=document.createElement(tag); if(text)item.textContent=text; if(cls)item.className=cls;return item;
+}
+function show(n){
+  const q=el('query').value.trim().toLowerCase();
+  matches=rows.filter(r=>fields.every(([id,k])=>!el(id).value||el(id).value===r[k])&&(!q||r.join(' ').toLowerCase().includes(q)));
+  page=n;
+  const start=n*limit,end=Math.min(start+limit,matches.length);
+  el('range').textContent=matches.length?(start+1)+'–'+end+' of '+matches.length.toLocaleString('en-US')+' records':'0 records';
+  el('prev').disabled=n===0; el('next').disabled=end>=matches.length;el('save').disabled=!matches.length;
+  el('empty').hidden=!!matches.length;
+  for(const b of buttons)b.setAttribute('aria-pressed',String(!q&&!el('scope').value&&el('area').value===b.dataset.area&&el('state').value===(b.dataset.status||'')));
+  const body=document.querySelector('tbody');body.replaceChildren();
+  for(const [area,scope,item,state,evidence,next] of matches.slice(start,end)){
+    const row=node('tr'),head=node('td',item),badge=node('td');
+    head.append(node('small',scope+' · '+area));badge.append(node('span',state,'tag '+state));
+    row.append(head,badge,node('td',evidence),node('td',next));body.append(row);
+  }
+  document.querySelector('.results').scrollTop=0;
+}
+function focusGroup(area='',status=''){
+  el('area').value=area;el('scope').value='';el('state').value=status;el('query').value='';show(0);
+}
+for(const b of buttons)b.onclick=()=>focusGroup(b.dataset.area,b.dataset.status);
+el('query').oninput=()=>show(0);el('clear').onclick=()=>focusGroup();
+el('prev').onclick=()=>show(page-1);el('next').onclick=()=>show(page+1);
+el('save').onclick=()=>{
+  const content=[header,...matches.map(r=>r.join('\t'))].join('\n')+'\n';
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([content],{type:'text/tab-separated-values;charset=utf-8'}));
+  link.download='temper-filtered.tsv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+focusGroup('DRC warnings');
+</script>
+</html>

@@ -1,0 +1,20 @@
+--- a/src/r41_world.py
++++ b/src/r41_world.py
+@@ -58,2 +58,4 @@
+-J11 = (125.5 + 7.92 / 2, 110.2)                # body centre: pin 1 (BLW_L) at board (266.5, 125.8), pin 2 (N_FILT) 7.92 along board +X = world +X
+-VH3 = (11.82, 8.7)
++# U69 isolated comparison. Keep the pin row and the envelope centre separate.
++J11_ROW = (125.50, 110.75)
++J11 = (125.50, 110.20)
++VH3 = (11.82, 12.50)  # union over unknown latch placement, not a part dimension
+@@ -67 +69 @@
+-AC_ROUTE = ((J11[0], J11[1], N21_TOP + VH_MATED + 0.6), (J11[0], J11[1], 60.0), (100.0, 128.0, 60.0), (-90.0, 128.0, 60.0),
++AC_ROUTE = ((*J11_ROW, N21_TOP + VH_MATED + 0.6), (J11_ROW[0], J11_ROW[1] - 9.0, 66.0), (100.0, 128.0, 60.0), (-90.0, 128.0, 60.0),
+--- a/src/r42_world.py
++++ b/src/r42_world.py
+@@ -42 +42 @@
+-AC_ROUTE = (W.AC_ROUTE[0], W.AC_ROUTE[1], W.AC_ROUTE[2], W.AC_ROUTE[3], (-105.0, 175.0, AC_Z), (CX, 183.0, AC_Z), W.AC_FACE)
++AC_ROUTE = (W.AC_ROUTE[0], W.AC_ROUTE[1], W.AC_ROUTE[2], (52., 128., 65.), (0., 128., 65.), W.AC_ROUTE[3], (-105.0, 175.0, AC_Z), (CX, 183.0, AC_Z), W.AC_FACE)
+@@ -126 +126 @@
+-UNPLUG_CLEAR = 1.0                        # fin face to the J11 housing's -Y face (the lead is cut free of the tie, then the plug lifts clear)
++UNPLUG_CLEAR = 1.2                        # fin face to the J11 housing's -Y face (the lead is cut free of the tie, then the plug lifts clear)

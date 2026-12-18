@@ -1,0 +1,32 @@
+--- a/adapters/measure.py
++++ b/adapters/measure.py
+@@ -28 +28 @@
+-assert len(vias) == 1329 and all(v.GetDrillValue() == 300000 for v in vias)
++assert len(vias) == 1328 and all(v.GetDrillValue() == 300000 for v in vias)
+@@ -112 +112 @@
+-            assert areas[0] == areas[1] == 0, (name, areas)
++            assert areas[0] == areas[1] == areas[2] == 0, (name, areas)
+--- a/adapters/verify.rs
++++ b/adapters/verify.rs
+@@ -114 +114 @@
+-            [0, 0, 4]
++            [0, 0, 0]
+--- a/adapters/drills.py
++++ b/adapters/drills.py
+@@ -26 +26 @@
+-    assert len(rows) == (1326 if label == "R8" else 1329)
++    assert len(rows) == {"R8": 1326, "U92": 1329, "trial": 1328}[label]
+@@ -118 +118 @@
+-assert len(drills) == 1389 and len({d[-2:] for d in drills}) == len(drills)
++assert len(drills) == 1388 and len({d[-2:] for d in drills}) == len(drills)
+@@ -138 +138 @@
+-assert not fixed and len(points) == 1329
++assert not fixed and len(points) == 1328
+--- a/adapters/cad.sh
++++ b/adapters/cad.sh
+@@ -6 +6 @@
+-review=$(cd "$(dirname "$0")" && pwd)
++review="${previous:?}"
+@@ -73 +73 @@
+-cmp fit.tsv "$review/fit.tsv"
++cmp fit.tsv "${current:?}/fit.tsv"

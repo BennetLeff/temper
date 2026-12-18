@@ -1,6 +1,8 @@
-# Temper RFQ 03 decision log · U27–U68
+# Temper RFQ 03 decision log · U27–U129
 
-**Updated 15 December 2026 UTC · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
+[Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
+
+**Review started 16 December 2026 Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
 
@@ -8,7 +10,17 @@
 
 **Use s57/U61 for further R8 evaluation.** The [source rebuild and revised-board check](integration/README.md) reproduced the corrected board and all 16 expected J4 assignments. Stage15b remains selected. Before integration, explicitly select the intended pair and review its own electrical, mechanical and protection evidence. The [fault-path replay](protection/README.md) found a gap in the reset timing evidence. The [reset history test](history/README.md) and [F2 study](coordination/README.md) explain why reset qualification and S33 remain open. The [two R130 route trials](routing/README.md) apply only to s57.
 
-**Fresh KiCad checks.** All three RFQ units passed six checks each. The [warning review](native/README.md) separates the selected stage15b board, the archived s57 artwork, old panel results and current assembly flags. It includes [539 s57 silkscreen conflicts](native/s57-warnings.tsv) and two isolated power-board studies. Neither study is a manufacturing revision.
+**Fresh KiCad checks.** All three RFQ units passed six checks each with the original project settings. [Enabling all five ignored checks](coverage/README.md) exposed 20 track warnings and ten missing courtyards. The trial clears the track warnings. The [warning review](native/README.md) separates the selected stage15b board, the archived s57 artwork, old panel results and current assembly flags. It includes [539 s57 silkscreen conflicts](native/s57-warnings.tsv) and two isolated power-board studies. Neither study is a manufacturing revision.
+
+**J3 placement decision.** Carry the [U123–U127 coordinated placement](offset/README.md) and the [U122 UI clock route](returns/README.md) into low-voltage review. At 0.080 mm displacement per side the minimum modeled J3 body gap is 1.006125 mm. It fails at 0.100 mm. The closest analog drilled edges have 1.203102 mm against a 1.200 mm project screen. Verify actual tolerances, C53 routing departure and two-sided assembly. J3 is 7.116 mm from the power board at the original mounts, below the 8 mm screen. The 2.5 mm forward position gives 9.616 mm and requires the alternate floor pattern.
+
+**Controller return paths.** On this trial all 22 analog nets and all four UI_SCK layers pass nominal and +0.130 mm ground projection. The U50.7 drill clears the land. Review [J7_SCK and RTD_SCK](offset/planes.tsv), the UI stitch distance, drill clearances and measured noise before adoption.
+
+## Local verification goal
+
+Before the next joint review, close as many issues as the available files and tools can resolve. Reproduce the original failures, test proposed fixes on disposable copies and record the residuals against the same thresholds. Preserve incompatible revisions as separate evidence. Each accepted change needs a repeatable check and a Git commit. A check that reproduces a known hold keeps the hold open.
+
+The [local collector](local.sh) combines the controller, firmware, quote, fit, harness and power-board replays. [The review summary](LOCAL.md) separates local results from the remaining supplier, physical and revision decisions.
 
 ## What the previous work established
 
@@ -108,6 +120,100 @@ U27–U41 are dated 13 December 2026 in Mexico City. They are engineering trials
 | U67 · STEP | The [replay](integration/results.txt) matched 413 solid bounding boxes. | Power connectors J3 and J11 still lack exact bodies. The existing 25 mm height allowances cannot establish installed fit. |
 | U68 · Revision | Use [s57/U61](integration/README.md) for further R8 evaluation. All 16 J4 contact roles agree. Both revised boards preserve every pad assignment and position. | Keep stage15b and R8 disconnected. No baseline selection, order change, harness approval or power test. |
 
+## Power connectors and cable routing · 15 December 2026 UTC
+
+The [s57/U61 fit study](connectors/README.md) uses a temporary R43 assembly. Keep fit on hold pending the actual connector profiles and the two older T1 and J4 findings. The selected board, original CAD and RFQ remain unchanged.
+
+| Decision | Change | Evidence and remaining issue |
+|---|---|---|
+| U69 · Power J11 and J3 | Locate the posts from [KiCad pad coordinates](connectors/pads.py). Correct a 3.96 mm J11 displacement and close two nominal 6 mm gaps at J3 wire ends. | Both board files agree. Reconcile the VHR-3M and VHR-3N records and confirm the gray header and holes. |
+| U70 · Plug fit | [Bound the latch position](connectors/fit.svg) through a 30 mm lift. A 1 mm mechanical gap permits at most 3.950 mm toward PS2 and F2 in the nominal screen. | Use 3.868 mm toward PS2 until its wider bound is resolved. Confirm variation, actual profiles and the separate F1 fitted case. |
+| U71 · J11 anchor | [Move the fin](connectors/guide.patch) by 2.10 mm while keeping the base holes fixed. Use the matching s57 board solids in the isolated assembly. | The guide clears the lift by 1.20 mm. Three potential plug overlaps and two older findings remain in the [fit result](connectors/results.txt). |
+| U72 · PS3 cable | Raise the route over C151 and C152. [Reject inadequate span clearance](connectors/assess.jq) even if retention passes. | C152 changes from contact to 4.987 mm. All 11 clearance rules and four tied ends pass in the model. The full lead retains 11.49 mm after the modeled allowance. Physical retention and sag remain unverified. |
+| U73 · Report validation | Check each sample, named rule and terminal margin against the underlying measurements. | [212 synthetic changes](connectors/mutations.jq) exposed 200 missed rejections. The revised checker rejected all 212. The original three reports reproduced byte for byte. |
+| U74 · Static harness fit | [Check all 25 routes against 427 board bodies](connectors/harness.py) in the s57/U61 assembly. | Six pairs fall below 1 mm, all at the corresponding terminations. The closest other pair measures 2.9707 mm. Actual fit, movement and electrical qualification remain open. |
+
+## Verification coverage · 15 December 2026 UTC
+
+Open the [offline report](coverage/coverage.html) or [searchable table](coverage/coverage.tsv). Reproducing the report preserves the current holds.
+
+| Decision | Evidence | Remaining check |
+|---|---|---|
+| U75 · Five ignored rules | The [expanded DRC](coverage/expanded.json) on KiCad 10.99.0 reported 16 warnings on R8, 11 on UI and three on the tab. Saved and refilled runs agree. | These warnings were absent from the original settings. Keep the 30 markers separate from the panel review. |
+| U76 · Track trial | [Center 11 junctions at nine vias](coverage/centers.py). All 20 track warnings clear on disposable copies. Both 10.99.0 and 10.0.4 confirmed the via result. | Ten unplated mounting holes still lack courtyards. The closest nominal rim to component bound is 3.65 mm. Review hardware, tools and changed copper before adoption. |
+| U77 · R8 harness | [Register the actual R8 export](coverage/geometry.py) to the six R43 supports. Eight pairs are below 1 mm. The straight J9, J14 and J15 access checks clear with 1 mm added on each side. | R43 still has the old J9 and J12 assignments and lacks J14 and J15 leads. Reconcile the coil sensor end, which differs by 13.02 mm from the archived list. |
+| U78 · Evidence audit | The [verification report](coverage/README.md) accounts for 1,254 footprints across five designs, 54 pin comparisons, 50 harness ends and all 211 historical ledger gaps. | Preserve the selected stage15b block and the five U61 fit findings. Resolve the documented tolerance, instrumentation and manufacturing gaps on the intended revision. |
+
+## Controller harness studies · 15 December 2026 UTC
+
+The [route drawing](harness/routes.svg) and [harness review](harness/README.md) cover the four R8 discrepancies in U77. Keep the original RFQ and all four holds. The sensor lead needs a different route or cable specification.
+
+| Decision | Evidence | Remaining check |
+|---|---|---|
+| U79 · Pin identity | The [25 contacts](harness/contacts.tsv) include the two J14 pins omitted from the quote sheet. The cartridge has six inline contacts and the drain terminates only at J12.3. | J1/J2, J3/J9 and J10/J12 share header types. Confirm lead identity independently of plug fit. |
+| U80 · J9 food probe | A direct extension overlaps the sink-sensor lead. A 291.35 mm detour with two 4.6 mm clip bores leaves 1.448 mm to that lead. | Confirm actual bundle size, port entry, cavity assignment, retention and the assumed chassis bond. |
+| U81 · J3/J12 sensor | The 55493 jacket conflicts at the crossing posts and all three lane brackets. The 7.355 mm bend is below the 56.388 mm nominal requirement. | Retire the 2.3 mm cable assumption. Revise trunk, supports and temperature evidence before fixing the breakout. |
+| U82 · J14/J15 | [79 measurements](harness/measurements.tsv) include the bay route and fan exit. A 1 mm lower bead position fails the project screen. Two extra mm of free wire fail both tie studies. | Resolve sensor placement, face fan, wire exits and real retention. Recheck J13 if the barrier changes. |
+
+## Sensor cable and header clearance · 15 December 2026 UTC
+
+The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fit study. The original hardware, RFQ 03, electrical limits and all holds remain unchanged.
+
+| Decision | Local evidence | Remaining check |
+|---|---|---|
+| U83 · J3/J12 cable | The original inline position leaves only 6 mm to the EMI module. A larger connector on the right wall allows 67 mm of straight 55493 jacket. The [route](trunk/README.md) separates the two branches by 2.6 mm. | Confirm the mated latch, transition dimensions, routing, thermal rating and shield coverage. |
+| U84 · Working slack | A return loop stores 172.35 mm. The keeper leaves 1.75 mm across 13 modeled positions with 12 mm plug travel. [146 measurements](trunk/trial.tsv) include the rejected keeper and original supports. | Measure twisted-pair OD at the 3.4 mm bore. Test guide friction, mounting, access and actual service motion. |
+| U85 · Sensor lead length | The loop requires 403.56 mm outside the relief. The prior quote allowed about 180 mm. [30 ngspice cases](trunk/leads.tsv) shift the ideal reading by less than 0.09 ADC count under equal DC lead resistance. | Retest noise pickup, unequal leads and thermal gradients before setting wire lengths. |
+| U86 · Copper and body spacing | The six fixed header bodies remain under 8 mm from the U61 slab. [KiCad projections](trunk/projection.tsv) on the right side show 7.1005 mm to internal planes and 10.7005 mm between outer layers. All 63 zone layers regenerated without geometric change. | Include solder, hardware, terminals, electrical domains and movement in the isolation review. |
+| U87 · JST removal | The fixed J3 header leaves 0.924 mm to C43 and C44. [Separate plug sweeps](trunk/plugs.tsv) clear nominally. Adding 0.5 mm per face brings J3 and J12 below the 1 mm screen. | Check component placement tolerances, latch access and an actual disconnected assembly. |
+
+## Controller placement and J3 protection
+
+| Decision | Evidence | Disposition |
+|---|---|---|
+| U88 · Front-side control | Moving C43, C44 and U36 without routing gives 14 findings. The [rerouted trial](placement/drc.tsv) passes stable and expanded DRC, with all 1,326 vias retained. | Use as a comparison. Keep the original RFQ placements and the U36 rotation correction. |
+| U89 · Sensor entry | [Rounded pad edges](placement/edges.tsv) confirm seven of eight protection parts exceed 3 mm on both the original and the front-side trial. The project checker reports those distances but only gates the presence of parts. | Reject the capacitor moves for adoption. With the expanded XH box and present packages, both inner pins fail the combined distance and service screens anywhere on the top face under the stated assumptions. |
+| U90 · Mounts | A 2.5 mm forward shift puts all six headers at least 9.576 mm from the U61 slab. The [replacement chassis](placement/fit.tsv) fits six moved posts. Each shifted post intersects the old plate. | Use only for disconnected evaluation. Requires a new hole pattern and retention review. |
+| U91 · Service | The [centered sweeps](placement/neighborhood.tsv) clear 1 mm. The [legacy J3 envelope](placement/leads.tsv) still leaves 0.995 mm to D2. A 0.049 mm datum change flips the result. | Verify the real plug, cable guides, J13 termination and coax. No harness release. |
+| U92 · Two-sided trial | [Eight J3 branches](placement/reverse.tsv) measure 1.727–2.600 mm. Stable and expanded DRC, side-aware project checks and local DFM pass. The [In4 projection](placement/plane.tsv) still has uncovered copper beyond the 0.20 mm terminal allowance. | Review C53 analog layer use, return geometry, backside clearance, the 1,329-via process and two-sided assembly before any revision. |
+| U93 · Ground coverage | [Six controls and trials](underside/projection.tsv) isolate the 0.190 mm In4 pour and placement changes. Together they clear the 0.125 mm margin on all eight branches. | Review the C53 layer departure and [remote fill change](underside/changes.tsv). The 0.175 mm case still misses four. |
+| U94 · Sensor entry | [Eight revised sites](underside/positions.tsv) pass three DRC runs, 22 layout checks and local DFM. A small D4 offset passes expanded DRC but fails the projection. | Keep both checks. Validate noise and return paths before merging. |
+| U95 · Rear clearance | [STEP distances](underside/fit.tsv) give 7.668 mm to power at the original mount and 10.006 mm forward. The nearest fixed header gap is 1.005 mm. | Retain the revised mount study. Verify real solder, supports, J12 and service access. |
+| U96 · Drill and mask | [200 of 1,329 via drills](underside/drills.tsv) touch SMD copper, five on the back. All 1,389 exported holes match. The [smallest J3 mask gap](underside/solder.tsv) is 0.304 mm. | Keep all vias filled and capped on this option. Confirm the two-sided process, through-hole solder access and vendor CAM before release. |
+| U97 · Placement | [Paired STEP offsets](margins/witness.tsv) leave 1.006 mm at C43/J3 for 0.075 mm per side. The [edge bound](margins/budget.tsv) reaches 1 mm at the same allowance. | Confirm combined body, hole, lead and edge variation. The 2.5 mm forward study still requires a new floor. |
+| U98 · Return planes | All eight [In4 branches](margins/projection.tsv) clear 0.175 mm growth. The [In1 window](margins/inner.tsv) clears 0.125 mm growth at the 0.205 mm terminal allowance. | Keep the strict 0.200 mm residuals visible. Check clock coupling, analog performance and [refill differences](margins/fields.tsv). |
+| U99 · Controls | [Three DRC runs](margins/README.md) and 22 layout checks pass. An alternate clock route passes expanded DRC but misses In1 coverage. | Retain both a failing DRC control and a clean DRC control that fails the plane check. |
+| U100 · Assembly | [All 1,388 holes](margins/drills.tsv) matched. Five backside drill contacts remain. The [minimum mask gap](margins/solder.tsv) is now 0.426 mm. | Keep all 1,328 controller vias filled and capped in this study. Confirm CAM, solder access and two-sided handling before any change to RFQ 03. |
+| U101 · In1 coverage | [Full-route projections](terminals/coverage.tsv) on U100 reveal 43 nominal residual regions and 61 at 0.125 mm growth. | Check every J3 front and inner segment and nine surface lands. Fix the own-terminal allowance at 0.200 mm. |
+| U102 · Routing | [Four short detours](terminals/minimal.tsv) plus local ground edits clear nominal coverage but leave 22 grown residuals. The [wider reroute](terminals/routes.tsv) clears both screens. | Use the wider option for review and keep the smaller one as a sensitivity control. Review the two local ground clearances and analog coupling. |
+| U103 · Copper | [Gerber strokes](terminals/lengths.tsv) agree with saved tracks. The wider option loses 2.874 mm² of In2 supply fill. [Via comparisons](terminals/supply.tsv) preserve all 7,069 nominal pairs and lose none against U100 at 13 erosion radii. | Keep the unchanged lower copper and drilling. Check 3.3 V performance and return impedance separately. |
+| U104 · Repeatability | [Both variants](terminals/README.md) pass saved 10.0.4 and expanded 10.99.0 DRC on saved and refilled copper after merging two overlapping zone outlines. | Keep zone-intersection checking enabled. Require all six reports, including parity and opens, and repeat the artwork comparison before any adoption. |
+| U105 · Drill spacing | Six via pairs fell below the router’s 1.2 mm target. [Five via moves](clock/holes.tsv) raise the minimum from 0.909 to 1.207 mm. | Check all 63 analog vias against every other via and keep a through ground return within 2.5 mm. |
+| U106 · Digital neighbors | The [positive sense trace](clock/exposure.tsv) gains 0.101 mm of clearance to UI_DC. The parallel length within 0.5 mm drops from 6.81 to 1.92 mm. | Review clock and data coupling electrically. Include the longer p1 exposure to the converter bus on the extended trial. |
+| U107 · D4 return | [Drill clearance](clock/solder.tsv) to D4.2 is 1.265 mm. Four backside drill contacts remain. | Keep filled and capped vias. Check the longer D4 ground link and retain both rejected [controls](clock/returns.tsv). |
+| U108 · Readback | [Gerber and drill checks](clock/README.md) match every routed segment and via center. The [supply sweep](clock/supply.tsv) preserves the original 7,069 nominal pairs. | Preserve independent checks on artwork, local geometry and both KiCad versions. |
+| U109 · Analog coverage | All 22 nets pass the [nominal In1 test](clock/full.tsv). At 0.125 mm growth, 47 regions on nine nets remain, down from 157. | Review the [largest gaps](clock/gaps.tsv) on p1 and the local ground clearances before adoption. Keep RFQ 03 unchanged. |
+| U110 · Sensor routes | The [revised controller](corridor/projection.tsv) clears the 47 In1 gaps at +0.125 mm, including 26 on p1. | Keep the [wider sweep](corridor/bands.tsv). The first residual appears at +0.131 mm. |
+| U111 · Via openings | The fixed-via control passes DRC but misses C117.2. [Exact distances](corridor/antipads.tsv) pass for all 723,065 pairs after two via moves. | Check both the actual fill and the full 0.500 mm opening radius. Retain the negative control and U50.7 process review. |
+| U112 · Clock coupling | [Adjacent-layer overlap](corridor/adjacent.tsv) between the positive external sense path and UI_SCK falls from 10.887 to 0.692 mm. Parallel overlap falls from 8.645 mm to zero. | Assess the longer same-layer proximity to UI_DC, [seven clock gaps](corridor/clock.tsv) and p1 overlap with line. Verify electrically. |
+| U113 · Supply and drill checks | All [14 supply comparisons](corridor/supply.tsv) retain the U109 pairs. The [199 contacting drills](corridor/drills.tsv) still touch the same lands. | Keep the filled and capped via requirement. The two drill shifts are confined to trial geometry. |
+| U114 · Repeatability | The [controller replay](corridor/README.md) checks all 5,692 tracks, 1,328 via flashes, component holes and layout checks on rebuilt copies. | Retain the J4 incompatibility hold. No supplier or order package changes. |
+| U115 · Local review scope | Start from U114, commit ae1f7be8b. Prioritize locally reproducible failures before the next joint review. | Preserve the RFQ 03 files. Record rejected changes and unresolved risks as well as passing checks. |
+| U116 · Clock run | The [In4 readback](returns/clock.tsv) reproduces U114 and closes all seven nominal In3 clock gaps and all eleven at +0.125 mm. | Measure all other clock layers and retain the 0.200 mm own-terminal allowance. |
+| U117 · Signal and supply controls | All 22 analog nets still pass +0.130 mm. All [14 supply checks](returns/supply.tsv) retain every U114 via pair. | Keep the adjacent-layer 0.692 mm crossing and the increased 0.250 mm exposure band in the noise review. |
+| U118 · U50.7 | The [drill inventory](returns/drills.tsv) loses exactly one contact. The moved drill clears U50.7 by 0.242 mm. | Retain filled and capped vias. 198 drill contacts and 223 additional gaps up to 0.100 mm remain. |
+| U119 · Rebuild | The [controller replay](returns/README.md) checks each ground plane against the plot, 5,699 strokes, 1,328 drills and 60 component holes. Both KiCad versions pass. | Retain the alternate route as a trial only. Keep RFQ 03 unchanged. |
+| U120 · Full UI clock path | The [four-layer check](returns/clocks.tsv) found nine more regions beyond In3. The new path clears all 16 original UI_SCK gaps through +0.130 mm. | Keep the same terminal allowance. Preserve the new 7,070-pair nominal 3.3 V comparison. |
+| U121 · Zone intersection | Three overlaps survived expanded 10.99.0 checks on a variant that crashed 10.0.4. Merging the outlines restored a clean stable run. | Reject same-priority overlaps before running either version. Keep zone checks enabled. |
+| U122 · Reproduction | The [new replay](returns/README.md) reconciles 5,694 strokes and both exported planes with zero discrepancies. | Check the 5.894 mm UI stitch distance, seven J7_SCK gaps and 38 RTD_SCK gaps separately. |
+| U123 · Limit of the original row | [STEP witnesses](offset/cells.tsv) bound C43 clearance over a continuous 8 × 0.94 mm rectangle with J3 fixed. | Translation alone cannot guarantee the 0.080 mm allowance on both sides within this strip. |
+| U124 · Placement | [Opposing displacements](offset/bodies.tsv) give 1.006125 mm at D3/J3 after moving the connector and both component rows. | Keep the 0.100 mm failure visible. Require a combined displacement below 0.166125 mm for margin. |
+| U125 · Coupled checks | A DRC-clean [control](offset/control.tsv) fails both reference-plane screens. Another alternative broke the 1.2 mm drill gap. | Preserve the 1.203102 mm minimum on the trial. Verify the mask, drill, analog return and body limits together. |
+| U126 · Artwork | [Six-layer readback](offset/README.md) checks all strokes, reference copper, component holes and the diagonal RTD clock via move. The 198 pad contacts remain. | Retain the filled and capped process requirement. RTD_SCK uncovered area rose slightly. |
+| U127 · Chassis | The [header itself](offset/chassis/fit.tsv) limits the modeled power distance to 7.116 mm at the original holes and 9.616 mm at the forward holes. | Keep the original position on hold. Require the alternate floor pattern for the forward fit study. |
+| U128 · Local coverage | [Ten local suites](LOCAL.md) cover both KiCad versions, CAD, protection and wiring controls, firmware, quote evidence and two byte-identical inhibited builds. | Record each result independently. Preserve nonzero exit status after any failure. A reproduced incompatibility, supplier hold or historical failure remains an open issue. |
+| U129 · Negative tests | [Direct fit checks](test-offset.sh) rejected seven invalid geometry inputs independently of the hashes. [Collector fixtures](test-collector.sh) caught failed checks, a failed baseline, stale output and a changed log. | Keep the fit and orchestration tests runnable without KiCad. They test the checks themselves and do not replace the board and STEP rebuilds. |
+
 ## Revision identities
 
 | Input | SHA-256 |
@@ -134,8 +240,14 @@ sh docs/rfq03/native/check.sh "$root"
 sh docs/rfq03/native/power.sh "$root"
 sh docs/rfq03/panel/check.sh "$root"
 sh docs/rfq03/integration/check.sh "$root"
+sh docs/rfq03/coverage/check.sh "$root"
+sh docs/rfq03/trunk/check.sh "$root"
+sh docs/rfq03/placement/check.sh "$root"
+sh docs/rfq03/margins/check.sh "$root" --full
+sh docs/rfq03/corridor/check.sh "$root"
+sh docs/rfq03/offset/chassis/check.sh "$root"
 ```
 
-For the additional sanitized host run, prefix the first check script with `RFQ03_SANITIZE=1`. For the two target builds, activate ESP-IDF 5.3.6 and append `--images`. See the [UI environment](UI.md), [KiCad and ngspice requirements](signals/README.md) and [CAD environment](mechanics/README.md). The supply check replays recorded observations. It does not reserve stock or refresh availability.
+For the front-side control and chassis rebuild, append `--full` to the placement command. For the independent underside trial, run `sh docs/rfq03/placement/reverse.sh "$root"`. Both require the pinned `KICAD_DEV_CLI`. For fresh enclosure, RFQ body and expanded DRC checks, set `KICAD_DEV_CLI` as described in the [coverage replay](coverage/README.md) and append `--full` to the coverage command. The trunk command includes the earlier harness checks. Append `--full` to it to rebuild both sets of CAD measurements. For the additional sanitized host run, prefix the first check script with `RFQ03_SANITIZE=1`. For the two target builds, activate ESP-IDF 5.3.6 and append `--images`. See the [UI environment](UI.md), [KiCad and ngspice requirements](signals/README.md) and [CAD environment](mechanics/README.md). The supply check replays recorded observations. It does not reserve stock or refresh availability.
 
 The original decision log is at `$order/ORDER-DECISIONS.md`. The earlier reviews are in `$order/review-rfq03` and `$order/next-rfq03`. For a future feasibility request, keep the prior `$order/review-rfq03/JLC-ADDENDUM.md` with the unchanged archive and the [new supply questions](parts/JLC-SUPPLY.md). Ask for tooling and panel disposition before committing to components. Reconcile the actual supplier previews, measured stack and instrumented diagnostic evidence against the same revision.

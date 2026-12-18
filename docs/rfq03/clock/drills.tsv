@@ -1,0 +1,4 @@
+variant	vias	touch_SMD	center_in_SMD	front	back	touch_J11	new_pairs_vs_R8	lost_pairs_vs_R8	back_lands
+R8	1326	196	154	196	0	0	0	0	-
+U92	1329	199	153	195	4	0	4	1	C42.2,C43.2,C44.2,C45.2
+trial	1328	199	154	195	4	0	4	1	C42.2,C43.2,C44.2,D5.2

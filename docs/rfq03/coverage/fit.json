@@ -1,0 +1,383 @@
+{
+ "step_sha256": "1943f5ebed6ff3c5f2df2d15f8629284181f5133ad2da9d3feae65d9cea74cdf",
+ "revision": "R43 isolated connector trial",
+ "catalog_sha256": "aca70907b7c8f45467a8abb1de5fad460410ad626cdc3493231c13981e9ddf6e",
+ "pose": "translate (x - 141, 236 - y, 26 + z)",
+ "gap_mm": 1.0,
+ "lead_trim_mm": 2.5,
+ "bodies": 427,
+ "exact_pairs_checked": 82,
+ "interfaces": [
+  [
+   "BOARD",
+   "electronics_native21_J11_mate",
+   "PS3 mains plug mated in J11 (seated on the board face)"
+  ],
+  [
+   "BOARD",
+   "electronics_native21_J3_mate",
+   "TCO loop plug mated in J3 (seated on the board face)"
+  ],
+  [
+   "BOARD",
+   "electronics_native21_standoff_H1",
+   "standoff / top screw at a mounting hole"
+  ],
+  [
+   "BOARD",
+   "electronics_native21_standoff_H2",
+   "standoff / top screw at a mounting hole"
+  ],
+  [
+   "BOARD",
+   "electronics_native21_standoff_H3",
+   "standoff / top screw at a mounting hole"
+  ],
+  [
+   "BOARD",
+   "electronics_native21_standoff_H4",
+   "standoff / top screw at a mounting hole"
+  ],
+  [
+   "BOARD",
+   "electronics_native21_standoff_H5",
+   "standoff / top screw at a mounting hole"
+  ],
+  [
+   "BOARD",
+   "electronics_native21_standoff_H6",
+   "standoff / top screw at a mounting hole"
+  ],
+  [
+   "BOARD",
+   "electronics_native21_standoff_H7",
+   "standoff / top screw at a mounting hole"
+  ],
+  [
+   "BOARD",
+   "electronics_native21_top_screw_H1",
+   "standoff / top screw at a mounting hole"
+  ],
+  [
+   "BOARD",
+   "electronics_native21_top_screw_H2",
+   "standoff / top screw at a mounting hole"
+  ],
+  [
+   "BOARD",
+   "electronics_native21_top_screw_H3",
+   "standoff / top screw at a mounting hole"
+  ],
+  [
+   "BOARD",
+   "electronics_native21_top_screw_H4",
+   "standoff / top screw at a mounting hole"
+  ],
+  [
+   "BOARD",
+   "electronics_native21_top_screw_H5",
+   "standoff / top screw at a mounting hole"
+  ],
+  [
+   "BOARD",
+   "electronics_native21_top_screw_H6",
+   "standoff / top screw at a mounting hole"
+  ],
+  [
+   "BOARD",
+   "electronics_native21_top_screw_H7",
+   "standoff / top screw at a mounting hole"
+  ],
+  [
+   "BOARD",
+   "electronics_sink_AlN_tile_A",
+   "heatsink stack (AlN tiles, gap pad, FR-4 strip, comb) clamps the TO-247 row and BR1 at the board's rear edge"
+  ],
+  [
+   "BOARD",
+   "electronics_sink_AlN_tile_B",
+   "heatsink stack (AlN tiles, gap pad, FR-4 strip, comb) clamps the TO-247 row and BR1 at the board's rear edge"
+  ],
+  [
+   "BR1",
+   "electronics_sink_AlN_tile_B",
+   "heatsink stack (AlN tiles, gap pad, FR-4 strip, comb) clamps the TO-247 row and BR1 at the board's rear edge"
+  ],
+  [
+   "BR1",
+   "electronics_sink_BR1_gap_pad",
+   "heatsink stack (AlN tiles, gap pad, FR-4 strip, comb) clamps the TO-247 row and BR1 at the board's rear edge"
+  ],
+  [
+   "BR1",
+   "electronics_sink_FR4_pressure_strip",
+   "heatsink stack (AlN tiles, gap pad, FR-4 strip, comb) clamps the TO-247 row and BR1 at the board's rear edge"
+  ],
+  [
+   "J11",
+   "electronics_native21_J11_mate",
+   "PS3 mains plug mated in J11 (seated on the board face)"
+  ],
+  [
+   "J2",
+   "electronics_coil_lug_J2",
+   "coil lead lug bolted to J2"
+  ],
+  [
+   "J3",
+   "electronics_native21_J3_mate",
+   "TCO loop plug mated in J3 (seated on the board face)"
+  ],
+  [
+   "J4",
+   "electronics_native21_J4_mate",
+   "controller harness plug mated in J4 (seated on the board face)"
+  ],
+  [
+   "J5",
+   "electronics_coil_lug_J5",
+   "coil lead lug bolted to J5"
+  ],
+  [
+   "Q2",
+   "electronics_sink_AlN_tile_B",
+   "heatsink stack (AlN tiles, gap pad, FR-4 strip, comb) clamps the TO-247 row and BR1 at the board's rear edge"
+  ],
+  [
+   "Q2",
+   "electronics_sink_FR4_pressure_strip",
+   "heatsink stack (AlN tiles, gap pad, FR-4 strip, comb) clamps the TO-247 row and BR1 at the board's rear edge"
+  ],
+  [
+   "Q2",
+   "electronics_sink_clamp_comb",
+   "heatsink stack (AlN tiles, gap pad, FR-4 strip, comb) clamps the TO-247 row and BR1 at the board's rear edge"
+  ],
+  [
+   "Q3",
+   "electronics_sink_AlN_tile_B",
+   "heatsink stack (AlN tiles, gap pad, FR-4 strip, comb) clamps the TO-247 row and BR1 at the board's rear edge"
+  ],
+  [
+   "Q3",
+   "electronics_sink_FR4_pressure_strip",
+   "heatsink stack (AlN tiles, gap pad, FR-4 strip, comb) clamps the TO-247 row and BR1 at the board's rear edge"
+  ],
+  [
+   "Q3",
+   "electronics_sink_clamp_comb",
+   "heatsink stack (AlN tiles, gap pad, FR-4 strip, comb) clamps the TO-247 row and BR1 at the board's rear edge"
+  ],
+  [
+   "Q5",
+   "electronics_sink_AlN_tile_A",
+   "heatsink stack (AlN tiles, gap pad, FR-4 strip, comb) clamps the TO-247 row and BR1 at the board's rear edge"
+  ],
+  [
+   "Q5",
+   "electronics_sink_FR4_pressure_strip",
+   "heatsink stack (AlN tiles, gap pad, FR-4 strip, comb) clamps the TO-247 row and BR1 at the board's rear edge"
+  ],
+  [
+   "Q5",
+   "electronics_sink_clamp_comb",
+   "heatsink stack (AlN tiles, gap pad, FR-4 strip, comb) clamps the TO-247 row and BR1 at the board's rear edge"
+  ],
+  [
+   "Q6",
+   "electronics_sink_AlN_tile_A",
+   "heatsink stack (AlN tiles, gap pad, FR-4 strip, comb) clamps the TO-247 row and BR1 at the board's rear edge"
+  ],
+  [
+   "Q6",
+   "electronics_sink_FR4_pressure_strip",
+   "heatsink stack (AlN tiles, gap pad, FR-4 strip, comb) clamps the TO-247 row and BR1 at the board's rear edge"
+  ],
+  [
+   "Q6",
+   "electronics_sink_clamp_comb",
+   "heatsink stack (AlN tiles, gap pad, FR-4 strip, comb) clamps the TO-247 row and BR1 at the board's rear edge"
+  ]
+ ],
+ "outside_interior": [],
+ "hits": [
+  {
+   "ref": "T1",
+   "part": "electronics_coil_lug_J2",
+   "distance_mm": 0.5,
+   "local": [
+    124.0,
+    97.5,
+    4.11,
+    146.0,
+    119.5,
+    16.81
+   ],
+   "world": [
+    -17.0,
+    116.5,
+    30.11,
+    5.0,
+    138.5,
+    42.81
+   ]
+  },
+  {
+   "ref": "PS2",
+   "part": "electronics_native21_J3_mate",
+   "distance_mm": 0.0,
+   "local": [
+    160.22,
+    0.32,
+    -1.79,
+    212.78,
+    27.68,
+    25.71
+   ],
+   "world": [
+    19.22,
+    208.32,
+    24.21,
+    71.78,
+    235.68,
+    51.71
+   ]
+  },
+  {
+   "ref": "BOARD",
+   "part": "electronics_controller_J4_right_angle",
+   "distance_mm": 0.0,
+   "local": [
+    -0.0,
+    -0.0,
+    -0.0,
+    290.0,
+    190.0,
+    1.49
+   ],
+   "world": [
+    -141.0,
+    46.0,
+    26.0,
+    149.0,
+    236.0,
+    27.49
+   ]
+  },
+  {
+   "ref": "F1",
+   "part": "electronics_native21_J3_mate",
+   "distance_mm": 0.0,
+   "local": [
+    223.71,
+    0.46,
+    1.6,
+    269.0,
+    14.04,
+    21.6
+   ],
+   "world": [
+    82.7,
+    221.95,
+    27.6,
+    128.0,
+    235.55,
+    47.6
+   ]
+  },
+  {
+   "ref": "F2",
+   "part": "electronics_native21_J11_mate",
+   "distance_mm": 0.0,
+   "local": [
+    260.31,
+    114.5,
+    1.6,
+    278.39,
+    120.69,
+    7.0
+   ],
+   "world": [
+    119.3,
+    115.3,
+    27.6,
+    137.4,
+    121.5,
+    33.0
+   ]
+  }
+ ],
+ "new_hits": [
+  {
+   "ref": "PS2",
+   "part": "electronics_native21_J3_mate",
+   "distance_mm": 0.0,
+   "local": [
+    160.22,
+    0.32,
+    -1.79,
+    212.78,
+    27.68,
+    25.71
+   ],
+   "world": [
+    19.22,
+    208.32,
+    24.21,
+    71.78,
+    235.68,
+    51.71
+   ]
+  },
+  {
+   "ref": "F1",
+   "part": "electronics_native21_J3_mate",
+   "distance_mm": 0.0,
+   "local": [
+    223.71,
+    0.46,
+    1.6,
+    269.0,
+    14.04,
+    21.6
+   ],
+   "world": [
+    82.7,
+    221.95,
+    27.6,
+    128.0,
+    235.55,
+    47.6
+   ]
+  }
+ ],
+ "worse_hits": [
+  {
+   "ref": "F2",
+   "part": "electronics_native21_J11_mate",
+   "distance_mm": 0.0,
+   "local": [
+    260.31,
+    114.5,
+    1.6,
+    278.39,
+    120.69,
+    7.0
+   ],
+   "world": [
+    119.3,
+    115.3,
+    27.6,
+    137.4,
+    121.5,
+    33.0
+   ]
+  }
+ ],
+ "stale_expected": [
+  [
+   "J11",
+   "electronics_PS3_J11_anchor"
+  ]
+ ]
+}

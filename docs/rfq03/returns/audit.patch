@@ -1,0 +1,118 @@
+--- a/all.rs
++++ b/all.rs
+@@ -16,5 +16,5 @@
+ }
+ fn main() {
+-    let input = fs::read_to_string("extended/geometry.tsv").unwrap();
++    let input = fs::read_to_string("revised/geometry.tsv").unwrap();
+     let nets: Vec<_> = input
+         .lines()
+@@ -25,5 +25,5 @@
+     let mut reference = BTreeSet::new();
+     println!("variant\tlayer\tnet\tstrokes\tlength_mm");
+-    for folder in ["extended", "fixed", "revised"] {
++    for folder in ["revised", "refined", "complete"] {
+         let dir = Path::new(folder).join("artwork");
+         let mut records = Vec::new();
+@@ -128,10 +128,10 @@
+         }
+         assert_eq!(via_count, 1328);
+-        assert_eq!(regions.len(), 67);
++        assert_eq!(regions.len(), if folder == "complete" {72} else {67});
+         for ((layer, n, p), mut others) in ends {
+             others.sort();
+             if others.len() == 2 && !straight(others[0], p, others[1]) {
+                 let key = (layer, n, p, others);
+-                if folder == "extended" {
++                if folder == "revised" {
+                     reference.insert(key);
+                 } else {
+@@ -142,5 +142,5 @@
+         assert_eq!(
+             counts.values().map(|(n, _)| *n).sum::<usize>(),
+-            if folder == "extended" { 5736 } else { 5692 }
++            match folder { "revised"=>5692, "refined"=>5699, "complete"=>5694, _=>unreachable!() }
+         );
+         for ((layer, idx), (n, d)) in counts {
+--- a/sweep.rs
++++ b/sweep.rs
+@@ -189,5 +189,5 @@
+     println!("board\tanalog_net\tgroup\ttrace_mm\tclosest_net\tlayer\tclosest_type\tgap_mm\twithin_0.25_mm\twithin_0.50_mm\twithin_1.00_mm\tparallel_0.50_mm");
+     let rail = ["RTD_RAIL_OK"];
+-    for (case, n) in [("extended", 0), ("revised", 0)] {
++    for (case, n) in [("revised", 0), ("refined", 0), ("complete", 0)] {
+         let input = fs::read_to_string(format!("{case}/geometry.tsv")).unwrap();
+         let wires = parse(&input);
+@@ -265,5 +265,5 @@
+                 }
+                 let [a, b, c, d] = total;
+-                if case == "revised" {
++                if case != "revised" {
+                     assert!(best.0 > 0.25 && a == 0., "{net} {group} at {best:?}");
+                 }
+--- a/antipad.rs
++++ b/antipad.rs
+@@ -88,6 +88,6 @@
+     let source = fs::read_to_string("analog.txt").unwrap();
+     let analog: BTreeSet<_> = source.lines().collect();
+-    let pads = fs::read_to_string("hole-check/trial.nm").unwrap();
+-    let drill = fs::read_to_string("hole-check/export.nm").unwrap();
++    let pads = fs::read_to_string("last-holes/trial.nm").unwrap();
++    let drill = fs::read_to_string("last-holes/export.nm").unwrap();
+     let centers: Vec<_> = drill
+         .lines()
+@@ -101,7 +101,7 @@
+         "case\tnet\tfeature\tx_nm\ty_nm\tvia_net\tvia_x_nm\tvia_y_nm\tgap_mm\trelation_to_125um"
+     );
+-    for case in ["extended", "fixed", "revised", "rounded"] {
++    for case in ["revised", "refined", "complete", "rounded"] {
+         let rounded = case == "rounded";
+-        let folder = if rounded { "revised" } else { case };
++        let folder = if rounded { "complete" } else { case };
+         let data = fs::read_to_string(format!("{folder}/geometry.tsv")).unwrap();
+         let mut features = vec![];
+@@ -141,5 +141,5 @@
+         }
+         let count = features.len();
+-        assert_eq!(count, if case == "extended" { 766 } else { 719 });
++        assert_eq!(count, if case == "revised" { 719 } else { 718 });
+         // All poses and lands are fixed across the three boards. The drill adapter
+         // checks shape types, rectilinear rotations and zero offsets.
+@@ -198,9 +198,5 @@
+             misses.len()
+         );
+-        match case {
+-            "extended" => assert!(!misses.is_empty()),
+-            "fixed" => assert_eq!(misses, [("C117.2", "rtd2_force_n")]),
+-            _ => assert!(misses.is_empty(), "{misses:?}"),
+-        }
++        assert!(misses.is_empty(), "{misses:?}");
+     }
+ }
+--- a/layers.rs
++++ b/layers.rs
+@@ -5,5 +5,5 @@
+     let analog: BTreeSet<_> = data.lines().collect();
+     println!("case\tIn2_net\tIn3_net\toverlap_mm\tparallel_overlap_mm\twithin_250um_mm\tparallel_within_250um_mm");
+-    for case in ["extended", "revised"] {
++    for case in ["revised", "refined", "complete"] {
+         let rows = fs::read_to_string(format!("{case}/geometry.tsv")).unwrap();
+         let wires = parse(&rows);
+@@ -18,5 +18,5 @@
+                 .filter(|t| t.layer == "In3.Cu" && t.name == "UI_SCK")
+                 .count()
+-                == if case == "extended" { 20 } else { 24 }
++                == if case == "revised" { 24 } else { 34 }
+         );
+         let mut checked = false;
+@@ -47,9 +47,5 @@
+                 if (name, net) == ("rtd_sense_p_ext", "UI_SCK") {
+                     checked = true;
+-                    if case == "extended" {
+-                        assert!(a > 10. && b > 8.);
+-                    } else {
+-                        assert!(a < 0.7 && b == 0. && c < 5. && d < 2.);
+-                    }
++                    assert!(a < 0.7 && b == 0. && c < 5. && d < 2.);
+                 }
+                 if c > 0. {

@@ -1,0 +1,19 @@
+--- a/cad.sh
++++ b/cad.sh
+@@ -62,5 +62,5 @@
+ export KICAD10_3DMODEL_DIR="${KICAD10_3DMODEL_DIR:-/Applications/KiCad/KiCad.app/Contents/SharedSupport/3dmodels}"
+-for kind in original final; do
++for kind in original balanced; do
+     name=control
+-    if test "$kind" = final; then name=reverse; fi
++    if test "$kind" = balanced; then name=reverse; fi
+     cp "../$kind/controller.kicad_pcb" ready/board/
+@@ -69,6 +69,5 @@
+ done
+-cp ../final/positions.tsv .
+-"$py" -IB "$review/fit.py" "$ord" "$s57/board.step" "$r43"
++cp ../balanced/positions.tsv .
++"$py" -IB ../fit.py "$ord" "$s57/board.step" "$r43" "$review"
+ cmp control-fit.tsv "$review/control-fit.tsv"
+-cmp fit.tsv "${current:?}/fit.tsv"
+ identity

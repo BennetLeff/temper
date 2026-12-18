@@ -1,0 +1,52 @@
+--- a/all.rs
++++ b/all.rs
+@@ -2 +2 @@
+-//! Read the four sensor nets' traces and the ground regions on In1.
++//! Read all board traces and the ground regions on In1.
+@@ -18,6 +18,7 @@
+-    let nets = [
+-        "rtd_force_p",
+-        "rtd_sense_p_ext",
+-        "rtd_sense_n_ext",
+-        "rtd_force_n",
+-    ];
++    let input = fs::read_to_string("routes/geometry.tsv").unwrap();
++    let nets: Vec<_> = input
++        .lines()
++        .map(|line| line.split_once('\t').unwrap().0)
++        .collect::<BTreeSet<_>>()
++        .into_iter()
++        .collect();
+@@ -26 +27 @@
+-    for folder in ["reference", "minimal", "routes"] {
++    for folder in ["routes", "candidate", "extended"] {
+@@ -36,0 +38 @@
++            ("In3.Cu", "In3_Cu.g3", "L4,Inr"),
+@@ -127,2 +129,10 @@
+-        assert_eq!(via_count, 15);
+-        assert_eq!(regions.len(), if folder == "reference" { 3 } else { 18 });
++        assert_eq!(via_count, 1328);
++        assert_eq!(
++            regions.len(),
++            match folder {
++                "routes" => 18,
++                "candidate" => 21,
++                "extended" => 67,
++                _ => unreachable!(),
++            }
++        );
+@@ -133 +143 @@
+-                if folder == "reference" {
++                if folder == "routes" {
+@@ -140 +150,4 @@
+-        assert_eq!(counts.len(), 12);
++        assert_eq!(
++            counts.values().map(|(n, _)| *n).sum::<usize>(),
++            if folder == "extended" { 5736 } else { 5761 }
++        );
+@@ -145 +158 @@
+-        fs::write(dir.join("strokes.txt"), records.join("\n") + "\n").unwrap();
++        fs::write(dir.join("all-strokes.txt"), records.join("\n") + "\n").unwrap();
+@@ -156 +169 @@
+-        fs::write(dir.join("rings.txt"), raw + "\n").unwrap();
++        fs::write(dir.join("all-rings.txt"), raw + "\n").unwrap();

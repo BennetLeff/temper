@@ -1,0 +1,6 @@
+trial	layer	net	changed_fill_mm2	net_gain_mm2
+minimal	In1.Cu	selv_gnd	0.532569	0.532569
+minimal	In2.Cu	v3v3	0.477252	-0.268256
+routes	F.Cu	selv_gnd	3.456076	2.266954
+routes	In1.Cu	selv_gnd	0.532569	0.532569
+routes	In2.Cu	v3v3	6.452604	-2.874101

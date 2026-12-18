@@ -1,0 +1,660 @@
+[
+  {
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "ignored_checks": [],
+    "included_severities": [
+      "error",
+      "warning",
+      "exclusion"
+    ],
+    "kicad_version": "10.99.0",
+    "schematic_parity": [],
+    "source": "controller.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+      {
+        "description": "Track endpoint not centered on via",
+        "items": [
+          {
+            "description": "Track [v3v3] on In2.Cu, length 0.5657 mm",
+            "pos": {
+              "x": 200.7,
+              "y": 42.8
+            },
+            "uuid": "35a2c8b1-40df-4102-983d-6f6c49ee3338"
+          },
+          {
+            "description": "Via [v3v3] on F.Cu - B.Cu",
+            "pos": {
+              "x": 200.30591,
+              "y": 43.198108
+            },
+            "uuid": "5c29f6ac-f27d-4a27-bfb5-6dfff4e34f39"
+          }
+        ],
+        "severity": "warning",
+        "type": "track_not_centered_on_via"
+      },
+      {
+        "description": "Track endpoint not centered on via",
+        "items": [
+          {
+            "description": "Track [v3v3] on In2.Cu, length 0.7000 mm",
+            "pos": {
+              "x": 89.0,
+              "y": 50.5
+            },
+            "uuid": "387dc01c-90a8-4a17-b538-aca9062da9af"
+          },
+          {
+            "description": "Via [v3v3] on F.Cu - B.Cu",
+            "pos": {
+              "x": 88.8,
+              "y": 50.5
+            },
+            "uuid": "50df0acc-d7cf-4287-8c5c-1791d18ac3d7"
+          }
+        ],
+        "severity": "warning",
+        "type": "track_not_centered_on_via"
+      },
+      {
+        "description": "Track endpoint not centered on via",
+        "items": [
+          {
+            "description": "Track [v3v3] on In2.Cu, length 1.1314 mm",
+            "pos": {
+              "x": 192.4,
+              "y": 47.5
+            },
+            "uuid": "437af2b8-6b26-455d-ae01-f2ff3f7eee69"
+          },
+          {
+            "description": "Via [v3v3] on F.Cu - B.Cu",
+            "pos": {
+              "x": 192.254016,
+              "y": 47.315209
+            },
+            "uuid": "5215e736-fc78-4f1a-a1e4-b9cfd0d2b069"
+          }
+        ],
+        "severity": "warning",
+        "type": "track_not_centered_on_via"
+      },
+      {
+        "description": "Track endpoint not centered on via",
+        "items": [
+          {
+            "description": "Track [UI_CS_EXP_N] on In3.Cu, length 0.1000 mm",
+            "pos": {
+              "x": 122.6,
+              "y": 44.9
+            },
+            "uuid": "475fd4a7-de12-492e-ab88-9c9987b0b3b3"
+          },
+          {
+            "description": "Via [UI_CS_EXP_N] on F.Cu - B.Cu",
+            "pos": {
+              "x": 122.8,
+              "y": 44.9
+            },
+            "uuid": "71a9b264-72c1-4e76-b235-7daa3bb8880e"
+          }
+        ],
+        "severity": "warning",
+        "type": "track_not_centered_on_via"
+      },
+      {
+        "description": "Track endpoint not centered on via",
+        "items": [
+          {
+            "description": "Track [UI_MISO] on F.Cu, length 1.1045 mm",
+            "pos": {
+              "x": 213.3,
+              "y": 61.2
+            },
+            "uuid": "55fd1dff-ae1a-4a48-9540-d7a42b9eb242"
+          },
+          {
+            "description": "Via [UI_MISO] on F.Cu - B.Cu",
+            "pos": {
+              "x": 213.5,
+              "y": 61.3
+            },
+            "uuid": "0d871c03-850f-466c-a7d5-9fbb99b76233"
+          }
+        ],
+        "severity": "warning",
+        "type": "track_not_centered_on_via"
+      },
+      {
+        "description": "Track endpoint not centered on via",
+        "items": [
+          {
+            "description": "Track [v3v3] on In2.Cu, length 1.0000 mm",
+            "pos": {
+              "x": 200.3,
+              "y": 43.2
+            },
+            "uuid": "60467d0f-72ed-4945-95fa-af5d0fe86165"
+          },
+          {
+            "description": "Via [v3v3] on F.Cu - B.Cu",
+            "pos": {
+              "x": 200.30591,
+              "y": 43.198108
+            },
+            "uuid": "5c29f6ac-f27d-4a27-bfb5-6dfff4e34f39"
+          }
+        ],
+        "severity": "warning",
+        "type": "track_not_centered_on_via"
+      },
+      {
+        "description": "Track endpoint not centered on via",
+        "items": [
+          {
+            "description": "Track [v15_selv] on F.Cu, length 1.3000 mm",
+            "pos": {
+              "x": 57.1,
+              "y": 84.3
+            },
+            "uuid": "79378bbf-acb7-43a4-adff-280e0b5cc934"
+          },
+          {
+            "description": "Via [v15_selv] on F.Cu - B.Cu",
+            "pos": {
+              "x": 56.9,
+              "y": 84.3
+            },
+            "uuid": "bb405fe1-70f2-403a-b946-49472fcac87f"
+          }
+        ],
+        "severity": "warning",
+        "type": "track_not_centered_on_via"
+      },
+      {
+        "description": "Track endpoint not centered on via",
+        "items": [
+          {
+            "description": "Track [v3v3] on In2.Cu, length 0.9899 mm",
+            "pos": {
+              "x": 179.7,
+              "y": 51.8
+            },
+            "uuid": "8d4431db-550c-49eb-8318-40397c4a9d40"
+          },
+          {
+            "description": "Via [v3v3] on F.Cu - B.Cu",
+            "pos": {
+              "x": 180.0,
+              "y": 51.8
+            },
+            "uuid": "2614af27-4dcd-4581-afca-8e90c6c19328"
+          }
+        ],
+        "severity": "warning",
+        "type": "track_not_centered_on_via"
+      },
+      {
+        "description": "Track endpoint not centered on via",
+        "items": [
+          {
+            "description": "Track [v3v3] on In2.Cu, length 0.4243 mm",
+            "pos": {
+              "x": 89.3,
+              "y": 50.8
+            },
+            "uuid": "99af1bfd-d0b7-4092-b6cb-8033ea138c11"
+          },
+          {
+            "description": "Via [v3v3] on F.Cu - B.Cu",
+            "pos": {
+              "x": 88.8,
+              "y": 50.5
+            },
+            "uuid": "50df0acc-d7cf-4287-8c5c-1791d18ac3d7"
+          }
+        ],
+        "severity": "warning",
+        "type": "track_not_centered_on_via"
+      },
+      {
+        "description": "Track endpoint not centered on via",
+        "items": [
+          {
+            "description": "Track [v3v3] on In2.Cu, length 1.0000 mm",
+            "pos": {
+              "x": 192.4,
+              "y": 48.5
+            },
+            "uuid": "ab5e1728-8c6b-4d44-a14a-f736eb6e62b8"
+          },
+          {
+            "description": "Via [v3v3] on F.Cu - B.Cu",
+            "pos": {
+              "x": 192.254016,
+              "y": 47.315209
+            },
+            "uuid": "5215e736-fc78-4f1a-a1e4-b9cfd0d2b069"
+          }
+        ],
+        "severity": "warning",
+        "type": "track_not_centered_on_via"
+      },
+      {
+        "description": "Track endpoint not centered on via",
+        "items": [
+          {
+            "description": "Track [UI_MISO] on F.Cu, length 9.8980 mm",
+            "pos": {
+              "x": 203.9,
+              "y": 64.3
+            },
+            "uuid": "ad3746ea-22f0-479a-988e-f6f729aa03a5"
+          },
+          {
+            "description": "Via [UI_MISO] on F.Cu - B.Cu",
+            "pos": {
+              "x": 213.5,
+              "y": 61.3
+            },
+            "uuid": "0d871c03-850f-466c-a7d5-9fbb99b76233"
+          }
+        ],
+        "severity": "warning",
+        "type": "track_not_centered_on_via"
+      },
+      {
+        "description": "Track endpoint not centered on via",
+        "items": [
+          {
+            "description": "Track [UI_CS_EXP_N] on In3.Cu, length 0.5657 mm",
+            "pos": {
+              "x": 122.5,
+              "y": 44.9
+            },
+            "uuid": "bcdce2ea-d568-4d44-b799-831eb09deed7"
+          },
+          {
+            "description": "Via [UI_CS_EXP_N] on F.Cu - B.Cu",
+            "pos": {
+              "x": 122.8,
+              "y": 44.9
+            },
+            "uuid": "71a9b264-72c1-4e76-b235-7daa3bb8880e"
+          }
+        ],
+        "severity": "warning",
+        "type": "track_not_centered_on_via"
+      },
+      {
+        "description": "Track endpoint not centered on via",
+        "items": [
+          {
+            "description": "Track [UI_CS_EXP_N] on In3.Cu, length 2.0000 mm",
+            "pos": {
+              "x": 124.6,
+              "y": 44.9
+            },
+            "uuid": "befea6ce-55ff-4b44-9f17-e1434be8982b"
+          },
+          {
+            "description": "Via [UI_CS_EXP_N] on F.Cu - B.Cu",
+            "pos": {
+              "x": 122.8,
+              "y": 44.9
+            },
+            "uuid": "71a9b264-72c1-4e76-b235-7daa3bb8880e"
+          }
+        ],
+        "severity": "warning",
+        "type": "track_not_centered_on_via"
+      },
+      {
+        "description": "Track endpoint not centered on via",
+        "items": [
+          {
+            "description": "Track [v3v3] on In2.Cu, length 1.2728 mm",
+            "pos": {
+              "x": 180.8,
+              "y": 52.7
+            },
+            "uuid": "d90d2003-6249-440a-9e18-a89c2a45c728"
+          },
+          {
+            "description": "Via [v3v3] on F.Cu - B.Cu",
+            "pos": {
+              "x": 180.0,
+              "y": 51.8
+            },
+            "uuid": "2614af27-4dcd-4581-afca-8e90c6c19328"
+          }
+        ],
+        "severity": "warning",
+        "type": "track_not_centered_on_via"
+      },
+      {
+        "description": "Track endpoint not centered on via",
+        "items": [
+          {
+            "description": "Track [v15_selv] on F.Cu, length 0.4243 mm",
+            "pos": {
+              "x": 57.4,
+              "y": 84.6
+            },
+            "uuid": "e7a8f037-23a1-406c-82f8-daf0853985dc"
+          },
+          {
+            "description": "Via [v15_selv] on F.Cu - B.Cu",
+            "pos": {
+              "x": 56.9,
+              "y": 84.3
+            },
+            "uuid": "bb405fe1-70f2-403a-b946-49472fcac87f"
+          }
+        ],
+        "severity": "warning",
+        "type": "track_not_centered_on_via"
+      },
+      {
+        "description": "Track endpoint not centered on via",
+        "items": [
+          {
+            "description": "Track [v3v3] on In2.Cu, length 0.2000 mm",
+            "pos": {
+              "x": 179.9,
+              "y": 51.8
+            },
+            "uuid": "e81f529a-8749-4684-83fe-bfdacfc785b1"
+          },
+          {
+            "description": "Via [v3v3] on F.Cu - B.Cu",
+            "pos": {
+              "x": 180.0,
+              "y": 51.8
+            },
+            "uuid": "2614af27-4dcd-4581-afca-8e90c6c19328"
+          }
+        ],
+        "severity": "warning",
+        "type": "track_not_centered_on_via"
+      }
+    ]
+  },
+  {
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "ignored_checks": [],
+    "included_severities": [
+      "error",
+      "warning",
+      "exclusion"
+    ],
+    "kicad_version": "10.99.0",
+    "schematic_parity": [],
+    "source": "ui.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+      {
+        "description": "Footprint has no courtyard defined",
+        "items": [
+          {
+            "description": "Footprint H1",
+            "pos": {
+              "x": 27.0,
+              "y": 78.0
+            },
+            "uuid": "0a2721ce-e63a-44e6-9acd-dbbcc9d897aa"
+          }
+        ],
+        "severity": "warning",
+        "type": "missing_courtyard"
+      },
+      {
+        "description": "Footprint has no courtyard defined",
+        "items": [
+          {
+            "description": "Footprint H4",
+            "pos": {
+              "x": 155.0,
+              "y": 34.0
+            },
+            "uuid": "1a3097b4-c7fc-4c78-9041-988d64ddf7bf"
+          }
+        ],
+        "severity": "warning",
+        "type": "missing_courtyard"
+      },
+      {
+        "description": "Footprint has no courtyard defined",
+        "items": [
+          {
+            "description": "Footprint H8",
+            "pos": {
+              "x": 131.0,
+              "y": 24.0
+            },
+            "uuid": "5c098f1e-bd1c-4d6a-bae2-5d3fb8cf38a6"
+          }
+        ],
+        "severity": "warning",
+        "type": "missing_courtyard"
+      },
+      {
+        "description": "Footprint has no courtyard defined",
+        "items": [
+          {
+            "description": "Footprint H3",
+            "pos": {
+              "x": 155.0,
+              "y": 78.0
+            },
+            "uuid": "c8dbb6ac-f5ff-4377-b651-107e1530c26f"
+          }
+        ],
+        "severity": "warning",
+        "type": "missing_courtyard"
+      },
+      {
+        "description": "Footprint has no courtyard defined",
+        "items": [
+          {
+            "description": "Footprint H7",
+            "pos": {
+              "x": 51.0,
+              "y": 24.0
+            },
+            "uuid": "db6f34c9-d364-423b-b0d2-2e88ed002df3"
+          }
+        ],
+        "severity": "warning",
+        "type": "missing_courtyard"
+      },
+      {
+        "description": "Footprint has no courtyard defined",
+        "items": [
+          {
+            "description": "Footprint H6",
+            "pos": {
+              "x": 160.0,
+              "y": 56.0
+            },
+            "uuid": "f274b849-7432-466b-899f-815b7e16ba0f"
+          }
+        ],
+        "severity": "warning",
+        "type": "missing_courtyard"
+      },
+      {
+        "description": "Footprint has no courtyard defined",
+        "items": [
+          {
+            "description": "Footprint H2",
+            "pos": {
+              "x": 27.0,
+              "y": 34.0
+            },
+            "uuid": "ff95ec38-b972-43b8-8436-868a0baf8248"
+          }
+        ],
+        "severity": "warning",
+        "type": "missing_courtyard"
+      },
+      {
+        "description": "Track endpoint not centered on via",
+        "items": [
+          {
+            "description": "Track [BUS_BUSY] on B.Cu, length 1.0000 mm",
+            "pos": {
+              "x": 151.9,
+              "y": 65.8
+            },
+            "uuid": "84c25c7b-b460-4ad1-80fc-476c8d5cf26a"
+          },
+          {
+            "description": "Via [BUS_BUSY] on F.Cu - B.Cu",
+            "pos": {
+              "x": 151.2,
+              "y": 65.8
+            },
+            "uuid": "0e14dd1c-1ea8-4f3b-9637-c2677d9cd022"
+          }
+        ],
+        "severity": "warning",
+        "type": "track_not_centered_on_via"
+      },
+      {
+        "description": "Track endpoint not centered on via",
+        "items": [
+          {
+            "description": "Track [GP3_TMAG_SEL_N] on B.Cu, length 0.8485 mm",
+            "pos": {
+              "x": 148.2,
+              "y": 67.4
+            },
+            "uuid": "d0024f40-bb22-45ce-860d-9613e6f66b14"
+          },
+          {
+            "description": "Via [GP3_TMAG_SEL_N] on F.Cu - B.Cu",
+            "pos": {
+              "x": 147.6,
+              "y": 66.5
+            },
+            "uuid": "b99f3e23-5088-4deb-8682-7e72701e0b45"
+          }
+        ],
+        "severity": "warning",
+        "type": "track_not_centered_on_via"
+      },
+      {
+        "description": "Track endpoint not centered on via",
+        "items": [
+          {
+            "description": "Track [GP3_TMAG_SEL_N] on B.Cu, length 7.8000 mm",
+            "pos": {
+              "x": 147.6,
+              "y": 66.8
+            },
+            "uuid": "f1625cbf-2753-4fcb-ba8f-da65763a1180"
+          },
+          {
+            "description": "Via [GP3_TMAG_SEL_N] on F.Cu - B.Cu",
+            "pos": {
+              "x": 147.6,
+              "y": 66.5
+            },
+            "uuid": "b99f3e23-5088-4deb-8682-7e72701e0b45"
+          }
+        ],
+        "severity": "warning",
+        "type": "track_not_centered_on_via"
+      },
+      {
+        "description": "Track endpoint not centered on via",
+        "items": [
+          {
+            "description": "Track [BUS_BUSY] on B.Cu, length 0.7071 mm",
+            "pos": {
+              "x": 150.9,
+              "y": 65.8
+            },
+            "uuid": "f7d62284-78c5-4502-b439-b7371db9acea"
+          },
+          {
+            "description": "Via [BUS_BUSY] on F.Cu - B.Cu",
+            "pos": {
+              "x": 151.2,
+              "y": 65.8
+            },
+            "uuid": "0e14dd1c-1ea8-4f3b-9637-c2677d9cd022"
+          }
+        ],
+        "severity": "warning",
+        "type": "track_not_centered_on_via"
+      }
+    ]
+  },
+  {
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "ignored_checks": [],
+    "included_severities": [
+      "error",
+      "warning",
+      "exclusion"
+    ],
+    "kicad_version": "10.99.0",
+    "schematic_parity": [],
+    "source": "tab.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+      {
+        "description": "Footprint has no courtyard defined",
+        "items": [
+          {
+            "description": "Footprint H3",
+            "pos": {
+              "x": 264.0,
+              "y": 63.0
+            },
+            "uuid": "399c369d-6b9b-4e2f-a720-0909cb03dd0f"
+          }
+        ],
+        "severity": "warning",
+        "type": "missing_courtyard"
+      },
+      {
+        "description": "Footprint has no courtyard defined",
+        "items": [
+          {
+            "description": "Footprint H1",
+            "pos": {
+              "x": 209.0,
+              "y": 74.0
+            },
+            "uuid": "a5d48863-4095-44cc-b83e-bdf5ade76f22"
+          }
+        ],
+        "severity": "warning",
+        "type": "missing_courtyard"
+      },
+      {
+        "description": "Footprint has no courtyard defined",
+        "items": [
+          {
+            "description": "Footprint H2",
+            "pos": {
+              "x": 209.0,
+              "y": 52.0
+            },
+            "uuid": "ccf4650f-266f-4e44-9a90-06033a93a6a1"
+          }
+        ],
+        "severity": "warning",
+        "type": "missing_courtyard"
+      }
+    ]
+  }
+]

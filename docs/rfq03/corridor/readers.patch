@@ -1,0 +1,97 @@
+--- a/all.rs
++++ b/all.rs
+@@ -15,7 +15,7 @@
+     (b.0 - a.0) * (c.0 - b.0) + (b.1 - a.1) * (c.1 - b.1) >= 0
+ }
+ fn main() {
+-    let input = fs::read_to_string("routes/geometry.tsv").unwrap();
++    let input = fs::read_to_string("extended/geometry.tsv").unwrap();
+     let nets: Vec<_> = input
+         .lines()
+         .map(|line| line.split_once('\t').unwrap().0)
+@@ -24,7 +24,7 @@
+         .collect();
+     let mut reference = BTreeSet::new();
+     println!("variant\tlayer\tnet\tstrokes\tlength_mm");
+-    for folder in ["routes", "candidate", "extended"] {
++    for folder in ["extended", "fixed", "revised"] {
+         let dir = Path::new(folder).join("artwork");
+         let mut records = Vec::new();
+         let mut regions = Vec::new();
+@@ -127,20 +127,12 @@
+             assert!(!region);
+         }
+         assert_eq!(via_count, 1328);
+-        assert_eq!(
+-            regions.len(),
+-            match folder {
+-                "routes" => 18,
+-                "candidate" => 21,
+-                "extended" => 67,
+-                _ => unreachable!(),
+-            }
+-        );
++        assert_eq!(regions.len(), 67);
+         for ((layer, n, p), mut others) in ends {
+             others.sort();
+             if others.len() == 2 && !straight(others[0], p, others[1]) {
+                 let key = (layer, n, p, others);
+-                if folder == "routes" {
++                if folder == "extended" {
+                     reference.insert(key);
+                 } else {
+                     assert!(reference.contains(&key), "new reversal {key:?}");
+@@ -149,7 +141,7 @@
+         }
+         assert_eq!(
+             counts.values().map(|(n, _)| *n).sum::<usize>(),
+-            if folder == "extended" { 5736 } else { 5761 }
++            if folder == "extended" { 5736 } else { 5692 }
+         );
+         for ((layer, idx), (n, d)) in counts {
+             println!("{folder}\t{layer}\t{}\t{n}\t{d:.6}", nets[idx]);
+--- a/sweep.rs
++++ b/sweep.rs
+@@ -187,16 +187,12 @@
+         "board\tanalog_net\tx_mm\ty_mm\tother_net\tx2_mm\ty2_mm\tdrill_gap_mm\tclosest_gnd_mm\n",
+     );
+     println!("board\tanalog_net\tgroup\ttrace_mm\tclosest_net\tlayer\tclosest_type\tgap_mm\twithin_0.25_mm\twithin_0.50_mm\twithin_1.00_mm\tparallel_0.50_mm");
+-    for (case, n) in [
+-        ("reference", 6),
+-        ("routes", 6),
+-        ("candidate", 0),
+-        ("extended", 0),
+-    ] {
++    let rail = ["RTD_RAIL_OK"];
++    for (case, n) in [("extended", 0), ("revised", 0)] {
+         let input = fs::read_to_string(format!("{case}/geometry.tsv")).unwrap();
+         let wires = parse(&input);
+         let nets: BTreeSet<_> = wires.iter().map(|o| o.name).collect();
+-        for name in SPI.iter().chain(&UI).chain(analog.iter()) {
++        for name in SPI.iter().chain(&UI).chain(&rail).chain(analog.iter()) {
+             assert!(nets.contains(name), "missing {name}")
+         }
+         let vias: Vec<_> = wires.iter().filter(|v| v.via()).collect();
+@@ -231,7 +227,11 @@
+         );
+         assert_eq!(violations, n);
+         for &net in &analog {
+-            for (group, digital) in [("RTD", SPI.as_slice()), ("UI", UI.as_slice())] {
++            for (group, digital) in [
++                ("RTD", SPI.as_slice()),
++                ("UI", UI.as_slice()),
++                ("rail", rail.as_slice()),
++            ] {
+                 let q: Vec<_> = wires.iter().filter(|o| digital.contains(&o.name)).collect();
+                 let mut total = [0.; 4];
+                 let mut span = 0.;
+@@ -264,6 +264,9 @@
+                     total[3] += union(along);
+                 }
+                 let [a, b, c, d] = total;
++                if case == "revised" {
++                    assert!(best.0 > 0.25 && a == 0., "{net} {group} at {best:?}");
++                }
+                 assert!(a <= b + 1e-9 && b <= c + 1e-9 && d <= b + 1e-9 && c <= span + 1e-9);
+                 println!("{case}\t{net}\t{group}\t{span:.6}\t{}\t{}\t{}\t{:.6}\t{a:.6}\t{b:.6}\t{c:.6}\t{d:.6}",best.1,best.2,best.3,best.0);
+             }

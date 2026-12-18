@@ -1,0 +1,20 @@
+Scope	Item	Status	Evidence	Action
+System	Board selection	Blocked	CURRENT.tsv selects stage15b. R8 expects logic feedback on J4.1.	Keep disconnected. The U61 comparison has separate geometry and pins.
+System	Mated connector geometry	Review	Only nominal geometry or simplified bounds are available.	Obtain exact keyed, latched and fully seated forms plus wire exits. Check both travel directions and contact numbering.
+System	Dynamic clearance	Review	Static STEP distances and selected straight lifts bound only the modeled motion.	Verify insertion, removal, tool reach, service loops and reassembly through their full travel.
+System	Variation budget	Review	No complete stack of mounting play, placement offset, thermal expansion, bending and reassembly error is established.	Bound worst-case relative travel and subtract it from each limiting gap.
+System	Electrical separation	Review	Mechanical gap checks include simplified bodies and designated contacts.	Review actual insulation boundaries, material, voltage, spacing and fault evidence separately.
+R8	J4 mating length	Review	The controller export contains a right-angle header envelope. The donor body included a plug.	Keep the original edge finding open until the actual mated shape and cable entry clear both boards.
+R8	Six board supports	Review	Six nominal hole centers agree with R43 support centers.	Check grip range, board thickness, latch retention, deflection, lower-side protrusions and assembly access.
+R8	Probe and fan interfaces	Blocked	C53 handoff changed J9. J12 needs a drain. R43 lacks J14 and J15 routes.	Verify the actual mates and route all four interfaces before accepting the enclosure.
+R8	Control verification	Review	The diagnostic remains inhibited. Host runs do not establish physical timing.	Check the existing reset, fault-path, feedback and startup evidence for the final pairing.
+U61	J3 and J11 envelope	Review	1 mm mechanical target. Projection budgets are 3.868 mm toward the PS2 bound and 3.950 mm toward F2.	Measure projection and adverse variation from the post row at shared heights. Revisit the F1 fitted case separately.
+U61	J11 guide	Review	1.20 mm modeled gap in a 30 mm straight lift leaves 0.20 mm above target.	Confirm local variation, latch access, deflection and cable motion at the guide.
+U61	Cable sag and strain	Review	11.49 mm modeled remaining to the classified low-voltage set after a 4.99 mm displacement assumption.	Measure real flex and tie performance. The assumed allowance is geometric and has no load model.
+U61	Contact exceptions	Review	Board fit explicitly excludes mounting, connector, coil lug and clamp contacts.	Check that each contact stays inside its permitted region. Inspect stack pressure, tolerances and retained grip.
+U61	Temperature and protection	Review	Existing component ledger, F2 study, reset history and S33 all have scope limits.	Resolve the applicable physical protection, thermal and fault evidence on a selected revision.
+UI	OLED support	Review	E6e has 0.15 mm insertion clearance and a 0.366 mm gap in the historical cable sweep.	Verify actual supports, window, glass, cable bend, service motion and retention in the revised stack.
+UI	UI and tab installation	Review	Electrical pin and isolated STEP checks use UI-K3 and A1-Q1. The R43 controls are donor geometry.	Register the exact two boards, mate and strain relief before relying on installed clearance.
+RFQ	Assembly process	Blocked	27 nominal edge flags and three additional component references in the tolerance study.	Resolve panel attachment, tool paths, support, routing error, U4 origin, stencil, via treatment and through-hole operations.
+RFQ	Availability	Blocked	The most recent pinned observations had zero U14 and U21 stock.	Refresh quantities, process losses and exact lot allocation before purchase. No substitution implied.
+RFQ	Rule configuration	Review	DRC evidence uses five ignored categories in each quoted job.	Retain the expanded review of all five rules. See the 30 individual warnings from the separate diagnostic.

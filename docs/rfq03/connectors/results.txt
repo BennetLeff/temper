@@ -1,0 +1,231 @@
+PASS: hardware/native21-stage15b/section.kicad_pcb
+SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
+69 pinned inputs checked. Identity only; not manufacturing or mains release.
+PASS: hardware/native21-stage15b/section.kicad_pcb
+SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
+69 pinned inputs checked. Identity only; not manufacturing or mains release.
+World pin midpoints (um)    J3 (76650, 228150)    J11 (125500, 110750)    old J11 X error +3960
+J3 incl. F1 reservation         lower 5445    upper 3868    no interval
+J3 without F1 body              lower 3700    upper 3868    conditional interval
+J11 original fin                lower 5600    upper 3950    no interval
+J11 trial fin                   lower 3700    upper 3950    conditional interval
+J3 exact PS2, F1 absent         lower 3700    upper 3950    conditional interval
+Header-only rectangular gaps (um)    PS2 1168    F2 1250    joint remaining allowance 168
+Rejected five changed contact positions, names, holes, orientations and fuse locations.
+R43 FIT bodies 427 exact 81 hits 4 (new 0, worse 0, stale 0) outside 0 interfaces 37
+  HIT known T1 electronics_coil_lug_J2 0.5 [124.0, 97.5, 4.11, 146.0, 119.5, 16.81]
+  HIT known BOARD electronics_controller_J4_right_angle 0.0 [-0.0, -0.0, -0.0, 290.0, 190.0, 1.49]
+  HIT known J11 electronics_PS3_J11_anchor 0.555 [260.05, 121.0, 1.6, 272.95, 130.59, 26.6]
+  HIT known F2 electronics_native21_J11_mate 0.755 [260.31, 114.5, 1.6, 278.39, 120.69, 7.0]
+J11 guide    tie [125.192, 108.488, 50.66]    fin Y 102.750    bend 12.557    route 333.659
+Cable to fin 2.317    slots [(120.392, 101.735, 50.66), (129.992, 101.735, 50.66)]
+Fin extents  (117.562, 100.72, 11.0, 161.5, 123.3, 57.0)
+harness_TCO_J3p1_to_sink_TCO    nominal end gap 6.000 -> 0.000    bend 9.600    route 180.116
+harness_TCO_glass_TCO_to_J3p2    nominal end gap 6.000 -> 0.000    bend 9.600    route 137.204
+J11 union    seated to fin 3.231    full lift to fin 1.200
+R43 original component blocking trial fin [65.8, 96.4, 24.213, 118.2, 123.6, 51.713]
+electronics_native21_components_ENVELOPE 426 solids, fin distance 2.655
+electronics_native21_board 1 solids, fin distance 3.4
+Running check_ps3_retention on the disposable assembly
+Running check_ps3_clearances on the disposable assembly
+Running survey_mains_span on the disposable assembly
+
+U73 and U74 verification on the freshly regenerated inputs
+815a24e64870e5dcf1b8d56728f1f1684b000d4f1904cd4a1e19ad74098bfcca  ps3-clearances.json
+f498cefe670987cece1c4973485d0d952f54756e579816b6305ab9f59449287d  ps3-mains-span.json
+2e9eaded28e9d40b6a5659704b087ffb900b719883a08a47ed0e91c27ed5ba7a  ps3-retention.json
+
+{
+  "route": {
+    "length_mm": 333.7,
+    "tightest_bend_mm": 12.56,
+    "od_mm": 5.8,
+    "bend_rule_mm": 11.6,
+    "bbox_vs_build_mm": 0.03
+  },
+  "tie": {
+    "cable": "harness_mains_J11_to_PS3_AC",
+    "end": "J11",
+    "arc_from_cable_start_mm": 6.5,
+    "point": [
+      125.192,
+      108.488,
+      50.66
+    ],
+    "anchor": "electronics_PS3_J11_anchor",
+    "cable_to_anchor_gap_mm": 2.32,
+    "gap_ok": true,
+    "slot_centres": [
+      [
+        120.39,
+        101.73,
+        50.66
+      ],
+      [
+        129.99,
+        101.73,
+        50.66
+      ]
+    ],
+    "slots_open": true,
+    "web_between_slots_solid": true,
+    "web_mm": 8.0,
+    "strap_loop_estimate_mm": 23.7
+  },
+  "anchor": {
+    "mm": 2.66,
+    "part": "electronics_native21_components_ENVELOPE",
+    "limit_mm": 2.0,
+    "pass": true
+  },
+  "terminal_margins_mm": [
+    {
+      "terminal": "J11 (native-21)",
+      "margin_mm": 4.96
+    },
+    {
+      "terminal": "PS3 AC block",
+      "margin_mm": 33.12
+    },
+    {
+      "terminal": "PS3 DC block",
+      "margin_mm": 6.12
+    },
+    {
+      "terminal": "controller J13",
+      "margin_mm": 9.31
+    }
+  ],
+  "span": {
+    "from": "T_J11",
+    "to": "T_AC",
+    "cable_mm": 317.2,
+    "step_mm": 2.0,
+    "samples": 159
+  },
+  "available_mm": 4.99,
+  "sampled_min_mm": 16.54,
+  "after_droop_mm": 11.55,
+  "whole_lead_mm": 16.48,
+  "coax_mm": 39.85,
+  "whole_lead_after_droop_mm": 11.49,
+  "no_J13_tie": {
+    "free_path_from_T_DC_mm": 28.5,
+    "lower_bound_mm": 23.3,
+    "at": [
+      -142.0,
+      45.0,
+      28.0
+    ],
+    "needed_mm": 297.4,
+    "passes": false
+  },
+  "rules": {
+    "DC_block_to_HOT": {
+      "mm": 9.01,
+      "part": "electronics_native21_board",
+      "limit_mm": 8.0,
+      "pass": true
+    },
+    "DC_block_to_PS3_AC_wiring": {
+      "mm": 83.45,
+      "part": "harness_mains_J11_to_PS3_AC",
+      "limit_mm": 8.0,
+      "pass": true
+    },
+    "AC_block_to_other_HOT": {
+      "mm": 6.39,
+      "part": "electronics_native21_components_ENVELOPE",
+      "limit_mm": 3.2,
+      "pass": true
+    },
+    "AC_block_to_SELV": {
+      "mm": 39.96,
+      "part": "harness_fan_to_controller",
+      "limit_mm": 8.0,
+      "pass": true
+    },
+    "J13_pair_to_HOT": {
+      "mm": 15.4,
+      "part": "electronics_native21_board",
+      "limit_mm": 8.0,
+      "pass": true
+    },
+    "J11_lead_to_SELV": {
+      "mm": 16.48,
+      "part": "harness_fan_to_controller",
+      "limit_mm": 8.0,
+      "pass": true
+    },
+    "bracket_to_native21_parts": {
+      "mm": 2.93,
+      "part": "electronics_native21_components_ENVELOPE",
+      "limit_mm": 2.0,
+      "pass": true
+    },
+    "J11_anchor_to_native21_parts": {
+      "mm": 2.66,
+      "part": "electronics_native21_components_ENVELOPE",
+      "limit_mm": 2.0,
+      "pass": true
+    },
+    "plate_nuts_to_native21_parts": {
+      "mm": 5.15,
+      "part": "electronics_native21_components_ENVELOPE",
+      "limit_mm": 2.0,
+      "pass": true
+    },
+    "J13_barrier_to_native21_parts": {
+      "mm": 2.22,
+      "part": "electronics_native21_board",
+      "limit_mm": 2.0,
+      "pass": true
+    },
+    "J13_barrier_to_controller_parts": {
+      "mm": 2.2,
+      "part": "electronics_SELV_controller_board",
+      "limit_mm": 2.0,
+      "pass": true
+    }
+  }
+}
+Rejected the original contact and a 2.99 mm near miss despite the upstream PASS.
+Rejected a 7.99 mm whole-lead margin despite a passing span survey.
+Accepted the 8 mm boundary. Rejected 212 altered reports including each of 159 raw readings.
+Review harness_PE_native21_J6_to_star  J6  0.2670 mm  (5.5, 98.96, 27.613, 32.5, 104.04, 52.613)
+Review harness_TCO_J3p1_to_sink_TCO  J3  0.0000 mm  (72.405, 221.695, 27.6, 81.995, 234.605, 52.6)
+Review harness_TCO_glass_TCO_to_J3p2  J3  0.0000 mm  (72.405, 221.695, 27.6, 81.995, 234.605, 52.6)
+Review harness_mains_J11_to_PS3_AC  J11  0.0000 mm  (119.045, 105.405, 27.6, 131.955, 114.995, 52.6)
+Review harness_mains_L_EMI_to_J1  J1  0.0000 mm  (128.545, 221.905, 27.6, 148.175, 234.995, 49.6)
+Review harness_mains_N_EMI_to_J1  J1  0.0000 mm  (128.545, 221.905, 27.6, 148.175, 234.995, 49.6)
+Screened 25 harness routes x 427 board bodies. Six endpoint pairs below 1 mm.
+Nearest remaining pair  harness_SELV_J4_to_controller  board slab  2.9707 mm
+Detected synthetic C152 contact after raising its solid by 5 mm.
+Projection 3.700    J3 to PS2 1.250    J11 to F2 1.250
+Projection 3.868    J3 to PS2 1.082    J11 to F2 1.082
+Projection 3.950    J3 to PS2 1.000    J11 to F2 1.000
+Projection 5.700    J3 to PS2 0.000    J11 to F2 0.000
+Guide to C151    prior 0.952    raised 5.389
+Guide to C152    prior 0.000    raised 4.987
+J11 harness_PE_native21_J6_to_star 4.361
+J11 harness_pan_RTD_to_controller 26.166
+J11 harness_fan_to_controller 11.096
+J11 enclosure_P4_U_wrapper 41.781
+J11 electronics_PS3_J11_anchor 1.2
+J3 harness_PE_native21_J6_to_star 79.43
+J3 harness_pan_RTD_to_controller 49.79
+J3 harness_fan_to_controller 122.122
+J3 enclosure_P4_U_wrapper 86.459
+R43 FIT bodies 427 exact 82 hits 5 (new 2, worse 1, stale 1) outside 0 interfaces 38
+  HIT known T1 electronics_coil_lug_J2 0.5 [124.0, 97.5, 4.11, 146.0, 119.5, 16.81]
+  HIT NEW PS2 electronics_native21_J3_mate 0.0 [160.22, 0.32, -1.79, 212.78, 27.68, 25.71]
+  HIT known BOARD electronics_controller_J4_right_angle 0.0 [-0.0, -0.0, -0.0, 290.0, 190.0, 1.49]
+  HIT NEW F1 electronics_native21_J3_mate 0.0 [223.71, 0.46, 1.6, 269.0, 14.04, 21.6]
+  HIT known F2 electronics_native21_J11_mate 0.0 [260.31, 114.5, 1.6, 278.39, 120.69, 7.0]
+HOLD. Five fit findings reproduced. The connector checks use outer bounds.
+PASS: hardware/native21-stage15b/section.kicad_pcb
+SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
+69 pinned inputs checked. Identity only; not manufacturing or mains release.
+PASS: hardware/native21-stage15b/section.kicad_pcb
+SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
+69 pinned inputs checked. Identity only; not manufacturing or mains release.

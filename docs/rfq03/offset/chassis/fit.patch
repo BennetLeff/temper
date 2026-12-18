@@ -1,0 +1,19 @@
+--- a/fit.py
++++ b/fit.py
+@@ -11 +11,2 @@
+-here = Path(__file__).resolve().parent
++here = Path(sys.argv[-1])
++sys.argv.pop()
+@@ -61,0 +63,2 @@
++        elif ref=="J3" and report=="fit.tsv":
++            assert math.dist(b, s.bounds(shift(s.r8[ref],0.040))) < 1e-5, ref
+@@ -104 +107 @@
+-        ("full_height", s.box(152, 86, 24.6, 12.4, 5.75, 9.8)),
++        ("full_height", s.box(152, 85.96 if report=="fit.tsv" else 86, 24.6, 12.4, 5.75, 9.8)),
+@@ -117,0 +121,6 @@
++    if report=="fit.tsv":
++        for dy,pose in ((0,"original"),(2.5,"forward")):
++            shifted=shift(new["J3"],dy)
++            for metric,objects in (("power",s.hot),("assembly",env.keys()-supports-{floor})):
++                distance,other=nearby(shifted,objects)
++                lines.append(f"J3\t{pose}\t{metric}\t{distance:.6f}\t{other}")

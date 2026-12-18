@@ -1,0 +1,11 @@
+--- a/evidence/ps3/check_ps3_clearances.py
++++ b/evidence/ps3/check_ps3_clearances.py
+@@ -23 +23 @@
+-HOT = ("electronics_native21_board", "electronics_native21_components_ENVELOPE", "electronics_native21_sink_ENVELOPE",
++HOT = ("electronics_native21_J3_mate", "harness_TCO_", "electronics_native21_board", "electronics_native21_components_ENVELOPE", "electronics_native21_sink_ENVELOPE",
+@@ -26 +26 @@
+-INTERFACE = ("electronics_native21_J3_mate", "electronics_native21_J4_mate")
++INTERFACE = ("electronics_native21_J4_mate",)
+@@ -29 +29 @@
+-        "harness_pan_RTD", "harness_fan_", "harness_UI_", "harness_rim_NTC", "harness_PS3_DC", "harness_TCO_")
++        "harness_pan_RTD", "harness_fan_", "harness_UI_", "harness_rim_NTC", "harness_PS3_DC")

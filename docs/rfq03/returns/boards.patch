@@ -1,0 +1,64 @@
+--- a/source/boards.sh
++++ b/source/boards.sh
+@@ -4,4 +4,5 @@
+ test -f .scratch && test -f final/.scratch || exit 1
+ here=${corridor:?}
++: "${returns:?}"
+ clock="$here/../clock"
+ src="${1:?Temper root}/worktrees/ctrl-c51/zapote/controller/evidence/c53-order/standard-vias"
+@@ -17,10 +18,12 @@
+ } >adapters/items.py
+ # Reuse the pinned edit programs without replaying unrelated historic alternatives.
+-for variant in routes candidate extended fixed revised;do
++for variant in routes candidate extended revised refined complete;do
+     case "$variant" in
+         routes) parent=final; edit="$here/../terminals/apply.py";;
+         candidate) parent=routes; edit="$clock/apply.py";;
+         extended) parent=candidate; edit="$clock/apply.py";;
+-        *) parent=extended; edit="$here/apply.py";;
++        revised) parent=extended; edit="$here/apply.py";;
++        refined) parent=revised; edit="$returns/apply.py";;
++        complete) parent=refined; edit="$returns/apply.py";;
+     esac
+     mkdir "$variant"
+@@ -36,7 +39,15 @@
+             cmp "$file" "$src/board/$file"
+         done
+-        case "$variant" in routes|candidate) exit 0;; esac
++        case "$variant" in routes|candidate|extended) exit 0;; esac
+         shasum -a 256 controller.kicad_pcb controller.kicad_sch controller.kicad_dru >saved.sha256
+-        run ../adapters/measure.py final
++        if test "$variant" = complete;then
++            sed 's/else 2) and all(/else 7) and all(/' ../adapters/measure.py > ../adapters/seven.py
++            run ../adapters/seven.py final
++        elif test "$variant" = refined;then
++            sed 's/else 2) and all(/else 6) and all(/' ../adapters/measure.py > ../adapters/six.py
++            run ../adapters/six.py final
++        else
++            run ../adapters/measure.py final
++        fi
+         cmp lands.tsv "$here/../margins/lands.tsv"
+         cmp positions.tsv "$here/../margins/positions.tsv"
+@@ -44,8 +55,7 @@
+         kicad-cli pcb export gerbers -l F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu -o artwork/ controller.kicad_pcb >export.log 2>&1 || { tail export.log;exit 1; }
+         kicad-cli pcb export drill --drill-origin absolute --excellon-units mm -o artwork/ controller.kicad_pcb >drill.log 2>&1 || { tail drill.log;exit 1; }
+-        if test "$variant" = extended;then exit 0;fi
++        if test "$variant" = revised;then exit 0;fi
+         # Run the all-rules builds first. The stable Mac build can crash reporting markers.
+         for pass in refill saved stable;do
+-            if test "$variant" = fixed && test "$pass" != refill;then continue;fi
+             bin=${KICAD_DEV_CLI:?}
+             expected=10.99.0
+@@ -74,9 +84,10 @@
+             shasum -a 256 --quiet -c saved.sha256
+         done
+-        if test "$variant" = fixed;then exit 0;fi
+         cp "$src/board/controller.kicad_pro" .
+         export KICAD_CONFIG_HOME="$work/preparation"
+         run ../layout/jlc_dfm_check.py "$PWD/controller.kicad_pcb" >dfm.json
+-        jq -e '.tracks==5692' dfm.json >/dev/null
++        count=5699
++        if test "$variant" = complete;then count=5694;fi
++        jq -e --argjson count "$count" '.tracks==$count' dfm.json >/dev/null
+         jq 'del(.tracks)' dfm.json >actual
+         jq 'del(.tracks)' "$here/../terminals/dfm.json" >expected

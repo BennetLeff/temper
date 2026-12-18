@@ -1,0 +1,12 @@
+adf2bb72f91b5f704553fb135360e1044ce37662fbf11e58105e339227e5e00d  hardware/CURRENT.tsv
+ecd43d878a3463250e95af0d7599b27aedaab3573e7ec2aa259d0eb0dc453aed  worktrees/ctrl-c51/zapote/controller/layout/world.py
+09aa337bb424307157207ef2e2951ae9f3f7957caba0fb138d5736614f69a03a  worktrees/ctrl-c51/zapote/controller/ENCLOSURE-HANDOFF.md
+2eb7d9c654f74a53bb8ffc748f6cdad337278d02d68daba467d5b0bd813bfa4c  worktrees/ctrl-c51/zapote/controller/evidence/c51/check_r45_connector_corridors.py
+27be59d1db1ffc09bcc78a35be71faa4a7a329581b6facbf0d40afeeb9c9e903  worktrees/ps-unified/zapote/power-stage-120v/native-21/verification/datasheet-ledger/ledger-report.json
+546718723c77d3f1a20ef0aaf4908654ad20756b4b939f4bd3f165e24de04c9b  worktrees/ps-unified/zapote/power-stage-120v/validation-results/08-manufacturing-package/native-21/fab/bom-jlcpcb.csv
+d0e661d1d63f8786d8478a4ca3724eb9c2565e370efd6f0a0d6c2a2066cb7ac2  worktrees/ps-unified/zapote/power-stage-120v/validation-results/08-manufacturing-package/native-21/fab/cpl-jlcpcb-order.csv
+acdbdd439cd714a2285cf9c2a236e7ed0a863cb4f28406d55a4bc5679bee04c6  worktrees/ps-unified/zapote/power-stage-120v/validation-results/08-manufacturing-package/native-21/owner-items/order/body-rfq03/SHA256SUMS
+8e496ef32ef50aff237feb4780daa034602fcaa299b82836aa8c59498809d09c  worktrees/ps-unified/zapote/power-stage-120v/validation-results/08-manufacturing-package/native-21/owner-items/order/quote-jlc/Temper-RFQ03-QUOTE-ONLY.zip
+a9f3b7c22fd64ea88d2ac429b435b6ba33245b014bb65a0f6a661ebe29c1044b  worktrees/ps-unified/zapote/power-stage-120v/validation-results/08-manufacturing-package/native-21/owner-items/order/pilot-r5/legend/reference-only.patch
+05ad0c694748a4109d75d929e5758fca474ea91fedeb1af5506957c6ca656797  worktrees/ps-unified/zapote/power-stage-120v/validation-results/08-manufacturing-package/native-21/board-of-record-s57/SHA256SUMS
+8971fd212e4adf61cf77bde1ac8192041c7737b95c382925668fe7cbb7fd52dd  output/temper-manufacturing-r43/evidence/harness/harness-list.json

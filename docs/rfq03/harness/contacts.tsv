@@ -1,0 +1,26 @@
+Header	MPN	Pin	World X	World Y	Net	Role	Sensor cavity	Signal	Pair	Quote sheet
+J1	B2B-XH-A(LF)(SN)	1	53.750000	84.574125	COIL_SENSE	Coil sense	open	—	—	yes
+J1	B2B-XH-A(LF)(SN)	2	56.250000	84.574125	selv_gnd	Coil return	open	—	—	yes
+J2	B2B-XH-A(LF)(SN)	1	-21.250000	84.574125	HS_SENSE	Sink sense	open	—	—	yes
+J2	B2B-XH-A(LF)(SN)	2	-18.750000	84.574125	selv_gnd	Sink return	open	—	—	yes
+J3	B4B-XH-A(LF)(SN)	1	148.250000	86.574125	rtd_force_p	Pan force +	1	RTD_FORCE_P	B	yes
+J3	B4B-XH-A(LF)(SN)	2	150.750000	86.574125	rtd_sense_p_ext	Pan sense +	2	RTD_SENSE_P	A	yes
+J3	B4B-XH-A(LF)(SN)	3	153.250000	86.574125	rtd_sense_n_ext	Pan sense -	5	RTD_SENSE_N	A	yes
+J3	B4B-XH-A(LF)(SN)	4	155.750000	86.574125	rtd_force_n	Pan force -	4	RTD_FORCE_N	B	yes
+J9	B4B-XH-A(LF)(SN)	1	47.250000	85.425875	rtd2_force_p	Food force +	open	—	—	yes
+J9	B4B-XH-A(LF)(SN)	2	44.750000	85.425875	rtd2_sense_p_ext	Food sense +	open	—	—	yes
+J9	B4B-XH-A(LF)(SN)	3	42.250000	85.425875	rtd2_sense_n_ext	Food sense -	open	—	—	yes
+J9	B4B-XH-A(LF)(SN)	4	39.750000	85.425875	rtd2_force_n	Food force -	open	—	—	yes
+J10	B3B-XH-A(LF)(SN)	1	136.500000	86.574125	V_BLOWER	Blower supply	open	—	—	yes
+J10	B3B-XH-A(LF)(SN)	2	139.000000	86.574125	selv_gnd	Blower return	open	—	—	yes
+J10	B3B-XH-A(LF)(SN)	3	141.500000	86.574125	J10_FG	Blower tach	open	—	—	yes
+J12	B3B-XH-A(LF)(SN)	1	123.500000	86.574125	RIM_SENSE	Rim sense	3	RIM_SENSE	C	yes
+J12	B3B-XH-A(LF)(SN)	2	126.000000	86.574125	selv_gnd	Rim return	6	RIM_RTN	C	yes
+J12	B3B-XH-A(LF)(SN)	3	128.500000	86.574125	selv_gnd	Foil drain	—	DRAIN	—	yes
+J14	B2B-PH-K-S(LF)(SN)	1	65.205000	86.345000	bay_node	Bay sense	open	—	—	absent
+J14	B2B-PH-K-S(LF)(SN)	2	67.205000	86.345000	selv_gnd	Bay return	open	—	—	absent
+J15	B5B-XH-A(LF)(SN)	1	99.500000	86.574125	selv_gnd	Fan return	open	—	—	yes
+J15	B5B-XH-A(LF)(SN)	2	102.000000	86.574125	V12_FAN2	Fan supply	open	—	—	yes
+J15	B5B-XH-A(LF)(SN)	3	104.500000	86.574125	J15_FG	Fan tach	open	—	—	yes
+J15	B5B-XH-A(LF)(SN)	4	107.000000	86.574125	J15_PWM	Fan PWM	open	—	—	yes
+J15	B5B-XH-A(LF)(SN)	5	109.500000	86.574125	selv_gnd	Fan GND 5	open	—	—	yes
