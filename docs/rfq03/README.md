@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U688
+# Temper RFQ 03 decision log · U27–U721
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -8,7 +8,9 @@
 
 **Keep RFQ 03 unchanged. Hold payment, allocation, substitutions and manufacture.** The [18 December stock review](lotcheck/README.md) covers fitted quantities for 109 of 110 exact codes. U14 had 32 and U34 had 78. U21 had zero against three required before loading losses. All [three DigiKey presentations](u21reel/README.md) showed zero units. G4 remains unapproved. The [supplier questions](parts/JLC-SUPPLY.md) are unsent. The display needs a physical fit check. All diagnostic images remain INHIBITED.
 
-**Keep local shutdown separate from feedback.** The [stage15b replay](biasmemory/README.md) shows that a bias inhibit can clear with PERMIT held high. A [two-path simulation](dualveto/README.md) retains a trip and expires unmatched approvals. Shared false commands and late withdrawal still require independent protection. The [J3 search](fittravel/README.md) finds a common pose at +38 µm and rules one out at +39 µm in one synthetic geometry. These are open design questions. Run the [15 offline groups](dualveto/review.sh) separately from the prior review.
+**Keep local shutdown separate from feedback.** The [stage15b replay](biasmemory/README.md) shows that a bias inhibit can clear with PERMIT held high. A [two-path simulation](dualveto/README.md) retains a trip and expires unmatched approvals. Shared false commands and late withdrawal still require independent protection. The [J3 search](fittravel/README.md) finds a common pose at +38 µm and rules one out at +39 µm in one synthetic geometry. These are open design questions. Run the [21 offline groups](directguard/review.sh) separately from the prior review.
+
+**Keep the startup clock checks separate from the shutdown deadline.** The [grant-relative replay](grantrace/README.md) shows permission at both legs even when a guard arrives 3 ns before the healthy grant. [Direct guard inputs](directguard/README.md) shorten the pulse but leave it present. The [clock comparison](pulsemerge/README.md) separates fully suppressed pulses under stated assumptions. Neither result qualifies hardware.
 
 **All 97 suites passed in batches on 18 December.** The [joint record](receipts/README.md) verifies 429 expected observations and all 80 shared logs. The [controller replay](replayids/README.md) resumed after U199 and finished all 123 controller checkpoints. U217 and U225 matched byte for byte. All 17 INHIBITED image pairs matched. These results include deliberate failure cases. The release hold remains in force.
 
@@ -800,6 +802,39 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U686 · Exclude across all poses | [Bound the post disk against each expanded component box](fittravel/README.md). | +38.379 µm remains unresolved. At +39 µm J3.1 to D2 cannot exceed 0.999380 mm under these assumptions. |
 | U687 · Check U21 again | [Refresh the two JLC codes](u21-refresh.tsv) on 18 December at 20:21 UTC. | Zero units for C702191 and C43695307. No G4 credit. The original demand is still three before loading losses. |
 | U688 · Combined review | [Replay all 15 groups since U633](dualveto/review.sh). | The logs match across two runs. The earlier 97 suites were not rerun. Keep J4 disconnected and manufacturing and powered tests on hold. |
+| U689 · Startup bypass | [Test each contribution before granting](pairvote/suite.rs). | A alone with masking bypassed or B alone with DIS bypassed admits both requests for several microseconds before timeout. |
+| U690 · Local approvals | [Store both commands at each veto](pairvote/pair.inc). | Either intact veto rejects both lone commands. A double bypass still passes an empty history. |
+| U691 · Lost copy | [Compare each local pair](pairvote/local.inc). | Local comparisons reject four retries 60 µs after one branch missed an edge. |
+| U692 · Expiry race | [Examine both outputs before lockout](pairvote/README.md). | Separations of 4,349 ns and 7,369 ns at the respective corners permit a brief grant in either order. |
+| U693 · Sample readiness | [Wait for two rising edges per path](pairvote/sample.inc). | Both legs stay inhibited in all four examples. The 2 and 4 µs separations still work. |
+| U694 · Late withdrawal | [Vary guard delay](pairvote/suite.rs). | A 900 ns delay passes with masking bypassed. Both paths intact admit a request at 1,100 ns delay. |
+| U695 · Reset after disarm | [Qualify a fresh reset](pairvote/quiet.inc). | Reject a 40 ns PERMIT gap, a held reset and an overlapping HA fault. This leaves the separate 1 ms history open. |
+| U696 · Stopped clock | [Stop both clocks after approval](pairvote/suite.rs). | Permission persists until another trip. All 24 injected fault and guard cases withdraw it. |
+| U697 · Level duration | [Time both levels](pairvote/duration.inc). | A stop at the tap trips all 36 examples. A downstream break or two 125 ns clocks can escape. |
+| U698 · Clock phase | [Sweep two clock phases](pairvote/phases.tsv). | Both paths finish first for 20,264 of 65,750 phase pairs at 900 ns delay. These counts describe the grid. |
+| U699 · Level thresholds | [Test a lower threshold per level](clockbounds/widths.cjs). | The bounds require retained invalidation and qualified initial charge. |
+| U700 · Residual charge | [Carry each voltage over discharge](clockbounds/README.md). | The conditional 65 ns HIGH and 100 ns LOW minima imply a 165 ns period floor. |
+| U701 · Fast acceptance | [Check all whole-nanosecond splits of 125 ns](clockbounds/results.txt). | The model rejects 15,872 cases but a 72/110 ns clock can pass. |
+| U702 · Count full periods | [Require five edges](clockbounds/widths.cjs) in an ideal comparison. | Four full periods give at least 660 ns. A delay of 1,300 ns can still admit a request. |
+| U703 · Slow acceptance | [Exercise 1,050 ns per level](clockbounds/results.txt). | The earlier high threshold can admit an edge sequence taking 10,200 ns, beyond the full grant window. |
+| U704 · Upper limit | [Compare 0.80–0.90 V](clockbounds/README.md). | The calculated cap of 381 ns per level leaves 6,190 ns for other delays if all 10 µs are available. U714 shows a missed-pulse gap. |
+| U705 · Check the model | [Exercise endpoint cases and six mutations](clockbounds/check.sh). | All 256 nominal cases pass. All 384 overlong cases fail. No physical threshold or timing limit follows. |
+| U706 · Fixed loss | [Compare readiness to the approval instant](clockbounds/relative.cjs). | Six through thirteen edges fit the illustrative fixed-loss window before downstream delays. |
+| U707 · Moving loss | [Reference loss to each healthy grant](clockbounds/results.txt). | For delays over the 500 ns lead, permission is first regardless of the number of startup samples. |
+| U708 · Absolute loss | [Fix loss at +700 ns and delay at 510 ns](clockbounds/README.md). | Both paths finish earlier in 32,813 nominal five-edge phase pairs. Ties remain unresolved. |
+| U709 · Healthy crossings | [Measure both simulated legs](grantrace/race.rs). | Two edges give 3,508.6 ns with both paths intact. Six give 4,560.6 ns. |
+| U710 · Grant-relative fault | [Move loss with the measured crossing](grantrace/results.tsv). | A guard arriving 3 ns before that crossing still admits a 4.5 ns permission pulse. |
+| U711 · Compare time steps | [Check each transition](grantrace/check.sh). | Both step sizes resolve 42 transient grants and 18 suppressions. Six edges leave the same exposures as two. |
+| U712 · Clock voltages | [Compare XSPICE with the exponential recurrence](levelwindow/verify.rs). | Both runs check 784 node voltages and 24 crossing times over 56 histories. |
+| U713 · Short LOW | [Preserve rejection of a 5 ns LOW](levelwindow/README.md). | Residual charge makes the next 50 ns HIGH look adequate on its own. |
+| U714 · Missing pulse | [Delete a nominal clock level](levelwindow/results.tsv). | A 0.90 V limit can miss a 350 or 363 ns merged HIGH. All 24 merged probes cross 0.57 V. |
+| U715 · Narrow the ceiling | [Compare shortened underlying cycles](pulsemerge/README.md). | Even 0.75 V can miss a 254 ns HIGH formed by an omitted LOW. |
+| U716 · Time margins | [Search upper thresholds](pulsemerge/bounds.rs) with ±10 mV spread. | A 550 mV center maximizes the smaller modeled time margin on the grid. Comparator response is excluded. |
+| U717 · Initialization | [Check intact and merged histories](pulsemerge/results.txt). | 6,912 paired cases separate. At 98 ns the initial voltage can invert a HIGH decision. |
+| U718 · Direct guard | [Expose both guards at DIS and masking](directguard/direct.rs). | Skipping one assumed gate shortens comparable full pulses by 2 ns. The same sources remain shared. |
+| U719 · Repeat on each input | [Compare both guard inputs with each bypass](directguard/results.tsv). | A lead of 3 ns still gives a 2.5 ns pulse. At zero lead the pulse is 5.5 ns. |
+| U720 · Partial transitions | [Classify partial peaks separately](directguard/README.md). | Six of 48 withdrawals stay low, six give partial transitions and 36 reach the high rail. |
+| U721 · Recheck U21 | [Refresh both JLC codes](u21-2354.tsv) on 18 December at 23:54 UTC with minimum stock zero. | C702191 and C43695307 both return zero. Keep the original demand of three before assembly losses. No G4 credit. |
 
 ## Revision identities
 

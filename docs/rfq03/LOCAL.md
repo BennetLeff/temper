@@ -1,4 +1,4 @@
-# RFQ 03 local review · through U688
+# RFQ 03 local review · through U721
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
 
@@ -8,9 +8,11 @@ The original root's `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-2
 
 **All 97 suites passed in batches on 18 December.** The [joint record](receipts/README.md) verifies 429 expected observations and all 80 shared logs. The [controller replay](replayids/README.md) resumed after U199 and finished all 123 controller checkpoints. U217 and U225 matched byte for byte. All 17 INHIBITED image pairs matched. These results include deliberate failure cases. The release hold remains in force.
 
-**Fifteen additional groups cover U634–U688.** Run `sh docs/rfq03/dualveto/review.sh` from the integration checkout. These [offline simulations and checks](dualveto/README.md) are separate from the earlier 97 suites. To verify the board paths and resolved filter values, also run `sh docs/rfq03/biasmemory/native.sh /Users/bennet/Desktop/temper`. Neither replay builds a board or a target image.
+**Twenty-one additional groups cover U634–U721.** Run `sh docs/rfq03/directguard/review.sh` from the integration checkout. These [offline simulations and checks](directguard/README.md) are separate from the earlier 97 suites. To verify the board paths and resolved filter values, also run `sh docs/rfq03/biasmemory/native.sh /Users/bennet/Desktop/temper`. Neither replay builds a board or a target image.
 
 **A recovered bias flag can release both local inhibits.** With PERMIT forced high, the [stage15b model](biasmemory/README.md) returns to a permissive state after a 25 µs fault. The [two-path trial](dualveto/README.md) retains the fault. It rejects the 60 µs mismatch when the timer works, but can admit matching false approvals or a late withdrawal. No physical restart or shutdown timing was measured.
+
+**A guard can arrive early and still leave a pulse.** With loss 500 ns before the measured healthy grant, a 497 ns delay admits [4.5 ns of modeled permission](grantrace/README.md). The [direct guard trial](directguard/README.md) reduces that to 2.5 ns. No gate switching or current decay was measured. Treat the [clock window](pulsemerge/README.md) as a separate startup study.
 
 **The 2 ms feedback decision remains unresolved.** In the [switched return model](gatecheck/README.md), a switched end resistor rejects both low paths failing open when the end control is independent. A common command to all three paths still reproduces the healthy readings. A withdrawal 0.5 µs before grant also escapes the scheduled samples. No qualified source, receiver or independent shutdown is available.
 
@@ -66,6 +68,14 @@ The original root's `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-2
 | [U685–U686](fittravel/README.md) | 17 synthetic fixtures and 397,800 lattice decisions check a common insertion and clearance position. Exclusion at +39 µm uses a bound independent of yaw. |
 | [U687](u21-refresh.tsv) | The 20:21 UTC JLC live model query for TPS3823A-33DBVR with minimum stock zero returned zero for both the exact and G4 variants. Keep the [original demand](lotcheck/balances.tsv) and separate lot review. |
 | [U688](dualveto/review.sh) | Two runs of all 15 groups produced identical logs. The original RFQ and the 97-suite record remain unchanged. |
+| [U689–U698](pairvote/README.md) | Requiring both approvals at each veto rejects lone commands. All 298 histories agree at both time steps. Delayed withdrawal still permits brief grants. |
+| [U699–U705](clockbounds/widths.cjs) | Checking minimum and maximum duration rejects all 125 ns test cases. A 182 ns waveform still passes. |
+| [U706–U708](clockbounds/relative.cjs) | In 10,381,770 grant-relative cases, extra sampling cannot cover a loss arriving after the decision. |
+| [U709–U711](grantrace/README.md) | Moving the simulated fault with the healthy grant leaves 42 transients across 60 withdrawals. A guard arriving 3 ns early can still allow a 4.5 ns pulse. |
+| [U712–U714](levelwindow/README.md) | A missing LOW can merge two HIGHs without tripping 0.90 V. A short LOW can leave enough charge to disguise an invalid HIGH. |
+| [U715–U717](pulsemerge/README.md) | A hypothetical 0.54–0.56 V ceiling separates all 6,912 paired histories. The smaller modeled margin is 8.65 ns before comparator or trip delays. |
+| [U718–U720](directguard/README.md) | Adding the guards at both contributions shortens full pulses by 2 ns where compared. Six partial transitions remain distinct from full suppression. |
+| [U721](u21-2354.tsv) | The JLC model query at 23:54 UTC returned zero for both U21 codes. No order or substitution. |
 
 The [compiled trial PCB](sourceboard/trial.sha256) has SHA-256 `e9875429f8a6d2eb3fc9143f3aef6f16053d9ba0a726d698dcd44c886a00345e`. Two complete source replays using the retained U546 routing produced identical review directories. Keep these files out of production. Set `RFQ03_CONTROLLER_REVIEW` to a new absolute directory to keep the [intermediate U531 copy](j16parts/README.md). Use a different new absolute `RFQ03_BIAS_REVIEW` during the extended replay for U546 and follow the [separate compiler instructions](sourceboard/README.md) for the compiled board and sheet. Offline package lookup alone did not disable telemetry. The compiler runner verifies opt-out in a private home and blocks Python socket calls.
 
