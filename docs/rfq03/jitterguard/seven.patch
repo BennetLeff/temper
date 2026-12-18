@@ -1,0 +1,14 @@
+--- a/ui_esp32.c
++++ b/ui_esp32.c
+@@ -441 +441,0 @@
+-    unsigned hall_phase = 0;
+@@ -556,3 +555,2 @@
+-        /* Diagnostic trial only. Advance every fourth Hall poll by one tick
+-         * to break alignment with a 10 ms reader. No catch-up or wait. */
+-        _Static_assert(TMAG5170_POLL_MS == 5u, "review Hall stagger");
++        /* Host-only trial. Allow an extra two ticks between sets. */
++        _Static_assert(TMAG5170_POLL_MS == 5u, "review Hall spacing");
+@@ -561,2 +559 @@
+-        if (present && now - last_tmag >= TMAG5170_POLL_MS - (hall_phase == 3u)) {
+-            hall_phase = (hall_phase + 1u) % 4u;
++        if (present && now - last_tmag >= TMAG5170_POLL_MS + 2u) {

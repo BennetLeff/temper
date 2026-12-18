@@ -58,6 +58,10 @@ collect(){
             run drift drift/check.sh "$root"
             run earlyread earlyread/check.sh "$root"
             run turnguard turnguard/check.sh "$root"
+            run jitterguard jitterguard/check.sh "$root"
+            run liftguard liftguard/check.sh "$root"
+            run framebuild framebuild/check.sh "$root"
+            run freshstart freshstart/check.sh "$root"
             run availability availability/check.sh "$root"
             run shortages shortages/check.sh "$root"
             run fieldcheck fieldcheck/check.sh "$root"
@@ -75,6 +79,9 @@ collect(){
                 run phasebuild phasebuild/check.sh "$root"
                 run cancelbuild cancelbuild/check.sh "$root"
                 run guardbuild guardbuild/check.sh "$root"
+                run releasebuild releasebuild/check.sh "$root"
+                run demandbuild demandbuild/check.sh "$root"
+                run agebuild agebuild/check.sh "$root"
             fi
             ;;
     esac

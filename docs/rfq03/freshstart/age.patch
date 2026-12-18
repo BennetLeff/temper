@@ -1,0 +1,16 @@
+--- a/ui_esp32.c
++++ b/ui_esp32.c
+@@ -98,0 +99 @@
++    uint16_t start_sub_us; /* fractional completion time in the published millisecond */
+@@ -560,0 +562 @@
++        uint64_t observed_us = 0;
+@@ -581 +583,2 @@
+-                diag_set_ms = ui_now_ms();
++                observed_us = (uint64_t)esp_timer_get_time();
++                diag_set_ms = observed_us / 1000u;
+@@ -649,0 +653 @@
++        s_ui.start_sub_us = (uint16_t)(observed_us % 1000u);
+@@ -1019 +1023,2 @@
+-                      full_now == s_link.last_good_ms &&
++                      full_now == s_link.last_good_ms &&
++                      (uint64_t)esp_timer_get_time() - (full_now*1000u + s_ui.start_sub_us) < 100u &&

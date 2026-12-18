@@ -1,0 +1,58 @@
+profile strict shared 352
+held 86 ticks 18 polls shortest gap 4
+113	Start	0	190	0
+113	Stop	190	190	10
+479	Start	186	190	100
+479	Stop	190	190	10
+577	Start	186	190	100
+577	Stop	190	190	10
+578	Start	186	190	100
+578	Stop	190	190	10
+999	Start	186	190	100
+999	Stop	190	190	10
+Paused 101 ms, reported Hall age 2 -> 103 ms, link 0, raw 0, seated 0.
+Missed 0 of 105 observed Stop pulses across five polling phases and 21 read delays.
+2400 release losses across both sensors, both buzzer states and both error modes. Recovery verified.
+132 startup frame cuts, reset and error combinations checked on the masked driver.
+30 single reported CS errors latched the bus off.
+Recovered all 106 injected OLED transfer failures across wrap. No display clocks on sensor passes.
+Persistent OLED failure, independent Stop, held Start, link outage, re-seat and polarity recovery passed.
+profile demand shared 352
+held 86 ticks 37 polls shortest gap 2
+lift 479 us 1
+lift 577 us 1
+lift 578 us 1
+lift 999 us 1
+113	Start	0	190	0
+113	Stop	190	190	10
+479	Start	190	190	44
+479	Stop	190	190	10
+577	Start	190	190	44
+577	Stop	190	190	10
+578	Start	190	190	44
+578	Stop	190	190	10
+999	Start	190	190	44
+999	Stop	190	190	10
+Paused 101 ms, reported Hall age 2 -> 103 ms, link 0, raw 0, seated 0.
+Missed 0 of 105 observed Stop pulses across five polling phases and 21 read delays.
+2400 release losses across both sensors, both buzzer states and both error modes. Recovery verified.
+132 startup frame cuts, reset and error combinations checked on the masked driver.
+30 single reported CS errors latched the bus off.
+Recovered all 106 injected OLED transfer failures across wrap. No display clocks on sensor passes.
+Persistent OLED failure, independent Stop, held Start, link outage, re-seat and polarity recovery passed.
+profile bounded shared 352
+held 86 ticks 37 polls shortest gap 2
+lift 479 us 1
+lift 577 us 1
+lift 578 us 0
+lift 999 us 0
+113	Start	0	190	0
+113	Stop	190	190	10
+479	Start	190	190	44
+479	Stop	190	190	10
+577	Start	190	190	44
+577	Stop	190	190	10
+578	Start	0	190	0
+578	Stop	190	190	10
+999	Start	0	190	0
+999	Stop	190	190	10

@@ -1,0 +1,20 @@
+--- a/ui_esp32.c
++++ b/ui_esp32.c
+@@ -442 +442 @@
+-    unsigned hall_phase = 0;
++    unsigned hall_phase = 0, start_phase = 0;
+@@ -562,2 +562,12 @@
+-        if (present && now - last_tmag >= TMAG5170_POLL_MS - (hall_phase == 3u)) {
+-            hall_phase = (hall_phase + 1u) % 4u;
++        /* Host diagnostic. Increase sampling only for a debounced, armed Start.
++         * The control consumer still requires the current Hall publication. */
++        portENTER_CRITICAL(&s_mux);
++        bool start_demand = controls_ok && s_gate.armed && s_gate.seated && !s_knob.pushed &&
++                            !(stable & UI_BIT_BTN_START) && !(diag_raw & UI_BIT_BTN_START);
++        portEXIT_CRITICAL(&s_mux);
++        if (!start_demand) start_phase = 0;
++        unsigned interval = start_demand ? (start_phase == 2u ? 3u : 2u) :
++                            TMAG5170_POLL_MS - (hall_phase == 3u);
++        if (present && now - last_tmag >= interval) {
++            if (start_demand) start_phase = (start_phase + 1u) % 3u;
++            else hall_phase = (hall_phase + 1u) % 4u;

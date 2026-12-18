@@ -1,0 +1,8 @@
+22f67c19225dd2fb863896603ff4ec4d4ca3cc164233904d1ec630034ba5cf80  verify.sh
+4c06da5db9bf5328ba9b42139fcb096360ee3b6720635f57f29ab69151f0fe2b  insert.sh
+3a83d8986fd6be9f7a855d24edf6c8a30780c8fc69bbd668f74bc130d970c324  ../turntime/target.sh
+7a74a0edb8ae2e9cf49d755fc8a628bdd36bef71776a4f3100ac6477289bc247  ../turntime/target.sha256
+041d708d83cbe52c8d3d64f0e3350e19df98c604bd9088045d6c54eeed0d1164  ../guardbuild/insert.sh
+2794c0c5ce89e6b58be996f4e805d0f63bb42003513343a0bef8a5e0a5a7a741  ../guardbuild/software.sha256
+90bf0e200be7dbb2c9b6a1e427e54da70b098c2fc5a3a921cb108e5f8f7c8466  ../jitterguard/raw.patch
+e7af5fb08f796b992cada76802c35d24d44e83f9d0eecf3ef7830b32848c639c  ../jitterguard/stagger-raw.sha256

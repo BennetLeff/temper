@@ -1,0 +1,8 @@
+--- a/ui_esp32.c
++++ b/ui_esp32.c
+@@ -624 +624,4 @@
+-        if (!controls_ok || (stable & diag_raw & inhibit) != inhibit || s_knob.pushed)
++        /* Cancel an unconsumed Start on the first sampled release. */
++        bool start_released = (diag_raw & UI_BIT_BTN_START) && !(stable & UI_BIT_BTN_START);
++        if (!controls_ok || (stable & diag_raw & inhibit) != inhibit || s_knob.pushed ||
++            start_released)

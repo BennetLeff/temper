@@ -44,4 +44,6 @@ sh "$here/rimrear/run.sh" "$root"
 sh "$here/frontdrill/check.sh" "$root"
 sh "$here/rimin2/run.sh" "$root"
 sh "$here/viafan/check.sh" "$root"
+sh "$here/rimfinish/run.sh" "$root"
+sh "$here/masktrial/check.sh" "$root"
 echo 'Controller trials reproduced. No placement, panel or assembly release.'

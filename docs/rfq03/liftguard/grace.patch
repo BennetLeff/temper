@@ -1,0 +1,9 @@
+--- a/ui_esp32.c
++++ b/ui_esp32.c
+@@ -637 +637,2 @@
+-        s_ui.start_frame = knob_polled && controls_ok && s_gate.seated && s_gate.armed &&
++        if (knob_polled || !controls_ok || !s_gate.armed || (diag_raw & UI_BIT_BTN_START))
++            s_ui.start_frame = knob_polled && controls_ok && s_gate.seated && s_gate.armed &&
+@@ -1008 +1009 @@
+-            pressed = s_link.ok && s_ui.start_frame && full_now == s_ui.set_ms &&
++            pressed = s_link.ok && s_ui.start_frame && (full_now - s_ui.set_ms) <= 1u &&

@@ -1,0 +1,158 @@
+boundary base
+after_ticks	clean	release	lift	lift_at_debounce	cases
+0	10	10	10	0	10
+1	10	0	10	10	10
+2	10	0	10	10	10
+3	10	0	10	10	10
+4	10	0	7	7	10
+5	10	0	0	0	10
+6	10	0	0	0	10
+7	10	0	0	0	10
+pause_ms	0	10	10
+pause_ms	1	10	10
+pause_ms	2	10	10
+pause_ms	100	0	10
+pause_ms	4294967296	0	10
+schedule base
+read_us	jitter	key	seen	cases	latest_ticks
+30	0	Start	0	190	0
+31	0	Start	190	190	44
+113	0	Start	1200	1200	44
+113	1	Start	190	190	84
+113	2	Start	0	190	0
+113	0	Back	190	190	44
+113	1	Back	190	190	84
+113	2	Back	0	190	0
+113	0	Turn	190	190	34
+113	1	Turn	190	190	73
+113	2	Turn	0	190	0
+113	0	Stop	190	190	10
+113	1	Stop	190	190	11
+113	2	Stop	190	190	14
+478	0	Start	190	190	44
+479	0	Start	1200	1200	34
+479	1	Start	190	190	24
+479	2	Start	190	190	24
+479	0	Back	190	190	24
+479	1	Back	190	190	24
+479	2	Back	190	190	24
+479	0	Turn	190	190	14
+479	1	Turn	190	190	14
+479	2	Turn	190	190	14
+479	0	Stop	190	190	10
+479	1	Stop	190	190	10
+479	2	Stop	190	190	10
+815	0	Start	190	190	24
+Rejected 300 challenged Starts.
+boundary grace
+after_ticks	clean	release	lift	lift_at_debounce	cases
+0	10	10	10	0	10
+1	10	0	10	0	10
+2	0	0	0	0	10
+3	0	0	0	0	10
+4	3	0	0	0	10
+5	10	0	0	0	10
+6	7	0	0	0	10
+7	0	0	0	0	10
+pause_ms	0	10	10
+pause_ms	1	0	10
+pause_ms	2	0	10
+pause_ms	100	0	10
+pause_ms	4294967296	0	10
+schedule grace
+read_us	jitter	key	seen	cases	latest_ticks
+30	0	Start	0	190	0
+31	0	Start	185	190	100
+113	0	Start	1167	1200	100
+113	1	Start	0	190	0
+113	2	Start	0	190	0
+113	0	Back	190	190	44
+113	1	Back	190	190	84
+113	2	Back	0	190	0
+113	0	Turn	190	190	34
+113	1	Turn	190	190	73
+113	2	Turn	0	190	0
+113	0	Stop	190	190	10
+113	1	Stop	190	190	11
+113	2	Stop	190	190	14
+478	0	Start	185	190	100
+479	0	Start	1200	1200	85
+479	1	Start	0	190	0
+479	2	Start	0	190	0
+479	0	Back	190	190	24
+479	1	Back	190	190	24
+479	2	Back	190	190	24
+479	0	Turn	190	190	14
+479	1	Turn	190	190	14
+479	2	Turn	190	190	14
+479	0	Stop	190	190	10
+479	1	Stop	190	190	10
+479	2	Stop	190	190	10
+815	0	Start	190	190	85
+Rejected 300 challenged Starts.
+boundary frame
+after_ticks	clean	release	lift	lift_at_debounce	cases
+0	10	10	10	0	10
+1	0	0	0	0	10
+2	0	0	0	0	10
+3	0	0	0	0	10
+4	3	0	0	0	10
+5	7	0	0	0	10
+6	0	0	0	0	10
+7	0	0	0	0	10
+pause_ms	0	10	10
+pause_ms	1	0	10
+pause_ms	2	0	10
+pause_ms	100	0	10
+pause_ms	4294967296	0	10
+schedule frame
+read_us	jitter	key	seen	cases	latest_ticks
+30	0	Start	0	190	0
+31	0	Start	0	190	0
+113	0	Start	0	1200	0
+113	1	Start	0	190	0
+113	2	Start	0	190	0
+113	0	Back	190	190	44
+113	1	Back	190	190	84
+113	2	Back	0	190	0
+113	0	Turn	190	190	34
+113	1	Turn	190	190	73
+113	2	Turn	0	190	0
+113	0	Stop	190	190	10
+113	1	Stop	190	190	11
+113	2	Stop	190	190	14
+478	0	Start	0	190	0
+479	0	Start	1173	1200	100
+479	1	Start	0	190	0
+479	2	Start	0	190	0
+479	0	Back	190	190	24
+479	1	Back	190	190	24
+479	2	Back	190	190	24
+479	0	Turn	190	190	14
+479	1	Turn	190	190	14
+479	2	Turn	190	190	14
+479	0	Stop	190	190	10
+479	1	Stop	190	190	10
+479	2	Stop	190	190	10
+815	0	Start	186	190	100
+aligned_us	479	1200	1200	38
+aligned_us	815	1200	1200	28
+Rejected 300 challenged Starts.
+Checked 280 gestures, fault and lift attacks and 17 debounce boundaries.
+shared bytes 352
+age_ms	second_after_ms	second_relative	cases	steps_relative_sum
+99	0	0	20	20
+100	0	0	20	0
+1000	0	0	20	0
+99	76	1	20	40
+100	76	1	20	20
+176	76	1	20	0
+99	76	-1	20	0
+115	114	1	20	20
+115	114	-1	20	-20
+989	988	1	20	20
+989	988	-1	20	-20
+lift_before_read_us	479	10	10
+lift_before_read_us	999	10	10
+lift_before_read_us	1000	0	10
+lift_before_read_us	1001	0	10

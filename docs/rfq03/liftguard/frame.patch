@@ -1,0 +1,13 @@
+--- a/ui_esp32.c
++++ b/ui_esp32.c
+@@ -97,0 +98 @@
++    bool start_frame;    /* Start held through debounce and a Hall observation in this poll */
+@@ -635,0 +637,3 @@
++        s_ui.start_frame = knob_polled && controls_ok && s_gate.seated && s_gate.armed &&
++                           !s_knob.pushed && !(stable & UI_BIT_BTN_START) &&
++                           !(diag_raw & UI_BIT_BTN_START);
+@@ -1003 +1007,3 @@
+-            pressed = s_link.ok && (full_now - s_link.last_good_ms) <= UI_LOST_STOP_MS &&
++            /* Reject a previous frame, including a late read after this producer stalls. */
++            pressed = s_link.ok && s_ui.start_frame && full_now == s_ui.set_ms &&
++                      full_now == s_link.last_good_ms &&

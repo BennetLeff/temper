@@ -1,0 +1,25 @@
+[
+  {
+    "description": "Clearance violation (netclass 'Default' clearance 0.1500 mm; actual 0.1058 mm)",
+    "items": [
+      {
+        "description": "Via [FAN_TACH] on F.Cu - B.Cu",
+        "pos": {
+          "x": 182.72,
+          "y": 29.3
+        },
+        "uuid": "0abc48af-92ff-40cd-9590-0d2ef3cad2cf"
+      },
+      {
+        "description": "Track [rim_buf_out] on In2.Cu, length 0.7071 mm",
+        "pos": {
+          "x": 183.3,
+          "y": 29.2
+        },
+        "uuid": "c6096a91-647e-4e67-b880-76f87aba0e10"
+      }
+    ],
+    "severity": "error",
+    "type": "clearance"
+  }
+]

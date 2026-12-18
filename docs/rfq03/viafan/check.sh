@@ -33,3 +33,5 @@ cmp grid.tsv "$here/grid.tsv"
 identity
 echo 'U308 verified both mask layers across 7845 and 31417 offsets each.'
 sh "$here/nets.sh" "$PWD/plots"
+sh "$here/../maskmoves/check.sh" "$work/routed" "$parent" "$work/joint"
+sh "$here/../registerdisk/check.sh" "$work/joint/plots" u307

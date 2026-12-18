@@ -145,9 +145,9 @@ controller	1	U269 matched the retained U254 export including every hole.
 controller	1	U269 verified shifted U4 rectangle bounds and exact-area infeasibility.
 controller	1	1cb455584f88d57978bb70bf805d1b11e42e7ae120851c369d9248c51ad59e59  ../oblong/balanced/controller.kicad_pcb
 controller	1	267e124fa756802bd3253dfaeff8fccf0648003cb20688ceafe55eca2e5f57b0  ../oblong/balanced/controller.kicad_pcb
-controller	4	minimum_nm	7290000000000	20497	20906	web=410000
+controller	7	minimum_nm	7290000000000	20497	20906	web=410000
 controller	1	U275 rejected four altered uniform Gerbers.
-controller	3	U275 rejected four altered equal Gerbers.
+controller	6	U275 rejected four altered equal Gerbers.
 controller	1	U275 verified two shaped grids on U266, all nine areas and every unchanged plot.
 readphase	2	Rejected all 300 challenged Starts
 readphase	1	stagger ticks 320..1189 Hall 183 short intervals 45
@@ -166,7 +166,7 @@ controller	1	Rejected the rear elbow with copper and drill conflicts at (182, 27
 controller	1	U280 verified rear rim return and exact drill identities.
 controller	1	U283 verified equal-area rounding, web limits and transfer geometry.
 controller	1	U288 rejected 22 moves after one RTD_SCK return gap reappeared.
-controller	2	U289 retained the three clocks, 22 RTD nets and all 524 rim samples.
+controller	3	U289 retained the three clocks, 22 RTD nets and all 524 rim samples.
 controller	1	U293 verified 22 via neighborhoods and both changed traces per via.
 controller	1	U294 verified 13 retained moves against the native board, both plots and drill records.
 controller	1	712f8d630727d0fdbbc766554b0b9bc20db2c662c8c8f8157fdf9a630befbaa2  ../oblong/balanced/controller.kicad_pcb
@@ -185,11 +185,11 @@ controller	1	U304 verified the two-axis selection and all combined via proximity
 controller	1	U298 verified In2 rim route and exact drill identities.
 controller	1	U306 matched all moved items, projected returns, drill centers and 121 proximity rows.
 controller	1	f7f0ea902bef61dc69306c4384ccf15a13cd0641d36548164d89880394e30a5c  ../oblong/balanced/controller.kicad_pcb
-controller	1	rim 1328 vias, 166 contacts, 154 paste, 12 between, 16 back apertures
+controller	4	rim 1328 vias, 166 contacts, 154 paste, 12 between, 16 back apertures
 controller	1	U307 combined the In2 rim route, 27 via moves and equal-area apertures.
 controller	1	U308 verified both mask layers across 7845 and 31417 offsets each.
 controller	1	F nominal 166, additional at 50 um 16, at 100 um 219
-controller	1	B nominal 0, additional at 50 um 0, at 100 um 0
+controller	4	B nominal 0, additional at 50 um 0, at 100 um 0
 turnguard	1	U300 verified cancellation, the post-push turn threshold and all 17 release counts.
 turnguard	1	U301 verified push-release reanchoring, staggered polling and all prior guards.
 guardbuild	2	100% tests passed out of 46
@@ -201,3 +201,56 @@ guardbuild	1	32f2c01a8ccb7087e62bc53bd1e1a9df22dd476093d1ab03a396146ea45566b0  b
 guardbuild	1	e32c4a560e9ac35824fe822485712a768792f40afc73ef4fb8ca04f4ff327852  partition_table/partition-table.bin
 guardbuild	1	U305 matched two INHIBITED turn guard builds.
 controller	1	U309 matched same-net openings at 0, 50 and 100 um, incremental pairs [166, 17, 204].
+controller	1	U312 verified rear projection through +130 um and unchanged drill identities.
+controller	1	U315 verified 32 moves, 141 proximity comparisons and projected mask shifts.
+controller	1	Verified continuous translation bounds for u307.
+controller	1	Verified continuous translation bounds for u321.
+controller	1	Verified continuous translation bounds for u325.
+controller	1	U320 verified 32 via movements, 141 proximity rows and all 524 rim samples.
+controller	1	U309 matched same-net openings at 0, 50 and 100 um, incremental pairs [166, 13, 203].
+controller	1	U321 matched the exported mask, drill and aperture checks to the 32-move prediction.
+controller	2	U324 found zero uncovered rim regions at all 524 sampled positions.
+controller	1	U323 rejected the horizontal fan via shift at 0.1058 mm.
+controller	1	U309 matched same-net openings at 0, 50 and 100 um, incremental pairs [166, 13, 202].
+controller	1	U325 verified the four relocated paste and mask openings and one shifted drill.
+controller	1	e9ae66e5ced0916c8fc00368e2fb188dc6d9b5d4b84e07377772b81c431a40c3  ../oblong/balanced/controller.kicad_pcb
+controller	1	babffb1a90606a8b35849fdb4c7e79707cf6b05834a2a4d382c0cf02d3e8c4fb  ../oblong/balanced/controller.kicad_pcb
+jitterguard	1	U318 verified release cancellation and retained the seven-tick lift counterexample.
+releasebuild	2	100% tests passed out of 46
+releasebuild	1	AddressSanitizer and UndefinedBehaviorSanitizer
+releasebuild	1	Matched two independent INHIBITED builds byte for byte.
+releasebuild	1	81d7e99aeb2fca50dcd201db4afa31bf8339133239426509b3a27d1079988e3d  induction_cooker.bin
+releasebuild	1	a2575e0302a4d9c7dab23878e0d8a60ac867b47d93aaeb74c28bc4947420c795  induction_cooker.elf
+releasebuild	1	32f2c01a8ccb7087e62bc53bd1e1a9df22dd476093d1ab03a396146ea45566b0  bootloader/bootloader.bin
+releasebuild	1	e32c4a560e9ac35824fe822485712a768792f40afc73ef4fb8ca04f4ff327852  partition_table/partition-table.bin
+releasebuild	1	U326 matched two INHIBITED raw-release builds.
+liftguard	1	U332 verified same-frame Start, aligned reads and the sub-tick lift counterexample.
+framebuild	1	Assertion failed: (button_is_pressed(BUTTON_START)), function controls, file test_ui_transport.c, line 312.
+framebuild	1	98% tests passed, 1 tests failed out of 46
+framebuild	1	U340 rejected the same-frame trial on the unchanged Start assertion, 45/46 host tests passed.
+freshstart	1	U343 verified two unchanged transport replays and the 100 us Start expiry boundary.
+controller	1	U329 verified 12 rear route trials on the U324 plane and the five predicted trace changes.
+controller	1	U335 verified R86.1 exposure, mask diameter scenarios and locked-via limits.
+controller	1	U336 verified 568 clear samples, one shifted drill and three revised rim vertices.
+controller	1	47f8a210bd9e2c7e9d3785eaeb38f000978c73446dbaa1c8c6544269e6d6f39c  ../oblong/balanced/controller.kicad_pcb
+controller	1	F nominal 166, additional at 50 um 11, at 100 um 212
+controller	1	U309 matched same-net openings at 0, 50 and 100 um, incremental pairs [166, 12, 202].
+controller	1	U337 verified unchanged paste and mask, one shifted drill and the predicted registration envelope.
+controller	1	U338 reproduced all 343 owner placements and matched U325 to U337.
+controller	1	U339 verified twelve placement changes, eight face changes and three rejected substitutions.
+demandbuild	2	100% tests passed out of 46
+demandbuild	1	AddressSanitizer and UndefinedBehaviorSanitizer
+demandbuild	1	Matched two independent INHIBITED builds byte for byte.
+demandbuild	1	08358402dd5ac25d9ce8d7c63ce9b86bb111adcf32e78588276821c73307b224  induction_cooker.bin
+demandbuild	1	9e0b649bb35c6dc5891bc7d25308b313a1314b95227edea3e78b91e26550a333  induction_cooker.elf
+demandbuild	1	32f2c01a8ccb7087e62bc53bd1e1a9df22dd476093d1ab03a396146ea45566b0  bootloader/bootloader.bin
+demandbuild	1	e32c4a560e9ac35824fe822485712a768792f40afc73ef4fb8ca04f4ff327852  partition_table/partition-table.bin
+demandbuild	1	U344 matched two INHIBITED demand-sampling builds.
+agebuild	2	100% tests passed out of 46
+agebuild	1	AddressSanitizer and UndefinedBehaviorSanitizer
+agebuild	1	Matched two independent INHIBITED builds byte for byte.
+agebuild	1	ef3c9f193b6068590b61a618d219e93625053a2241970fc9a44b49433f347e4e  induction_cooker.bin
+agebuild	1	b972de2fa4bc20e49ce190fe962deef0337617fbfc40d5f5e9b40bb6deddc595  induction_cooker.elf
+agebuild	1	32f2c01a8ccb7087e62bc53bd1e1a9df22dd476093d1ab03a396146ea45566b0  bootloader/bootloader.bin
+agebuild	1	e32c4a560e9ac35824fe822485712a768792f40afc73ef4fb8ca04f4ff327852  partition_table/partition-table.bin
+agebuild	1	U345 matched two INHIBITED age-bounded builds.

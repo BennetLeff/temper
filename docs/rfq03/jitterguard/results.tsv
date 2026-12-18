@@ -1,0 +1,168 @@
+stagger ticks 320..1189 Hall 183 short intervals 45
+us	jitter	key	seen	cases	latest_first_ticks	after_release
+30	2	Start	0	70	0	0
+30	2	Back	0	70	0	0
+30	2	Turn	0	70	0	0
+30	2	Stop	70	70	10	0
+31	2	Start	0	70	0	0
+31	2	Back	0	70	0	0
+31	2	Turn	0	70	0	0
+31	2	Stop	70	70	14	0
+113	0	Start	70	70	44	0
+113	0	Back	70	70	44	0
+113	0	Turn	70	70	32	0
+113	0	Stop	70	70	10	0
+113	1	Start	70	70	84	0
+113	1	Back	70	70	84	0
+113	1	Turn	70	70	71	0
+113	1	Stop	70	70	11	0
+113	2	Start	0	1200	0	0
+113	2	Back	0	1200	0	0
+113	2	Turn	0	1200	0	0
+113	2	Stop	1200	1200	14	0
+113	3	Start	0	70	0	0
+113	3	Back	0	70	0	0
+113	3	Turn	0	70	0	0
+113	3	Stop	70	70	14	0
+478	2	Start	0	70	0	0
+478	2	Back	0	70	0	0
+478	2	Turn	0	70	0	0
+478	2	Stop	70	70	14	0
+479	2	Start	70	70	24	0
+479	2	Back	70	70	24	0
+479	2	Turn	70	70	13	0
+479	2	Stop	70	70	10	0
+911	2	Start	70	70	24	0
+911	2	Back	70	70	24	0
+911	2	Turn	70	70	13	0
+911	2	Stop	70	70	10	0
+Rejected all 300 challenged Starts
+six ticks 320..1189 Hall 149 short intervals 0
+us	jitter	key	seen	cases	latest_first_ticks	after_release
+30	2	Start	0	70	0	0
+30	2	Back	0	70	0	0
+30	2	Turn	0	70	0	0
+30	2	Stop	70	70	10	0
+31	2	Start	70	70	84	0
+31	2	Back	70	70	84	0
+31	2	Turn	70	70	73	0
+31	2	Stop	70	70	12	0
+113	0	Start	70	70	34	0
+113	0	Back	70	70	34	0
+113	0	Turn	70	70	22	0
+113	0	Stop	70	70	10	0
+113	1	Start	70	70	44	0
+113	1	Back	70	70	44	0
+113	1	Turn	70	70	33	0
+113	1	Stop	70	70	12	0
+113	2	Start	1160	1200	114	14
+113	2	Back	1160	1200	114	14
+113	2	Turn	1159	1200	102	0
+113	2	Stop	1200	1200	12	0
+113	3	Start	0	70	0	0
+113	3	Back	0	70	0	0
+113	3	Turn	0	70	0	0
+113	3	Stop	70	70	12	0
+478	2	Start	70	70	84	0
+478	2	Back	70	70	84	0
+478	2	Turn	70	70	73	0
+478	2	Stop	70	70	12	0
+479	2	Start	70	70	24	0
+479	2	Back	70	70	24	0
+479	2	Turn	70	70	15	0
+479	2	Stop	70	70	10	0
+911	2	Start	70	70	24	0
+911	2	Back	70	70	24	0
+911	2	Turn	70	70	15	0
+911	2	Stop	70	70	10	0
+Rejected all 300 challenged Starts
+seven ticks 320..1189 Hall 124 short intervals 0
+us	jitter	key	seen	cases	latest_first_ticks	after_release
+30	2	Start	0	70	0	0
+30	2	Back	0	70	0	0
+30	2	Turn	0	70	0	0
+30	2	Stop	70	70	10	0
+31	2	Start	70	70	64	0
+31	2	Back	70	70	64	0
+31	2	Turn	70	70	53	0
+31	2	Stop	70	70	14	0
+113	0	Start	70	70	34	0
+113	0	Back	70	70	34	0
+113	0	Turn	70	70	24	0
+113	0	Stop	70	70	10	0
+113	1	Start	70	70	34	0
+113	1	Back	70	70	34	0
+113	1	Turn	70	70	25	0
+113	1	Stop	70	70	11	0
+113	2	Start	1200	1200	84	0
+113	2	Back	1200	1200	84	0
+113	2	Turn	1200	1200	73	0
+113	2	Stop	1200	1200	14	0
+113	3	Start	0	70	0	0
+113	3	Back	0	70	0	0
+113	3	Turn	0	70	0	0
+113	3	Stop	70	70	14	0
+478	2	Start	70	70	64	0
+478	2	Back	70	70	64	0
+478	2	Turn	70	70	53	0
+478	2	Stop	70	70	14	0
+479	2	Start	70	70	24	0
+479	2	Back	70	70	24	0
+479	2	Turn	70	70	16	0
+479	2	Stop	70	70	10	0
+911	2	Start	70	70	24	0
+911	2	Back	70	70	24	0
+911	2	Turn	70	70	16	0
+911	2	Stop	70	70	10	0
+Rejected all 300 challenged Starts
+guard stagger control
+after_ticks	release_hits	fresh	lift_hits	cases
+1	10	10	10	10
+2	10	10	10	10
+3	10	10	10	10
+4	10	10	7	10
+5	10	10	0	10
+6	10	10	0	10
+7	10	10	0	10
+guard stagger fixed
+after_ticks	release_hits	fresh	lift_hits	cases
+1	0	10	10	10
+2	0	10	10	10
+3	0	10	10	10
+4	0	10	7	10
+5	0	10	0	10
+6	0	10	0	10
+7	0	10	0	10
+guard seven control
+after_ticks	release_hits	fresh	lift_hits	cases
+1	10	10	10	10
+2	10	10	10	10
+3	10	10	10	10
+4	10	10	10	10
+5	10	10	10	10
+6	10	10	10	10
+7	10	10	0	10
+guard seven fixed
+after_ticks	release_hits	fresh	lift_hits	cases
+1	0	10	10	10
+2	0	10	10	10
+3	0	10	10	10
+4	0	10	10	10
+5	0	10	10	10
+6	0	10	10	10
+7	0	10	0	10
+Replayed all 280 guarded gestures at seven-tick intervals.
+Replayed 17 release lengths for Back, Stop and failed GPIO.
+shared bytes 352
+age_ms	second_after_ms	second_relative	cases	steps_relative_sum
+99	0	0	20	20
+100	0	0	20	0
+1000	0	0	20	0
+99	77	1	20	40
+100	77	1	20	20
+177	77	1	20	0
+99	77	-1	20	0
+106	105	1	20	20
+106	105	-1	20	-20
+995	994	1	20	20
+995	994	-1	20	-20

@@ -12,7 +12,7 @@ printf 'hardware-baseline-check:\n\t@test ! -f stop\n' > Makefile
 echo 'test "$1" = --board && test "$2" = hardware/native21-stage15b/section.kicad_pcb' > scripts/check_hardware_baseline.sh
 cp "$here/local.sh" suites
 cp -R "$here/receipts" suites/
-for task in coverage/check.sh native/power.sh integration/check.sh routing/check.sh trunk/check.sh placement/check.sh margins/check.sh mounts/check.sh extended.sh fasteners/check.sh matching/check.sh tapfit/check.sh seat/check.sh input/check.sh phasefit/check.sh expiry/check.sh polling/check.sh turntime/check.sh turntime/build.sh readphase/check.sh drift/check.sh phasebuild/check.sh earlyread/check.sh turnguard/check.sh cancelbuild/check.sh guardbuild/check.sh samplebuild/check.sh queuebuild/check.sh stack/check.sh availability/check.sh shortages/check.sh fieldcheck/check.sh j4hold/phase.sh check.sh verify-ui.sh;do
+for task in coverage/check.sh native/power.sh integration/check.sh routing/check.sh trunk/check.sh placement/check.sh margins/check.sh mounts/check.sh extended.sh fasteners/check.sh matching/check.sh tapfit/check.sh seat/check.sh input/check.sh phasefit/check.sh expiry/check.sh polling/check.sh turntime/check.sh turntime/build.sh readphase/check.sh drift/check.sh phasebuild/check.sh earlyread/check.sh turnguard/check.sh cancelbuild/check.sh guardbuild/check.sh jitterguard/check.sh liftguard/check.sh framebuild/check.sh freshstart/check.sh releasebuild/check.sh demandbuild/check.sh agebuild/check.sh samplebuild/check.sh queuebuild/check.sh stack/check.sh availability/check.sh shortages/check.sh fieldcheck/check.sh j4hold/phase.sh check.sh verify-ui.sh;do
     mkdir -p "suites/$(dirname "$task")"
     cat >"suites/$task" <<'FIXTURE'
 set -eu
@@ -49,7 +49,7 @@ run(){
     sh suites/local.sh "$work" "$@" >run.log 2>&1
 }
 run standard
-test "$(grep -c 'pass$' standard/status.tsv)" = 28
+test "$(grep -c 'pass$' standard/status.tsv)" = 32
 test ! -f standard/images.log
 test ! -f standard/samplebuild.log
 test ! -f standard/queuebuild.log
@@ -57,9 +57,12 @@ test ! -f standard/timetarget.log
 test ! -f standard/phasebuild.log
 test ! -f standard/cancelbuild.log
 test ! -f standard/guardbuild.log
+test ! -f standard/releasebuild.log
+test ! -f standard/demandbuild.log
+test ! -f standard/agebuild.log
 if run standard;then exit 1;fi
 run targets --images
-test "$(grep -c 'pass$' targets/status.tsv)" = 36
+test "$(grep -c 'pass$' targets/status.tsv)" = 43
 export RFQ03_PARALLEL=1
 run parallel --images
 cmp targets/status.tsv parallel/status.tsv
@@ -75,6 +78,33 @@ cp targets/cancelbuild.log parallel/
 cp parallel/cancelbuild.log parallel/guardbuild.log
 audit_changed "guardbuild:"
 cp targets/guardbuild.log parallel/
+cp parallel/guardbuild.log parallel/releasebuild.log
+audit_changed "releasebuild:"
+cp targets/releasebuild.log parallel/
+sed -i.bak "/^U324 found/d" parallel/controller.log
+audit_changed "controller:"
+cp targets/controller.log parallel/
+sed -i.bak "/^U318 verified/d" parallel/jitterguard.log
+audit_changed "jitterguard:"
+cp targets/jitterguard.log parallel/
+sed -i.bak "/^U332 /d" parallel/liftguard.log
+audit_changed "liftguard:"
+cp targets/liftguard.log parallel/
+sed -i.bak "/^U340 /d" parallel/framebuild.log
+audit_changed "framebuild:"
+cp targets/framebuild.log parallel/
+sed -i.bak "/^U343 /d" parallel/freshstart.log
+audit_changed "freshstart:"
+cp targets/freshstart.log parallel/
+sed -i.bak "/^U344 /d" parallel/demandbuild.log
+audit_changed "demandbuild:"
+cp targets/demandbuild.log parallel/
+sed -i.bak "/^U345 /d" parallel/agebuild.log
+audit_changed "agebuild:"
+cp targets/agebuild.log parallel/
+sed -i.bak "/^U339 /d" parallel/controller.log
+audit_changed "controller:"
+cp targets/controller.log parallel/
 sed -i.bak "/^U308 verified/d" parallel/controller.log
 audit_changed "controller:"
 cp targets/controller.log parallel/
@@ -124,7 +154,7 @@ echo 'power	pass' >>parallel/status.tsv
 audit_changed 'duplicate suite'
 touch suites/routing/check.sh.fail
 if run negative --images;then exit 1;fi
-awk '$1=="routing" && $2=="fail"{fail++} $1=="images" && $2=="pass"{after++} END{exit !(fail==1 && after==1 && NR==37)}' negative/status.tsv
+awk '$1=="routing" && $2=="fail"{fail++} $1=="images" && $2=="pass"{after++} END{exit !(fail==1 && after==1 && NR==44)}' negative/status.tsv
 (cd negative; shasum -a 256 --quiet -c checks.sha256)
 echo changed >>negative/images.log
 if (cd negative; shasum -a 256 --quiet -c checks.sha256) >/dev/null 2>&1;then exit 1;fi
