@@ -1,0 +1,13 @@
+delay_ns	path	ready_first	tie	guard_first
+510	both	0	0	65750
+510	dis_bypassed	0	0	65750
+510	mask_bypassed	0	0	65750
+750	both	0	0	65750
+750	dis_bypassed	0	0	65750
+750	mask_bypassed	0	0	65750
+900	both	20264	286	45200
+900	dis_bypassed	34000	250	31500
+900	mask_bypassed	39187	263	26300
+1100	both	65750	0	0
+1100	dis_bypassed	65750	0	0
+1100	mask_bypassed	65750	0	0
