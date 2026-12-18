@@ -1,0 +1,28 @@
+#!/bin/sh
+# Keep the U137 runner pinned. Append these dependent checks before cleanup.
+set -eu
+export LC_ALL=C
+review=$(cd "$(dirname "$0")" && pwd)
+export review
+root=$(cd "${1:?original Temper root}" && pwd)
+identity(){
+    for dir in stencil offset/chassis assembly webs rtd j3fit combined registration rear backvias; do
+        (cd "$review/$dir"; shasum -a 256 --quiet -c results.sha256)
+    done
+    (cd "$review/backvias"; shasum -a 256 --quiet -c cad.sha256)
+}
+identity
+runner=$(mktemp)
+trap 'rm -f "$runner"' EXIT
+# shellcheck disable=SC2016
+sed -e 's@^returns=.*@returns="$review/returns"@' \
+    -e '/^END_OFFSET$/i\
+sh "$review/stencil/audit.sh" "$root"\
+sh "$review/j7/locate.sh"\
+sh "$review/offset/chassis/measure.sh" "$root"\
+sh "$review/controller-trials.sh" "$root"
+' "$review/returns/check.sh" >"$runner"
+# shellcheck disable=SC2016
+grep -Fqx 'sh "$review/controller-trials.sh" "$root"' "$runner"
+sh "$runner" "$root" --offset
+identity

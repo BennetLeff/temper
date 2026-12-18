@@ -1,0 +1,8 @@
+R8 U34.6 mask -0.025000 mm, copper and paste 0.025000 mm
+R8 1326 vias, 196 contacts, 184 paste, 12 between, 0 back apertures
+trial U34.6 mask -0.025000 mm, copper and paste 0.025000 mm
+trial 1328 vias, 198 contacts, 186 paste, 12 between, 16 back apertures
+moved U34.6 mask 0.131215 mm, copper and paste 0.181215 mm
+moved 1328 vias, 198 contacts, 186 paste, 12 between, 16 back apertures
+j7 U34.6 mask 0.131215 mm, copper and paste 0.181215 mm
+j7 1328 vias, 197 contacts, 185 paste, 12 between, 16 back apertures

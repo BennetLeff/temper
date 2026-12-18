@@ -10,6 +10,7 @@ case $# in
     *) exit 2;;
 esac
 : "${KICAD_DEV_CLI:?pinned KiCad 10.99 CLI required}"
+case ${RFQ03_PARALLEL:-0} in 0|1) ;; *) exit 2;; esac
 mkdir "$out"
 out=$(cd "$out" && pwd)
 cd "$here"
@@ -18,8 +19,6 @@ identity(){
     sh scripts/check_hardware_baseline.sh --board hardware/native21-stage15b/section.kicad_pcb)
 }
 identity
-result=0
-printf 'suite\tstatus\n' >"$out/status.tsv"
 run(){
     name=$1
     shift
@@ -29,25 +28,57 @@ run(){
     else
         state=fail
         tail -12 "$out/$name.log" >&2
-        result=1
     fi
-    printf '%s\t%s\n' "$name" "$state" | tee -a "$out/status.tsv"
+    printf '%s\t%s\n' "$name" "$state" | tee -a "$out/$batch.tsv"
 }
-run coverage coverage/check.sh "$root" --full
-run power native/power.sh "$root" --fresh
-run integration integration/check.sh "$root"
-run routing routing/check.sh "$root"
-run harness trunk/check.sh "$root" --full
-run front placement/check.sh "$root" --full
-run margins margins/check.sh "$root" --full
-run controller offset/chassis/check.sh "$root"
-export RFQ03_SANITIZE=1
-run offline check.sh "$root"
-if test "$images" = 1;then
-    unset RFQ03_SANITIZE
-    run images verify-ui.sh "$root" --images
+collect(){
+    batch=$1
+    case $batch in
+        controller) run controller extended.sh "$root";;
+        power) run power native/power.sh "$root" --fresh;;
+        independent)
+            run coverage coverage/check.sh "$root" --full
+            run integration integration/check.sh "$root"
+            run routing routing/check.sh "$root"
+            run harness trunk/check.sh "$root" --full
+            run front placement/check.sh "$root" --full
+            run margins margins/check.sh "$root" --full
+            run mounts mounts/check.sh "$root"
+            run fasteners fasteners/check.sh "$root"
+            run availability availability/check.sh "$root"
+            run shortages shortages/check.sh "$root"
+            run phase j4hold/phase.sh "$root"
+            export RFQ03_SANITIZE=1
+            run offline check.sh "$root"
+            if test "$images" = 1;then
+                unset RFQ03_SANITIZE
+                run images verify-ui.sh "$root" --images
+                export RFQ03_SANITIZE=1
+                run trial verify-ui.sh "$root" --trial-images
+            fi
+            ;;
+    esac
+}
+if test "${RFQ03_PARALLEL:-0}" = 1;then
+    collect power & power_pid=$!
+    collect controller & controller_pid=$!
+    collect independent & other_pid=$!
+    failed=0
+    for pid in "$power_pid" "$controller_pid" "$other_pid";do
+        wait "$pid" || failed=1
+    done
+    test "$failed" = 0 || exit 1
+else
+    for group in power controller independent; do collect "$group"; done
 fi
 identity
-(cd "$out";LC_ALL=C shasum -a 256 status.tsv ./*.log >checks.sha256)
+cd "$out"
+printf 'suite\tstatus\n' >status.tsv
+cat power.tsv controller.tsv independent.tsv >>status.tsv
+LC_ALL=C shasum -a 256 ./*.tsv ./*.log >checks.sha256
 echo "Local checks only. The route to hardware release remains blocked."
-exit "$result"
+if test "$images" = 1; then
+    sh "$here/receipts/check.sh" "$out" --images
+else
+    sh "$here/receipts/check.sh" "$out"
+fi

@@ -1,0 +1,39 @@
+--- a/project.py
++++ b/project.py
+@@ -33,6 +33,12 @@
+             and strokes == Path(case, "artwork", "all-strokes.txt").read_text().splitlines()
+         )
+     one, four = plane(b, k.In1_Cu), plane(b, k.In4_Cu)
++    if case == "balanced":
++        with Path("map.txt").open("w") as out:
++            for v in b.GetTracks():
++                if isinstance(v, k.PCB_VIA):
++                    p = v.GetPosition()
++                    print("via", v.GetNetname(), p.x, p.y, int(one.Contains(p) and four.Contains(p)), file=out)
+     misses = []
+     for net in analog + ["UI_SCK", "RTD_SCK", "J7_SCK"]:
+         for layer in (k.F_Cu, k.In2_Cu, k.In3_Cu, k.B_Cu):
+@@ -48,6 +54,8 @@
+                 item = outer["project"](b, four, net, layer)
+             rows.append("\t".join(map(str, (case, net, b.GetLayerName(layer), *item))))
++            if case == "balanced":
++                assert all(float(cell)==0 for cell in item[2:]), (net, layer, item)
+             if net in analog or net == "UI_SCK":
+                 assert item[2] == 0 and float(item[3]) == 0
+                 if any(float(v) != 0 for v in item[4:]):
+                     misses.append((net, b.GetLayerName(layer)))
+@@ -56,6 +64,13 @@
+     for radius, _, _, sites, pairs in supply["compare"](b):
+         if case == "complete":
+             reference[radius] = (sites, pairs)
+-        assert (sites, pairs) == reference[radius], radius
++        else:
++            before, links = reference[radius]
++            assert before <= sites and links <= pairs, radius
++            added = {(192200000, 33600000)} if radius in (250, 300, 350, 400) else set()
++            assert sites - before == added, radius
++            assert len(pairs - links) == {250: 12, 300: 3}.get(radius, 0), radius
++            assert all(added.intersection(pair) for pair in pairs - links)
++            print(radius, len(sites), len(pairs), len(added), len(pairs-links), sep="\t")
+ assert len(reference) == 14 and len(reference[0][1]) == 7070
+ Path("post/planes.tsv").write_text("\n".join(rows) + "\n")

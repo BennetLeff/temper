@@ -1,0 +1,16 @@
+23,25c23,25
+< combined	B	Paste	25000	4	4	0	0	0	0	0	4
+< combined	B	Paste	50000	4	4	0	0	0	0	0	4
+< combined	B	Paste	75000	4	4	1	1	1	0	0	1
+---
+> combined	B	Paste	25000	4	4	0	0	0	0	0	1
+> combined	B	Paste	50000	4	4	0	0	0	0	0	1
+> combined	B	Paste	75000	4	4	0	0	0	0	0	1
+33,35c33,35
+< combined	B	Mask	25000	4	4	0	0	0	0	0	4
+< combined	B	Mask	50000	4	4	0	0	0	0	0	4
+< combined	B	Mask	75000	4	4	1	1	1	0	0	1
+---
+> combined	B	Mask	25000	4	4	0	0	0	0	0	1
+> combined	B	Mask	50000	4	4	0	0	0	0	0	1
+> combined	B	Mask	75000	4	4	0	0	0	0	0	1

@@ -5,7 +5,11 @@ export LC_ALL=C PYTHONDONTWRITEBYTECODE=1
 here=$(cd "$(dirname "$0")" && pwd)
 src=$(cd "$here/../.." && pwd)
 root=$(cd "$1" && pwd)
-case $# in 1) ;; 2) test "$2" = --images ;; *) exit 2 ;; esac
+case "$#:${2-}" in
+    1:|2:--images) hashes="$here/images.sha256";;
+    2:--trial-images) hashes="$here/firmware-audit/images.sha256";;
+    *) exit 2;;
+esac
 c="$root/worktrees/ctrl-c51/zapote"
 fw="$root/worktrees/fw-unified/firmware"
 p="$root/worktrees/ps-unified/zapote/power-stage-120v"
@@ -44,13 +48,23 @@ git -C "$src" show "$base:firmware/main/state_handlers.c" > "$work/base-handlers
 git merge-file -p main/state_handlers.c "$work/base-handlers.c" "$src/firmware/main/state_handlers.c" > "$work/merged.c"
 cp "$work/merged.c" main/state_handlers.c
 shasum -a 256 --quiet -c "$here/integrated.sha256"
+for audit in firmware-audit j4hold; do
+  (cd "$here/$audit" && shasum -a 256 --quiet -c results.sha256)
+done
+sh "$here/firmware-audit/check.sh" "$PWD"
 # This host comparison patches a private copy. Keep the verified U47 source intact.
 sh "$here/protection/reset.sh" "$PWD"
 sh "$here/history/check.sh" "$PWD"
+sh "$here/j4hold/check.sh" "$root" "$PWD"
 echo 'U41 readback control'
 sh "$here/u41/controls.sh" "$PWD"
 echo 'Revised R8 readback'
 sh "$here/pairing/sample.sh" "$PWD"
+if test "${2-}" = --trial-images; then
+  echo 'Disposable UI freshness trial. Keep the R8 inhibition guard.'
+  shasum -a 256 --quiet -c "$here/integrated.sha256"
+  (cd main/platform && patch -s -F0 -p1 -i "$here/firmware-audit/back.patch")
+fi
 cd ..
 cmake -S fw/test -B host > conf.log 2>&1 || { tail -25 conf.log; exit 1; }
 cmake --build host -j4 > build.log 2>&1 || { tail -25 build.log; exit 1; }
@@ -84,7 +98,7 @@ if test "$#" = 2; then
      for symbol in power_bias_step platform_permit_step platform_bias_idle_step platform_bias_lost_step s_cs_fault s_qual_guard ui_qual_recover_locked exp_transaction platform_debounce_released tmp122_svc_get; do
        grep -Eq " [TtbB] $symbol$" symbols
      done
-     shasum -a 256 -c "$here/images.sha256")
+     shasum -a 256 -c "$hashes")
   done
   for artifact in induction_cooker.bin induction_cooker.elf bootloader/bootloader.bin partition_table/partition-table.bin; do
     cmp first/temper-images.*/INHIBITED/"$artifact" second/temper-images.*/INHIBITED/"$artifact"

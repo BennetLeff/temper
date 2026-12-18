@@ -1,0 +1,54 @@
+suite	count	expected_line
+power	1	s57-legend fresh run 1 passed
+power	1	s57-combined fresh run 1 passed
+power	1	s57-combined fresh run 2 passed
+power	1	s57-combined fresh run 3 passed
+power	1	stage15b-study fresh run 1 passed
+power	1	stage15b-study fresh run 2 passed
+power	1	stage15b-study fresh run 3 passed
+power	1	stage15b-study verified
+controller	1	J3 placement, control, copper, drill, stencil and STEP checks reproduced.
+controller	1	Combined return projection, mask, paste and R43 overlay reproduced.
+controller	1	Backside branches, clock returns, supply pairs, drill centers and 193 front contacts verified.
+controller	1	Lateral STEP displacements, diagonal failure control, U141 budget and R43 overlay reproduced.
+controller	1	j7 1328 vias, 193 contacts, 181 paste, 12 between, 16 back apertures
+controller	1	Reproduced 736 web combinations and 32 cut sites. Supplier review required.
+controller	1	Controller trials reproduced. No placement, panel or assembly release.
+coverage	1	18 fresh DRC and parity reports verified. Power DRC is a separate check.
+coverage	1	Coverage replay complete. No board selection, fit approval or release.
+integration	1	BLOCKED: J4 pin 1, stage15b PS1 15 V output vs R8-VIA BIAS_GOOD input. No pairing.
+integration	1	Rejected 96 J4 mutations and seven role, path, label or fitted-part mutations.
+integration	1	Engineering replay only. No revision, wiring, order or power release.
+routing	1	Three matching refill round trips. Five altered geometry and plot records rejected.
+harness	1	146 records, 207 pairs, 13 poses. Wire packing 3.048 / 4.378 mm. Connector holds reproduced.
+harness	1	HOLD. Nominal layout and lead sensitivity study only.
+front	1	HOLD. Disconnected fit study. No fabrication outputs.
+margins	1	HOLD. Trial geometry only. Verify tolerances, analog routing, shifted mounts and assembly.
+mounts	1	Ten two-sided mounting courtyards verified on disposable copies. Original boards unchanged.
+fasteners	1	Reproduced the H3 pattern conflict, conditional tap trial and H5 bearing screen. Both engineering holds remain.
+availability	1	119 BOM rows, 396 references, 1,147 fitted. 20 live and 90 daily codes replayed. Nine controls passed.
+shortages	1	25 pins across three Gerber layers, two exact order codes, six controls passed.
+phase	1	R8 phase path verified on 47 pins in both exports and 12 order identities including s57 U22/U23.
+phase	1	Rejected five changes to the phase path and part records.
+offline	0	Disposable UI freshness trial. Keep the R8 inhibition guard.
+offline	1	RFQ 03 offline replay passed. Stage15b to R8-VIA J4 remains BLOCKED. Physical and supplier checks remain open.
+offline	2	100% tests passed out of 46
+offline	1	UI replay passed. No flash, order, or physical qualification.
+offline	1	AddressSanitizer and UndefinedBehaviorSanitizer
+images	0	Disposable UI freshness trial. Keep the R8 inhibition guard.
+images	1	100% tests passed out of 46
+images	1	UI replay passed. No flash, order, or physical qualification.
+images	2	induction_cooker.bin: OK
+images	2	induction_cooker.elf: OK
+images	2	bootloader/bootloader.bin: OK
+images	2	partition_table/partition-table.bin: OK
+images	1	Matched two independent INHIBITED builds byte for byte.
+trial	1	Disposable UI freshness trial. Keep the R8 inhibition guard.
+trial	2	100% tests passed out of 46
+trial	1	UI replay passed. No flash, order, or physical qualification.
+trial	1	AddressSanitizer and UndefinedBehaviorSanitizer
+trial	2	induction_cooker.bin: OK
+trial	2	induction_cooker.elf: OK
+trial	2	bootloader/bootloader.bin: OK
+trial	2	partition_table/partition-table.bin: OK
+trial	1	Matched two independent INHIBITED builds byte for byte.

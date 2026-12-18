@@ -1,0 +1,78 @@
+27,31c27,31
+< combined	B	Paste	C45.1	215925000	21571000	rtd_force_n	215000000	21000000	selv_gnd	different	0.395092	0
+< combined	B	Paste	C45.2	217475000	21571000	selv_gnd	218000000	21000000	selv_gnd	same	0.064364	0
+< combined	B	Paste	C44.1	210450000	21571000	rtd_sense_n_ext	209000000	21000000	selv_gnd	different	0.891359	0
+< combined	B	Paste	C44.2	212000000	21571000	selv_gnd	212000000	21000000	selv_gnd	same	-0.054000	0
+< combined	B	Paste	C44.2	212000000	21571000	selv_gnd	212470000	24220000	selv_gnd	same	2.036478	0
+---
+> combined	B	Paste	C45.1	215925000	21610000	rtd_force_n	215000000	21000000	selv_gnd	different	0.412147	0
+> combined	B	Paste	C45.2	217475000	21610000	selv_gnd	218000000	21000000	selv_gnd	same	0.093615	0
+> combined	B	Paste	C44.1	210450000	21610000	rtd_sense_n_ext	209000000	21000000	selv_gnd	different	0.901803	0
+> combined	B	Paste	C44.2	212000000	21610000	selv_gnd	212000000	21000000	selv_gnd	same	-0.015000	0
+> combined	B	Paste	C44.2	212000000	21610000	selv_gnd	212470000	24220000	selv_gnd	same	1.997683	0
+34,44c34,44
+< combined	B	Paste	D3.1	209630000	25352000	rtd_sense_p_ext	209696000	26430000	RTD_SCK	different	0.578000	0
+< combined	B	Paste	D3.2	211030000	25352000	selv_gnd	210000000	24300000	selv_gnd	same	0.924869	0
+< combined	B	Paste	C42.1	204550000	21571000	rtd_force_p	206000000	21000000	selv_gnd	different	0.891359	0
+< combined	B	Paste	C42.2	203000000	21571000	selv_gnd	203000000	21000000	selv_gnd	same	-0.054000	0
+< combined	B	Paste	C42.2	203000000	21571000	selv_gnd	203000000	24000000	selv_gnd	same	1.804000	0
+< combined	B	Paste	C43.1	207450000	21571000	rtd_sense_p_ext	206000000	21000000	selv_gnd	different	0.891359	0
+< combined	B	Paste	C43.2	209000000	21571000	selv_gnd	209000000	21000000	selv_gnd	same	-0.054000	0
+< combined	B	Paste	C43.2	209000000	21571000	selv_gnd	210000000	24300000	selv_gnd	same	2.222319	0
+< combined	B	Paste	D5.1	215720000	25212000	rtd_force_n	214600000	25500000	rtd_force_n	same	0.673984	0
+< combined	B	Paste	D5.2	217120000	25212000	selv_gnd	217400000	25250000	selv_gnd	same	-0.170000	1
+< combined	B	Paste	D5.2	217120000	25212000	selv_gnd	215900000	27100000	rtd_pan.adc-sclk	different	1.698560	0
+---
+> combined	B	Paste	D3.1	209630000	25474000	rtd_sense_p_ext	208600000	25400000	rtd_sense_n_ext	different	0.580000	0
+> combined	B	Paste	D3.2	211030000	25474000	selv_gnd	210000000	24300000	selv_gnd	same	1.012660	0
+> combined	B	Paste	C42.1	204550000	21610000	rtd_force_p	206000000	21000000	selv_gnd	different	0.901803	0
+> combined	B	Paste	C42.2	203000000	21610000	selv_gnd	203000000	21000000	selv_gnd	same	-0.015000	0
+> combined	B	Paste	C42.2	203000000	21610000	selv_gnd	203000000	24000000	selv_gnd	same	1.765000	0
+> combined	B	Paste	C43.1	207450000	21610000	rtd_sense_p_ext	206000000	21000000	selv_gnd	different	0.901803	0
+> combined	B	Paste	C43.2	209000000	21610000	selv_gnd	209000000	21000000	selv_gnd	same	-0.015000	0
+> combined	B	Paste	C43.2	209000000	21610000	selv_gnd	210000000	24300000	selv_gnd	same	2.185122	0
+> combined	B	Paste	D5.1	215720000	25257000	rtd_force_n	214650000	25525000	rtd_force_n	same	0.622510	0
+> combined	B	Paste	D5.2	217120000	25257000	selv_gnd	217400000	25250000	selv_gnd	same	-0.170000	1
+> combined	B	Paste	D5.2	217120000	25257000	selv_gnd	215900000	27100000	rtd_pan.adc-sclk	different	1.660701	0
+46,51c46,51
+< combined	B	Paste	D4.2	213840000	25432000	selv_gnd	214600000	25500000	rtd_force_n	different	0.310000	0
+< combined	B	Mask	C45.1	215925000	21571000	rtd_force_n	215000000	21000000	selv_gnd	different	0.395092	0
+< combined	B	Mask	C45.2	217475000	21571000	selv_gnd	218000000	21000000	selv_gnd	same	0.064364	0
+< combined	B	Mask	C44.1	210450000	21571000	rtd_sense_n_ext	209000000	21000000	selv_gnd	different	0.891359	0
+< combined	B	Mask	C44.2	212000000	21571000	selv_gnd	212000000	21000000	selv_gnd	same	-0.054000	0
+< combined	B	Mask	C44.2	212000000	21571000	selv_gnd	212470000	24220000	selv_gnd	same	2.036478	0
+---
+> combined	B	Paste	D4.2	213840000	25432000	selv_gnd	214650000	25525000	rtd_force_n	different	0.360000	0
+> combined	B	Mask	C45.1	215925000	21610000	rtd_force_n	215000000	21000000	selv_gnd	different	0.412147	0
+> combined	B	Mask	C45.2	217475000	21610000	selv_gnd	218000000	21000000	selv_gnd	same	0.093615	0
+> combined	B	Mask	C44.1	210450000	21610000	rtd_sense_n_ext	209000000	21000000	selv_gnd	different	0.901803	0
+> combined	B	Mask	C44.2	212000000	21610000	selv_gnd	212000000	21000000	selv_gnd	same	-0.015000	0
+> combined	B	Mask	C44.2	212000000	21610000	selv_gnd	212470000	24220000	selv_gnd	same	1.997683	0
+54,64c54,64
+< combined	B	Mask	D3.1	209630000	25352000	rtd_sense_p_ext	209696000	26430000	RTD_SCK	different	0.578000	0
+< combined	B	Mask	D3.2	211030000	25352000	selv_gnd	210000000	24300000	selv_gnd	same	0.924869	0
+< combined	B	Mask	C42.1	204550000	21571000	rtd_force_p	206000000	21000000	selv_gnd	different	0.891359	0
+< combined	B	Mask	C42.2	203000000	21571000	selv_gnd	203000000	21000000	selv_gnd	same	-0.054000	0
+< combined	B	Mask	C42.2	203000000	21571000	selv_gnd	203000000	24000000	selv_gnd	same	1.804000	0
+< combined	B	Mask	C43.1	207450000	21571000	rtd_sense_p_ext	206000000	21000000	selv_gnd	different	0.891359	0
+< combined	B	Mask	C43.2	209000000	21571000	selv_gnd	209000000	21000000	selv_gnd	same	-0.054000	0
+< combined	B	Mask	C43.2	209000000	21571000	selv_gnd	210000000	24300000	selv_gnd	same	2.222319	0
+< combined	B	Mask	D5.1	215720000	25212000	rtd_force_n	214600000	25500000	rtd_force_n	same	0.673984	0
+< combined	B	Mask	D5.2	217120000	25212000	selv_gnd	217400000	25250000	selv_gnd	same	-0.170000	1
+< combined	B	Mask	D5.2	217120000	25212000	selv_gnd	215900000	27100000	rtd_pan.adc-sclk	different	1.698560	0
+---
+> combined	B	Mask	D3.1	209630000	25474000	rtd_sense_p_ext	208600000	25400000	rtd_sense_n_ext	different	0.580000	0
+> combined	B	Mask	D3.2	211030000	25474000	selv_gnd	210000000	24300000	selv_gnd	same	1.012660	0
+> combined	B	Mask	C42.1	204550000	21610000	rtd_force_p	206000000	21000000	selv_gnd	different	0.901803	0
+> combined	B	Mask	C42.2	203000000	21610000	selv_gnd	203000000	21000000	selv_gnd	same	-0.015000	0
+> combined	B	Mask	C42.2	203000000	21610000	selv_gnd	203000000	24000000	selv_gnd	same	1.765000	0
+> combined	B	Mask	C43.1	207450000	21610000	rtd_sense_p_ext	206000000	21000000	selv_gnd	different	0.901803	0
+> combined	B	Mask	C43.2	209000000	21610000	selv_gnd	209000000	21000000	selv_gnd	same	-0.015000	0
+> combined	B	Mask	C43.2	209000000	21610000	selv_gnd	210000000	24300000	selv_gnd	same	2.185122	0
+> combined	B	Mask	D5.1	215720000	25257000	rtd_force_n	214650000	25525000	rtd_force_n	same	0.622510	0
+> combined	B	Mask	D5.2	217120000	25257000	selv_gnd	217400000	25250000	selv_gnd	same	-0.170000	1
+> combined	B	Mask	D5.2	217120000	25257000	selv_gnd	215900000	27100000	rtd_pan.adc-sclk	different	1.660701	0
+66c66
+< combined	B	Mask	D4.2	213840000	25432000	selv_gnd	214600000	25500000	rtd_force_n	different	0.310000	0
+---
+> combined	B	Mask	D4.2	213840000	25432000	selv_gnd	214650000	25525000	rtd_force_n	different	0.360000	0

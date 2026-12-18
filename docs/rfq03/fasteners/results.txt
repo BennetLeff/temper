@@ -1,0 +1,20 @@
+A1-Q1 against WP2 r5.4-cap-only, nominal mm
+H1 PCB (-27.0, -11.0), tap (-27.0, -11.0), offset 0.000, M2 radial reserve 0.350
+H2 PCB (-27.0, 11.0), tap (-27.0, 11.0), offset 0.000, M2 radial reserve 0.350
+H3 PCB (28.0, 0.0), tap (29.5, 0.0), offset 1.500, M2 radial reserve -1.150
+Spans PCB 56.089215, taps 57.560837, mismatch 1.471623, available 0.700, short 0.771623
+Inward H3 tap correction to first tangency, fixed axis 1.150, floating axis 0.800
+H3 board shift limit for 2 mm web 0.650, web at first floating fit 1.850, first fixed fit 1.500, concentric 1.150
+H1/H2-constrained H3 shaft outward edge at least 30.121393, stock limit +30.000
+Conditional H3 tap at +28.0, R2.5 spacer to pocket 3.300, R25 reserve 0.500, board edge 1.500
+Including spacer play 0.100, R25 reserve 0.400, pocket 3.200, worst occupied board radius 2.950, spare in 192-gon 0.049597
+M2x4 thick stack, grip 3.640, penetration 0.360, to bore bottom 0.660, after tip chamfer 0.400 pitches
+M2x4 nominal stack, grip 3.380, penetration 0.620, to bore bottom 0.400, after tip chamfer 1.050 pitches
+M2x4 thin stack, grip 3.120, penetration 0.880, to bore bottom 0.140, after tip chamfer 1.700 pitches
+UI-K3 H5 against R43, nominal mm
+STEP shaft 6.600, projected into boss 5.000, BOM M3x6 projects 4.400
+OD 5.50, intact annulus 14.679092 mm2, H5 stock 10.472909 mm2 (71.35%), overhang 0.750 mm
+OD 6.00, intact annulus 19.195131 mm2, H5 stock 13.837250 mm2 (72.09%), overhang 1.000 mm
+OD 7.00, intact annulus 29.405307 mm2, H5 stock 21.098225 mm2 (71.75%), overhang 1.500 mm
+H5 keepout inradius 3.499530, at 0.2 offset head reserve 0.549530, boss reserve 0.299530, washer overrun 0.200470
+Two R0.375 patches at Y +/-2.3 from shaft, radial play 0.200, notch reserve 0.025, head reserve 0.075

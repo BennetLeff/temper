@@ -1,0 +1,3 @@
+case	shift_x_mm	dx_each_mm	dy_each_mm	j3_nominal_mm	j3_bound_mm	j3_y_only_mm	j3_diagonal_mm	j10_nominal_mm
+retained	0.550	0.060	0.080	1.233853243	1.033853243	1.091772466	1.035861060	2.302829781
+rejected	0.620	0.060	0.080	1.189366986	0.989366986	1.041233459	0.990963236	2.351260300

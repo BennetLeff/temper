@@ -1,0 +1,8 @@
+5,7c5,7
+< combined	B	Paste	C45.2	217475000	21571000	selv_gnd	218000000	21000000	selv_gnd	same	0.064364	0
+< combined	B	Paste	D4.2	213840000	25432000	selv_gnd	214600000	25500000	rtd_force_n	different	0.310000	0
+< combined	B	Mask	C45.2	217475000	21571000	selv_gnd	218000000	21000000	selv_gnd	same	0.064364	0
+---
+> combined	B	Paste	C45.2	217475000	21610000	selv_gnd	218000000	21000000	selv_gnd	same	0.093615	0
+> combined	B	Paste	D4.2	213840000	25432000	selv_gnd	214650000	25525000	rtd_force_n	different	0.360000	0
+> combined	B	Mask	C45.2	217475000	21610000	selv_gnd	218000000	21000000	selv_gnd	same	0.093615	0

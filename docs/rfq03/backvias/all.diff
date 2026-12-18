@@ -1,0 +1,14 @@
+1087c1087
+< balanced	B.Cu	rtd_force_p	2	4.465625
+---
+> balanced	B.Cu	rtd_force_p	2	4.140743
+1094,1095c1094,1095
+< balanced	B.Cu	rtd_sense_n_ext	2	4.324656
+< balanced	B.Cu	rtd_sense_p_ext	2	4.451478
+---
+> balanced	B.Cu	rtd_sense_n_ext	2	4.174075
+> balanced	B.Cu	rtd_sense_p_ext	2	4.171214
+1101c1101
+< balanced	B.Cu	selv_gnd	8	7.000348
+---
+> balanced	B.Cu	selv_gnd	8	8.211568

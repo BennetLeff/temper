@@ -1,0 +1,52 @@
+--- a/ui_esp32.c
++++ b/ui_esp32.c
+@@ -82,6 +82,7 @@
+     led_pattern_t led;
+     platform_buzzer_t buzzer;
+     uint8_t inputs;      /* active low. Stop asserts immediately and releases after debounce. */
++    bool back_ready;     /* Host trial. Require a confirmed release after a gap. */
+     bool stop_pending;   /* one observed low survives until sampled by the control task */
+     uint64_t set_ms;     /* last accepted Hall set, aged by the reader */
+     int16_t enc_steps;   /* knob steps: + = TEMP_UP pending, - = TEMP_DOWN pending */
+@@ -350,6 +351,7 @@
+     memset(&s_watch, 0, sizeof s_watch);
+     tmag5170_invalidate(&s_tmag); /* U21 item 8: configure the sensor again */
+     portENTER_CRITICAL(&s_mux);
++    s_ui.back_ready = false;
+     platform_ui_link_reacquired(&s_link, ui_now_ms()); /* keeps a latched STOP until it is taken */
+     tmp122_svc_init(&s_ui.fascia, ui_now_ms()); /* TMP122 reads 0 C until its first conversion */
+     portEXIT_CRITICAL(&s_mux);
+@@ -447,6 +449,7 @@
+             bool gap = polled_ms - s_link.last_good_ms > UI_LOST_STOP_MS;
+             bool lost = platform_ui_link_poll(&s_link, polled_ms, ok, UI_LOST_STOP_MS);
+             if (gap || !ok) {
++                s_ui.back_ready = false;
+                 s_gate.armed = false;
+                 platform_debounce_gap(&s_deb);
+             }
+@@ -537,6 +540,8 @@
+             s_gate.armed = false;
+         bool now_seated = s_gate.seated;
+         s_ui.present = present;
++        if (controls_ok && platform_debounce_released(&s_deb, UI_BIT_BTN_BACK, UI_DEBOUNCE_POLLS))
++            s_ui.back_ready = true;
+         s_ui.inputs = present ? stable : 0xFFu;
+         s_ui.knob = present ? s_knob.state : KNOB_ABSENT;
+         s_ui.knob_pushed = present && s_knob.pushed;
+@@ -905,13 +910,13 @@
+             if (pressed) s_ui.stop_pending = false;
+             break;
+         case BUTTON_STOP: pressed = (in & UI_BIT_BTN_STOP) == 0; break;
+-        case BUTTON_BACK: pressed = (in & UI_BIT_BTN_BACK) == 0; break;
++        case BUTTON_BACK: pressed = s_ui.back_ready && (in & UI_BIT_BTN_BACK) == 0; break;
+         /* One knob step (15 degrees, knob.h) = one TEMP_UP / TEMP_DOWN press, consumed by the read. */
+         case BUTTON_TEMP_UP:
+-            if (s_ui.enc_steps > 0) { s_ui.enc_steps--; pressed = true; }
++            if (knob_fresh_locked(full_now) && s_ui.enc_steps > 0) { s_ui.enc_steps--; pressed = true; }
+             break;
+         case BUTTON_TEMP_DOWN:
+-            if (s_ui.enc_steps < 0) { s_ui.enc_steps++; pressed = true; }
++            if (knob_fresh_locked(full_now) && s_ui.enc_steps < 0) { s_ui.enc_steps++; pressed = true; }
+             break;
+         default: break;
+         }

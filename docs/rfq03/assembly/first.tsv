@@ -1,0 +1,11 @@
+board	face	layer	land	opening_x_nm	opening_y_nm	land_net	via_x_nm	via_y_nm	via_net	association	signed_gap_mm	touch_after_plus60_plus80_um
+R8	F	Paste	R8.1	28646481	51321024	pwm_lb	29200000	51500000	pwm_lb	same	0.003519	1
+R8	F	Paste	U30.2	204725000	38300000	v3v3	205200000	39600000	RTD_AVDD	different	0.335769	0
+R8	F	Mask	R8.1	28646481	51321024	pwm_lb	29200000	51500000	pwm_lb	same	0.003519	1
+R8	B	Mask	J12.2	184000000	23425875	selv_gnd	185000000	24000000	selv_gnd	same	0.096227	0
+j7	F	Paste	R8.1	28646481	51321024	pwm_lb	29200000	51500000	pwm_lb	same	0.003519	1
+j7	F	Paste	U34.1	181450000	32000000	sense	182190000	31560000	RTD_RAIL_OK	different	0.334158	0
+j7	F	Mask	R8.1	28646481	51321024	pwm_lb	29200000	51500000	pwm_lb	same	0.003519	1
+j7	B	Paste	C45.2	217475000	21571000	selv_gnd	218000000	21000000	selv_gnd	same	0.064364	0
+j7	B	Paste	D4.2	213840000	25432000	selv_gnd	214600000	25500000	rtd_force_n	different	0.310000	0
+j7	B	Mask	C45.2	217475000	21571000	selv_gnd	218000000	21000000	selv_gnd	same	0.064364	0

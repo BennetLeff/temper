@@ -1,0 +1,25 @@
+Archived s57 and R8. Independent explicit 47k leakage path. 100us before PERMIT.
+Vp permit 0 PULSE(0 3.015 100u 1n 1n 5m 10m)
+Rfault permit wire 47k
+R146 wire 0 217.8k
+Cwire wire 0 2000p
+R124 wire pin 10.1k
+R123 pin 0 990k
+C97 pin 0 1052p
+Iin pin 0 50n
+* Fast healthy corner. 2 ms idle less the assumed 90.3 us U40 fall delay.
+Vok out 0 PWL(0 3.135 100u 3.135 100.001u 120m 2009.7u 120m 2009.701u 3.135)
+Rsource out x 217.8k
+Cline x 0 500p
+Rseries x y 9.9k
+Rdown y 0 1010k
+Cpin y 0 952p
+Ileak 0 y 50n
+.options reltol=1e-8 abstol=1e-14
+.tran 100n 2400u
+.meas tran early find v(pin) at=150u
+.meas tran high when v(pin)=2.35125 rise=1
+.meas tran start find v(pin) at=2100u
+.meas tran low when v(y)=0.78375 rise=1
+.meas tran fast find v(y) at=2059.7u
+.end

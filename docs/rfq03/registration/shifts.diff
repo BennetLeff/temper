@@ -1,0 +1,8 @@
+21c21
+< combined	B	Paste	0	-100	1	0	1	0	1	0
+---
+> combined	B	Paste	0	-100	0	0	0	0	0	0
+29c29
+< combined	B	Mask	0	-100	1	0	1	0	1	0
+---
+> combined	B	Mask	0	-100	0	0	0	0	0	0

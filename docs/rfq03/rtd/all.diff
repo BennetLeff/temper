@@ -1,0 +1,40 @@
+1030c1030
+< balanced	B.Cu	RTD_SCK	50	102.331673
+---
+> balanced	B.Cu	RTD_SCK	48	102.493657
+1129c1129
+< balanced	F.Cu	CT_RMS_ADC	5	7.015906
+---
+> balanced	F.Cu	CT_RMS_ADC	5	6.755985
+1180c1180
+< balanced	F.Cu	RTD_SCK	15	32.080033
+---
+> balanced	F.Cu	RTD_SCK	15	32.161015
+1182c1182
+< balanced	F.Cu	RTD_SDO	12	38.483983
+---
+> balanced	F.Cu	RTD_SDO	12	38.534616
+1281c1281
+< balanced	F.Cu	rtd_force_n	21	13.443338
+---
+> balanced	F.Cu	rtd_force_n	21	13.293338
+1343c1343
+< balanced	In2.Cu	RTD_SCK	27	41.250983
+---
+> balanced	In2.Cu	RTD_SCK	27	41.638688
+1375c1375
+< balanced	In2.Cu	rtd_force_n	1	1.555635
+---
+> balanced	In2.Cu	rtd_force_n	1	1.665083
+1399c1399
+< balanced	In3.Cu	CT_RMS_ADC	5	5.201219
+---
+> balanced	In3.Cu	CT_RMS_ADC	5	5.474019
+1420c1420
+< balanced	In3.Cu	RTD_SCK	17	82.776962
+---
+> balanced	In3.Cu	RTD_SCK	19	83.440205
+1422c1422
+< balanced	In3.Cu	RTD_SDO	6	68.221864
+---
+> balanced	In3.Cu	RTD_SDO	6	68.182588

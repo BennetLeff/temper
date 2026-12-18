@@ -1,0 +1,2 @@
+trial U34.6 mask 0.131215 mm, copper and paste 0.181215 mm
+trial 1328 vias, 197 contacts, 185 paste, 12 between, 16 back apertures

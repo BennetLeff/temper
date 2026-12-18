@@ -11,17 +11,36 @@ printf 'hardware-baseline-check:\n\t@test ! -f stop\n' > Makefile
 # shellcheck disable=SC2016
 echo 'test "$1" = --board && test "$2" = hardware/native21-stage15b/section.kicad_pcb' > scripts/check_hardware_baseline.sh
 cp "$here/local.sh" suites
-for task in coverage/check.sh native/power.sh integration/check.sh routing/check.sh trunk/check.sh placement/check.sh margins/check.sh offset/chassis/check.sh check.sh verify-ui.sh;do
+cp -R "$here/receipts" suites/
+for task in coverage/check.sh native/power.sh integration/check.sh routing/check.sh trunk/check.sh placement/check.sh margins/check.sh mounts/check.sh extended.sh fasteners/check.sh availability/check.sh shortages/check.sh j4hold/phase.sh check.sh verify-ui.sh;do
     mkdir -p "suites/$(dirname "$task")"
     cat >"suites/$task" <<'FIXTURE'
 set -eu
 case "$0" in
     check.sh) test "$RFQ03_SANITIZE" = 1;;
     native/power.sh) test "$2" = --fresh;;
-    verify-ui.sh) test "$2" = --images;;
+    verify-ui.sh)
+        case "$2" in
+            --images) test -z "${RFQ03_SANITIZE:-}";;
+            --trial-images) test "$RFQ03_SANITIZE" = 1;;
+            *) exit 2;;
+        esac;;
     coverage/*|placement/*|margins/*|trunk/*) test "$2" = --full;;
 esac
-echo "$0"
+# The fixture emits known output. Changing an invocation or dropping a
+# line must still fail even when the substituted script exits zero.
+case "$0" in
+    verify-ui.sh) if test "$2" = --images;then key=images;else key=trial;fi;;
+    native/*) key=power;;
+    trunk/*) key=harness;;
+    placement/*) key=front;;
+    extended.sh) key=controller;;
+    j4hold/*) key=phase;;
+    check.sh) key=offline;;
+    *) key=${0%/*};;
+
+esac
+awk -F '\t' -v key="$key" '$1==key{for (i=0;i<$2;i++)print $3}' receipts/markers.tsv
 test ! -f "$0.fail"
 FIXTURE
 done
@@ -29,17 +48,41 @@ run(){
     sh suites/local.sh "$work" "$@" >run.log 2>&1
 }
 run standard
-test "$(grep -c 'pass$' standard/status.tsv)" = 9
+test "$(grep -c 'pass$' standard/status.tsv)" = 14
 test ! -f standard/images.log
 if run standard;then exit 1;fi
 run targets --images
-test "$(grep -c 'pass$' targets/status.tsv)" = 10
+test "$(grep -c 'pass$' targets/status.tsv)" = 16
+export RFQ03_PARALLEL=1
+run parallel --images
+cmp targets/status.tsv parallel/status.tsv
+# Re-hash altered logs to exercise content checks independently of hashes.
+audit_changed(){
+    (cd parallel; shasum -a 256 ./*.tsv ./*.log >checks.sha256)
+    if sh suites/receipts/check.sh parallel --images >reject.log 2>&1; then exit 1; fi
+    grep -Fq "$1" reject.log
+}
+cp parallel/images.log parallel/trial.log
+audit_changed 'trial:'
+cp targets/trial.log parallel/
+sed -i.bak '/^BLOCKED: J4/d' parallel/integration.log
+audit_changed 'integration:'
+cp targets/integration.log parallel/
+sed -i.bak '/^stage15b-study fresh run 2 passed/d' parallel/power.log
+audit_changed 'power:'
+cp targets/power.log parallel/
+echo 'power	pass' >>parallel/status.tsv
+audit_changed 'duplicate suite'
 touch suites/routing/check.sh.fail
 if run negative --images;then exit 1;fi
-awk '$1=="routing" && $2=="fail"{fail++} $1=="images" && $2=="pass"{after++} END{exit !(fail==1 && after==1 && NR==11)}' negative/status.tsv
+awk '$1=="routing" && $2=="fail"{fail++} $1=="images" && $2=="pass"{after++} END{exit !(fail==1 && after==1 && NR==17)}' negative/status.tsv
 (cd negative; shasum -a 256 --quiet -c checks.sha256)
 echo changed >>negative/images.log
 if (cd negative; shasum -a 256 --quiet -c checks.sha256) >/dev/null 2>&1;then exit 1;fi
+rm suites/routing/check.sh.fail
+touch suites/extended.sh.fail suites/mounts/check.sh.fail
+if run panels;then exit 1;fi
+awk '($1=="mounts" || $1=="controller") && $2=="fail"{fail++} $1=="offline" && $2=="pass"{after++} END{exit !(fail==2 && after==1)}' panels/status.tsv
 touch stop
 if run halted;then exit 1;fi
 test ! -e halted/status.tsv

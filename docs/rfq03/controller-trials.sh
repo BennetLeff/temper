@@ -1,0 +1,20 @@
+#!/bin/sh
+# Disposable U137 scratch only. Each subsequent check uses its own variant.
+set -eu
+test -f .scratch && test -f j7/stitches.tsv && test -f cad/fit.tsv || exit 1
+here=$(cd "$(dirname "$0")" && pwd)
+root=${1:?original Temper root}
+cmp j7/stitches.tsv "$here/j7/stitches.tsv"
+cmp cad/fit.tsv "$here/offset/chassis/fit.tsv"
+sh "$here/assembly/check.sh" "$PWD/stencil"
+sh "$here/rtd/run.sh" "$root"
+sh "$here/rtd/read.sh" "$root"
+(cd rtd; sh "$here/rtd/stencil.sh")
+sh "$here/j3fit/run.sh" "$root"
+(cd j3fit; sh "$here/j3fit/chassis.sh" "$root"; cmp fit.tsv "$here/j3fit/fit.tsv")
+sh "$here/combined/run.sh" "$root"
+sh "$here/combined/read.sh" "$root"
+sh "$here/registration/check.sh" "$PWD/combined"
+sh "$here/backvias/run.sh" "$root"
+sh "$here/rear/check.sh" "$PWD/backvias" "$PWD/combined" "$root" "$PWD/stencil"
+echo 'Controller trials reproduced. No placement, panel or assembly release.'
