@@ -1,0 +1,341 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-14T20:00:34",
+    "ignored_checks": [
+        {
+            "description": "Items shorting two nets",
+            "key": "shorting_items"
+        },
+        {
+            "description": "Tracks crossing",
+            "key": "tracks_crossing"
+        },
+        {
+            "description": "Clearance violation",
+            "key": "clearance"
+        },
+        {
+            "description": "Creepage violation",
+            "key": "creepage"
+        },
+        {
+            "description": "Thermal relief connection to zone incomplete",
+            "key": "starved_thermal"
+        },
+        {
+            "description": "Board edge clearance violation",
+            "key": "copper_edge_clearance"
+        },
+        {
+            "description": "Hole clearance violation",
+            "key": "hole_clearance"
+        },
+        {
+            "description": "Drilled hole too close to other hole",
+            "key": "hole_to_hole"
+        },
+        {
+            "description": "Drilled holes co-located",
+            "key": "holes_co_located"
+        },
+        {
+            "description": "Track width",
+            "key": "track_width"
+        },
+        {
+            "description": "Track angle",
+            "key": "track_angle"
+        },
+        {
+            "description": "Track segment length",
+            "key": "track_segment_length"
+        },
+        {
+            "description": "Annular width",
+            "key": "annular_width"
+        },
+        {
+            "description": "Hole size out of range",
+            "key": "drill_out_of_range"
+        },
+        {
+            "description": "Micro via hole size out of range",
+            "key": "microvia_drill_out_of_range"
+        },
+        {
+            "description": "Courtyards overlap",
+            "key": "courtyards_overlap"
+        },
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Footprint has malformed courtyard",
+            "key": "malformed_courtyard"
+        },
+        {
+            "description": "Board has malformed outline",
+            "key": "invalid_outline"
+        },
+        {
+            "description": "Copper sliver",
+            "key": "copper_sliver"
+        },
+        {
+            "description": "Solder mask aperture bridges items with different nets",
+            "key": "solder_mask_bridge"
+        },
+        {
+            "description": "Copper connection too narrow",
+            "key": "connection_width"
+        },
+        {
+            "description": "Track connected to post-machined or backdrilled layer",
+            "key": "track_on_post_machined_layer"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Duplicate footprints",
+            "key": "duplicate_footprints"
+        },
+        {
+            "description": "Missing footprint",
+            "key": "missing_footprint"
+        },
+        {
+            "description": "Extra footprint",
+            "key": "extra_footprint"
+        },
+        {
+            "description": "Footprint attributes don't match symbol",
+            "key": "footprint_symbol_mismatch"
+        },
+        {
+            "description": "Footprint field does not match symbol field",
+            "key": "footprint_symbol_field_mismatch"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Pad net doesn't match schematic",
+            "key": "net_conflict"
+        },
+        {
+            "description": "Missing connection between items",
+            "key": "unconnected_items"
+        },
+        {
+            "description": "Track length out of range",
+            "key": "length_out_of_range"
+        },
+        {
+            "description": "Skew between tracks out of range",
+            "key": "skew_out_of_range"
+        },
+        {
+            "description": "Too many or too few vias on a connection",
+            "key": "too_many_vias"
+        },
+        {
+            "description": "Differential pair gap out of range",
+            "key": "diff_pair_gap_out_of_range"
+        },
+        {
+            "description": "Differential uncoupled length too long",
+            "key": "diff_pair_uncoupled_length_too_long"
+        },
+        {
+            "description": "Text height out of range",
+            "key": "text_height"
+        },
+        {
+            "description": "Text thickness out of range",
+            "key": "text_thickness"
+        },
+        {
+            "description": "Mirrored text on front layer",
+            "key": "mirrored_text_on_front_layer"
+        },
+        {
+            "description": "Non-Mirrored text on back layer",
+            "key": "nonmirrored_text_on_back_layer"
+        },
+        {
+            "description": "Items not allowed",
+            "key": "items_not_allowed"
+        },
+        {
+            "description": "Text or graphic on Edge.Cuts layer",
+            "key": "text_on_edge_cuts"
+        },
+        {
+            "description": "Isolated copper fill",
+            "key": "isolated_copper"
+        },
+        {
+            "description": "Footprint is not valid",
+            "key": "footprint"
+        },
+        {
+            "description": "Padstack is questionable",
+            "key": "padstack"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "key": "pth_inside_courtyard"
+        },
+        {
+            "description": "NPTH inside courtyard",
+            "key": "npth_inside_courtyard"
+        },
+        {
+            "description": "Item on a disabled copper layer",
+            "key": "item_on_disabled_layer"
+        },
+        {
+            "description": "Unresolved text variable",
+            "key": "unresolved_variable"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        },
+        {
+            "description": "Through hole pad has no hole",
+            "key": "through_hole_pad_without_hole"
+        },
+        {
+            "description": "Missing tuning profile",
+            "key": "missing_tuning_profile"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.99.0",
+    "schematic_parity": [],
+    "source": "section.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [v15_ls] on B.Cu, length 0.2828 mm",
+                    "pos": {
+                        "x": 82.22,
+                        "y": 42.45
+                    },
+                    "uuid": "16cc9162-7e7c-4a36-8d28-bce4b5dd4531"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 290.0,
+                        "y": 140.0
+                    },
+                    "uuid": "9fa85521-769b-46a3-aee0-b4187a9b3462"
+                },
+                {
+                    "description": "Segment of PS1 on F.Silkscreen",
+                    "pos": {
+                        "x": 254.8,
+                        "y": 140.05
+                    },
+                    "uuid": "a5c1c018-eef8-4d2c-9803-81f381dc03e2"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 0.0,
+                        "y": 0.0
+                    },
+                    "uuid": "7336dc79-1959-4152-bd37-a1fa257c7327"
+                },
+                {
+                    "description": "Segment of PS2 on F.Silkscreen",
+                    "pos": {
+                        "x": 164.7,
+                        "y": -0.05
+                    },
+                    "uuid": "d3e42ef9-215f-4d6d-85cc-c4dc83b1edf7"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Rectangle on F.Silkscreen",
+                    "pos": {
+                        "x": 78.2,
+                        "y": 1.0
+                    },
+                    "uuid": "89663609-da10-48c9-b38f-7dd3375ecfcc"
+                },
+                {
+                    "description": "Reference field of Q2",
+                    "pos": {
+                        "x": 77.495,
+                        "y": 4.4
+                    },
+                    "uuid": "a721d823-3078-4f76-8f36-4e1c603d7f57"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "PCB text 'TEMPER POWER STAGE 120V\nNATIVE-21 REV A  2026-10' on F.Silkscreen",
+                    "pos": {
+                        "x": 187.0,
+                        "y": 122.0
+                    },
+                    "uuid": "135e8988-5d29-4297-8671-4a17ddd3619a"
+                },
+                {
+                    "description": "Reference field of C152",
+                    "pos": {
+                        "x": 176.75,
+                        "y": 122.195
+                    },
+                    "uuid": "1ee6917c-72c7-4bf5-97ce-88fc1d30829a"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        }
+    ]
+}

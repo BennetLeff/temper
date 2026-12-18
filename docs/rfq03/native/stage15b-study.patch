@@ -1,0 +1,133 @@
+--- a/section.kicad_pcb
++++ b/section.kicad_pcb
+@@ -13490 +13490 @@
+-			(at 14.895 0.185 0)
++			(at 5.45 -3.1 0)
+@@ -40641,2 +40641,2 @@
+-			(start 1 -3.65)
+-			(end -1 -3.65)
++			(start 1 -3.15)
++			(end -1 -3.15)
+@@ -48984 +48984 @@
+-			(at 13.75 10.695 0)
++			(at 2.3 8.4 0)
+@@ -62414,2 +62414,2 @@
+-			(start 1 -3.65)
+-			(end -1 -3.65)
++			(start 1 -3.15)
++			(end -1 -3.15)
+@@ -82085,8 +82084,0 @@
+-		(start 105.9 68.395)
+-		(end 105.9 69.42)
+-		(width 0.25)
+-		(layer "F.Cu")
+-		(net "hot5")
+-		(uuid "a2a4f9f0-ac44-4597-960e-36136d208307")
+-	)
+-	(segment
+@@ -82547,8 +82538,0 @@
+-	)
+-	(segment
+-		(start 108.575 115.85)
+-		(end 108.738 116.075)
+-		(width 0.4)
+-		(layer "In1.Cu")
+-		(net "hot5")
+-		(uuid "66268403-6997-461e-97b4-df59437c3433")
+@@ -84253,8 +84236,0 @@
+-		(start 117.95 126.775)
+-		(end 118.088 126.519)
+-		(width 0.25)
+-		(layer "F.Cu")
+-		(net "selv_gnd")
+-		(uuid "25cd21bd-5222-45cb-9c38-76bed08d1789")
+-	)
+-	(segment
+@@ -84755,8 +84730,0 @@
+-	)
+-	(segment
+-		(start 99.875 126.8)
+-		(end 99.995 126.825)
+-		(width 0.25)
+-		(layer "F.Cu")
+-		(net "selv_gnd")
+-		(uuid "db6c5887-c934-4b26-8215-6618d548a2fb")
+@@ -88603,8 +88570,0 @@
+-	)
+-	(segment
+-		(start 82.22 42.45)
+-		(end 82.42 42.65)
+-		(width 0.4)
+-		(layer "B.Cu")
+-		(net "v15_ls")
+-		(uuid "16cc9162-7e7c-4a36-8d28-bce4b5dd4531")
+@@ -88787,8 +88746,0 @@
+-	)
+-	(segment
+-		(start 82.42 42.65)
+-		(end 82.705 42.925)
+-		(width 0.4)
+-		(layer "B.Cu")
+-		(net "v15_ls")
+-		(uuid "da350d64-cd67-4acd-93bc-b5b65d06db53")
+@@ -90731,8 +90682,0 @@
+-	)
+-	(segment
+-		(start 59.275 57.2)
+-		(end 59.3 57)
+-		(width 0.4)
+-		(layer "F.Cu")
+-		(net "n_ls")
+-		(uuid "fb385c1d-3b31-420b-8db4-e3421bd44282")
+@@ -91917,8 +91860,0 @@
+-		(start 96.95 39.1)
+-		(end 96.927 39.2)
+-		(width 0.4)
+-		(layer "In1.Cu")
+-		(net "n_ls")
+-		(uuid "550a8471-9685-4663-b519-eb2e26b8693f")
+-	)
+-	(segment
+@@ -97149,8 +97084,0 @@
+-		(start 13.158 95.945)
+-		(end 13 96.135)
+-		(width 0.25)
+-		(layer "F.Cu")
+-		(net "p_hb")
+-		(uuid "92562656-c4aa-4d6a-b0eb-046ae118fca2")
+-	)
+-	(segment
+@@ -103725,8 +103652,0 @@
+-		(start 14.125 40.75)
+-		(end 14 40.817)
+-		(width 0.25)
+-		(layer "F.Cu")
+-		(net "sw_b")
+-		(uuid "e99a5895-8e0e-4650-9274-61402ebb10a7")
+-	)
+-	(segment
+@@ -106179,8 +106098,0 @@
+-	)
+-	(segment
+-		(start 105.3 102.835)
+-		(end 105.7 102.435)
+-		(width 0.4)
+-		(layer "F.Cu")
+-		(net "leg_ret")
+-		(uuid "90b5fcb9-e2b7-40e7-9a81-cc0785678e4b")
+@@ -108395,8 +108306,0 @@
+-	)
+-	(segment
+-		(start 19.1 109.475)
+-		(end 19.3 109.595)
+-		(width 0.25)
+-		(layer "In2.Cu")
+-		(net "bias_hb.monitor-v5")
+-		(uuid "5dfc673b-3642-4f7a-9a37-e61bfe78d868")
+--- a/candidate-libs/Converter_ACDC.pretty/Converter_ACDC_MeanWell_IRM-20-xx_THT.kicad_mod
++++ b/candidate-libs/Converter_ACDC.pretty/Converter_ACDC_MeanWell_IRM-20-xx_THT.kicad_mod
+@@ -89,2 +89,2 @@
+-		(start 1 -3.65)
+-		(end -1 -3.65)
++		(start 1 -3.15)
++		(end -1 -3.15)

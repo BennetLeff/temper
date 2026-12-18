@@ -1,0 +1,19 @@
+study/section.kicad_pcb: OK
+SILK FIELDS PASS: 0 visible non-reference fields on silk
+section-B_Cu.gbl  unchanged
+section-B_Mask.gbs  unchanged
+section-B_Paste.gbp  unchanged
+section-B_Silkscreen.gbo  changed
+section-Edge_Cuts.gm1  unchanged
+section-F_Cu.gtl  unchanged
+section-F_Mask.gts  unchanged
+section-F_Paste.gtp  unchanged
+section-F_Silkscreen.gto  changed
+section-In1_Cu.g1  unchanged
+section-In2_Cu.g2  unchanged
+section-NPTH-drl_map.gbr  unchanged
+section-NPTH.drl  unchanged
+section-PTH-drl_map.gbr  unchanged
+section-PTH.drl  unchanged
+section-job.gbrjob  unchanged
+Trial affects only the two legends. Selected files remain unchanged.

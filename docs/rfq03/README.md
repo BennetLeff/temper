@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U58
+# Temper RFQ 03 decision log · U27–U68
 
 **Updated 15 December 2026 UTC · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
 
@@ -6,7 +6,9 @@
 
 **Keep RFQ 03 unchanged. Hold payment, allocation, substitutions and manufacture.** The last recorded JLC check showed zero stock for controller U14 and U21. The display still needs a physical fit check. The new diagnostic remains INHIBITED. No order, supplier message, device installation, physical test or release occurred.
 
-**Revision decision pending.** The [archived s57 comparison](pairing/README.md) found the later feedback path expected by R8. No power board has been substituted. Before integration, explicitly select the intended pair and review its own electrical, mechanical and protection evidence. The [fault-path replay](protection/README.md) found a gap in the reset timing evidence. The [reset history test](history/README.md) and [F2 study](coordination/README.md) explain why reset qualification and S33 remain open. The [two R130 route trials](routing/README.md) apply only to s57.
+**Use s57/U61 for further R8 evaluation.** The [source rebuild and revised-board check](integration/README.md) reproduced the corrected board and all 16 expected J4 assignments. Stage15b remains selected. Before integration, explicitly select the intended pair and review its own electrical, mechanical and protection evidence. The [fault-path replay](protection/README.md) found a gap in the reset timing evidence. The [reset history test](history/README.md) and [F2 study](coordination/README.md) explain why reset qualification and S33 remain open. The [two R130 route trials](routing/README.md) apply only to s57.
+
+**Fresh KiCad checks.** All three RFQ units passed six checks each. The [warning review](native/README.md) separates the selected stage15b board, the archived s57 artwork, old panel results and current assembly flags. It includes [539 s57 silkscreen conflicts](native/s57-warnings.tsv) and two isolated power-board studies. Neither study is a manufacturing revision.
 
 ## What the previous work established
 
@@ -78,8 +80,33 @@ U27–U41 are dated 13 December 2026 in Mexico City. They are engineering trials
 | U54 · Receiving edge | The [conditional model](history/qualifier.h) rejected all 498,501 grants with complete event coverage. Omitting the 400–600 µs pulse restored the false grant. | This requires independent coverage, fault priority and an established timebase through the receiving edge. The board cannot supply this evidence through the existing polls. Keep the candidate off target. |
 | U55 · Correct F2 basis | The [s57 path and order check](coordination/README.md) confirms Schurter 3403.0279.23. The old 67 A²s estimate replays for Littelfuse 02153.15MXP. | Retire 67 A²s as a limit. The 39 A²s typical melting value for the specified F2 leaves arc energy unknown. |
 | U56 · Coordination | The [RL sweep](coordination/results.txt) gives 56.02 and 72.58 A²s for two 200 V scenarios. G5 then requires 112.04 and 145.16 A²s of upstream melting respectively. A 175 V stress example requires 222.26 A²s. | No F1 or F2 substitution. Obtain applicable clearing and melting limits, verify R130 pulse capability and retain the separate carry and copper checks. |
-| U57 · R130 route | On disposable s57 copies, [two routes](routing/README.md) increase the closest 0.235 mm gap to 1.536 mm or 2.000 mm. Prefer the latter for review. It adds 0.469 mm and preserves the nearest neutral spacing. | Both remain proposals. Zone refill and bottom plots agree with the intended changes. Full DRC and schematic parity remain unverified. |
+| U57 · R130 route | On disposable s57 copies, [two routes](routing/README.md) increase the closest 0.235 mm gap to 1.536 mm or 2.000 mm. Prefer the latter for review. It adds 0.469 mm and preserves the nearest neutral spacing. | Both remain proposals. Zone refill and bottom plots agree with the intended changes. Full DRC and parity were open at U57. See U61 for the follow-up on the combined trial. |
 | U58 · Reproduction | The [offline replay](history/replay.txt) passed all 46 ordinary and 46 sanitized host targets. Two independent ESP-IDF builds reproduced U47 byte for byte. The [separate route replay](routing/results.txt) rejected five altered records. | The U47 image, quote, original decision log and selected power board remain unchanged. No hardware was exercised or released. |
+
+## 15 December 2026 UTC · Native DRC and warning disposition
+
+| Decision | Evidence | Limit |
+|---|---|---|
+| U59 · Quoted units | [18 full KiCad 10.0.4 checks](native/reports.sha256) returned zero findings with schematic parity enabled. Saved and refilled copper matched on 19 zone layers. | The 24 controller, two UI and one tab assembly flags still need supplier disposition. Keep RFQ 03 as issued. |
+| U60 · s57 print | The [desktop check](native/s57-refilled-all.rpt) stopped at 199 in two categories. Three independent groupings yielded [539 pairs](native/s57-warnings.tsv) affecting 226 labels. Pilot R5 cleared the warnings and changed only [two legend files](native/s57-plots.txt) among 16 outputs. | Review reference readability and part association before adoption. The original ZIP retains these problems. |
+| U61 · s57 combined | The [wider R130 route](routing/wider.patch), R5 labels and [local U26 table](native/u26.patch) together passed three fresh full KiCad 10.0.4 runs, including parity. | Applies only to the combined trial. Retain the electrical, protection and revision holds. |
+| U62 · Stage15b | [Eleven dangling segments](native/stage15b-stubs.txt) masked one more v15_ls end. The [study](native/stage15b-study.patch) removes 12 segments and corrects four silk conflicts. All 52 zone layers matched on refill. Three full 10.0.4 DRC and parity runs passed. | Reproduce in the source owner before adoption. The original stage15b remains selected and incompatible with R8 at J4. |
+
+## 15 December 2026 UTC · Assembly sequence and inventory
+
+| Decision | Evidence | Limit |
+|---|---|---|
+| U63 · Separation | [Opposing solid webs](panel/separation.svg) fit the modeled UI and sensor units. On R8, [fit J3 and J15 after separation](panel/README.md) or price J3 and J12 with the alternative support location. | This protects proposed cut locations only. The 27 finished-edge flags and R75, C45 and D5 remain open. Obtain the supplier drawing and process review. [Additional questions](panel/JLC-PANEL.md) remain unsent. |
+| U64 · Inventory | The [110-code refresh](panel/availability.tsv) again found zero at JLC for U14 and U21. Both need three plus process losses. The other 108 codes covered fitted demand when observed. | No source or substitution approved. Keep the [sourcing request](parts/JLC-SUPPLY.md) with RFQ 03. |
+
+## 15 December 2026 UTC · R8 power-board comparison
+
+| Decision | Evidence | Limit |
+|---|---|---|
+| U65 · Source rebuild | The [producer patch](integration/producer.patch) and reviewed positions resolve 31 stale names, support 47 back-side labels, repair seven degenerate model scales and implement the wider path in the copper source. | Applied only to an isolated copy of the frozen s57 inputs. |
+| U66 · Copper | [All 5,767 unfilled records matched](integration/identity.rs) before ID and order restoration. All 48 zones regenerated to the exact U61 hash. [Only bottom copper and both legends changed](integration/plots.sh) across 16 fabrication files. | Existing U61 and U62 DRC reports verified. No release artifacts replaced. |
+| U67 · STEP | The [replay](integration/results.txt) matched 413 solid bounding boxes. | Power connectors J3 and J11 still lack exact bodies. The existing 25 mm height allowances cannot establish installed fit. |
+| U68 · Revision | Use [s57/U61](integration/README.md) for further R8 evaluation. All 16 J4 contact roles agree. Both revised boards preserve every pad assignment and position. | Keep stage15b and R8 disconnected. No baseline selection, order change, harness approval or power test. |
 
 ## Revision identities
 
@@ -103,6 +130,10 @@ root=/Users/bennet/Desktop/temper
 order="$root/worktrees/ps-unified/zapote/power-stage-120v/validation-results/08-manufacturing-package/native-21/owner-items/order"
 sh docs/rfq03/check.sh "$root"
 sh docs/rfq03/routing/check.sh "$root"
+sh docs/rfq03/native/check.sh "$root"
+sh docs/rfq03/native/power.sh "$root"
+sh docs/rfq03/panel/check.sh "$root"
+sh docs/rfq03/integration/check.sh "$root"
 ```
 
 For the additional sanitized host run, prefix the first check script with `RFQ03_SANITIZE=1`. For the two target builds, activate ESP-IDF 5.3.6 and append `--images`. See the [UI environment](UI.md), [KiCad and ngspice requirements](signals/README.md) and [CAD environment](mechanics/README.md). The supply check replays recorded observations. It does not reserve stock or refresh availability.

@@ -1,0 +1,4 @@
+--- a/fp-lib-table
++++ b/fp-lib-table
+@@ -17,0 +18 @@
++  (lib (name "Package_DFN_QFN")(type "KiCad")(uri "${KIPRJMOD}/candidate-libs/Package_DFN_QFN.pretty")(options "")(descr "U26 project-local copy"))

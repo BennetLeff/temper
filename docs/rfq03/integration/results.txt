@@ -1,0 +1,41 @@
+PASS: hardware/native21-stage15b/section.kicad_pcb
+SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
+69 pinned inputs checked. Identity only; not manufacturing or mains release.
+PASS: hardware/native21-stage15b/section.kicad_pcb
+SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
+69 pinned inputs checked. Identity only; not manufacturing or mains release.
+Verified three saved full DRC and parity reports for each pinned study.
+thermal reliefs on 33 low-current THT pads
+Placement, regenerated schematic, rules, project, symbol and footprint files match.
+Matched 5,767 unfilled records. Restored 13,127 unique IDs and original record order.
+Rejected route, net, model scale, silk side, duplicate ID and prefilled board changes.
+Rebuilt 48 copper zones from empty. Zero opens. Exact U61 PCB, including fills.
+SILK FIELDS PASS: 0 visible non-reference fields on silk
+MODELS PASS: 362 model refs, 33 files, dropped in STEP ['J11', 'J3'] (envelopes ['D17', 'D3', 'F1', 'F2', 'J1', 'J11', 'J2', 'J3', 'J5', 'R130', 'R5', 'U36', 'U41', 'U42']), failures 0
+STEP entities 1 through 64521 match the archived geometry and placement.
+OpenCascade matched 413 solid bounding boxes at 0.001 mm resolution.
+section-B_Cu.gbl matches the route-only control
+section-B_Silkscreen.gbo matches the legend-only control
+section-F_Silkscreen.gto matches the legend-only control
+16 fabrication outputs checked. Only bottom copper and the two legends changed.
+cleaned matches 1114 physical pad records on stage15b, including values, nets and positions.
+Rejected 234 unequal-net swaps made on board and schematic together.
+Rejected 96 J4 mutations and seven role, path, label or fitted-part mutations.
+BLOCKED: J4 pin 1, stage15b PS1 15 V output vs R8-VIA BIAS_GOOD input. No pairing.
+rebuilt matches 1141 physical pad records on section, including values, nets and positions.
+section fault path: 74 pins, 13 exact nets, 18 BOM identities.
+Archived F2, R130 and J11 series path verified against pads and order BOM.
+section: 1046 schematic pins agree with numbered pads, 371 BOM references, 374 placement rows. 83 role checks.
+controller fault path: 154 pins, 39 exact nets, 39 BOM identities.
+controller: 1061 schematic pins agree with numbered pads, 343 BOM references, 343 placement rows. 83 role checks.
+524288 settled logic cases. RTD fault reports HIGH at P11. No pulse, rail or recovery guarantee.
+Synthetic harness: rejected 16 opens, 120 swaps (including 3 return pairs), 120 bridges, 3 malformed records.
+Historical s57 and R8-VIA: all 16 J4 names agree. No physical or operating release.
+Rejected both crossed board/schematic pairs and a matching J4.1 corruption on both sources.
+PASS: hardware/native21-stage15b/section.kicad_pcb
+SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
+69 pinned inputs checked. Identity only; not manufacturing or mains release.
+PASS: hardware/native21-stage15b/section.kicad_pcb
+SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
+69 pinned inputs checked. Identity only; not manufacturing or mains release.
+Engineering replay only. No revision, wiring, order or power release.

@@ -1,0 +1,540 @@
+desktop_row	pilot_r5	rule	label	x_mm	y_mm	new_layer	new_x_mm	new_y_mm	other_item	other_x_mm	other_y_mm	other_new_layer	other_new_x_mm	other_new_y_mm	label_uuid	other_uuid
+1	true	silk_edge_clearance	H9	142.0	-0.15	F.Fab	142.0	4.0	Segment on Edge.Cuts	0.0	0.0				18e1dcc2-bf6e-456b-8e0e-785208968992	ac81b72a-2987-4780-9266-12c5910f7b31
+2	true	silk_edge_clearance	PS2	186.2	-0.4	F.SilkS	210.052	21.297	Segment on Edge.Cuts	0.0	0.0				e6a5135a-6179-4196-b974-69e022f6fd37	ac81b72a-2987-4780-9266-12c5910f7b31
+3	true	silk_edge_clearance	R4	289.83	103.5	F.SilkS	288.0	106.725	Segment on Edge.Cuts	290.0	0.0				a3e34455-6bcf-4ed4-ab7a-9024e3a42807	66e96842-6e9c-4e7f-b81a-ef66065fb4c6
+4	true	silk_edge_clearance	J1	279.36	-0.1	F.SilkS	279.36	14.995	Segment on Edge.Cuts	0.0	0.0				462064da-fe95-4dce-9f03-664a109de5cd	ac81b72a-2987-4780-9266-12c5910f7b31
+5	true	silk_edge_clearance	R19	-0.13	11.6	F.Fab	1.3	11.6	Segment on Edge.Cuts	0.0	190.0				09c62bbf-3d08-44ed-9d9a-43a97afc516d	a4cc772c-7e38-48f9-a54e-9fb6e746851b
+6	true	silk_edge_clearance	RV1	290.0	28.001	F.SilkS	276.499	40.747	Segment on Edge.Cuts	290.0	0.0				49ac1235-2be6-4d03-b7df-adc490182e4e	66e96842-6e9c-4e7f-b81a-ef66065fb4c6
+7	false	silk_overlap	C3	220.0	106.55	F.SilkS	227.195	102.8	Segment of C4 on F.Silkscreen	214.63	106.48				a96e0380-c08c-4b47-b5e0-53d09bfb2c37	0308b643-29ec-4584-9f63-6edccaff49da
+8	false	silk_overlap	D17	276.89	100.4	F.SilkS	284.637	108.797	Rectangle of C6 on F.Silkscreen	245.88	67.38				61b487d0-4adc-47b6-9db3-2a81dde0d484	9f4fb610-8611-4a64-b70d-7fa01096472d
+9	false	silk_overlap	D3	260.35	100.4	F.SilkS	268.097	108.797	Rectangle of C6 on F.Silkscreen	245.88	67.38				6cac97aa-0611-438f-9f50-ed1a252739bb	9f4fb610-8611-4a64-b70d-7fa01096472d
+10	false	silk_overlap	J11	266.5	120.35	F.SilkS	266.5	131.295	Segment of F2 on F.Silkscreen	264.55	120.6				1871248a-6d3d-4ef9-a3e8-c3d7d2c42a6e	29dcc71a-eed7-42a9-9657-1b7de5905d24
+11	true	silk_overlap	BR1	94.2	1.6	F.SilkS	112.145	4.6	Rectangle on F.Silkscreen	78.2	1.0				bc5c2fa8-d8cf-4802-a00f-added6864c88	0582234f-c4ea-4557-a07c-ff2a98a68dc4
+12	true	silk_overlap	C93	93.0	40.45	F.SilkS	93.84	45.208	Segment of C127 on F.Silkscreen	93.204437	40.51				3a29a117-f979-438b-b953-ac4edaf63f86	751ab72d-2c73-4270-acc6-5c897fc7b223
+13	true	silk_overlap	C92	98.0	40.45	F.SilkS	98.84	45.208	Segment of C127 on F.Silkscreen	93.204437	40.51				9dc15476-63d4-4200-92dd-7e232387eca2	751ab72d-2c73-4270-acc6-5c897fc7b223
+14	true	silk_overlap	C92	98.0	40.45	F.SilkS	98.84	45.208	Segment of C127 on F.Silkscreen	98.96	40.51				9dc15476-63d4-4200-92dd-7e232387eca2	aea488d0-9876-447a-970d-bc806cb5dd36
+15	true	silk_overlap	C114	89.1	42.44	F.SilkS	89.1	46.505	Reference field of C115	87.0	42.44	F.Fab	87.0	43.6	196ed8e4-3f45-4602-91e4-7a1d6fa04b9d	3c90d1ce-01c3-442f-968a-1ce2106e40a6
+16	true	silk_overlap	C93	93.0	40.45	F.SilkS	93.84	45.208	Segment of C127 on F.Silkscreen	92.14	39.445563				3a29a117-f979-438b-b953-ac4edaf63f86	f2d61141-e8ad-444b-a59b-2a1399287d8e
+17	true	silk_overlap	C53	88.8	40.17	F.Fab	88.8	41.6	Segment of C52 on F.Silkscreen	88.65942	40.11				4a843a39-470a-467e-96f5-edd205a8e7aa	1ab67caf-a9a8-4aee-bdbc-a1ac53b6111c
+18	true	silk_overlap	C116	89.1	43.84	F.SilkS	90.124	48.386	Reference field of C117	87.0	43.84	F.Fab	87.0	45.0	a2594fe4-52e5-4da3-a8d5-eb28a7c44ba5	a9d3d0e0-967c-4f97-95bb-dc4baa324889
+19	true	silk_overlap	U22	77.095	58.345	F.SilkS	80.89	60.745	Segment of C7 on F.Silkscreen	77.93442	58.36				ec4afb38-235f-456a-8eec-4172f5513dda	7d83a709-1c6a-4394-8338-d014304013ed
+20	true	silk_overlap	C54	76.525	62.435	F.SilkS	77.153	65.483	Segment of U22 on F.Silkscreen	76.185	62.305				02ad9390-932c-4717-a05c-8a1c4dbf6d79	2e9233b2-10bd-4a2c-a96f-f30eefe1420d
+21	true	silk_overlap	C54	76.525	62.435	F.SilkS	77.153	65.483	Segment of U22 on F.Silkscreen	78.005	62.305				02ad9390-932c-4717-a05c-8a1c4dbf6d79	10e753ce-47da-4a03-a80c-580f68f5ca1e
+22	true	silk_overlap	R6	80.175	66.735	F.SilkS	80.803	69.783	Segment of R73 on F.Silkscreen	79.937742	66.5375				174c5e8e-8f69-4cbe-a3ff-5a3235a19548	95f21149-3204-4a81-af73-bd6141b3c959
+23	false	silk_overlap	J3	212.75	7.85	F.SilkS	219.674	14.954	Segment of PS2 on F.Silkscreen	212.82	0.28				2c3593de-951c-4181-9a31-b21c3ff63f55	2df4630a-ce02-4f63-adff-40226c77e799
+24	false	silk_overlap	C1	249.5	13.6	F.SilkS	249.5	26.895	Segment of F1 on F.Silkscreen	236.75	13.75				7040d7da-e99a-4e48-9274-dc2b0c4f6fee	53bb72cc-58b9-4d81-b9cc-ff2f5d4733f9
+25	true	silk_overlap	C26	118.975	55.335	F.SilkS	123.558	58.682	Segment of U8 on F.Silkscreen	119.875	54.705				73db2344-1b59-4b14-9f4b-b3f871fb0927	1745f6f2-027a-4137-9c60-37b56c345f52
+26	true	silk_overlap	C26	118.975	55.335	F.SilkS	123.558	58.682	Segment of U8 on F.Silkscreen	119.875	54.655				73db2344-1b59-4b14-9f4b-b3f871fb0927	587c7242-ec78-4c69-be6f-4bc180afd5b7
+27	true	silk_overlap	C33	102.525	66.965	F.SilkS	99.472	69.783	Reference field of C31	102.93	66.21	F.SilkS	99.447	67.732	5985db26-635e-4d51-ac7c-395a2c09c4f4	d5858bc1-c00f-42b3-9d08-267a6f7b8980
+28	true	silk_overlap	R49	102.525	69.615	F.SilkS	99.41	71.686	Segment of C33 on F.Silkscreen	102.38442	68.905				b3cf61a9-e524-4ab2-8cc1-b35bc9ed1729	897820d4-f0af-4c8d-9eee-fc89bdb4ef0a
+29	true	silk_overlap	C98	118.9	73.865	F.SilkS	120.672	78.629	Segment of R34 on F.Silkscreen	118.887742	74.2175				66473385-6220-490b-ac60-cd6a7f1f8f39	964e5759-3d7a-4cec-b379-1f8569e7fcf1
+30	true	silk_overlap	C99	112.53	81.05	F.SilkS	110.889	84.184	Polygon of U26 on F.Silkscreen	112.26	79.75				a906e69e-6969-455a-9682-c231d35aaf2b	227fe144-c926-41e4-929f-75455418ecf5
+31	true	silk_overlap	U7	108.385	55.335	F.Fab	108.385	57.735	Segment of U14 on F.Silkscreen	109.295	54.705				8e753460-a1e0-4a96-a12f-2f2390a7b4ac	64c83c61-67b1-4dbd-a695-9ac73eb6499f
+32	true	silk_overlap	C27	108.315	59.925	F.SilkS	110.595	63.105	Segment of U7 on F.Silkscreen	109.295	59.295				4b50a6d0-db0b-4122-bff5-28d950d3953c	eec28738-e916-4527-b7b1-a029dae9c0d2
+33	true	silk_overlap	C27	108.315	59.925	F.SilkS	110.595	63.105	Segment of U7 on F.Silkscreen	109.295	59.245				4b50a6d0-db0b-4122-bff5-28d950d3953c	0bd6b7d3-4de3-498a-af40-fba7ae592664
+34	true	silk_overlap	C27	108.315	59.925	F.SilkS	110.595	63.105	Segment of U7 on F.Silkscreen	107.475	59.295				4b50a6d0-db0b-4122-bff5-28d950d3953c	f895508a-4100-4c9c-8c1a-a51d75e16912
+35	true	silk_overlap	R137	113.57	63.1	F.SilkS	115.0	67.625	Segment of R136 on F.Silkscreen	113.8225	62.862742				b2a7f2cf-ef61-4c63-a263-28b4b8e23e6c	fe824a6b-eadc-4256-b727-9ea92642ada8
+36	true	silk_overlap	U7	108.385	55.335	F.Fab	108.385	57.735	Segment of U14 on F.Silkscreen	109.295	54.655				8e753460-a1e0-4a96-a12f-2f2390a7b4ac	2795495d-87c5-4641-b455-ed752bd60ff3
+37	true	silk_overlap	U3	118.3	59.35	F.Fab	118.3	61.75	Segment of C26 on F.Silkscreen	118.263748	58.995				a163d930-007b-4fae-8544-af1496a48e9c	8a9220f7-525a-482f-adab-04fdb48b12c8
+38	true	silk_overlap	R145	112.4	52.67	F.Fab	112.4	54.1	Segment of R144 on F.Silkscreen	112.637258	52.9225				f7c30544-1092-48f0-92e2-6d4fc43c551e	6bea4a3d-3488-4d90-a211-9e699368b0e4
+39	true	silk_overlap	R144	112.4	53.83	F.SilkS	111.772	50.782	Segment of R145 on F.Silkscreen	112.162742	53.5775				eb30dd62-4efe-46ec-9231-9f5eabab7e4a	30909b3e-e7f8-4953-a40c-aad068648707
+40	true	silk_overlap	R144	112.4	53.83	F.SilkS	111.772	50.782	Reference field of R145	112.4	52.67	F.Fab	112.4	54.1	eb30dd62-4efe-46ec-9231-9f5eabab7e4a	f7c30544-1092-48f0-92e2-6d4fc43c551e
+41	true	silk_overlap	C26	118.975	55.335	F.SilkS	123.558	58.682	Segment of U8 on F.Silkscreen	118.055	54.705				73db2344-1b59-4b14-9f4b-b3f871fb0927	2d128f20-0925-492d-b251-2a24ac4b17fd
+42	false	silk_overlap	R79	116.925	106.005	F.SilkS	120.15	107.435	Segment of C69 on F.Silkscreen	116.78442	105.845				0099ee03-098d-4448-9ed9-9ee822b4c708	28879d3b-d286-4b0d-9582-74feabfa4166
+43	false	silk_overlap	R88	116.925	108.105	F.SilkS	120.15	109.535	Segment of R79 on F.Silkscreen	116.687742	107.9575				c6c642dc-80d8-4c45-872c-055f93998b55	afd14bc8-2d21-49ec-b190-442298082cec
+44	false	silk_overlap	R81	116.925	110.205	F.SilkS	120.15	111.635	Segment of R88 on F.Silkscreen	116.687742	110.0575				f164c111-302b-4d9c-9ddb-c80b9afd0ccb	5f365779-a447-461e-9da8-865e5d17d685
+45	false	silk_overlap	C36	115.5	112.17	F.SilkS	118.725	113.6	Segment of R81 on F.Silkscreen	116.687742	112.1575				d83cc635-b27b-4ce6-830c-7787478fa532	bc8ba0e3-ffbc-4e7e-924a-7392a94cf83f
+46	false	silk_overlap	C100	103.345	92.925	F.SilkS	98.976	93.052	Segment of U17 on F.Silkscreen	103.735	91.845				0c796f47-4e75-429c-bf07-24f7a0b34e4c	912c2f35-64a9-4c3c-a6be-55699319dbaf
+47	true	silk_overlap	C100	103.345	92.925	F.SilkS	98.976	93.052	Segment of U17 on F.Silkscreen	103.735	92.845				0c796f47-4e75-429c-bf07-24f7a0b34e4c	f77f71fa-7575-48e6-a197-14cb5ae54c09
+48	false	silk_overlap	R139	108.921	93.325	F.SilkS	113.186	89.808	Reference field of C132	108.585	92.925	F.SilkS	112.647	91.658	66824ba6-e2c7-4e56-a14a-9b400026eb37	d31d8936-d744-4150-aa8c-231ef613015d
+49	false	silk_overlap	R139	108.921	93.325	F.SilkS	113.186	89.808	Segment of C132 on F.Silkscreen	107.873748	93.865				66824ba6-e2c7-4e56-a14a-9b400026eb37	ae588b41-ad9b-47a9-962c-419adc46d8c0
+50	false	silk_overlap	C132	108.585	92.925	F.SilkS	112.647	91.658	Segment of R139 on F.Silkscreen	109.158258	92.4175				d31d8936-d744-4150-aa8c-231ef613015d	683e5730-3c3a-47ad-b7e2-65639c841316
+51	false	silk_overlap	TP3	113.95	97.147	F.SilkS	115.312	96.235	Circle of TP25 on F.Silkscreen	112.9	96.295				b2ab4cd5-fe32-4069-b3a6-095188957c10	8740d20b-e685-464e-8b34-3bf9c275ccb5
+52	false	silk_overlap	C65	113.325	99.705	F.SilkS	113.953	102.753	Circle of TP3 on F.Silkscreen	113.95	98.595				b73a6c49-95fc-44c4-95d7-84e3ea50f3bc	95b11f74-588a-49b0-892c-3c59581a8e49
+53	false	silk_overlap	R80	113.325	106.005	F.Fab	113.325	107.435	Segment of C67 on F.Silkscreen	113.18442	105.845				2f88aef3-5146-4651-a78d-4b564463956a	6ab3456e-5530-4fda-8a93-0950fb39e283
+54	false	silk_overlap	R91	113.325	108.105	F.Fab	113.325	109.535	Segment of R80 on F.Silkscreen	113.087742	107.9575				ed1647b0-a7a2-487f-899e-067603873087	aa744956-0b64-40a1-97c7-55b929025e59
+55	false	silk_overlap	R82	113.325	110.205	F.SilkS	112.49	114.026	Segment of R91 on F.Silkscreen	113.087742	110.0575				d7ca46b8-6a24-422d-ac41-c2bf73e09fd4	f0aad150-d773-4d0f-9b3c-326f3e72122f
+56	true	silk_overlap	FID3	6.0	183.55	F.Fab	6.0	186.0	Circle on F.Silkscreen	6.0	180.0				ae9cefe4-a832-4748-87b8-a9b492a99578	619194f0-5bd7-4a2f-98b3-7b5115c33250
+57	true	silk_overlap	R146	34.83	173.5	F.SilkS	32.463	170.385	Reference field of C174	35.07	175.4	F.SilkS	36.5	172.975	c0fc3ece-f1a3-4888-9813-0e5cc3825048	fd95f1dd-12e0-46c9-9b95-8ad291d4444d
+58	true	silk_overlap	R143	15.07	93.875	F.SilkS	14.442	90.827	Reference field of R142	14.958	92.765	F.SilkS	18.483	94.195	01870912-6a23-4c58-a45e-b46e88938f06	64fbc8b8-09f4-4e77-a4dd-1e14314a94c7
+59	true	silk_overlap	R142	14.958	92.765	F.SilkS	18.483	94.195	Segment of R143 on F.Silkscreen	15.307258	92.9675				64fbc8b8-09f4-4e77-a4dd-1e14314a94c7	3f158bce-bf18-41db-b5d4-4d236fc7e81d
+60	true	silk_overlap	R143	15.07	93.875	F.SilkS	14.442	90.827	Reference field of U39	15.895	94.495	F.SilkS	19.69	96.895	01870912-6a23-4c58-a45e-b46e88938f06	ae46b17f-614e-4c1d-94fb-fbcc1732cf88
+61	true	silk_overlap	U39	15.895	94.495	F.SilkS	19.69	96.895	Segment of R142 on F.Silkscreen	14.720742	94.7175				ae46b17f-614e-4c1d-94fb-fbcc1732cf88	a9cb5152-f445-453f-abd9-49b2736be091
+62	true	silk_overlap	R143	15.07	93.875	F.SilkS	14.442	90.827	Reference field of TP59	11.879	93.326	F.SilkS	11.879	96.699	01870912-6a23-4c58-a45e-b46e88938f06	4ac27034-69f7-4153-8510-2bd869071a44
+63	true	silk_overlap	TP59	11.879	93.326	F.SilkS	11.879	96.699	Reference field of R142	14.958	92.765	F.SilkS	18.483	94.195	4ac27034-69f7-4153-8510-2bd869071a44	64fbc8b8-09f4-4e77-a4dd-1e14314a94c7
+64	true	silk_overlap	R65	16.305	98.915	F.SilkS	17.14	102.749	Segment of U39 on F.Silkscreen	14.985	98.455				f5af4e91-bb39-4d40-8c5d-9c4a4c1057b8	7e03903b-3e7f-4c68-96f7-bee8ca8dffaf
+65	true	silk_overlap	R65	16.305	98.915	F.SilkS	17.14	102.749	Segment of U39 on F.Silkscreen	16.805	98.455				f5af4e91-bb39-4d40-8c5d-9c4a4c1057b8	03824b35-9700-4f3e-9e3f-7943f6b0614e
+66	true	silk_overlap	R143	15.07	93.875	F.SilkS	14.442	90.827	Segment of R142 on F.Silkscreen	14.720742	93.6725				01870912-6a23-4c58-a45e-b46e88938f06	cd685c5b-5cf0-420f-a3c6-81e3cb312796
+67	true	silk_overlap	R124	6.375	110.655	F.Fab	6.375	112.085	Segment of R112 on F.Silkscreen	6.137742	110.0575				e1e045e6-14b9-4732-afe6-285757365cb2	d5b95d1d-21ec-4822-b02b-11e923aaff0a
+68	true	silk_overlap	C85	6.375	105.555	F.SilkS	2.976	105.397	Segment of C139 on F.Silkscreen	6.23442	104.945				5b274e93-026f-4d83-a45b-0616dd20b2c1	c0ce612c-ae4f-4b2c-a2ef-8c4ff5624d85
+69	true	silk_overlap	R120	14.475	110.655	F.SilkS	18.0	112.085	Segment of R117 on F.Silkscreen	14.237742	110.0575				5a66d317-bda9-4263-a71b-7c8e0f7a9d30	fba662af-a560-4fa7-9473-d6ce3d067c14
+70	true	silk_overlap	C72	14.0	68.99	F.SilkS	15.094	73.777	Reference field of C108	12.285	70.39	F.SilkS	10.721	73.814	6a8c4d44-3d5d-4b1f-8f37-7aa275769294	faf47a86-2dd4-4909-8565-b7a209fcfafc
+71	true	silk_overlap	C72	14.0	68.99	F.SilkS	15.094	73.777	Segment of C82 on F.Silkscreen	13.06442	69.33				6a8c4d44-3d5d-4b1f-8f37-7aa275769294	ce64ef21-8e0b-4fe3-b47e-fdf1f22b88be
+72	true	silk_overlap	R94	14.0	70.59	F.SilkS	15.171	75.666	Reference field of C108	12.285	70.39	F.SilkS	10.721	73.814	e4747e3f-dde7-41cb-87fd-534dd2dd2375	faf47a86-2dd4-4909-8565-b7a209fcfafc
+73	true	silk_overlap	R94	14.0	70.59	F.SilkS	15.171	75.666	Segment of C72 on F.Silkscreen	13.85942	69.91				e4747e3f-dde7-41cb-87fd-534dd2dd2375	8a5ed04b-6656-4236-a75e-651954cec836
+74	true	silk_overlap	C72	14.0	68.99	F.SilkS	15.094	73.777	Segment of C82 on F.Silkscreen	13.06442	68.31				6a8c4d44-3d5d-4b1f-8f37-7aa275769294	42e642e0-fc7a-4f5e-b69e-704a3850c3f3
+75	true	silk_overlap	R61	15.47	69.95	F.SilkS	17.887	67.59	Reference field of C72	14.0	68.99	F.SilkS	15.094	73.777	51c74d2b-fea5-4d46-87f5-b14bd4b6b098	6a8c4d44-3d5d-4b1f-8f37-7aa275769294
+76	true	silk_overlap	R61	15.47	69.95	F.SilkS	17.887	67.59	Reference field of R94	14.0	70.59	F.SilkS	15.171	75.666	51c74d2b-fea5-4d46-87f5-b14bd4b6b098	e4747e3f-dde7-41cb-87fd-534dd2dd2375
+77	true	silk_overlap	R15	29.525	68.885	F.SilkS	30.153	71.933	Segment of R17 on F.Silkscreen	29.287742	68.6875				19c616d9-cbf3-4249-a6d0-1f8f293c1985	3e4e1f3c-7980-4bea-b5d2-db027bcebe3e
+78	true	silk_overlap	R94	14.0	70.59	F.SilkS	15.171	75.666	Segment of C72 on F.Silkscreen	13.85942	70.93				e4747e3f-dde7-41cb-87fd-534dd2dd2375	29bd996d-1fa7-49e6-898b-f7d054cd5e00
+79	true	silk_overlap	C140	3.145	90.335	F.SilkS	3.985	95.093	Segment of U21 on F.Silkscreen	2.015	89.805				2aedde8b-eab4-4228-9bf5-863cc668d70f	bf40ec7b-e7fd-4e90-a85b-b37f9667c112
+80	true	silk_overlap	C140	3.145	90.335	F.SilkS	3.985	95.093	Segment of U21 on F.Silkscreen	3.535	89.805				2aedde8b-eab4-4228-9bf5-863cc668d70f	4f271902-2a97-4592-bcfb-3927ade33e49
+81	true	silk_overlap	C140	3.145	90.335	F.SilkS	3.985	95.093	Segment of U21 on F.Silkscreen	3.535	88.805				2aedde8b-eab4-4228-9bf5-863cc668d70f	2b58aca3-7517-43b6-a562-563d02a44179
+82	true	silk_overlap	R43	10.825	131.435	F.SilkS	11.453	134.483	Segment of U24 on F.Silkscreen	9.795	131.255				440632ae-5c90-4461-bba9-a268eea36888	fcf08a4e-b232-4c08-934c-9f181826a5a9
+83	true	silk_overlap	R43	10.825	131.435	F.SilkS	11.453	134.483	Segment of U24 on F.Silkscreen	9.795	131.305				440632ae-5c90-4461-bba9-a268eea36888	89dfcb9c-1f24-4ede-87a0-72abbc99256d
+84	true	silk_overlap	R44	7.175	131.435	F.SilkS	7.803	134.483	Segment of U24 on F.Silkscreen	7.975	131.305				dfbaa9a1-93ae-403b-ab60-a2fb1861c7aa	881d699a-dece-4ea8-8a41-65bbfb0db4a0
+85	true	silk_overlap	R44	7.175	131.435	F.SilkS	7.803	134.483	Segment of U24 on F.Silkscreen	9.795	131.305				dfbaa9a1-93ae-403b-ab60-a2fb1861c7aa	89dfcb9c-1f24-4ede-87a0-72abbc99256d
+86	true	silk_overlap	R45	18.125	131.435	F.SilkS	18.753	134.483	Segment of U11 on F.Silkscreen	17.555	131.305				c96db45c-90ce-4e15-9c32-f0ee50c9b1ba	53246845-a28a-4cf6-bab5-0f403991045c
+87	true	silk_overlap	R45	18.125	131.435	F.SilkS	18.753	134.483	Segment of U11 on F.Silkscreen	19.375	131.305				c96db45c-90ce-4e15-9c32-f0ee50c9b1ba	d2645c29-3e61-4d7f-9c59-832ee2dc50bf
+88	true	silk_overlap	C170	33.67	135.9	F.SilkS	37.875	135.9	Reference field of C167	32.174999	135.32	F.SilkS	32.803	138.368	51ce72d4-663d-4b73-ba06-963ad820859f	ad45ed64-ec51-4ad0-b5d5-eff9fb33f8cd
+89	true	silk_overlap	C167	32.174999	135.32	F.SilkS	32.803	138.368	Reference field of R134	35.0	134.93	F.SilkS	38.525	133.5	ad45ed64-ec51-4ad0-b5d5-eff9fb33f8cd	b10384e3-9cf4-41ef-9989-2a0f7dde4100
+90	true	silk_overlap	C170	33.67	135.9	F.SilkS	37.875	135.9	Reference field of R134	35.0	134.93	F.SilkS	38.525	133.5	51ce72d4-663d-4b73-ba06-963ad820859f	b10384e3-9cf4-41ef-9989-2a0f7dde4100
+91	true	silk_overlap	R95	59.175	115.205	F.SilkS	60.538	118.345	Segment of R100 on F.Silkscreen	58.937742	114.9075				d3478f1c-79c0-4389-a34e-b5f4c8434f58	d57a0695-7928-4967-80f5-46db54fa3e46
+92	true	silk_overlap	R96	55.425	115.205	F.SilkS	56.596	120.281	Segment of R103 on F.Silkscreen	55.187742	114.9075				c71d6455-9cb1-4157-9485-383e20966cc2	c4f502e2-9bbe-4b9b-9813-8945234ec79d
+93	true	silk_overlap	C179	30.18	133.55	F.SilkS	28.109	136.665	Reference field of C167	32.174999	135.32	F.SilkS	32.803	138.368	0bd5cf24-8ca2-4da1-9008-a50bdae68f55	ad45ed64-ec51-4ad0-b5d5-eff9fb33f8cd
+94	true	silk_overlap	C179	30.18	133.55	F.SilkS	28.109	136.665	Polygon of U47 on F.Silkscreen	29.89	135.149999				0bd5cf24-8ca2-4da1-9008-a50bdae68f55	c4ff126d-863d-4607-ad94-698325f30cff
+95	true	silk_overlap	C179	30.18	133.55	F.SilkS	28.109	136.665	Segment of U47 on F.Silkscreen	29.84	134.609999				0bd5cf24-8ca2-4da1-9008-a50bdae68f55	c6b8ea12-59d1-463f-8eaa-85de9989c7ef
+96	true	silk_overlap	C179	30.18	133.55	F.SilkS	28.109	136.665	Segment of U47 on F.Silkscreen	29.84	132.789999				0bd5cf24-8ca2-4da1-9008-a50bdae68f55	11f02946-5181-4152-a8b8-a10a4eaa7e90
+97	true	silk_overlap	C179	30.18	133.55	F.SilkS	28.109	136.665	Segment of U47 on F.Silkscreen	29.89	134.609999				0bd5cf24-8ca2-4da1-9008-a50bdae68f55	d33a7767-d519-438d-9cca-82112cbf05b6
+98	true	silk_overlap	U47	29.0	133.699999	F.Fab	31.4	133.7	Segment of C179 on F.Silkscreen	29.26	133.40942				069c3fb0-3f6c-49e4-8cb8-f98a65550d55	ddc83ba2-fb56-4e54-baf9-74ad637d05ce
+99	true	silk_overlap	R45	18.125	131.435	F.SilkS	18.753	134.483	Segment of U11 on F.Silkscreen	19.375	131.255				c96db45c-90ce-4e15-9c32-f0ee50c9b1ba	9106b590-62f3-455f-a7fe-de2c07904021
+100	true	silk_overlap	R47	21.775	131.435	F.SilkS	22.403	134.483	Segment of U10 on F.Silkscreen	24.165	131.305				3334aa28-cdc7-44fb-848d-a95a2fb633dc	d0a6452d-3113-47b8-a26e-b7a1ac16e83c
+101	true	silk_overlap	R38	25.425	131.435	F.SilkS	26.053	134.483	Segment of U10 on F.Silkscreen	24.165	131.255				e189cff7-08d6-4d5a-9b02-565972c359f8	224bddbb-358d-44fe-ae02-8cdc92a34aed
+102	true	silk_overlap	R38	25.425	131.435	F.SilkS	26.053	134.483	Segment of U10 on F.Silkscreen	24.165	131.305				e189cff7-08d6-4d5a-9b02-565972c359f8	d0a6452d-3113-47b8-a26e-b7a1ac16e83c
+103	true	silk_overlap	C46	28.408	128.53	F.SilkS	27.78	125.482	Reference field of U12	28.045	127.345	F.Fab	28.045	129.745	622ba291-ec80-4c5f-9cba-d377ffbd432c	fed0c872-f667-4806-8a37-d274a29ff4e7
+104	true	silk_overlap	C46	28.408	128.53	F.SilkS	27.78	125.482	Segment of U12 on F.Silkscreen	27.135	128.185				622ba291-ec80-4c5f-9cba-d377ffbd432c	54d8ea21-673f-4c46-b4c9-d48f1c0eb017
+105	true	silk_overlap	C44	23.618	128.53	F.SilkS	22.99	125.482	Segment of U10 on F.Silkscreen	22.345	128.235				89b1d1c2-820f-4709-b708-af6658179a49	6fadd0ff-f44c-49de-8439-1cd8e91938da
+106	true	silk_overlap	C44	23.618	128.53	F.SilkS	22.99	125.482	Segment of U10 on F.Silkscreen	22.345	128.185				89b1d1c2-820f-4709-b708-af6658179a49	7282893e-6619-4061-908e-0312298e9df5
+107	true	silk_overlap	C46	28.408	128.53	F.SilkS	27.78	125.482	Segment of U12 on F.Silkscreen	27.135	128.235				622ba291-ec80-4c5f-9cba-d377ffbd432c	20ab3eb1-f968-40ce-ba1b-3fbf15d56f99
+108	true	silk_overlap	U10	23.255	127.345	F.Fab	23.255	129.745	Reference field of C44	23.618	128.53	F.SilkS	22.99	125.482	459d6819-34d9-4417-a1a4-b73f865d8323	89b1d1c2-820f-4709-b708-af6658179a49
+109	true	silk_overlap	C168	33.28	110.75	F.SilkS	34.625	110.75	Reference field of R135	31.7	109.73	F.SilkS	31.072	106.682	22bc2959-2bfc-47f3-bbc6-bc324b0329ac	ece23f02-3ec7-4f78-b1fa-833f35f450fd
+110	true	silk_overlap	C168	33.28	110.75	F.SilkS	34.625	110.75	Reference field of TP17	33.15	111.817	F.SilkS	33.648	115.124	22bc2959-2bfc-47f3-bbc6-bc324b0329ac	aba3e5f5-aedc-465f-94e8-c7434d3f484d
+111	true	silk_overlap	TP37	30.475	112.597	F.SilkS	29.363	115.972	Reference field of TP17	33.15	111.817	F.SilkS	33.648	115.124	2acdad04-bb4f-4f7a-8924-1aafea04c41e	aba3e5f5-aedc-465f-94e8-c7434d3f484d
+112	true	silk_overlap	C89	9.248	128.53	F.SilkS	8.62	125.482	Segment of U24 on F.Silkscreen	7.975	128.185				b0100f79-30a6-4ba5-9993-929630a047e9	9782e760-2ad2-48b3-a6d2-b34e38c26aff
+113	true	silk_overlap	C89	9.248	128.53	F.SilkS	8.62	125.482	Segment of U24 on F.Silkscreen	7.975	128.235				b0100f79-30a6-4ba5-9993-929630a047e9	d03f0364-c74e-4c70-92bc-c5cbb50e691d
+114	true	silk_overlap	C45	18.828	128.53	F.SilkS	18.2	125.482	Segment of U11 on F.Silkscreen	17.555	128.185				bd748a58-f253-430f-b1de-17e4ea92502b	bc228071-a360-4eca-8c88-845afdfffdad
+115	true	silk_overlap	U11	18.465	127.345	F.SilkS	14.799	130.637	Reference field of C45	18.828	128.53	F.SilkS	18.2	125.482	4750771f-1850-4b65-8b68-43d75ce0b8d8	bd748a58-f253-430f-b1de-17e4ea92502b
+116	true	silk_overlap	C45	18.828	128.53	F.SilkS	18.2	125.482	Segment of U11 on F.Silkscreen	17.555	128.235				bd748a58-f253-430f-b1de-17e4ea92502b	c2f5a3fe-b657-45c7-b718-aac8842761f8
+117	true	silk_overlap	TP16	36.225	124.252	F.SilkS	38.152	123.773	Circle of TP15 on F.Silkscreen	34.354	124.154				1532d854-c1ff-4703-8391-904bb9bd1c4f	bbfc3e46-9067-452f-8df5-281cb8f9375c
+118	true	silk_overlap	C47	33.198	128.53	F.Fab	33.198	127.1	Segment of U13 on F.Silkscreen	31.925	128.185				bf27e7ff-8e85-44b2-b3bf-67641351a560	cbbb02f2-3381-4446-b646-5e93cfcedcac
+119	true	silk_overlap	C47	33.198	128.53	F.Fab	33.198	127.1	Segment of U13 on F.Silkscreen	31.925	128.235				bf27e7ff-8e85-44b2-b3bf-67641351a560	c9acaf71-a4e9-4bd8-84ab-2e3707882b40
+120	true	silk_overlap	C47	33.198	128.53	F.Fab	33.198	127.1	Reference field of U13	32.835	127.345	F.Fab	32.835	129.745	bf27e7ff-8e85-44b2-b3bf-67641351a560	c57d8bcf-4d21-4a6f-9640-ed389388fd43
+121	true	silk_overlap	R11	60.83	11.6	F.SilkS	58.966	13.942	Segment of R10 on F.Silkscreen	60.89	10.222936				36b46bf0-72a5-424e-b774-5a628c64f5fc	46e7bf26-c80f-44d9-941b-16d4aaee50ef
+122	true	silk_overlap	C129	48.55	32.75	F.SilkS	55.395	37.1	Segment of C38 on F.Silkscreen	62.62	32.82				5e6110eb-5d94-49ec-935c-cc6b7bd5798e	e941a52e-55a2-4992-8720-6cdec75906c6
+123	true	silk_overlap	C126	64.849999	32.75	F.SilkS	58.922	39.898	Segment of C39 on F.Silkscreen	66.18	32.82				ed0dd466-df32-409e-9a45-640a8bc0ea5b	aa807179-cf0d-4cea-b9e3-31554de8a863
+124	true	silk_overlap	C126	64.849999	32.75	F.SilkS	58.922	39.898	Segment of C39 on F.Silkscreen	84.42	32.82				ed0dd466-df32-409e-9a45-640a8bc0ea5b	643d2469-1be7-4f24-bb1d-8a353a66dd17
+125	true	silk_overlap	R71	74.17	34.6	F.SilkS	75.6	31.675	Reference field of C39	75.3	33.95	F.SilkS	75.3	22.505	2bdde4fb-9406-4834-b95d-dc177566740c	42d5c295-0cc3-4d04-a4ec-cf1dbd637cd7
+126	true	silk_overlap	C39	75.3	33.95	F.SilkS	75.3	22.505	Segment of R71 on F.Silkscreen	75.0775	34.837258				42d5c295-0cc3-4d04-a4ec-cf1dbd637cd7	6c9c485f-c4fa-42f1-9737-e48042d88f54
+127	true	silk_overlap	C39	75.3	33.95	F.SilkS	75.3	22.505	Segment of R71 on F.Silkscreen	76.1225	34.837258				42d5c295-0cc3-4d04-a4ec-cf1dbd637cd7	63ed6c17-b358-4f56-b1fb-7b5981e5b458
+128	true	silk_overlap	C128	17.85	32.75	F.SilkS	11.922	39.898	Segment of C41 on F.Silkscreen	19.02	23.58				f6b1ad48-4736-4a02-b2dc-49d7fb21754c	5ff5a738-4cff-49b9-a9b0-fe6b3e169023
+129	true	silk_overlap	C128	17.85	32.75	F.SilkS	11.922	39.898	Segment of C41 on F.Silkscreen	19.02	32.82				f6b1ad48-4736-4a02-b2dc-49d7fb21754c	57186398-c278-471a-8509-28fd8ec1f972
+130	true	silk_overlap	R74	25.17	35.2	F.SilkS	29.075	35.2	Segment of R55 on F.Silkscreen	24.91	36.727064				37a2b55c-81a7-4564-9088-68c9b2b8bd6d	4049580f-ff5c-4a9d-9480-2766ae645e94
+131	true	silk_overlap	C94	15.4	40.45	F.SilkS	16.24	45.208	Segment of C128 on F.Silkscreen	15.504437	40.51				b4f50191-e14f-43a1-86ff-33a62c5ac3eb	78defcdc-9931-430e-96b7-629f39aa7168
+132	true	silk_overlap	C94	15.4	40.45	F.SilkS	16.24	45.208	Segment of C128 on F.Silkscreen	14.44	39.445563				b4f50191-e14f-43a1-86ff-33a62c5ac3eb	d3d2c13f-342f-4ddc-96c9-c1cc01ceb87e
+133	true	silk_overlap	C95	20.4	40.45	F.SilkS	20.4	45.295	Segment of C128 on F.Silkscreen	15.504437	40.51				ae2dec04-fbcb-4a14-b651-31259b82e958	78defcdc-9931-430e-96b7-629f39aa7168
+134	true	silk_overlap	C95	20.4	40.45	F.SilkS	20.4	45.295	Segment of C128 on F.Silkscreen	21.26	40.51				ae2dec04-fbcb-4a14-b651-31259b82e958	5a59072c-f410-4bf0-b5f9-ff32ead19c76
+135	true	silk_overlap	R5	41.4	12.6	F.SilkS	35.314	15.778	Segment of R13 on F.Silkscreen	40.8775	11.837258				ea2ed22c-305a-486d-b986-7cb6640b5ab2	9162a79a-cf1d-45f4-9bb3-a1e8056307ce
+136	true	silk_overlap	R13	39.97	11.6	F.SilkS	39.662	7.941	Segment of R5 on F.Silkscreen	40.36	11.15				580a2abc-7456-45b8-b360-6caf55457569	0304286e-6838-4891-926c-94434f778a38
+137	true	silk_overlap	R127	63.07	64.65	F.SilkS	65.487	67.01	Segment of U41 on F.Silkscreen	63.035	62.33				1085518d-8981-4d12-bb4f-c39bf7aa2644	aeffefd7-bd8b-4b96-b63e-7746a52d81f9
+138	true	silk_overlap	R127	63.07	64.65	F.SilkS	65.487	67.01	Reference field of U41	64.17	66.2	F.SilkS	47.39	66.2	1085518d-8981-4d12-bb4f-c39bf7aa2644	3e3f646e-a453-4b86-86fb-84ac9ca0dfd3
+139	true	silk_overlap	R62	63.07	61.0	F.SilkS	66.975	61.0	Segment of U41 on F.Silkscreen	63.035	62.33				96c3dd27-bf69-44e8-8b45-cba548a55808	aeffefd7-bd8b-4b96-b63e-7746a52d81f9
+140	true	silk_overlap	R7	76.525	68.885	F.SilkS	77.153	71.933	Segment of R9 on F.Silkscreen	76.287742	68.6875				ceaa18e0-1336-4f77-b629-1a852089b406	ea1cef10-6839-4a0c-88ed-62530513731e
+141	true	silk_overlap	C112	71.3	43.84	F.SilkS	68.221	47.761	Reference field of C113	73.4	43.84	F.Fab	73.4	45.0	46a4d58b-2e2a-4e4a-bfd5-7a5a4e16e40a	a1eec696-7d75-42dc-8863-cda73e51ce4c
+142	true	silk_overlap	C110	71.3	42.44	F.SilkS	68.135	45.202	Reference field of C111	73.4	42.44	F.Fab	73.4	43.6	b11952c3-0df3-4229-ba17-ff8d4aa55763	ce7a1284-185e-4136-a3c6-6fca9bc23f2d
+143	true	silk_overlap	C110	71.3	42.44	F.SilkS	68.135	45.202	Segment of C51 on F.Silkscreen	71.45942	42.11				b11952c3-0df3-4229-ba17-ff8d4aa55763	3abc3b33-0d2d-4296-b3f1-8313bda7369e
+144	true	silk_overlap	C96	51.0	40.45	F.SilkS	51.84	45.208	Segment of C129 on F.Silkscreen	46.204437	40.51				d5761b39-096e-4c31-a007-8ab97dfb5e60	3aacfaed-c54b-4b33-b53b-1b906ea69ab7
+145	true	silk_overlap	C96	51.0	40.45	F.SilkS	51.84	45.208	Segment of C129 on F.Silkscreen	51.96	40.51				d5761b39-096e-4c31-a007-8ab97dfb5e60	071eb8fc-6fdb-4816-93ce-b0a8169c8dcd
+146	true	silk_overlap	C51	71.6	40.17	F.Fab	71.6	41.6	Segment of C50 on F.Silkscreen	71.45942	40.11				747dcd39-2ae9-460a-a2f2-c6cb3b56f7eb	513247dc-0718-4626-95dc-00303a5423b9
+147	true	silk_overlap	R92	59.15	73.99	F.SilkS	60.425	79.453	Segment of C75 on F.Silkscreen	59.00942	73.31				70cabbc4-3a4b-456e-a4c3-9ca0bdb34f1e	fba6cc68-f3ea-4a4f-af99-9d0e2bed3283
+148	true	silk_overlap	C74	58.5	56.77	F.Fab	58.5	58.2	Reference field of C105	59.77	57.45	F.SilkS	59.962	54.657	de3a7ad9-775c-4cef-8741-5faf6632ffd9	e807aef5-9919-4774-8492-1e94cd30982d
+149	true	silk_overlap	C125	40.0	43.84	F.Fab	40.0	45.0	Reference field of C124	42.1	43.84	F.SilkS	43.124	48.386	12d991df-7e54-4389-bd74-4504caa0ea1e	547a180c-6618-4e47-975b-d15d8a879be6
+150	true	silk_overlap	C122	42.1	42.44	F.SilkS	42.1	46.505	Reference field of C123	40.0	42.44	F.Fab	40.0	43.6	45c34290-f9ff-43df-8519-c30dcc762b5a	d26e29cb-88a9-45ed-85e0-9b18e47d1368
+151	true	silk_overlap	C122	42.1	42.44	F.SilkS	42.1	46.505	Segment of C60 on F.Silkscreen	41.65942	42.11				45c34290-f9ff-43df-8519-c30dcc762b5a	9dfba9ab-84cb-45cd-a054-40192af01b5b
+152	true	silk_overlap	C123	40.0	42.44	F.Fab	40.0	43.6	Segment of C60 on F.Silkscreen	41.65942	42.11				d26e29cb-88a9-45ed-85e0-9b18e47d1368	9dfba9ab-84cb-45cd-a054-40192af01b5b
+153	true	silk_overlap	R56	40.57	36.0	F.Fab	42.4	36.0	Segment of R75 on F.Silkscreen	40.3225	35.437258				b8c08638-ed3d-411a-a193-dc640c0a533e	a0dc22e4-2313-403b-96b3-6961e42c3591
+154	true	silk_overlap	C60	41.8	40.17	F.Fab	41.8	41.6	Segment of C59 on F.Silkscreen	41.65942	40.11				d5d37b30-3190-48e9-8003-8aacdd56a437	f2cf782a-7649-42ca-95a1-147445f6e27a
+155	true	silk_overlap	C15	36.17	42.27	F.SilkS	36.17	48.375	Segment of C148 on F.Silkscreen	35.908748	42.585				a5c0af03-926a-47ae-923f-187b8a98c49e	e3483c5d-b446-48e2-b48f-88be09e143e2
+156	true	silk_overlap	C17	29.83	42.27	F.SilkS	31.162	48.224	Segment of C147 on F.Silkscreen	29.568748	42.585				db43de7a-540e-4f56-b265-b7c4c789c0c7	c74d0150-c3c3-4d54-b2d3-1e11c8d3e816
+157	true	silk_overlap	C119	26.4	42.44	F.Fab	26.4	43.6	Reference field of C118	24.3	42.44	F.SilkS	24.3	46.505	1cda68cf-1ddd-4c72-9fda-3c0b83ce1b6d	859c5750-1347-41c0-b4e2-820175338cb1
+158	true	silk_overlap	C61	29.525	62.435	F.SilkS	30.153	65.483	Segment of U23 on F.Silkscreen	29.185	62.305				dc4e8c14-e2b7-453c-8c74-d4eaac1c86c0	41c2f8e5-5611-4dbc-b473-0f98cb6e459d
+159	true	silk_overlap	C61	29.525	62.435	F.SilkS	30.153	65.483	Segment of U23 on F.Silkscreen	31.005	62.305				dc4e8c14-e2b7-453c-8c74-d4eaac1c86c0	276546a9-3470-495a-a310-47703c8806e6
+160	true	silk_overlap	R14	33.174999	66.735	F.SilkS	33.803	69.783	Segment of R76 on F.Silkscreen	32.937741	66.5375				aed37b6f-9284-4bfb-b607-f6c815842a3b	eaecbb14-4169-4d03-8451-7d5fd5939c91
+161	true	silk_overlap	C118	24.3	42.44	F.SilkS	24.3	46.505	Segment of C58 on F.Silkscreen	24.45942	42.11				859c5750-1347-41c0-b4e2-820175338cb1	677e44c4-278b-4eb0-a721-bca027fa4b94
+162	true	silk_overlap	C119	26.4	42.44	F.Fab	26.4	43.6	Segment of C58 on F.Silkscreen	24.45942	42.11				1cda68cf-1ddd-4c72-9fda-3c0b83ce1b6d	677e44c4-278b-4eb0-a721-bca027fa4b94
+163	true	silk_overlap	C121	26.4	43.84	F.Fab	26.4	45.0	Reference field of C120	24.3	43.84	F.SilkS	25.324	48.386	98e7b12a-399c-44af-9044-94367a84defd	e0912cbf-0e7b-45b8-97d2-80fdd8a8a193
+164	true	silk_overlap	C97	46.0	40.45	F.SilkS	46.84	45.208	Segment of C129 on F.Silkscreen	46.204437	40.51				fcf9bc09-24fd-487c-925c-9ad5eec88e88	3aacfaed-c54b-4b33-b53b-1b906ea69ab7
+165	true	silk_overlap	C97	46.0	40.45	F.SilkS	46.84	45.208	Segment of C129 on F.Silkscreen	45.14	39.445563				fcf9bc09-24fd-487c-925c-9ad5eec88e88	9702efd1-b0dc-4d87-97d8-0f79f6d425fa
+166	true	silk_overlap	C90	62.4	40.45	F.SilkS	63.24	45.208	Segment of C126 on F.Silkscreen	61.439999	39.445563				df636d24-dea1-4904-ba96-5d823b0630bd	f5a131ed-683e-47a4-9024-a304da2b3e6e
+167	true	silk_overlap	TP30	62.487	48.452	F.SilkS	62.985	51.759	Reference field of TP8	64.8	48.552	F.SilkS	64.302	48.141	6a2ed28b-ad3a-4474-ba54-b88eef6b50f9	77f479f1-f8a7-44b1-86c8-80be8bb92617
+168	true	silk_overlap	D20	56.15	51.5	F.SilkS	53.065	48.723	Segment of D18 on F.Silkscreen	55.79	50.26				3d6b215d-2ac1-48a2-8a95-a672769480e2	eb1d95cc-cc7b-4a41-88b4-a2401dc1472b
+169	true	silk_overlap	D20	56.15	51.5	F.SilkS	53.065	48.723	Segment of D18 on F.Silkscreen	56.79	50.26				3d6b215d-2ac1-48a2-8a95-a672769480e2	5e9763f4-38d3-400f-8de2-3f8e1cdbd8aa
+170	true	silk_overlap	C91	67.4	40.45	F.SilkS	66.275	39.229	Segment of C126 on F.Silkscreen	62.504436	40.51				7e29f5e8-a8e5-4e2d-83f0-ab418e3a36a1	3bf613a6-51f7-4a60-9f21-263f8b8288a7
+171	true	silk_overlap	C91	67.4	40.45	F.SilkS	66.275	39.229	Segment of C126 on F.Silkscreen	68.259999	40.51				7e29f5e8-a8e5-4e2d-83f0-ab418e3a36a1	70b28155-3862-4b42-8048-a2ff91ebf210
+172	true	silk_overlap	C90	62.4	40.45	F.SilkS	63.24	45.208	Segment of C126 on F.Silkscreen	62.504436	40.51				df636d24-dea1-4904-ba96-5d823b0630bd	3bf613a6-51f7-4a60-9f21-263f8b8288a7
+173	true	silk_overlap	TP9	71.561	45.541	F.SilkS	72.059	48.848	Segment of C112 on F.Silkscreen	71.192164	45.36				fd4b1936-c217-4c50-8325-c7f88cc08dc0	6ac48b45-c2fe-48f7-9e76-4c0794e7525c
+174	true	silk_overlap	C111	73.4	42.44	F.Fab	73.4	43.6	Segment of C51 on F.Silkscreen	71.45942	42.11				ce7a1284-185e-4136-a3c6-6fca9bc23f2d	3abc3b33-0d2d-4296-b3f1-8313bda7369e
+175	true	silk_overlap	R128	16.97	57.0	F.SilkS	21.575	57.0	Segment of U42 on F.Silkscreen	16.735	57.33				0ddd1b7a-fedc-4820-8ae7-626b4a5d9aee	4b3525fa-3530-47df-a011-24094545a9e4
+176	true	silk_overlap	R128	16.97	57.0	F.SilkS	21.575	57.0	Reference field of R129	18.9	58.47	F.SilkS	19.528	61.518	0ddd1b7a-fedc-4820-8ae7-626b4a5d9aee	d310c9c9-90a9-4871-acd3-2fda49a15213
+177	true	silk_overlap	C109	13.47	52.45	F.SilkS	12.15	50.488	Reference field of C81	12.2	51.77	F.Fab	12.2	53.2	48cf08db-3aba-4644-9d9c-1057ae15df3a	769a7363-998a-4ea1-a495-be2ed8bf0bbf
+178	true	silk_overlap	C58	24.6	40.17	F.Fab	24.6	41.6	Segment of C57 on F.Silkscreen	24.45942	40.11				3d158d67-dd48-48a1-a3df-e9be1b9b4d68	ef5b90ea-ce15-4b6d-b6a7-f9122afcd849
+179	true	silk_overlap	C10	76.83	42.27	F.SilkS	78.162	48.224	Segment of C145 on F.Silkscreen	76.568748	42.585				1ddc538d-14b5-4f1f-b7a8-0299e06cc999	9256e7b2-1026-4716-a0e2-8e9658d240d4
+180	true	silk_overlap	C8	83.17	42.27	F.SilkS	80.225	43.95	Segment of C146 on F.Silkscreen	82.908748	42.585				c573ee20-b3f5-4f76-a023-980fd8e14d8f	64a25481-d35b-4cb3-8483-534217af7f15
+181	true	silk_overlap	U6	103.095	55.335	F.SilkS	99.912	58.497	Segment of U15 on F.Silkscreen	104.005	54.705				8e6cf050-da03-4707-ad80-3e1d5eddc1b8	810f71f4-983d-4512-baf5-8407cb877744
+182	true	silk_overlap	C114	89.1	42.44	F.SilkS	89.1	46.505	Segment of C53 on F.Silkscreen	88.65942	42.11				196ed8e4-3f45-4602-91e4-7a1d6fa04b9d	b190ba7b-42de-4d17-b6f5-95549039ed7c
+183	true	silk_overlap	C24	103.345	59.925	F.SilkS	107.252	63.091	Segment of U6 on F.Silkscreen	104.005	59.295				1bf31017-4cd9-43f3-bbda-7fad8d2a3452	58a28c6c-d816-411b-b72d-cc3d8abf4382
+184	false	silk_overlap	R85	109.725	110.205	F.Fab	109.725	111.635	Segment of R83 on F.Silkscreen	109.487742	110.0575				66cb46f3-edb7-4344-bf75-36731055417b	9e2cf36e-8a5e-4a73-a878-4b7e0af70eae
+185	false	silk_overlap	C28	109.35	112.22	F.SilkS	106.125	113.65	Segment of R85 on F.Silkscreen	109.487742	112.1575				774766d5-bd5f-4feb-8761-1fa536fc0ea0	69240192-0ba1-4e8c-84c8-f5dd287f6716
+186	true	silk_overlap	R84	106.125	108.105	F.SilkS	102.9	109.535	Segment of C66 on F.Silkscreen	105.98442	107.945				671924ec-7aee-4d60-85ef-bbf38928044a	4c5b23e7-42ee-46ca-86d2-2954c3d094d6
+187	true	silk_overlap	C149	97.82	111.0	F.SilkS	99.002	108.445	Segment of C133 on F.Silkscreen	97.76	112.99058				3b4e6222-5187-42e3-9496-d82e537218d7	ac6cd948-1df7-445e-a3a6-6c937b341f69
+188	true	silk_overlap	R131	107.75	96.82	F.Fab	107.75	98.25	Segment of C132 on F.Silkscreen	107.873748	96.585				4da1036d-b6e1-4775-b6e9-9fe52598a5b6	253f3c14-a533-4d30-89b1-0cd22da88993
+189	true	silk_overlap	C162	109.25	98.46	F.SilkS	109.25	101.565	Segment of R131 on F.Silkscreen	107.512742	98.7725				193f0f55-2eec-4d4c-b0e8-efac0b189966	eeedb872-d831-4a58-a8c2-3b327251f5b5
+190	true	silk_overlap	R138	108.158	88.415	F.SilkS	105.878	88.095	Segment of U37 on F.Silkscreen	110.905	88.705				3ffd30d4-5712-4624-938b-769c0d856cb6	7cbb47c4-fb22-4b26-b8ce-e7f17173fb0b
+191	true	silk_overlap	C66	106.125	106.005	F.SilkS	109.35	107.435	Segment of C131 on F.Silkscreen	105.98442	105.845				a85da3eb-8f9a-459b-bcd9-45450e9e0f7c	1217abc3-afde-4212-8f9c-2d143950f820
+192	true	silk_overlap	R86	106.125	110.205	F.SilkS	102.726	113.222	Segment of R84 on F.Silkscreen	105.887742	110.0575				78559357-8e0b-47df-a095-4a3bb79aaa9f	556d5fee-5e47-4f71-a0d1-0456e52f0ad9
+193	true	silk_overlap	C150	106.6	129.57	F.SilkS	107.285	133.109	Segment of C29 on F.Silkscreen	106.45942	129.36				a8b3aeac-8d3b-4a7e-9b6c-62151689a710	eef4d107-3e3c-462c-b1f3-d1a785ca6ccb
+194	true	silk_overlap	U32	101.1	121.0	F.SilkS	93.28	127.95	Rectangle of U4 on F.Silkscreen	100.965	117.14				d96bb006-7180-4ddd-847a-9179f9e9c269	4ea899e6-e5b1-428c-9106-b97c6db60bf1
+195	true	silk_overlap	U4	107.88	121.0	F.SilkS	104.0	128.425	Segment of U9 on F.Silkscreen	107.74	124.86				92f6ab60-e9d4-4974-8a11-2f511bf30c5e	856e82ab-9074-4424-a5a6-26fe469b507d
+196	true	silk_overlap	C163	94.5	133.47	F.SilkS	95.128	136.518	Reference field of U46	94.5	134.4	F.SilkS	98.295	132.0	deb35df9-5447-4d71-9008-88ab80f9b51e	f59d8e39-d8a3-43fb-912f-2afa8736e98b
+197	true	silk_overlap	C163	94.5	133.47	F.SilkS	95.128	136.518	Segment of U46 on F.Silkscreen	95.41	133.56				deb35df9-5447-4d71-9008-88ab80f9b51e	88b03a06-4351-428a-8ef1-1f2e3580b0cd
+198	true	silk_overlap	U46	94.5	134.4	F.SilkS	98.295	132.0	Segment of C163 on F.Silkscreen	94.35942	134.39				f59d8e39-d8a3-43fb-912f-2afa8736e98b	c3ae4064-ea95-4c45-af11-4378b53e06ec
+199	true	silk_overlap	C163	94.5	133.47	F.SilkS	95.128	136.518	Segment of U46 on F.Silkscreen	95.41	133.51				deb35df9-5447-4d71-9008-88ab80f9b51e	e092bd76-d40d-4c99-897a-ee59ab79ef69
+200	true	silk_overlap	C163	94.5	133.47	F.SilkS	95.128	136.518	Polygon of U46 on F.Silkscreen	95.95	133.51				deb35df9-5447-4d71-9008-88ab80f9b51e	c0b29f44-030a-4797-a867-e19e5adec286
+201	true	silk_overlap	U46	94.5	134.4	F.SilkS	98.295	132.0	Polygon of U46 on F.Silkscreen	95.95	133.51				f59d8e39-d8a3-43fb-912f-2afa8736e98b	c0b29f44-030a-4797-a867-e19e5adec286
+202	true	silk_overlap	C166	78.4	137.03	F.SilkS	81.925	135.6	Segment of R133 on F.Silkscreen	78.637258	137.1775				4292f5b0-7502-432e-8fec-e8b94772d3ba	e9985e3d-f552-4f3a-b1cb-3d2dd4ee2890
+203	true	silk_overlap	U40	74.6	135.349999	F.SilkS	70.934	133.842	Polygon of U40 on F.Silkscreen	76.05	134.459999				d28f2da0-95c4-4e1c-bbf0-c612577a531f	443ff137-1356-4b93-9645-1b7c54846519
+204	true	silk_overlap	C144	74.6	134.17	F.SilkS	74.6	137.275	Segment of U40 on F.Silkscreen	75.51	134.509999				50ed89b1-6f62-43a2-8943-bf8fcfcdd913	f506d113-1800-44b6-97b0-9ad93feb0221
+205	true	silk_overlap	U40	74.6	135.349999	F.SilkS	70.934	133.842	Segment of C144 on F.Silkscreen	74.45942	135.09				d28f2da0-95c4-4e1c-bbf0-c612577a531f	0d27fe3d-b669-4b44-b95a-173c4d592186
+206	true	silk_over_copper	R52	87.57	36.0	F.SilkS	88.863	32.885	Pad 1 [v15_ls] of R72 on F.Cu	86.8	36.025				062fd5ec-d5f8-436b-b6e2-e6e41bcd618f	057dd638-39a2-4e56-8bb5-994172a5a579
+207	true	silk_over_copper	R52	87.57	36.0	F.SilkS	88.863	32.885	Pad 2 [leg_ret] of R72 on F.Cu	86.8	34.375				062fd5ec-d5f8-436b-b6e2-e6e41bcd618f	098929c6-e5bf-4078-a65f-548f65df8d7b
+208	true	silk_over_copper	C52	88.8	38.17	F.Fab	88.8	39.6	Pad 1 [leg_ret] of R52 on F.Cu	89.4	37.4625				17254115-f260-4ec1-bc24-ca72e4b7de0e	040960a2-4fe2-497f-850b-abcd1b22db5f
+209	true	silk_over_copper	C115	87.0	42.44	F.Fab	87.0	43.6	Pad 1 [leg_ret] of C53 on F.Cu	88.025	41.6				3c90d1ce-01c3-442f-968a-1ce2106e40a6	279ad8c5-173e-4fc1-869f-74d72e12a9ba
+210	true	silk_over_copper	C117	87.0	43.84	F.Fab	87.0	45.0	Pad 1 [leg_ret] of C114 on F.Cu	88.62	43.6				a9d3d0e0-967c-4f97-95bb-dc4baa324889	6c45944f-45db-4e30-af3d-c1e26166bdc7
+211	true	silk_over_copper	C116	89.1	43.84	F.SilkS	90.124	48.386	Pad 1 [leg_ret] of C114 on F.Cu	88.62	43.6				a2594fe4-52e5-4da3-a8d5-eb28a7c44ba5	6c45944f-45db-4e30-af3d-c1e26166bdc7
+212	true	silk_over_copper	C116	89.1	43.84	F.SilkS	90.124	48.386	Pad 2 [n_ls] of C114 on F.Cu	89.58	43.6				a2594fe4-52e5-4da3-a8d5-eb28a7c44ba5	48ffaaca-d794-4dae-9aee-28c64f6a40c4
+213	true	silk_over_copper	U22	77.095	58.345	F.SilkS	80.89	60.745	Pad 1 [v3v3] of C7 on F.Cu	77.3	57.85				ec4afb38-235f-456a-8eec-4172f5513dda	7da381ec-8838-49d6-a4c4-2aff7342874f
+214	true	silk_over_copper	U22	77.095	58.345	F.SilkS	80.89	60.745	Pad 2 [selv_gnd] of C7 on F.Cu	78.85	57.85				ec4afb38-235f-456a-8eec-4172f5513dda	f7cd1db1-dd5a-4454-934d-70734ca09b5f
+215	true	silk_over_copper	C54	76.525	62.435	F.SilkS	77.153	65.483	Pad 3 [selv_gnd] of U22 on F.Cu	75.9575	61.695				02ad9390-932c-4717-a05c-8a1c4dbf6d79	9fd89445-96fd-4ca7-b5b9-2b5c62d7e747
+216	true	silk_over_copper	R6	80.175	66.735	F.SilkS	80.803	69.783	Pad 2 [leg_a-driver_dis] of R73 on F.Cu	81.0	66.015				174c5e8e-8f69-4cbe-a3ff-5a3235a19548	529b8a81-f751-4e33-bd6b-ae16b9c0a92c
+217	true	silk_over_copper	C117	87.0	43.84	F.Fab	87.0	45.0	Pad 1 [leg_ret] of C115 on F.Cu	86.52	43.6				a9d3d0e0-967c-4f97-95bb-dc4baa324889	07994421-c428-4ac1-a7a3-a2d62d23111d
+218	true	silk_over_copper	C117	87.0	43.84	F.Fab	87.0	45.0	Pad 2 [n_ls] of C115 on F.Cu	87.48	43.6				a9d3d0e0-967c-4f97-95bb-dc4baa324889	2f883dfa-1f1c-4626-a82f-bc482595e239
+219	true	silk_over_copper	C116	89.1	43.84	F.SilkS	90.124	48.386	Pad 2 [n_ls] of C115 on F.Cu	87.48	43.6				a2594fe4-52e5-4da3-a8d5-eb28a7c44ba5	2f883dfa-1f1c-4626-a82f-bc482595e239
+220	true	silk_over_copper	R6	80.175	66.735	F.SilkS	80.803	69.783	Pad 1 [v3v3] of R73 on F.Cu	79.35	66.015				174c5e8e-8f69-4cbe-a3ff-5a3235a19548	2c934846-437c-4446-a613-204f3db1d9ed
+221	true	silk_over_copper	C30	101.19	63.09	F.SilkS	99.76	65.515	Pad 1 [v15_ls] of C24 on F.Cu	101.87	62.225				0e0bd4ac-938f-43f8-be1d-61a1dcbc2afc	8aa1733d-17cd-43fa-9ee4-3486441c1408
+222	true	silk_over_copper	C98	118.9	73.865	F.SilkS	120.672	78.629	Pad 2 [ocp_thresh] of R34 on F.Cu	119.95	73.695				66473385-6220-490b-ac60-cd6a7f1f8f39	ce3e8e50-5005-4018-b9ed-ed2af14dafa5
+223	true	silk_over_copper	C98	118.9	73.865	F.SilkS	120.672	78.629	Pad 1 [ref25] of R34 on F.Cu	118.3	73.695				66473385-6220-490b-ac60-cd6a7f1f8f39	483dd74a-40c1-43cf-94bd-2a6228e1215d
+224	true	silk_over_copper	C99	112.53	81.05	F.SilkS	110.889	84.184	Pad 4 [n_ls] of U26 on F.Cu	113.0375	81.7				a906e69e-6969-455a-9682-c231d35aaf2b	9cbeea65-9d5a-4d4b-b93f-c40da8af6e97
+225	true	silk_over_copper	C99	112.53	81.05	F.SilkS	110.889	84.184	Pad 5 [n_ls] of U26 on F.Cu	113.0375	82.35				a906e69e-6969-455a-9682-c231d35aaf2b	eea05e64-2544-4bd8-a4bc-ae1e4d9638d2
+226	true	silk_over_copper	C99	112.53	81.05	F.SilkS	110.889	84.184	Pad 3 [v15_ls] of U26 on F.Cu	113.0375	81.05				a906e69e-6969-455a-9682-c231d35aaf2b	bbd6a54a-0ad4-49ae-a449-e3fa007d1af4
+227	true	silk_over_copper	C99	112.53	81.05	F.SilkS	110.889	84.184	Pad 2 [p2] of U26 on F.Cu	113.0375	80.4				a906e69e-6969-455a-9682-c231d35aaf2b	8b13e05c-b673-4f30-a059-e216b95bd9cc
+228	true	silk_over_copper	C99	112.53	81.05	F.SilkS	110.889	84.184	Pad 1 [v15_ls] of U26 on F.Cu	113.0375	79.75				a906e69e-6969-455a-9682-c231d35aaf2b	9f07b874-f289-4473-a089-ef4412d22cff
+229	true	silk_over_copper	R137	113.57	63.1	F.SilkS	115.0	67.625	Pad 2 [hot5_en] of R136 on F.Cu	113.3	63.925				b2a7f2cf-ef61-4c63-a263-28b4b8e23e6c	34ffcc38-f638-45b9-b149-498bc8e8293e
+230	true	silk_over_copper	R136	114.73	63.1	F.SilkS	112.866	60.758	Pad 1 [hot5_en] of R137 on F.Cu	115.0	63.925				2ea98586-8be0-482d-be97-1820326a2347	15311423-9ae9-4f59-ad90-7aa66df41ccf
+231	true	silk_over_copper	R137	113.57	63.1	F.SilkS	115.0	67.625	Pad 1 [v15_ls] of R136 on F.Cu	113.3	62.275				b2a7f2cf-ef61-4c63-a263-28b4b8e23e6c	cf0d13ef-3a37-4b43-81d5-8a0a74a137bf
+232	true	silk_over_copper	R136	114.73	63.1	F.SilkS	112.866	60.758	Pad 2 [ocp_kelvin_p] of R137 on F.Cu	115.0	62.275				2ea98586-8be0-482d-be97-1820326a2347	ac1789ba-3d20-4e8b-a9b6-6f01ff24ccd2
+233	true	silk_over_copper	U3	118.3	59.35	F.Fab	118.3	61.75	Pad 1 [hot5] of C26 on F.Cu	117.5	57.635				a163d930-007b-4fae-8544-af1496a48e9c	7b020cef-da57-46a3-85c5-4f745ac15060
+234	true	silk_over_copper	R145	112.4	52.67	F.Fab	112.4	54.1	Pad 1 [ref25] of R144 on F.Cu	113.225	52.4				f7c30544-1092-48f0-92e2-6d4fc43c551e	ee803a61-f5cc-4215-bbf8-b44717ed5577
+235	true	silk_over_copper	R144	112.4	53.83	F.SilkS	111.772	50.782	Pad 1 [ref25_wd] of R145 on F.Cu	111.575	54.1				eb30dd62-4efe-46ec-9231-9f5eabab7e4a	26c43084-ba6d-475e-a5e3-b9063979a1d7
+236	true	silk_over_copper	R144	112.4	53.83	F.SilkS	111.772	50.782	Pad 2 [ocp_kelvin_p] of R145 on F.Cu	113.225	54.1				eb30dd62-4efe-46ec-9231-9f5eabab7e4a	e1f2c35a-f9d2-48c8-bade-e41b6dabc5ee
+237	true	silk_over_copper	R145	112.4	52.67	F.Fab	112.4	54.1	Pad 2 [ref25_wd] of R144 on F.Cu	111.575	52.4				f7c30544-1092-48f0-92e2-6d4fc43c551e	e585f603-56b2-4767-bf54-e3f797d20948
+238	false	silk_over_copper	R88	116.925	108.105	F.SilkS	120.15	109.535	Pad 1 [monitor_ls-ref] of R79 on F.Cu	116.1	107.435				c6c642dc-80d8-4c45-872c-055f93998b55	a3a5e50f-d831-4a6b-b459-782a89ac1386
+239	false	silk_over_copper	R88	116.925	108.105	F.SilkS	120.15	109.535	Pad 2 [monitor_ls-halfref] of R79 on F.Cu	117.75	107.435				c6c642dc-80d8-4c45-872c-055f93998b55	fae28a5b-cf9a-4d8d-9cc6-17faa8c669d0
+240	false	silk_over_copper	R81	116.925	110.205	F.SilkS	120.15	111.635	Pad 1 [monitor_ls-spanov] of R88 on F.Cu	116.1	109.535				f164c111-302b-4d9c-9ddb-c80b9afd0ccb	d897ce75-064f-47ef-964f-5cb2841dc717
+241	false	silk_over_copper	R81	116.925	110.205	F.SilkS	120.15	111.635	Pad 2 [n_ls] of R88 on F.Cu	117.75	109.535				f164c111-302b-4d9c-9ddb-c80b9afd0ccb	93c5f990-de28-4547-af6b-647561b90af1
+242	false	silk_over_copper	C36	115.5	112.17	F.SilkS	118.725	113.6	Pad 1 [leg_ret] of R81 on F.Cu	116.1	111.635				d83cc635-b27b-4ce6-830c-7787478fa532	6b1adc58-65af-485e-8e5e-79ff2959c1bf
+243	false	silk_over_copper	C36	115.5	112.17	F.SilkS	118.725	113.6	Pad 2 [n_ls] of R82 on F.Cu	114.15	111.635				d83cc635-b27b-4ce6-830c-7787478fa532	1bc79ec0-2ba7-4fc7-98b6-8c29f1e30049
+244	false	silk_over_copper	C100	103.345	92.925	F.SilkS	98.976	93.052	Pad 2 [monitor_ls-ref] of U17 on F.Cu	102.0375	92.235				0c796f47-4e75-429c-bf07-24f7a0b34e4c	4c9aeb73-ac10-426e-808a-47c3a3faf3d6
+245	false	silk_over_copper	R78	102.525	101.805	F.SilkS	99.41	103.876	Pad 1 [monitor_ls-good] of U45 on F.Cu	101.55	101.3875				08938d02-58e3-4b00-8b27-0df4ffecf1db	55e78ccc-bdf5-4eb5-8895-07978df8db23
+246	false	silk_over_copper	R78	102.525	101.805	F.SilkS	99.41	103.876	Pad 2 [hb_rc] of U45 on F.Cu	102.5	101.3875				08938d02-58e3-4b00-8b27-0df4ffecf1db	48f0ec6a-5f93-4d17-bfdd-9021eeea045a
+247	false	silk_over_copper	R78	102.525	101.805	F.SilkS	99.41	103.876	Pad 3 [n_ls] of U45 on F.Cu	103.45	101.3875				08938d02-58e3-4b00-8b27-0df4ffecf1db	22f27a5b-f617-4952-9985-be6ccfd51905
+248	false	silk_over_copper	TP3	113.95	97.147	F.SilkS	115.312	96.235	Pad 1 [leg_ret] of TP25 on F.Cu	112.9	96.295				b2ab4cd5-fe32-4069-b3a6-095188957c10	984f2d41-eb47-47fa-94a8-61a41512c039
+249	false	silk_over_copper	R79	116.925	106.005	F.SilkS	120.15	107.435	Pad 1 [monitor_ls-spanov] of C69 on F.Cu	116.15	105.335				0099ee03-098d-4448-9ed9-9ee822b4c708	eec51307-add1-4d61-9dbc-8ee138a5b451
+250	false	silk_over_copper	R80	113.325	106.005	F.Fab	113.325	107.435	Pad 1 [monitor_ls-ov] of C67 on F.Cu	112.55	105.335				2f88aef3-5146-4651-a78d-4b564463956a	d3584fce-3f85-471a-84df-5e024e27ceb5
+251	false	silk_over_copper	R91	113.325	108.105	F.Fab	113.325	109.535	Pad 1 [monitor_ls-halfref] of R80 on F.Cu	112.5	107.435				ed1647b0-a7a2-487f-899e-067603873087	fbeea0a9-2aea-427c-a2c9-1adbc2f93afd
+252	false	silk_over_copper	R79	116.925	106.005	F.SilkS	120.15	107.435	Pad 2 [n_ls] of C69 on F.Cu	117.7	105.335				0099ee03-098d-4448-9ed9-9ee822b4c708	7b8d29a7-823e-4f64-8df7-03205c736644
+253	false	silk_over_copper	R91	113.325	108.105	F.Fab	113.325	109.535	Pad 2 [n_ls] of R80 on F.Cu	114.15	107.435				ed1647b0-a7a2-487f-899e-067603873087	6ae1f7af-4b0a-4232-8b64-541548f2fec1
+254	false	silk_over_copper	R80	113.325	106.005	F.Fab	113.325	107.435	Pad 2 [n_ls] of C67 on F.Cu	114.1	105.335				2f88aef3-5146-4651-a78d-4b564463956a	68f445d1-faea-44ba-829b-8752656a1764
+255	false	silk_over_copper	R82	113.325	110.205	F.SilkS	112.49	114.026	Pad 2 [monitor_ls-good] of R91 on F.Cu	114.15	109.535				d7ca46b8-6a24-422d-ac41-c2bf73e09fd4	25afc5b5-cf3f-4cd4-8ef1-1db0e3d40eee
+256	false	silk_over_copper	R82	113.325	110.205	F.SilkS	112.49	114.026	Pad 1 [ls_v5] of R91 on F.Cu	112.5	109.535				d7ca46b8-6a24-422d-ac41-c2bf73e09fd4	9c68ab6c-83b5-49ec-adc0-13563ba7613c
+257	false	silk_over_copper	C166	78.4	137.03	F.SilkS	81.925	135.6	Pad 2 [selv_gnd] of R133 on F.Cu	77.575	137.7				4292f5b0-7502-432e-8fec-e8b94772d3ba	0aa3f137-ef54-4657-bf77-9097c47c97e9
+258	true	silk_over_copper	R143	15.07	93.875	F.SilkS	14.442	90.827	Pad 1 [p_hb] of R142 on F.Cu	14.133	94.195				01870912-6a23-4c58-a45e-b46e88938f06	03f0d5df-cd52-4dea-afd4-dae51d4e27c7
+259	true	silk_over_copper	R142	14.958	92.765	F.SilkS	18.483	94.195	Pad 1 [bias_hb.monitor-ldo_en] of R143 on F.Cu	15.895	92.445				64fbc8b8-09f4-4e77-a4dd-1e14314a94c7	dfc83fde-568f-4c22-8d78-9c1cf55efc7f
+260	true	silk_over_copper	R143	15.07	93.875	F.SilkS	14.442	90.827	Pad 2 [bias_hb.monitor-ldo_en] of R142 on F.Cu	15.783	94.195				01870912-6a23-4c58-a45e-b46e88938f06	9e1486ed-7cb1-48f4-b82b-86c6904de4ea
+261	true	silk_over_copper	U39	15.895	94.495	F.SilkS	19.69	96.895	Pad 2 [bias_hb.monitor-ldo_en] of R142 on F.Cu	15.783	94.195				ae46b17f-614e-4c1d-94fb-fbcc1732cf88	9e1486ed-7cb1-48f4-b82b-86c6904de4ea
+262	true	silk_over_copper	C108	12.285	70.39	F.SilkS	10.721	73.814	Pad 1 [p_hb] of C82 on F.Cu	12.43	68.82				faf47a86-2dd4-4909-8565-b7a209fcfafc	8e3d3827-aadf-486f-9caf-9d8e813604ce
+263	true	silk_over_copper	C72	14.0	68.99	F.SilkS	15.094	73.777	Pad 1 [p_hb] of C82 on F.Cu	12.43	68.82				6a8c4d44-3d5d-4b1f-8f37-7aa275769294	8e3d3827-aadf-486f-9caf-9d8e813604ce
+264	true	silk_over_copper	R94	14.0	70.59	F.SilkS	15.171	75.666	Pad 1 [bias_hb-fbm] of C72 on F.Cu	13.225	70.42				e4747e3f-dde7-41cb-87fd-534dd2dd2375	9aa34a5b-426c-4b7b-b534-c008a33c19ba
+265	true	silk_over_copper	C72	14.0	68.99	F.SilkS	15.094	73.777	Pad 2 [n_hb] of C82 on F.Cu	13.98	68.82				6a8c4d44-3d5d-4b1f-8f37-7aa275769294	c4e89133-1e0e-494b-b645-859ebf4b5d56
+266	true	silk_over_copper	R61	15.47	69.95	F.SilkS	17.887	67.59	Pad 2 [n_hb] of C72 on F.Cu	14.775	70.42				51c74d2b-fea5-4d46-87f5-b14bd4b6b098	436f4742-9b53-45fe-b43b-8267f7686dd0
+267	true	silk_over_copper	R94	14.0	70.59	F.SilkS	15.171	75.666	Pad 2 [n_hb] of C72 on F.Cu	14.775	70.42				e4747e3f-dde7-41cb-87fd-534dd2dd2375	436f4742-9b53-45fe-b43b-8267f7686dd0
+268	true	silk_over_copper	R15	29.525	68.885	F.SilkS	30.153	71.933	Pad 1 [leg_b.driver-dt] of R17 on F.Cu	28.7	68.165				19c616d9-cbf3-4249-a6d0-1f8f293c1985	a9fb72b0-c8d5-481e-be35-cf284c1bed2c
+269	true	silk_over_copper	R15	29.525	68.885	F.SilkS	30.153	71.933	Pad 2 [selv_gnd] of R17 on F.Cu	30.35	68.165				19c616d9-cbf3-4249-a6d0-1f8f293c1985	b28af0fe-e50c-4505-a9ad-e4d5d700a1d2
+270	true	silk_over_copper	C108	12.285	70.39	F.SilkS	10.721	73.814	Pad 1 [p_hb] of R94 on F.Cu	13.175	72.02				faf47a86-2dd4-4909-8565-b7a209fcfafc	8e02e7c3-a482-49f8-954e-d4da8313f3ab
+271	true	silk_over_copper	C108	12.285	70.39	F.SilkS	10.721	73.814	Pad 1 [bias_hb-fbm] of C72 on F.Cu	13.225	70.42				faf47a86-2dd4-4909-8565-b7a209fcfafc	9aa34a5b-426c-4b7b-b534-c008a33c19ba
+272	true	silk_over_copper	R142	14.958	92.765	F.SilkS	18.483	94.195	Pad 2 [n_hb] of R143 on F.Cu	14.245	92.445				64fbc8b8-09f4-4e77-a4dd-1e14314a94c7	cf3d8955-838f-4809-bf61-9f70b146ada6
+273	true	silk_over_copper	C157	47.0	69.57	F.SilkS	47.628	72.618	Pad 2 [bias_ha-outa_nc] of U43 on F.Cu	46.365	68.725				2d5c2062-bcb1-4502-b9ca-ed9e3de11af4	bd855ca7-5d6d-45fe-bc20-ac54adb26aa9
+274	true	silk_over_copper	C157	47.0	69.57	F.SilkS	47.628	72.618	Pad 3 [bias_ha.monitor-good] of U43 on F.Cu	47.635	68.725				2d5c2062-bcb1-4502-b9ca-ed9e3de11af4	c25a89ec-1a90-4da6-8213-355be1847959
+275	true	silk_over_copper	C157	47.0	69.57	F.SilkS	47.628	72.618	Pad 4 [n_ha] of U43 on F.Cu	48.905	68.725				2d5c2062-bcb1-4502-b9ca-ed9e3de11af4	ae6f65f3-cf40-45ee-a6b1-9dadc75b7a3b
+276	true	silk_over_copper	C157	47.0	69.57	F.SilkS	47.628	72.618	Pad 1 [bias_ha.monitor-v5] of U43 on F.Cu	45.095	68.725				2d5c2062-bcb1-4502-b9ca-ed9e3de11af4	e9669318-104c-46ab-bc11-0c16ce162231
+277	false	silk_over_copper	R43	10.825	131.435	F.SilkS	11.453	134.483	Pad 4 [line_zc] of U24 on F.Cu	10.0225	130.695				440632ae-5c90-4461-bba9-a268eea36888	f17509c1-1a03-4789-9380-d1bda93cec78
+278	false	silk_over_copper	R44	7.175	131.435	F.SilkS	7.803	134.483	Pad 3 [selv_gnd] of U24 on F.Cu	7.7475	130.695				dfbaa9a1-93ae-403b-ab60-a2fb1861c7aa	d5f75682-5990-49f2-86f5-c5b562f88a15
+279	false	silk_over_copper	R45	18.125	131.435	F.SilkS	18.753	134.483	Pad 3 [ct_ref_lo] of U11 on F.Cu	17.3275	130.695				c96db45c-90ce-4e15-9c32-f0ee50c9b1ba	e67ec8a3-8ce7-427d-a64e-3aa5f8eabb8d
+280	true	silk_over_copper	C170	33.67	135.9	F.SilkS	37.875	135.9	Pad 2 [selv_gnd] of C167 on F.Cu	32.949999	136.75				51ce72d4-663d-4b73-ba06-963ad820859f	4357b4c2-6618-4c33-b943-fd3be23ef80e
+281	true	silk_over_copper	R134	35.0	134.93	F.SilkS	38.525	133.5	Pad 2 [selv_gnd] of C170 on F.Cu	35.1	135.125				b10384e3-9cf4-41ef-9989-2a0f7dde4100	bdcde602-70a5-428f-b90b-48aa08b7a717
+282	true	silk_over_copper	R96	55.425	115.205	F.SilkS	56.596	120.281	Pad 1 [p_ha] of R103 on F.Cu	54.6	114.385				c71d6455-9cb1-4157-9485-383e20966cc2	2b6b0e2f-12cf-4a05-818b-af1d77e28a8d
+283	true	silk_over_copper	R96	55.425	115.205	F.SilkS	56.596	120.281	Pad 2 [bias_ha.monitor-spanuv] of R103 on F.Cu	56.25	114.385				c71d6455-9cb1-4157-9485-383e20966cc2	a64dd2c8-3c08-49f8-92d9-ff99283bb6a5
+284	false	silk_over_copper	U47	29.0	133.699999	F.Fab	31.4	133.7	Pad 1 [v3v3] of C179 on F.Cu	28.75	132.775				069c3fb0-3f6c-49e4-8cb8-f98a65550d55	81d63ac1-73af-4a23-b7f6-1fdea9bb4b57
+285	true	silk_over_copper	C167	32.174999	135.32	F.SilkS	32.803	138.368	Pad 1 [u_bf_st-nc] of U47 on F.Cu	30.45	134.837499				ad45ed64-ec51-4ad0-b5d5-eff9fb33f8cd	270902dc-aa4d-4c53-9b0f-aed9c904e556
+286	true	silk_over_copper	C179	30.18	133.55	F.SilkS	28.109	136.665	Pad 1 [u_bf_st-nc] of U47 on F.Cu	30.45	134.837499				0bd5cf24-8ca2-4da1-9008-a50bdae68f55	270902dc-aa4d-4c53-9b0f-aed9c904e556
+287	true	silk_over_copper	C167	32.174999	135.32	F.SilkS	32.803	138.368	Pad 2 [bus_fault_flt] of U47 on F.Cu	31.4	134.837499				ad45ed64-ec51-4ad0-b5d5-eff9fb33f8cd	b64fa0ad-d5f3-4ee0-88c7-da20151321a8
+288	true	silk_over_copper	U47	29.0	133.699999	F.Fab	31.4	133.7	Pad 2 [selv_gnd] of C179 on F.Cu	28.75	134.325				069c3fb0-3f6c-49e4-8cb8-f98a65550d55	75c258dc-5ec3-40ea-966f-2a9ca3a95d15
+289	false	silk_over_copper	C179	30.18	133.55	F.SilkS	28.109	136.665	Pad 5 [v3v3] of U47 on F.Cu	30.45	132.562499				0bd5cf24-8ca2-4da1-9008-a50bdae68f55	db0aba1e-0a9c-4888-8698-013046866450
+290	true	silk_over_copper	C167	32.174999	135.32	F.SilkS	32.803	138.368	Pad 3 [selv_gnd] of U47 on F.Cu	32.35	134.837499				ad45ed64-ec51-4ad0-b5d5-eff9fb33f8cd	2b660f10-7cd3-4553-96a2-f0ea34717d88
+291	false	silk_over_copper	R45	18.125	131.435	F.SilkS	18.753	134.483	Pad 4 [ct_sense_mon] of U11 on F.Cu	19.6025	130.695				c96db45c-90ce-4e15-9c32-f0ee50c9b1ba	1bbd71ac-cf20-4aec-9dce-f1e354053f6a
+292	false	silk_over_copper	R47	21.775	131.435	F.SilkS	22.403	134.483	Pad 3 [ct_sense_mon] of U10 on F.Cu	22.1175	130.695				3334aa28-cdc7-44fb-848d-a95a2fb633dc	6f4f3b5b-6dc2-4cc0-84d9-78fa5c376a7d
+293	false	silk_over_copper	R38	25.425	131.435	F.SilkS	26.053	134.483	Pad 4 [ct_ref_hi] of U10 on F.Cu	24.3925	130.695				e189cff7-08d6-4d5a-9b02-565972c359f8	9e77b4ff-d34f-4c84-81b1-b6ec34410fb0
+294	false	silk_over_copper	R38	25.425	131.435	F.SilkS	26.053	134.483	Pad 3 [ct_sense_mon] of U12 on F.Cu	26.9075	130.695				e189cff7-08d6-4d5a-9b02-565972c359f8	d373bfa6-b2ac-48cf-8e3b-9433f146cf21
+295	false	silk_over_copper	U12	28.045	127.345	F.Fab	28.045	129.745	Pad 2 [selv_gnd] of C46 on F.Cu	27.633	127.1				fed0c872-f667-4806-8a37-d274a29ff4e7	c893aa8e-e385-47fc-90ee-bb13b43a80b6
+296	false	silk_over_copper	U12	28.045	127.345	F.Fab	28.045	129.745	Pad 1 [v3v3] of C46 on F.Cu	29.183	127.1				fed0c872-f667-4806-8a37-d274a29ff4e7	6a3d256f-e873-40f3-9b17-21e5fd87b965
+297	false	silk_over_copper	C46	28.408	128.53	F.SilkS	27.78	125.482	Pad 1 [ct_zc] of U12 on F.Cu	26.9075	128.795				622ba291-ec80-4c5f-9cba-d377ffbd432c	8881acba-a18b-410b-9762-9ea26c8fcfaf
+298	false	silk_over_copper	C46	28.408	128.53	F.SilkS	27.78	125.482	Pad 5 [v3v3] of U12 on F.Cu	29.1825	128.795				622ba291-ec80-4c5f-9cba-d377ffbd432c	57453e80-d208-4253-ab04-04702921222f
+299	false	silk_over_copper	C44	23.618	128.53	F.SilkS	22.99	125.482	Pad 1 [ct_oc_pos] of U10 on F.Cu	22.1175	128.795				89b1d1c2-820f-4709-b708-af6658179a49	72a6e9d6-49f2-487a-9d81-82e3ad746350
+300	false	silk_over_copper	U10	23.255	127.345	F.Fab	23.255	129.745	Pad 2 [selv_gnd] of C44 on F.Cu	22.843	127.1				459d6819-34d9-4417-a1a4-b73f865d8323	6ebf69e3-4483-4358-9aa6-bc488c117ce9
+301	false	silk_over_copper	C44	23.618	128.53	F.SilkS	22.99	125.482	Pad 5 [v3v3] of U10 on F.Cu	24.3925	128.795				89b1d1c2-820f-4709-b708-af6658179a49	b5d4141a-5753-476e-8a62-a93060fb9316
+302	false	silk_over_copper	U10	23.255	127.345	F.Fab	23.255	129.745	Pad 1 [v3v3] of C44 on F.Cu	24.393	127.1				459d6819-34d9-4417-a1a4-b73f865d8323	95f3c03a-f63c-48a2-87c4-28596ed4cc82
+303	true	silk_over_copper	R135	31.7	109.73	F.SilkS	31.072	106.682	Pad 1 [v3v3] of C168 on F.Cu	31.85	109.975				ece23f02-3ec7-4f78-b1fa-833f35f450fd	d6bd06bd-6f68-4c28-93e1-d3f8036928a7
+304	true	silk_over_copper	TP17	33.15	111.817	F.SilkS	33.648	115.124	Pad 2 [selv_gnd] of C168 on F.Cu	31.85	111.525				aba3e5f5-aedc-465f-94e8-c7434d3f484d	c7c8789c-e92e-4a24-9ba5-d627089b9949
+305	false	silk_over_copper	U24	8.885	127.345	F.SilkS	5.219	130.637	Pad 2 [selv_gnd] of C89 on F.Cu	8.473	127.1				63fa9f3b-53a7-49c2-ab54-ad59bcdef3ef	2b118f44-a8a7-44c1-91bf-26549af7a57d
+306	false	silk_over_copper	U24	8.885	127.345	F.SilkS	5.219	130.637	Pad 1 [v3v3] of C89 on F.Cu	10.023	127.1				63fa9f3b-53a7-49c2-ab54-ad59bcdef3ef	c6c0c543-7044-4bf2-bd2c-42d9b6153069
+307	false	silk_over_copper	C89	9.248	128.53	F.SilkS	8.62	125.482	Pad 1 [line_zc.buffer-nc] of U24 on F.Cu	7.7475	128.795				b0100f79-30a6-4ba5-9993-929630a047e9	5c32de4e-57d4-4cae-9f0f-d5b4649dbeef
+308	false	silk_over_copper	C89	9.248	128.53	F.SilkS	8.62	125.482	Pad 5 [v3v3] of U24 on F.Cu	10.0225	128.795				b0100f79-30a6-4ba5-9993-929630a047e9	3fd65de1-726c-45ab-90d1-bf64dbcbea3f
+309	false	silk_over_copper	C45	18.828	128.53	F.SilkS	18.2	125.482	Pad 1 [ct_oc_neg] of U11 on F.Cu	17.3275	128.795				bd748a58-f253-430f-b1de-17e4ea92502b	538da7c7-71a9-4e3b-9adc-e28711193895
+310	false	silk_over_copper	C45	18.828	128.53	F.SilkS	18.2	125.482	Pad 5 [v3v3] of U11 on F.Cu	19.6025	128.795				bd748a58-f253-430f-b1de-17e4ea92502b	451ee818-b5cc-433e-8273-96b6d0ca04e8
+311	false	silk_over_copper	U11	18.465	127.345	F.SilkS	14.799	130.637	Pad 2 [selv_gnd] of C45 on F.Cu	18.053	127.1				4750771f-1850-4b65-8b68-43d75ce0b8d8	1adb8d71-9b02-43b0-a94c-63e47c982fb2
+312	false	silk_over_copper	U11	18.465	127.345	F.SilkS	14.799	130.637	Pad 1 [v3v3] of C45 on F.Cu	19.603	127.1				4750771f-1850-4b65-8b68-43d75ce0b8d8	644b8f3b-cb1a-4d8b-b10c-713e9041ea00
+313	false	silk_over_copper	TP16	36.225	124.252	F.SilkS	38.152	123.773	Pad 1 [pwm_hb] of TP15 on F.Cu	34.354	124.154				1532d854-c1ff-4703-8391-904bb9bd1c4f	c8a5a29e-8f9e-4025-a72f-812b6d321b93
+314	false	silk_over_copper	C47	33.198	128.53	F.Fab	33.198	127.1	Pad 1 [bus_fault_st] of U13 on F.Cu	31.6975	128.795				bf27e7ff-8e85-44b2-b3bf-67641351a560	83276365-fa24-4b11-965b-70d37c71c685
+315	false	silk_over_copper	C47	33.198	128.53	F.Fab	33.198	127.1	Pad 6 [ct_oc_neg] of U13 on F.Cu	33.9725	128.795				bf27e7ff-8e85-44b2-b3bf-67641351a560	c19177f9-f396-49ce-a47c-ab3729f80250
+316	false	silk_over_copper	U13	32.835	127.345	F.Fab	32.835	129.745	Pad 2 [selv_gnd] of C47 on F.Cu	32.423	127.1				c57d8bcf-4d21-4a6f-9640-ed389388fd43	33f85a24-fb1c-42e4-bbe0-4e239705c619
+317	false	silk_over_copper	U13	32.835	127.345	F.Fab	32.835	129.745	Pad 1 [v3v3] of C47 on F.Cu	33.973	127.1				c57d8bcf-4d21-4a6f-9640-ed389388fd43	80129211-08d2-4ae4-be8a-960b01f6373d
+318	true	silk_over_copper	C39	75.3	33.95	F.SilkS	75.3	22.505	Pad 2 [sw_a] of R71 on F.Cu	75.6	33.775				42d5c295-0cc3-4d04-a4ec-cf1dbd637cd7	74b3319f-96ad-4551-bcb4-68306437462a
+319	true	silk_over_copper	R74	25.17	35.2	F.SilkS	29.075	35.2	Pad 2 [leg_b.bias_h-damp] of R55 on F.Cu	24.0	34.5375				37a2b55c-81a7-4564-9088-68c9b2b8bd6d	31e103e0-045b-4d6b-b82f-ceec8df46c3b
+320	true	silk_over_copper	R55	22.17	36.0	F.SilkS	24.925	31.436	Pad 2 [n_hb] of C128 on F.Cu	20.65	37.1				20555e32-e09a-4e58-b223-13c90465660c	0d3f59df-3744-4bdb-bda7-dfd7f56a22aa
+321	true	silk_over_copper	R5	41.4	12.6	F.SilkS	35.314	15.778	Pad 1 [leg_a-gate_l] of R13 on F.Cu	41.4	12.425				ea2ed22c-305a-486d-b986-7cb6640b5ab2	89bb3414-fde8-48db-a7bc-4a3a7f40f786
+322	true	silk_over_copper	R13	39.97	11.6	F.SilkS	39.662	7.941	Pad 1 [leg_ret] of R5 on F.Cu	38.5	10.0				580a2abc-7456-45b8-b360-6caf55457569	d681aec6-f056-4877-80de-e3911742d985
+323	true	silk_over_copper	U41	64.17	66.2	F.SilkS	47.39	66.2	Pad 1 [bias_ha-en] of R127 on F.Cu	64.5	65.475				3e3f646e-a453-4b86-86fb-84ac9ca0dfd3	fdb10efd-a223-4867-994f-bff3bee78751
+324	true	silk_over_copper	R7	76.525	68.885	F.SilkS	77.153	71.933	Pad 1 [leg_a.driver-dt] of R9 on F.Cu	75.7	68.165				ceaa18e0-1336-4f77-b629-1a852089b406	8224bc5c-12ac-49bb-8bc2-080c4dcec53c
+325	true	silk_over_copper	R7	76.525	68.885	F.SilkS	77.153	71.933	Pad 2 [selv_gnd] of R9 on F.Cu	77.35	68.165				ceaa18e0-1336-4f77-b629-1a852089b406	0cb2fe8d-4bdb-4ce9-b8bf-6567af1796a0
+326	true	silk_over_copper	C113	73.4	43.84	F.Fab	73.4	45.0	Pad 2 [n_ha] of C110 on F.Cu	71.78	43.6				a1eec696-7d75-42dc-8863-cda73e51ce4c	0e025520-5db0-4db8-9b7c-7c5c6200db9d
+327	true	silk_over_copper	C113	73.4	43.84	F.Fab	73.4	45.0	Pad 2 [n_ha] of C111 on F.Cu	73.88	43.6				a1eec696-7d75-42dc-8863-cda73e51ce4c	f0a30c85-b2db-4cf2-8af5-508355a2832b
+328	true	silk_over_copper	C113	73.4	43.84	F.Fab	73.4	45.0	Pad 1 [sw_a] of C111 on F.Cu	72.92	43.6				a1eec696-7d75-42dc-8863-cda73e51ce4c	074fb81d-b5a0-4fc2-b97d-bed9808be968
+329	true	silk_over_copper	C112	71.3	43.84	F.SilkS	68.221	47.761	Pad 1 [sw_a] of C111 on F.Cu	72.92	43.6				46a4d58b-2e2a-4e4a-bfd5-7a5a4e16e40a	074fb81d-b5a0-4fc2-b97d-bed9808be968
+330	true	silk_over_copper	C110	71.3	42.44	F.SilkS	68.135	45.202	Pad 1 [sw_a] of C51 on F.Cu	70.825	41.6				b11952c3-0df3-4229-ba17-ff8d4aa55763	4c5c6a30-5a1f-4e67-964d-9228914e2ee5
+331	true	silk_over_copper	C112	71.3	43.84	F.SilkS	68.221	47.761	Pad 1 [sw_a] of C110 on F.Cu	70.82	43.6				46a4d58b-2e2a-4e4a-bfd5-7a5a4e16e40a	d7393ccd-04ca-4221-bd9f-44b256d06685
+332	true	silk_over_copper	C110	71.3	42.44	F.SilkS	68.135	45.202	Pad 2 [n_ha] of C51 on F.Cu	72.375	41.6				b11952c3-0df3-4229-ba17-ff8d4aa55763	07832e10-58b5-445c-a75b-0e7816d6e976
+333	true	silk_over_copper	C112	71.3	43.84	F.SilkS	68.221	47.761	Pad 2 [n_ha] of C110 on F.Cu	71.78	43.6				46a4d58b-2e2a-4e4a-bfd5-7a5a4e16e40a	0e025520-5db0-4db8-9b7c-7c5c6200db9d
+334	true	silk_over_copper	C10	76.83	42.27	F.SilkS	78.162	48.224	Pad 1 [p_ha] of C145 on F.Cu	75.88	41.85				1ddc538d-14b5-4f1f-b7a8-0299e06cc999	c7d452bd-7343-4ef3-bb64-b9047cecf7f0
+335	true	silk_over_copper	R51	69.17	36.0	F.SilkS	71.0	31.675	Pad 2 [n_ha] of C126 on F.Cu	67.649999	37.1				d05c7b21-0693-4a23-a1af-c23879453f3f	a785237f-31f6-47ed-88a8-14f9b4ba0408
+336	true	silk_over_copper	C50	71.6	38.17	F.Fab	71.6	39.6	Pad 1 [sw_a] of R51 on F.Cu	71.0	37.4625				1ec429ce-76fe-49ad-801e-0ff7b52a8301	0e871473-11c5-4f0a-900d-38a29ebcac2d
+337	true	silk_over_copper	C145	76.83	40.17	F.SilkS	80.679	39.987	Pad 1 [p_ha] of C11 on F.Cu	75.88	39.75				4d4b14db-0389-4e6f-aa82-8c1723cc8785	0e409e73-9b74-4572-8c2a-89a9309a7573
+338	true	silk_over_copper	C145	76.83	40.17	F.SilkS	80.679	39.987	Pad 2 [n_ha] of C11 on F.Cu	77.78	39.75				4d4b14db-0389-4e6f-aa82-8c1723cc8785	dfe7a53c-fda3-4a8c-b96e-d5a810e3036d
+339	true	silk_over_copper	R93	61.77	74.95	F.SilkS	64.188	72.59	Pad 1 [bias_ha-fbm] of C71 on F.Cu	61.6	73.795				2585a0bd-c45d-45ff-af3b-0c347485bed7	ae76e19a-166b-45b4-963c-b058cabc1ed1
+340	true	silk_over_copper	C75	59.15	72.39	F.Fab	59.15	73.82	Pad 30 [n_ha] of U41 on F.Cu	58.125	71.175				9ef2b3ce-20e6-442d-ae58-499336eddd74	a9739e53-702c-413e-b2a2-23fc01fce82d
+341	true	silk_over_copper	C75	59.15	72.39	F.Fab	59.15	73.82	Pad 31 [n_ha] of U41 on F.Cu	58.775	71.175				9ef2b3ce-20e6-442d-ae58-499336eddd74	33520825-2728-4f36-9e8d-8bc90d741f43
+342	true	silk_over_copper	C75	59.15	72.39	F.Fab	59.15	73.82	Pad 32 [bias_ha.iso-p32] of U41 on F.Cu	59.425	71.175				9ef2b3ce-20e6-442d-ae58-499336eddd74	15b4d9dc-040c-4ac8-9069-93b2d2e97971
+343	true	silk_over_copper	C75	59.15	72.39	F.Fab	59.15	73.82	Pad 33 [bias_ha-fbm] of U41 on F.Cu	60.075	71.175				9ef2b3ce-20e6-442d-ae58-499336eddd74	49156e52-3ec6-4a9c-864d-d9162e09e1ec
+344	true	silk_over_copper	C105	59.77	57.45	F.SilkS	59.962	54.657	Pad 2 [n_ls] of C74 on F.Cu	59.275	58.2				e807aef5-9919-4774-8492-1e94cd30982d	09221391-5270-41b2-b02f-28cccf8e7a87
+345	true	silk_over_copper	C103	61.799999	56.65	F.SilkS	67.745	56.65	Pad 2 [n_ls] of C105 on F.Cu	61.2	56.675				f2f48f78-f458-43bb-ac56-a1b849e348d3	ec37df21-72b0-4e99-bf49-030ee359aca6
+346	true	silk_over_copper	C103	61.799999	56.65	F.SilkS	67.745	56.65	Pad 1 [v24_raw] of C105 on F.Cu	61.2	58.225				f2f48f78-f458-43bb-ac56-a1b849e348d3	2555126f-ebc5-4a8f-aea5-f3df0ffa1b4a
+347	true	silk_over_copper	C125	40.0	43.84	F.Fab	40.0	45.0	Pad 2 [n_ls] of C123 on F.Cu	40.48	43.6				12d991df-7e54-4389-bd74-4504caa0ea1e	a80c1dfc-af3e-4231-95ac-83f51976098f
+348	true	silk_over_copper	C124	42.1	43.84	F.SilkS	43.124	48.386	Pad 2 [n_ls] of C123 on F.Cu	40.48	43.6				547a180c-6618-4e47-975b-d15d8a879be6	a80c1dfc-af3e-4231-95ac-83f51976098f
+349	true	silk_over_copper	C124	42.1	43.84	F.SilkS	43.124	48.386	Pad 1 [leg_ret] of C122 on F.Cu	41.62	43.6				547a180c-6618-4e47-975b-d15d8a879be6	ebe0701b-4271-4c06-9177-fcd08105ac82
+350	true	silk_over_copper	C125	40.0	43.84	F.Fab	40.0	45.0	Pad 1 [leg_ret] of C122 on F.Cu	41.62	43.6				12d991df-7e54-4389-bd74-4504caa0ea1e	ebe0701b-4271-4c06-9177-fcd08105ac82
+351	true	silk_over_copper	C124	42.1	43.84	F.SilkS	43.124	48.386	Pad 2 [n_ls] of C122 on F.Cu	42.58	43.6				547a180c-6618-4e47-975b-d15d8a879be6	89b17d2f-5b12-43ea-a3d5-ebabae2432aa
+352	true	silk_over_copper	C122	42.1	42.44	F.SilkS	42.1	46.505	Pad 2 [n_ls] of C60 on F.Cu	42.575	41.6				45c34290-f9ff-43df-8519-c30dcc762b5a	b83a5c6d-3582-4460-8be4-9a71c0969eba
+353	true	silk_over_copper	C122	42.1	42.44	F.SilkS	42.1	46.505	Pad 1 [leg_ret] of C60 on F.Cu	41.025	41.6				45c34290-f9ff-43df-8519-c30dcc762b5a	4cb76d5c-5173-41c8-a5e2-5b5402c606f2
+354	true	silk_over_copper	C123	40.0	42.44	F.Fab	40.0	43.6	Pad 1 [leg_ret] of C60 on F.Cu	41.025	41.6				d26e29cb-88a9-45ed-85e0-9b18e47d1368	4cb76d5c-5173-41c8-a5e2-5b5402c606f2
+355	true	silk_over_copper	R56	40.57	36.0	F.Fab	42.4	36.0	Pad 2 [leg_ret] of R75 on F.Cu	39.8	34.375				b8c08638-ed3d-411a-a193-dc640c0a533e	dfd4d11c-32a6-42f5-8e80-bb9dd6e4d45d
+356	true	silk_over_copper	R56	40.57	36.0	F.Fab	42.4	36.0	Pad 1 [v15_ls] of R75 on F.Cu	39.8	36.025				b8c08638-ed3d-411a-a193-dc640c0a533e	1a2b825d-2dd6-4b97-bdb2-bfd026a21f6f
+357	true	silk_over_copper	C59	41.8	38.17	F.Fab	41.8	39.6	Pad 1 [leg_ret] of R56 on F.Cu	42.4	37.4625				6b627f03-fa15-408b-8f8f-19c09f7d7af4	f06b1743-c79a-4dd0-bf91-827bcb9ee670
+358	true	silk_over_copper	C125	40.0	43.84	F.Fab	40.0	45.0	Pad 1 [leg_ret] of C123 on F.Cu	39.52	43.6				12d991df-7e54-4389-bd74-4504caa0ea1e	2f4051ad-e29c-4d3c-9ea2-e74e3bbb9bbd
+359	true	silk_over_copper	C15	36.17	42.27	F.SilkS	36.17	48.375	Pad 2 [n_ls] of C148 on F.Cu	37.12	41.85				a5c0af03-926a-47ae-923f-187b8a98c49e	651e6e8f-3d03-400a-8fca-9ee3fc461b11
+360	true	silk_over_copper	C15	36.17	42.27	F.SilkS	36.17	48.375	Pad 1 [v15_ls] of C148 on F.Cu	35.22	41.85				a5c0af03-926a-47ae-923f-187b8a98c49e	f4f5f7a0-5d8f-4ab9-b318-0e7520a8f547
+361	true	silk_over_copper	C147	29.83	40.17	F.SilkS	33.679	39.987	Pad 2 [n_hb] of C18 on F.Cu	30.78	39.75				b80c32e5-2b1a-4fed-bfee-ce334e08eeee	1e06f92b-69fd-41e0-9e9e-95ba5ff35b57
+362	true	silk_over_copper	C147	29.83	40.17	F.SilkS	33.679	39.987	Pad 1 [p_hb] of C18 on F.Cu	28.88	39.75				b80c32e5-2b1a-4fed-bfee-ce334e08eeee	0b173e51-aeff-4646-a693-941362f513a6
+363	true	silk_over_copper	C118	24.3	42.44	F.SilkS	24.3	46.505	Pad 2 [n_hb] of C58 on F.Cu	25.375	41.6				859c5750-1347-41c0-b4e2-820175338cb1	5c614289-2932-4bef-ac23-00e2f99d2091
+364	true	silk_over_copper	C61	29.525	62.435	F.SilkS	30.153	65.483	Pad 4 [leg_b-driver_dis] of U23 on F.Cu	31.2325	61.695				dc4e8c14-e2b7-453c-8c74-d4eaac1c86c0	0edc4676-6af7-4ad4-bfed-ad1cf35890d5
+365	true	silk_over_copper	R14	33.174999	66.735	F.SilkS	33.803	69.783	Pad 1 [v3v3] of R76 on F.Cu	32.349999	66.015				aed37b6f-9284-4bfb-b607-f6c815842a3b	8ea639b9-e869-4da9-91ec-80b4aa74d7e3
+366	true	silk_over_copper	R14	33.174999	66.735	F.SilkS	33.803	69.783	Pad 2 [leg_b-driver_dis] of R76 on F.Cu	33.999999	66.015				aed37b6f-9284-4bfb-b607-f6c815842a3b	079c2b12-260e-4f6a-9dcd-39160e884e9e
+367	true	silk_over_copper	C119	26.4	42.44	F.Fab	26.4	43.6	Pad 2 [n_hb] of C58 on F.Cu	25.375	41.6				1cda68cf-1ddd-4c72-9fda-3c0b83ce1b6d	5c614289-2932-4bef-ac23-00e2f99d2091
+368	true	silk_over_copper	C120	24.3	43.84	F.SilkS	25.324	48.386	Pad 1 [sw_b] of C118 on F.Cu	23.82	43.6				e0912cbf-0e7b-45b8-97d2-80fdd8a8a193	f523b90f-8f2d-42b0-8ae2-8dc3495c56b8
+369	true	silk_over_copper	C120	24.3	43.84	F.SilkS	25.324	48.386	Pad 1 [sw_b] of C119 on F.Cu	25.92	43.6				e0912cbf-0e7b-45b8-97d2-80fdd8a8a193	0b9da6f0-a52a-48f8-aa43-73272f299c4b
+370	true	silk_over_copper	C121	26.4	43.84	F.Fab	26.4	45.0	Pad 1 [sw_b] of C119 on F.Cu	25.92	43.6				98e7b12a-399c-44af-9044-94367a84defd	0b9da6f0-a52a-48f8-aa43-73272f299c4b
+371	true	silk_over_copper	C121	26.4	43.84	F.Fab	26.4	45.0	Pad 2 [n_hb] of C119 on F.Cu	26.88	43.6				98e7b12a-399c-44af-9044-94367a84defd	babd7290-655d-49d3-a9a9-f925d3a170d3
+372	true	silk_over_copper	C118	24.3	42.44	F.SilkS	24.3	46.505	Pad 1 [sw_b] of C58 on F.Cu	23.825	41.6				859c5750-1347-41c0-b4e2-820175338cb1	f9e6144b-0213-43bd-897e-000f4d4cf985
+373	true	silk_over_copper	C120	24.3	43.84	F.SilkS	25.324	48.386	Pad 2 [n_hb] of C118 on F.Cu	24.78	43.6				e0912cbf-0e7b-45b8-97d2-80fdd8a8a193	a43da08c-a7c0-479d-945e-f125d6ba5bc1
+374	true	silk_over_copper	C121	26.4	43.84	F.Fab	26.4	45.0	Pad 2 [n_hb] of C118 on F.Cu	24.78	43.6				98e7b12a-399c-44af-9044-94367a84defd	a43da08c-a7c0-479d-945e-f125d6ba5bc1
+375	true	silk_over_copper	C60	41.8	40.17	F.Fab	41.8	41.6	Pad 2 [n_ls] of C59 on F.Cu	42.575	39.6				d5d37b30-3190-48e9-8003-8aacdd56a437	e5cf1f64-c390-4886-acbd-5061257acfc7
+376	true	silk_over_copper	TP9	71.561	45.541	F.SilkS	72.059	48.848	Pad 2 [n_ha] of C112 on F.Cu	71.78	45.0				fd4b1936-c217-4c50-8325-c7f88cc08dc0	8b93e494-191c-4329-a53d-e28f6d5fe91e
+377	true	silk_over_copper	TP9	71.561	45.541	F.SilkS	72.059	48.848	Pad 1 [sw_a] of C112 on F.Cu	70.82	45.0				fd4b1936-c217-4c50-8325-c7f88cc08dc0	6c85e433-b31c-49fe-9bd4-b140ede7bbd2
+378	true	silk_over_copper	C111	73.4	42.44	F.Fab	73.4	43.6	Pad 2 [n_ha] of C51 on F.Cu	72.375	41.6				ce7a1284-185e-4136-a3c6-6fca9bc23f2d	07832e10-58b5-445c-a75b-0e7816d6e976
+379	true	silk_over_copper	C51	71.6	40.17	F.Fab	71.6	41.6	Pad 1 [sw_a] of C50 on F.Cu	70.825	39.6				747dcd39-2ae9-460a-a2f2-c6cb3b56f7eb	19081a6c-9895-4c9f-849f-023585c7682f
+380	true	silk_over_copper	C51	71.6	40.17	F.Fab	71.6	41.6	Pad 2 [n_ha] of C50 on F.Cu	72.375	39.6				747dcd39-2ae9-460a-a2f2-c6cb3b56f7eb	faae4f20-5f03-4010-988a-fbbbe43a52e6
+381	true	silk_over_copper	C61	29.525	62.435	F.SilkS	30.153	65.483	Pad 3 [selv_gnd] of U23 on F.Cu	28.9575	61.695				dc4e8c14-e2b7-453c-8c74-d4eaac1c86c0	b8ecf27d-0b04-4d76-ab1d-9c86c5531dac
+382	true	silk_over_copper	C14	31.075	56.42	F.SilkS	34.3	57.85	Pad 3 [v3v3] of U2 on F.Cu	31.095	55.875				a25c174b-e53a-43c0-b4a7-f3d92fcedc71	b71fa9af-fbae-427b-b463-7318ce479c1c
+383	true	silk_over_copper	C14	31.075	56.42	F.SilkS	34.3	57.85	Pad 2 [pwm_lb] of U2 on F.Cu	29.825	55.875				a25c174b-e53a-43c0-b4a7-f3d92fcedc71	9fedf23d-6f79-4b50-be0d-0da284f51735
+384	true	silk_over_copper	C14	31.075	56.42	F.SilkS	34.3	57.85	Pad 4 [selv_gnd] of U2 on F.Cu	32.365	55.875				a25c174b-e53a-43c0-b4a7-f3d92fcedc71	b5b5c205-10fa-42a7-a018-c524a19afa96
+385	true	silk_over_copper	C60	41.8	40.17	F.Fab	41.8	41.6	Pad 1 [leg_ret] of C59 on F.Cu	41.025	39.6				d5d37b30-3190-48e9-8003-8aacdd56a437	7e33bff8-d5fd-48e7-beaf-92823cac4113
+386	true	silk_over_copper	C17	29.83	42.27	F.SilkS	31.162	48.224	Pad 1 [p_hb] of C147 on F.Cu	28.88	41.85				db43de7a-540e-4f56-b265-b7c4c789c0c7	632c5ffe-a07b-4896-9136-ae5f29a1de34
+387	true	silk_over_copper	C17	29.83	42.27	F.SilkS	31.162	48.224	Pad 2 [n_hb] of C147 on F.Cu	30.78	41.85				db43de7a-540e-4f56-b265-b7c4c789c0c7	c0ec2509-ef94-488a-8ac6-a50eda2d1a27
+388	true	silk_over_copper	U42	17.87	61.2	F.SilkS	18.613	63.476	Pad 1 [bias_hb-en] of R129 on F.Cu	18.075	59.9				badf3c51-12be-431c-8dee-e8b6d6f40be1	08cb9619-e58b-4abd-9018-0633ff1226fd
+389	true	silk_over_copper	C82	13.205	67.39	F.Fab	13.205	68.82	Pad 31 [n_hb] of U42 on F.Cu	12.475	66.175				c6e33060-d6fb-40b1-978d-c728e2e93abe	25dae277-2750-4fa5-8f4f-f6c313217f60
+390	true	silk_over_copper	C82	13.205	67.39	F.Fab	13.205	68.82	Pad 32 [bias_hb.iso-p32] of U42 on F.Cu	13.125	66.175				c6e33060-d6fb-40b1-978d-c728e2e93abe	b0650620-d0cb-4c1b-a030-3425d3206519
+391	true	silk_over_copper	C82	13.205	67.39	F.Fab	13.205	68.82	Pad 33 [bias_hb-fbm] of U42 on F.Cu	13.775	66.175				c6e33060-d6fb-40b1-978d-c728e2e93abe	3fa91dc3-af1e-48e3-b18c-5e3a64f1103a
+392	true	silk_over_copper	C82	13.205	67.39	F.Fab	13.205	68.82	Pad 34 [bias_hb-fbm] of U42 on F.Cu	14.425	66.175				c6e33060-d6fb-40b1-978d-c728e2e93abe	f30fda52-b199-4a00-924d-dc74b7311372
+393	true	silk_over_copper	U23	30.095	58.345	F.SilkS	33.89	60.745	Pad 1 [v3v3] of C14 on F.Cu	30.3	57.85				e9d6ab29-c824-4df1-a657-5fa01dae8c44	f248ac2d-a467-4d7a-b04a-0ac38cd79fa1
+394	true	silk_over_copper	U23	30.095	58.345	F.SilkS	33.89	60.745	Pad 2 [selv_gnd] of C14 on F.Cu	31.85	57.85				e9d6ab29-c824-4df1-a657-5fa01dae8c44	295687e6-c38b-4a61-b0d4-9e867396c779
+395	true	silk_over_copper	C109	13.47	52.45	F.SilkS	12.15	50.488	Pad 2 [n_ls] of C81 on F.Cu	12.975	53.2				48cf08db-3aba-4644-9d9c-1057ae15df3a	7b820f06-5dfe-4147-99f0-492007fda581
+396	true	silk_over_copper	C107	15.5	51.65	F.SilkS	17.141	48.516	Pad 1 [v24_raw] of C109 on F.Cu	14.9	53.225				6c8dcfb6-0f21-4569-9455-a9b8233faeaf	c4cf91cb-9207-4e8a-8fed-5a9d1921d702
+397	true	silk_over_copper	C107	15.5	51.65	F.SilkS	17.141	48.516	Pad 2 [n_ls] of C109 on F.Cu	14.9	51.675				6c8dcfb6-0f21-4569-9455-a9b8233faeaf	28cf616d-50cd-4f4f-a4bc-156192fbdf48
+398	true	silk_over_copper	R129	18.9	58.47	F.SilkS	19.528	61.518	Pad 1 [v24_raw] of R128 on F.Cu	18.4	57.825				d310c9c9-90a9-4871-acd3-2fda49a15213	01fc4e40-6677-4c2d-8dda-a9eb127fd3ec
+399	true	silk_over_copper	C159	3.25	43.63	F.SilkS	2.622	40.582	Pad 4 [n_hb] of U44 on F.Cu	1.345	44.775				bb308533-0d77-43eb-af60-efb29296958b	cba66c9a-614b-4685-a76f-0ae04f24221d
+400	true	silk_over_copper	C159	3.25	43.63	F.SilkS	2.622	40.582	Pad 3 [bias_hb.monitor-good] of U44 on F.Cu	2.615	44.775				bb308533-0d77-43eb-af60-efb29296958b	91237d68-d405-417f-935c-4b2831dbdf98
+401	true	silk_over_copper	C159	3.25	43.63	F.SilkS	2.622	40.582	Pad 2 [bias_hb-outa_nc] of U44 on F.Cu	3.885	44.775				bb308533-0d77-43eb-af60-efb29296958b	ea285c9b-98ad-4d2c-b55d-661f7cdb1e96
+402	true	silk_over_copper	C159	3.25	43.63	F.SilkS	2.622	40.582	Pad 1 [bias_hb.monitor-v5] of U44 on F.Cu	5.155	44.775				bb308533-0d77-43eb-af60-efb29296958b	635b608b-975b-4d2d-8d95-9315dee25649
+403	true	silk_over_copper	C57	24.6	38.17	F.Fab	24.6	39.6	Pad 1 [sw_b] of R55 on F.Cu	24.0	37.4625				18c3d339-1487-4d28-a719-35f841bf1065	7bdf5aaf-e76d-411c-9ecf-f76472c919e9
+404	true	silk_over_copper	C58	24.6	40.17	F.Fab	24.6	41.6	Pad 1 [sw_b] of C57 on F.Cu	23.825	39.6				3d158d67-dd48-48a1-a3df-e9be1b9b4d68	395ec90f-e92c-4f5b-bec4-a37fc5971bf5
+	true	silk_over_copper	C10	76.83	42.27	F.SilkS	78.162	48.224	Pad 2 [n_ha] of C145 on F.Cu	77.78	41.85				1ddc538d-14b5-4f1f-b7a8-0299e06cc999	4cb9d271-debb-4ef8-8f0e-2b6623692e4e
+	true	silk_over_copper	C104	58.23	75.39	F.SilkS	56.589	78.524	Pad 1 [p_ha] of R92 on F.Cu	58.325	75.42				5cb810f0-0d01-43c1-b529-da462024f62f	12ab02ad-4c75-49df-8e44-fbd019f97b70
+	true	silk_over_copper	C104	58.23	75.39	F.SilkS	56.589	78.524	Pad 1 [p_ha] of C75 on F.Cu	58.375	73.82				5cb810f0-0d01-43c1-b529-da462024f62f	47aa3322-74da-4aab-971d-367859de26fc
+	true	silk_over_copper	C114	89.1	42.44	F.SilkS	89.1	46.505	Pad 2 [n_ls] of C53 on F.Cu	89.575	41.6				196ed8e4-3f45-4602-91e4-7a1d6fa04b9d	01c584f0-a15e-40a6-b55e-0775d2c2b954
+	true	silk_over_copper	C114	89.1	42.44	F.SilkS	89.1	46.505	Pad 1 [leg_ret] of C93 on F.Cu	91.525	42.75				196ed8e4-3f45-4602-91e4-7a1d6fa04b9d	0ad7d648-35c5-4c76-928a-54765d95d6ae
+	true	silk_over_copper	C114	89.1	42.44	F.SilkS	89.1	46.505	Pad 1 [leg_ret] of C53 on F.Cu	88.025	41.6				196ed8e4-3f45-4602-91e4-7a1d6fa04b9d	279ad8c5-173e-4fc1-869f-74d72e12a9ba
+	false	silk_over_copper	C131	106.125	103.905	F.SilkS	109.65	105.335	Pad 2 [bias_ls-fb] of R77 on F.Cu	106.95	103.235				3a584b19-982b-4628-b202-ab0124d2061f	3e10d5b2-4bd8-47b1-a64a-aed70df44d3b
+	false	silk_over_copper	C131	106.125	103.905	F.SilkS	109.65	105.335	Pad 1 [leg_ret] of R77 on F.Cu	105.3	103.235				3a584b19-982b-4628-b202-ab0124d2061f	fd34ae97-6108-4895-a34e-30f4bd135b2b
+	false	silk_over_copper	C132	108.585	92.925	F.SilkS	112.647	91.658	Pad 2 [n_ls] of R139 on F.Cu	108.096	91.895				d31d8936-d744-4150-aa8c-231ef613015d	37f0b5ce-8699-49a6-bdef-ed750852442f
+	false	silk_over_copper	C132	108.585	92.925	F.SilkS	112.647	91.658	Pad 1 [monitor_ls-ldo_en] of R139 on F.Cu	109.746	91.895				d31d8936-d744-4150-aa8c-231ef613015d	7aba651b-a34d-4f7f-9267-bcaf2cdf7380
+	false	silk_over_copper	C134	97.5	126.97	F.SilkS	98.862	130.11	Pad 13 [hb_rx] of U32 on F.Cu	95.635	125.875				e7844aa0-6fad-4be7-95e5-3deb29405723	48827c63-fc87-4e6c-9fc1-12514f242eb5
+	false	silk_over_copper	C134	97.5	126.97	F.SilkS	98.862	130.11	Pad 14 [v3v3] of U32 on F.Cu	96.905	125.875				e7844aa0-6fad-4be7-95e5-3deb29405723	caae34b0-4bcb-49e9-bd5d-4620d6b6c30c
+	false	silk_over_copper	C134	97.5	126.97	F.SilkS	98.862	130.11	Pad 15 [hb.iso-nc15] of U32 on F.Cu	98.175	125.875				e7844aa0-6fad-4be7-95e5-3deb29405723	e2e2aebe-3c51-448e-b99c-1f93cdc28f44
+	true	silk_over_copper	C136	48.745	94.435	F.SilkS	49.585	99.193	Pad 2 [bias_ha.monitor-ref] of U19 on F.Cu	47.4375	93.595				91363efd-b644-45c6-b288-14301038f0e7	92796707-81d2-45ff-8568-50713aaba80b
+	false	silk_over_copper	C144	74.6	134.17	F.SilkS	74.6	137.275	Pad 5 [v3v3] of U40 on F.Cu	73.4625	133.899999				50ed89b1-6f62-43a2-8943-bf8fcfcdd913	4baaadee-aab8-4d7f-a727-424c964c3862
+	false	silk_over_copper	C144	74.6	134.17	F.SilkS	74.6	137.275	Pad 1 [u_bias_flt-nc] of U40 on F.Cu	75.7375	133.899999				50ed89b1-6f62-43a2-8943-bf8fcfcdd913	f3f5f289-4de5-48a2-a430-cb36cf1ba7d7
+	false	silk_over_copper	C149	97.82	111.0	F.SilkS	99.002	108.445	Pad 2 [n_ls] of C133 on F.Cu	97.25	112.075				3b4e6222-5187-42e3-9496-d82e537218d7	8ae6bd0e-e964-4bda-84c4-8366cadcde46
+	false	silk_over_copper	C150	106.6	129.57	F.SilkS	107.285	133.109	Pad 2 [selv_gnd] of C29 on F.Cu	107.375	128.85				a8b3aeac-8d3b-4a7e-9b6c-62151689a710	1a6df494-54f1-4176-8a55-41d3349ca539
+	false	silk_over_copper	C150	106.6	129.57	F.SilkS	107.285	133.109	Pad 1 [v3v3] of C29 on F.Cu	105.825	128.85				a8b3aeac-8d3b-4a7e-9b6c-62151689a710	fc112848-9572-44f6-a5b3-56a2589f1949
+	false	silk_over_copper	C162	109.25	98.46	F.SilkS	109.25	101.565	Pad 2 [hb_rc] of R131 on F.Cu	108.575	98.25				193f0f55-2eec-4d4c-b0e8-efac0b189966	d6d4db98-2f36-4e22-ba4f-1ebbdd9ba664
+	false	silk_over_copper	C163	94.5	133.47	F.SilkS	95.128	136.518	Pad 1 [hsb_good] of U46 on F.Cu	95.6375	132.95				deb35df9-5447-4d71-9008-88ab80f9b51e	6bbf244b-eecf-44fd-9768-906c0d2163d5
+	false	silk_over_copper	C163	94.5	133.47	F.SilkS	95.128	136.518	Pad 5 [v3v3] of U46 on F.Cu	93.3625	132.95				deb35df9-5447-4d71-9008-88ab80f9b51e	de8c3123-014e-48ff-bcc0-a17d120b05b2
+	false	silk_over_copper	C166	78.4	137.03	F.SilkS	81.925	135.6	Pad 1 [hb_hold] of R133 on F.Cu	79.225	137.7				4292f5b0-7502-432e-8fec-e8b94772d3ba	1a3929f8-0d63-43fb-a0e5-3f5a172d22f6
+	false	silk_over_copper	C28	109.35	112.22	F.SilkS	106.125	113.65	Pad 2 [monitor_ls-spanuv] of R85 on F.Cu	110.55	111.635				774766d5-bd5f-4feb-8761-1fa536fc0ea0	0515df75-00fc-4e2d-817d-a0f3a346a869
+	false	silk_over_copper	C28	109.35	112.22	F.SilkS	106.125	113.65	Pad 1 [v15_ls] of R85 on F.Cu	108.9	111.635				774766d5-bd5f-4feb-8761-1fa536fc0ea0	e421b3ad-e7f1-4e3a-be8c-f82ac744d48c
+	false	silk_over_copper	C29	106.6	127.42	F.SilkS	109.825	128.85	Pad 8 [v3v3] of U4 on F.Cu	105.905	126.325				4a0db391-8a70-4bef-9065-283f97bc3428	32f6cef6-9d0b-4c17-b873-7268e1d5663e
+	true	silk_over_copper	C49	101.46	54.2	F.SilkS	99.043	56.56	Pad 3 [ocp_kelvin_p] of U15 on F.Cu	101.9575	54.095				522e6ae8-ca7c-4a2a-b642-9f73e2c76af0	4d645157-8302-4af3-9f44-a39e6c0950b7
+	true	silk_over_copper	C49	101.46	54.2	F.SilkS	99.043	56.56	Pad 2 [hot5_uv_raw] of U15 on F.Cu	101.9575	53.145				522e6ae8-ca7c-4a2a-b642-9f73e2c76af0	dad12e27-e9c2-4052-b579-e7fa36dde65a
+	true	silk_over_copper	C53	88.8	40.17	F.Fab	88.8	41.6	Pad 1 [leg_ret] of C52 on F.Cu	88.025	39.6				4a843a39-470a-467e-96f5-edd205a8e7aa	c5703a54-91b4-403a-a459-c903555d0f65
+	true	silk_over_copper	C53	88.8	40.17	F.Fab	88.8	41.6	Pad 2 [n_ls] of C52 on F.Cu	89.575	39.6				4a843a39-470a-467e-96f5-edd205a8e7aa	ff951854-50da-4552-8c43-5ff05b00aea8
+	true	silk_over_copper	C58	24.6	40.17	F.Fab	24.6	41.6	Pad 2 [n_hb] of C57 on F.Cu	25.375	39.6				3d158d67-dd48-48a1-a3df-e9be1b9b4d68	8435c5d1-0044-4463-ab3b-25d166a39ace
+	false	silk_over_copper	C66	106.125	106.005	F.SilkS	109.35	107.435	Pad 2 [n_ls] of C131 on F.Cu	106.9	105.335				a85da3eb-8f9a-459b-bcd9-45450e9e0f7c	1eb8f162-c090-4bc4-9146-55637de51b95
+	false	silk_over_copper	C66	106.125	106.005	F.SilkS	109.35	107.435	Pad 1 [v15_ls] of C131 on F.Cu	105.35	105.335				a85da3eb-8f9a-459b-bcd9-45450e9e0f7c	746e1b41-1a86-4bcd-8019-0f7f775ef606
+	true	silk_over_copper	C7	78.075	56.42	F.SilkS	80.8	57.85	Pad 3 [v3v3] of U1 on F.Cu	78.095	55.875				eecbbcee-b5b6-4f8d-afac-58f0e41f9cc1	34b85d2c-4a06-494f-9720-32424e5b5043
+	true	silk_over_copper	C71	63.03	74.57	F.SilkS	61.6	77.295	Pad 1 [bias_ha-fbm] of R93 on F.Cu	63.2	75.775				371bada6-8d03-422f-8a5d-629a9f4eacb8	13f5f2d5-1942-46e2-a530-7e32cfbc7e41
+	true	silk_over_copper	C71	63.03	74.57	F.SilkS	61.6	77.295	Pad 2 [n_ha] of R93 on F.Cu	63.2	74.125				371bada6-8d03-422f-8a5d-629a9f4eacb8	a1788191-744b-4a9d-bc84-c670638bea29
+	true	silk_over_copper	C76	51.675	108.455	F.SilkS	54.9	109.885	Pad 2 [n_ha] of C135 on F.Cu	52.45	107.635				fa551148-57ce-4ae7-af8d-871e7a28c6ec	8d1f455b-3022-4a3f-b6f7-fe405b51f0d1
+	true	silk_over_copper	C76	51.675	108.455	F.SilkS	54.9	109.885	Pad 1 [p_ha] of C135 on F.Cu	50.9	107.635				fa551148-57ce-4ae7-af8d-871e7a28c6ec	b08a7451-e6d5-4d7d-900c-1ffd697edb19
+	true	silk_over_copper	C8	83.17	42.27	F.SilkS	80.225	43.95	Pad 2 [n_ls] of C146 on F.Cu	84.12	41.85				c573ee20-b3f5-4f76-a023-980fd8e14d8f	9f588173-ab23-4ff7-9624-db415ebf56ad
+	true	silk_over_copper	C8	83.17	42.27	F.SilkS	80.225	43.95	Pad 1 [v15_ls] of C146 on F.Cu	82.22	41.85				c573ee20-b3f5-4f76-a023-980fd8e14d8f	a94e45b3-c2fb-4ff5-af02-2db05c301d2f
+	true	silk_over_copper	C82	13.205	67.39	F.Fab	13.205	68.82	Pad 30 [n_hb] of U42 on F.Cu	11.825	66.175				c6e33060-d6fb-40b1-978d-c728e2e93abe	78b0246c-37bb-41a4-8fee-b6db98b1e9c7
+	false	silk_over_copper	D19	79.0	129.6	F.SilkS	81.923	130.428	Pad 2 [line_zc_raw] of R125 on F.Cu	79.67	128.775				714ea051-c87f-4cf5-b2dd-dcfa9fc655d3	1c4b850f-22e6-4a0e-a0d1-93848129de02
+	false	silk_over_copper	D19	79.0	129.6	F.SilkS	81.923	130.428	Pad 1 [v3v3] of R125 on F.Cu	78.02	128.775				714ea051-c87f-4cf5-b2dd-dcfa9fc655d3	78994b4e-8eae-41e2-8d9c-a8784f3fb3e8
+	true	silk_over_copper	R100	59.175	112.955	F.SilkS	62.834	116.122	Pad 2 [bias_ha.monitor-good] of R109 on F.Cu	60.0	112.135				8b774f1b-a135-46cd-be6f-a78ebff5ba90	511cca2a-6c7f-4a0c-a7df-077c7bf79d26
+	true	silk_over_copper	R100	59.175	112.955	F.SilkS	62.834	116.122	Pad 1 [bias_ha.monitor-v5] of R109 on F.Cu	58.35	112.135				8b774f1b-a135-46cd-be6f-a78ebff5ba90	cc8674dd-cbf9-433b-9f44-11db48b51e0c
+	true	silk_over_copper	R102	51.675	110.705	F.SilkS	51.675	116.31	Pad 2 [n_ha] of C76 on F.Cu	52.45	109.885				e2d21ae4-c17d-4a39-b770-0b949b552aef	4a716086-409c-4cce-814b-99767a19ba5d
+	true	silk_over_copper	R102	51.675	110.705	F.SilkS	51.675	116.31	Pad 1 [bias_ha.monitor-uv] of C76 on F.Cu	50.9	109.885				e2d21ae4-c17d-4a39-b770-0b949b552aef	dfb31f9e-7fbd-4a39-b734-cd6a5db0324e
+	true	silk_over_copper	R103	55.425	112.955	F.SilkS	56.7	118.418	Pad 1 [sw_a] of R101 on F.Cu	54.6	112.135				4f816630-91e6-4504-bbf4-f2cbc1a98381	37d4c177-5a38-42a6-890b-4e1a481b96aa
+	true	silk_over_copper	R103	55.425	112.955	F.SilkS	56.7	118.418	Pad 2 [bias_ha.monitor-ov] of R101 on F.Cu	56.25	112.135				4f816630-91e6-4504-bbf4-f2cbc1a98381	fc936758-5f62-4bca-b06c-e527a6d44698
+	true	silk_over_copper	R104	51.675	112.955	F.SilkS	51.675	118.16	Pad 1 [bias_ha.monitor-ov] of R102 on F.Cu	50.85	112.135				55179dd7-4dff-4484-8d9f-ba4cdbbdd1c8	71102ab9-c8c5-4ef2-8841-941ae9b3a7e2
+	true	silk_over_copper	R104	51.675	112.955	F.SilkS	51.675	118.16	Pad 2 [n_ha] of R102 on F.Cu	52.5	112.135				55179dd7-4dff-4484-8d9f-ba4cdbbdd1c8	7a579238-5ebd-45a5-aa86-0b8e46054509
+	true	silk_over_copper	R106	62.925	110.705	F.SilkS	66.45	112.135	Pad 2 [bias_ha.monitor-halfref] of R97 on F.Cu	63.75	109.885				7a260b45-9fbd-4a88-8146-163ea0e20418	939a53db-ca31-4a14-9524-fd080de715bb
+	true	silk_over_copper	R106	62.925	110.705	F.SilkS	66.45	112.135	Pad 1 [bias_ha.monitor-ref] of R97 on F.Cu	62.1	109.885				7a260b45-9fbd-4a88-8146-163ea0e20418	d094451c-0f56-4db6-8721-3b137e3aaac0
+	true	silk_over_copper	R109	59.175	110.705	F.Fab	59.175	112.135	Pad 2 [n_ha] of R98 on F.Cu	60.0	109.885				211443d2-acac-4b38-9cd3-680c5b40969f	5a5bd0d8-62f4-4d11-a3a0-0bfdbef892c6
+	true	silk_over_copper	R109	59.175	110.705	F.Fab	59.175	112.135	Pad 1 [bias_ha.monitor-halfref] of R98 on F.Cu	58.35	109.885				211443d2-acac-4b38-9cd3-680c5b40969f	67cc135b-5f34-4b90-b686-0ae283ac7f94
+	false	silk_over_copper	R131	107.75	96.82	F.Fab	107.75	98.25	Pad 1 [ls_v5] of C132 on F.Cu	107.11	95.225				4da1036d-b6e1-4775-b6e9-9fe52598a5b6	499913d1-572c-4b69-97d8-67176a67a2be
+	true	silk_over_copper	R138	108.158	88.415	F.SilkS	105.878	88.095	Pad 3 [monitor_ls-ldo_en] of U37 on F.Cu	108.8575	88.095				3ffd30d4-5712-4624-938b-769c0d856cb6	f745277a-0ddc-4766-82d3-0aab4eaaca7a
+	true	silk_over_copper	R140	59.388	100.545	F.SilkS	56.971	98.185	Pad 1 [p_ha] of U38 on F.Cu	59.8575	99.695				ae257561-5d42-4375-aa7c-ee7b3dc1b5f7	1107036b-ff29-4597-a8c0-e8818a97540e
+	true	silk_over_copper	R140	59.388	100.545	F.SilkS	56.971	98.185	Pad 2 [n_ha] of U38 on F.Cu	59.8575	100.645				ae257561-5d42-4375-aa7c-ee7b3dc1b5f7	a66da175-eab5-4174-b761-81b201b981b8
+	true	silk_over_copper	R140	59.388	100.545	F.SilkS	56.971	98.185	Pad 3 [bias_ha.monitor-ldo_en] of U38 on F.Cu	59.8575	101.595				ae257561-5d42-4375-aa7c-ee7b3dc1b5f7	c8e0cdf4-9e4e-4d98-a8ee-a1db01c3cb6f
+	true	silk_over_copper	R63	61.305	102.415	F.SilkS	65.33	104.245	Pad 3 [bias_ha.monitor-ldo_en] of U38 on F.Cu	59.8575	101.595				6d177ec2-3587-45b8-a894-f7d39e6c9d58	c8e0cdf4-9e4e-4d98-a8ee-a1db01c3cb6f
+	true	silk_over_copper	R63	61.305	102.415	F.SilkS	65.33	104.245	Pad 4 [bias_ha.monitor.ldo5-nc] of U38 on F.Cu	62.1325	101.595				6d177ec2-3587-45b8-a894-f7d39e6c9d58	fd96ac71-2141-439e-b850-d424239821db
+	false	silk_over_copper	R84	106.125	108.105	F.SilkS	102.9	109.535	Pad 2 [n_ls] of C66 on F.Cu	106.9	107.435				671924ec-7aee-4d60-85ef-bbf38928044a	0accc22a-04cc-4611-9c5a-ae51ce990618
+	false	silk_over_copper	R84	106.125	108.105	F.SilkS	102.9	109.535	Pad 1 [monitor_ls-uv] of C66 on F.Cu	105.35	107.435				671924ec-7aee-4d60-85ef-bbf38928044a	347d8fef-db2b-4fb8-99e4-c257f0185f63
+	false	silk_over_copper	R85	109.725	110.205	F.Fab	109.725	111.635	Pad 2 [monitor_ls-ov] of R83 on F.Cu	110.55	109.535				66cb46f3-edb7-4344-bf75-36731055417b	7a87e7d9-2677-41a3-82f6-5f06be7a87bf
+	false	silk_over_copper	R85	109.725	110.205	F.Fab	109.725	111.635	Pad 1 [leg_ret] of R83 on F.Cu	108.9	109.535				66cb46f3-edb7-4344-bf75-36731055417b	84ce4c3b-a911-45aa-8282-6dc85fcae3e3
+	false	silk_over_copper	R86	106.125	110.205	F.SilkS	102.726	113.222	Pad 2 [n_ls] of R84 on F.Cu	106.95	109.535				78559357-8e0b-47df-a095-4a3bb79aaa9f	d3211719-46be-4695-9af8-25719b6edc84
+	false	silk_over_copper	R86	106.125	110.205	F.SilkS	102.726	113.222	Pad 1 [monitor_ls-ov] of R84 on F.Cu	105.3	109.535				78559357-8e0b-47df-a095-4a3bb79aaa9f	f2fbdb50-0faf-4f41-98cb-7c52af47db5b
+	true	silk_over_copper	R92	59.15	73.99	F.SilkS	60.425	79.453	Pad 1 [p_ha] of C75 on F.Cu	58.375	73.82				70cabbc4-3a4b-456e-a4c3-9ca0bdb34f1e	47aa3322-74da-4aab-971d-367859de26fc
+	true	silk_over_copper	R92	59.15	73.99	F.SilkS	60.425	79.453	Pad 2 [n_ha] of C75 on F.Cu	59.925	73.82				70cabbc4-3a4b-456e-a4c3-9ca0bdb34f1e	5229cee1-efa4-4216-8981-e0abead0d1d1
+	true	silk_over_copper	R93	61.77	74.95	F.SilkS	64.188	72.59	Pad 2 [n_ha] of C71 on F.Cu	61.6	75.345				2585a0bd-c45d-45ff-af3b-0c347485bed7	b4fe0070-3ac1-413f-a880-ccf267e81d9b
+	true	silk_over_copper	R95	59.175	115.205	F.SilkS	60.538	118.345	Pad 2 [n_ha] of R100 on F.Cu	60.0	114.385				d3478f1c-79c0-4389-a34e-b5f4c8434f58	039e7fb5-9589-410f-ac41-212008b1e288
+	true	silk_over_copper	R95	59.175	115.205	F.SilkS	60.538	118.345	Pad 1 [bias_ha.monitor-uv] of R100 on F.Cu	58.35	114.385				d3478f1c-79c0-4389-a34e-b5f4c8434f58	dba31448-93d9-49b9-abc7-a717afd4dc89
+	true	silk_over_copper	R97	62.925	108.455	F.SilkS	66.15	109.885	Pad 1 [bias_ha.monitor-spanov] of C79 on F.Cu	62.15	107.635				f5fd3f67-d9ec-459b-ba97-def18ddecf9a	521ea614-79b8-4d1c-b11e-a5d8016fa495
+	true	silk_over_copper	R97	62.925	108.455	F.SilkS	66.15	109.885	Pad 2 [n_ha] of C79 on F.Cu	63.7	107.635				f5fd3f67-d9ec-459b-ba97-def18ddecf9a	d0e7ac53-51e0-4488-9e4e-6d175d000de2
+	true	silk_over_copper	R98	59.175	108.455	F.Fab	59.175	109.885	Pad 1 [bias_ha.monitor-ov] of C77 on F.Cu	58.4	107.635				db2ebbac-73bb-4899-aa7b-aeac6d8e90b7	6817d1ae-8696-42ea-9cee-2c44ae478ba3
+	true	silk_over_copper	R98	59.175	108.455	F.Fab	59.175	109.885	Pad 2 [n_ha] of C77 on F.Cu	59.95	107.635				db2ebbac-73bb-4899-aa7b-aeac6d8e90b7	c38ea777-3f75-402c-b284-a89d5f04fa0f
+	true	silk_over_copper	R99	62.925	112.955	F.SilkS	66.85	114.385	Pad 1 [bias_ha.monitor-spanov] of R106 on F.Cu	62.1	112.135				7caf7df5-0174-491c-a19e-c6a8628eff0c	0bee49c6-89b1-4121-b376-ad1ac186c1c4
+	true	silk_over_copper	R99	62.925	112.955	F.SilkS	66.85	114.385	Pad 2 [n_ha] of R106 on F.Cu	63.75	112.135				7caf7df5-0174-491c-a19e-c6a8628eff0c	9f521d3b-eb94-4368-82b1-fe0058a4bd32
+	false	silk_over_copper	TP14	79.768	62.216	B.SilkS	79.27	58.909	Pad 1 [selv_gnd] of TP35 on B.Cu	80.328	63.02				41cb01e3-6041-44ab-8d6f-d5cf256d56c9	26d206d2-2e6a-4909-af3f-f0beb697e9e9
+	false	silk_over_copper	TP19	62.897	139.989	B.SilkS	62.399	136.682	Pad 1 [selv_gnd] of TP34 on B.Cu	62.5	140.86				dafa22e1-5c4b-45fe-9852-84caf5aba576	024fcb28-b563-4500-a06c-7a37304cf040
+	false	silk_over_copper	TP20	35.772	174.443	B.SilkS	35.274	171.136	Pad 1 [selv_gnd] of TP39 on B.Cu	37.35	174.625				3cab7843-206f-49f1-a7a4-16e3446a7e76	1d9e8320-e3cf-4990-ba24-689d969e7b66
+	false	silk_over_copper	TP24	115.515	89.543	B.SilkS	115.017	86.236	Pad 1 [n_ls] of TP2 on B.Cu	113.625	89.295				62349a49-79b4-432c-8401-056bbc545301	a4e50e5b-869b-4751-a651-7a79581535f2
+	false	silk_over_copper	TP28	111.2	56.848	B.SilkS	110.702	53.541	Pad 1 [hot5] of TP6 on B.Cu	110.465	57.632				166ff88e-3bb4-4b0f-8cc6-eff36cd32608	a223bc0b-4326-4c0f-b419-3cff7c543aa9
+	false	silk_over_copper	TP34	62.5	142.308	B.SilkS	60.573	142.787	Pad 1 [pwm_ha] of TP13 on B.Cu	64.5	142.075				4b834665-5d6f-4131-b009-548e53bdde1d	4e9fd9f0-2fdc-407c-be44-4ca237395e8e
+	false	silk_over_copper	TP5	116.16	73.063	B.SilkS	115.662	69.756	Pad 1 [ocp_kelvin_p] of TP27 on B.Cu	117.225	73.695				be520ba3-fb80-4b7a-a41d-d0a00dfeb590	e5ffaa0e-7d50-49bc-8193-11b433b526fb
+	false	silk_over_copper	TP53	107.526	107.371	B.SilkS	107.028	104.064	Pad 1 [monitor_ls-uv] of TP41 on B.Cu	105.75	107.835				ed38a178-3fe4-4e94-b89d-1d8553b980f2	5ef2779f-02fa-4f0e-b7d2-485711be1e33
+	false	silk_over_copper	TP54	105.125	83.843	B.SilkS	104.627	80.536	Pad 1 [monitor_ls-spanuv] of TP42 on B.Cu	106.846	84.319				9ee29913-6ec3-4760-a55e-08afe202f533	39816a51-e3ba-4e46-a805-6a68e986957e
+	false	silk_over_copper	TP56	53.637	110.27	B.SilkS	53.139	106.963	Pad 1 [bias_ha.monitor-uv] of TP44 on B.Cu	52.3	111.085				d2144d19-4ae5-4f28-aacf-655afc3b678e	0a14e0f7-b06d-4d78-b9bd-4b666e23b694
+	false	silk_over_copper	TP58	8.337	109.62	B.SilkS	10.264	110.099	Pad 1 [bias_hb.monitor-spanov] of TP51 on B.Cu	7.354	110.149				0a07899e-5c70-4cb0-aab9-02720194f2c5	dca5ee85-7881-4914-92be-add97b202185
+	true	silk_over_copper	TP9	71.561	45.541	F.SilkS	72.059	48.848	Pad 1 [sw_a] of C113 on F.Cu	72.92	45.0				fd4b1936-c217-4c50-8325-c7f88cc08dc0	299021a9-79c3-476b-b607-90f33d1bcce0
+	false	silk_over_copper	U40	74.6	135.349999	F.SilkS	70.934	133.842	Pad 2 [selv_gnd] of C144 on F.Cu	75.375	135.6				d28f2da0-95c4-4e1c-bbf0-c612577a531f	1d936434-0d69-4504-bcac-ee1609ecf55f
+	false	silk_over_copper	U40	74.6	135.349999	F.SilkS	70.934	133.842	Pad 1 [v3v3] of C144 on F.Cu	73.825	135.6				d28f2da0-95c4-4e1c-bbf0-c612577a531f	3dcb2853-35b0-4c5b-b329-31f09f255ed0
+	false	silk_over_copper	U46	94.5	134.4	F.SilkS	98.295	132.0	Pad 2 [selv_gnd] of C163 on F.Cu	95.275	134.9				f59d8e39-d8a3-43fb-912f-2afa8736e98b	d07a3104-07dd-43aa-b3e9-234fc61a740b
+	false	silk_over_copper	U46	94.5	134.4	F.SilkS	98.295	132.0	Pad 1 [v3v3] of C163 on F.Cu	93.725	134.9				f59d8e39-d8a3-43fb-912f-2afa8736e98b	deb0ecac-e467-44a2-8b94-6ba0e1762f0e
+	true	silk_overlap	C104	58.23	75.39	F.SilkS	56.589	78.524	Reference field of R92	59.15	73.99	F.SilkS	60.425	79.453	5cb810f0-0d01-43c1-b529-da462024f62f	70cabbc4-3a4b-456e-a4c3-9ca0bdb34f1e
+	true	silk_overlap	C136	48.745	94.435	F.SilkS	49.585	99.193	Segment of U19 on F.Silkscreen	49.135	94.205				91363efd-b644-45c6-b288-14301038f0e7	faea7b5b-41cb-4aae-a330-c8e25a067b13
+	true	silk_overlap	C136	48.745	94.435	F.SilkS	49.585	99.193	Segment of U19 on F.Silkscreen	49.135	93.205				91363efd-b644-45c6-b288-14301038f0e7	fea61e4e-3059-42f9-ab5d-d7b04064ab6e
+	true	silk_overlap	C144	74.6	134.17	F.SilkS	74.6	137.275	Polygon of U40 on F.Silkscreen	76.05	134.459999				50ed89b1-6f62-43a2-8943-bf8fcfcdd913	443ff137-1356-4b93-9645-1b7c54846519
+	true	silk_overlap	C71	63.03	74.57	F.SilkS	61.6	77.295	Segment of R93 on F.Silkscreen	62.6775	75.187258				371bada6-8d03-422f-8a5d-629a9f4eacb8	d5b417f1-b374-41cc-9f48-a56d472e2752
+	true	silk_overlap	C76	51.675	108.455	F.SilkS	54.9	109.885	Segment of C135 on F.Silkscreen	51.53442	108.145				fa551148-57ce-4ae7-af8d-871e7a28c6ec	bc6bcee6-652a-4905-8dc5-d2bebd785061
+	true	silk_overlap	D19	79.0	129.6	F.SilkS	81.923	130.428	Segment of R125 on F.Silkscreen	78.607742	129.2975				714ea051-c87f-4cf5-b2dd-dcfa9fc655d3	0768ecbc-64d2-40eb-936f-60ba9ff635d2
+	true	silk_overlap	R100	59.175	112.955	F.SilkS	62.834	116.122	Segment of R109 on F.Silkscreen	58.937742	112.6575				8b774f1b-a135-46cd-be6f-a78ebff5ba90	54eaa11a-a9a3-4594-968f-0dd049024f03
+	true	silk_overlap	R102	51.675	110.705	F.SilkS	51.675	116.31	Segment of C76 on F.Silkscreen	51.53442	110.395				e2d21ae4-c17d-4a39-b770-0b949b552aef	aee1c238-f246-4183-8a8e-98cd59df3d4e
+	true	silk_overlap	R103	55.425	112.955	F.SilkS	56.7	118.418	Segment of R101 on F.Silkscreen	55.187742	112.6575				4f816630-91e6-4504-bbf4-f2cbc1a98381	7c1d7b3a-6cfa-4e9e-b8d9-8b8c31c1916a
+	true	silk_overlap	R104	51.675	112.955	F.SilkS	51.675	118.16	Segment of R102 on F.Silkscreen	51.437742	112.6575				55179dd7-4dff-4484-8d9f-ba4cdbbdd1c8	e58ad2d4-928e-4025-a0fc-387be6024308
+	true	silk_overlap	R106	62.925	110.705	F.SilkS	66.45	112.135	Segment of R97 on F.Silkscreen	62.687742	110.4075				7a260b45-9fbd-4a88-8146-163ea0e20418	705eab37-88a5-4181-8fdc-3370a4ab43de
+	true	silk_overlap	R109	59.175	110.705	F.Fab	59.175	112.135	Segment of R98 on F.Silkscreen	58.937742	110.4075				211443d2-acac-4b38-9cd3-680c5b40969f	c899a1ba-6c6a-4859-baf3-cad305f20897
+	true	silk_overlap	R140	59.388	100.545	F.SilkS	56.971	98.185	Polygon of U38 on F.Silkscreen	59.545	99.135				ae257561-5d42-4375-aa7c-ee7b3dc1b5f7	2ddc551b-c00a-4bbc-be1b-104f63340f52
+	true	silk_overlap	R63	61.305	102.415	F.SilkS	65.33	104.245	Segment of U38 on F.Silkscreen	61.905	102.205				6d177ec2-3587-45b8-a894-f7d39e6c9d58	8846c7c9-f8a4-4a0b-bf9a-58b8792e821b
+	true	silk_overlap	R63	61.305	102.415	F.SilkS	65.33	104.245	Segment of U38 on F.Silkscreen	60.085	102.205				6d177ec2-3587-45b8-a894-f7d39e6c9d58	f7c157b4-2b0c-481f-9a53-cc6682c17936
+	true	silk_overlap	R92	59.15	73.99	F.SilkS	60.425	79.453	Segment of C75 on F.Silkscreen	59.00942	74.33				70cabbc4-3a4b-456e-a4c3-9ca0bdb34f1e	472cdf36-f0ae-49ea-a066-8e66c267c0b3
+	true	silk_overlap	R93	61.77	74.95	F.SilkS	64.188	72.59	Segment of C71 on F.Silkscreen	62.11	74.42942				2585a0bd-c45d-45ff-af3b-0c347485bed7	f6d16979-7c53-48d7-922c-574b2984515b
+	true	silk_overlap	R97	62.925	108.455	F.SilkS	66.15	109.885	Segment of C79 on F.Silkscreen	62.78442	108.145				f5fd3f67-d9ec-459b-ba97-def18ddecf9a	41d0def7-5878-4c53-a876-d99562cbbbb3
+	true	silk_overlap	R98	59.175	108.455	F.Fab	59.175	109.885	Segment of C77 on F.Silkscreen	59.03442	108.145				db2ebbac-73bb-4899-aa7b-aeac6d8e90b7	5e46c1bd-61f6-42d3-97b2-d33155b17fda
+	true	silk_overlap	R99	62.925	112.955	F.SilkS	66.85	114.385	Segment of R106 on F.Silkscreen	62.687742	112.6575				7caf7df5-0174-491c-a19e-c6a8628eff0c	e04a973b-c88d-4172-b083-311dec57d0f1
+	false	silk_overlap	TP14	79.768	62.216	B.SilkS	79.27	58.909	Circle of TP35 on B.Silkscreen	80.328	63.02				41cb01e3-6041-44ab-8d6f-d5cf256d56c9	e1b7b695-9f27-431a-b034-851cd0bc509f
+	false	silk_overlap	TP19	62.897	139.989	B.SilkS	62.399	136.682	Circle of TP34 on B.Silkscreen	62.5	140.86				dafa22e1-5c4b-45fe-9852-84caf5aba576	1160d24d-1b44-439a-b651-d5e596ad2385
+	false	silk_overlap	TP20	35.772	174.443	B.SilkS	35.274	171.136	Circle of TP39 on B.Silkscreen	37.35	174.625				3cab7843-206f-49f1-a7a4-16e3446a7e76	46804ec8-cf94-408a-a121-a4fdc9e96c50
+	false	silk_overlap	TP24	115.515	89.543	B.SilkS	115.017	86.236	Circle of TP2 on B.Silkscreen	113.625	89.295				62349a49-79b4-432c-8401-056bbc545301	55a0c75d-933a-444c-aebe-47efd7ea2637
+	false	silk_overlap	TP26	116.4	81.498	B.SilkS	115.902	78.191	Circle of TP4 on B.Silkscreen	118.6	80.55				4edd993c-6c73-45a5-b6c7-a197301367b5	520792ae-5a96-4a3c-abbb-f2dee7ed4b17
+	false	silk_overlap	TP28	111.2	56.848	B.SilkS	110.702	53.541	Circle of TP6 on B.Silkscreen	110.465	57.632				166ff88e-3bb4-4b0f-8cc6-eff36cd32608	dbf51f61-f873-4555-80bb-c2653fa9c658
+	false	silk_overlap	TP29	103.396	75.897	B.SilkS	102.898	72.59	Reference field of TP7	101.1	76.348	B.SilkS	101.598	76.759	b375c2bf-cb97-4c17-bc0f-1b43615f931a	b7966c87-94ce-4642-ba58-339b3794940d
+	false	silk_overlap	TP33	8.898	129.284	B.SilkS	8.4	125.977	Circle of TP12 on B.Silkscreen	11.248	128.287				809d5bdf-8c73-4337-9727-8fc07b7535b3	0f24760e-4919-458c-b710-7f5fe1cfd82d
+	false	silk_overlap	TP33	8.898	129.284	B.SilkS	8.4	125.977	Reference field of TP12	11.248	129.735	B.SilkS	11.746	130.146	809d5bdf-8c73-4337-9727-8fc07b7535b3	945d181f-bfd9-45f4-99da-8769fc8848aa
+	false	silk_overlap	TP34	62.5	142.308	B.SilkS	60.573	142.787	Circle of TP13 on B.Silkscreen	64.5	142.075				4b834665-5d6f-4131-b009-548e53bdde1d	289ee73d-1014-4f81-b362-f09b9133d30a
+	false	silk_overlap	TP4	118.6	81.998	B.SilkS	119.098	82.409	Reference field of TP26	116.4	81.498	B.SilkS	115.902	78.191	3a235619-9ca8-4117-9098-a491a046fe4e	4edd993c-6c73-45a5-b6c7-a197301367b5
+	false	silk_overlap	TP40	27.675	134.313	B.SilkS	27.177	131.006	Reference field of TP21	30.089	134.629999	B.SilkS	30.587	135.041	3ad3d853-b7ad-4cb3-a370-436d94e5fcfa	fccf3413-e983-431c-815c-03f6317afd94
+	false	silk_overlap	TP43	116.926	111.809	B.SilkS	117.424	112.22	Reference field of TP55	119.175	110.983	B.SilkS	118.677	107.676	125edbad-61c4-4869-bd4b-dc664759b046	db23aea7-1bfd-4385-a5b0-b069a188691d
+	false	silk_overlap	TP5	116.16	73.063	B.SilkS	115.662	69.756	Circle of TP27 on B.Silkscreen	117.225	73.695				be520ba3-fb80-4b7a-a41d-d0a00dfeb590	a55989c3-b898-493e-acd8-bd44ecf758cb
+	false	silk_overlap	TP53	107.526	107.371	B.SilkS	107.028	104.064	Circle of TP41 on B.Silkscreen	105.75	107.835				ed38a178-3fe4-4e94-b89d-1d8553b980f2	095eb5a1-462b-4040-b6ce-81caa80e0435
+	false	silk_overlap	TP54	105.125	83.843	B.SilkS	104.627	80.536	Circle of TP42 on B.Silkscreen	106.846	84.319				9ee29913-6ec3-4760-a55e-08afe202f533	8ab8cfb8-4be2-407c-9c17-0a649e27f0e2
+	false	silk_overlap	TP55	119.175	110.983	B.SilkS	118.677	107.676	Circle of TP43 on B.Silkscreen	116.926	110.361				db23aea7-1bfd-4385-a5b0-b069a188691d	2e0080ff-f8f5-40da-ab50-de72c4c5ebeb
+	false	silk_overlap	TP56	53.637	110.27	B.SilkS	53.139	106.963	Circle of TP44 on B.Silkscreen	52.3	111.085				d2144d19-4ae5-4f28-aacf-655afc3b678e	464a1951-4c2a-4b32-88ea-119c064390b2
+	false	silk_overlap	TP58	8.337	109.62	B.SilkS	10.264	110.099	Circle of TP51 on B.Silkscreen	7.354	110.149				0a07899e-5c70-4cb0-aab9-02720194f2c5	852d9622-3102-443f-90f9-5e7f4dd03123

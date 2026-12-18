@@ -1,0 +1,38 @@
+controller
+zone layers 15 opens before and after 0 0
+1 attributes FID1
+1 attributes FID2
+1 attributes FID3
+344 match
+ui
+zone layers 2 opens before and after 0 0
+54 match
+tab
+zone layers 2 opens before and after 0 0
+9 match
+section
+zone layers 48 opens before and after 0 0
+3 bare Fiducial_1mm_Mask3mm
+10 bare MountingHole_3.2mm_M3
+59 bare TestPoint_Pad_D1.0mm
+373 match
+1 missing U26 Package_DFN_QFN
+local U26 trial
+3 bare Fiducial_1mm_Mask3mm
+10 bare MountingHole_3.2mm_M3
+59 bare TestPoint_Pad_D1.0mm
+1 detected U26
+374 match
+stage15b
+zone layers 52 opens before and after 0 0
+3 bare Fiducial_1mm_Mask3mm
+7 bare MountingHole_3.2mm_M3
+37 bare TestPoint_Pad_D1.0mm
+350 match
+1 missing U26 Package_DFN_QFN
+local U26 trial
+3 bare Fiducial_1mm_Mask3mm
+7 bare MountingHole_3.2mm_M3
+37 bare TestPoint_Pad_D1.0mm
+1 detected U26
+351 match

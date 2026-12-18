@@ -1,0 +1,35 @@
+--- a/tools/apply_reference_labels.py
++++ b/tools/apply_reference_labels.py
+@@ -52 +52,2 @@
+-        fp.Value().SetVisible(False)
++        if not fp.IsBoardOnly():
++            fp.Value().SetVisible(False)
+@@ -55,2 +56,3 @@
+-        if instruction["layer"] not in ("F.SilkS", "F.Fab"):
+-            raise ValueError(f"{name} label must be on F.SilkS (or F.Fab where no legend spot clears)")
++        layers = {"F.SilkS": pcbnew.F_SilkS, "B.SilkS": pcbnew.B_SilkS, "F.Fab": pcbnew.F_Fab}
++        if instruction["layer"] not in layers:
++            raise ValueError(f"{name} label requires front or back legend or F.Fab")
+@@ -64 +66,2 @@
+-        ref.SetLayer(pcbnew.F_SilkS if instruction["layer"] == "F.SilkS" else pcbnew.F_Fab)
++        ref.SetLayer(layers[instruction["layer"]])
++        ref.SetMirrored(instruction["layer"] == "B.SilkS")
+--- a/native-21/layout/copper.json
++++ b/native-21/layout/copper.json
+@@ -28869,2 +28869,2 @@
+-     286.14,
+-     116.5
++     287.98,
++     117.3
+@@ -28873 +28873 @@
+-     282.54,
++     285.18,
+--- a/prototype-closure/pcb/build_native21.py
++++ b/prototype-closure/pcb/build_native21.py
+@@ -205 +205,5 @@
+-        old_models = [(m.m_Filename, m.m_Offset, m.m_Rotation, m.m_Scale, m.m_Show, m.m_Opacity) for m in fp.Models()]
++        # Copy values before clear(). SWIG vector views borrow the old list's storage.
++        def vector(v):
++            return pcbnew.VECTOR3D(v.x, v.y, v.z)
++        old_models = [(m.m_Filename, vector(m.m_Offset), vector(m.m_Rotation),
++                       vector(m.m_Scale), m.m_Show, m.m_Opacity) for m in fp.Models()]

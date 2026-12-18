@@ -1,0 +1,39 @@
+["01",[["silk_edge_clearance",1],["silk_over_copper",122],["silk_overlap",86]]]
+["02",[["silk_edge_clearance",2],["silk_over_copper",135],["silk_overlap",92]]]
+["03",[["silk_edge_clearance",2],["silk_over_copper",115],["silk_overlap",83]]]
+["04",[["silk_edge_clearance",1],["silk_over_copper",117],["silk_overlap",86]]]
+["12",[["silk_edge_clearance",3],["silk_over_copper",127],["silk_overlap",90]]]
+["13",[["silk_edge_clearance",3],["silk_over_copper",107],["silk_overlap",76]]]
+["14",[["silk_edge_clearance",2],["silk_over_copper",109],["silk_overlap",85]]]
+["23",[["silk_edge_clearance",4],["silk_over_copper",120],["silk_overlap",81]]]
+["24",[["silk_edge_clearance",3],["silk_over_copper",122],["silk_overlap",87]]]
+["34",[["silk_edge_clearance",3],["silk_over_copper",102],["silk_overlap",79]]]
+Group assignment 0 matches the 539 recorded object pairs.
+["01",[["silk_edge_clearance",3],["silk_over_copper",119],["silk_overlap",95]]]
+["02",[["silk_edge_clearance",3],["silk_over_copper",114],["silk_overlap",81]]]
+["03",[["silk_edge_clearance",1],["silk_over_copper",115],["silk_overlap",91]]]
+["04",[["silk_edge_clearance",2],["silk_over_copper",90],["silk_overlap",70]]]
+["12",[["silk_edge_clearance",4],["silk_over_copper",137],["silk_overlap",93]]]
+["13",[["silk_edge_clearance",2],["silk_over_copper",138],["silk_overlap",101]]]
+["14",[["silk_edge_clearance",3],["silk_over_copper",113],["silk_overlap",83]]]
+["23",[["silk_edge_clearance",2],["silk_over_copper",133],["silk_overlap",88]]]
+["24",[["silk_edge_clearance",3],["silk_over_copper",108],["silk_overlap",72]]]
+["34",[["silk_edge_clearance",1],["silk_over_copper",109],["silk_overlap",80]]]
+Group assignment 1 matches the 539 recorded object pairs.
+["01",[["silk_edge_clearance",1],["silk_over_copper",126],["silk_overlap",71]]]
+["02",[["silk_edge_clearance",2],["silk_over_copper",135],["silk_overlap",75]]]
+["03",[["silk_edge_clearance",2],["silk_over_copper",110],["silk_overlap",73]]]
+["04",[["silk_edge_clearance",1],["silk_over_copper",127],["silk_overlap",89]]]
+["12",[["silk_edge_clearance",3],["silk_over_copper",125],["silk_overlap",78]]]
+["13",[["silk_edge_clearance",3],["silk_over_copper",100],["silk_overlap",76]]]
+["14",[["silk_edge_clearance",2],["silk_over_copper",117],["silk_overlap",92]]]
+["23",[["silk_edge_clearance",4],["silk_over_copper",109],["silk_overlap",87]]]
+["24",[["silk_edge_clearance",3],["silk_over_copper",126],["silk_overlap",100]]]
+["34",[["silk_edge_clearance",3],["silk_over_copper",101],["silk_overlap",101]]]
+Group assignment 2 matches the 539 recorded object pairs.
+legend silkscreen pass 1 clean
+legend silkscreen pass 2 clean
+legend silkscreen pass 3 clean
+combined silkscreen pass 1 clean
+combined silkscreen pass 2 clean
+combined silkscreen pass 3 clean
