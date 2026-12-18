@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U531
+# Temper RFQ 03 decision log · U27–U534
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -7,6 +7,8 @@
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
 
 **Keep RFQ 03 unchanged. Hold payment, allocation, substitutions and manufacture.** The [latest stock check](j4source/sourcing.tsv) found zero for controller U14 and U21 and one for U34. Each needs three before process losses. The [updated sourcing questions](parts/JLC-SUPPLY.md) remain unsent. [A new native export](fieldcheck/README.md) would lose 25 reviewed part-number changes. The display still needs a physical fit check. The new diagnostic remains INHIBITED. No order, supplier message, device installation, physical test or release occurred.
+
+**The latest full controller replay failed at U225.** Both rear copper plots missed their pinned digests after U222. [A one-character ID change](replayids/README.md) reproduced the failure pattern. The original failed files were cleaned up, so the cause of that run remains unconfirmed. The U531 review copy passed its own checks using retained inputs. The 88-log batch audit does not establish a clean rebuild from the originals.
 
 **The [new controller trial](j4split/README.md) isolates J4.1 and moves the input to J16.** It combines the [revised J3 placement](j3gap/README.md), [nine new U4 stencil openings](u4print/README.md), [corrected part numbers](j16parts/README.md) and [a revised feedback trace](j16gap/README.md). The [new cable tests](j16return/README.md) show that feedback alone cannot supervise the return conductors. No qualified transmitter, cable, protection or target firmware accompanies this trial. The original controller still routes J4.1 to a logic input.
 
@@ -635,6 +637,9 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U529 · Localize the return gap | [Check both feedback nets](j16gap/README.md) outside the 56 historical records. | One rear gap on the J16 input lies beside the 3.3 V via at (221.100, 55.600) mm. |
 | U530 · Move the bend | [Revise a shared vertex](j16gap/bend.patch) and refill the copy. | The nominal rear nonterminal gap clears. Two terminal gaps remain on that layer. |
 | U531 · Final readback | [Rebuild the review copy](j16parts/review.sh) and [check the route](j16gap/check.sh). | The board retains all 344 positions and the bare-board netlist. Return integrity, process qualification and physical fit remain open. |
+| U532 · Cold replay | [Reproduce both rear plot mismatches](replayids/README.md) by changing a generated RTD_SCK ID and saving in KiCad. | Restoring the ID restores both boards and all six plots. The original failed copies are unavailable. Keep the artwork pins. |
+| U533 · Capture and compare | [Preserve failed copies](replayids/capture.cjs) and [compare exact item bodies](replayids/audit.cjs) in an optional diagnostic. | The diagnostic requires the same ID correspondence on both boards. It leaves the original collector and checksums unchanged. |
+| U534 · Controls | [Exercise two positive and twelve negative cases](replayids/test.cjs) plus a synthetic 14,154-ID inventory. | The V8 checks recovered 359 generated IDs. The Mac launcher, real comparison and end-to-end rebuild remain open. |
 
 ## Revision identities
 

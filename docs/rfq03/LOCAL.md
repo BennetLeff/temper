@@ -1,10 +1,12 @@
-# RFQ 03 local review · through U531
+# RFQ 03 local review · through U534
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
 
 ## 17 December 2026 · Current local result
 
 The original root's `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks verified all 69 inputs. The [original source list](originals.sha256) also matched. The controller study starts from the unchanged RFQ 03 R8-VIA. All modifications and image builds use disposable copies.
+
+**The latest full controller replay failed at U225.** Both rear copper plots missed their pinned digests after U222. [A one-character ID change](replayids/README.md) reproduced the failure pattern. The original failed files were cleaned up, so the cause of that run remains unconfirmed. The U531 review copy passed its own checks using retained inputs. The 88-log batch audit does not establish a clean rebuild from the originals.
 
 ### Latest controller trial
 
