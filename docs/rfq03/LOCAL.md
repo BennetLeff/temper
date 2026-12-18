@@ -1,4 +1,4 @@
-# RFQ 03 local review · through U594
+# RFQ 03 local review · through U608
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
 
@@ -6,7 +6,9 @@
 
 The original root's `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks verified all 69 inputs. The [original source list](originals.sha256) also matched. The controller study starts from the unchanged RFQ 03 R8-VIA. All modifications and image builds use disposable copies.
 
-**The revised runner passed both U225 copper checks from the saved J3 stage.** [The legacy capture](replayids/README.md) reproduced both failures. Reinstating stable identities before the fill restores the original bytes. The independent run from the unmodified RFQ has matched U159. Full controller and firmware replays are still in progress.
+**The saved J3 replay passed both U225 rear copper hashes.** [The uncorrected runner](replayids/README.md) reproduced both failures. The fresh run from the original RFQ reached byte-identical U159. The Mac disconnected before I could verify completion of the full controller run, all image builds and the combined receipt.
+
+**Prefer the [shifted diode trial](j3posts/README.md) for the next fit review.** Moving D2 and D4 by 0.080 mm raised both modeled straight-tail clearances from 0.991125 to 1.071125 mm. All 32 rear projection bounds exceed 1 mm under the specified motion limits. Physical post shape, unforced seating, solder and harness travel still need verification.
 
 ### Latest controller trial
 
@@ -26,6 +28,8 @@ The original root's `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-2
 | [U588](fixturemap/README.md) | The J11.4 TX comment patch leaves firmware tokens unchanged. Checking USB polarity individually catches seven incorrect connections accepted by the previous verifier. |
 | [U591](railwindow/README.md) | A different regulator divider and two precision channels cover both static bands under the stated assumptions. The worst margin over the 30 mV allocation is only 0.85 mV. |
 | [U594](framespan/README.md) | All 499,392 matching startup cases and 840 simulated running faults pass with the revised timing. Withdrawal during a physical fault remains unmeasured. |
+| [U595–U603](j3posts/README.md) | Twelve modeled XH posts bend 0.300 mm. Moving two diodes and four trace endpoints corrects both tested clearance failures. Nine DRC and schematic checks, DFM and 22 layout checks passed on the moved board. |
+| [U604–U608](postcheck/README.md) | Two project manifests differ only in the PCB. The independent enlarged-box calculation gives 1.010765 mm minimum for the 32 tail comparisons. The Mac disconnected before final combined verification. |
 
 The [compiled trial PCB](sourceboard/trial.sha256) has SHA-256 `e9875429f8a6d2eb3fc9143f3aef6f16053d9ba0a726d698dcd44c886a00345e`. Two complete source replays using the retained U546 routing produced identical review directories. Keep these files out of production. Set `RFQ03_CONTROLLER_REVIEW` to a new absolute directory to keep the [intermediate U531 copy](j16parts/README.md). Use a different new absolute `RFQ03_BIAS_REVIEW` during the extended replay for U546 and follow the [separate compiler instructions](sourceboard/README.md) for the compiled board and sheet. Offline package lookup alone did not disable telemetry. The compiler runner verifies opt-out in a private home and blocks Python socket calls.
 
@@ -44,7 +48,8 @@ The [compiled trial PCB](sourceboard/trial.sha256) has SHA-256 `e9875429f8a6d2eb
 | Pan detection | The [U449 diagnostic](lockbuild/README.md) keeps unsupported requests at zero. [Full capture validation](pansense/README.md) rejects isolated and replayed CT edges. Fabricated fresh timestamps still pass. The reviewed coil CSVs contain no measured observations. | Obtain trusted capture timing and measured pan and empty-coil data. Qualify a distinct pre-start detector and its fault behavior. Unbound startup stays in FAULT. No heating was demonstrated. |
 | J16 interface | The [J16 body and inward exit](j16fit/README.md) clear a historical enclosure. The [original filter](j16limit/README.md) meets the timing screen at 4 nF feedback and 13 nF tied under the stated load model. [Reducing C97](j16filter/README.md) sacrifices pulse rejection. A shared remote return can mask an open lead. A floating output can still report signal with all three J4 grounds missing. | Establish the actual transmitter, validated receiver bias and timing, independent return and fault protection, mating order and full enclosure and harness fit. |
 | Fabrication | [U510](j4split/README.md) retains 166 front mask and 154 front paste contacts across 1,334 vias. [U4](u4print/README.md) has 24.522 µm centre-based registration reserve under the stated local error allowance. Web falls to 311 µm. | Confirm fill and cap, registration, stencil radius, transfer and the full assembly process. Avoid inferring production capability from DRC. |
-| Fit | [J3](j3gap/README.md) now has 9.507 µm above the 1 mm screen at ±0.250° and 0.100 mm radial variation per object. The [larger tab bores](tabbore/README.md) give 0.250 mm shaft clearance in 36 checks and 0.315 mm minimum tip clearance. Free play cannot ensure registration. | Confirm real J3 placement and cable movement, H3, H5, P04 clearance, service access and fastener retention. The +0.500° J3 example fails. |
+| Installed posts | [Both J3 outer axes](j3posts/README.md) constrained at 0.100 mm would give 1.007017 mm at ±0.500° in the 44 local comparisons. | Verify the actual positions, finished hole sizes, pin deflection, solder envelope and unforced fit. The centered rigid post shapes alone cannot establish this. |
+| Fit | [J3](j3gap/README.md) now has 9.507 µm above the 1 mm screen at ±0.250° and 0.100 mm radial variation per object. The [larger tab bores](tabbore/README.md) give 0.250 mm shaft clearance in 36 checks and 0.315 mm minimum tip clearance. Free play cannot ensure registration. | Confirm real J3 placement and cable movement, H3, H5, P04 clearance, service access and fastener retention. The +0.500° case constrained only at pin 1 still fails. |
 | Parts | [U21](lotcheck/README.md) is short by three devices before loading losses across 124 setups. [The additional exact carrier](u21lot/README.md) also had zero stock. The [supplier draft](parts/JLC-SUPPLY.md) covers the exact parts and all 31 land centers. | Refresh inventory, verify full lots with loading allowances and confirm production overlays. U21 G4 requires approval. No supplier has been contacted by this review. |
 
 ### Detailed local evidence
@@ -125,7 +130,7 @@ The [compiled trial PCB](sourceboard/trial.sha256) has SHA-256 `e9875429f8a6d2eb
 
 ### Verification record
 
-The current [collector](local.sh) covers 80 host suites plus 17 target configurations. All 78 independent host suites and the fresh power replay passed in batches. The [compiler check](sourceboard/README.md), geometry tests and collector controls also passed. The controller and full batch audit are pending.
+The current [collector](local.sh) covers 80 host suites plus 17 target configurations. All 78 independent host suites and the fresh power replay passed in batches. The [compiler check](sourceboard/README.md), geometry tests and collector controls also passed. Five of the 17 target configurations reported pass before the last observation. Neither the full controller replay nor the combined 97-suite audit has a verified outcome. The [independent check](postcheck/README.md) covers the shifted geometry and shared project manifests separately.
 
 #### Previous record through U534
 
