@@ -1,0 +1,17 @@
+HIGH max start 0.030263 min width 66.885 sufficient 98.139
+LOW max start 0.037362 min width 102.885 sufficient 141.592
+nominal accepted 256 125 ns rejected 15872 long rejected 384
+182 ns at four edges 2809 107 728
+182 ns at five edges 0 0 910
+nominal at five edges 0 0 1315
+individual path lower bound 660 modeled guard margin 60
+old ceiling, five edges 10200
+upper corner times 277.712 380.254
+readiness upper bound 3810 unallocated time 6190
+182 ns, five edges, 1300 ns guard delay 5041 143 910
+grant-relative phase cases 10381770
+fixed +700 ns loss at 510 ns delay 32813 367 32570
+edges 4 approval-relative 33124 0 0 grant-relative 33124 0 0
+edges 5 approval-relative 5041 143 27940 grant-relative 33124 0 0
+edges 6 approval-relative 0 0 33124 grant-relative 33124 0 0
+fixed loss at -500 ns, 1300 ns transport, full 10 us 6 7 8 9 10 11 12 13
