@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U676
+# Temper RFQ 03 decision log · U27–U688
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -7,6 +7,8 @@
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
 
 **Keep RFQ 03 unchanged. Hold payment, allocation, substitutions and manufacture.** The [18 December stock review](lotcheck/README.md) covers fitted quantities for 109 of 110 exact codes. U14 had 32 and U34 had 78. U21 had zero against three required before loading losses. All [three DigiKey presentations](u21reel/README.md) showed zero units. G4 remains unapproved. The [supplier questions](parts/JLC-SUPPLY.md) are unsent. The display needs a physical fit check. All diagnostic images remain INHIBITED.
+
+**Keep local shutdown separate from feedback.** The [stage15b replay](biasmemory/README.md) shows that a bias inhibit can clear with PERMIT held high. A [two-path simulation](dualveto/README.md) retains a trip and expires unmatched approvals. Shared false commands and late withdrawal still require independent protection. The [J3 search](fittravel/README.md) finds a common pose at +38 µm and rules one out at +39 µm in one synthetic geometry. These are open design questions. Run the [15 offline groups](dualveto/review.sh) separately from the prior review.
 
 **All 97 suites passed in batches on 18 December.** The [joint record](receipts/README.md) verifies 429 expected observations and all 80 shared logs. The [controller replay](replayids/README.md) resumed after U199 and finished all 123 controller checkpoints. U217 and U225 matched byte for byte. All 17 INHIBITED image pairs matched. These results include deliberate failure cases. The release hold remains in force.
 
@@ -786,6 +788,18 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U674 · Common J3 pose | [Check the same displacement at the bore and rear](fitjoint/README.md). | With a synthetic +0.020 mm bore shift, centering fails rear clearance. Zero translation passes both checks with 0.003095 mm insertion reserve. |
 | U675 · Joint exclusion | [Bound J3.1 to D2 across all insertion poses](fitjoint/results.tsv). | At +0.050 mm the separate checks can pass at different poses. No shared one reaches 1 mm under the stated model. |
 | U676 · Residual charge | [Compare 14,745,600 interrupted and plain intervals](gapframe/README.md). | Added pin voltage falls below 2.863 mV by fall three and the next rise stays in bounds. Keep J4 disconnected and manufacturing on hold. |
+| U677 · Stage15b fault paths | [Re-export both boards and identify the selected filter](biasmemory/native.sh). | The U440 replay verifies 297 endpoints. U25 reaches both DIS gates through R126, C143 and U40. J4.10 carries a separate result. |
+| U678 · Bias recovery | [Compare analytic response and 21 ngspice simulations](biasmemory/README.md). | At eight sensitivity corners an isolated 4 µs pulse misses the threshold. All 25 µs pulses assert and then release the inhibit with PERMIT held high. |
+| U679 · Pulse spacing | [Retain history over 1,152,000 input trains](biasmemory/results.txt). | Three nominal 4 µs pulses reach 1.952770 V with 1 µs gaps and 1.293078 V with 10 µs gaps. Only the first train crosses 1.92 V. |
+| U680 · Latch the local trip | [Model one DIS veto and one PWM veto](dualveto/veto.inc). | Both remain inhibited after any of six indicated faults and either guard loss. No physical path or qualified approval source exists in this trial. |
+| U681 · Disable either veto | [Force one final contribution permissive](dualveto/traces.rs). | The remaining path withholds both requests after each of 16 injections. Defeating both admits all eight controls. |
+| U682 · Withdrawal delay | [Replay the 500 ns lead at seven detection delays](dualveto/results.txt). | At 490 ns no permission appears. At 510 ns both simulated requests pass briefly. The simultaneous result provides no timing margin. |
+| U683 · Stale approval | [Separate approval edges by 60 µs](dualveto/README.md). | With both guards high the earlier approval can persist. Dropping either guard clears both memories. |
+| U684 · Mismatch timer | [Expire pending approvals in the XSPICE trial](dualveto/timeout.rs). | Both orders pass at 0, 2 and 4 µs separation and fail at 8, 10 and 60 µs. A shared false approval still passes. |
+| U685 · Common translation | [Search Y with X and yaw fixed](fittravel/travel.rs). | Recheck 16 corners and 32 rear pairs. The +38 µm synthetic row has a witness with less than 0.16 µm additional common margin. |
+| U686 · Exclude across all poses | [Bound the post disk against each expanded component box](fittravel/README.md). | +38.379 µm remains unresolved. At +39 µm J3.1 to D2 cannot exceed 0.999380 mm under these assumptions. |
+| U687 · Check U21 again | [Refresh the two JLC codes](u21-refresh.tsv) on 18 December at 20:21 UTC. | Zero units for C702191 and C43695307. No G4 credit. The original demand is still three before loading losses. |
+| U688 · Combined review | [Replay all 15 groups since U633](dualveto/review.sh). | The logs match across two runs. The earlier 97 suites were not rerun. Keep J4 disconnected and manufacturing and powered tests on hold. |
 
 ## Revision identities
 

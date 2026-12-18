@@ -1,0 +1,16 @@
+* Isolated voltage history from an ideal U25 output, with PERMIT held high.
+* The Schmitt switch reproduces thresholds only. The divider is a logic probe.
+Vcc cc 0 3
+V25 raw 0 PWL(__HISTORY__)
+R126 raw flt __R__
+C143 flt 0 __C__p
+S40 cc bad flt 0 hysteresis
+.model hysteresis SW(Ron=1 Roff=1e12 Vt=__MID__ Vh=__HALF__)
+Rprobe bad 0 10k
+.options reltol=1e-7 trtol=1
+.tran 2n __END__n 0 2n
+.meas tran peak MAX v(flt)
+.meas tran trip MAX v(bad)
+.meas tran recovered MAX v(bad) from=__TAIL__n to=__END__n
+__EDGES__
+.end

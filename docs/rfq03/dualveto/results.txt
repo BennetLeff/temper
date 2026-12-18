@@ -1,0 +1,103 @@
+normal 18 extrema checked
+ls 21 extrema checked
+ha 21 extrema checked
+hb 21 extrema checked
+iso 21 extrema checked
+pos 21 extrema checked
+neg 21 extrema checked
+valid_a 21 extrema checked
+valid_b 21 extrema checked
+ha_40ns 16 extrema checked
+ha_4000ns 16 extrema checked
+alternating_domains 13 extrema checked
+permit_returns 18 extrema checked
+held 14 extrema checked
+rearm_during_fault 14 extrema checked
+new_pair 23 extrema checked
+no_votes 2 extrema checked
+only_a 2 extrema checked
+only_b 2 extrema checked
+split_a 2 extrema checked
+split_b 2 extrema checked
+early_votes 2 extrema checked
+invalid_a 2 extrema checked
+invalid_b 2 extrema checked
+guard_loss_-500ns peak_allow_V=0.000
+guard_loss_-10ns peak_allow_V=0.000
+guard_loss_-3ns peak_allow_V=0.000
+guard_loss_-1ns peak_allow_V=0.000
+guard_loss_0ns peak_allow_V=0.000
+guard_loss_1ns peak_allow_V=0.000
+guard_loss_3ns peak_allow_V=3.000
+guard_loss_5ns peak_allow_V=3.000
+guard_loss_10ns peak_allow_V=3.000
+guard_loss_20ns peak_allow_V=3.000
+guard_loss_100ns peak_allow_V=3.000
+dis_failed_ls 4 extrema checked
+dis_failed_ha 4 extrema checked
+dis_failed_hb 4 extrema checked
+dis_failed_iso 4 extrema checked
+dis_failed_pos 4 extrema checked
+dis_failed_neg 4 extrema checked
+dis_failed_valid_a 4 extrema checked
+dis_failed_valid_b 4 extrema checked
+mask_failed_ls 4 extrema checked
+mask_failed_ha 4 extrema checked
+mask_failed_hb 4 extrema checked
+mask_failed_iso 4 extrema checked
+mask_failed_pos 4 extrema checked
+mask_failed_neg 4 extrema checked
+mask_failed_valid_a 4 extrema checked
+mask_failed_valid_b 4 extrema checked
+both_failed_ls 4 extrema checked
+both_failed_ha 4 extrema checked
+both_failed_hb 4 extrema checked
+both_failed_iso 4 extrema checked
+both_failed_pos 4 extrema checked
+both_failed_neg 4 extrema checked
+both_failed_valid_a 4 extrema checked
+both_failed_valid_b 4 extrema checked
+stale_60us 4 extrema checked
+external_expiry 4 extrema checked
+loss_minus500ns_delay_0ns peak_allow_V=0.000
+loss_minus500ns_delay_250ns peak_allow_V=0.000
+loss_minus500ns_delay_490ns peak_allow_V=0.000
+loss_minus500ns_delay_500ns peak_allow_V=0.000
+loss_minus500ns_delay_510ns peak_allow_V=3.000
+loss_minus500ns_delay_750ns peak_allow_V=3.000
+loss_minus500ns_delay_1000ns peak_allow_V=3.000
+Mismatch RC quick crossing from zero at 4.348245 us before logic delays.
+timer_quick_go_a_0ns 10 extrema checked
+timer_quick_go_b_0ns 10 extrema checked
+timer_quick_go_a_2000ns 10 extrema checked
+timer_quick_go_b_2000ns 10 extrema checked
+timer_quick_go_a_4000ns 10 extrema checked
+timer_quick_go_b_4000ns 10 extrema checked
+timer_quick_go_a_8000ns 10 extrema checked
+timer_quick_go_b_8000ns 10 extrema checked
+timer_quick_go_a_10000ns 10 extrema checked
+timer_quick_go_b_10000ns 10 extrema checked
+timer_quick_go_a_60000ns 10 extrema checked
+timer_quick_go_b_60000ns 10 extrema checked
+timer_quick_replay 8 extrema checked
+timer_quick_fresh 11 extrema checked
+timer_quick_local 14 extrema checked
+Mismatch RC slow crossing from zero at 7.367536 us before logic delays.
+timer_slow_go_a_0ns 10 extrema checked
+timer_slow_go_b_0ns 10 extrema checked
+timer_slow_go_a_2000ns 10 extrema checked
+timer_slow_go_b_2000ns 10 extrema checked
+timer_slow_go_a_4000ns 10 extrema checked
+timer_slow_go_b_4000ns 10 extrema checked
+timer_slow_go_a_8000ns 10 extrema checked
+timer_slow_go_b_8000ns 10 extrema checked
+timer_slow_go_a_10000ns 10 extrema checked
+timer_slow_go_b_10000ns 10 extrema checked
+timer_slow_go_a_60000ns 10 extrema checked
+timer_slow_go_b_60000ns 10 extrema checked
+timer_slow_replay 8 extrema checked
+timer_slow_fresh 11 extrema checked
+timer_slow_local 14 extrema checked
+timer_remaining_A 8 extrema checked
+timer_remaining_B 8 extrema checked
+timer_remaining_neither 8 extrema checked

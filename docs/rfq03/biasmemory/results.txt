@@ -1,0 +1,9 @@
+high_ns gap_ns count peak_V assertions first_ns last_ns (origin 1000 ns before pulse)
+4000 0 1 0.989040 0 -1.00 -1.00
+4000 1000 3 1.952770 1 14691.87 19869.27
+4000 10000 3 1.293078 0 -1.00 -1.00
+25000 0 1 2.753745 1 11216.51 34306.40
+25000 30000 2 2.764999 2 11216.51 89347.19
+8 sensitivity corners, 21 ngspice comparisons. All 25 us singles assert then release. All 4 us singles missed.
+25 us pulse at ideal U25: assert after 6394.48..10834.61 ns, release after end + 7934.41..11831.92 ns.
+1152000 histories, 851374 reach rising threshold, 550466 retrigger after hysteresis release.
