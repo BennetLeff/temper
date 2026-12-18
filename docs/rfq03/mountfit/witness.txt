@@ -1,0 +1,6 @@
+WP2 fresh model T 2.850000 grip 3.640000 three shaft gaps 0.025, tip gap 0.460000
+WP2 fresh model T 3.000000 grip 3.380000 three shaft gaps 0.025, tip gap 0.480000
+WP2 fresh model T 3.150000 grip 3.120000 three shaft gaps 0.025, tip gap 0.400000
+WP2 fresh model T 3.000000 grip 3.370000 three shaft gaps 0.025, tip gap 0.315000
+H5 inner footprint R 2.650000 area 7.554345
+H5 inner footprint R 2.800000 area 9.440483

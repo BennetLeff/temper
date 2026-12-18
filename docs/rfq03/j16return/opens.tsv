@@ -1,0 +1,17 @@
+open_J4.2_4_15_J16.2	shared_ground	shared_sink	floating_ground	floating_sink
+0000	true	true	true	true
+1000	true	true	true	true
+0100	true	true	true	true
+1100	true	true	true	true
+0010	true	true	true	true
+1010	true	true	true	true
+0110	true	true	true	true
+1110	true	true	false	true
+0001	true	true	true	false
+1001	true	true	true	false
+0101	true	true	true	false
+1101	true	true	true	false
+0011	true	true	true	false
+1011	true	true	true	false
+0111	true	true	true	false
+1111	false	false	false	false

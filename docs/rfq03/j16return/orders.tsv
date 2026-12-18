@@ -1,0 +1,3 @@
+sink	orders	rail_GH_only	rail_no_return	sink_before_rail
+shared	720	72	144	336
+floating	720	0	180	240

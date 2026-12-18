@@ -1,0 +1,36 @@
+--- a/audit.rs
++++ b/audit.rs
+@@ -106,0 +107,9 @@
++    let header = "BM02B-GHS-TBT(LF)(SN)";
++    let package = "JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical";
++    let extra: Vec<_> = rows(include_str!("sourcing.tsv"))
++        .filter(|row| row[0] == "J16")
++        .collect();
++    assert_eq!(extra.len(), 1);
++    assert_eq!(&extra[0][1..5], &["JLC", "C161690", "JST", header]);
++    assert!(quote.values().all(|row| row[3] != extra[0][2]));
++    assert!(expected.insert("J16", (header, package)).is_none());
+@@ -129 +138 @@
+-    assert_eq!(parts.len(), 343);
++    assert_eq!(parts.len(), 344);
+@@ -152 +161,8 @@
+-        assert_eq!((f[1], f[2], f[6]), (mpn, pkg, "top"), "{}", f[0]);
++        let side = match f[0] {
++            "C42" | "C43" | "C44" | "C45" | "D2" | "D3" | "D4" | "D5" => "bottom",
++            _ => "top",
++        };
++        assert_eq!((f[1], f[2], f[6]), (mpn, pkg, side), "{}", f[0]);
++        if f[0] == "J16" {
++            assert_eq!(&f[3..6], &["221.225000", "-72.200000", "0.000000"]);
++        }
+@@ -157,2 +173,2 @@
+-    assert_eq!(nets.matches("<net ").count(), 240);
+-    assert_eq!(nets.matches("<node ").count(), 1061);
++    assert_eq!(nets.matches("<net ").count(), 241);
++    assert_eq!(nets.matches("<node ").count(), 1063);
+@@ -183 +199 @@
+-    assert_eq!(ipc.lines().count(), 2399);
++    assert_eq!(ipc.lines().count(), 2411);
+@@ -200 +216 @@
+-    println!("{stage}: 343 fitted references, 93 codes, 240 nets, 1061 schematic nodes");
++    println!("{stage}: 344 fitted references, 94 codes, 241 nets, 1063 schematic nodes");

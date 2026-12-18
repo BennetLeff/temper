@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U495
+# Temper RFQ 03 decision log · U27–U531
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -6,7 +6,9 @@
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
 
-**Keep RFQ 03 unchanged. Hold payment, allocation, substitutions and manufacture.** The [latest stock check](stockroute/README.md) found zero for controller U14 and U21 and one for U34. Each needs three before process losses. The [updated sourcing questions](parts/JLC-SUPPLY.md) remain unsent. [A new native export](fieldcheck/README.md) would lose 25 reviewed part-number changes. The display still needs a physical fit check. The new diagnostic remains INHIBITED. No order, supplier message, device installation, physical test or release occurred.
+**Keep RFQ 03 unchanged. Hold payment, allocation, substitutions and manufacture.** The [latest stock check](j4source/sourcing.tsv) found zero for controller U14 and U21 and one for U34. Each needs three before process losses. The [updated sourcing questions](parts/JLC-SUPPLY.md) remain unsent. [A new native export](fieldcheck/README.md) would lose 25 reviewed part-number changes. The display still needs a physical fit check. The new diagnostic remains INHIBITED. No order, supplier message, device installation, physical test or release occurred.
+
+**The [new controller trial](j4split/README.md) isolates J4.1 and moves the input to J16.** It combines the [revised J3 placement](j3gap/README.md), [nine new U4 stencil openings](u4print/README.md), [corrected part numbers](j16parts/README.md) and [a revised feedback trace](j16gap/README.md). The [new cable tests](j16return/README.md) show that feedback alone cannot supervise the return conductors. No qualified transmitter, cable, protection or target firmware accompanies this trial. The original controller still routes J4.1 to a logic input.
 
 **Keep s57/U61 as a separate evaluation.** The [feedback study](j4hold/README.md) concerns the archived s57 design only. The [independent U61 rebuild](u61path/README.md) also reproduces a false healthy indication under the tested leakage assumption. The [source rebuild and revised-board check](integration/README.md) reproduced the corrected board and all 16 expected J4 assignments. Stage15b remains selected. Before integration, explicitly select the intended pair and review its own electrical, mechanical and protection evidence. The [fault-path replay](protection/README.md) found a gap in the reset timing evidence. The [reset history test](history/README.md) and [F2 study](coordination/README.md) explain why reset qualification and S33 remain open. The [two R130 route trials](routing/README.md) apply only to s57.
 
@@ -14,7 +16,7 @@
 
 **Fresh KiCad checks.** All three RFQ units passed six checks each with the original project settings. [Enabling all five ignored checks](coverage/README.md) exposed 20 track warnings and ten missing courtyards. Centering clears the track warnings. The [two-sided mounting trial](mounts/README.md) clears all ten remaining warnings on the UI and tab copies. The [warning review](native/README.md) separates the selected stage15b board, the archived s57 artwork, old panel results and current assembly flags. It includes [539 s57 silkscreen conflicts](native/s57-warnings.tsv) and two isolated power-board studies. Neither study is a manufacturing revision.
 
-**Review the [combined controller trial](joined/README.md).** At 0.100 mm radial motion per body and ±0.250° rotation the [minimum local clearance](j3limit/README.md) rises from 1.000405 to 1.006508 mm. The [rear mask and paste](joinart/README.md) now both clear 0.150 mm of translation. These gains require a 0.100 mm shift to J12 and change two vias near J3. Review [plug withdrawal](joinfit/README.md), drill margins, registration and sensor noise before adoption. All three clock projections retain +0.130 mm coverage.
+**Earlier [combined controller trial](joined/README.md).** At 0.100 mm radial motion per body and ±0.250° rotation the [minimum local clearance](j3limit/README.md) rises from 1.000405 to 1.006508 mm. The [rear mask and paste](joinart/README.md) now both clear 0.150 mm of translation. These gains require a 0.100 mm shift to J12 and change two vias near J3. Review [plug withdrawal](joinfit/README.md), drill margins, registration and sensor noise before adoption. All three clock projections retain +0.130 mm coverage.
 
 **Keep the mechanical comparisons revision-specific.** A [fresh WP2 coupon model](tapfit/README.md) resolves the H3 offset with A1-Q1. The old and new pilot bores overlap. Do not rework the donor. [Screw-tip clearance](stack/README.md) can still fall to 0.14 mm against 0.30 mm required. [All three seats](matching/README.md), screw size and retention need confirmation. R43 still misses the original mount gap. The [J10 sequence](webs/README.md) offers fewer late joints subject to fixture approval.
 
@@ -597,6 +599,42 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U493 · Charged short | [Model loss of drive](wireloss/loss.cir) and sweep 3,200 cases with 2.2 kΩ shunts. | Through 4 nF all reach 0.8 V within 24.643 µs. Some 10 and 20 nF cases exceed 50 µs. |
 | U494 · Slow transition | [Check both existing NAND inputs](wireloss/README.md). | The discharge crosses the logic band at 10,332 ns/V against 10 ns/V allowed. Reject the resistor-only proposal. |
 | U495 · Schmitt alternative | [Evaluate the four receiving paths at 3.0 V](wireloss/results.tsv). | The modeled inputs pass their falling thresholds by 15.679 µs. Full supply range, output timing and physical disable remain unverified. |
+| U496 · J3 movement | [Shift four parts and retune the return](j3gap/README.md). | All eight branches clear +0.175 mm. C42 has 6.578 µm left before the 3 mm screen. |
+| U497 · Clock and sensor traces | [Compare all 56 layer records](j3gap/check.sh) after changing two vias and 21 strokes. | All projections match U357. The J3.4 opening reaches 82.873956°. |
+| U498 · Local fit | [Bound 44 continuous cases](j3gap/budget.tsv) with 0.100 mm radial variation per body. | At ±0.250° the lower bound rises from 1.006508 to 1.009506658 mm. ±0.327° clears and +0.500° fails. |
+| U499 · Sensor screws | [Evaluate measured shim selection](mountfit/results.txt) for M2.5 × 5 brass hardware on a fresh bore. | Across 945,952 grid corners the tip margin is at least 0.315 mm and the web at least 1.510 mm. Leave the donor untouched. |
+| U500 · Fresh panel | [Place four +28 panel cases](mountfit/witness.txt) on A1-Q1. | Twelve axes clear under the tighter screen. P04 and service access remain open. |
+| U501 · H5 support | [Check the projected bearing area](mountfit/README.md). | The washer gives 9.440 mm² over the boss versus 7.554 mm² under the head. Verify real alignment and retention. |
+| U502 · U4 stencil | [Compare the nine polygons](u4print/compare.svg). | Each keeps 0.810000 mm². Minimum web decreases from 410 to 311 µm. The shortest edge grows from 63 to 80 µm. |
+| U503 · Registration | [Check two reference frames](u4print/results.tsv) and 25 µm local error. | Board-centre reserve rises from 4.262 to 24.522 µm. The three-mark result rises from 14 to 34 µm. |
+| U504 · Cutting limits | [Model corner rounding](u4print/README.md) and replay DRC. | A 35 µm radius leaves 20.450 µm in the conservative screen. A 65 µm radius causes overlaps in four openings. |
+| U505 · Split feedback | [Leave J4.1 isolated and route J16](j4split/board.patch) on a disposable controller. | R124 now reaches the new header. Signal routing falls from 215.914392 to 22.366719 mm. No remote source exists. |
+| U506 · Project integrity | [Restore the project and rules](j4split/prepare.sh) around refill and reject default-rule results. | Nine split-board DRC and parity runs pass. The legacy cable can still energize the unconnected pad. |
+| U507 · Connectivity | [Check all 1,063 endpoints](j4split/inspect.rs) and six copper layers on each variant. | J4.1 has only an isolated flash on each layer. Nine altered inputs fail. |
+| U508 · Combine changes | [Apply the J3 and U4 edits](j4split/combine.sh) after adding J16. | The same sheet covers both variants. Four moved parts, ten pads and 23 routing records differ between them. |
+| U509 · Combined DRC | [Run the three modes in triplicate](j4split/drc.sh) on the combined copy. | No violations, opens or parity differences. Stable retains four ignores and the expanded modes retain none. |
+| U510 · Combined artwork | [Replay DFM, 22 layout checks and via contact measurements](j4split/fit.sh). | 56 original projections and the revised J3 and U4 records agree. Front mask and paste still contact 166 and 154 via sites. No J16 hit. |
+| U511 · Header mounting | [Check four J16 lands and the body](j16fit/README.md). | The STEP body sits 1.900 mm inside the board edge and 6.244474 mm from R123. |
+| U512 · Pull-out | [Sweep 30 mm of withdrawal](j16fit/clearance.tsv) in both historical R43 positions. | The minimum fascia clearance is 3.864355 mm. The 12 mm tool allowance leaves 2.366790 mm. |
+| U513 · Wire exit | [Test two bend directions](j16fit/cases.rs). | The inward exit clears the historical model locally. The outward exit hits the wrapper in both poses. Actual routing remains open. |
+| U514 · R8 source | [Reapply two owner patches](c53source/README.md) against the archived manifests. | All fourteen source digests and archived networks match. Atopile 0.2.69 was unavailable. |
+| U515 · Schematic provenance | [Regenerate three sheets](c53source/results.tsv) and compare six archives. | Adding R159 adds two pins. Cold-start and R8 share a netlist but differ in 17 MPNs. R8-VIA matches byte for byte. |
+| U516 · Original pins | [Check fresh KiCad XML](c53source/verify.rs). | All 344 R8 symbols, 1,061 pins and 240 populated nets agree. Seven altered inputs fail. |
+| U517 · Editable source | [Move the signal in the Atopile files](j4source/controller.patch). | Static checks match 24 connected endpoints and isolated J4.1 to the edited KiCad sheet. Compilation remains open. |
+| U518 · Controller end | [Count only the GH controller end](j4source/README.md). | Three headers, three housings and six contacts before losses. The exact housing was visible at DigiKey. No order or remote end. |
+| U519 · Availability | [Repeat the three exact JLC checks](j4source/sourcing.tsv). | U14 and U21 have zero, U34 has one. Eight parts are still missing for three boards. Ten wiring and sourcing controls fail as intended. |
+| U520 · Renderer input | [Construct a labelled synthetic network](j16regen/model.rs) from the verified archive. | A rerun of the old renderer with the old network would undo the split. No fresh compiler output is claimed. |
+| U521 · No-connect preservation | [Guard J4.1](j16regen/guard.rs) while regenerating the edited sheet. | The manual and regenerated exports agree on 345 symbols, 241 nets and 1,063 endpoints. |
+| U522 · Generated parity | [Check J16 identity](j16regen/header.tsv) and [repeat DRC](j16regen/native.sh) with the regenerated sheet. | All nine runs pass, eight faulty inputs fail. C161690 stays on hold. |
+| U523 · Cable versions | [Separate the legacy and proposed maps](j16return/cables.tsv). | Reject 33 single opens and 546 single-end swaps. Exclude legacy cables and leave both cavity 1 positions empty. |
+| U524 · Parallel returns | [Enumerate the four return paths](j16return/opens.tsv). | Sharing ground masks seven J16.2 open cases. A floating output can signal with all three J4 grounds open. |
+| U525 · Mate order | [Evaluate 720 contact orders per topology](j16return/orders.tsv). | In 72 shared orders GH is the sole rail return at some point. No floating order does this, but 180 include rail contact with no direct return. |
+| U526 · Drawing numbers | [Apply the 25 drawing corrections](j16parts/fields.patch) to a separate combined PCB and sheet. | Preserve the A on U21 and reconcile all 343 quote positions plus J16 across 94 codes. |
+| U527 · Placement identity | [Check the exports and fifteen controls](j16parts/check.sh). | All 336 front and eight rear positions agree. All 1,063 connections and the IPC-D-356 data survive the field edits. |
+| U528 · Corrected design | [Repeat all nine DRC runs](j16parts/README.md). | The corrected copy passes. Native generation still requires the separate drawing overlay. |
+| U529 · Localize the return gap | [Check both feedback nets](j16gap/README.md) outside the 56 historical records. | One rear gap on the J16 input lies beside the 3.3 V via at (221.100, 55.600) mm. |
+| U530 · Move the bend | [Revise a shared vertex](j16gap/bend.patch) and refill the copy. | The nominal rear nonterminal gap clears. Two terminal gaps remain on that layer. |
+| U531 · Final readback | [Rebuild the review copy](j16parts/review.sh) and [check the route](j16gap/check.sh). | The board retains all 344 positions and the bare-board netlist. Return integrity, process qualification and physical fit remain open. |
 
 ## Revision identities
 
@@ -613,7 +651,7 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 
 ## Reproduce the review
 
-Use the [local replay instructions](LOCAL.md) for 66 host suites and 17 optional target configurations. The individual commands below cover selected controls and host tests. Start in the integration checkout. The original Mac root must contain the unpushed order and board files. A clean clone alone lacks those inputs. The script checks the identities first, replays the historic controls on disposable copies, then tests the new work. The expected historical failures are confined to their respective controls. A mismatch stops the replay.
+Use the [local replay instructions](LOCAL.md) for 71 host suites and 17 optional target configurations. The individual commands below cover selected controls and host tests. Start in the integration checkout. The original Mac root must contain the unpushed order and board files. A clean clone alone lacks those inputs. The script checks the identities first, replays the historic controls on disposable copies, then tests the new work. The expected historical failures are confined to their respective controls. A mismatch stops the replay.
 
 ```sh
 root=/Users/bennet/Desktop/temper

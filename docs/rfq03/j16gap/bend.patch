@@ -1,0 +1,8 @@
+--- a/controller.kicad_pcb
++++ b/controller.kicad_pcb
+@@ -128323 +128323 @@
+-		(start 220.3 68)
++		(start 220.27 56.6)
+@@ -128332 +128332 @@
+-		(end 220.3 68)
++		(end 220.27 56.6)

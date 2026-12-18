@@ -351,3 +351,17 @@ runproof	1	U486 verified late feedback races and serialized shutdown on the simu
 resetwait	1	U489 verified firmware-to-receiver timing, inhibited refusals and intervening losses. Host and XSPICE only.
 stopfast	1	U492 verified the modeled 4 us veto through 10 nF per terminal. No hardware release.
 wireloss	1	U495 verified charged line decay, slow logic edges and the 3 V Schmitt trial. No redesign approved.
+mountfit	1	U501 verified the tab screw stack and H5 projected bearing envelope. Hold pending physical and process evidence.
+c53source	1	U516 verified three schematic generations, every connected pin and seven negative controls. Archived Atopile outputs.
+j4source	1	U519 verified the controller source patch and separate supply observations. Ten controls rejected.
+j16regen	1	U522 verified synthetic J16 regeneration, electrical parity, the BOM binding and eight controls. No compilation.
+j16return	1	U525 verified cable faults, return opens and mate orders for two hypothetical sinks. Keep disconnected.
+controller	1	U498 verified 44 continuous J3 bounds through 0.327 degrees. Manufacturing hold.
+controller	1	U504 verified nine equal U4 windows, 311 um web, two registration models and corner rounding. Trial only.
+controller	1	U507 verified six copper layers and rejected nine endpoint, artwork and route changes.
+controller	1	U510 verified the combined J3, U4 and split feedback trial. No powered or manufacturing release.
+controller	1	U513 verified the J16 mounting pattern, withdrawal and two wire exits on both historical poses. Hold remains.
+controller	1	U522 generated stable 3 passed
+controller	1	U528 verified the corrected trial fields in nine DRC runs. Manufacturing held.
+controller	1	U531 verified the J16 bend. Nominal nonterminal gaps fell from one to zero. Hold remains.
+controller	1	U531 retained 344 positions and IPC-D-356 with all 22 layout checks and DFM passing. Review only.

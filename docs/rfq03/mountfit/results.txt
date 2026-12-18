@@ -1,0 +1,19 @@
+M2.5 continuous envelope um: P 745..965, web >=1510, gap >=315, overlap >=465, rear reach <=5955
+945952 grid corners, P 746..965
+shim_um	reading_min_um	reading_max_um	min_P_um	max_P_um
+400	1240	1305	780	965
+500	1306	1405	746	965
+600	1406	1505	746	965
+700	1506	1605	746	965
+800	1606	1705	746	965
+900	1706	1805	746	965
+1000	1806	1905	746	965
+1100	1906	2000	746	960
+level target 4830, sheet 3000, board 1480, spacer 1830, rear shim 800, P 890
+level target 4830, sheet 3050, board 1550, spacer 1780, rear shim 800, P 870
+level target 4830, sheet 3100, board 1670, spacer 1730, rear shim 700, P 900
+Tab assumed residuals um: shaft 25, R25 250, pocket 3000, U8 to local film 280
+H5 lower projected area mm2: direct 7.554345, washer over boss 9.440483, increase 24.968%
+H5 minimum shaft clearance 0.030 mm, keepout reserve 0.179530 mm
+H5 scenario L 6000, penetration 3590..4210, residual at hypothetical 5000 depth 790 um
+H5 scenario L 6600, penetration 4190..4810, residual at hypothetical 5000 depth 190 um

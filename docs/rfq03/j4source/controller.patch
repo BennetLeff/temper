@@ -1,0 +1,63 @@
+--- a/elec/src/controller.ato
++++ b/elec/src/controller.ato
+@@ -19 +19 @@
+-# Net names on J4 equal native-21's J4 net names pin for pin.
++# Review-only. Leave J4.1 unconnected. The feedback pair moves to J16.
+@@ -40 +40 @@
+-from "controller_parts.ato" import PhHeader2
++from "controller_parts.ato" import PhHeader2, GhFeedback2
+@@ -45 +45 @@
+-    # J4 nets (names identical to native-21)
++    # J4 signals and the independent feedback input
+@@ -102 +102 @@
+-    bias_good.override_net_name = "bias_good_j4"
++    bias_good.override_net_name = "bias_good_j16"
+@@ -145,3 +145 @@
+-    # J4.1 BIAS_GOOD input: 10 k series, then (at the pin) 1 M to selv_gnd so a disconnected power board
+-    # reads low. With R146 220 k at the far end the high level is 3.3 V * 1 M / 1.22 M = 2.70 V (2.62 V
+-    # at 3.2 V), above the S3 VIH of 0.75 * VDD = 2.48 V (tools/controller_calcs.py bias_good()).
++    # J16 feeds the existing input network. A disconnected pair is pulled low.
+@@ -154,2 +152 @@
+-    # J4.1 -> 10 k -> GPIO35 with 1 nF C0G at the pin (firmware README, BIAS_GOOD read-back): tau about 190 us
+-    # filters harness transients, and the 10 k lets U37 win if GPIO35 were an output meeting a J4.1-J4.9 short.
++    # The transmitter, rise time and power sequencing remain unqualified.
+@@ -168,2 +165 @@
+-    # Right-angle Micro-Fit 3.0 (R27: right edge, mating +X near Y42). Same circuit
+-    # numbering as native-21's vertical 43045-1612; the harness stays 1:1.
++    # Retain contacts 2–16. Keep cavity 1 empty on the new cable.
+@@ -172 +168,5 @@
+-    j4.p1 ~ bias_good
++    # No connection to j4.p1. Keep its isolated plated pad.
++    j_feedback = new GhFeedback2
++    j_feedback.designator = "J16"
++    j_feedback.p1 ~ bias_good
++    j_feedback.p2 ~ selv_gnd
+@@ -373 +373 @@
+-    # J4.1 no longer carries 15 V (it is the BIAS_GOOD input).
++    # Only J13 supplies the controller. Keep J4.1 isolated.
+@@ -1402,2 +1402 @@
+-    # Power-stage candidate 23 (CONTROLLER-REQUEST item 12): J4.1 is BIAS_GOOD from the power board
+-    # (U40 through R146 220 k at its connector), a high-Z input on GPIO35 (net BIAS_GOOD_RB). RAIL_OK_RB moved to expander P02.
++    # J16.1 through R124 reaches GPIO35. Preserve INHIBITED mode.
+--- a/elec/src/controller_parts.ato
++++ b/elec/src/controller_parts.ato
+@@ -288 +288 @@
+-    numbering as native-21 J4; the harness is a 1:1 43025-1600 to 43025-1600 cable."""
++    numbering as native-21 J4. Historical header only. Do not use a 1:1 cable."""
+@@ -363,3 +363,3 @@
+-    plastic PCB pegs (LCSC C277731). Replaces the vertical 43045-1612 at J4 (R27: mating
+-    axis +X on the right edge). Circuit numbers are the Micro-Fit circuit numbers, so the
+-    1:1 43025-1600 harness and the J4 contract are unchanged. KiCad footprint cites
++    plastic PCB pegs (LCSC C277731). Replaces the vertical 43045-1612 at J4 on the left edge, mating
++    axis -X. Keep J4.1 isolated and leave cavity 1 empty at both ends.
++    KiCad footprint cites
+@@ -653,0 +654,9 @@
++component GhFeedback2:
++    """Isolated design study. JST GH two-position header, signal and return."""
++    designator_prefix = "J"
++    mpn = "BM02B-GHS-TBT(LF)(SN)"
++    manufacturer = "JST"
++    footprint = "Connector_JST:JST_GH_BM02B-GHS-TBT_1x02-1MP_P1.25mm_Vertical"
++    signal p1 ~ pin 1
++    signal p2 ~ pin 2
++

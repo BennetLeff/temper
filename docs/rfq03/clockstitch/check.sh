@@ -38,4 +38,8 @@ sh "$here/../stitchmargin/check.sh" "$1" "$PWD"
 sh "$here/../stitchedmask/check.sh" "$2" "$PWD"
 sh "$here/../maskpriority/check.sh" "$2" "$PWD"
 sh "$here/../stencilreserve/check.sh" "$2" "$PWD"
+sh "$here/../j3gap/check.sh" "$4" "$PWD"
+sh "$here/../u4print/check.sh" "$4" "$PWD"
+sh "$here/../j4split/check.sh" "$4" "$PWD"
+sh "$here/../j16regen/native.sh" "$4" "$PWD"
 echo 'U358 verified seven extra ground vias, fourteen erosion comparisons and unchanged stencil geometry.'

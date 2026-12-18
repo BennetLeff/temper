@@ -12,7 +12,7 @@ printf 'hardware-baseline-check:\n\t@test ! -f stop\n' > Makefile
 echo 'test "$1" = --board && test "$2" = hardware/native21-stage15b/section.kicad_pcb' > scripts/check_hardware_baseline.sh
 cp "$here/local.sh" suites
 cp -R "$here/receipts" suites/
-for task in coverage/check.sh native/power.sh integration/check.sh routing/check.sh trunk/check.sh placement/check.sh margins/check.sh mounts/check.sh extended.sh fasteners/check.sh matching/check.sh tapfit/check.sh seat/check.sh input/check.sh phasefit/check.sh expiry/check.sh polling/check.sh turntime/check.sh turntime/build.sh readphase/check.sh drift/check.sh phasebuild/check.sh earlyread/check.sh turnguard/check.sh cancelbuild/check.sh guardbuild/check.sh jitterguard/check.sh liftguard/check.sh framebuild/check.sh freshstart/check.sh startwindow/check.sh startconfirm/check.sh lastread/check.sh handoff/check.sh stopage/check.sh blowerretry/check.sh entryage/check.sh panpath/check.sh requestguard/check.sh stopread/check.sh panfault/check.sh panreturn/check.sh stopcapture/check.sh panfresh/check.sh panloop/check.sh panready/check.sh biaspath/check.sh stopproof/check.sh panlock/check.sh stockroute/check.sh landrisk/check.sh u61path/check.sh readback/check.sh u34fit/check.sh stopchannel/check.sh pansense/check.sh resetproof/check.sh edgewire/check.sh edgeframe/check.sh edgebind/check.sh runproof/check.sh resetwait/check.sh stopfast/check.sh wireloss/check.sh releasebuild/check.sh demandbuild/check.sh agebuild/check.sh wakebuild/check.sh confirmbuild/check.sh lastbuild/check.sh retrybuild/check.sh panbuild/check.sh lockbuild/check.sh samplebuild/check.sh queuebuild/check.sh stack/check.sh availability/check.sh shortages/check.sh fieldcheck/check.sh j4hold/phase.sh check.sh verify-ui.sh;do
+for task in coverage/check.sh native/power.sh integration/check.sh routing/check.sh trunk/check.sh placement/check.sh margins/check.sh mounts/check.sh extended.sh fasteners/check.sh matching/check.sh tapfit/check.sh seat/check.sh input/check.sh phasefit/check.sh expiry/check.sh polling/check.sh turntime/check.sh turntime/build.sh readphase/check.sh drift/check.sh phasebuild/check.sh earlyread/check.sh turnguard/check.sh cancelbuild/check.sh guardbuild/check.sh jitterguard/check.sh liftguard/check.sh framebuild/check.sh freshstart/check.sh startwindow/check.sh startconfirm/check.sh lastread/check.sh handoff/check.sh stopage/check.sh blowerretry/check.sh entryage/check.sh panpath/check.sh requestguard/check.sh stopread/check.sh panfault/check.sh panreturn/check.sh stopcapture/check.sh panfresh/check.sh panloop/check.sh panready/check.sh biaspath/check.sh stopproof/check.sh panlock/check.sh stockroute/check.sh landrisk/check.sh u61path/check.sh readback/check.sh u34fit/check.sh stopchannel/check.sh pansense/check.sh resetproof/check.sh edgewire/check.sh edgeframe/check.sh edgebind/check.sh runproof/check.sh resetwait/check.sh stopfast/check.sh wireloss/check.sh mountfit/check.sh c53source/check.sh j4source/check.sh j16regen/check.sh j16return/check.sh releasebuild/check.sh demandbuild/check.sh agebuild/check.sh wakebuild/check.sh confirmbuild/check.sh lastbuild/check.sh retrybuild/check.sh panbuild/check.sh lockbuild/check.sh samplebuild/check.sh queuebuild/check.sh stack/check.sh availability/check.sh shortages/check.sh fieldcheck/check.sh j4hold/phase.sh check.sh verify-ui.sh;do
     mkdir -p "suites/$(dirname "$task")"
     cat >"suites/$task" <<'FIXTURE'
 set -eu
@@ -49,7 +49,7 @@ run(){
     sh suites/local.sh "$work" "$@" >run.log 2>&1
 }
 run standard
-test "$(grep -c 'pass$' standard/status.tsv)" = 66
+test "$(grep -c 'pass$' standard/status.tsv)" = 71
 test ! -f standard/images.log
 test ! -f standard/samplebuild.log
 test ! -f standard/queuebuild.log
@@ -68,7 +68,7 @@ test ! -f standard/panbuild.log
 test ! -f standard/lockbuild.log
 if run standard;then exit 1;fi
 run targets --images
-test "$(grep -c 'pass$' targets/status.tsv)" = 83
+test "$(grep -c 'pass$' targets/status.tsv)" = 88
 export RFQ03_PARALLEL=1
 run parallel --images
 cmp targets/status.tsv parallel/status.tsv
@@ -108,7 +108,7 @@ cp targets/demandbuild.log parallel/
 sed -i.bak "/^U345 /d" parallel/agebuild.log
 audit_changed "agebuild:"
 cp targets/agebuild.log parallel/
-for entry in startwindow:348 startconfirm:362 wakebuild:359 confirmbuild:363 lastread:366 lastbuild:373 handoff:381 stopage:390 blowerretry:393 retrybuild:394 retrybuild:407 entryage:397 panpath:400 requestguard:406 stopread:410 panfault:413 panreturn:419 stopcapture:422 panfresh:425 panloop:434 panready:437 biaspath:440 stopproof:443 panlock:446 stockroute:452 stockroute:465 landrisk:455 u61path:458 readback:461 u34fit:464 stopchannel:468 pansense:471 resetproof:474 edgewire:477 edgeframe:480 edgebind:483 runproof:486 resetwait:489 stopfast:492 wireloss:495 lockbuild:448 lockbuild:449 panbuild:430 panbuild:431 controller:428 controller:416 controller:384 controller:387 controller:403 controller:369 controller:372 controller:351 controller:354 controller:355 controller:358;do
+for entry in startwindow:348 startconfirm:362 wakebuild:359 confirmbuild:363 lastread:366 lastbuild:373 handoff:381 stopage:390 blowerretry:393 retrybuild:394 retrybuild:407 entryage:397 panpath:400 requestguard:406 stopread:410 panfault:413 panreturn:419 stopcapture:422 panfresh:425 panloop:434 panready:437 biaspath:440 stopproof:443 panlock:446 stockroute:452 stockroute:465 landrisk:455 u61path:458 readback:461 u34fit:464 stopchannel:468 pansense:471 resetproof:474 edgewire:477 edgeframe:480 edgebind:483 runproof:486 resetwait:489 stopfast:492 wireloss:495 mountfit:501 c53source:516 j4source:519 j16regen:522 j16return:525 controller:498 controller:504 controller:507 controller:510 controller:513 controller:522 controller:528 controller:531 lockbuild:448 lockbuild:449 panbuild:430 panbuild:431 controller:428 controller:416 controller:384 controller:387 controller:403 controller:369 controller:372 controller:351 controller:354 controller:355 controller:358;do
     name=${entry%:*}
     sed -i.bak "/^U${entry#*:} /d" "parallel/$name.log"
     audit_changed "$name:"
