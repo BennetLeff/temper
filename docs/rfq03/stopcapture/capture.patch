@@ -1,0 +1,33 @@
+--- a/ui_esp32.c
++++ b/ui_esp32.c
+@@ -321,0 +322,4 @@
++/* Host trial. Stop alone can assert a mismatch with the released level.
++ * GPINTEN is written last. The flag register does not acknowledge an event. */
++enum { CAP_ENABLE = 2, CAP_DEFAULT = 3, CAP_COMPARE = 4, CAP_FLAGS = 7 };
++static void ui_latch_stop(void);
+@@ -325 +329,8 @@
+-    bool ok = exp_read_raw(NULL, reg, v);
++    uint8_t flags = 0;
++    bool port = reg == MCP23S08_GPIO;
++    bool valid = !port || exp_read_raw(NULL, CAP_FLAGS, &flags);
++    if (!valid || flags) ui_latch_stop();
++    bool ok = valid && exp_read_raw(NULL, reg, v);
++    /* Retain a pending Stop through normal release debounce. No Start
++     * evidence comes from a captured or otherwise historical port value. */
++    if (ok && flags) *v &= (uint8_t)~UI_BIT_BTN_STOP;
+@@ -329,0 +341,8 @@
++static bool stop_config_valid(void)
++{
++    uint8_t value;
++    return exp_read(CAP_ENABLE, &value) && value == UI_BIT_BTN_STOP &&
++           exp_read(CAP_DEFAULT, &value) && value == UI_BIT_BTN_STOP &&
++           exp_read(CAP_COMPARE, &value) && value == UI_BIT_BTN_STOP;
++}
++
+@@ -334,0 +354,3 @@
++    present = present && exp_write(CAP_DEFAULT, UI_BIT_BTN_STOP) &&
++              exp_write(CAP_COMPARE, UI_BIT_BTN_STOP) &&
++              exp_write(CAP_ENABLE, UI_BIT_BTN_STOP) && stop_config_valid();
+@@ -511 +533 @@
+-            bool gpio_ok = exp_read(MCP23S08_GPIO, &raw);
++            bool gpio_ok = stop_config_valid() && exp_read(MCP23S08_GPIO, &raw);

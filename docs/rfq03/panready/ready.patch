@@ -1,0 +1,25 @@
+--- a/components/control/pan_detect.c
++++ b/components/control/pan_detect.c
+@@ -107,0 +108,4 @@
++bool pan_detect_has_inputs(void) {
++    return s_initialized && s_timer_handle != NULL;
++}
++
+--- a/components/control/pan_detect.h
++++ b/components/control/pan_detect.h
+@@ -109,0 +110 @@
++bool pan_detect_has_inputs(void);
+--- a/main/state_handlers.c
++++ b/main/state_handlers.c
+@@ -343,0 +344,11 @@
++    /* Host trial. These dependencies are necessary but cannot attest
++     * that a measurement can complete. Keep the per-read veto. */
++    if (!pan_detect_has_inputs()) {
++        sm_get_context()->pan_detect_confidence = 0;
++        sm_get_context()->countdown_timer_ms = 0;
++        sm_get_context()->initial_pan_impedance = 0.0f;
++        profile_init_status(&sm_get_context()->profile);
++        show_message_then_transition("PAN SENSOR", STATE_IDLE);
++        watchdog_set_timeout(WDT_TIMEOUT_MONITOR_MS);
++        return;
++    }

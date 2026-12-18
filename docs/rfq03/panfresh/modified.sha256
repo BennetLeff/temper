@@ -1,0 +1,3 @@
+e3b2f16129a03af2217e243200148e01454ee5a6839a53e2bc69b53ebc5398c1  components/control/pan_detect.c
+52d66b6f49d86e27eca5c74f023b38216dd29a0ed9ef55be83c678e2d9d5de32  components/control/pan_detect.h
+fa749c0d30adfa0e8f08e393bd201186e87d01cc69a05ea0997deb7cb38a9676  main/state_handlers.c

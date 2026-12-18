@@ -74,6 +74,10 @@ collect(){
             run stopread stopread/check.sh "$root"
             run panfault panfault/check.sh "$root"
             run panreturn panreturn/check.sh "$root"
+            run stopcapture stopcapture/check.sh "$root"
+            run panfresh panfresh/check.sh "$root"
+            run panloop panloop/check.sh "$root"
+            run panready panready/check.sh "$root"
             run availability availability/check.sh "$root"
             run shortages shortages/check.sh "$root"
             run fieldcheck fieldcheck/check.sh "$root"
@@ -98,6 +102,7 @@ collect(){
                 run confirmbuild confirmbuild/check.sh "$root"
                 run lastbuild lastbuild/check.sh "$root"
                 run retrybuild retrybuild/check.sh "$root"
+                run panbuild panbuild/check.sh "$root"
             fi
             ;;
     esac

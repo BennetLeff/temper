@@ -1,0 +1,36 @@
+discarded .text.pan_detect_init
+discarded .text.pan_detect_set_timer
+4200a90c t read_pan_or_stop
+4200f258 T detect_pan_presence
+4200f134 T pan_detect_run
+42043a84 T power_service_pan_pulse
+3fc9e81c b s_timer_handle
+4200a90f:	0494a5        	call8	4200f258 <detect_pan_presence>
+4200f25b:	c75281        	l32r	a8, 42000fa4 <_stext+0xf84> (3fc9e81c <s_timer_handle>)
+4200f2a5:	ffe8e5        	call8	4200f134 <pan_detect_run>
+4200f17d:	349065        	call8	42043a84 <power_service_pan_pulse>
+42043a84:	004136        	entry	a1, 32
+42043a87:	020c      	movi.n	a2, 0
+42043a89:	f01d      	retw.n
+4200f2a0:	220c      	movi.n	a2, 2
+4200a916:	262ab6        	bltui	a10, 2, 4200a940 <read_pan_or_stop+0x34>
+4200a930:	049c65        	call8	4200f2f8 <profile_init_status>
+4200a938:	fff465        	call8	4200a880 <show_message_then_transition>
+4200a894:	017d25        	call8	4200c068 <pan_control_stop>
+4200a89d:	123ea5        	call8	4201cc88 <power_set_level>
+4200abc0 <state_pan_det_update>:
+4200ac0a:	ffd025        	call8	4200a90c <read_pan_or_stop>
+4200ac0d:	095a16        	beqz	a10, 4200aca6 <state_pan_det_update+0xe6>
+4200accc <state_preheat_update>:
+4200ad38:	ffbd25        	call8	4200a90c <read_pan_or_stop>
+4200ad3b:	077a16        	beqz	a10, 4200adb6 <state_preheat_update+0xea>
+4200ad5b:	013365        	call8	4200c090 <pan_control_step>
+4200afd4 <state_no_pan_update>:
+4200afef:	ff91e5        	call8	4200a90c <read_pan_or_stop>
+4200aff2:	090a16        	beqz	a10, 4200b086 <state_no_pan_update+0xb2>
+4200adf4 <state_heating_update>:
+4200ae56:	00c816        	beqz	a8, 4200ae66 <state_heating_update+0x72>
+4200ae5f:	38cc      	bnez.n	a8, 4200ae66 <state_heating_update+0x72>
+4200ae6b:	ffaa25        	call8	4200a90c <read_pan_or_stop>
+4200ae6e:	120a16        	beqz	a10, 4200af92 <state_heating_update+0x19e>
+4200aed7:	011ba5        	call8	4200c090 <pan_control_step>

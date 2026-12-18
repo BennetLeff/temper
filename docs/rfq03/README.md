@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U419
+# Temper RFQ 03 decision log · U27–U437
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -24,7 +24,9 @@
 
 **Rotation materially changes the mask result.** The [combined registration study](maskangle/README.md) on U337 reaches 234 front overlaps at ±0.050° and 50 µm travel, up from 172 for translation alone. At the peak, 70 of 73 new contacts involve locked vias. The rear remains clear. The [seven trial additions](clockstitch/reserve.tsv) remain clear by at least 416.676 µm under that same motion. The resulting board has 1,335 vias. Keep all filled and capped. Obtain actual supplier registration, fill and cap data.
 
-**New host trials.** The [Stop replay](stopread/README.md) closes an unlocked write and detects a single false release on the first read. [Detector loss](panfault/README.md) and [pan replacement](panreturn/README.md) now have separate trials. No hardware was activated. The [inspection list](maskpriority/README.md) identifies the two extra pad contacts and six limiting U4 drills.
+**Current trials.** The [U4 stencil study](stencilreserve/README.md) improves clearance without reducing paste area. The [inhibited diagnostic](panbuild/README.md) distinguishes failed detection from valid absence. Independent [C1 tests](panloop/README.md), [entry checks](panready/README.md), [capture validation](panfresh/README.md) and [Stop timing](stopcapture/README.md) show the remaining limits.
+
+**Earlier host trials.** The [Stop replay](stopread/README.md) closes an unlocked write and detects a single false release on the first read. [Detector loss](panfault/README.md) and [pan replacement](panreturn/README.md) now have separate trials. No hardware was activated. The [inspection list](maskpriority/README.md) identifies the two extra pad contacts and six limiting U4 drills.
 
 **UI input timing.** During [50 challenged reads](input/README.md) a held Start could still pass while Back or a poll fault was being processed. Waiting for publication blocked those reads but [repeated overlap](phasefit/README.md) can hide valid presses. The [queue trial](expiry/README.md) limits individual adjustments to less than 100 ms. This assumption needs timing and usability review. In the [polling model](polling/README.md) no phase tolerates a fixed ±2 tick error at the 113 µs offset. The [compact queue](turntime/README.md) saves 688 ESP32-S3 bytes while preserving the tested behavior. In the [extended timing replay](drift/README.md) staggering helped with ±1 tick of jitter at 113 µs. Both schedules failed with ±2 ticks there and both succeeded at 479 µs. Measure dispatch and publication times before changing the Hall cadence. The [cancellation trial](earlyread/README.md) clears interrupted turns. Early publication admitted 20 Starts during simulated knob lifts and pushes and was rejected. The [release trial](turnguard/README.md) blocks delayed steps spanning a knob push by taking a new reference angle. It can discard intentional input during a push. The [new release guard](jitterguard/README.md) cancels an unread Start when the raw button releases. Slower polling extends the post-lift exposure and stays out of the [diagnostic build](releasebuild/README.md). All firmware trials remain INHIBITED.
 
@@ -517,6 +519,24 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U417 · Edge classes | [Exercise all 25 ordered positive pairs](panreturn/classify.inc). | Only the five equal edge counts clear the impedance comparison. Identical counts cannot identify a specific pan. |
 | U418 · Replacement timeout | [Delay the first dispatch past the deadline](panreturn/results.tsv). | One matching mock resumes PREHEAT even at 3,010 ms under U413. Checking before and after detection accepts completion at 2,999 ms and blocks it at 3,000 ms. |
 | U419 · Replacement confidence | [Require three consecutive matches and a valid reference](panreturn/replacement.patch). | The trial rejects zero and negative references, resets on a negative and withdraws on classifier failure. Three plausible stale matches still pass. Host only. |
+| U420 · Stop pin | [Check UI U1 and poll its flag](stopcapture/check.sh). | The INT pad has no routed partner. The trial reads GP1's interrupt flag via SPI before each GPIO read. |
+| U421 · Pulse capture | [Sweep all 1,000 phase offsets](stopcapture/results.tsv). | Ideal 12 µs low pulses detected rise from 24 to 1,000. At 4 µs the result rises from 8 to 988. Twelve events clear unseen. |
+| U422 · Timing cost | [Delay the last transfer](stopcapture/README.md). | The first rejected extra delay falls from 60 to 40 µs. A stuck-high pin still defeats both reads. A spurious flag can cancel without a press. |
+| U423 · Stale confirmation | [Challenge the third response](panfresh/feed.inc) on initial detection and replacement. | The U419 comparison accepts all sixteen stale, mismatched or mistimed cases. |
+| U424 · Capture identity | [Check completion count, time and classifier](panfresh/producer.patch). | Trial rejects all sixteen, including equality at the experimental 10 ms limit. Distinct equal values still pass across counter wrap. |
+| U425 · Producer limit | [Repeat the U419 controls](panfresh/README.md). | Replays of all 45 controls match. A producer labeling an old raw count as new still fools both challenged transitions. |
+| U426 · U4 stencil | [Recess the sides near drills](stencilreserve/outline.rs). | Each of nine openings retains 0.810000 mm². The web stays at 410 µm and the shortest edge grows from 60 to 63 µm. |
+| U427 · Registration | [Read the new exported polygons](stencilreserve/results.tsv). | With 25 µm local error, the three-mark minimum rises from 5 to 14 µm. The board-centre lower bound rises from −4.503 to 4.262 µm. |
+| U428 · Artwork | [Check both KiCad versions and altered plots](stencilreserve/check.sh). | Nine DRC runs pass. Five negative controls are rejected. Copper, masks, rear paste and drills stay unchanged. Review cut quality and paste transfer. |
+| U429 · Isolate detector loss | [Apply the U413 status change to U394](panbuild/apply.sh). | Four source hashes identify the target overlay. The entry checks, capture freshness and replacement experiments remain separate. |
+| U430 · C1 call sites | [Check both linked ELFs](panbuild/target.tsv). | Both temperature-control handlers check detection before the C1 step. The pulse service still returns false and setup functions remain discarded. |
+| U431 · Build twice | [Compare INHIBITED artifacts](panbuild/images.sha256). | Both builds agree on all four hashes. Normal and sanitized host runs each pass 46/46. No image was flashed. |
+| U432 · Simulated C1 operation | [Interrupt the active controller](panloop/driver.inc). | Two phases and three loss spans cover PREHEAT and HEATING. Each of the eighteen HEATING failures starts at a simulated 20% command. |
+| U433 · Held commands | [Count the levels after each failed update](panloop/results.tsv). | In HEATING, nonzero calls fall from 12 to zero and updates ending with a nonzero request fall from 126 to zero. |
+| U434 · Recovery | [Replay with temporary host builds](panloop/replay.sh). | The C1 trial stops on all 36 failures and stays at zero through COOLDOWN entry. All twelve valid-negative controls match. |
+| U435 · Before the first read | [Start by button and profile](panready/bridge.c). | After simulated successful self-test the 5% software request persists for 10, 20 or 100 ms until the first failed check. |
+| U436 · Entry prerequisites | [Require initialized capture and a timer](panready/ready.patch). | With missing prerequisites, application requests fall from 12/12 to 0/12. The service stays unbound throughout. |
+| U437 · Refused pulse | [Test dummy handles and native refusal](panready/results.tsv). | Both handles are present but the service refuses the pulse. All six cases still issue the request until the next check. Real unbound startup remains in FAULT. |
 
 ## Revision identities
 
@@ -533,7 +553,7 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 
 ## Reproduce the review
 
-Use the [local replay instructions](LOCAL.md) for 44 host suites and 15 optional target configurations. The individual commands below cover selected controls and host tests. Start in the integration checkout. The original Mac root must contain the unpushed order and board files. A clean clone alone lacks those inputs. The script checks the identities first, replays the historic controls on disposable copies, then tests the new work. The expected historical failures are confined to their respective controls. A mismatch stops the replay.
+Use the [local replay instructions](LOCAL.md) for 48 host suites and 16 optional target configurations. The individual commands below cover selected controls and host tests. Start in the integration checkout. The original Mac root must contain the unpushed order and board files. A clean clone alone lacks those inputs. The script checks the identities first, replays the historic controls on disposable copies, then tests the new work. The expected historical failures are confined to their respective controls. A mismatch stops the replay.
 
 ```sh
 root=/Users/bennet/Desktop/temper

@@ -309,3 +309,17 @@ stopread	1	U410 verified both Stop reads, pin timing, lock coverage and inhibite
 panfault	1	U413 compared detector loss against valid absence in four states with the power service unbound.
 panreturn	1	U419 verified replacement timing, interrupted confidence and detector edge controls. Host only.
 controller	1	U416 verified all 1335 via sites, 377 reachable opening pairs and six U4 tangencies at 30 um.
+stopcapture	1	U422 verified the Stop flag on 6360 schedules, destructive reads and the UI interrupt pad. Host only.
+panfresh	1	U425 verified capture identity, clock wrap and stale detector responses with power inhibited.
+panloop	1	U434 verified detector loss and recovery with the C1 host loop and simulated stage.
+panready	1	U437 verified missing detector inputs, two Start paths and the refused-pulse control. Host only.
+controller	1	U428 verified nine equal-area stencil apertures, 410 um web and both registration bounds.
+panbuild	2	100% tests passed out of 46
+panbuild	1	AddressSanitizer and UndefinedBehaviorSanitizer
+panbuild	1	Matched two independent INHIBITED builds byte for byte.
+panbuild	1	d87d5170e9354c6833b33f718ca2cf95146341f5b0fabd22412e766e8eebfe71  induction_cooker.bin
+panbuild	1	10f1b90a9bb45ff7796c5936e4a7459301e9bc96f5dbcf55f2b6735fc4c233b3  induction_cooker.elf
+panbuild	1	32f2c01a8ccb7087e62bc53bd1e1a9df22dd476093d1ab03a396146ea45566b0  bootloader/bootloader.bin
+panbuild	1	e32c4a560e9ac35824fe822485712a768792f40afc73ef4fb8ca04f4ff327852  partition_table/partition-table.bin
+panbuild	1	U430 verified the detector guard, both C1 call sites and pulse refusal in both ELFs.
+panbuild	1	U431 matched two INHIBITED detector-loss builds.

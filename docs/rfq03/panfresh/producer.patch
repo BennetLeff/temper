@@ -1,0 +1,83 @@
+--- a/components/control/pan_detect.c
++++ b/components/control/pan_detect.c
+@@ -107,0 +108,35 @@
++// Host trial. Only the synchronous control task produces and consumes these.
++// An ISR edge or an attempt without a completed window cannot advance the ID.
++static uint32_t completed_id;
++static int64_t completed_us;
++static uint32_t completed_edges;
++
++static pan_result_t complete_window(uint32_t edges)
++{
++    completed_us = esp_timer_get_time();
++    completed_edges = edges;
++    ++completed_id;
++    s_last_impedance = edges ? 1000.0f / (float)edges : 99999.0f;
++    return analyze_edges(edges);
++}
++
++pan_status_t pan_checked_read(pan_status_t (*read_once)(void), float *impedance)
++{
++    const uint32_t before_id = completed_id;
++    const int64_t previous = completed_us;
++    const int64_t begin = esp_timer_get_time();
++    const pan_status_t status = read_once();
++    const int64_t end = esp_timer_get_time();
++    // The synthetic control period is 10 ms. No target deadline is asserted.
++    if (begin < 0 || end < begin || end - begin >= 10000 ||
++        completed_id != (uint32_t)(before_id + 1u) ||
++        completed_us <= previous || completed_us < begin || completed_us > end)
++        return PAN_UNAVAILABLE;
++    const pan_result_t result = analyze_edges(completed_edges);
++    if (result == PAN_DETECT_ERROR ||
++        status != (result == PAN_DETECT_FERROUS ? PAN_PRESENT : PAN_ABSENT))
++        return PAN_UNAVAILABLE;
++    if (impedance) *impedance = 1000.0f / (float)completed_edges;
++    return status;
++}
++
+@@ -142,12 +177 @@
+-    /* Calculate relative impedance from edge count */
+-    /* More damping (fewer edges) = higher impedance pan */
+-    /* Note: edges=0 means sensor fault, set impedance to infinity indicator */
+-    if (detected_edges > 0) {
+-        s_last_impedance = 1000.0f / (float)detected_edges;
+-    } else {
+-        s_last_impedance = 99999.0f;  /* Infinity indicator - possible short circuit */
+-    }
+-
+-    ESP_LOGD(TAG, "Detected %lu edges, impedance=%.1f", detected_edges, s_last_impedance);
+-
+-    return analyze_edges(detected_edges);
++    return complete_window(detected_edges);
+--- a/components/control/pan_detect.h
++++ b/components/control/pan_detect.h
+@@ -110,0 +111 @@
++pan_status_t pan_checked_read(pan_status_t (*read_once)(void), float *impedance);
+--- a/main/state_handlers.c
++++ b/main/state_handlers.c
+@@ -167 +167 @@
+-static bool read_pan_or_stop(pan_status_t *status, system_state_t next)
++static bool read_pan_or_stop(pan_status_t *status, system_state_t next, float *impedance)
+@@ -169 +169 @@
+-    *status = detect_pan_presence();
++    *status = pan_checked_read(detect_pan_presence, impedance);
+@@ -393 +393,2 @@
+-    if (!read_pan_or_stop(&result, STATE_IDLE)) return;
++    float detected_impedance = 0.0f;
++    if (!read_pan_or_stop(&result, STATE_IDLE, &detected_impedance)) return;
+@@ -404 +405 @@
+-            sm_get_context()->initial_pan_impedance = get_pan_impedance();
++            sm_get_context()->initial_pan_impedance = detected_impedance;
+@@ -490 +491 @@
+-    if (!read_pan_or_stop(&pan, STATE_COOLDOWN)) return;
++    if (!read_pan_or_stop(&pan, STATE_COOLDOWN, NULL)) return;
+@@ -616 +617 @@
+-    if (!read_pan_or_stop(&pan, STATE_COOLDOWN)) return;
++    if (!read_pan_or_stop(&pan, STATE_COOLDOWN, NULL)) return;
+@@ -745 +746,2 @@
+-    if (!read_pan_or_stop(&pan, STATE_COOLDOWN)) return;
++    float measured = 0.0f;
++    if (!read_pan_or_stop(&pan, STATE_COOLDOWN, &measured)) return;
+@@ -748 +749,0 @@
+-        const float measured = get_pan_impedance();

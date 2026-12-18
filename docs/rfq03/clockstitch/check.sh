@@ -37,4 +37,5 @@ sh "$here/../stitchpaths/check.sh" "$1" "$PWD"
 sh "$here/../stitchmargin/check.sh" "$1" "$PWD"
 sh "$here/../stitchedmask/check.sh" "$2" "$PWD"
 sh "$here/../maskpriority/check.sh" "$2" "$PWD"
+sh "$here/../stencilreserve/check.sh" "$2" "$PWD"
 echo 'U358 verified seven extra ground vias, fourteen erosion comparisons and unchanged stencil geometry.'
