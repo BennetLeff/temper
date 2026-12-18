@@ -1,0 +1,147 @@
+--- a/edgeframe/receiver.h
++++ b/edgeframe/receiver.h
+@@ -43,8 +43,8 @@
+     const unsigned phase=o->edges%4;
+-    const int64_t shortest[4]={440,160,140,440};
+-    const int64_t longest[4]={690,410,390,690};
++    const int64_t shortest[4]={140,390,430,140};
++    const int64_t longest[4]={390,640,680,390};
+     if (s.high!=o->high) {
+-        static const int64_t earliest[]={10,350,550,1170,1670};
+-        static const int64_t latest[]={280,510,840,1350,1980};
+-        if (o->edges<5 && !within(s.us,earliest[o->edges],latest[o->edges]))
++        static const int64_t earliest[]={10,580,1060,1390,1590,2160};
++        static const int64_t latest[]={320,770,1400,1600,1930,2390};
++        if (o->edges<6 && !within(s.us,earliest[o->edges],latest[o->edges]))
+             return frame_error(o);
+@@ -53,3 +53,3 @@
+             const int64_t period=s.us-o->last_rise;
+-            if (o->edges && !(phase==2 ? within(period,360,740) : within(period,930,1330)))
++            if (o->edges && !(phase==2 ? within(period,870,1270) : within(period,340,720)))
+                 return frame_error(o);
+@@ -59,5 +59,5 @@
+         o->high=s.high;
+-        // After admission retain phases without ever wrapping back to startup.
+-        if (++o->edges==9) o->edges=5;
+-    } else if (age>(o->edges ? longest[phase]:280)) return frame_error(o);
++        // Only the first post-admission fall gets a startup window.
++        if (++o->edges==10) o->edges=6;
++    } else if ((o->edges==5 && s.us>2390) || age>(o->edges ? longest[phase]:320)) return frame_error(o);
+     if (s.us==2000) {
+--- a/edgeframe/encoder.c
++++ b/edgeframe/encoder.c
+@@ -21,4 +21,4 @@
+     q->active=true;
+-    bool bit=q->phase<350 || (q->phase>=550 && q->phase<1180);
+-    q->phase=(q->phase+1)%1680;
++    bool bit=q->phase<580 || (q->phase>=1070 && q->phase<1400);
++    q->phase=(q->phase+1)%1600;
+     return bit;
+@@ -62,3 +62,3 @@
+     if (trip-when>worst) worst=trip-when;
+-    assert(q.lost && trip>=when && trip<=when+709);
++    assert(q.lost && trip>=when && trip<=when+699);
+ }
+@@ -68,3 +68,3 @@
+     run(0,3,0);
+-    for(int t=2000;t<3680;t++){
++    for(int t=2000;t<3600;t++){
+         run(50,1,t);
+@@ -76,5 +76,5 @@
+     puts("51 launch delays accepted. Late launch and idle stuck high denied.");
+-    assert(worst==709);
++    assert(worst==699);
+     printf("Worst delay for losses between observations: %d us.\n",worst);
+-    puts("3360 one-tick losses of U40 or conditioned heartbeat held through the request and detected.");
++    puts("3200 one-tick losses of U40 or conditioned heartbeat held through the request and detected.");
+ }
+--- a/edgeframe/trial.c
++++ b/edgeframe/trial.c
+@@ -14,3 +14,3 @@
+ static void timing(void) {
+-    const int nominal[]={0,350,550,1180,1680};
++    const int nominal[]={0,580,1070,1400,1600};
+     unsigned runs=0;
+@@ -65,7 +65,7 @@
+     int max_delay=0;
+-    for(int fault=2000;fault<3680;fault+=10) for(int stuck=0;stuck<2;stuck++) {
++    for(int fault=2000;fault<3600;fault+=10) for(int stuck=0;stuck<2;stuck++) {
+         observer o=begin_observation(1);
+         for(int us=-2000;us<=fault+1100;us+=10) {
+-            int pos=(us-100)%1680;
+-            bool high=us>=100 && (pos<350 || (pos>=550 && pos<1180));
++            int pos=(us-100)%1600;
++            bool high=us>=100 && (pos<580 || (pos>=1070 && pos<1400));
+             if(us>=fault) high=stuck;
+@@ -84,7 +84,7 @@
+     }
+-    assert(max_delay==700);
+-    printf("336 permanent level faults expired within %d us on the sampled observer. Frozen input expires at 10 us.\n",max_delay);
++    assert(max_delay==690);
++    printf("320 permanent level faults expired within %d us on the sampled observer. Frozen input expires at 10 us.\n",max_delay);
+     // A short well-timed imitation, or loss after the last rising edge, can
+     // be indistinguishable up to the decision point.
+-    edges((int[]){100,450,650,1280,1780});
++    edges((int[]){100,680,1170,1500,1700});
+     assert(accepted());
+--- a/j16bias/bias.rs
++++ b/j16bias/bias.rs
+@@ -69,6 +69,6 @@
+             150.0005,
+-            500.0005,
+-            700.0005,
+-            1330.0005,
+-            1830.0005,
++            730.0005,
++            1220.0005,
++            1550.0005,
++            1750.0005,
+             time,
+@@ -77,4 +77,4 @@
+             let healthy = start < 150.0005
+-                || (500.0005..700.0005).contains(&start)
+-                || (1330.0005..1830.0005).contains(&start);
++                || (730.0005..1220.0005).contains(&start)
++                || (1550.0005..1750.0005).contains(&start);
+             let on = match channel {
+@@ -242,3 +242,3 @@
+     assert_eq!(n, 201);
+-    assert!(err < 0.001, "{err} V residual");
++    assert!(err < 0.00001, "{err} V residual");
+     fs::write("signals.tsv", signals).unwrap();
+--- a/j16bias/drive.cir
++++ b/j16bias/drive.cir
+@@ -3,3 +3,3 @@
+ Vperm permit 0 PULSE(0 3.3 100u 1n 1n 4m 9m)
+-Vsend pull 0 PWL(0 3.3 150u 3.3 150.001u 0 500u 0 500.001u 3.3 700u 3.3 700.001u 0 1330u 0 1330.001u 3.3 1830u 3.3 1830.001u 0 2180u 0 2180.001u 3.3)
++Vsend pull 0 PWL(0 3.3 150u 3.3 150.001u 0 730u 0 730.001u 3.3 1220u 3.3 1220.001u 0 1550u 0 1550.001u 3.3 1750u 3.3 1750.001u 0)
+ Vbad fault 0 3.3
+--- a/runproof/late.c
++++ b/runproof/late.c
+@@ -80,3 +80,3 @@
+     unsigned worst=0,count=0;
+-    for(int mode=0;mode<5;mode++)for(int at=2010;at<3690;at+=10){
++    for(int mode=0;mode<5;mode++)for(int at=2010;at<3610;at+=10){
+         start(NONE);
+@@ -87,6 +87,7 @@
+             // Match the nominal propagated edges from the SPICE tape.
+-            int i=FIRST+(t%1680)/10;
+-            // The previous period's last 50 us of low time continue
+-            // across the boundary. Use the second frame near its origin.
+-            if(t%1680<=320)i+=168;
++            int i=FIRST+(t%1600)/10;
++            // Replay the tail that was actually captured. Verify the
++            // replayed phase never runs outside the 401-point capture.
++            if(t%1600<=400)i+=160;
++            assert(i>=FIRST && i<COUNT && tape[i].us%1600==t%1600);
+             observation v=tape[i];v.us=t;
+@@ -104,3 +105,3 @@
+         }
+-        assert(trip>=at && trip<=at+700);
++        assert(trip>=at && trip<=at+690);
+         if(mode>=2)assert(trip==at);
+@@ -115,3 +116,3 @@
+     }
+-    assert(count==840 && worst==700);
++    assert(count==800 && worst==690);
+     printf("Serial monitor: %u trips, %u us latest observed withdrawal, no repeat start.\n",count,worst);

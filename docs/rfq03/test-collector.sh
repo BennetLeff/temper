@@ -72,6 +72,46 @@ test "$(grep -c 'pass$' targets/status.tsv)" = 97
 export RFQ03_PARALLEL=1
 run parallel --images
 cmp targets/status.tsv parallel/status.tsv
+# Exercise file coverage independently from the marker and digest values.
+reject_file(){
+    if sh suites/receipts/check.sh cut --images >bad.log 2>&1;then exit 1;fi
+    grep -Fq "$1" bad.log || { cat bad.log; exit 1; }
+}
+cp -R targets cut
+sed '/  \.\/trial\.log$/d' targets/checks.sha256 >cut/checks.sha256
+# A list-only checksum checker still succeeds after this omission.
+(cd cut; shasum -a 256 --quiet -c checks.sha256)
+reject_file 'missing digest entries'
+sed '/  \.\/status\.tsv$/d' targets/checks.sha256 >cut/checks.sha256
+reject_file 'missing digest entries'
+cat targets/checks.sha256 targets/checks.sha256 >cut/checks.sha256
+reject_file 'duplicate digest'
+sed '1s|  \./|  ../targets/|' targets/checks.sha256 >cut/checks.sha256
+reject_file 'unexpected digest'
+cp targets/checks.sha256 cut/
+mv cut/independent.tsv cut/independent.bak
+reject_file 'independent.tsv'
+mv cut/independent.bak cut/independent.tsv
+cp cut/phasebuild.log cut/stray.log
+reject_file 'unexpected or missing reports'
+rm cut/stray.log
+mv cut/trial.log cut/trial.bak
+ln -s ../targets/trial.log cut/trial.log
+reject_file 'expected a regular file'
+rm cut/trial.log
+mv cut/trial.bak cut/trial.log
+echo truncated >>cut/trial.log
+reject_file 'digest mismatch'
+cp targets/trial.log cut/
+sed -i.bak '1d' cut/independent.tsv
+(cd cut;shasum -a 256 ./*.tsv ./*.log >checks.sha256)
+reject_file 'group tables disagree'
+# A manually combined batch can legitimately have just status and logs.
+rm cut/independent.tsv cut/power.tsv cut/controller.tsv
+(cd cut;shasum -a 256 ./*.tsv ./*.log >checks.sha256)
+sh suites/receipts/check.sh cut --images >batched.log
+grep -Fq 'Verified 97 suite logs' batched.log
+echo 'Verified combined and grouped reports. Rejected nine incomplete or altered records.'
 # Re-hash altered logs to exercise content checks independently of hashes.
 audit_changed(){
     (cd parallel; shasum -a 256 ./*.tsv ./*.log >checks.sha256)

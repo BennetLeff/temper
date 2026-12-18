@@ -1,0 +1,29 @@
+Grid with fall by 2390 us: 2487 long-first, 88 short-first; best gap 150 us, ties [[570, 500, 330, 200], [580, 490, 330, 200]].
+Grid with fall by 2470 us: best gap 190 us, ties [[610, 500, 330, 200], [620, 490, 330, 200]].
+Gap with 185/55 us delays and 2390 us deadline: 140 us.
+Selected 580/490/330/200 us. Latest rise 1930.00, earliest next fall 2158.20 us.
+Common delay ceiling from each fixed edge gate in 0.01 us: [3600, 3020, 3530, 3200, 3000, 3420].
+U479 rejected the replacement in both 499392-case sweeps.
+U593 rejected the replacement in both 499392-case sweeps.
+U593 latest held HIGH expires at 2400 us; stressed last sampled rise can slip to 2020 us.
+First post-admission fall accepted through 2390 us; missing or one tick late expires at 2400 us.
+Replacement accepts 499392 original and 499392 stressed starts through the sixth edge. Both earlier formats rejected.
+65535 phase wraps preserved; stale capture and first omitted tick rejected.
+First post-admission fall accepted through 2360 us; missing or one tick late expires at 2370 us.
+Tighter fall gate accepts all 499392 original-delay cases but rejects the stressed late fall.
+51 launch delays accepted. Late launch and idle stuck high denied.
+Worst delay for losses between observations: 699 us.
+3200 one-tick losses of U40 or conditioned heartbeat held through the request and detected.
+SPICE channel 0: 101 of 101 thresholds accepted.
+SPICE channel 1: 101 of 101 thresholds accepted.
+SPICE channel 2: 0 of 101 thresholds accepted.
+SPICE channel 3: 0 of 101 thresholds accepted.
+SPICE channel 4: 0 of 101 thresholds accepted.
+4896 start, clock and independent edge-delay combinations accepted.
+401 unknown, 401 epoch and 401 duplicate-time mutations rejected. 196 PERMIT dropouts rejected.
+202 level or single-rise inputs and 19900 fixed-period inputs rejected.
+320 permanent level faults expired within 690 us on the sampled observer. Frozen input expires at 10 us.
+Exact imitation and late held-high remain indistinguishable at admission.
+12 traces verified at 101 switching thresholds on each of five channels.
+All 20 prior handoff results reproduced, including the exposure during release.
+Serial monitor: 800 trips, 690 us latest observed withdrawal, no repeat start.

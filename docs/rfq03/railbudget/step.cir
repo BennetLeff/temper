@@ -1,0 +1,48 @@
+U617 loaded ladder, healthy outputs held through 5 mV, inputs in volts
+* U591 mask 138, worst low UV trip. The input range rounds the U616 rails outward.
+Vu ur 0 PWL(0 3.3596 1u 3.3596 1.001u 3.190)
+Vru ru 0 4.091904
+Rtu ru uref 2789.0646
+Rbu uref 0 9989
+Iru uref 0 100n
+Vdu ur hu -50m
+R1u ur xu 102
+R2u xu pu 918
+Rhu hu pu 323400
+Iu pu 0 -100n
+C1u xu 0 825n
+C2u pu 0 82.5n
+Bdu du 0 V=v(uref)-0.0015-v(pu)
+* U591 mask 109, worst high OV trip.
+Vo orail 0 PWL(0 3.2405 1u 3.2405 1.001u 3.410)
+Vro ro 0 4.100096
+Rto ro oref 2057.734
+Rbo oref 0 10011
+Iro oref 0 -100n
+Vdo orail ho -50m
+R1o orail xo 102
+R2o xo mo 918
+Rho ho oref 548800
+Io mo 0 100n
+C1o xo 0 825n
+C2o mo 0 82.5n
+Bdo od 0 V=v(mo)-v(oref)-0.0015
+* Fast sensor ladder, 100 mV input perturbation alone. UV feedback tracks the rail.
+Vp p 0 PWL(0 0 1u 0 1.001u 0.1 51u 0.1 51.001u 0)
+R1p p a 98
+R2p a b 882
+C1p a 0 675n
+C2p b 0 67.5n
+R1q p c 98
+R2q c d 882
+C1q c 0 675n
+C2q d 0 67.5n
+Rhq p d 323400
+.tran 0.05u 1m
+.meas tran uvtime TRIG v(ur) val=3.2748 fall=1 TARG v(du) val=0.005 rise=1
+.meas tran ovtime TRIG v(orail) val=3.32525 rise=1 TARG v(od) val=0.005 rise=1
+.meas tran ovpeak max v(b)
+.meas tran uvpeak max v(d)
+.meas tran ovend find v(b) at=51u
+.meas tran uvend find v(d) at=51u
+.end

@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U608
+# Temper RFQ 03 decision log · U27–U621
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -6,11 +6,13 @@
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
 
-**Keep RFQ 03 unchanged. Hold payment, allocation, substitutions and manufacture.** The [18 December stock review](lotcheck/README.md) covers fitted quantities for 109 of 110 exact codes. U14 had 32 and U34 had 78. U21 had zero against three required before loading losses. [The additional U21 presentation](u21lot/README.md) had zero stock. G4 remains unapproved. The [supplier questions](parts/JLC-SUPPLY.md) are unsent. The display needs a physical fit check. All diagnostic images remain INHIBITED.
+**Keep RFQ 03 unchanged. Hold payment, allocation, substitutions and manufacture.** The [18 December stock review](lotcheck/README.md) covers fitted quantities for 109 of 110 exact codes. U14 had 32 and U34 had 78. U21 had zero against three required before loading losses. All [three DigiKey presentations](u21reel/README.md) showed zero units. G4 remains unapproved. The [supplier questions](parts/JLC-SUPPLY.md) are unsent. The display needs a physical fit check. All diagnostic images remain INHIBITED.
 
-**The revised runner passed both U225 copper checks from the saved J3 stage.** [The legacy capture](replayids/README.md) reproduced both failures. Reinstating stable identities before the fill restores the original bytes. The independent run from the unmodified RFQ has matched U159. Full controller and firmware replays are still in progress.
+**The controller replay reproduced both U225 rear copper hashes.** The [legacy run](replayids/README.md) failed both. Restoring stable identities before the fill reproduced the U217 and U225 boards byte for byte with zero changed IDs or reordered items. The run started at the original RFQ, resumed from its saved U199 stage after a disconnect and is continuing through the later trials.
 
 **Use the [shifted controller](reviewpair/README.md) for the next fit review.** [Moving D2 and D4](tailmove/README.md) improves both straight-tail examples from 0.991125 to 1.071125 mm. All 32 modeled rear clearances exceed 1 mm under the stated limits. The [new post sections](j3posts/README.md) also explain why the uninstalled solid models cannot prove seating. Confirm the actual parts, installed shape, pitch, finished bores and solder.
+
+**The [new startup comparison](pulseguard/README.md) reproduces false admission.** The [reordered timing](phaseorder/README.md) rejects the 2 µs pulse that defeats the earlier observer. A 40 µs pulse can still complete the missing final rise. The [rail study](railbudget/README.md) shortens one modeled delay, but neither trial demonstrates independent physical shutdown.
 
 **The [compiled controller trial](sourceboard/README.md) isolates J4.1 and introduces J16.** It combines [J3 placement](j3gap/README.md), [nine U4 stencil openings](u4print/README.md), 25 part corrections and [revised feedback routing](biasroute/README.md). All nine DRC and schematic parity runs passed. The 28 isolated labels remain visible. The [new rail window](railwindow/README.md) is conditional and cannot establish 1 ms shutdown. The [revised timing](framespan/README.md) reduced sampled feedback withdrawal from 1,040 to 700 µs on the host. The [return tests](j16return/README.md) show why the feedback signal alone cannot supervise all grounds. The trial has no qualified source, harness, protection or target firmware. The original controller still routes J4.1 to logic.
 
@@ -716,6 +718,19 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U606 · Recover the edit | [Check all six patch records](postcheck/verify.cjs). | The recovered patch and output manifest match the recorded SHA-256 hashes. The unchanged input is the compiled trial. |
 | U607 · Independent motion grid | [Sweep 0–80 µm in 1 µm increments](postcheck/results.tsv). | The first equal move meeting the box screen is 69 µm. Keep the tested 80 µm move. At 111 µm post error it also fails. |
 | U608 · Receipt controls | [Reconcile the two project manifests](postcheck/projects.cjs) and repeat the geometry check. | V8 and Node confirmed the analytical bounds and manifest controls. Node verified both PCB digests and all 48 files in each local project. |
+| U609 · Timing search | [Allow both pulse pairs to change](phaseorder/grid.rs). | Two of 2,575 feasible schedules preserve 150 µs between rise intervals. Select 580/490/330/200 µs for the lower maximum sampled width. |
+| U610 · Post-admission edge | [Constrain the sixth edge](phaseorder/windows.c). | The fall must arrive by 2,390 µs. Held HIGH still passes admission, then expires by 2,400 µs. |
+| U611 · Startup margin | [Run both propagation profiles](phaseorder/results.txt). | Each passes 499,392 starts. The earliest fall moves from 0.7 to 149.2 µs after the decision. The fifth-edge window uses all 30 µs extra common delay. |
+| U612 · Matched timing | [Exercise the reordered trial](phaseorder/README.md). | All 800 simulated trips latch by 690 µs. The ideal between-sample test reaches 699 µs. Both ends must change. Rise-interval separation falls by 40 µs. |
+| U613 · Full reel | [Check 296-37124-2-ND directly](u21reel/observation.json). | The minimum is 3,000. Stock was zero. |
+| U614 · Reconcile U21 | [Check each presentation](u21reel/README.md). | No stock credit for cut tape, Digi-Reel or full reels. Still three short before loading losses. G4 remains unapproved. |
+| U615 · Regulator limits | [Test ideal fixed gain and asymmetric ripple](railbudget/README.md). | Even a recentered detector with the modeled error cannot accommodate the ±16 mV feedback range. |
+| U616 · Rail reserve | [Evaluate effective capacitance and ESR](railbudget/results.tsv). | At 52.8 µF and 2 mΩ the assumed ±150 and ±300 nA cases leave 1.653 and 0.151 mV above the reserve. No guaranteed leakage limit follows. |
+| U617 · Detector recovery | [Compare a two-stage filter](railbudget/check.sh). | The modeled delay to 5 mV overdrive falls from 842 to 585 µs. The remaining 415 µs must cover all subsequent stages. End-to-end shutdown is unverified. |
+| U618 · Report integrity | [Require one digest per report](receipts/README.md). | The previous list-only digest check missed an omitted log entry. Both supported formats passed. All nine incomplete or altered cases failed. |
+| U619 · Missing last rise | [Hold the sink closed and impose one 2 µs pulse](pulseguard/pulse.cir). | U593 admits a false start in 11 of 101 simulated switching thresholds with 1,052 pF and 10 with 1,152 pF. The undisturbed cases fail as required. |
+| U620 · Recovery | [Bound the falling transition at four times](pulseguard/recovery.rs). | At 48 µs after forcing ends, all 921,600 sampled corners clear the modeled LOW threshold by at least 1.038 mV. This assumes an effective sink and no further disturbance. |
+| U621 · Keep the failure case | [Test the 1,930 µs edge deadline](pulseguard/README.md). | U612 rejects 2 and 22 µs pulses but admits 40 and 72 µs cases. The 40 µs pulse ends over 31 µs before the decision. Keep shutdown independent. |
 
 ## Revision identities
 

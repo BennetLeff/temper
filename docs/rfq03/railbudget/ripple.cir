@@ -1,0 +1,8 @@
+U615 one ideal triangular ripple cycle at D=0.20, 450 kHz, peak to peak 720 mA
+Itri 0 c PWL(0 -0.36 444.444444444n 0.36 2222.222222222n -0.36)
+Cout c 0 26.4u ic=0
+.tran 0.2n 2222.222222222n uic
+.meas tran vmean avg v(c)
+.meas tran vlow min v(c)
+.meas tran vhigh max v(c)
+.end

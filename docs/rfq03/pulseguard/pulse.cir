@@ -1,0 +1,43 @@
+* Simulation only. Lost final rise with a conducting floating return.
+* Command at 2000 us, PERMIT at 2050 us, launch at 2100 us.
+* Long first case includes 30 us constant flight delay.
+Vdd supply 0 3
+Vperm permit 0 PWL(0 0 2049.999u 0 2050u 3)
+Voffset low 0 0.1
+.model contact sw(Ron=1 Roff=1e14 Vt=1.5)
+.model force sw(Ron=0.001 Roff=1e14 Vt=1.5)
+.global supply permit low
+.subckt pair cmd pulse pin
+Rup supply wire 12830.4
+Rb permit wire 39k
+Iw 0 wire 1u
+Rlim wire drain 2028.6
+Sout drain low cmd 0 contact
+Sforce supply wire pulse 0 force
+R124 wire pin 10100
+R123 pin 0 1.01meg
+Ip 0 pin 50n
+C97 pin 0 1152p
+Cwire wire 0 4n
+.ends
+Vshort sa 0 PWL(0 3 2099.999u 3 2100u 0 2449.999u 0 2450u 3 2649.999u 3 2650u 0 3279.999u 0 3280u 3)
+Vlong sb 0 PWL(0 3 2129.999u 3 2130u 0 2709.999u 0 2710u 3 3199.999u 3 3200u 0 3529.999u 0 3530u 3)
+Vpa pa 0 PWL(0 0 3978.499u 0 3978.5u 3 3980.499u 3 3980.5u 0)
+Vpb pb 0 PWL(0 0 3928.499u 0 3928.5u 3 3930.499u 3 3930.5u 0)
+Vpc pc 0 PWL(0 0 3928.499u 0 3928.5u 3 4000.499u 3 4000.5u 0)
+Xshort sa pa a pair
+Xlong sb pb b pair
+Xextended sb pc c pair
+XmissingA sa 0 d pair
+XmissingB sb 0 e pair
+.options reltol=1e-8 abstol=1e-14
+.tran 0.05u 4.05m 0 0.05u
+.control
+run
+set wr_singlescale
+set wr_vecnames
+set numdgt=17
+wrdata wave.dat v(a) v(b) v(c) v(d) v(e)
+quit
+.endc
+.end
