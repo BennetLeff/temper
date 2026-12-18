@@ -1,0 +1,32 @@
+ngspice r: 2.200000 V 1.100000 V Released
+ngspice p: 2.750000 V 0.550000 V Pressed
+ngspice o: 3.300000 V 0.000000 V Open
+ngspice s: 1.650001 V 1.649999 V Short
+ngspice x: 2.200000 V 1.100000 V Released
+Released: A/Vref 0.642207..0.694339, B/Vref 0.305661..0.357793
+Pressed: A/Vref 0.810537..0.856634, B/Vref 0.143366..0.189463
+Open: A/Vref 0.980000..1.020000, B/Vref -0.020000..0.020000
+Short: A/Vref 0.475000..0.529901, B/Vref 0.470099..0.525000
+4 us / 5 nF, peak 0.783134 / 0.216866 of rail. Worst opposing offsets: Invalid.
+4 us / 10 nF, peak 0.741865 / 0.258135 of rail. Worst opposing offsets: Released.
+12 us / 5 nF, peak 0.828779 / 0.171221 of rail. Worst opposing offsets: Pressed.
+12 us / 10 nF, peak 0.805784 / 0.194216 of rail. Worst opposing offsets: Pressed.
+62 challenge controls including false release, expiry, profile, bounce and held inputs.
+Pressed with frozen GP1/SPI: 10/10 vetoes. Release alone restores 0/10.
+Open with frozen GP1/SPI: 10/10 vetoes. Release alone restores 0/10.
+Short with frozen GP1/SPI: 10/10 vetoes. Release alone restores 0/10.
+Invalid with frozen GP1/SPI: 10/10 vetoes. Release alone restores 0/10.
+Loss of health, reported bus outage or GP1 alone vetoes. Both paths reporting release still miss demand.
+1045 phase/age states, 668800 one-step transitions, 999 positive fresh reset controls.
+n 10/10 nF, 4 us extrema or endpoint 0.810898 0.189102 of rail, hidden=false
+a 10/0.5 nF, 4 us extrema or endpoint 0.796636 0.158792 of rail, hidden=false
+b 0.5/10 nF, 4 us extrema or endpoint 0.841208 0.203364 of rail, hidden=false
+x 30/30 nF, 4 us extrema or endpoint 0.747816 0.252184 of rail, hidden=true
+nom_a crossing 1640.29 ns
+nom_b crossing 1640.29 ns
+Bound 2403.881803 ns, completion 3404 ns, reserve 596 ns. 12.5 nF or 1100 ns comparator loses the proof.
+DC class 0: A 0.642207..0.701635, B 0.298365..0.357793
+DC class 1: A 0.810713..0.858771, B 0.141229..0.189287
+DC class 2: A 0.980000..1.020000, B -0.020000..0.020000
+DC class 3: A 0.475000..0.540968, B 0.459032..0.525000
+2048 DC combinations. 512 transient corners at bound, smallest A or 1-B 0.766551.

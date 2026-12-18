@@ -1,0 +1,26 @@
+Hypothetical balanced Stop line. One short opening followed by a longer opening.
+Vrail rail 0 3.3
+Vctl ctl 0 PWL(0 1 10u 1 10.0001u 0 14u 0 14.0001u 1 100u 1 100.0001u 0 112u 0 112.0001u 1)
+.model swcontact sw(Ron=1m Roff=1T vt=0.5 vh=0)
+.subckt stopline v control a b params: load=5n
+Rtop v a 1k
+Rend a mid 1k
+Rcode mid b 3k
+Scontact mid b control 0 swcontact
+Rbottom b 0 1k
+Ca a 0 {load}
+Cb b 0 {load}
+.ends stopline
+Xfirst rail ctl a b stopline load=5n
+Xsecond rail ctl c d stopline load=10n
+.options reltol=1e-9 abstol=1e-14
+.tran 1n 120u
+.meas tran short_5a max v(a) from=10u to=15u
+.meas tran short_5b min v(b) from=10u to=15u
+.meas tran short_10a max v(c) from=10u to=15u
+.meas tran short_10b min v(d) from=10u to=15u
+.meas tran long_5a max v(a) from=100u to=113u
+.meas tran long_5b min v(b) from=100u to=113u
+.meas tran long_10a max v(c) from=100u to=113u
+.meas tran long_10b min v(d) from=100u to=113u
+.end

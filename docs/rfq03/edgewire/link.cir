@@ -1,0 +1,42 @@
+Proposed revision of the U61/R8 signal path only, no power electronics
+* First release is 50 us after RUN, represented at 150 us. 350 or 960 us high, 200 us low.
+Vcc rail 0 3.3
+Vperm permit 0 PULSE(0 3.3 100u 1n 1n 4m 9m)
+Vsend pull 0 PWL(0 3.3 150u 3.3 150.001u 0 500u 0 500.001u 3.3 700u 3.3 700.001u 0 1660u 0 1660.001u 3.3 1860u 3.3 1860.001u 0)
+Vbad fault 0 3.3
+Vopen inactive 0 0
+.model sink sw(Ron=20 Roff=1e12 Vt=1.65)
+.subckt link rail permit pull pin params: leak=1e12
+* Replacement controller pull-up. R124, R123 and C97 retained.
+RupA rail mid 15k
+RupB mid wire 15k
+R124 wire pin 10k
+R123 pin 0 1meg
+C97 pin 0 1.002n
+Cwire wire 0 2n
+Rbridge permit wire {leak}
+* Replacement isolated sink path. R146 to U40 is absent.
+Rlim wire drain 2.2k
+Sout drain 0 pull 0 sink
+.ends link
+Xok rail permit pull a link
+Xleak rail permit pull b link leak=47k
+Xbad rail permit fault c link leak=47k
+Xopen rail permit inactive d link leak=47k
+Xshort rail permit fault e link leak=0.1
+* Independent high-Z PERMIT stress with a hard bridge to the pull-up.
+* Omit R103 and both pre-existing gate loads, remove one new shunt.
+Vmax max 0 3.6
+Rup1 max tied 29.7k
+Rbleed tied 0 4.747k
+.options reltol=1e-8 abstol=1e-14
+.tran 0.1u 2.2m 0 0.1u
+.control
+run
+set wr_singlescale
+set wr_vecnames
+set numdgt=12
+wrdata traces.dat v(a) v(b) v(c) v(d) v(e) v(tied)
+quit
+.endc
+.end

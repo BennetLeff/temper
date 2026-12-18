@@ -1,0 +1,7 @@
+section	J4.13	0430451612	ct_zc	p13_13	passive
+section	U12.1	TLV3201AIDBVR	ct_zc	OUT_1	output
+controller	J4.13	0430451600	ct_zc	13_13	passive
+controller	R9.1	RC0603FR-071KL	ct_zc	1_1	passive
+controller	R9.2	RC0603FR-071KL	CT_ZC_MCU	2_2	passive
+controller	U4.31	ESP32-S3-WROOM-1U-N8	CT_ZC_MCU	31_31	passive
+controller	U43.1	SN74LVC1G86DBVR	ct_zc	1_1	passive

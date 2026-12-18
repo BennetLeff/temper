@@ -341,3 +341,13 @@ u61path	1	U458 verified the conditional U61 leakage counterexample. Stage15b J4 
 u34fit	1	U464 verified six U34 contacts, three Gerber layers, via distances and seven controls. Assembly hold.
 stockroute	1	U465 verified three quote lines and 31 land centers. Five altered drafts rejected. Unsent.
 readback	1	U461 verified conflicting passive feedback and short-circuit constraints. Archived s57 only.
+stopchannel	1	U468 verified independent Stop veto, four line states and reset interlocks. Model only.
+pansense	1	U471 verified offline CT_ZC window evidence and rejection controls. No pan qualification.
+resetproof	1	U474 verified continuous-health qualification, fresh reset and loss of coverage in an offline circuit. Keep the hold.
+edgewire	1	U477 verified the proposed sink link, 3456 corner cases and five rejected circuit changes. Model only.
+edgeframe	1	U480 verified timed feedback, stale evidence refusal and the exact imitation limit. Offline only.
+edgebind	1	U483 verified 36 simulated binding cases and denied reuse across starts. No installed provider.
+runproof	1	U486 verified late feedback races and serialized shutdown on the simulated binding. Host only.
+resetwait	1	U489 verified firmware-to-receiver timing, inhibited refusals and intervening losses. Host and XSPICE only.
+stopfast	1	U492 verified the modeled 4 us veto through 10 nF per terminal. No hardware release.
+wireloss	1	U495 verified charged line decay, slow logic edges and the 3 V Schmitt trial. No redesign approved.

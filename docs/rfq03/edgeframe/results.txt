@@ -1,0 +1,12 @@
+51 launch delays accepted. Late launch and idle stuck high denied.
+3420 one-tick losses of U40 or conditioned heartbeat held through the request and detected.
+SPICE channel 0: 101 of 101 thresholds accepted.
+SPICE channel 1: 101 of 101 thresholds accepted.
+SPICE channel 2: 0 of 101 thresholds accepted.
+SPICE channel 3: 0 of 101 thresholds accepted.
+SPICE channel 4: 0 of 101 thresholds accepted.
+4896 start, clock and independent edge-delay combinations accepted.
+401 unknown, 401 epoch and 401 duplicate-time mutations rejected. 196 PERMIT dropouts rejected.
+202 level or single-rise inputs and 19900 fixed-period inputs rejected.
+342 permanent level faults expired within 1040 us on the sampled observer. Frozen input expires at 10 us.
+Exact imitation and late held-high remain indistinguishable at admission.

@@ -1,0 +1,37 @@
+U493 discharge of a tied pair after PERMIT loses drive. Charges at t=0 assumed.
+Vref rail 0 3.6
+* Missing one pull-up section and one shunt. No active feedback sink.
+.subckt reduced ref line pin params: sh=2222
+Rup ref line 14850
+Rdn line 0 {sh}
+Iextra 0 line 25u
+Ctotal line 0 4n ic=3.6
+R124 line pin 10100
+R123 pin 0 1010000
+C97 pin 0 1052p ic=3.6
+.ends reduced
+Xweak rail a ap reduced sh=4747
+Xtrial rail b bp reduced
+Xloaded rail c cp reduced
+* The controller and both gate branches connected for this case.
+R103 c 0 10100
+R6 c ga 101
+R14 c gb 101
+R7 ga 0 101000
+R15 gb 0 101000
+Cga ga 0 5p ic=3.6
+Cgb gb 0 5p ic=3.6
+R135 c check 101000
+Ccheck check 0 5p ic=3.6
+Icheck 0 check 1u
+.options reltol=1e-8 abstol=1e-14
+.tran 2n 100u 0 2n uic
+.control
+run
+set wr_singlescale
+set wr_vecnames
+set numdgt=12
+wrdata trace.dat v(a) v(b) v(c) v(ga) v(gb) v(check)
+quit
+.endc
+.end

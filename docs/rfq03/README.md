@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U465
+# Temper RFQ 03 decision log · U27–U495
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -9,6 +9,8 @@
 **Keep RFQ 03 unchanged. Hold payment, allocation, substitutions and manufacture.** The [latest stock check](stockroute/README.md) found zero for controller U14 and U21 and one for U34. Each needs three before process losses. The [updated sourcing questions](parts/JLC-SUPPLY.md) remain unsent. [A new native export](fieldcheck/README.md) would lose 25 reviewed part-number changes. The display still needs a physical fit check. The new diagnostic remains INHIBITED. No order, supplier message, device installation, physical test or release occurred.
 
 **Keep s57/U61 as a separate evaluation.** The [feedback study](j4hold/README.md) concerns the archived s57 design only. The [independent U61 rebuild](u61path/README.md) also reproduces a false healthy indication under the tested leakage assumption. The [source rebuild and revised-board check](integration/README.md) reproduced the corrected board and all 16 expected J4 assignments. Stage15b remains selected. Before integration, explicitly select the intended pair and review its own electrical, mechanical and protection evidence. The [fault-path replay](protection/README.md) found a gap in the reset timing evidence. The [reset history test](history/README.md) and [F2 study](coordination/README.md) explain why reset qualification and S33 remain open. The [two R130 route trials](routing/README.md) apply only to s57.
+
+**The new offline tests narrow the redesign.** [A timed return](edgebind/README.md) rejects the false HIGH under the modeled leakage. [Output release](runproof/README.md) still has a race, and [a charged short](wireloss/README.md) violates the existing gate input timing in simulation. A [faster independent Stop contact](stopfast/README.md) and [revised reset delay](resetwait/README.md) correct the targeted timing failures in their models. [CT_ZC timing checks](pansense/README.md) reject repeated records. There are no physical pan measurements in the reviewed coil data. No change has been installed.
 
 **Fresh KiCad checks.** All three RFQ units passed six checks each with the original project settings. [Enabling all five ignored checks](coverage/README.md) exposed 20 track warnings and ten missing courtyards. Centering clears the track warnings. The [two-sided mounting trial](mounts/README.md) clears all ten remaining warnings on the UI and tab copies. The [warning review](native/README.md) separates the selected stage15b board, the archived s57 artwork, old panel results and current assembly flags. It includes [539 s57 silkscreen conflicts](native/s57-warnings.tsv) and two isolated power-board studies. Neither study is a manufacturing revision.
 
@@ -565,6 +567,36 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U463 · U34 exposure | [Compare three front plots](u34fit/contacts.tsv) at nominal registration. | Mask windows expose 53.0694% of the pin 1 paste area, 52.0671% for pins 2–3 and 100% for pins 4–6. Confirm transfer at the 150 µm windows. |
 | U464 · U34 drill | [Check all 1,326 quoted via drills](u34fit/audit.rs) and reject seven controls. | U34.6 has −25 µm to mask and +25 µm to paste. Keep the U134 move separate and verify cap profile. |
 | U465 · Pricing questions | [Check the unsent draft](stockroute/brief.rs) for three exact lines and 31 numbered pad locations. | Five altered drafts fail. Keep G4 price-only and the [questions](parts/JLC-SUPPLY.md) separate from the original RFQ. |
+| U466 · Stop wiring | [Trace 62 contacts](stopchannel/contacts.tsv) through both boards. | SW2 has only one contact and all 12 J7 positions have assignments. Preserve them. |
+| U467 · Independent pair | [Model a separate normally closed contact](stopchannel/README.md) with four line states. | The 1,024 DC cases separate. A shunt can mimic release and a 4 µs opening can be missed at 10 nF. |
+| U468 · Stop veto | [Exercise 668,800 single transitions](stopchannel/results.txt). | The independent event vetoes all ten tested phases with frozen SPI. A release alone never rearms it. |
+| U469 · Capture identity | [Verify seven CT_ZC endpoints](pansense/pins.tsv) and the coil data. | J4.13 reaches GPIO38. The two coil CSVs contain zero measurements. No pre-start classification follows. |
+| U470 · Capture timing | [Check the full event window](pansense/window.h) across 5,218 clean offsets including wrap. | All clean offsets pass. Of 28 individual cases, 21 pass only the original phase check. |
+| U471 · Replayed observations | [Test seven synthetic streams](pansense/results.tsv). | The validator drops repeated records and single CT edges from four usable readings to zero. Rewritten plausible timestamps still pass. |
+| U472 · Continuous health | [Simulate two asynchronously cleared counters](resetproof/receiver.inc). | At least one correctly bounded clock is essential. A hidden 400–600 µs loss prevents a grant. |
+| U473 · Reset edge | [Require a fresh request and two width checks](resetproof/README.md). | A held request cannot grant on recovery. A 1 µs pulse is insufficient for this candidate. |
+| U474 · Clock failures | [Compare 36 waveforms](resetproof/results.tsv) and eight altered circuits. | A single fast clock cannot grant at 950 µs. Two fast clocks with false validity can. Require independent coverage. |
+| U475 · New feedback topology | [Separate the proposed sink from U40](edgewire/link.cir) on a future U61-derived pair. | Keep local disable independent. This requires changes at both ends. Stage15b still supplies 15 V. |
+| U476 · PERMIT fault | [Bound a hard short](edgewire/bounds.tsv) with the driver high impedance. | Either single resistor failure leaves 0.496 V. The two together allow 0.872 V. Continue the discharge test in U493. |
+| U477 · Line timing | [Compare 1,005 ngspice samples](edgewire/README.md) and calculate 3,456 corners. | At up to 2 nF, rise and fall stay within 180 and 50 µs. Unbridged 3 and 5 nF cases exceed the rise allowance. |
+| U478 · Heartbeat evidence | [Generate alternating intervals](edgeframe/encoder.c) from two conditioned inputs. | All 51 permitted launches pass. All 3,420 injected losses are detected. Conditioning and clocks are assumed. |
+| U479 · Current frame | [Require contiguous observations from this start](edgeframe/receiver.h). | All 4,896 modeled timing combinations pass. Missing, invalid and out-of-attempt evidence fail. |
+| U480 · Ambiguous feedback | [Test single rises and 19,900 periodic inputs](edgeframe/results.txt). | None passes. An exact imitation or a HIGH held after the final rise can pass at 2 ms. |
+| U481 · Binding comparison | [Replay 18 cases per build](edgebind/outcomes.tsv). | The original final-level check accepts the simulated false HIGH with U40 low. |
+| U482 · Reader availability | [Require both readers before a request](edgebind/frame.patch). | Either reader missing prevents any simulated gate rise. Stale and incomplete captures refuse the request. |
+| U483 · New attempt | [Restamp only the time of an older capture](edgebind/challenge.c). | A different attempt number still causes refusal. The intact, working 47 kΩ and exact imitation cases pass. No device provider exists. |
+| U484 · Late loss | [Inject six faults or delays after valid capture](runproof/outcomes.tsv). | Frame validation alone permits output release in all six cases. |
+| U485 · Release window | [Recheck time, faults and interlocks on both sides](runproof/withhold.patch). | All six pre-release cases block. A fault during the call still allows one release. Require independent shutdown. |
+| U486 · Running trip | [Replay five loss modes at 171 phases](runproof/README.md). | All 855 trips withdraw the gate before the pads and block restart. Latest modeled withdrawal is 1,040 µs. No target latency claim. |
+| U487 · Request timing | [Capture the reset driver on a fake bus](resetwait/host.tsv). | Both the original request and U51 with exactly 1,000 µs arrive too early for U474 during modeled startup. |
+| U488 · Wait allowance | [Trial 1,100 µs](resetwait/wait.patch) with both clocks at 1,010 ns. | Early phases fall from 35 of 1,000 to zero. The adapter waits 2,001–3,000 µs. Stale ADC still blocks. |
+| U489 · Receiver outcome | [Replay 21 histories](resetwait/gate.tsv). | Five successful transmissions fail to set Q. Seven refusals emit no pulse. No simulated PERMIT. |
+| U490 · Stop impedance | [Test 300 Ω resistors with a 910 Ω press code](stopfast/README.md). | All 2,048 DC cases retain their class. Maximum modeled release current rises to 3.89 mA. |
+| U491 · Terminal loading | [Check unequal loads and 512 corners](stopfast/screen.rs). | Through 10 nF per terminal a continuous 4 µs opening crosses the modeled overdrive threshold within 2.404 µs. |
+| U492 · Veto delay | [Allow 1 µs for detection and latching](stopfast/results.txt). | The modeled reserve is 596 ns. The 30 nF control misses. Verify actual cable, delays and shutdown. |
+| U493 · Charged short | [Model loss of drive](wireloss/loss.cir) and sweep 3,200 cases with 2.2 kΩ shunts. | Through 4 nF all reach 0.8 V within 24.643 µs. Some 10 and 20 nF cases exceed 50 µs. |
+| U494 · Slow transition | [Check both existing NAND inputs](wireloss/README.md). | The discharge crosses the logic band at 10,332 ns/V against 10 ns/V allowed. Reject the resistor-only proposal. |
+| U495 · Schmitt alternative | [Evaluate the four receiving paths at 3.0 V](wireloss/results.tsv). | The modeled inputs pass their falling thresholds by 15.679 µs. Full supply range, output timing and physical disable remain unverified. |
 
 ## Revision identities
 
@@ -581,7 +613,7 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 
 ## Reproduce the review
 
-Use the [local replay instructions](LOCAL.md) for 56 host suites and 17 optional target configurations. The individual commands below cover selected controls and host tests. Start in the integration checkout. The original Mac root must contain the unpushed order and board files. A clean clone alone lacks those inputs. The script checks the identities first, replays the historic controls on disposable copies, then tests the new work. The expected historical failures are confined to their respective controls. A mismatch stops the replay.
+Use the [local replay instructions](LOCAL.md) for 66 host suites and 17 optional target configurations. The individual commands below cover selected controls and host tests. Start in the integration checkout. The original Mac root must contain the unpushed order and board files. A clean clone alone lacks those inputs. The script checks the identities first, replays the historic controls on disposable copies, then tests the new work. The expected historical failures are confined to their respective controls. A mismatch stops the replay.
 
 ```sh
 root=/Users/bennet/Desktop/temper

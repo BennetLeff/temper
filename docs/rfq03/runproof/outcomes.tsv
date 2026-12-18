@@ -1,0 +1,22 @@
+variant	input	pads_released_under_request	gate_at_return	ordered_stops
+frame	normal	1	1	0
+frame	bus	1	1	0
+frame	rail	1	1	0
+frame	permit	1	1	0
+frame	unreadable	1	1	0
+frame	earlier_fault	1	1	0
+frame	age9	1	1	0
+frame	age10	1	1	0
+frame	during_call	1	1	0
+frame	after_return	1	1	0
+recheck	normal	1	1	0
+recheck	bus	0	0	1
+recheck	rail	0	0	1
+recheck	permit	0	0	1
+recheck	unreadable	0	0	1
+recheck	earlier_fault	0	0	1
+recheck	age9	1	1	0
+recheck	age10	0	0	1
+recheck	during_call	1	0	1
+recheck	after_return	1	1	0
+Serial monitor: 855 trips, 1040 us latest observed withdrawal, no repeat start.

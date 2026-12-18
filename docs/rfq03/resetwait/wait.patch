@@ -1,0 +1,5 @@
+--- a/components/power/n21_binding.c
++++ b/components/power/n21_binding.c
+@@ -9 +9 @@
+-#define RESET_OBSERVE_US 1000u
++#define RESET_OBSERVE_US 1100u

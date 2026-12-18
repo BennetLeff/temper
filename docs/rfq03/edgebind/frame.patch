@@ -1,0 +1,20 @@
+--- a/components/power/include/n21_binding.h
++++ b/components/power/include/n21_binding.h
+@@ -141,0 +142,2 @@
++    /* Host study only. Missing capture must refuse a request. */
++    bool (*review_frame)(void *, uint64_t rise_us, uint32_t attempt);
+--- a/components/power/n21_binding.c
++++ b/components/power/n21_binding.c
+@@ -503,0 +504,5 @@
++    /* This paired design always needs both observations. */
++    if (!b->ops.read_bias_good || !b->ops.review_frame) {
++        b->bias_refused = true;
++        return true;
++    }
+@@ -519,3 +524,3 @@
+-    /* 5. B13 H2 check 2: BIAS_GOOD high (no input fitted: nothing to check). */
+-    bool high = true;
+-    if (b->ops.read_bias_good && !b->ops.read_bias_good(b->ops.ctx, &high)) high = false;
++    bool high = false;
++    if (!b->ops.read_bias_good(b->ops.ctx, &high) ||
++        !b->ops.review_frame(b->ops.ctx, b->gate_edge_us, b->gate_rises)) high = false;

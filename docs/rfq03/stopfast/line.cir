@@ -1,0 +1,30 @@
+U490 lower impedance two-wire independent contact, isolated model, with unequal load cases
+Vrail v 0 3.3
+Vctl ctl 0 PWL(0 1 5u 1 5.0001u 0 9.0001u 0 9.0002u 1)
+.model swcontact sw(Ron=1m Roff=100k vt=0.5 vh=0)
+.subckt pair v ctl a b params: u=300 d=300 e=300 r=910 ca=10n cb=10n
+Rtop v a {u}
+Rend a mid {e}
+Rcode mid b {r}
+Snc mid b ctl 0 swcontact
+Rbottom b 0 {d}
+Ca a 0 {ca}
+Cb b 0 {cb}
+.ends pair
+Xnom v ctl an bn pair
+XslowA v ctl aa ba pair u=303 d=297 e=297 r=900.9 cb=0.5n
+XslowB v ctl ab bb pair u=297 d=303 e=297 r=900.9 ca=0.5n
+Xoutside v ctl ax bx pair ca=30n cb=30n
+.options reltol=1e-9 abstol=1e-14
+.tran 0.5n 16u
+.meas tran n_a find v(an) at=9u
+.meas tran n_b find v(bn) at=9u
+.meas tran a_a find v(aa) at=9u
+.meas tran a_b find v(ba) at=9u
+.meas tran b_a find v(ab) at=9u
+.meas tran b_b find v(bb) at=9u
+.meas tran x_a max v(ax) from=5u to=10u
+.meas tran x_b min v(bx) from=5u to=10u
+.meas tran nom_a when v(an)=2.508 rise=1
+.meas tran nom_b when v(bn)=0.792 fall=1
+.end

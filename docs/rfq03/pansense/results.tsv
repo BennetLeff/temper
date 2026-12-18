@@ -1,0 +1,41 @@
+requested_Hz	35000	all_offsets_at_counter_wrap	2284
+requested_Hz	50000	all_offsets_at_counter_wrap	1600
+requested_Hz	60000	all_offsets_at_counter_wrap	1334
+window	R8_phase	fenced_phase
+fresh	1	1
+same_frame	1	0
+old_sequence	1	0
+skipped_window	1	0
+before_fence	1	0
+no_fence	1	0
+ct_missing	0	0
+ha_missing	0	0
+lone_ct	1	0
+lone_ha	1	0
+trailing_ct_missing	1	0
+duplicated_edge	1	0
+wrong_polarity_log	1	0
+duplicate_fall	1	0
+one_tick_ct_drift	1	0
+one_tick_width_error	1	0
+failed_api_with_callbacks	1	0
+negative_age	1	0
+read_too_late	0	0
+sub_us_excess	1	0
+read_before_start	0	0
+window_overlap	1	0
+short_window	1	0
+reversed_clock	1	0
+too_many_edges	1	0
+negative_cosine	1	0
+below_min_lag	0	0
+outside_window	1	0
+at_age_limit	1	1
+stream	R8_phi_n	fenced_phi_n	R8_at_least_4	fenced_at_least_4
+clean	4	4	1	1
+replayed_logs	4	0	1	0
+lone_per_window	4	0	1	0
+only_three	3	3	0	0
+unfenced	4	0	1	0
+missing	0	0	0	0
+forged_ticks	4	4	1	1

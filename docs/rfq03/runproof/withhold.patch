@@ -1,0 +1,30 @@
+--- a/components/power/n21_binding.c
++++ b/components/power/n21_binding.c
+@@ -501,0 +502,17 @@
++/* Isolated fake HAL. Serialized on the control owner. No ISR entry. */
++void review_feedback_expired(n21_binding_t *b)
++{
++    if (!b || !b->gate_on) return;
++    latch(b, N21_FAULT_HW);
++    pads_off(b);
++}
++
++static bool review_current(n21_binding_t *b)
++{
++    n21_status_rb_t s;
++    if (!status(b, &s) || !interlock_healthy(b, &s)) return false;
++    const uint64_t now = now_us(b);
++    return b->fault == N21_FAULT_NONE && b->gate_on && now >= b->gate_edge_us &&
++           now - b->gate_edge_us >= 2000u && now - b->gate_edge_us < 2010u;
++}
++
+@@ -530,0 +548,4 @@
++    }
++    if (high && !review_current(b)) {
++        review_feedback_expired(b);
++        return false;
+@@ -534,0 +556,4 @@
++    if (high && !review_current(b)) {
++        review_feedback_expired(b);
++        return false;
++    }

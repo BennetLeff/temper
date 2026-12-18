@@ -1,0 +1,25 @@
+Nominal logic-only DC model, two dedicated conductors. No production circuit.
+Vdd rail 0 3.3
+.subckt stopline v a b params: contact=1m
+Rtop v a 1k
+Rend a mid 1k
+Rcode mid b 3k
+Rnc mid b {contact}
+Rbottom b 0 1k
+.ends stopline
+Xrelease rail ar br stopline
+Xpress rail ap bp stopline contact=1T
+Xshort rail as bs stopline contact=1T
+Rbridge as bs 1m
+Ropenhi rail ao 1k
+Ropenlo bo 0 1k
+* Physical contact opened but bypass of NC plus code resistor mimics rest.
+Xbypass rail ax bx stopline contact=1T
+Rfault ax bx 1333.33333333
+.control
+set numdgt=12
+op
+print v(ar) v(br) v(ap) v(bp) v(ao) v(bo) v(as) v(bs) v(ax) v(bx)
+quit
+.endc
+.end
