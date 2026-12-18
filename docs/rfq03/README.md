@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U628
+# Temper RFQ 03 decision log · U27–U633
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -8,7 +8,7 @@
 
 **Keep RFQ 03 unchanged. Hold payment, allocation, substitutions and manufacture.** The [18 December stock review](lotcheck/README.md) covers fitted quantities for 109 of 110 exact codes. U14 had 32 and U34 had 78. U21 had zero against three required before loading losses. All [three DigiKey presentations](u21reel/README.md) showed zero units. G4 remains unapproved. The [supplier questions](parts/JLC-SUPPLY.md) are unsent. The display needs a physical fit check. All diagnostic images remain INHIBITED.
 
-**The controller replay reproduced both U225 rear copper hashes.** The [legacy run](replayids/README.md) failed both. Restoring stable identities before the fill reproduced the U217 and U225 boards byte for byte with zero changed IDs or reordered items. The run started at the original RFQ, resumed from its saved U199 stage after a disconnect and is continuing through the later trials.
+**All 97 suites passed in batches on 18 December.** The [joint record](receipts/README.md) verifies 429 expected observations and all 80 shared logs. The [controller replay](replayids/README.md) resumed after U199 and finished all 123 controller checkpoints. U217 and U225 matched byte for byte. All 17 INHIBITED image pairs matched. These results include deliberate failure cases. The release hold remains in force.
 
 **Use the [shifted controller](reviewpair/README.md) for the next fit review.** [Moving D2 and D4](tailmove/README.md) improves both straight-tail examples from 0.991125 to 1.071125 mm. All 32 modeled rear clearances exceed 1 mm under the stated limits. The [new post sections](j3posts/README.md) also explain why the uninstalled solid models cannot prove seating. Confirm the actual parts, installed shape, pitch, finished bores and solder.
 
@@ -738,6 +738,11 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U626 · Stored charge | [Distinguish one end reading from 14 successive samples](pulsetrain/sample.c). | Four 2 µs pulses 40 µs apart can be mistaken for a sustained HIGH. A 60% threshold rejects this case and still admits the valid control. |
 | U627 · Repeated pulse limit | [Compare 921,600 corners per spacing](pulsetrain/bounds.rs). | The largest peak is 52.541% of the rail at 40 µs spacing and 60.839% at 20 µs. Independent ngspice peaks agree within 10 µV. |
 | U628 · Sample timing | [Check recovery before the next sample](pulsetrain/README.md). | After 10 µs the 20 µs train falls below 57.503% of supply. The rejection argument requires a working sink, known initial charge, 2 µs pulse limit and a memoryless 60% threshold. |
+| U629 · Joint evidence | [Compare every shared host log](receipts/README.md). | Separate reports may pass their individual checks while containing different evidence. The joint test rejected a changed log and a reordered status table after rehashing. |
+| U630 · Rebuild after interruption | [Check U217 and U225 without normalizing changes](replayids/README.md). | The replay started at R8-VIA and resumed after U199. Both stored copper hashes and both PCB files matched exactly. No IDs changed or moved. |
+| U631 · Complete controller replay | [Verify all 123 distinct controller checkpoints](receipts/README.md). | All 143 expected line occurrences were present. The U531 and U546 projects matched the earlier independent directories byte for byte. |
+| U632 · Finish target builds | [Retain the 17 image records](receipts/run-20261218.tsv). | Five configurations completed before interruption and twelve more in two batches. Both INHIBITED builds matched for each configuration. No device was flashed. |
+| U633 · Review the joint record | [Verify the host and full manifests and record digests](receipts/record-20261218.sha256). | All 97 suites passed in batches with 429 required observations. All 80 common logs matched. The 69 original inputs still match. Keep J4 disconnected and hold manufacture. |
 
 ## Revision identities
 

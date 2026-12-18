@@ -73,3 +73,9 @@ The Mac launcher with the legacy U534 runner reproduced the original symptom fro
 The strict comparison rejected the legacy boards. The independent diagnostic recovered the same 379 ID pairs on both, with 1,051 changed record positions and three extra collinear fill points in each historical reference. Each rear file differed in the ordering of 237 flash positions and 108 stroke positions. All remaining bytes matched after the limited diagnostic normalization.
 
 The correction starting from saved pre-U159 files passed both rear hashes. Both U217 and U225 had **zero changed IDs and zero reordered items** in the strict comparison. No digest or acceptance check was relaxed.
+
+## U630 · Result from the RFQ inputs
+
+The December 18 replay rebuilt U159 from R8-VIA and completed U199. A connection loss interrupted the following placement check. The recovery used a copy of that run's U199 scratch, excluded the unfinished placement directory, verified the pinned inputs and restarted the placement check. It did not substitute the older retained U217 or U225 boards. This was separate from the earlier trial that began at a saved J3 stage.
+
+The two regenerated PCB files matched the full SHA-256 values in the U532 table and passed a direct byte comparison. The [independent reader](audit.cjs) reported zero reordered items and zero changed IDs on each file, with an empty mapping. Both [original rear plot digests](../rim/back.sha256) matched without changing the filters or replacing expected values. The previous failure remains available as a control.

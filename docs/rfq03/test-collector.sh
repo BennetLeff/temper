@@ -68,6 +68,25 @@ test ! -f standard/panbuild.log
 test ! -f standard/lockbuild.log
 if run standard;then exit 1;fi
 run targets --images
+# Both reports pass individually even if the overlapping logs have
+# different non-marker content. Check that the joint index rejects this.
+python3 -IB suites/receipts/index.py standard targets >combined.tsv
+test "$(grep -c '^host[[:space:]]' combined.tsv)" = 80
+test "$(grep -c '^image[[:space:]]' combined.tsv)" = 17
+cp -R targets split
+echo 'extra diagnostic' >>split/controller.log
+(cd split;shasum -a 256 ./*.tsv ./*.log >checks.sha256)
+if python3 -IB suites/receipts/index.py standard split >omitted.tsv 2>mismatch.log; then exit 1; fi
+test ! -s omitted.tsv
+grep -q 'host evidence changed between reports: controller' mismatch.log
+cp targets/controller.log split/controller.log
+{ head -1 targets/status.tsv;sed -n '3p' targets/status.tsv;sed -n '2p' targets/status.tsv;tail -n +4 targets/status.tsv; } >split/status.tsv
+rm split/power.tsv split/controller.tsv split/independent.tsv
+(cd split;shasum -a 256 ./*.tsv ./*.log >checks.sha256)
+if python3 -IB suites/receipts/index.py standard split >omitted.tsv 2>mismatch.log; then exit 1; fi
+test ! -s omitted.tsv
+grep -q 'host and combined status tables disagree' mismatch.log
+echo 'Matched 80 common logs and 17 image logs. Rejected a changed host log and a reordered host table.'
 test "$(grep -c 'pass$' targets/status.tsv)" = 97
 export RFQ03_PARALLEL=1
 run parallel --images
