@@ -1,0 +1,39 @@
+--- a/n21_binding.c
++++ b/n21_binding.c
+@@ -1,0 +2,3 @@
++#if !defined(HOST_BUILD) || defined(ESP_PLATFORM)
++#error "J4-G exploratory host fixture only"
++#endif
+@@ -355,0 +359,7 @@
++/* The local return can reject a contradiction. Low cannot prove physical inhibition. */
++static bool return_low(n21_binding_t *b)
++{
++    bool high = true;
++    return b->ops.read_bias_good && b->ops.read_bias_good(b->ops.ctx, &high) && !high;
++}
++
+@@ -416 +426,2 @@
+-                if (b->ops.run_gate == NULL || b->gate_on || !b->ops.pwm_outputs(b->ops.ctx, true)) {
++                if (b->ops.run_gate == NULL || b->gate_on || !return_low(b) ||
++                    !b->ops.pwm_outputs(b->ops.ctx, true)) {
+@@ -494 +505 @@
+- * the interlock healthy. true: running, or refused (gate off, pads back to idle, bias_refused).
++ * the interlock healthy. true: running.
+@@ -497,0 +509 @@
++    if (!return_low(b)) { latch(b, N21_FAULT_HW); pads_off(b); return false; }
+@@ -513,7 +525,6 @@
+-    /* 5. B13 H2 check 2: BIAS_GOOD high (no input fitted: nothing to check). */
+-    bool high = true;
+-    if (b->ops.read_bias_good && !b->ops.read_bias_good(b->ops.ctx, &high)) high = false;
+-    if (!high) {
+-        /* Refused: RUN_EN down first, then the pads back to idle qualification. */
+-        if (!gate_set(b, false)) { pads_off(b); latch(b, N21_FAULT_HW); return false; }
+-        b->bias_refused = true;
++    /* Host trial: refuse with PWM suppressed, no idle re-release. */
++    bool high = false;
++    if (!b->ops.read_bias_good || !b->ops.read_bias_good(b->ops.ctx, &high) || !high) {
++        latch(b, N21_FAULT_HW);
++        pads_off(b);
++        return false;
+@@ -612,0 +624 @@
++        if (!ops->read_bias_good) return N21_INIT_ERROR;

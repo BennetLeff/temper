@@ -1,0 +1,61 @@
+Unmodified owner suite
+n21 binding: 39 tests passed
+Owner behavior
+Commissioned        gate pads fault    refused attempts
+healthy             1    1    0        0       1
+missing callback    1    1    0        0       1
+return low          0    1    0        1       1
+unreadable          0    1    0        1       1
+stuck high          1    1    0        0       1
+local permit high   0    0    1        0       0
+local permit low    0    0    0        0       1
+high after idle     1    1    0        0       1
+failed rise read    0    1    0        1       1
+false high on rise  1    1    0        0       1
+lost after read     1    1    0        0       1
+PWM-off write lost  0    1    1        0       1
+rise at 2001 us     0    1    0        1       1
+Bench               started PWM releases
+healthy             1       1
+missing callback    0       0
+return low          0       0
+unreadable          0       0
+stuck high          0       0
+local permit high   0       0
+local permit low    0       0
+failed rise read    0       0
+false high on rise  1       1
+lost after read     0       1
+rise at 2001 us     0       0
+24 scenario expectations matched
+Host trial
+Commissioned        gate pads fault    refused attempts
+healthy             1    1    0        0       1
+missing callback    0    0    0        0       0
+return low          0    0    1        0       1
+unreadable          0    0    1        0       0
+stuck high          0    0    1        0       0
+local permit high   0    0    1        0       0
+local permit low    0    0    0        0       1
+high after idle     0    0    1        0       0
+failed rise read    0    0    1        0       1
+false high on rise  1    1    0        0       1
+lost after read     1    1    0        0       1
+PWM-off write lost  0    1    1        0       1
+rise at 2001 us     0    0    1        0       1
+Bench               started PWM releases
+healthy             1       1
+missing callback    0       0
+return low          0       0
+unreadable          0       0
+stuck high          0       0
+local permit high   0       0
+local permit low    0       0
+failed rise read    0       0
+false high on rise  1       1
+lost after read     0       1
+rise at 2001 us     0       0
+24 scenario expectations matched
+Host trial with five revised expectations, no test skipped
+n21 binding: 39 tests passed
+Source hashes matched before and after.

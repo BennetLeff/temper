@@ -1,0 +1,6 @@
+J4-F versus E, settled events. 9 means shared J4.9, other numbers are U references. true means stuck high.
+Nominal history matched both variants in 71 augmented states, 9088 digital transitions.
+38 paired single-fault graphs, 560256 digital transitions, 190 optional RC crossings.
+Grant during external LOW, E and F [{(9, true), (65, true)}, {(9, true), (65, true)}]
+Grant with fewer than two falls in the external HIGH interval, E and F [{(9, true), (55, true), (59, true), (62, true), (63, true), (64, true), (65, true)}, {(9, true), (62, true), (63, true), (64, true), (65, true), (69, true)}]
+Hidden grant before RC settling, E and F [{(56, false)}, {(56, false)}]. None after holding inputs and scheduling all pending crossings.

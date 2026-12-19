@@ -1,0 +1,49 @@
+#!/bin/sh
+# Run against the pinned Mac checkout and a fresh F build, in a new directory.
+set -eu
+export LC_ALL=C
+here=$(cd "$(dirname "$0")" && pwd)
+base="$here/../j4fowner"
+root=$(cd "${1:?Temper root required}" && pwd)
+previous=$(cd "${2:?F build required}" && pwd)
+owner="$root/worktrees/ps-integrate"
+revision=d5b1e9995504f1ee7b6439a57f998d73125b3352
+cache=${UV_CACHE_DIR:-$(uv cache dir)}
+baseline() {
+    (cd "$root"
+        make hardware-baseline-check
+        sh scripts/check_hardware_baseline.sh --board hardware/native21-stage15b/section.kicad_pcb
+        shasum -a256 --quiet -c "$here/../originals.sha256"
+        shasum -a256 --quiet -c "$here/../interface/inputs.sha256")
+}
+baseline
+mkdir "${3:?new G build path required}"
+w=$(cd "$3" && pwd)
+mkdir "$w/source" "$w/tools"
+sh "$here/schematic.sh" "$previous" "$w/sheet"
+git -C "$owner" archive "$revision:zapote/power-stage-120v" -- elec/src ato.yaml tools/circuit_export.py \
+    native-21/frozen/default.net native-21/frozen/resolved-components.json > "$w/owner.tar"
+cd "$w/source"
+tar xf ../owner.tar
+shasum -a256 --quiet -c "$base/inputs.sha256"
+for f in elec/src/*.ato; do
+    cmp "$f" "$root/hardware/native21-stage15b/source/$f"
+done
+for stage in "$base" "$here"; do
+    patch -s -F0 -p1 -i "$stage/source.patch"
+    shasum -a256 --quiet -c "$stage/patched.sha256"
+done
+cp -R "$cache" "$w/cache"
+export UV_CACHE_DIR="$w/cache" UV_TOOL_DIR="$w/tools" UV_PYTHON=3.12
+sh "$base/compile.sh" "$w"
+shasum -a256 --quiet -c "$here/patched.sha256"
+sh "$here/attributes.sh"
+python3 -IB "$here/export.py" "$w/sheet/g.xml"
+rustc -Dwarnings --edition 2021 "$here/verify.rs" -o verify
+./verify
+sh "$here/negative.sh"
+rustc -Dwarnings --edition 2021 -O "$here/guard.rs" -o guard
+./guard >guard.txt
+cmp "$here/guard.txt" guard.txt
+baseline
+echo 'G source, schematic and settled logic checks complete. No G board or release.'

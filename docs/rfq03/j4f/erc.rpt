@@ -1,0 +1,225 @@
+ERC report (2026-12-19T10:14:59, Encoding UTF8)
+Report includes: Errors, Warnings, Exclusions
+
+***** Sheet /
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(78.74 mm, 1064.26 mm): Global Label 'monitor_ls.ldo5-nc'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(193.04 mm, 1064.26 mm): Global Label 'bias_ha.monitor.ldo5-nc'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(193.04 mm, 1198.88 mm): Global Label 'outb'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(307.34 mm, 1064.26 mm): Global Label 'bias_hb.monitor.ldo5-nc'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(391.16 mm, 1061.72 mm): Global Label 'u_bias_flt-nc'
+[ground_pin_not_ground]: Pin GND1 not connected to ground net
+    ; warning
+    @(391.16 mm, 1176.02 mm): Symbol U9 Pin 1 [GND1, Power input, Line]
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(391.16 mm, 1181.10 mm): Global Label 'u_iso-nc2'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(391.16 mm, 1196.34 mm): Global Label 'u_iso-nc5'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(391.16 mm, 1201.42 mm): Global Label 'u_iso-nc6'
+[ground_pin_not_ground]: Pin GND1B not connected to ground net
+    ; warning
+    @(391.16 mm, 1206.50 mm): Symbol U9 Pin 7 [GND1B, Power input, Line]
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(391.16 mm, 1211.58 mm): Global Label 'u_iso-nc8'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(421.64 mm, 1181.10 mm): Global Label 'u_iso-nc10'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(421.64 mm, 1186.18 mm): Global Label 'u_iso-nc11'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(421.64 mm, 1191.26 mm): Global Label 'u_iso-nc12'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(421.64 mm, 1206.50 mm): Global Label 'u_iso-nc15'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(505.46 mm, 1061.72 mm): Global Label 'line_zc.buffer-nc'
+[ground_pin_not_ground]: Pin GND1 not connected to ground net
+    ; warning
+    @(505.46 mm, 1176.02 mm): Symbol U32 Pin 1 [GND1, Power input, Line]
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(505.46 mm, 1181.10 mm): Global Label 'monitor_ls.iso-nc2'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(505.46 mm, 1196.34 mm): Global Label 'monitor_ls.iso-nc5'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(505.46 mm, 1201.42 mm): Global Label 'monitor_ls.iso-nc6'
+[ground_pin_not_ground]: Pin GND1B not connected to ground net
+    ; warning
+    @(505.46 mm, 1206.50 mm): Symbol U32 Pin 7 [GND1B, Power input, Line]
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(505.46 mm, 1211.58 mm): Global Label 'monitor_ls.iso-nc8'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(535.94 mm, 1181.10 mm): Global Label 'monitor_ls.iso-nc10'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(535.94 mm, 1186.18 mm): Global Label 'monitor_ls.iso-nc11'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(535.94 mm, 1191.26 mm): Global Label 'monitor_ls.iso-nc12'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(535.94 mm, 1206.50 mm): Global Label 'monitor_ls.iso-nc15'
+[ground_pin_not_ground]: Pin GND1 not connected to ground net
+    ; warning
+    @(619.76 mm, 1176.02 mm): Symbol U33 Pin 1 [GND1, Power input, Line]
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(619.76 mm, 1181.10 mm): Global Label 'bias_ha.monitor.iso-nc2'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(619.76 mm, 1196.34 mm): Global Label 'bias_ha.monitor.iso-nc5'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(619.76 mm, 1201.42 mm): Global Label 'bias_ha.monitor.iso-nc6'
+[ground_pin_not_ground]: Pin GND1B not connected to ground net
+    ; warning
+    @(619.76 mm, 1206.50 mm): Symbol U33 Pin 7 [GND1B, Power input, Line]
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(619.76 mm, 1211.58 mm): Global Label 'bias_ha.monitor.iso-nc8'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(650.24 mm, 1181.10 mm): Global Label 'bias_ha.monitor.iso-nc10'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(650.24 mm, 1186.18 mm): Global Label 'bias_ha.monitor.iso-nc11'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(650.24 mm, 1191.26 mm): Global Label 'bias_ha.monitor.iso-nc12'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(650.24 mm, 1206.50 mm): Global Label 'bias_ha.monitor.iso-nc15'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(708.66 mm, 1399.54 mm): Global Label 'j4_nq_nc'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(708.66 mm, 1628.14 mm): Global Label 'j4_post1_nc'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(708.66 mm, 1696.72 mm): Global Label 'j4_buf2_nc'
+[ground_pin_not_ground]: Pin GND1 not connected to ground net
+    ; warning
+    @(734.06 mm, 1176.02 mm): Symbol U34 Pin 1 [GND1, Power input, Line]
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(734.06 mm, 1181.10 mm): Global Label 'bias_hb.monitor.iso-nc2'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(734.06 mm, 1196.34 mm): Global Label 'bias_hb.monitor.iso-nc5'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(734.06 mm, 1201.42 mm): Global Label 'bias_hb.monitor.iso-nc6'
+[ground_pin_not_ground]: Pin GND1B not connected to ground net
+    ; warning
+    @(734.06 mm, 1206.50 mm): Symbol U34 Pin 7 [GND1B, Power input, Line]
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(734.06 mm, 1211.58 mm): Global Label 'bias_hb.monitor.iso-nc8'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(734.06 mm, 1224.28 mm): Global Label 'bias_ha.iso-p3'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(764.54 mm, 1181.10 mm): Global Label 'bias_hb.monitor.iso-nc10'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(764.54 mm, 1186.18 mm): Global Label 'bias_hb.monitor.iso-nc11'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(764.54 mm, 1191.26 mm): Global Label 'bias_hb.monitor.iso-nc12'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(764.54 mm, 1206.50 mm): Global Label 'bias_hb.monitor.iso-nc15'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(764.54 mm, 1280.16 mm): Global Label 'bias_ha.iso-p32'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(848.36 mm, 1224.28 mm): Global Label 'bias_hb.iso-p3'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(878.84 mm, 1280.16 mm): Global Label 'bias_hb.iso-p32'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(924.56 mm, 1628.14 mm): Global Label 'j4_post2_nc'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(1076.96 mm, 193.04 mm): Global Label 'leg_a.driver-nc_7'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(1140.46 mm, 1544.32 mm): Global Label 'j4_buf_nc'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(1191.26 mm, 193.04 mm): Global Label 'leg_b.driver-nc_7'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(1336.04 mm, 1000.76 mm): Global Label 'u_ldo-nc'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(1564.64 mm, 431.80 mm): Global Label 'u_ref-nc'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(1564.64 mm, 1132.84 mm): Global Label 'v15_selv'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(1572.26 mm, 1551.94 mm): Global Label 'j4_first_nc'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(1788.16 mm, 1551.94 mm): Global Label 'j4_ready_nc'
+[ground_pin_not_ground]: Pin GND1 not connected to ground net
+    ; warning
+    @(1877.06 mm, 1137.92 mm): Symbol U4 Pin 4 [GND1, Power input, Line]
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(1991.36 mm, 998.22 mm): Global Label 'u_hot5_schmitt-nc'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(1991.36 mm, 1173.48 mm): Global Label 'p2'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(1991.36 mm, 1193.80 mm): Global Label 'p6'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(1991.36 mm, 1219.20 mm): Global Label 'p11'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(2021.84 mm, 1170.94 mm): Global Label 'p12'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(2021.84 mm, 1196.34 mm): Global Label 'p17'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(2021.84 mm, 1201.42 mm): Global Label 'p18'
+[isolated_pin_label]: Label connected to only one pin
+    ; warning
+    @(2021.84 mm, 1206.50 mm): Global Label 'p19'
+
+ ** ERC messages: 71  Errors 0  Warnings 71
+
+ ** Ignored checks:
+    - Global label only appears once in the schematic
+    - Four connection points are joined together
+    - SPICE model issue
+    - Assigned footprint doesn't match footprint filters

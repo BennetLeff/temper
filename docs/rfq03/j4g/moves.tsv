@@ -1,0 +1,7 @@
+U1.1	pwm_ha	g_ha
+U1.2	pwm_la	g_la
+U2.1	pwm_hb	g_hb
+U2.2	pwm_lb	g_lb
+U22.4	leg_a-driver_dis	leg_a-raw_dis
+U23.4	leg_b-driver_dis	leg_b-raw_dis
+U65.1	j4_arm	j4_arm_b

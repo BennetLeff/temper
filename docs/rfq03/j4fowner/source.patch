@@ -1,0 +1,551 @@
+--- a/elec/src/parts.ato
++++ b/elec/src/parts.ato
+@@ -747,6 +747,18 @@
+     4 Y, 5 VCC, 6 C (SCES489E page 1). tpd <= 4.5 ns at 3.3 V."""
+     designator_prefix = "U"
+     mpn = "SN74LVC1G332DBVR"
++    manufacturer = "Texas Instruments"
++    footprint = "Package_TO_SOT_SMD:SOT-23-6"
++    signal A ~ pin 1
++    signal GND ~ pin 2
++    signal B ~ pin 3
++    signal Y ~ pin 4
++    signal VCC ~ pin 5
++    signal C ~ pin 6
++
++component Nor3Guard:
++    designator_prefix = "U"
++    mpn = "SN74LVC1G27DBVR"
+     manufacturer = "Texas Instruments"
+     footprint = "Package_TO_SOT_SMD:SOT-23-6"
+     signal A ~ pin 1
+@@ -755,3 +767,94 @@
+     signal Y ~ pin 4
+     signal VCC ~ pin 5
+     signal C ~ pin 6
++
++component SchmittNandGuard:
++    designator_prefix = "U"
++    mpn = "SN74LVC1G132DBVR"
++    manufacturer = "Texas Instruments"
++    footprint = "Package_TO_SOT_SMD:SOT-23-5"
++    signal A ~ pin 1
++    signal B ~ pin 2
++    signal GND ~ pin 3
++    signal Y ~ pin 4
++    signal VCC ~ pin 5
++
++component OneShotGuard:
++    designator_prefix = "U"
++    mpn = "SN74LVC1G123DCTR"
++    manufacturer = "Texas Instruments"
++    footprint = "Package_SO:SSOP-8_2.95x2.8mm_P0.65mm"
++    signal A ~ pin 1
++    signal B ~ pin 2
++    signal CLR_N ~ pin 3
++    signal GND ~ pin 4
++    signal Q ~ pin 5
++    signal CEXT ~ pin 6
++    signal REXT ~ pin 7
++    signal VCC ~ pin 8
++
++component LatchGuard:
++    designator_prefix = "U"
++    mpn = "SN74LVC1G74DCTR"
++    manufacturer = "Texas Instruments"
++    footprint = "Package_SO:SSOP-8_2.95x2.8mm_P0.65mm"
++    signal CLK ~ pin 1
++    signal D ~ pin 2
++    signal Q_N ~ pin 3
++    signal GND ~ pin 4
++    signal Q ~ pin 5
++    signal CLR_N ~ pin 6
++    signal PRE_N ~ pin 7
++    signal VCC ~ pin 8
++
++component AndGuard:
++    designator_prefix = "U"
++    mpn = "SN74LVC1G08DBVR"
++    manufacturer = "Texas Instruments"
++    footprint = "Package_TO_SOT_SMD:SOT-23-5"
++    signal A ~ pin 1
++    signal B ~ pin 2
++    signal GND ~ pin 3
++    signal Y ~ pin 4
++    signal VCC ~ pin 5
++
++component PowerResetGuard:
++    designator_prefix = "U"
++    mpn = "TLV809EA29DBZR"
++    manufacturer = "Texas Instruments"
++    footprint = "Package_TO_SOT_SMD:SOT-23"
++    signal GND ~ pin 1
++    signal RESET_N ~ pin 2
++    signal VDD ~ pin 3
++
++component R2k2Guard:
++    designator_prefix = "R"
++    mpn = "0603WAF2201T5E"
++    manufacturer = "UNI-ROYAL(Uniroyal Elec)"
++    footprint = "Resistor_SMD:R_0603_1608Metric"
++    value: resistance
++    signal p1 ~ pin 1
++    signal p2 ~ pin 2
++
++component And3Guard:
++    designator_prefix = "U"
++    mpn = "SN74LVC1G11DBVR"
++    manufacturer = "Texas Instruments"
++    footprint = "Package_TO_SOT_SMD:SOT-23-6"
++    signal A ~ pin 1
++    signal GND ~ pin 2
++    signal B ~ pin 3
++    signal Y ~ pin 4
++    signal VCC ~ pin 5
++    signal C ~ pin 6
++
++component XorGuard:
++    designator_prefix = "U"
++    mpn = "SN74LVC1G86DBVR"
++    manufacturer = "Texas Instruments"
++    footprint = "Package_TO_SOT_SMD:SOT-23-5"
++    signal A ~ pin 1
++    signal B ~ pin 2
++    signal GND ~ pin 3
++    signal Y ~ pin 4
++    signal VCC ~ pin 5
+--- a/elec/src/power_stage_120v.ato
++++ b/elec/src/power_stage_120v.ato
+@@ -33,6 +33,7 @@
+ from "parts.ato" import Hot5Supervisor, Hot5SchmittBuffer, R105kThin
+ from "parts.ato" import BusTvs30kpa150
+ from "parts.ato" import Burden1R5, C100nC0G1206, R1kThin, R2k21Thin, R1k1206, ClampBas116h, Or3Lvc1g332
++from "parts.ato" import Nor3Guard, SchmittNandGuard, OneShotGuard, LatchGuard, AndGuard, PowerResetGuard, R2k2Guard, And3Guard, XorGuard
+
+ from "f6_parts.ato" import HotSupply24, HotLdo, GateDischarge, Gate1R, DisOr, Bias4k99, Bias10u, Bias27k
+ from "f6_bias.ato" import BiasReservoir, RegulatedSplit, RailMonitor, HighBias, LineZeroCross
+@@ -299,6 +300,22 @@
+     signal PWM_HB
+     signal PWM_LB
+     signal PERMIT
++    signal PERMIT_SAFE
++    signal BIAS_GOOD
++    signal J4_CLEAN
++    signal J4_RC
++    signal J4_CLK
++    signal J4_ALIVE
++    signal J4_CX
++    signal J4_RX
++    signal J4_NQ_NC
++    signal J4_LATCHED
++    signal J4_CLRN
++    signal J4_DRIVE
++    signal J4_MID
++    signal J4_POR
++    signal J4_CMD
++    signal J4_BUF_NC
+     signal BUS_FAULT
+     signal VBUS_P
+     signal VBUS_N
+@@ -389,7 +406,7 @@
+     leg_a.selv_gnd ~ SELV_GND
+     leg_a.pwm_h ~ PWM_HA
+     leg_a.pwm_l ~ PWM_LA
+-    leg_a.permit ~ PERMIT
++    leg_a.permit ~ PERMIT_SAFE
+     leg_a.v15_ls ~ V15_LS
+     leg_a.n_ls ~ N_LS
+     leg_a.p_hs ~ P_HA
+@@ -403,7 +420,7 @@
+     leg_b.selv_gnd ~ SELV_GND
+     leg_b.pwm_h ~ PWM_HB
+     leg_b.pwm_l ~ PWM_LB
+-    leg_b.permit ~ PERMIT
++    leg_b.permit ~ PERMIT_SAFE
+     leg_b.v15_ls ~ V15_LS
+     leg_b.n_ls ~ N_LS
+     leg_b.p_hs ~ P_HB
+@@ -656,7 +673,7 @@
+
+     # ---------------- SELV controller header (Micro-Fit 2x8)
+     j_selv = new SelvHeader16
+-    j_selv.p1 ~ V15_SELV
++    j_selv.p1 ~ BIAS_GOOD
+     j_selv.p2 ~ SELV_GND
+     j_selv.p3 ~ V3V3
+     j_selv.p4 ~ SELV_GND
+@@ -928,6 +945,374 @@
+     bias_c_or.value = 100nF
+     bias_c_or.p1 ~ V3V3
+     bias_c_or.p2 ~ SELV_GND
++
++    # Review only. U51 gates a local oscillator from the three existing
++    # static fault paths. A stuck healthy input across an isolator remains
++    # undetected. There is no remote monitor heartbeat on this revision.
++    # U53 can release on CLR rising with A low. No counted-edge guarantee.
++    # U54 may re-arm on a new PERMIT rise. Check recovery and reset timing.
++    # Keep the U40 driver veto. Only U56 drives the feedback resistor pair.
++    j4_vote = new Nor3Guard
++    j4_vote.designator = "U51"
++    j4_vote.A ~ BIAS_BAD_RAW
++    j4_vote.GND ~ SELV_GND
++    j4_vote.B ~ BIAS_BAD
++    j4_vote.Y ~ J4_CLEAN
++    j4_vote.VCC ~ V3V3
++    j4_vote.C ~ BUS_FAULT
++
++    j4_osc = new SchmittNandGuard
++    j4_osc.designator = "U52"
++    j4_osc.A ~ J4_CLEAN
++    j4_osc.B ~ J4_RC
++    j4_osc.GND ~ SELV_GND
++    j4_osc.Y ~ J4_CLK
++    j4_osc.VCC ~ V3V3
++
++    j4_oneshot = new OneShotGuard
++    j4_oneshot.designator = "U53"
++    j4_oneshot.A ~ J4_CLK
++    j4_oneshot.B ~ V3V3
++    j4_oneshot.CLR_N ~ J4_CLEAN
++    j4_oneshot.GND ~ SELV_GND
++    j4_oneshot.Q ~ J4_ALIVE
++    j4_oneshot.CEXT ~ J4_CX
++    j4_oneshot.REXT ~ J4_RX
++    j4_oneshot.VCC ~ V3V3
++
++    # J4-B. Two rising clock edges after clear before a fresh request.
++    signal J4_FIRST
++    signal J4_READY
++    signal J4_FIRST_NC
++    signal J4_READY_NC
++    j4_first_ff = new LatchGuard
++    j4_first_ff.designator = "U60"
++    j4_first_ff.CLK ~ J4_CLK
++    j4_first_ff.D ~ V3V3
++    j4_first_ff.Q_N ~ J4_FIRST_NC
++    j4_first_ff.GND ~ SELV_GND
++    j4_first_ff.Q ~ J4_FIRST
++    j4_first_ff.CLR_N ~ J4_CLRN
++    j4_first_ff.PRE_N ~ V3V3
++    j4_first_ff.VCC ~ V3V3
++
++    j4_ready_ff = new LatchGuard
++    j4_ready_ff.designator = "U61"
++    j4_ready_ff.CLK ~ J4_CLK
++    j4_ready_ff.D ~ J4_FIRST
++    j4_ready_ff.Q_N ~ J4_READY_NC
++    j4_ready_ff.GND ~ SELV_GND
++    j4_ready_ff.Q ~ J4_READY
++    j4_ready_ff.CLR_N ~ J4_CLRN
++    j4_ready_ff.PRE_N ~ V3V3
++    j4_ready_ff.VCC ~ V3V3
++
++    c_j4_u60 = new C100n0603
++    c_j4_u60.designator = "C172"
++    c_j4_u60.value = 100nF
++    c_j4_u60.p1 ~ V3V3
++    c_j4_u60.p2 ~ SELV_GND
++
++    c_j4_u61 = new C100n0603
++    c_j4_u61.designator = "C173"
++    c_j4_u61.value = 100nF
++    c_j4_u61.p1 ~ V3V3
++    c_j4_u61.p2 ~ SELV_GND
++
++    j4_memory = new LatchGuard
++    j4_memory.designator = "U54"
++    j4_memory.CLK ~ J4_CMD
++    j4_memory.D ~ V3V3
++    j4_memory.Q_N ~ J4_NQ_NC
++    j4_memory.GND ~ SELV_GND
++    j4_memory.Q ~ J4_LATCHED
++    j4_memory.CLR_N ~ J4_READY
++    j4_memory.PRE_N ~ V3V3
++    j4_memory.VCC ~ V3V3
++
++    # J4-F review only. A settled withdrawal on either buffer resets both
++    # post-request flip-flops through U69. Both buffers share J4.9.
++    signal J4_CMD2
++    signal J4_BUF2_NC
++    signal J4_DELAY
++    signal J4_DIFF
++    signal J4_OK
++    signal J4_POST_EN
++    signal J4_ARM
++    signal J4_INVERTED
++    signal J4_POST1
++    signal J4_POST2
++    signal J4_POST1_NC
++    signal J4_POST2_NC
++    j4_invert = new SchmittNandGuard
++    j4_invert.designator = "U62"
++    j4_invert.A ~ J4_CLK
++    j4_invert.B ~ V3V3
++    j4_invert.GND ~ SELV_GND
++    j4_invert.Y ~ J4_INVERTED
++    j4_invert.VCC ~ V3V3
++
++    j4_post1_ff = new LatchGuard
++    j4_post1_ff.designator = "U63"
++    j4_post1_ff.CLK ~ J4_INVERTED
++    j4_post1_ff.D ~ V3V3
++    j4_post1_ff.Q_N ~ J4_POST1_NC
++    j4_post1_ff.GND ~ SELV_GND
++    j4_post1_ff.Q ~ J4_POST1
++    j4_post1_ff.CLR_N ~ J4_POST_EN
++    j4_post1_ff.PRE_N ~ V3V3
++    j4_post1_ff.VCC ~ V3V3
++
++    j4_post2_ff = new LatchGuard
++    j4_post2_ff.designator = "U64"
++    j4_post2_ff.CLK ~ J4_INVERTED
++    j4_post2_ff.D ~ J4_POST1
++    j4_post2_ff.Q_N ~ J4_POST2_NC
++    j4_post2_ff.GND ~ SELV_GND
++    j4_post2_ff.Q ~ J4_POST2
++    j4_post2_ff.CLR_N ~ J4_POST_EN
++    j4_post2_ff.PRE_N ~ V3V3
++    j4_post2_ff.VCC ~ V3V3
++
++    j4_final = new And3Guard
++    j4_final.designator = "U65"
++    j4_final.A ~ J4_ARM
++    j4_final.B ~ J4_POST2
++    j4_final.C ~ J4_CMD2
++    j4_final.GND ~ SELV_GND
++    j4_final.Y ~ PERMIT_SAFE
++    j4_final.VCC ~ V3V3
++
++    # Compare the two local logic outputs before the return resistors.
++    # The RC delays detection. No indication of actual driver shutdown.
++    j4_compare = new XorGuard
++    j4_compare.designator = "U66"
++    j4_compare.A ~ PERMIT_SAFE
++    j4_compare.B ~ J4_DRIVE
++    j4_compare.GND ~ SELV_GND
++    j4_compare.Y ~ J4_DIFF
++    j4_compare.VCC ~ V3V3
++
++    r_j4_delay = new R10k0603
++    r_j4_delay.designator = "R156"
++    r_j4_delay.value = 10kohm
++    r_j4_delay.p1 ~ J4_DIFF
++    r_j4_delay.p2 ~ J4_DELAY
++
++    c_j4_delay = new C1nC0G0603
++    c_j4_delay.designator = "C178"
++    c_j4_delay.value = 1nF
++    c_j4_delay.p1 ~ J4_DELAY
++    c_j4_delay.p2 ~ SELV_GND
++
++    j4_agreement = new SchmittNandGuard
++    j4_agreement.designator = "U67"
++    j4_agreement.A ~ J4_DELAY
++    j4_agreement.B ~ V3V3
++    j4_agreement.GND ~ SELV_GND
++    j4_agreement.Y ~ J4_OK
++    j4_agreement.VCC ~ V3V3
++
++    j4_veto = new Hot5SchmittBuffer
++    j4_veto.designator = "U68"
++    j4_veto.NC ~ J4_BUF2_NC
++    j4_veto.A ~ PERMIT
++    j4_veto.GND ~ SELV_GND
++    j4_veto.Y ~ J4_CMD2
++    j4_veto.VCC ~ V3V3
++
++    j4_post_enable = new And3Guard
++    j4_post_enable.designator = "U69"
++    j4_post_enable.A ~ J4_ARM
++    j4_post_enable.GND ~ SELV_GND
++    j4_post_enable.B ~ J4_CMD2
++    j4_post_enable.Y ~ J4_POST_EN
++    j4_post_enable.VCC ~ V3V3
++    j4_post_enable.C ~ J4_LATCHED
++
++    c_j4_u66 = new C100n0603
++    c_j4_u66.designator = "C179"
++    c_j4_u66.value = 100nF
++    c_j4_u66.p1 ~ V3V3
++    c_j4_u66.p2 ~ SELV_GND
++
++    c_j4_u67 = new C100n0603
++    c_j4_u67.designator = "C180"
++    c_j4_u67.value = 100nF
++    c_j4_u67.p1 ~ V3V3
++    c_j4_u67.p2 ~ SELV_GND
++
++    c_j4_u68 = new C100n0603
++    c_j4_u68.designator = "C181"
++    c_j4_u68.value = 100nF
++    c_j4_u68.p1 ~ V3V3
++    c_j4_u68.p2 ~ SELV_GND
++
++    c_j4_u69 = new C100n0603
++    c_j4_u69.designator = "C182"
++    c_j4_u69.value = 100nF
++    c_j4_u69.p1 ~ V3V3
++    c_j4_u69.p2 ~ SELV_GND
++
++    c_j4_u62 = new C100n0603
++    c_j4_u62.designator = "C174"
++    c_j4_u62.value = 100nF
++    c_j4_u62.p1 ~ V3V3
++    c_j4_u62.p2 ~ SELV_GND
++
++    c_j4_u63 = new C100n0603
++    c_j4_u63.designator = "C175"
++    c_j4_u63.value = 100nF
++    c_j4_u63.p1 ~ V3V3
++    c_j4_u63.p2 ~ SELV_GND
++
++    c_j4_u64 = new C100n0603
++    c_j4_u64.designator = "C176"
++    c_j4_u64.value = 100nF
++    c_j4_u64.p1 ~ V3V3
++    c_j4_u64.p2 ~ SELV_GND
++
++    c_j4_u65 = new C100n0603
++    c_j4_u65.designator = "C177"
++    c_j4_u65.value = 100nF
++    c_j4_u65.p1 ~ V3V3
++    c_j4_u65.p2 ~ SELV_GND
++
++    j4_permit_and = new AndGuard
++    j4_permit_and.designator = "U55"
++    j4_permit_and.A ~ J4_LATCHED
++    j4_permit_and.B ~ J4_CMD
++    j4_permit_and.GND ~ SELV_GND
++    j4_permit_and.Y ~ J4_ARM
++    j4_permit_and.VCC ~ V3V3
++
++    j4_report_and = new AndGuard
++    j4_report_and.designator = "U56"
++    j4_report_and.A ~ PERMIT_SAFE
++    j4_report_and.B ~ V3V3
++    j4_report_and.GND ~ SELV_GND
++    j4_report_and.Y ~ J4_DRIVE
++    j4_report_and.VCC ~ V3V3
++
++    j4_reset = new PowerResetGuard
++    j4_reset.designator = "U57"
++    j4_reset.GND ~ SELV_GND
++    j4_reset.RESET_N ~ J4_POR
++    j4_reset.VDD ~ V3V3
++
++    j4_clear_and = new And3Guard
++    j4_clear_and.designator = "U58"
++    j4_clear_and.A ~ J4_ALIVE
++    j4_clear_and.B ~ J4_POR
++    j4_clear_and.C ~ J4_OK
++    j4_clear_and.GND ~ SELV_GND
++    j4_clear_and.Y ~ J4_CLRN
++    j4_clear_and.VCC ~ V3V3
++
++    c_j4_u51 = new C100n0603
++    c_j4_u51.designator = "C161"
++    c_j4_u51.value = 100nF
++    c_j4_u51.p1 ~ V3V3
++    c_j4_u51.p2 ~ SELV_GND
++
++    c_j4_u52 = new C100n0603
++    c_j4_u52.designator = "C162"
++    c_j4_u52.value = 100nF
++    c_j4_u52.p1 ~ V3V3
++    c_j4_u52.p2 ~ SELV_GND
++
++    c_j4_u53 = new C100n0603
++    c_j4_u53.designator = "C163"
++    c_j4_u53.value = 100nF
++    c_j4_u53.p1 ~ V3V3
++    c_j4_u53.p2 ~ SELV_GND
++
++    c_j4_u54 = new C100n0603
++    c_j4_u54.designator = "C164"
++    c_j4_u54.value = 100nF
++    c_j4_u54.p1 ~ V3V3
++    c_j4_u54.p2 ~ SELV_GND
++
++    c_j4_u55 = new C100n0603
++    c_j4_u55.designator = "C165"
++    c_j4_u55.value = 100nF
++    c_j4_u55.p1 ~ V3V3
++    c_j4_u55.p2 ~ SELV_GND
++
++    c_j4_u56 = new C100n0603
++    c_j4_u56.designator = "C166"
++    c_j4_u56.value = 100nF
++    c_j4_u56.p1 ~ V3V3
++    c_j4_u56.p2 ~ SELV_GND
++
++    c_j4_u57 = new C100n0603
++    c_j4_u57.designator = "C167"
++    c_j4_u57.value = 100nF
++    c_j4_u57.p1 ~ V3V3
++    c_j4_u57.p2 ~ SELV_GND
++
++    c_j4_u58 = new C100n0603
++    c_j4_u58.designator = "C168"
++    c_j4_u58.value = 100nF
++    c_j4_u58.p1 ~ V3V3
++    c_j4_u58.p2 ~ SELV_GND
++
++    c_j4_osc = new C1nC0G0603
++    c_j4_osc.designator = "C169"
++    c_j4_osc.value = 1nF
++    c_j4_osc.p1 ~ J4_RC
++    c_j4_osc.p2 ~ SELV_GND
++
++    c_j4_width = new C1nC0G0603
++    c_j4_width.designator = "C170"
++    c_j4_width.value = 1nF
++    c_j4_width.p1 ~ J4_CX
++    c_j4_width.p2 ~ J4_RX
++
++    r_j4_osc = new R10k0603
++    r_j4_osc.designator = "R151"
++    r_j4_osc.value = 10kohm
++    r_j4_osc.p1 ~ J4_CLK
++    r_j4_osc.p2 ~ J4_RC
++
++    r_j4_width = new R100k0603
++    r_j4_width.designator = "R152"
++    r_j4_width.value = 100kohm
++    r_j4_width.p1 ~ V3V3
++    r_j4_width.p2 ~ J4_RX
++
++    r_j4_pull = new R2k2Guard
++    r_j4_pull.designator = "R153"
++    r_j4_pull.value = 2.2kohm
++    r_j4_pull.p1 ~ PERMIT
++    r_j4_pull.p2 ~ SELV_GND
++
++    r_j4_inner = new R10k0603
++    r_j4_inner.designator = "R154"
++    r_j4_inner.value = 10kohm
++    r_j4_inner.p1 ~ J4_DRIVE
++    r_j4_inner.p2 ~ J4_MID
++
++    r_j4_outer = new R10k0603
++    r_j4_outer.designator = "R155"
++    r_j4_outer.value = 10kohm
++    r_j4_outer.p1 ~ J4_MID
++    r_j4_outer.p2 ~ BIAS_GOOD
++
++    j4_schmitt = new Hot5SchmittBuffer
++    j4_schmitt.designator = "U59"
++    j4_schmitt.NC ~ J4_BUF_NC
++    j4_schmitt.A ~ PERMIT
++    j4_schmitt.GND ~ SELV_GND
++    j4_schmitt.Y ~ J4_CMD
++    j4_schmitt.VCC ~ V3V3
++
++    c_j4_u59 = new C100n0603
++    c_j4_u59.designator = "C171"
++    c_j4_u59.value = 100nF
++    c_j4_u59.p1 ~ V3V3
++    c_j4_u59.p2 ~ SELV_GND
++
+     line_zc = new LineZeroCross
+     line_zc.line ~ L_FILT
+     line_zc.neutral ~ N_FILT

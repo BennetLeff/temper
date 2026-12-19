@@ -1,0 +1,555 @@
+--- a/elec/src/parts.ato
++++ b/elec/src/parts.ato
+@@ -858,3 +858,11 @@
+     signal GND ~ pin 3
+     signal Y ~ pin 4
+     signal VCC ~ pin 5
++
++component GuardBoundary:
++    """Virtual fixture point. No harness, production pad or part chosen."""
++    designator_prefix = "TP"
++    mpn = "REVIEW_ONLY"
++    manufacturer = "Temper"
++    footprint = "TestPoint:TestPoint_Pad_D1.0mm"
++    signal port ~ pin 1
+--- a/elec/src/power_stage_120v.ato
++++ b/elec/src/power_stage_120v.ato
+@@ -33,7 +33,7 @@
+ from "parts.ato" import Hot5Supervisor, Hot5SchmittBuffer, R105kThin
+ from "parts.ato" import BusTvs30kpa150
+ from "parts.ato" import Burden1R5, C100nC0G1206, R1kThin, R2k21Thin, R1k1206, ClampBas116h, Or3Lvc1g332
+-from "parts.ato" import Nor3Guard, SchmittNandGuard, OneShotGuard, LatchGuard, AndGuard, PowerResetGuard, R2k2Guard, And3Guard, XorGuard
++from "parts.ato" import GuardBoundary, Nor3Guard, SchmittNandGuard, OneShotGuard, LatchGuard, AndGuard, PowerResetGuard, R2k2Guard, And3Guard, XorGuard
+ 
+ from "f6_parts.ato" import HotSupply24, HotLdo, GateDischarge, Gate1R, DisOr, Bias4k99, Bias10u, Bias27k
+ from "f6_bias.ato" import BiasReservoir, RegulatedSplit, RailMonitor, HighBias, LineZeroCross
+@@ -69,6 +69,7 @@
+     signal n_ls
+     signal bias_bad
+     signal driver_dis
++    signal raw_dis
+     signal gate_h
+     signal gate_l
+     signal out_h
+@@ -163,7 +164,7 @@
+     dis_or = new DisOr
+     dis_or.A ~ dis
+     dis_or.B ~ bias_bad
+-    dis_or.Y ~ driver_dis
++    dis_or.Y ~ raw_dis
+     dis_or.VCC ~ v3v3
+     dis_or.GND ~ selv_gnd
+     c_dis_or = new C100n0603
+@@ -296,6 +297,43 @@
+     signal SELV_GND
+     signal V3V3
+     signal PWM_HA
++    signal G_ARM
++    signal G_ARM_IN
++    signal G_ARM_NC
++    signal G_A_NC
++    signal G_B_NC
++    signal G_CLEAR_A
++    signal G_CLEAR_B
++    signal G_HA
++    signal G_HB
++    signal G_IDLE1
++    signal G_IDLE2
++    signal G_IDLE3
++    signal G_INHIBIT
++    signal G_LA
++    signal G_LB
++    signal G_OBS_A
++    signal G_OBS_B
++    signal G_OK_A
++    signal G_OK_A_IN
++    signal G_OK_A_NC
++    signal G_OK_B
++    signal G_OK_B_IN
++    signal G_OK_B_NC
++    signal G_PASS
++    signal G_READY
++    signal G_REQUEST
++    signal G_REQUEST_NC
++    signal G_SENSE_A
++    signal G_SENSE_A_NC
++    signal G_SENSE_B
++    signal G_SENSE_B_NC
++    signal J4_ARM_B
++    signal J4_INVERTED_B
++    signal J4_POST1_B
++    signal J4_POST1_B_NC
++    signal J4_POST2_B
++    signal J4_POST2_B_NC
+     signal PWM_LA
+     signal PWM_HB
+     signal PWM_LB
+@@ -404,8 +442,8 @@
+     leg_a = new BridgeLeg
+     leg_a.v3v3 ~ V3V3
+     leg_a.selv_gnd ~ SELV_GND
+-    leg_a.pwm_h ~ PWM_HA
+-    leg_a.pwm_l ~ PWM_LA
++    leg_a.pwm_h ~ G_HA
++    leg_a.pwm_l ~ G_LA
+     leg_a.permit ~ PERMIT_SAFE
+     leg_a.v15_ls ~ V15_LS
+     leg_a.n_ls ~ N_LS
+@@ -418,8 +456,8 @@
+     leg_b = new BridgeLeg
+     leg_b.v3v3 ~ V3V3
+     leg_b.selv_gnd ~ SELV_GND
+-    leg_b.pwm_h ~ PWM_HB
+-    leg_b.pwm_l ~ PWM_LB
++    leg_b.pwm_h ~ G_HB
++    leg_b.pwm_l ~ G_LB
+     leg_b.permit ~ PERMIT_SAFE
+     leg_b.v15_ls ~ V15_LS
+     leg_b.n_ls ~ N_LS
+@@ -1076,7 +1114,7 @@
+ 
+     j4_final = new And3Guard
+     j4_final.designator = "U65"
+-    j4_final.A ~ J4_ARM
++    j4_final.A ~ J4_ARM_B
+     j4_final.B ~ J4_POST2
+     j4_final.C ~ J4_CMD2
+     j4_final.GND ~ SELV_GND
+@@ -1675,3 +1713,437 @@
+     c_bias_flt.designator = "C143"
+     c_bias_flt_vcc.designator = "C144"
+     u_bias_flt.designator = "U40"
++
++    # J4-G review only. A new external supervisor and interface are required.
++
++    guard_u70 = new SchmittNandGuard
++    guard_u70.designator = "U70"
++    guard_u70.A ~ J4_CLK
++    guard_u70.B ~ V3V3
++    guard_u70.GND ~ SELV_GND
++    guard_u70.Y ~ J4_INVERTED_B
++    guard_u70.VCC ~ V3V3
++
++    guard_c183 = new C100n0603
++    guard_c183.designator = "C183"
++    guard_c183.value = 100nF
++    guard_c183.p1 ~ V3V3
++    guard_c183.p2 ~ SELV_GND
++
++    guard_u71 = new LatchGuard
++    guard_u71.designator = "U71"
++    guard_u71.CLK ~ J4_INVERTED_B
++    guard_u71.D ~ V3V3
++    guard_u71.Q_N ~ J4_POST1_B_NC
++    guard_u71.GND ~ SELV_GND
++    guard_u71.Q ~ J4_POST1_B
++    guard_u71.CLR_N ~ J4_ARM
++    guard_u71.PRE_N ~ V3V3
++    guard_u71.VCC ~ V3V3
++
++    guard_c184 = new C100n0603
++    guard_c184.designator = "C184"
++    guard_c184.value = 100nF
++    guard_c184.p1 ~ V3V3
++    guard_c184.p2 ~ SELV_GND
++
++    guard_u72 = new LatchGuard
++    guard_u72.designator = "U72"
++    guard_u72.CLK ~ J4_INVERTED_B
++    guard_u72.D ~ J4_POST1_B
++    guard_u72.Q_N ~ J4_POST2_B_NC
++    guard_u72.GND ~ SELV_GND
++    guard_u72.Q ~ J4_POST2_B
++    guard_u72.CLR_N ~ J4_ARM
++    guard_u72.PRE_N ~ V3V3
++    guard_u72.VCC ~ V3V3
++
++    guard_c185 = new C100n0603
++    guard_c185.designator = "C185"
++    guard_c185.value = 100nF
++    guard_c185.p1 ~ V3V3
++    guard_c185.p2 ~ SELV_GND
++
++    guard_u73 = new AndGuard
++    guard_u73.designator = "U73"
++    guard_u73.A ~ J4_ARM
++    guard_u73.B ~ J4_POST2_B
++    guard_u73.GND ~ SELV_GND
++    guard_u73.Y ~ J4_ARM_B
++    guard_u73.VCC ~ V3V3
++
++    guard_c186 = new C100n0603
++    guard_c186.designator = "C186"
++    guard_c186.value = 100nF
++    guard_c186.p1 ~ V3V3
++    guard_c186.p2 ~ SELV_GND
++
++    guard_u74 = new Hot5SchmittBuffer
++    guard_u74.designator = "U74"
++    guard_u74.NC ~ G_OK_A_NC
++    guard_u74.A ~ G_OK_A_IN
++    guard_u74.GND ~ SELV_GND
++    guard_u74.Y ~ G_OK_A
++    guard_u74.VCC ~ V3V3
++
++    guard_c187 = new C100n0603
++    guard_c187.designator = "C187"
++    guard_c187.value = 100nF
++    guard_c187.p1 ~ V3V3
++    guard_c187.p2 ~ SELV_GND
++
++    guard_r157 = new R10k0603
++    guard_r157.designator = "R157"
++    guard_r157.value = 10kohm
++    guard_r157.p1 ~ G_OK_A_IN
++    guard_r157.p2 ~ SELV_GND
++
++    guard_u75 = new Hot5SchmittBuffer
++    guard_u75.designator = "U75"
++    guard_u75.NC ~ G_OK_B_NC
++    guard_u75.A ~ G_OK_B_IN
++    guard_u75.GND ~ SELV_GND
++    guard_u75.Y ~ G_OK_B
++    guard_u75.VCC ~ V3V3
++
++    guard_c188 = new C100n0603
++    guard_c188.designator = "C188"
++    guard_c188.value = 100nF
++    guard_c188.p1 ~ V3V3
++    guard_c188.p2 ~ SELV_GND
++
++    guard_r158 = new R10k0603
++    guard_r158.designator = "R158"
++    guard_r158.value = 10kohm
++    guard_r158.p1 ~ G_OK_B_IN
++    guard_r158.p2 ~ SELV_GND
++
++    guard_u76 = new Hot5SchmittBuffer
++    guard_u76.designator = "U76"
++    guard_u76.NC ~ G_ARM_NC
++    guard_u76.A ~ G_ARM_IN
++    guard_u76.GND ~ SELV_GND
++    guard_u76.Y ~ G_ARM
++    guard_u76.VCC ~ V3V3
++
++    guard_c189 = new C100n0603
++    guard_c189.designator = "C189"
++    guard_c189.value = 100nF
++    guard_c189.p1 ~ V3V3
++    guard_c189.p2 ~ SELV_GND
++
++    guard_r159 = new R10k0603
++    guard_r159.designator = "R159"
++    guard_r159.value = 10kohm
++    guard_r159.p1 ~ G_ARM_IN
++    guard_r159.p2 ~ SELV_GND
++
++    guard_u77 = new And3Guard
++    guard_u77.designator = "U77"
++    guard_u77.A ~ G_OK_A
++    guard_u77.GND ~ SELV_GND
++    guard_u77.B ~ G_OK_B
++    guard_u77.Y ~ G_CLEAR_A
++    guard_u77.VCC ~ V3V3
++    guard_u77.C ~ J4_POR
++
++    guard_c190 = new C100n0603
++    guard_c190.designator = "C190"
++    guard_c190.value = 100nF
++    guard_c190.p1 ~ V3V3
++    guard_c190.p2 ~ SELV_GND
++
++    guard_u78 = new And3Guard
++    guard_u78.designator = "U78"
++    guard_u78.A ~ G_OK_A
++    guard_u78.GND ~ SELV_GND
++    guard_u78.B ~ G_OK_B
++    guard_u78.Y ~ G_CLEAR_B
++    guard_u78.VCC ~ V3V3
++    guard_u78.C ~ J4_POR
++
++    guard_c191 = new C100n0603
++    guard_c191.designator = "C191"
++    guard_c191.value = 100nF
++    guard_c191.p1 ~ V3V3
++    guard_c191.p2 ~ SELV_GND
++
++    guard_u79 = new LatchGuard
++    guard_u79.designator = "U79"
++    guard_u79.CLK ~ G_ARM
++    guard_u79.D ~ G_READY
++    guard_u79.Q_N ~ G_INHIBIT
++    guard_u79.GND ~ SELV_GND
++    guard_u79.Q ~ G_A_NC
++    guard_u79.CLR_N ~ G_CLEAR_A
++    guard_u79.PRE_N ~ V3V3
++    guard_u79.VCC ~ V3V3
++
++    guard_c192 = new C100n0603
++    guard_c192.designator = "C192"
++    guard_c192.value = 100nF
++    guard_c192.p1 ~ V3V3
++    guard_c192.p2 ~ SELV_GND
++
++    guard_u80 = new LatchGuard
++    guard_u80.designator = "U80"
++    guard_u80.CLK ~ G_ARM
++    guard_u80.D ~ G_READY
++    guard_u80.Q_N ~ G_B_NC
++    guard_u80.GND ~ SELV_GND
++    guard_u80.Q ~ G_PASS
++    guard_u80.CLR_N ~ G_CLEAR_B
++    guard_u80.PRE_N ~ V3V3
++    guard_u80.VCC ~ V3V3
++
++    guard_c193 = new C100n0603
++    guard_c193.designator = "C193"
++    guard_c193.value = 100nF
++    guard_c193.p1 ~ V3V3
++    guard_c193.p2 ~ SELV_GND
++
++    guard_u81 = new DisOr
++    guard_u81.designator = "U81"
++    guard_u81.A ~ leg_a.raw_dis
++    guard_u81.B ~ G_INHIBIT
++    guard_u81.GND ~ SELV_GND
++    guard_u81.Y ~ leg_a.driver_dis
++    guard_u81.VCC ~ V3V3
++
++    guard_c194 = new C100n0603
++    guard_c194.designator = "C194"
++    guard_c194.value = 100nF
++    guard_c194.p1 ~ V3V3
++    guard_c194.p2 ~ SELV_GND
++
++    guard_u82 = new DisOr
++    guard_u82.designator = "U82"
++    guard_u82.A ~ leg_b.raw_dis
++    guard_u82.B ~ G_INHIBIT
++    guard_u82.GND ~ SELV_GND
++    guard_u82.Y ~ leg_b.driver_dis
++    guard_u82.VCC ~ V3V3
++
++    guard_c195 = new C100n0603
++    guard_c195.designator = "C195"
++    guard_c195.value = 100nF
++    guard_c195.p1 ~ V3V3
++    guard_c195.p2 ~ SELV_GND
++
++    guard_u83 = new AndGuard
++    guard_u83.designator = "U83"
++    guard_u83.A ~ PWM_HA
++    guard_u83.B ~ G_PASS
++    guard_u83.GND ~ SELV_GND
++    guard_u83.Y ~ G_HA
++    guard_u83.VCC ~ V3V3
++
++    guard_c196 = new C100n0603
++    guard_c196.designator = "C196"
++    guard_c196.value = 100nF
++    guard_c196.p1 ~ V3V3
++    guard_c196.p2 ~ SELV_GND
++
++    guard_r162 = new R10k0603
++    guard_r162.designator = "R162"
++    guard_r162.value = 10kohm
++    guard_r162.p1 ~ PWM_HA
++    guard_r162.p2 ~ SELV_GND
++
++    guard_u84 = new AndGuard
++    guard_u84.designator = "U84"
++    guard_u84.A ~ PWM_LA
++    guard_u84.B ~ G_PASS
++    guard_u84.GND ~ SELV_GND
++    guard_u84.Y ~ G_LA
++    guard_u84.VCC ~ V3V3
++
++    guard_c197 = new C100n0603
++    guard_c197.designator = "C197"
++    guard_c197.value = 100nF
++    guard_c197.p1 ~ V3V3
++    guard_c197.p2 ~ SELV_GND
++
++    guard_r163 = new R10k0603
++    guard_r163.designator = "R163"
++    guard_r163.value = 10kohm
++    guard_r163.p1 ~ PWM_LA
++    guard_r163.p2 ~ SELV_GND
++
++    guard_u85 = new AndGuard
++    guard_u85.designator = "U85"
++    guard_u85.A ~ PWM_HB
++    guard_u85.B ~ G_PASS
++    guard_u85.GND ~ SELV_GND
++    guard_u85.Y ~ G_HB
++    guard_u85.VCC ~ V3V3
++
++    guard_c198 = new C100n0603
++    guard_c198.designator = "C198"
++    guard_c198.value = 100nF
++    guard_c198.p1 ~ V3V3
++    guard_c198.p2 ~ SELV_GND
++
++    guard_r164 = new R10k0603
++    guard_r164.designator = "R164"
++    guard_r164.value = 10kohm
++    guard_r164.p1 ~ PWM_HB
++    guard_r164.p2 ~ SELV_GND
++
++    guard_u86 = new AndGuard
++    guard_u86.designator = "U86"
++    guard_u86.A ~ PWM_LB
++    guard_u86.B ~ G_PASS
++    guard_u86.GND ~ SELV_GND
++    guard_u86.Y ~ G_LB
++    guard_u86.VCC ~ V3V3
++
++    guard_c199 = new C100n0603
++    guard_c199.designator = "C199"
++    guard_c199.value = 100nF
++    guard_c199.p1 ~ V3V3
++    guard_c199.p2 ~ SELV_GND
++
++    guard_r165 = new R10k0603
++    guard_r165.designator = "R165"
++    guard_r165.value = 10kohm
++    guard_r165.p1 ~ PWM_LB
++    guard_r165.p2 ~ SELV_GND
++
++    guard_u87 = new Nor3Guard
++    guard_u87.designator = "U87"
++    guard_u87.A ~ G_REQUEST
++    guard_u87.GND ~ SELV_GND
++    guard_u87.B ~ PERMIT_SAFE
++    guard_u87.Y ~ G_IDLE1
++    guard_u87.VCC ~ V3V3
++    guard_u87.C ~ PWM_HA
++
++    guard_c200 = new C100n0603
++    guard_c200.designator = "C200"
++    guard_c200.value = 100nF
++    guard_c200.p1 ~ V3V3
++    guard_c200.p2 ~ SELV_GND
++
++    guard_u88 = new Nor3Guard
++    guard_u88.designator = "U88"
++    guard_u88.A ~ PWM_LA
++    guard_u88.GND ~ SELV_GND
++    guard_u88.B ~ PWM_HB
++    guard_u88.Y ~ G_IDLE2
++    guard_u88.VCC ~ V3V3
++    guard_u88.C ~ PWM_LB
++
++    guard_c201 = new C100n0603
++    guard_c201.designator = "C201"
++    guard_c201.value = 100nF
++    guard_c201.p1 ~ V3V3
++    guard_c201.p2 ~ SELV_GND
++
++    guard_u89 = new And3Guard
++    guard_u89.designator = "U89"
++    guard_u89.A ~ G_SENSE_A
++    guard_u89.GND ~ SELV_GND
++    guard_u89.B ~ G_SENSE_B
++    guard_u89.Y ~ G_IDLE3
++    guard_u89.VCC ~ V3V3
++    guard_u89.C ~ J4_CLEAN
++
++    guard_c202 = new C100n0603
++    guard_c202.designator = "C202"
++    guard_c202.value = 100nF
++    guard_c202.p1 ~ V3V3
++    guard_c202.p2 ~ SELV_GND
++
++    guard_u90 = new Hot5SchmittBuffer
++    guard_u90.designator = "U90"
++    guard_u90.NC ~ G_SENSE_A_NC
++    guard_u90.A ~ leg_a.driver_dis
++    guard_u90.GND ~ SELV_GND
++    guard_u90.Y ~ G_SENSE_A
++    guard_u90.VCC ~ V3V3
++
++    guard_c203 = new C100n0603
++    guard_c203.designator = "C203"
++    guard_c203.value = 100nF
++    guard_c203.p1 ~ V3V3
++    guard_c203.p2 ~ SELV_GND
++
++    guard_r160 = new R10k0603
++    guard_r160.designator = "R160"
++    guard_r160.value = 10kohm
++    guard_r160.p1 ~ G_SENSE_A
++    guard_r160.p2 ~ G_OBS_A
++
++    guard_u91 = new Hot5SchmittBuffer
++    guard_u91.designator = "U91"
++    guard_u91.NC ~ G_SENSE_B_NC
++    guard_u91.A ~ leg_b.driver_dis
++    guard_u91.GND ~ SELV_GND
++    guard_u91.Y ~ G_SENSE_B
++    guard_u91.VCC ~ V3V3
++
++    guard_c204 = new C100n0603
++    guard_c204.designator = "C204"
++    guard_c204.value = 100nF
++    guard_c204.p1 ~ V3V3
++    guard_c204.p2 ~ SELV_GND
++
++    guard_r161 = new R10k0603
++    guard_r161.designator = "R161"
++    guard_r161.value = 10kohm
++    guard_r161.p1 ~ G_SENSE_B
++    guard_r161.p2 ~ G_OBS_B
++
++    guard_u92 = new Hot5SchmittBuffer
++    guard_u92.designator = "U92"
++    guard_u92.NC ~ G_REQUEST_NC
++    guard_u92.A ~ PERMIT
++    guard_u92.GND ~ SELV_GND
++    guard_u92.Y ~ G_REQUEST
++    guard_u92.VCC ~ V3V3
++
++    guard_c205 = new C100n0603
++    guard_c205.designator = "C205"
++    guard_c205.value = 100nF
++    guard_c205.p1 ~ V3V3
++    guard_c205.p2 ~ SELV_GND
++
++    guard_u93 = new And3Guard
++    guard_u93.designator = "U93"
++    guard_u93.A ~ G_IDLE1
++    guard_u93.GND ~ SELV_GND
++    guard_u93.B ~ G_IDLE2
++    guard_u93.Y ~ G_READY
++    guard_u93.VCC ~ V3V3
++    guard_u93.C ~ G_IDLE3
++
++    guard_c206 = new C100n0603
++    guard_c206.designator = "C206"
++    guard_c206.value = 100nF
++    guard_c206.p1 ~ V3V3
++    guard_c206.p2 ~ SELV_GND
++
++    guard_tp101 = new GuardBoundary
++    guard_tp101.designator = "TP101"
++    guard_tp101.port ~ G_OK_A_IN
++
++    guard_tp102 = new GuardBoundary
++    guard_tp102.designator = "TP102"
++    guard_tp102.port ~ G_OK_B_IN
++
++    guard_tp103 = new GuardBoundary
++    guard_tp103.designator = "TP103"
++    guard_tp103.port ~ G_ARM_IN
++
++    guard_tp104 = new GuardBoundary
++    guard_tp104.designator = "TP104"
++    guard_tp104.port ~ G_OBS_A
++
++    guard_tp105 = new GuardBoundary
++    guard_tp105.designator = "TP105"
++    guard_tp105.port ~ G_OBS_B
++
++    guard_tp106 = new GuardBoundary
++    guard_tp106.designator = "TP106"
++    guard_tp106.port ~ SELV_GND

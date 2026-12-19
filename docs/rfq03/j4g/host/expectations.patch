@@ -1,0 +1,72 @@
+--- a/test_n21_binding.c
++++ b/test_n21_binding.c
+@@ -1600 +1600 @@
+-    assert(t.gate_rises == 1 && F.bias_reads == reads0 + 1 && F.delays >= 1);
++    assert(t.gate_rises == 1 && F.bias_reads == reads0 + 2 && F.delays >= 1);
+@@ -1607 +1607 @@
+-    assert(t.gate_rises == 1 && F.bias_reads == reads0 + 1 && F.gate && F.gate_on_calls > on_calls);
++    assert(t.gate_rises == 1 && F.bias_reads == reads0 + 2 && F.gate && F.gate_on_calls > on_calls);
+@@ -1617 +1617 @@
+-    assert(F.gate && t.gate_rises == 2 && F.bias_reads == reads0 + 2 && test_pwm_generation());
++    assert(F.gate && t.gate_rises == 2 && F.bias_reads == reads0 + 4 && test_pwm_generation());
+@@ -1622,3 +1622 @@
+-/* BIAS_GOOD not high start_check_us after RUN_EN: RUN_EN drops again, the pads go back to idle
+- * qualification, the request is held refused (no retry per tick), no fault; withdrawing the
+- * request clears it, and a later start with the bias up runs. */
++/* Host trial latches on missing high feedback, even after request withdrawal. */
+@@ -1630,0 +1629 @@
++    unsigned releases = F.outputs_on;
+@@ -1634,3 +1633,2 @@
+-    assert(t.bias_refused && !t.gate_on && !F.gate && F.pads_live && t.fault == N21_FAULT_NONE);
+-    assert(test_pwm_generation());           /* not tripped: a refusal is not a fault */
+-    assert(t.gate_rises == 1 && F.gate_on_calls == 1); /* one 2 ms RUN_EN pulse, then held low */
++    assert(t.fault == N21_FAULT_HW && !t.gate_on && inhibited() && !test_pwm_generation());
++    assert(t.gate_rises == 1 && F.gate_on_calls == 1);
+@@ -1638,4 +1635,0 @@
+-    run_ms(500);
+-    t = tele();
+-    assert(t.bias_refused && t.gate_rises == 1 && F.gate_on_calls == 1 && test_pwm_generation());
+-    /* The state machine withdraws the request ("NO POWER BIAS"): refusal cleared. */
+@@ -1644,3 +1637,0 @@
+-    t = tele();
+-    assert(!t.bias_refused && !F.gate && test_pwm_generation());
+-    /* Bias up: the next start runs. */
+@@ -1649,4 +1640,3 @@
+-    run_ms(200);
+-    t = tele();
+-    assert(!t.bias_refused && F.gate && t.gate_rises == 2 && test_pwm_generation());
+-    assert(c39_gate_rise_with_pads_live == 0 && c39_pads_released_early == 0);
++    run_ms(500);
++    assert(B.fault == N21_FAULT_HW && inhibited() && F.gate_on_calls == 1);
++    assert(F.outputs_on == releases && !test_pwm_generation());
+@@ -1657,2 +1647 @@
+- * one inside it starts; an unreadable input is refused; a stuck-high BIAS_GOOD passes check 2
+- * (check 1, in the platform, is the one that sees it). */
++ * one inside it starts; an unreadable or stuck-high input blocks pre-arm. */
+@@ -1671 +1660,2 @@
+-        assert(t.bias_refused == !ok[k] && F.gate == ok[k] && test_pwm_generation());
++        assert(F.gate == ok[k] && F.pads_live == ok[k] && test_pwm_generation() == ok[k]);
++        assert(t.fault == (ok[k] ? N21_FAULT_NONE : N21_FAULT_HW));
+@@ -1679 +1669 @@
+-    assert(tele().bias_refused && !F.gate && test_pwm_generation());
++    assert(tele().fault == N21_FAULT_HW && !F.outputs_on && !F.gate_on_calls && inhibited());
+@@ -1687 +1677 @@
+-    assert(!tele().bias_refused && F.gate);
++    assert(tele().fault == N21_FAULT_HW && !F.outputs_on && !F.gate_on_calls && inhibited());
+@@ -1691 +1681 @@
+-/* No J4.1 input on this controller: the same order and wait, nothing read, nothing refused. */
++/* Missing J4.1 blocks commissioned binding. */
+@@ -1696,8 +1686,2 @@
+-    F.bias_ok = false;                       /* would refuse if it were read */
+-    assert(bind_commissioned(commissioned_cfg()));
+-    run_ms(100);
+-    power_set_level(50);
+-    run_ms(200);
+-    n21_telemetry_t t = tele();
+-    assert(F.gate && !t.bias_refused && F.bias_reads == 0 && F.delays >= 1 && t.gate_rises == 1);
+-    assert(c39_gate_rise_with_pads_live == 0 && c39_pads_released_early == 0);
++    assert(!bind_commissioned(commissioned_cfg()));
++    assert(!B.initialized && !F.gate_on_calls && !F.outputs_on && inhibited());
+@@ -1726 +1710 @@
+-    assert(inhibited() && !test_pwm_generation() && F.gate_on_calls == 1 && F.bias_reads == 0);
++    assert(inhibited() && !test_pwm_generation() && F.gate_on_calls == 1 && F.bias_reads == 2 && !F.bias_read_since_rise);

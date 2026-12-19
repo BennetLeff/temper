@@ -1,0 +1,8 @@
+    @(1140.46 mm, 1544.32 mm): Global Label 'j4_buf_nc'
+    @(1564.64 mm, 1132.84 mm): Global Label 'v15_selv'
+    @(1572.26 mm, 1551.94 mm): Global Label 'j4_first_nc'
+    @(1788.16 mm, 1551.94 mm): Global Label 'j4_ready_nc'
+    @(708.66 mm, 1399.54 mm): Global Label 'j4_nq_nc'
+    @(708.66 mm, 1628.14 mm): Global Label 'j4_post1_nc'
+    @(708.66 mm, 1696.72 mm): Global Label 'j4_buf2_nc'
+    @(924.56 mm, 1628.14 mm): Global Label 'j4_post2_nc'
