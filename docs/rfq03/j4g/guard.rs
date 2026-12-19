@@ -16,6 +16,8 @@ enum Node {
     Idle1,
     Idle2,
     Idle3,
+    Buffer(usize),
+    Health(usize),
     ClearA,
     ClearB,
     ClockA,
@@ -34,6 +36,7 @@ enum Node {
     PwmPin(usize),
 }
 use Node::*;
+mod schematic_logic;
 type Fault = (Node, bool);
 fn force(f: &[Fault], node: Node, normal: bool) -> bool {
     f.iter()
@@ -78,7 +81,7 @@ const LIVE: Input = Input {
 };
 // Deliberately inconsistent command levels can expose structural gaps.
 const HELD: Input = Input { pwm: 15, ..LIVE };
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 struct Seen {
     s: State,
     dis: u8,
@@ -115,14 +118,24 @@ fn step(prev: State, mut i: Input, f: &[Fault]) -> Seen {
         let level = force(f, RawPwm(k), (i.pwm >> k) & 1 != 0);
         i.pwm = (i.pwm & !(1 << k)) | ((level as u8) << k);
     }
-    let valid = force(f, OkA, i.ok_a) && force(f, OkB, i.ok_b) && force(f, Por, i.por);
+    // Shared wires ahead of the two pairs of Schmitt buffers.
+    let ok_a = force(f, OkA, i.ok_a);
+    let ok_b = force(f, OkB, i.ok_b);
+    let health = force(f, Por, i.por) && force(f, Clean, i.clean);
+    let valid = |branch: usize| {
+        force(f, Buffer(2 * branch), ok_a)
+            && force(f, Buffer(2 * branch + 1), ok_b)
+            && force(f, Health(branch), health)
+    };
+    let clear_a = force(f, ClearA, valid(0));
+    let clear_b = force(f, ClearB, valid(1));
     let arm = force(f, Arm, i.strobe);
     let ca = force(f, ClockA, arm);
     let cb = force(f, ClockB, arm);
     // Inputs settle before the clock. Asynchronous clear dominates the FF.
     // Force the observed state before sampling when a storage node is faulty.
-    let a = force(f, QA, prev.a && force(f, ClearA, valid));
-    let b = force(f, QB, prev.b && force(f, ClearB, valid));
+    let a = force(f, QA, prev.a && clear_a);
+    let b = force(f, QB, prev.b && clear_b);
     let before = outputs(State { a, b, ca, cb }, i, f).dis;
     // U87, U88, U89 feed the shared U93 ready gate. RequestSense is U92.
     let idle1 = force(
@@ -142,12 +155,12 @@ fn step(prev: State, mut i: Input, f: &[Fault]) -> Seen {
         force(
             f,
             q,
-            force(f, clear, valid) && if edge { force(f, data, ready) } else { old },
+            clear && if edge { force(f, data, ready) } else { old },
         )
     };
     let next = State {
-        a: sample(ClearA, QA, DataA, ca && !prev.ca, a),
-        b: sample(ClearB, QB, DataB, cb && !prev.cb, b),
+        a: sample(clear_a, QA, DataA, ca && !prev.ca, a),
+        b: sample(clear_b, QB, DataB, cb && !prev.cb, b),
         ca,
         cb,
     };
@@ -178,15 +191,19 @@ fn nodes() -> Vec<Node> {
         NotQA,
     ];
     for k in 0..2 {
-        v.extend([RawDis(k), DisOr(k), DisPin(k), DisSense(k)])
+        v.extend([Health(k), RawDis(k), DisOr(k), DisPin(k), DisSense(k)])
     }
     for k in 0..4 {
-        v.extend([RawPwm(k), PwmAnd(k), PwmPin(k)])
+        v.extend([Buffer(k), RawPwm(k), PwmAnd(k), PwmPin(k)])
     }
     v
 }
 fn sweep() {
     let sites = nodes();
+    let circuit = std::env::args().nth(1).map(|arg| {
+        assert_eq!(arg, "--xml");
+        schematic_logic::Circuit::load()
+    });
     let mut tests = 0;
     let mut trips = 0;
     let mut missed = 0;
@@ -226,8 +243,11 @@ fn sweep() {
                 pwm: (w >> 12) as u8,
             };
             let r = step(s, i, f);
+            if let Some(c) = &circuit {
+                assert_eq!(c.simulate(s, i, f), r, "XML mismatch {fault:?} {s:?} {i:?}");
+            }
             tests += 1;
-            let ok = i.ok_a && i.ok_b && i.por;
+            let ok = i.ok_a && i.ok_b && i.por && i.clean;
             if fault.is_none() {
                 let ready = !i.permit && !i.grant && i.pwm == 0 && i.clean;
                 let a = ok && (if i.strobe && !s.ca { ready } else { s.a });
@@ -260,9 +280,10 @@ fn sweep() {
             }
             if !ok {
                 trips += 1;
-                let hidden = matches!(fault, Some((OkA, true))) && !i.ok_a && i.ok_b && i.por
-                    || matches!(fault, Some((OkB, true))) && i.ok_a && !i.ok_b && i.por
-                    || matches!(fault, Some((Por, true))) && i.ok_a && i.ok_b && !i.por;
+                let hidden = force(f, OkA, i.ok_a)
+                    && force(f, OkB, i.ok_b)
+                    && force(f, Por, i.por)
+                    && force(f, Clean, i.clean);
                 if hidden {
                     missed += 1;
                 } else {
@@ -297,16 +318,19 @@ fn sweep() {
             admissions.push((fault.unwrap(), count));
         }
     }
+    if circuit.is_some() {
+        eprintln!("XML gate evaluation agrees in {tests} single-step cases.");
+    }
     assert_eq!(
         admissions.iter().map(|x| x.0).collect::<Vec<_>>(),
-        [(OkA, true), (OkB, true), (Por, true)]
+        [(OkA, true), (OkB, true), (Por, true), (Clean, true)]
     );
-    println!("{} forced sites x two levels plus control. {tests} single-step cases, {trips} external trip cases.",sites.len());
+    println!("{} forced sites x two levels plus control. {tests} single-step cases, {trips} demanded trip cases.",sites.len());
     println!("{} trips reach the guard. Zero admitted inputs. DIS-only loss {lost_a}, PWM-only loss {lost_b}.",trips-missed);
     println!("{retained} recovery steps, with the same external ARM level, high commands and persistent or removed fault. Zero admitted inputs.");
     assert_eq!(
         (dual, dual_faults, dual_stress, dual_admitted),
-        (1_359_872, 1_343_488, 21_248, 0)
+        (95 * 16384, 94 * 16384, 95 * 256, 0)
     );
     println!("Both OK inputs low subset {dual} total, {dual_faults} single forced, {} controls, {dual_admitted} admitted.",dual-dual_faults);
     println!("Within that subset {dual_stress} cases also present permit, grant and all four PWM high before node forcing.");
@@ -329,12 +353,12 @@ fn trace(label: &str, rows: &[(Input, &[Fault], [u8; 5])]) {
 }
 fn main() {
     println!(
-        "J4-G settled logic only. ARM samples stable inputs and pre-edge DIS. Clear dominates."
+        "J4-G2 settled logic only. ARM samples stable inputs and pre-edge DIS. Clear dominates."
     );
     println!("Raw permit, grant, clean, bias and PWM are independent stresses. No timing or switching inference.");
     sweep();
-    println!("Shared nodes OK_A/B U74/75, POR U57, ARM U76, idle U87-89, DIS sense U90/91, request sense U92, ready U93.");
-    println!("Branch clears U77/78, FFs U79/80, DIS ORs U81/82, PWM gates U83-86. DIS pin faults are visible to healthy sense taps.");
+    println!("Shared OK_A/B wires, CLEAN U51, POR U57, ARM U76, idle U87-89, DIS sense U90/91, request sense U92, ready U93.");
+    println!("Separate OK receivers U74/75 and U94/95, health U96/97, clears U77/78, FFs U79/80, DIS ORs U81/82, PWM gates U83-86. DIS pin faults are visible to healthy sense taps.");
     println!("Trace word = Q_A Q_B DISbits / PWMbits / admittedbits. Hex masks. DIS bits A,B and PWM HA,LA,HB,LB from LSB.");
     println!("Admitted means high driver input AND low DIS on its leg. No claim of actual voltage or energy.");
     let off = [0, 0, 3, 0, 0];
@@ -509,7 +533,7 @@ fn main() {
         ],
     );
     trace(
-        "U89 high misses dirty state at ARM",
+        "U89 high cannot mask CLEAN withdrawal",
         &[
             (
                 Input {
@@ -518,9 +542,9 @@ fn main() {
                     ..IDLE
                 },
                 &[(Idle3, true)],
-                armed,
+                off,
             ),
-            run,
+            (LIVE, &[], off),
         ],
     );
     trace(
@@ -627,7 +651,7 @@ fn main() {
         ],
     );
     trace(
-        "Bias clears without external trip",
+        "Bias recovery with observed CLEAN low stays blocked",
         &[
             rise,
             run,
@@ -638,13 +662,13 @@ fn main() {
                     ..LIVE
                 },
                 &[],
-                [1, 1, 3, 9, 0],
+                off,
             ),
-            run,
+            (LIVE, &[], off),
         ],
     );
     trace(
-        "Clean low alone does not reset armed guards",
+        "CLEAN withdrawal clears armed guards",
         &[
             rise,
             run,
@@ -654,8 +678,33 @@ fn main() {
                     ..LIVE
                 },
                 &[],
-                normal,
+                off,
             ),
+        ],
+    );
+    trace(
+        "U74 stuck high leaves PWM veto",
+        &[rise, run, (drop, &[(Buffer(0), true)], [1, 0, 0, 0, 0])],
+    );
+    trace(
+        "U94 stuck high leaves DIS veto",
+        &[rise, run, (drop, &[(Buffer(2), true)], [0, 1, 3, 15, 0])],
+    );
+    trace(
+        "CLEAN falsely high permits bias restart",
+        &[
+            rise,
+            run,
+            (
+                Input {
+                    bias_bad: true,
+                    clean: false,
+                    ..LIVE
+                },
+                &[(Clean, true)],
+                [1, 1, 3, 9, 0],
+            ),
+            run,
         ],
     );
     trace(

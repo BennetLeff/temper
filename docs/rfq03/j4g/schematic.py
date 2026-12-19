@@ -14,7 +14,7 @@ def insert(text,old,new):
 sch=Path('section.kicad_sch')
 lib=Path('native21.kicad_sym')
 assert not Path('section.kicad_pcb').exists()
-s=insert(sch.read_text(),'J4-F STUDY ONLY - DO NOT BUILD','J4-G SCHEMATIC ONLY - DO NOT BUILD')
+s=insert(sch.read_text(),'J4-F STUDY ONLY - DO NOT BUILD','J4-G2 SCHEMATIC ONLY - DO NOT BUILD')
 s=insert(s,'2160 1950','2160 2450')
 for old,new,xy in [
     ('j4_arm','j4_arm_b','1140.4600 1620.5200'),

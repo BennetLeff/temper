@@ -65,7 +65,7 @@ fn main() {
             }
         }
     }
-    assert_eq!((parts.len(), expected.len()), (461, 1392));
+    assert_eq!((parts.len(), expected.len()), (469, 1420));
     check("resolved part", &parts, &table("new.tsv"));
     let xml_parts = parts
         .into_iter()
@@ -75,8 +75,8 @@ fn main() {
     check(
         "Atopile pin",
         &expected,
-        &net::pins(&read("build/default.net"), &read("new.tsv"), 265),
+        &net::pins(&read("build/default.net"), &read("new.tsv"), 271),
     );
     check("KiCad pin", &expected, &table("xml-pins.tsv"));
-    println!("G matches frozen + F + 7 moves + 210 added pins. Both exports agree on 461 components, 265 nets, 1392 endpoints.");
+    println!("G matches frozen + F + 7 moves + 238 added pins. Both exports agree on 469 components, 271 nets, 1420 endpoints.");
 }

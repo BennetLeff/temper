@@ -1,13 +1,13 @@
-J4-G settled logic only. ARM samples stable inputs and pre-edge DIS. Clear dominates.
+J4-G2 settled logic only. ARM samples stable inputs and pre-edge DIS. Clear dominates.
 Raw permit, grant, clean, bias and PWM are independent stresses. No timing or switching inference.
-41 forced sites x two levels plus control. 5439488 single-step cases, 4759552 external trip cases.
-4734976 trips reach the guard. Zero admitted inputs. DIS-only loss 263424, PWM-only loss 532672.
-9469952 recovery steps, with the same external ARM level, high commands and persistent or removed fault. Zero admitted inputs.
-Both OK inputs low subset 1359872 total, 1343488 single forced, 16384 controls, 0 admitted.
-Within that subset 21248 cases also present permit, grant and all four PWM high before node forcing.
-24576 trip cases masked by a shared input fault. Cases admitting at least one input [((OkA, true), 300), ((OkB, true), 300), ((Por, true), 300)].
-Shared nodes OK_A/B U74/75, POR U57, ARM U76, idle U87-89, DIS sense U90/91, request sense U92, ready U93.
-Branch clears U77/78, FFs U79/80, DIS ORs U81/82, PWM gates U83-86. DIS pin faults are visible to healthy sense taps.
+47 forced sites x two levels plus control. 6225920 single-step cases, 5836800 demanded trip cases.
+5820416 trips reach the guard. Zero admitted inputs. DIS-only loss 284160, PWM-only loss 577920.
+11640832 recovery steps, with the same external ARM level, high commands and persistent or removed fault. Zero admitted inputs.
+Both OK inputs low subset 1556480 total, 1540096 single forced, 16384 controls, 0 admitted.
+Within that subset 24320 cases also present permit, grant and all four PWM high before node forcing.
+16384 trip cases masked by a shared input fault. Cases admitting at least one input [((OkA, true), 150), ((OkB, true), 150), ((Por, true), 150), ((Clean, true), 150)].
+Shared OK_A/B wires, CLEAN U51, POR U57, ARM U76, idle U87-89, DIS sense U90/91, request sense U92, ready U93.
+Separate OK receivers U74/75 and U94/95, health U96/97, clears U77/78, FFs U79/80, DIS ORs U81/82, PWM gates U83-86. DIS pin faults are visible to healthy sense taps.
 Trace word = Q_A Q_B DISbits / PWMbits / admittedbits. Hex masks. DIS bits A,B and PWM HA,LA,HB,LB from LSB.
 Admitted means high driver input AND low DIS on its leg. No claim of actual voltage or energy.
 OK_A low  113/0/0 110/9/9 003/0/0 003/0/0 003/0/0 113/0/0 110/9/9
@@ -25,7 +25,7 @@ One bad D only arms A  103/0/0 100/0/0
 U92 low hides a high permit at ARM  113/0/0 110/9/9
 U87 high misses raw permit and HA at ARM  113/1/0 110/9/9
 U88 high misses LB at ARM  113/8/0 110/9/9
-U89 high misses dirty state at ARM  113/0/0 110/9/9
+U89 high cannot mask CLEAN withdrawal  003/0/0 003/0/0
 Shared ready high bypasses idle  110/9/9
 Spurious ARM on idle  113/0/0 110/9/9
 Extra ARM during active load  113/0/0 110/9/9 003/0/0
@@ -39,7 +39,10 @@ Both clears blocked  113/0/0 110/9/9 110/F/F
 Shared OK_A stuck high  113/0/0 110/9/9 110/F/F
 Delayed withdrawal arrives after grant  113/0/0 110/F/F 003/0/0
 No external trip, grant held high after request low  113/0/0 110/9/9 110/F/F
-Bias clears without external trip  113/0/0 110/9/9 113/9/0 110/9/9
-Clean low alone does not reset armed guards  113/0/0 110/9/9 110/9/9
+Bias recovery with observed CLEAN low stays blocked  113/0/0 110/9/9 003/0/0 003/0/0
+CLEAN withdrawal clears armed guards  113/0/0 110/9/9 003/0/0
+U74 stuck high leaves PWM veto  113/0/0 110/9/9 100/0/0
+U94 stuck high leaves DIS veto  113/0/0 110/9/9 013/F/0
+CLEAN falsely high permits bias restart  113/0/0 110/9/9 113/9/0 110/9/9
 Late ARM after recovery can rearm  113/0/0 110/9/9 003/0/0 003/0/0 113/0/0 110/9/9
 External authorization, common causes, electrical pulse capture, partial supply, skew and actual shutdown remain open.

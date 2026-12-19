@@ -43,7 +43,14 @@ rustc -Dwarnings --edition 2021 "$here/verify.rs" -o verify
 ./verify
 sh "$here/negative.sh"
 rustc -Dwarnings --edition 2021 -O "$here/guard.rs" -o guard
-./guard >guard.txt
+./guard --xml >guard.txt
 cmp "$here/guard.txt" guard.txt
+# Prove the schematic evaluator itself detects loss of the CLEAN veto.
+cp xml-pins.tsv pins.orig
+awk -F '	' 'BEGIN {OFS=FS} $1=="U96.2" || $1=="U97.2" {$2="j4_por"} {print}' pins.orig >xml-pins.tsv
+if ./guard --xml >failure 2>&1; then echo "Missed CLEAN bypass" >&2; exit 1; fi
+grep -q 'XML mismatch' failure
+mv pins.orig xml-pins.tsv
+echo 'XML evaluator rejected a two-branch CLEAN bypass.'
 baseline
 echo 'G source, schematic and settled logic checks complete. No G board or release.'

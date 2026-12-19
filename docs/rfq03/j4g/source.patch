@@ -1,7 +1,6 @@
 --- a/elec/src/parts.ato
 +++ b/elec/src/parts.ato
-@@ -858,3 +858,11 @@
-     signal GND ~ pin 3
+@@ -859,2 +859,10 @@
      signal Y ~ pin 4
      signal VCC ~ pin 5
 +
@@ -14,36 +13,35 @@
 +    signal port ~ pin 1
 --- a/elec/src/power_stage_120v.ato
 +++ b/elec/src/power_stage_120v.ato
-@@ -33,7 +33,7 @@
- from "parts.ato" import Hot5Supervisor, Hot5SchmittBuffer, R105kThin
+@@ -34,5 +34,5 @@
  from "parts.ato" import BusTvs30kpa150
  from "parts.ato" import Burden1R5, C100nC0G1206, R1kThin, R2k21Thin, R1k1206, ClampBas116h, Or3Lvc1g332
 -from "parts.ato" import Nor3Guard, SchmittNandGuard, OneShotGuard, LatchGuard, AndGuard, PowerResetGuard, R2k2Guard, And3Guard, XorGuard
 +from "parts.ato" import GuardBoundary, Nor3Guard, SchmittNandGuard, OneShotGuard, LatchGuard, AndGuard, PowerResetGuard, R2k2Guard, And3Guard, XorGuard
  
  from "f6_parts.ato" import HotSupply24, HotLdo, GateDischarge, Gate1R, DisOr, Bias4k99, Bias10u, Bias27k
- from "f6_bias.ato" import BiasReservoir, RegulatedSplit, RailMonitor, HighBias, LineZeroCross
-@@ -69,6 +69,7 @@
-     signal n_ls
+@@ -70,4 +70,5 @@
      signal bias_bad
      signal driver_dis
 +    signal raw_dis
      signal gate_h
      signal gate_l
-     signal out_h
-@@ -163,7 +164,7 @@
-     dis_or = new DisOr
+@@ -164,5 +165,5 @@
      dis_or.A ~ dis
      dis_or.B ~ bias_bad
 -    dis_or.Y ~ driver_dis
 +    dis_or.Y ~ raw_dis
      dis_or.VCC ~ v3v3
      dis_or.GND ~ selv_gnd
-     c_dis_or = new C100n0603
-@@ -296,6 +297,43 @@
-     signal SELV_GND
+@@ -297,4 +298,47 @@
      signal V3V3
      signal PWM_HA
++    signal G_OK_A2
++    signal G_OK_A2_NC
++    signal G_OK_B2
++    signal G_OK_B2_NC
++    signal G_HEALTH_A
++    signal G_HEALTH_B
 +    signal G_ARM
 +    signal G_ARM_IN
 +    signal G_ARM_NC
@@ -83,9 +81,7 @@
 +    signal J4_POST2_B_NC
      signal PWM_LA
      signal PWM_HB
-     signal PWM_LB
-@@ -404,8 +442,8 @@
-     leg_a = new BridgeLeg
+@@ -405,6 +449,6 @@
      leg_a.v3v3 ~ V3V3
      leg_a.selv_gnd ~ SELV_GND
 -    leg_a.pwm_h ~ PWM_HA
@@ -94,9 +90,7 @@
 +    leg_a.pwm_l ~ G_LA
      leg_a.permit ~ PERMIT_SAFE
      leg_a.v15_ls ~ V15_LS
-     leg_a.n_ls ~ N_LS
-@@ -418,8 +456,8 @@
-     leg_b = new BridgeLeg
+@@ -419,6 +463,6 @@
      leg_b.v3v3 ~ V3V3
      leg_b.selv_gnd ~ SELV_GND
 -    leg_b.pwm_h ~ PWM_HB
@@ -105,18 +99,14 @@
 +    leg_b.pwm_l ~ G_LB
      leg_b.permit ~ PERMIT_SAFE
      leg_b.v15_ls ~ V15_LS
-     leg_b.n_ls ~ N_LS
-@@ -1076,7 +1114,7 @@
- 
+@@ -1077,5 +1121,5 @@
      j4_final = new And3Guard
      j4_final.designator = "U65"
 -    j4_final.A ~ J4_ARM
 +    j4_final.A ~ J4_ARM_B
      j4_final.B ~ J4_POST2
      j4_final.C ~ J4_CMD2
-     j4_final.GND ~ SELV_GND
-@@ -1675,3 +1713,437 @@
-     c_bias_flt.designator = "C143"
+@@ -1676,2 +1720,495 @@
      c_bias_flt_vcc.designator = "C144"
      u_bias_flt.designator = "U40"
 +
@@ -251,7 +241,7 @@
 +    guard_u77.B ~ G_OK_B
 +    guard_u77.Y ~ G_CLEAR_A
 +    guard_u77.VCC ~ V3V3
-+    guard_u77.C ~ J4_POR
++    guard_u77.C ~ G_HEALTH_A
 +
 +    guard_c190 = new C100n0603
 +    guard_c190.designator = "C190"
@@ -261,12 +251,12 @@
 +
 +    guard_u78 = new And3Guard
 +    guard_u78.designator = "U78"
-+    guard_u78.A ~ G_OK_A
++    guard_u78.A ~ G_OK_A2
 +    guard_u78.GND ~ SELV_GND
-+    guard_u78.B ~ G_OK_B
++    guard_u78.B ~ G_OK_B2
 +    guard_u78.Y ~ G_CLEAR_B
 +    guard_u78.VCC ~ V3V3
-+    guard_u78.C ~ J4_POR
++    guard_u78.C ~ G_HEALTH_B
 +
 +    guard_c191 = new C100n0603
 +    guard_c191.designator = "C191"
@@ -553,3 +543,62 @@
 +    guard_tp106 = new GuardBoundary
 +    guard_tp106.designator = "TP106"
 +    guard_tp106.port ~ SELV_GND
++
++    # G2. Independent local input buffers and two health gates.
++    # Each asynchronous clear now sees J4_CLEAN throughout the session.
++
++    guard_u94 = new Hot5SchmittBuffer
++    guard_u94.designator = "U94"
++    guard_u94.NC ~ G_OK_A2_NC
++    guard_u94.A ~ G_OK_A_IN
++    guard_u94.GND ~ SELV_GND
++    guard_u94.Y ~ G_OK_A2
++    guard_u94.VCC ~ V3V3
++
++    guard_c207 = new C100n0603
++    guard_c207.designator = "C207"
++    guard_c207.value = 100nF
++    guard_c207.p1 ~ V3V3
++    guard_c207.p2 ~ SELV_GND
++
++    guard_u95 = new Hot5SchmittBuffer
++    guard_u95.designator = "U95"
++    guard_u95.NC ~ G_OK_B2_NC
++    guard_u95.A ~ G_OK_B_IN
++    guard_u95.GND ~ SELV_GND
++    guard_u95.Y ~ G_OK_B2
++    guard_u95.VCC ~ V3V3
++
++    guard_c208 = new C100n0603
++    guard_c208.designator = "C208"
++    guard_c208.value = 100nF
++    guard_c208.p1 ~ V3V3
++    guard_c208.p2 ~ SELV_GND
++
++    guard_u96 = new AndGuard
++    guard_u96.designator = "U96"
++    guard_u96.A ~ J4_POR
++    guard_u96.B ~ J4_CLEAN
++    guard_u96.GND ~ SELV_GND
++    guard_u96.Y ~ G_HEALTH_A
++    guard_u96.VCC ~ V3V3
++
++    guard_c209 = new C100n0603
++    guard_c209.designator = "C209"
++    guard_c209.value = 100nF
++    guard_c209.p1 ~ V3V3
++    guard_c209.p2 ~ SELV_GND
++
++    guard_u97 = new AndGuard
++    guard_u97.designator = "U97"
++    guard_u97.A ~ J4_POR
++    guard_u97.B ~ J4_CLEAN
++    guard_u97.GND ~ SELV_GND
++    guard_u97.Y ~ G_HEALTH_B
++    guard_u97.VCC ~ V3V3
++
++    guard_c210 = new C100n0603
++    guard_c210.designator = "C210"
++    guard_c210.value = 100nF
++    guard_c210.p1 ~ V3V3
++    guard_c210.p2 ~ SELV_GND
