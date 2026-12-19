@@ -1,0 +1,6 @@
+early_rise 7.112206e-05
+late_rise 1.106723e-04
+early_fall 7.462089e-05
+late_fall 1.017896e-04
+first_peak 1.348346e+00
+second_peak 1.993597e+00

@@ -64,8 +64,8 @@ fn main() {
             bypass += 1;
         }
     }
-    assert_eq!(bypass, 57);
-    println!("Checked 57 supply bypasses and the J11 bias network.");
+    assert_eq!(bypass, 59);
+    println!("Checked 59 supply bypasses and the J11 bias network.");
     let mut total = 0;
     let mut margin = f64::MAX;
     for key in 0..4 {
@@ -85,8 +85,8 @@ fn main() {
             } else {
                 0.
             };
-            let ia = if bit(7) { 5e-6 } else { -5e-6 };
-            let ib = if bit(8) { 5e-6 } else { -5e-6 };
+            let ia = if bit(7) { 10e-6 } else { -10e-6 };
+            let ib = if bit(8) { 10e-6 } else { -10e-6 };
             let pull = 1. / pu + 1. / pv;
             let va = (3. * a + ia) / (a + 1. / pa);
             let vb = (3. * pull + ib) / (b + pull);

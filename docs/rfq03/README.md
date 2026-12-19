@@ -1,10 +1,12 @@
-# Temper RFQ 03 decision log · U27–U740
+# Temper RFQ 03 decision log · U27–U746
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
 **Review started 16 December 2026 Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
+
+**19 December 2026 · [J4-H](j4h/README.md) adds a local hardware supervisor.** J11 represents a two-pole held control. Each request consumes its authorization, including an aborted start. The new [event tests](j4h/replay.txt) found no stale reuse across 27,930 transitions. J4-H requires different hardware and a new startup handshake. It shares sensors and ground and has no routed board. Do not connect the original boards or release manufacturing.
 
 **19 December 2026 · [J4-G4](j4g/README.md) is a schematic experiment.** It checks both driver disable signals before reporting a grant and clears both guard memories on a watchdog trip. The [earlier J4-F layout](j4f/README.md) passed KiCad 10.0.4 DRC and parity. There is no G4 layout. External permissions and the arm source remain hypothetical. Shared false inputs can defeat the guard. Keep the actual boards disconnected and manufacturing on hold.
 
@@ -858,6 +860,12 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U738 · Observe both disable pins | [Gate the local return](j4g/source.patch) with U98/U99 and [test event order](j4g/session.rs). | G3 at c6b73c1ac rejected a vetoed grant in the control model. A watchdog timeout still left the arm reusable. A delayed observation can precede or follow the mismatch threshold. |
 | U739 · Reset on watchdog loss | [Connect U58 to both health gates](j4g/README.md) and [replay the exports](j4g/replay.txt). | G4 blocked the timeout restart. The [fault sweep](j4g/guard.txt) still found 750 admissions under shared input faults. No board, independent supervisor or power-stage validation exists for G4. |
 | U740 · Test startup refusal | [Replay the pinned host firmware](j4g/host/README.md) with a temporary latching change. | Both 39-test suites and both 24-case scenario sets passed with five revised trial expectations. A false high on rise and loss after the read remain open. No owner firmware edits. |
+| U741 · Move authority off J4 | [Replace TP101–103](j4h/source.patch) with a PS1-fed regulator, two paths and a separate hold input. | The trial uses local timing and does not depend on a firmware-generated ARM. J11 and a suitable switch are unapproved. Sensors, ground and downstream circuitry remain shared. |
+| U742 · Consume a press | [Latch command, contact and feedback withdrawal](j4h/parts.tsv) and require release before another start. | The previous G4 replay admitted another request. The [H event search](j4h/supervisor.rs) covered 1,995 states and 1,377 request withdrawals with no stale admission. Ordinary drive pauses may now require new user action. |
+| U743 · Block premature grant | Add U164 after U80 and [test a grant before either command](j4h/replay.txt). | A false grant enabled PWM in the initial supervisor experiment. U164 now requires both buffered requests. They share the actual J4.9 wire. |
+| U744 · Separate the receivers | [Check complementary contact bias](j4h/contacts.txt) and give each channel its own receivers. | One failed receiver could substitute for a contact at feaf3659a. All four single-receiver substitution cases now block. The 2,048 DC cases do not cover dynamic bridges or common false contacts. |
+| U745 · Check actual exports | [Compare Atopile and KiCad](j4h/check.sh) and [run the guard sweep](j4h/guard.txt). | All 608 components and 1,947 endpoints matched. No ERC errors, 82 warnings. The 375 injected shared-input admissions and [ARM residual charge](j4h/arm.txt) remain limitations. |
+| U746 · Bound the host trial | [Try 16 startup scenarios](j4h/host/results.txt) with a fake per-attempt acknowledgment. | Old IDs, a stale high and delayed responses were refused. No ID transport exists on J4 or J11. A late loss can escape until the next software poll. Keep all original hardware and firmware untouched. |
 
 ## Revision identities
 

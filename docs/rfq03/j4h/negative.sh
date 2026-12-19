@@ -63,6 +63,10 @@ U163.3 h_vcc
 U80.5 g_pass
 U164.3 v3v3
 U164.6 v3v3
+U144.1 h_press_a
+U145.2 h_press_b
+U165.2 h_key_b
+U166.1 h_key_a
 R171.2 g_ready
 C218.1 bias_hb_bad
 END
@@ -78,4 +82,4 @@ sed '/^U81[[:space:]]/s/1G32/1G08/' good-parts >new.tsv
 reject 'resolved part U81'
 mv good-parts new.tsv
 ./verify >/dev/null
-echo 'Rejected 55 KiCad pin, 5 Atopile net and 1 resolved MPN mutations.'
+echo 'Rejected 59 KiCad pin, 5 Atopile net and 1 resolved MPN mutations.'

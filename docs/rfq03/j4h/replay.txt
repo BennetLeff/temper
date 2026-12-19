@@ -1,0 +1,50 @@
+PASS: /Users/bennet/Desktop/temper/hardware/native21-stage15b/section.kicad_pcb
+SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
+69 pinned inputs checked. Identity only; not manufacturing or mains release.
+PASS: /Users/bennet/Desktop/temper/hardware/native21-stage15b/section.kicad_pcb
+SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
+69 pinned inputs checked. Identity only; not manufacturing or mains release.
+H schematic hashes match. ERC has zero errors and the same 82 warnings.
+Atopile 0.2.69 with telemetry disabled and Python socket guard verified.
+H matched 608 parts, 357 nets, 1947 endpoints and 14 explicit NC pins. TP101-103 removed.
+Rejected 59 KiCad pin, 5 Atopile net and 1 resolved MPN mutations.
+XML gate evaluation agrees in 14286848 single-step cases.
+XML evaluator rejected a two-branch CLEAN bypass.
+
+running 11 tests
+test supervisor::block_grant_fault_before_command ... ok
+test supervisor::both_open_and_quiet_then_new_press_required ... ok
+test supervisor::consume_normal_and_aborted_requests ... ok
+test supervisor::explore_authorization_history ... Reachable states 1995. Edges 27930, with 1377 request withdrawals and 34 active outcomes.
+ok
+test supervisor::held_at_boot_or_active_pwm_denied ... ok
+test supervisor::inject_each_supervisor_output_before_withdrawal ... Checked 440 stuck-output withdrawal/retry traces at 55 supervisor sites.
+ok
+test supervisor::loss_of_grant_before_window_expiry_is_latched ... ok
+test supervisor::loss_then_recovery_cannot_reuse_held_press ... ok
+test supervisor::one_failed_receiver_cannot_replace_a_contact ... ok
+test supervisor::one_stuck_channel_does_not_allow_reuse ... ok
+test supervisor::timeout_stale_clock_and_late_second_pole ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+Checked 59 supply bypasses and the J11 bias network.
+Key mask 0. Shorted returns 0.3262 to 0.6762 V.
+Key mask 1. Shorted returns 2.4142 to 2.5210 V.
+Key mask 2. Shorted returns 0.0124 to 0.0332 V.
+Key mask 3. Shorted returns 0.3686 to 0.5052 V.
+2048 paired 3 V DC cases. Smallest static threshold margin 0.1638 V. No bridged case asserts both.
+The rejected two-active-high trial gave 2.5000 V on both inputs from contact A alone.
+early_rise 7.112206e-05
+late_rise 1.106723e-04
+early_fall 7.462089e-05
+late_fall 1.017896e-04
+first_peak 1.348346e+00
+second_peak 1.993597e+00
+PASS: /Users/bennet/Desktop/temper/hardware/native21-stage15b/section.kicad_pcb
+SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
+69 pinned inputs checked. Identity only; not manufacturing or mains release.
+PASS: /Users/bennet/Desktop/temper/hardware/native21-stage15b/section.kicad_pcb
+SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
+69 pinned inputs checked. Identity only; not manufacturing or mains release.
+H source, schematic, logic and host checks complete. No H board or release.

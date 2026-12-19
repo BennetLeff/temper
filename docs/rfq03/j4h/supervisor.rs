@@ -18,8 +18,8 @@ enum Op {
 }
 struct Board {
     guard: schematic_logic::Circuit,
-    pins: [[usize; 9]; 164],
-    ops: [Op; 164],
+    pins: [[usize; 9]; 167],
+    ops: [Op; 167],
     ids: BTreeMap<String, usize>,
 }
 fn board() -> &'static Board {
@@ -27,8 +27,8 @@ fn board() -> &'static Board {
     B.get_or_init(|| {
         let mut b = Board {
             guard: schematic_logic::Circuit::load(),
-            pins: [[usize::MAX; 9]; 164],
-            ops: [Op::Other; 164],
+            pins: [[usize::MAX; 9]; 167],
+            ops: [Op::Other; 167],
             ids: BTreeMap::new(),
         };
         for line in fs::read_to_string("xml-pins.tsv").unwrap().lines() {
@@ -38,7 +38,7 @@ fn board() -> &'static Board {
             if let Some(part) = key.strip_prefix('U') {
                 let (u, p) = part.split_once('.').unwrap();
                 let u = u.parse::<usize>().unwrap();
-                if (100..=163).contains(&u) {
+                if (100..=166).contains(&u) {
                     b.pins[u][p.parse::<usize>().unwrap()] = net
                 }
             }
@@ -49,7 +49,7 @@ fn board() -> &'static Board {
                 continue;
             };
             let u = index.parse::<usize>().unwrap();
-            if !(102..=163).contains(&u) || [109, 110, 140].contains(&u) {
+            if !(102..=166).contains(&u) || [109, 110, 140, 164].contains(&u) {
                 continue;
             }
             b.ops[u] = match row.next().unwrap() {
@@ -80,7 +80,7 @@ impl Memory {
         assert!(matches!(u, 123 | 128 | 153 | 158));
         self.q &= !(1 << (u - 100));
     }
-    fn evaluate(&mut self, w: &mut [Option<bool>; 354], u: usize, forced: Option<(usize, bool)>) {
+    fn evaluate(&mut self, w: &mut [Option<bool>; 357], u: usize, forced: Option<(usize, bool)>) {
         let b = board();
         let pin = b.pins[u];
         let read = |p: usize| w[pin[p]].unwrap_or_else(|| panic!("undriven input U{u}.{p}"));
@@ -175,7 +175,7 @@ impl Trial {
         let b = board();
         for _ in 0..10 {
             let before = (self.mem, self.last, self.drive, self.ok);
-            let mut w = [None; 354];
+            let mut w = [None; 357];
             let mut i = self.input;
             if self.loss == Some(4) {
                 i.clear_n = false;
@@ -208,7 +208,12 @@ impl Trial {
             }
             // Topological order inside each settled event. U108 charges
             // C223. The Schmitt crossing can be scheduled independently.
-            for u in (102..=107).chain(111..=133).chain(141..=163).chain([108]) {
+            for u in (102..=107)
+                .chain([165, 166])
+                .chain(111..=133)
+                .chain(141..=163)
+                .chain([108])
+            {
                 self.mem.evaluate(&mut w, u, self.forced);
             }
             self.drive = w[b.ids["h_clock_src"]].unwrap();
@@ -516,7 +521,11 @@ fn block_grant_fault_before_command() {
 #[test]
 fn inject_each_supervisor_output_before_withdrawal() {
     let mut count = 0;
-    for site in (102..=108).chain(111..=133).chain(141..=163) {
+    for site in (102..=108)
+        .chain([165, 166])
+        .chain(111..=133)
+        .chain(141..=163)
+    {
         for level in [false, true] {
             for live in [false, true] {
                 for keep in [false, true] {
@@ -539,19 +548,17 @@ fn inject_each_supervisor_output_before_withdrawal() {
             }
         }
     }
-    assert_eq!(count, 424);
-    println!("Checked {count} stuck-output withdrawal/retry traces at 53 supervisor sites.");
+    assert_eq!(count, 440);
+    println!("Checked {count} stuck-output withdrawal/retry traces at 55 supervisor sites.");
 }
 #[test]
-fn shared_contact_fault_can_impersonate_a_single_pole() {
-    // A failed receiver just as the other contact closes can supply
-    // the missing vote. Opposite bias does not detect a lying receiver.
-    for (site, other) in [(102, 2), (103, 1)] {
+fn one_failed_receiver_cannot_replace_a_contact() {
+    for (site, other) in [(102, 2), (103, 1), (165, 2), (166, 1)] {
         let mut t = Trial::idle();
         t.forced = Some((site, true));
         t.keys(other);
         t.cross();
-        assert_eq!(t.command(LIVE).admitted, 9);
+        blocked(t.command(LIVE));
         blocked(t.keys(0));
     }
 }

@@ -18,7 +18,7 @@ struct Part {
     pin: [usize; 9],
     kind: Kind,
 }
-const NETS: usize = if cfg!(j4h) { 354 } else { 273 };
+const NETS: usize = if cfg!(j4h) { 357 } else { 273 };
 pub struct Circuit {
     parts: [Part; 165],
     ok: [usize; 2],

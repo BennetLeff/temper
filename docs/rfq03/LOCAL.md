@@ -1,6 +1,12 @@
-# RFQ 03 local review · through U740
+# RFQ 03 local review · through U746
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
+
+**19 December 2026 · [J4-H](j4h/README.md) adds a local hardware supervisor.** J11 represents a two-pole held control. Each request consumes its authorization, including an aborted start. The new [event tests](j4h/replay.txt) found no stale reuse across 27,930 transitions. J4-H requires different hardware and a new startup handshake. It shares sensors and ground and has no routed board. Do not connect the original boards or release manufacturing.
+
+The H exports matched at 1,947 pins. [ERC](j4h/erc.json) had no errors and 82 warnings. The [guard stress test](j4h/guard.txt) still found 375 admissions when shared inputs masked a trip. [Two short pulses](j4h/arm.txt) accumulated enough charge to cross the modeled arm threshold. The [host ID fixture](j4h/host/README.md) has no physical transport. It cannot stand in for the local supervisor. No powered tests or changes to owner firmware, original quote or baseline.
+
+## Earlier trials
 
 **19 December 2026 · [J4-G4](j4g/README.md) is a schematic experiment.** It checks both driver disable signals before reporting a grant and clears both guard memories on a watchdog trip. The [earlier J4-F layout](j4f/README.md) passed KiCad 10.0.4 DRC and parity. There is no G4 layout. External permissions and the arm source remain hypothetical. Shared false inputs can defeat the guard. Keep the actual boards disconnected and manufacturing on hold.
 

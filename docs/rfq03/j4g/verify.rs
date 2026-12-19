@@ -81,7 +81,7 @@ fn main() {
         Some("g_pass")
     );
     let (counts, nets) = if cfg!(j4h) {
-        ((604, 1933), 354)
+        ((608, 1947), 357)
     } else {
         ((473, 1438), 273)
     };
@@ -120,11 +120,11 @@ fn main() {
                 }
             }
         }
-        assert_eq!(n, 13);
+        assert_eq!(n, 14);
     }
     check("KiCad pin", &expected, &table("xml-pins.tsv"));
     if cfg!(j4h) {
-        println!("H matched 604 parts, 354 nets, 1933 endpoints and 13 explicit NC pins. TP101-103 removed.");
+        println!("H matched 608 parts, 357 nets, 1947 endpoints and 14 explicit NC pins. TP101-103 removed.");
     } else {
         println!("G matches frozen + F + 8 moves + 256 added pins. Both exports agree on 473 components, 273 nets, 1438 endpoints.");
     }

@@ -70,7 +70,7 @@
 -
      guard_tp104 = new GuardBoundary
      guard_tp104.designator = "TP104"
-@@ -2250,2 +2240,1059 @@
+@@ -2250,2 +2240,1090 @@
      guard_c212.p1 ~ V3V3
      guard_c212.p2 ~ SELV_GND
 +
@@ -146,13 +146,16 @@
 +    signal H_EN_FLOAT
 +    signal H_FEED_A
 +    signal H_FEED_B
++    signal H_KEY2_NC
 +    signal H_KEY_A
 +    signal H_KEY_B
 +    signal H_KEY_NC_A
 +    signal H_LDO_NC
 +    signal H_POWER_OK
 +    signal H_PRESS_A
++    signal H_PRESS_A2
 +    signal H_PRESS_B
++    signal H_PRESS_B2
 +    signal H_TARGET
 +    signal H_VCC
 +
@@ -782,8 +785,8 @@
 +
 +    sup_u144 = new DisOr
 +    sup_u144.designator = "U144"
-+    sup_u144.A ~ H_PRESS_A
-+    sup_u144.B ~ H_PRESS_B
++    sup_u144.A ~ H_PRESS_A2
++    sup_u144.B ~ H_PRESS_B2
 +    sup_u144.GND ~ SELV_GND
 +    sup_u144.Y ~ H_B_ANY
 +    sup_u144.VCC ~ H_VCC
@@ -796,8 +799,8 @@
 +
 +    sup_u145 = new AndGuard
 +    sup_u145.designator = "U145"
-+    sup_u145.A ~ H_PRESS_A
-+    sup_u145.B ~ H_PRESS_B
++    sup_u145.A ~ H_PRESS_A2
++    sup_u145.B ~ H_PRESS_B2
 +    sup_u145.GND ~ SELV_GND
 +    sup_u145.Y ~ H_B_BOTH
 +    sup_u145.VCC ~ H_VCC
@@ -1130,3 +1133,31 @@
 +    sup_c276.value = 100nF
 +    sup_c276.p1 ~ V3V3
 +    sup_c276.p2 ~ SELV_GND
++
++    sup_u165 = new Hot5SchmittBuffer
++    sup_u165.designator = "U165"
++    sup_u165.NC ~ H_KEY2_NC
++    sup_u165.A ~ H_KEY_A
++    sup_u165.GND ~ SELV_GND
++    sup_u165.Y ~ H_PRESS_A2
++    sup_u165.VCC ~ H_VCC
++
++    sup_c277 = new C100n0603
++    sup_c277.designator = "C277"
++    sup_c277.value = 100nF
++    sup_c277.p1 ~ H_VCC
++    sup_c277.p2 ~ SELV_GND
++
++    sup_u166 = new SchmittNandGuard
++    sup_u166.designator = "U166"
++    sup_u166.A ~ H_KEY_B
++    sup_u166.B ~ H_VCC
++    sup_u166.GND ~ SELV_GND
++    sup_u166.Y ~ H_PRESS_B2
++    sup_u166.VCC ~ H_VCC
++
++    sup_c278 = new C100n0603
++    sup_c278.designator = "C278"
++    sup_c278.value = 100nF
++    sup_c278.p1 ~ H_VCC
++    sup_c278.p2 ~ SELV_GND

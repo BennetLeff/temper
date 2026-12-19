@@ -7,3 +7,4 @@ rustc --edition 2021 -Dwarnings -O "$here/contacts.rs" -o contacts
 ./contacts >contacts.txt
 cmp "$here/contacts.txt" contacts.txt
 cat contacts.txt
+sh "$here/analog.sh"

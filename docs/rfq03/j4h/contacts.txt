@@ -1,7 +1,7 @@
-Checked 57 supply bypasses and the J11 bias network.
-Key mask 0. Shorted returns 0.4089 to 0.5923 V.
-Key mask 1. Shorted returns 2.4324 to 2.5037 V.
-Key mask 2. Shorted returns 0.0155 to 0.0291 V.
-Key mask 3. Shorted returns 0.3713 to 0.5017 V.
-2048 paired 3 V DC cases. Smallest static threshold margin 0.2477 V. No bridged case asserts both.
+Checked 59 supply bypasses and the J11 bias network.
+Key mask 0. Shorted returns 0.3262 to 0.6762 V.
+Key mask 1. Shorted returns 2.4142 to 2.5210 V.
+Key mask 2. Shorted returns 0.0124 to 0.0332 V.
+Key mask 3. Shorted returns 0.3686 to 0.5052 V.
+2048 paired 3 V DC cases. Smallest static threshold margin 0.1638 V. No bridged case asserts both.
 The rejected two-active-high trial gave 2.5000 V on both inputs from contact A alone.
