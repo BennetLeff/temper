@@ -33,7 +33,8 @@ impl Session {
         }
     }
     fn event(&mut self, clock: bool, mut i: Input, faults: &[Fault]) -> Seen {
-        let reset = !i.por || !i.clean || !self.alive || self.threshold;
+        i.clear_n = i.por && i.clean && self.alive && !self.threshold;
+        let reset = !i.clear_n;
         let old_ready = self.ready == 2;
         let previous_enable = self.latched && self.request;
         if reset {
@@ -141,7 +142,7 @@ fn mismatch_threshold_before_sense_returns() {
     assert!(!s.crossing(&[]).report && !s.grant);
 }
 #[test]
-fn watchdog_alone_does_not_consume_external_arm() {
+fn watchdog_alone_consumes_external_arm() {
     let mut s = Session::ready(true);
     assert!(s.request(&[]).report);
     s.alive = false;
@@ -150,8 +151,9 @@ fn watchdog_alone_does_not_consume_external_arm() {
     for clk in [false, true, false, true, false] {
         s.event(clk, IDLE, &[]);
     }
-    // Counterexample. No new external ARM or OK withdrawal.
-    assert_eq!(s.request(&[]).admitted, 9);
+    // Regression. G3 resumed here without a new ARM edge.
+    let r = s.request(&[]);
+    assert!(!r.report && r.admitted == 0 && !r.s.a && !r.s.b);
 }
 #[test]
 fn fresh_request_can_reuse_prior_arm() {

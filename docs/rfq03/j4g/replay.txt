@@ -1,0 +1,31 @@
+PASS: /Users/bennet/Desktop/temper/hardware/native21-stage15b/section.kicad_pcb
+SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
+69 pinned inputs checked. Identity only; not manufacturing or mains release.
+PASS: /Users/bennet/Desktop/temper/hardware/native21-stage15b/section.kicad_pcb
+SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
+69 pinned inputs checked. Identity only; not manufacturing or mains release.
+G schematic matches. ERC has zero errors and the same 83 warnings.
+Atopile 0.2.69 with telemetry disabled and Python socket guard verified.
+G matches frozen + F + 8 moves + 256 added pins. Both exports agree on 473 components, 273 nets, 1438 endpoints.
+Rejected 29 KiCad pin, 5 Atopile net and 1 resolved MPN mutations.
+XML gate evaluation agrees in 13500416 single-step cases.
+XML evaluator rejected a two-branch CLEAN bypass.
+
+running 7 tests
+test session::absent_arm_blocks_report_and_pwm_despite_grant ... ok
+test session::clean_trip_requires_new_arm ... ok
+test session::fresh_request_can_reuse_prior_arm ... ok
+test session::mismatch_threshold_before_sense_returns ... ok
+test session::qualified_start_then_trip_and_held_request ... ok
+test session::sense_returns_before_mismatch_threshold ... ok
+test session::watchdog_alone_consumes_external_arm ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS: /Users/bennet/Desktop/temper/hardware/native21-stage15b/section.kicad_pcb
+SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
+69 pinned inputs checked. Identity only; not manufacturing or mains release.
+PASS: /Users/bennet/Desktop/temper/hardware/native21-stage15b/section.kicad_pcb
+SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
+69 pinned inputs checked. Identity only; not manufacturing or mains release.
+G source, schematic and settled logic checks complete. No G board or release.

@@ -1,6 +1,6 @@
 # J4-F · 19 December 2026 · Mac layout experiment
 
-**Do not build or mate.** The original stage15b still supplies 15 V on J4.1. Only this disposable power-board design removes that connection. The later [G3 schematic](../j4g/README.md) has no layout. Never use this PCB as its matching board.
+**Do not build or mate.** The original stage15b still supplies 15 V on J4.1. Only this disposable power-board design removes that connection. The later [G4 schematic](../j4g/README.md) has no layout. Never use this PCB as its matching board.
 
 ## What changed
 

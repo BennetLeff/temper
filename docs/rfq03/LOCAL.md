@@ -1,8 +1,12 @@
-# RFQ 03 local review · through U734
+# RFQ 03 local review · through U740
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
 
-## 18 December 2026 · Current local result
+**19 December 2026 · [J4-G4](j4g/README.md) is a schematic experiment.** It checks both driver disable signals before reporting a grant and clears both guard memories on a watchdog trip. The [earlier J4-F layout](j4f/README.md) passed KiCad 10.0.4 DRC and parity. There is no G4 layout. External permissions and the arm source remain hypothetical. Shared false inputs can defeat the guard. Keep the actual boards disconnected and manufacturing on hold.
+
+The [Mac replay](j4g/replay.txt) matched 473 components, 273 nets and 1,438 pins. The XML circuit evaluation agreed in 13,500,416 cases. Of 20,480 simulated trip demands hidden by a shared input fault, 750 admitted a driver input. The [firmware checks](j4g/host/README.md) used temporary host copies. The earlier 97-suite review was not rerun.
+
+## 18 December 2026 · Earlier local result
 
 **J4-B is a separate power-board trial.** It preserves the unmodified R8-VIA controller. [The proposed interface](j4single/README.md) replaces the 15 V export with supervised feedback and requires two local clock edges before a fresh request. A stopped clock can still leave a window after the second edge. The local clock cannot expose an upstream monitor stuck healthy. The original stage15b pairing remains blocked.
 

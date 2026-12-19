@@ -47,7 +47,7 @@ impl Circuit {
                 continue;
             };
             let id: usize = id.parse().unwrap();
-            if !matches!(id, 1 | 2 | 22 | 23 | 51 | 56 | 57 | 65 | 74..=99) {
+            if !matches!(id, 1 | 2 | 22 | 23 | 51 | 56 | 57 | 58 | 65 | 74..=99) {
                 continue;
             }
             for p in 1..=8 {
@@ -55,7 +55,7 @@ impl Circuit {
                     parts[id].pin[p] = net;
                 }
             }
-            if matches!(id, 1 | 2 | 51 | 57 | 65) {
+            if matches!(id, 1 | 2 | 51 | 57 | 58 | 65) {
                 continue;
             }
             parts[id].kind = match fields.next().unwrap() {
@@ -87,6 +87,7 @@ impl Circuit {
         for k in 0..4 {
             w[self.j4[k]] = Some(force(f, RawPwm(k), i.pwm & (1 << k) != 0));
         }
+        w[pin(58, 4)] = Some(force(f, ClearN, i.clear_n));
         w[pin(57, 2)] = Some(force(f, Por, i.por));
         w[pin(51, 4)] = Some(force(f, Clean, i.clean));
         let grant = force(f, Grant, i.grant);

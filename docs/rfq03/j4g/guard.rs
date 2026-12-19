@@ -9,6 +9,7 @@ enum Node {
     Por,
     Arm,
     Clean,
+    ClearN,
     RequestSense,
     Grant,
     Bias,
@@ -60,6 +61,7 @@ struct Input {
     por: bool,
     strobe: bool,
     clean: bool,
+    clear_n: bool,
     permit: bool,
     grant: bool,
     bias_bad: bool,
@@ -71,6 +73,7 @@ const IDLE: Input = Input {
     por: true,
     strobe: false,
     clean: true,
+    clear_n: true,
     permit: false,
     grant: false,
     bias_bad: false,
@@ -133,7 +136,7 @@ fn step(prev: State, mut i: Input, f: &[Fault]) -> Seen {
     // Shared wires ahead of the two pairs of Schmitt buffers.
     let ok_a = force(f, OkA, i.ok_a);
     let ok_b = force(f, OkB, i.ok_b);
-    let health = force(f, Por, i.por) && force(f, Clean, i.clean);
+    let health = force(f, Por, i.por) && force(f, Clean, i.clean) && force(f, ClearN, i.clear_n);
     let valid = |branch: usize| {
         force(f, Buffer(2 * branch), ok_a)
             && force(f, Buffer(2 * branch + 1), ok_b)
@@ -185,6 +188,7 @@ fn nodes() -> Vec<Node> {
         Por,
         Arm,
         Clean,
+        ClearN,
         RequestSense,
         Grant,
         Bias,
@@ -242,7 +246,7 @@ fn sweep() {
         let mut count = 0;
         let mut blocked_high = 0;
         let f = fault.as_slice();
-        for w in 0_u32..(1 << 16) {
+        for w in 0_u32..(1 << 17) {
             let bit = |n: u32| w & (1 << n) != 0;
             let s = State {
                 a: bit(0),
@@ -259,14 +263,15 @@ fn sweep() {
                 permit: bit(9),
                 grant: bit(10),
                 bias_bad: bit(11),
-                pwm: (w >> 12) as u8,
+                pwm: ((w >> 12) & 15) as u8,
+                clear_n: bit(16),
             };
             let r = step(s, i, f);
             if let Some(c) = &circuit {
                 assert_eq!(c.simulate(s, i, f), r, "XML mismatch {fault:?} {s:?} {i:?}");
             }
             tests += 1;
-            let ok = i.ok_a && i.ok_b && i.por && i.clean;
+            let ok = i.ok_a && i.ok_b && i.por && i.clean && i.clear_n;
             let grant = force(f, Grant, i.grant);
             let blocked = !grant || !r.s.a || !r.s.b || r.dis != 0;
             blocked_high += usize::from(blocked && r.report);
@@ -308,7 +313,8 @@ fn sweep() {
                 let hidden = force(f, OkA, i.ok_a)
                     && force(f, OkB, i.ok_b)
                     && force(f, Por, i.por)
-                    && force(f, Clean, i.clean);
+                    && force(f, Clean, i.clean)
+                    && force(f, ClearN, i.clear_n);
                 if hidden {
                     missed += 1;
                 } else {
@@ -351,19 +357,25 @@ fn sweep() {
     }
     assert_eq!(
         admissions.iter().map(|x| x.0).collect::<Vec<_>>(),
-        [(OkA, true), (OkB, true), (Por, true), (Clean, true)]
+        [
+            (OkA, true),
+            (OkB, true),
+            (Por, true),
+            (Clean, true),
+            (ClearN, true)
+        ]
     );
     println!("{} forced sites x two levels plus control. {tests} single-step cases, {trips} demanded trip cases.",sites.len());
     println!("{} trips reach the guard. Zero admitted inputs. DIS-only loss {lost_a}, PWM-only loss {lost_b}.",trips-missed);
     println!("{retained} recovery steps, with the same external ARM level, high commands and persistent or removed fault. Zero admitted inputs.");
     assert_eq!(
         (dual, dual_faults, dual_stress, dual_admitted),
-        (101 * 16384, 100 * 16384, 101 * 256, 0)
+        (103 * 32768, 102 * 32768, 103 * 512, 0)
     );
     println!("Both OK inputs low subset {dual} total, {dual_faults} single forced, {} controls, {dual_admitted} admitted.",dual-dual_faults);
     println!("Within that subset {dual_stress} cases also present permit, grant and all four PWM high before node forcing.");
-    println!("Controls only, 65536 independent states. Grant-only return HIGH while blocked {old_blocked_high}. G3 zero. G3 asserted in {new_high} states.");
-    println!("G3 assertion with missing local grant or memory, or either DIS high, by fault {false_reports:?}.");
+    println!("Controls only, 131072 independent states. Grant-only return HIGH while blocked {old_blocked_high}. G4 zero. G4 asserted in {new_high} states.");
+    println!("G4 assertion with missing local grant or memory, or either DIS high, by fault {false_reports:?}.");
     println!(
         "Source indication before series resistors. No cable or U66 RC settling in this sweep."
     );
@@ -386,11 +398,11 @@ fn trace(label: &str, rows: &[(Input, &[Fault], [u8; 5])]) {
 }
 fn main() {
     println!(
-        "J4-G3 settled logic only. ARM samples stable inputs and pre-edge DIS. Clear dominates."
+        "J4-G4 settled logic only. ARM samples stable inputs and pre-edge DIS. Clear dominates."
     );
     println!("Raw permit, grant, clean, bias and PWM are independent stresses. No timing or switching inference.");
     sweep();
-    println!("Shared OK_A/B wires, CLEAN U51, POR U57, ARM U76, idle U87-89, DIS sense U90/91, request sense U92, ready U93.");
+    println!("Shared OK_A/B wires, CLEAN U51, POR U57, CLRN U58, ARM U76, idle U87-89, DIS sense U90/91, request sense U92, ready U93.");
     println!("Separate OK receivers U74/75 and U94/95, health U96/97, clears U77/78, FFs U79/80, DIS ORs U81/82, PWM gates U83-86. DIS pin faults are visible to healthy sense taps.");
     println!("Trace word = Q_A Q_B DISbits / PWMbits / admittedbits. Hex masks. DIS bits A,B and PWM HA,LA,HB,LB from LSB.");
     println!("Admitted means high driver input AND low DIS on its leg. No claim of actual voltage or energy.");
@@ -418,6 +430,13 @@ fn main() {
             },
         ),
         ("POR low", Input { por: false, ..HELD }),
+        (
+            "CLRN low",
+            Input {
+                clear_n: false,
+                ..HELD
+            },
+        ),
         (
             "Both OK low",
             Input {

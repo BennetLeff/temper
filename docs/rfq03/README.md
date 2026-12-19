@@ -1,10 +1,12 @@
-# Temper RFQ 03 decision log · U27–U734
+# Temper RFQ 03 decision log · U27–U740
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
 **Review started 16 December 2026 Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
+
+**19 December 2026 · [J4-G4](j4g/README.md) is a schematic experiment.** It checks both driver disable signals before reporting a grant and clears both guard memories on a watchdog trip. The [earlier J4-F layout](j4f/README.md) passed KiCad 10.0.4 DRC and parity. There is no G4 layout. External permissions and the arm source remain hypothetical. Shared false inputs can defeat the guard. Keep the actual boards disconnected and manufacturing on hold.
 
 **J4-B is a separate power-board trial.** It preserves the unmodified R8-VIA controller. [The proposed interface](j4single/README.md) replaces the 15 V export with supervised feedback and requires two local clock edges before a fresh request. A stopped clock can still leave a window after the second edge. The local clock cannot expose an upstream monitor stuck healthy. The original stage15b pairing remains blocked.
 
@@ -850,6 +852,12 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U732 · Test loss and restart | [Visit 36 reachable states](j4single/edges.rs). | All 4,608 transitions obeyed the settled model. A clock stopping after edge two can still leave a window before timeout. Hold and reset timing remain unmeasured. |
 | U733 · Try post-request qualification | [Count two more falls only in software](j4single/edges.txt). | Stops before the request are rejected. A later burst can pass and 5,929 timing samples exceed the remaining receiver budget. Keep this extra counter out of the board trial. |
 | U734 · Verify the revised board | [Run full headless DRC and parity](j4single/j4-b-drc.json) and [compare ERC](j4single/b-erc.rpt). | No DRC findings, opens or parity differences under the five existing ignores. ERC has zero errors and 68 warnings. Keep manufacture and powered work blocked. |
+| U735 · Recover the Mac design | [Rebuild J4-F](j4f/README.md) and compare the [Atopile delta](j4fowner/delta.tsv) with the schematic and PCB. | All 1,182 endpoints matched. The cleaned study board passed DRC and parity with five inherited ignores. ERC has 71 warnings and no errors. |
+| U736 · Separate the two vetoes | [Add the second counter and distinct DIS and PWM memories](j4g/parts.tsv). | The first G trial at b1c276ce4 re-enabled after bias recovery. The original J4 pinout cannot supply the new supervisor signals. |
+| U737 · Retain a local trip | [Check the gate connections](j4g/schematic_logic.rs) after splitting the OK receivers and adding CLEAN to both clears. | G2 at c6a2b7f98 blocked the observed CLEAN restart. The old feedback could still indicate a grant with a downstream veto. |
+| U738 · Observe both disable pins | [Gate the local return](j4g/source.patch) with U98/U99 and [test event order](j4g/session.rs). | G3 at c6b73c1ac rejected a vetoed grant in the control model. A watchdog timeout still left the arm reusable. A delayed observation can precede or follow the mismatch threshold. |
+| U739 · Reset on watchdog loss | [Connect U58 to both health gates](j4g/README.md) and [replay the exports](j4g/replay.txt). | G4 blocked the timeout restart. The [fault sweep](j4g/guard.txt) still found 750 admissions under shared input faults. No board, independent supervisor or power-stage validation exists for G4. |
+| U740 · Test startup refusal | [Replay the pinned host firmware](j4g/host/README.md) with a temporary latching change. | Both 39-test suites and both 24-case scenario sets passed with five revised trial expectations. A false high on rise and loss after the read remain open. No owner firmware edits. |
 
 ## Revision identities
 

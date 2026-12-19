@@ -24,8 +24,10 @@ U78.3 v3v3
 U90.2 leg_b-driver_dis
 U91.2 leg_a-driver_dis
 U93.6 v3v3
-U96.2 v3v3
-U97.2 v3v3
+U96.3 v3v3
+U97.3 v3v3
+U96.6 v3v3
+U97.6 v3v3
 U77.6 j4_por
 U78.6 j4_por
 U78.1 g_ok_a
@@ -50,4 +52,4 @@ sed '/^U81[[:space:]]/s/1G32/1G08/' good-parts >new.tsv
 reject 'resolved part U81'
 mv good-parts new.tsv
 ./verify >/dev/null
-echo 'Rejected 27 KiCad pin, 5 Atopile net and 1 resolved MPN mutations.'
+echo 'Rejected 29 KiCad pin, 5 Atopile net and 1 resolved MPN mutations.'

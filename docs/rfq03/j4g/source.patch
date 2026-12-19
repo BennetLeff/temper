@@ -115,7 +115,7 @@
 +    j4_report_and.B ~ G_FEEDBACK_EN
      j4_report_and.GND ~ SELV_GND
      j4_report_and.Y ~ J4_DRIVE
-@@ -1676,2 +1722,528 @@
+@@ -1676,2 +1722,530 @@
      c_bias_flt_vcc.designator = "C144"
      u_bias_flt.designator = "U40"
 +
@@ -554,7 +554,7 @@
 +    guard_tp106.port ~ SELV_GND
 +
 +    # G2. Independent local input buffers and two health gates.
-+    # Each asynchronous clear now sees J4_CLEAN throughout the session.
++    # G4. Each asynchronous clear sees CLEAN, POR and the watchdog reset.
 +
 +    guard_u94 = new Hot5SchmittBuffer
 +    guard_u94.designator = "U94"
@@ -584,10 +584,11 @@
 +    guard_c208.p1 ~ V3V3
 +    guard_c208.p2 ~ SELV_GND
 +
-+    guard_u96 = new AndGuard
++    guard_u96 = new And3Guard
 +    guard_u96.designator = "U96"
 +    guard_u96.A ~ J4_POR
 +    guard_u96.B ~ J4_CLEAN
++    guard_u96.C ~ J4_CLRN
 +    guard_u96.GND ~ SELV_GND
 +    guard_u96.Y ~ G_HEALTH_A
 +    guard_u96.VCC ~ V3V3
@@ -598,10 +599,11 @@
 +    guard_c209.p1 ~ V3V3
 +    guard_c209.p2 ~ SELV_GND
 +
-+    guard_u97 = new AndGuard
++    guard_u97 = new And3Guard
 +    guard_u97.designator = "U97"
 +    guard_u97.A ~ J4_POR
 +    guard_u97.B ~ J4_CLEAN
++    guard_u97.C ~ J4_CLRN
 +    guard_u97.GND ~ SELV_GND
 +    guard_u97.Y ~ G_HEALTH_B
 +    guard_u97.VCC ~ V3V3

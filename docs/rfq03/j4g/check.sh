@@ -47,7 +47,7 @@ rustc -Dwarnings --edition 2021 -O "$here/guard.rs" -o guard
 cmp "$here/guard.txt" guard.txt
 # Prove the schematic evaluator itself detects loss of the CLEAN veto.
 cp xml-pins.tsv pins.orig
-awk -F '	' 'BEGIN {OFS=FS} $1=="U96.2" || $1=="U97.2" {$2="j4_por"} {print}' pins.orig >xml-pins.tsv
+awk -F '	' 'BEGIN {OFS=FS} $1=="U96.3" || $1=="U97.3" {$2="j4_por"} {print}' pins.orig >xml-pins.tsv
 if ./guard --xml >failure 2>&1; then echo "Missed CLEAN bypass" >&2; exit 1; fi
 grep -q 'XML mismatch' failure
 mv pins.orig xml-pins.tsv
