@@ -1,0 +1,492 @@
+--- a/elec/src/parts.ato
++++ b/elec/src/parts.ato
+@@ -888,2 +888,10 @@
+     signal p3 ~ pin 3
+     signal p4 ~ pin 4
++
++component ArmStatus:
++    designator_prefix = "J"
++    mpn = "B2B-XH-A(LF)(SN)"
++    manufacturer = "JST"
++    footprint = "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
++    signal p1 ~ pin 1
++    signal p2 ~ pin 2
+--- a/elec/src/power_stage_120v.ato
++++ b/elec/src/power_stage_120v.ato
+@@ -1,2 +1,3 @@
++from "parts.ato" import ArmStatus
+ from "parts.ato" import SupervisorSupply, SupervisorContact
+ # 120 V full-bridge induction power stage (single board).
+@@ -310,5 +311,4 @@
+     signal G_ARM_IN
+     signal G_ARM_NC
+-    signal G_A_NC
+     signal G_B_NC
+     signal G_CLEAR_A
+@@ -331,4 +331,37 @@
+     signal G_OK_B_NC
+     signal G_PASS
++    signal I_A1
++    signal I_A1_NC
++    signal I_A2
++    signal I_A2_NC
++    signal I_A3
++    signal I_A3_NC
++    signal I_ALIVE
++    signal I_ARMED
++    signal I_B1
++    signal I_B1_NC
++    signal I_B2
++    signal I_B2_NC
++    signal I_B3
++    signal I_B3_NC
++    signal I_CLOCK_OK
++    signal I_CX
++    signal I_DIS_RELEASED
++    signal I_FIRST_B
++    signal I_HEALTH
++    signal I_OK_A
++    signal I_OK_B
++    signal I_ONLINE_B
++    signal I_OSC
++    signal I_OSC_RC
++    signal I_RESET_A
++    signal I_RESET_B
++    signal I_RX
++    signal I_SECOND_B
++    signal I_STABLE_A
++    signal I_STABLE_A_NC
++    signal I_STABLE_B
++    signal I_STABLE_B_NC
++    signal I_STATUS
+     signal H_MASK_READY
+     signal G_READY
+@@ -1869,5 +1902,5 @@
+     guard_u78.GND ~ SELV_GND
+     guard_u78.B ~ G_OK_B2
+-    guard_u78.Y ~ G_CLEAR_B
++    guard_u78.Y ~ I_FIRST_B
+     guard_u78.VCC ~ V3V3
+     guard_u78.C ~ G_HEALTH_B
+@@ -1885,5 +1918,5 @@
+     guard_u79.Q_N ~ G_INHIBIT
+     guard_u79.GND ~ SELV_GND
+-    guard_u79.Q ~ G_A_NC
++    guard_u79.Q ~ I_DIS_RELEASED
+     guard_u79.CLR_N ~ G_CLEAR_A
+     guard_u79.PRE_N ~ V3V3
+@@ -2484,6 +2517,6 @@
+     sup_u108 = new AndGuard
+     sup_u108.designator = "U108"
+-    sup_u108.A ~ G_OK_A_IN
+-    sup_u108.B ~ G_OK_B_IN
++    sup_u108.A ~ I_STABLE_A
++    sup_u108.B ~ I_STABLE_B
+     sup_u108.GND ~ SELV_GND
+     sup_u108.Y ~ H_CLOCK_SRC
+@@ -2501,10 +2534,4 @@
+     sup_r171.p1 ~ H_CLOCK_SRC
+     sup_r171.p2 ~ G_ARM_IN
+-
+-    sup_c223 = new C100n0603
+-    sup_c223.designator = "C223"
+-    sup_c223.value = 100nF
+-    sup_c223.p1 ~ G_ARM_IN
+-    sup_c223.p2 ~ SELV_GND
+-
++
+     sup_u110 = new PowerResetGuard
+@@ -2813,7 +2840,7 @@
+     sup_r173.p2 ~ H_A_WINDOW_RX
+-
++
+-    sup_c244 = new C100n0603
++    sup_c244 = new C1u0805
+     sup_c244.designator = "C244"
+-    sup_c244.value = 100nF
++    sup_c244.value = 1uF
+     sup_c244.p1 ~ H_A_WINDOW_CX
+     sup_c244.p2 ~ H_A_WINDOW_RX
+@@ -2939,5 +2966,5 @@
+     sup_u143.designator = "U143"
+     sup_u143.A ~ H_B_SAFE
+-    sup_u143.B ~ H_B_ONLINE
++    sup_u143.B ~ I_ONLINE_B
+     sup_u143.GND ~ SELV_GND
+     sup_u143.Y ~ H_B_HEALTH
+@@ -3199,7 +3226,7 @@
+     sup_r175.p2 ~ H_B_WINDOW_RX
+-
++
+-    sup_c270 = new C100n0603
++    sup_c270 = new C1u0805
+     sup_c270.designator = "C270"
+-    sup_c270.value = 100nF
++    sup_c270.value = 1uF
+     sup_c270.p1 ~ H_B_WINDOW_CX
+     sup_c270.p2 ~ H_B_WINDOW_RX
+@@ -3328,2 +3355,364 @@
+     sup_c278.p1 ~ H_VCC
+     sup_c278.p2 ~ SELV_GND
++
++    # J4-I. Parallel trip evidence, two cleared sampling chains and a separate status output.
++
++    trip_u167 = new And3Guard
++    trip_u167.designator = "U167"
++    trip_u167.A ~ H_A_AUTH
++    trip_u167.GND ~ SELV_GND
++    trip_u167.B ~ H_A_BOTH
++    trip_u167.Y ~ I_OK_A
++    trip_u167.VCC ~ H_VCC
++    trip_u167.C ~ H_A_LIVE
++
++    trip_c279 = new C100n0603
++    trip_c279.designator = "C279"
++    trip_c279.value = 100nF
++    trip_c279.p1 ~ H_VCC
++    trip_c279.p2 ~ SELV_GND
++
++    trip_r177 = new R10k0603
++    trip_r177.designator = "R177"
++    trip_r177.value = 10kohm
++    trip_r177.p1 ~ I_OK_A
++    trip_r177.p2 ~ SELV_GND
++
++    trip_u168 = new And3Guard
++    trip_u168.designator = "U168"
++    trip_u168.A ~ H_B_AUTH
++    trip_u168.GND ~ SELV_GND
++    trip_u168.B ~ H_B_BOTH
++    trip_u168.Y ~ I_OK_B
++    trip_u168.VCC ~ H_VCC
++    trip_u168.C ~ H_B_LIVE
++
++    trip_c280 = new C100n0603
++    trip_c280.designator = "C280"
++    trip_c280.value = 100nF
++    trip_c280.p1 ~ H_VCC
++    trip_c280.p2 ~ SELV_GND
++
++    trip_r178 = new R10k0603
++    trip_r178.designator = "R178"
++    trip_r178.value = 10kohm
++    trip_r178.p1 ~ I_OK_B
++    trip_r178.p2 ~ SELV_GND
++
++    trip_u169 = new OneShotGuard
++    trip_u169.designator = "U169"
++    trip_u169.A ~ J4_CLK
++    trip_u169.B ~ V3V3
++    trip_u169.CLR_N ~ H_AGGREGATE_OK
++    trip_u169.GND ~ SELV_GND
++    trip_u169.Q ~ I_ALIVE
++    trip_u169.CEXT ~ I_CX
++    trip_u169.REXT ~ I_RX
++    trip_u169.VCC ~ V3V3
++
++    trip_c281 = new C100n0603
++    trip_c281.designator = "C281"
++    trip_c281.value = 100nF
++    trip_c281.p1 ~ V3V3
++    trip_c281.p2 ~ SELV_GND
++
++    trip_r179 = new R100k0603
++    trip_r179.designator = "R179"
++    trip_r179.value = 100kohm
++    trip_r179.p1 ~ V3V3
++    trip_r179.p2 ~ I_RX
++
++    trip_c298 = new C1nC0G0603
++    trip_c298.designator = "C298"
++    trip_c298.value = 1nF
++    trip_c298.p1 ~ I_CX
++    trip_c298.p2 ~ I_RX
++
++    trip_u170 = new And3Guard
++    trip_u170.designator = "U170"
++    trip_u170.A ~ J4_ALIVE
++    trip_u170.GND ~ SELV_GND
++    trip_u170.B ~ J4_OK
++    trip_u170.Y ~ I_CLOCK_OK
++    trip_u170.VCC ~ V3V3
++    trip_u170.C ~ I_ALIVE
++
++    trip_c282 = new C100n0603
++    trip_c282.designator = "C282"
++    trip_c282.value = 100nF
++    trip_c282.p1 ~ V3V3
++    trip_c282.p2 ~ SELV_GND
++
++    trip_u171 = new And3Guard
++    trip_u171.designator = "U171"
++    trip_u171.A ~ H_TARGET
++    trip_u171.GND ~ SELV_GND
++    trip_u171.B ~ H_AGGREGATE_OK
++    trip_u171.Y ~ I_HEALTH
++    trip_u171.VCC ~ V3V3
++    trip_u171.C ~ I_CLOCK_OK
++
++    trip_c283 = new C100n0603
++    trip_c283.designator = "C283"
++    trip_c283.value = 100nF
++    trip_c283.p1 ~ V3V3
++    trip_c283.p2 ~ SELV_GND
++
++    trip_u172 = new And3Guard
++    trip_u172.designator = "U172"
++    trip_u172.A ~ I_OK_A
++    trip_u172.GND ~ SELV_GND
++    trip_u172.B ~ I_OK_B
++    trip_u172.Y ~ I_SECOND_B
++    trip_u172.VCC ~ V3V3
++    trip_u172.C ~ I_HEALTH
++
++    trip_c284 = new C100n0603
++    trip_c284.designator = "C284"
++    trip_c284.value = 100nF
++    trip_c284.p1 ~ V3V3
++    trip_c284.p2 ~ SELV_GND
++
++    trip_u173 = new AndGuard
++    trip_u173.designator = "U173"
++    trip_u173.A ~ I_FIRST_B
++    trip_u173.B ~ I_SECOND_B
++    trip_u173.GND ~ SELV_GND
++    trip_u173.Y ~ G_CLEAR_B
++    trip_u173.VCC ~ V3V3
++
++    trip_c285 = new C100n0603
++    trip_c285.designator = "C285"
++    trip_c285.value = 100nF
++    trip_c285.p1 ~ V3V3
++    trip_c285.p2 ~ SELV_GND
++
++    trip_u174 = new AndGuard
++    trip_u174.designator = "U174"
++    trip_u174.A ~ H_B_ONLINE
++    trip_u174.B ~ I_HEALTH
++    trip_u174.GND ~ SELV_GND
++    trip_u174.Y ~ I_ONLINE_B
++    trip_u174.VCC ~ H_VCC
++
++    trip_c286 = new C100n0603
++    trip_c286.designator = "C286"
++    trip_c286.value = 100nF
++    trip_c286.p1 ~ H_VCC
++    trip_c286.p2 ~ SELV_GND
++
++    trip_u175 = new SchmittNandGuard
++    trip_u175.designator = "U175"
++    trip_u175.A ~ V3V3
++    trip_u175.B ~ I_OSC_RC
++    trip_u175.GND ~ SELV_GND
++    trip_u175.Y ~ I_OSC
++    trip_u175.VCC ~ V3V3
++
++    trip_c287 = new C100n0603
++    trip_c287.designator = "C287"
++    trip_c287.value = 100nF
++    trip_c287.p1 ~ V3V3
++    trip_c287.p2 ~ SELV_GND
++
++    trip_r180 = new R10k0603
++    trip_r180.designator = "R180"
++    trip_r180.value = 10kohm
++    trip_r180.p1 ~ I_OSC
++    trip_r180.p2 ~ I_OSC_RC
++
++    trip_c299 = new C100n0603
++    trip_c299.designator = "C299"
++    trip_c299.value = 100nF
++    trip_c299.p1 ~ I_OSC_RC
++    trip_c299.p2 ~ SELV_GND
++
++    trip_u176 = new LatchGuard
++    trip_u176.designator = "U176"
++    trip_u176.CLK ~ I_OSC
++    trip_u176.D ~ V3V3
++    trip_u176.Q_N ~ I_A1_NC
++    trip_u176.GND ~ SELV_GND
++    trip_u176.Q ~ I_A1
++    trip_u176.CLR_N ~ I_RESET_A
++    trip_u176.PRE_N ~ V3V3
++    trip_u176.VCC ~ V3V3
++
++    trip_c288 = new C100n0603
++    trip_c288.designator = "C288"
++    trip_c288.value = 100nF
++    trip_c288.p1 ~ V3V3
++    trip_c288.p2 ~ SELV_GND
++
++    trip_u177 = new LatchGuard
++    trip_u177.designator = "U177"
++    trip_u177.CLK ~ I_OSC
++    trip_u177.D ~ I_A1
++    trip_u177.Q_N ~ I_A2_NC
++    trip_u177.GND ~ SELV_GND
++    trip_u177.Q ~ I_A2
++    trip_u177.CLR_N ~ I_RESET_A
++    trip_u177.PRE_N ~ V3V3
++    trip_u177.VCC ~ V3V3
++
++    trip_c289 = new C100n0603
++    trip_c289.designator = "C289"
++    trip_c289.value = 100nF
++    trip_c289.p1 ~ V3V3
++    trip_c289.p2 ~ SELV_GND
++
++    trip_u178 = new LatchGuard
++    trip_u178.designator = "U178"
++    trip_u178.CLK ~ I_OSC
++    trip_u178.D ~ I_A2
++    trip_u178.Q_N ~ I_A3_NC
++    trip_u178.GND ~ SELV_GND
++    trip_u178.Q ~ I_A3
++    trip_u178.CLR_N ~ I_RESET_A
++    trip_u178.PRE_N ~ V3V3
++    trip_u178.VCC ~ V3V3
++
++    trip_c290 = new C100n0603
++    trip_c290.designator = "C290"
++    trip_c290.value = 100nF
++    trip_c290.p1 ~ V3V3
++    trip_c290.p2 ~ SELV_GND
++
++    trip_u179 = new LatchGuard
++    trip_u179.designator = "U179"
++    trip_u179.CLK ~ I_OSC
++    trip_u179.D ~ I_A3
++    trip_u179.Q_N ~ I_STABLE_A_NC
++    trip_u179.GND ~ SELV_GND
++    trip_u179.Q ~ I_STABLE_A
++    trip_u179.CLR_N ~ I_RESET_A
++    trip_u179.PRE_N ~ V3V3
++    trip_u179.VCC ~ V3V3
++
++    trip_c291 = new C100n0603
++    trip_c291.designator = "C291"
++    trip_c291.value = 100nF
++    trip_c291.p1 ~ V3V3
++    trip_c291.p2 ~ SELV_GND
++
++    trip_u180 = new LatchGuard
++    trip_u180.designator = "U180"
++    trip_u180.CLK ~ I_OSC
++    trip_u180.D ~ V3V3
++    trip_u180.Q_N ~ I_B1_NC
++    trip_u180.GND ~ SELV_GND
++    trip_u180.Q ~ I_B1
++    trip_u180.CLR_N ~ I_RESET_B
++    trip_u180.PRE_N ~ V3V3
++    trip_u180.VCC ~ V3V3
++
++    trip_c292 = new C100n0603
++    trip_c292.designator = "C292"
++    trip_c292.value = 100nF
++    trip_c292.p1 ~ V3V3
++    trip_c292.p2 ~ SELV_GND
++
++    trip_u181 = new LatchGuard
++    trip_u181.designator = "U181"
++    trip_u181.CLK ~ I_OSC
++    trip_u181.D ~ I_B1
++    trip_u181.Q_N ~ I_B2_NC
++    trip_u181.GND ~ SELV_GND
++    trip_u181.Q ~ I_B2
++    trip_u181.CLR_N ~ I_RESET_B
++    trip_u181.PRE_N ~ V3V3
++    trip_u181.VCC ~ V3V3
++
++    trip_c293 = new C100n0603
++    trip_c293.designator = "C293"
++    trip_c293.value = 100nF
++    trip_c293.p1 ~ V3V3
++    trip_c293.p2 ~ SELV_GND
++
++    trip_u182 = new LatchGuard
++    trip_u182.designator = "U182"
++    trip_u182.CLK ~ I_OSC
++    trip_u182.D ~ I_B2
++    trip_u182.Q_N ~ I_B3_NC
++    trip_u182.GND ~ SELV_GND
++    trip_u182.Q ~ I_B3
++    trip_u182.CLR_N ~ I_RESET_B
++    trip_u182.PRE_N ~ V3V3
++    trip_u182.VCC ~ V3V3
++
++    trip_c294 = new C100n0603
++    trip_c294.designator = "C294"
++    trip_c294.value = 100nF
++    trip_c294.p1 ~ V3V3
++    trip_c294.p2 ~ SELV_GND
++
++    trip_u183 = new LatchGuard
++    trip_u183.designator = "U183"
++    trip_u183.CLK ~ I_OSC
++    trip_u183.D ~ I_B3
++    trip_u183.Q_N ~ I_STABLE_B_NC
++    trip_u183.GND ~ SELV_GND
++    trip_u183.Q ~ I_STABLE_B
++    trip_u183.CLR_N ~ I_RESET_B
++    trip_u183.PRE_N ~ V3V3
++    trip_u183.VCC ~ V3V3
++
++    trip_c295 = new C100n0603
++    trip_c295.designator = "C295"
++    trip_c295.value = 100nF
++    trip_c295.p1 ~ V3V3
++    trip_c295.p2 ~ SELV_GND
++
++    trip_u184 = new And3Guard
++    trip_u184.designator = "U184"
++    trip_u184.A ~ I_DIS_RELEASED
++    trip_u184.GND ~ SELV_GND
++    trip_u184.B ~ H_MASK_READY
++    trip_u184.Y ~ I_ARMED
++    trip_u184.VCC ~ V3V3
++    trip_u184.C ~ G_ARM
++
++    trip_c296 = new C100n0603
++    trip_c296.designator = "C296"
++    trip_c296.value = 100nF
++    trip_c296.p1 ~ V3V3
++    trip_c296.p2 ~ SELV_GND
++
++    trip_u185 = new AndGuard
++    trip_u185.designator = "U185"
++    trip_u185.A ~ G_CLEAR_A
++    trip_u185.B ~ G_CLEAR_B
++    trip_u185.GND ~ SELV_GND
++    trip_u185.Y ~ I_RESET_A
++    trip_u185.VCC ~ V3V3
++
++    trip_c300 = new C100n0603
++    trip_c300.designator = "C300"
++    trip_c300.value = 100nF
++    trip_c300.p1 ~ V3V3
++    trip_c300.p2 ~ SELV_GND
++
++    trip_u186 = new AndGuard
++    trip_u186.designator = "U186"
++    trip_u186.A ~ G_CLEAR_A
++    trip_u186.B ~ G_CLEAR_B
++    trip_u186.GND ~ SELV_GND
++    trip_u186.Y ~ I_RESET_B
++    trip_u186.VCC ~ V3V3
++
++    trip_c301 = new C100n0603
++    trip_c301.designator = "C301"
++    trip_c301.value = 100nF
++    trip_c301.p1 ~ V3V3
++    trip_c301.p2 ~ SELV_GND
++
++    trip_r181 = new R330R0603
++    trip_r181.designator = "R181"
++    trip_r181.value = 330ohm
++    trip_r181.p1 ~ I_ARMED
++    trip_r181.p2 ~ I_STATUS
++
++    trip_j12 = new ArmStatus
++    trip_j12.designator = "J12"
++    trip_j12.p1 ~ I_STATUS
++    trip_j12.p2 ~ SELV_GND

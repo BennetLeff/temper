@@ -18,9 +18,15 @@ struct Part {
     pin: [usize; 9],
     kind: Kind,
 }
-const NETS: usize = if cfg!(j4h) { 357 } else { 273 };
+const NETS: usize = if cfg!(j4i) {
+    389
+} else if cfg!(j4h) {
+    357
+} else {
+    273
+};
 pub struct Circuit {
-    parts: [Part; 165],
+    parts: [Part; 185],
     ok: [usize; 2],
     arm: usize,
     j4: [usize; 5],
@@ -40,7 +46,7 @@ impl Circuit {
         let mut parts = [Part {
             pin: [usize::MAX; 9],
             kind: Kind::Boundary,
-        }; 165];
+        }; 185];
         for line in fs::read_to_string("xml-parts.tsv").unwrap().lines() {
             let mut fields = line.split('\t');
             let r = fields.next().unwrap();
@@ -49,6 +55,7 @@ impl Circuit {
             };
             let id: usize = id.parse().unwrap();
             if !(cfg!(j4h) && matches!(id, 59 | 68 | 164))
+                && !(cfg!(j4i) && matches!(id, 171..=173))
                 && !matches!(id, 1 | 2 | 22 | 23 | 51 | 56 | 57 | 58 | 65 | 74..=99)
             {
                 continue;
@@ -127,6 +134,25 @@ impl Circuit {
             (92, RequestSense),
         ] {
             gate(&mut w, u, site);
+        }
+        #[cfg(j4i)]
+        {
+            // U167, U168, U101, U106 and U170 boundary observations.
+            for (k, (u, p, v)) in [
+                (172, 1, i.ok_a),
+                (172, 3, i.ok_b),
+                (171, 1, i.por),
+                (171, 3, i.clean),
+                (171, 6, i.clear_n),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                w[pin(u, p)] = Some(force(f, Witness(k), v));
+            }
+            for u in 171..=173 {
+                gate(&mut w, u, Witness(u - 166));
+            }
         }
         let mut q = [previous.a, previous.b];
         let mut clk = [false; 2];

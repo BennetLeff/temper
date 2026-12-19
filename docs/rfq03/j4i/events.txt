@@ -1,0 +1,19 @@
+running 15 tests
+test supervisor::block_grant_fault_before_command ... ok
+test supervisor::both_open_and_quiet_then_new_press_required ... ok
+test supervisor::consume_normal_and_aborted_requests ... ok
+test supervisor::expire_one_channel_with_one_stuck_approval ... ok
+test supervisor::explore_authorization_history ... Reachable states 1106. Edges 15484, with 765 request withdrawals and 34 active outcomes.
+ok
+test supervisor::extra_output_withdrawal ... ok
+test supervisor::failed_u58_cannot_hide_heartbeat_or_ok_loss ... ok
+test supervisor::held_at_boot_or_active_pwm_denied ... ok
+test supervisor::inject_each_supervisor_output_before_withdrawal ... Checked 440 stuck-output withdrawal/retry traces at 55 supervisor sites.
+ok
+test supervisor::loss_of_grant_before_window_expiry_is_latched ... ok
+test supervisor::loss_then_recovery_cannot_reuse_held_press ... ok
+test supervisor::one_failed_receiver_cannot_replace_a_contact ... ok
+test supervisor::one_stuck_channel_does_not_allow_reuse ... ok
+test supervisor::status_only_after_four_edges_and_through_grant ... ok
+test supervisor::timeout_stale_clock_and_late_second_pole ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out

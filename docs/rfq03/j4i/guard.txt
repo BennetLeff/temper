@@ -1,0 +1,11 @@
+I guard boundary. Paired observations track the same demand before single output forcing.
+Common-source control forcing both observations high admits [75, 75, 75, 75, 75] for OK_A, OK_B, POR, CLEAN and CLRN.
+62 forced sites x two levels plus control. 16384000 single-step cases, 15872000 demanded trip cases.
+15872000 trips reach the guard. Zero admitted inputs. DIS-only loss 588672, PWM-only loss 1216688.
+31744000 recovery steps, with the same external ARM level, high commands and persistent or removed fault. Zero admitted inputs.
+Both OK inputs low subset 4096000 total, 4063232 single forced, 32768 controls, 0 admitted.
+Within that subset 64000 cases also present permit, grant and all four PWM high before node forcing.
+Controls only, 131072 independent states. Grant-only return HIGH while blocked 65456. I zero. I asserted in 80 states.
+I assertion while a grant, command or memory was missing or either DIS was high [((NotQA, false), 112), ((DisOk, true), 304), ((FeedbackEn, true), 65456), ((Report, true), 130992), ((PassGate, true), 304)].
+Source indication before series resistors. No cable or U66 RC settling in this sweep.
+0 trip cases masked by a shared input fault. Cases admitting at least one input [].

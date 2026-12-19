@@ -40,7 +40,7 @@ def append_sheet(s, lib, sch, rows, root, uid, insert, offset=0):
             )
             sym += f'(pin {typ} line (at {dx:.4f} {dy:.4f} {0 if left else 180}) (length 2.54) (name "{pin}" (effects (font (size 1.016 1.016)))) (number "{j + 1}" (effects (font (size 1.016 1.016)))))\n'
             inst += f'(pin "{j + 1}" (uuid "{uid(ref + "/pin/" + str(j))}"))'
-            if n.startswith("h_") and n.endswith(("_nc", "_float", "_spent", "_nc_a")):
+            if n.startswith(("h_", "i_")) and n.endswith(("_nc", "_float", "_spent", "_nc_a")):
                 items.append(f'(no_connect (at {cx + dx:.4f} {cy - dy:.4f}) (uuid "{uid(ref + "/nc/" + str(j))}"))')
                 continue
             items.append(

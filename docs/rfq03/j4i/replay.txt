@@ -1,0 +1,50 @@
+PASS: /Users/bennet/Desktop/temper/hardware/native21-stage15b/section.kicad_pcb
+SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
+69 pinned inputs checked. Identity only; not manufacturing or mains release.
+PASS: /Users/bennet/Desktop/temper/hardware/native21-stage15b/section.kicad_pcb
+SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
+69 pinned inputs checked. Identity only; not manufacturing or mains release.
+I schematic hashes match. ERC has zero errors and the same 81 warnings.
+Atopile 0.2.69 with telemetry disabled and Python socket guard verified.
+I matched 655 parts, 389 nets, 2134 endpoints and 22 explicit NC pins. C223 removed.
+Rejected 86 KiCad pin, 8 Atopile net and 1 resolved MPN mutations.
+XML gate evaluation agrees in 16384000 single-step cases.
+XML evaluator rejected a two-branch CLEAN bypass.
+
+running 15 tests
+test supervisor::block_grant_fault_before_command ... ok
+test supervisor::both_open_and_quiet_then_new_press_required ... ok
+test supervisor::consume_normal_and_aborted_requests ... ok
+test supervisor::expire_one_channel_with_one_stuck_approval ... ok
+test supervisor::explore_authorization_history ... Reachable states 1106. Edges 15484, with 765 request withdrawals and 34 active outcomes.
+ok
+test supervisor::extra_output_withdrawal ... ok
+test supervisor::failed_u58_cannot_hide_heartbeat_or_ok_loss ... ok
+test supervisor::held_at_boot_or_active_pwm_denied ... ok
+test supervisor::inject_each_supervisor_output_before_withdrawal ... Checked 440 stuck-output withdrawal/retry traces at 55 supervisor sites.
+ok
+test supervisor::loss_of_grant_before_window_expiry_is_latched ... ok
+test supervisor::loss_then_recovery_cannot_reuse_held_press ... ok
+test supervisor::one_failed_receiver_cannot_replace_a_contact ... ok
+test supervisor::one_stuck_channel_does_not_allow_reuse ... ok
+test supervisor::status_only_after_four_edges_and_through_grant ... ok
+test supervisor::timeout_stale_clock_and_late_second_pole ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+XML U175 oscillator, U185/U186 reset gates, U176-U183 shifts, U108 to U76, U79/U80 to U184 and J12. 2048 shift and clear checks.
+27 inter-edge loss patterns restart qualification. READY low on edge four requires a new ARM edge.
+60 dropout cases. One stuck stage Q or U185/U186 output, either level, across A, B and dual loss. Low blocks. High still needs four new edges.
+Opposite gate and stage both stuck high reproduce six early returns. Both reset gates stuck high retain three pre-drop samples.
+Ideal 3 V RC, independent threshold extrema. Period 411.059..1608.931 us. Four edges 1233.177..6435.723 us from release.
+62/5/62 us from reset spans less than one minimum period. Zero status assertions in 6059967 endpoint phase and dropout traces.
+20 us fast clock admits 4000/20000 phases. Holding both shift resets permissive admits 15000/20000. Missing the entire low admits 20000/20000.
+No electrical qualification. No propagation, skew, recovery, startup, leakage, supply or retained-charge guarantees.
+H arm waveform and rejected analog alternative reproduced.
+PASS: /Users/bennet/Desktop/temper/hardware/native21-stage15b/section.kicad_pcb
+SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
+69 pinned inputs checked. Identity only; not manufacturing or mains release.
+PASS: /Users/bennet/Desktop/temper/hardware/native21-stage15b/section.kicad_pcb
+SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
+69 pinned inputs checked. Identity only; not manufacturing or mains release.
+I source, schematic, logic and host checks complete. No I board or release.

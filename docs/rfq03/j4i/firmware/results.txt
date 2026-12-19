@@ -1,0 +1,36 @@
+Original source
+n21 binding: 39 tests passed
+11 power adapter test groups passed; 6 fixed-phase waveform sweeps and 600 rejected phase configurations
+J11 patch with existing mode settings
+n21 binding: 39 tests passed
+11 power adapter test groups passed; 6 fixed-phase waveform sweeps and 600 rejected phase configurations
+J11 opt-in with simulated independent ARMED input
+5 initialization checks passed
+Two starts, twenty repeated demands, 1800 ms quiet wait and fresh capture passed
+Refused stale at prearm, 0 gate-on calls
+Refused high before quiet low, 0 gate-on calls
+Refused stale low, 0 gate-on calls
+Refused stale high, 0 gate-on calls
+Refused future timestamp, 0 gate-on calls
+Refused unreadable poll, 0 gate-on calls
+Refused reset during wait, 0 gate-on calls
+Refused cancel during wait, 0 gate-on calls
+Refused withdraw/reassert during poll, 0 gate-on calls
+Refused line loss pending, 0 gate-on calls
+Refused interlock lost, 0 gate-on calls
+Refused ADC stops, 0 gate-on calls
+Refused J4.1 high before gate, 0 gate-on calls
+Refused J4.1 late, 1 gate-on calls
+Refused ready lost during rise, 1 gate-on calls
+Refused J4.1 lost running, 1 gate-on calls
+Refused ready lost running, 1 gate-on calls
+Refused high held across normal withdrawal, 1 gate-on calls
+Refused at 5 s expiry, 0 gate-on calls
+Last tick before 5 s accepted. Delayed high within window is indistinguishable.
+19 refusals verified, no C39 startup order breaches
+J11 callback on emulated U8 P03 with the real controller register plan
+All 65536 U8 inputs decoded. 85 adverse polls rejected. 900 us accepted, 905 us rejected.
+J4.1 early and lost during the respective P03 reads refused.
+J4.1 late by 1 us refused before post-gate U8 read.
+Binding with U8 adapter started once and inhibited on ARMED loss. All five read failures and post-input inversion blocked startup.
+31 source and header hashes checked before and after

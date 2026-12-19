@@ -1,10 +1,12 @@
-# Temper RFQ 03 decision log · U27–U746
+# Temper RFQ 03 decision log · U27–U751
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
 **Review started 16 December 2026 Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
+
+**19 December 2026 · [J4-I](j4i/README.md) checks the supervisor outputs and adds a controller return.** None of 15,872,000 modeled single-output trip demands admitted a driver input. A common false observation still reproduced 375 failures. Two four-edge shift paths replace the ARM capacitor. A host firmware patch requires a fresh low and high before requesting drive. No new layout or target enable. Keep manufacturing on hold.
 
 **19 December 2026 · [J4-H](j4h/README.md) adds a local hardware supervisor.** J11 represents a two-pole held control. Each request consumes its authorization, including an aborted start. The new [event tests](j4h/replay.txt) found no stale reuse across 27,930 transitions. J4-H requires different hardware and a new startup handshake. It shares sensors and ground and has no routed board. Do not connect the original boards or release manufacturing.
 
@@ -866,6 +868,11 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U744 · Separate the receivers | [Check complementary contact bias](j4h/contacts.txt) and give each channel its own receivers. | One failed receiver could substitute for a contact at feaf3659a. All four single-receiver substitution cases now block. The 2,048 DC cases do not cover dynamic bridges or common false contacts. |
 | U745 · Check actual exports | [Compare Atopile and KiCad](j4h/check.sh) and [run the guard sweep](j4h/guard.txt). | All 608 components and 1,947 endpoints matched. No ERC errors, 82 warnings. The 375 injected shared-input admissions and [ARM residual charge](j4h/arm.txt) remain limitations. |
 | U746 · Bound the host trial | [Try 16 startup scenarios](j4h/host/results.txt) with a fake per-attempt acknowledgment. | Old IDs, a stale high and delayed responses were refused. No ID transport exists on J4 or J11. A late loss can escape until the next software poll. Keep all original hardware and firmware untouched. |
+| U747 · Check each approval | Add [parallel approval and health logic](j4i/parts.tsv) and a second watchdog. | The [guard replay](j4i/guard.txt) blocked all modeled single-output trip demands. Both observations falsely high still permit 375 cases. |
+| U748 · Eliminate C223 | Reject the [shunt](j4i/rc-control/results.txt) after a 0.5 µs gap failure. Use four rising edges per bank and restart both on either loss. | The [filter test](j4i/filter.txt) rejected the old pair in 6,059,967 cases. A fast clock, missed clears and multiple faults remain open. |
+| U749 · Exercise the real connections | Compare the [power exports](j4i/replay.txt) and [event traces](j4i/events.txt). | 655 parts and 2,134 endpoints agreed. A single approval stuck high no longer hid the other timing observations tested. Zero ERC errors and 81 warnings. No board. |
+| U750 · Separate status from grant | Route the proposed J12 status to [controller J16 and U8 P03](j4i/controller/README.md). | All 1,061 existing pins retained, 17 added. J16 shares a mate with J1 and J2. Keying, actual rail margins and physical integration are open. |
+| U751 · Start J11 firmware integration | Apply a [host-only binding patch](j4i/firmware/README.md) and poll the expander with a fresh observation timestamp. | 65,536 port words and 85 adverse polls checked. Late, early or withdrawn J4.1 is tested around the bus read. A delayed high after a genuine low remains ambiguous. No validated platform schedule or target enable. |
 
 ## Revision identities
 

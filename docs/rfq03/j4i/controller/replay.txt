@@ -1,0 +1,19 @@
+PASS: /Users/bennet/Desktop/temper/hardware/native21-stage15b/section.kicad_pcb
+SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
+69 pinned inputs checked. Identity only; not manufacturing or mains release.
+PASS: /Users/bennet/Desktop/temper/hardware/native21-stage15b/section.kicad_pcb
+SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
+69 pinned inputs checked. Identity only; not manufacturing or mains release.
+Atopile 0.2.69 with telemetry disabled and Python socket guard verified.
+J16 controller schematic: 351 symbols, 1078 pins. All 1061 original pin nets preserved, 17 added.
+96 matched 3.0 V DC cases, voltages in V
+U53.A high >= 2.2470, low <= 0.3890, inactive driver <= 0.1515
+U8.P03 high >= 2.2670, low <= 0.4156, inactive U53 <= 0.7555
+PASS: /Users/bennet/Desktop/temper/hardware/native21-stage15b/section.kicad_pcb
+SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
+69 pinned inputs checked. Identity only; not manufacturing or mains release.
+PASS: /Users/bennet/Desktop/temper/hardware/native21-stage15b/section.kicad_pcb
+SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
+69 pinned inputs checked. Identity only; not manufacturing or mains release.
+warning	isolated_pin_label	28
+Controller ERC matches all 28 warnings. No PCB or physical validation.

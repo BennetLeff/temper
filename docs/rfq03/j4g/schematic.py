@@ -39,6 +39,14 @@ if extras:
     lines=[line for line in lines if line.split()[0] not in {'TP101','TP102','TP103'}]
     lines=[line.replace('\tg_pass\t','\th_mask_ready\t') if line.startswith('U80\t') else line for line in lines]
     lines+=extras.read_text().splitlines()
+if len(sys.argv) == 3:
+    s=insert(s,'J4-H SUPERVISOR STUDY ONLY','J4-I SUPERVISOR STUDY ONLY')
+    s=insert(s,'2160 3700','2160 4200')
+    by_ref={line.split()[0]:line for line in lines}
+    del by_ref['C223']
+    for line in Path(sys.argv[2]).read_text().splitlines():
+        by_ref[line.split()[0]]=line
+    lines=by_ref.values()
 for line in lines:
     ref,mpn,fp,_,labels,*nets=line.split()
     pins=[names.get(k,k) for k in labels.split(',')]

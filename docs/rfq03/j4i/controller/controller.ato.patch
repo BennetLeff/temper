@@ -1,0 +1,81 @@
+--- elec/src/controller.ato
++++ elec/src/controller.ato
+@@ -40,6 +40,17 @@
+ from "controller_parts.ato" import PhHeader2
+ from "controller_parts.ato" import Schottky1A40V, EsdTvs5v0, Lvc1g32, Lvc1g86, Lvc74a, TagConnectPads10
+-
++
++component ArmStatusBuffer:
++    designator_prefix = "U"
++    mpn = "SN74LVC1G17DBVR"
++    manufacturer = "Texas Instruments"
++    footprint = "Package_TO_SOT_SMD:SOT-23-5"
++    signal NC1 ~ pin 1
++    signal A ~ pin 2
++    signal GND ~ pin 3
++    signal Y ~ pin 4
++    signal VCC ~ pin 5
++
+ module SelvController:
+     # ---------------------------------------------------------------- nets
+     # J4 nets (names identical to native-21)
+@@ -1468,10 +1479,56 @@
+     u_io.SCL ~ boot_io0
+     u_io.SDA ~ i2c_sda
+     # Used: P07 RTD_DRDY (C23), P10-P13 fault read-backs, P14 SUP_RUN_OK_RB (C27),
+-    # P15 FAN_OFF (C28), P16 BLW_PG (C33), P00/P01 capacitive-mode read-back (C39), P02 RAIL_OK_RB (J13 merge). Spare: P03 and P04 (R33 moved the buttons, encoder and OLED
+-    # to the UI board); the TCA9555's 100 k pull-ups hold them high.
++    # P15 FAN_OFF (C28), P16 BLW_PG (C33), P00/P01 capacitive-mode read-back (C39), P02 RAIL_OK_RB (J13 merge). Spare: P04 (R33 moved the buttons, encoder and OLED
++    # to the UI board); the TCA9555's 100 k pull-up holds it high.
++    # Experimental J16. P03 input only. No authorization or shutdown function.
++    signal arm_status
++    signal arm_local
++    signal p03
++    j_status = new XhHeader2
++    j_status.designator = "J16"
++    j_status.p1 ~ arm_status
++    j_status.p2 ~ selv_gnd
++    r_status_a = new Resistor
++    r_status_a.designator = "R160"
++    r_status_a.value = 10kohm +/- 1%
++    r_status_a.mpn = "RC0603FR-0710KL"
++    r_status_a.p1 ~ arm_status
++    r_status_a.p2 ~ selv_gnd
++    r_status_b = new Resistor
++    r_status_b.designator = "R161"
++    r_status_b.value = 10kohm +/- 1%
++    r_status_b.mpn = "RC0603FR-0710KL"
++    r_status_b.p1 ~ arm_status
++    r_status_b.p2 ~ selv_gnd
++    u_status = new ArmStatusBuffer
++    u_status.designator = "U53"
++    u_status.A ~ arm_status
++    u_status.Y ~ arm_local
++    u_status.GND ~ selv_gnd
++    u_status.VCC ~ v3v3
++    c_status = new Capacitor
++    c_status.designator = "C144"
++    c_status.value = 100nF +/- 10%
++    c_status.mpn = "CC0603KRX7R9BB104"
++    c_status.p1 ~ v3v3
++    c_status.p2 ~ selv_gnd
++    r_status_series = new Resistor
++    r_status_series.designator = "R162"
++    r_status_series.value = 390ohm +/- 1%
++    r_status_series.mpn = "RC0603FR-07390RL"
++    r_status_series.p1 ~ arm_local
++    r_status_series.p2 ~ p03
++    r_status_pd = new Resistor
++    r_status_pd.designator = "R163"
++    r_status_pd.value = 6.8kohm +/- 1%
++    r_status_pd.mpn = "RC0603FR-076K8L"
++    r_status_pd.p1 ~ p03
++    r_status_pd.p2 ~ selv_gnd
++    u_io.P03 ~ p03
++
+     u_io.P07 ~ rtd_drdy
+-    # C51: food probe CS# (P06) and DRDY# (P05), R45 fan ALERT# (P17). Spare: P03, P04.
++    # C51: food probe CS# (P06) and DRDY# (P05), R45 fan ALERT# (P17). Spare: P04.
+     rtd_food = new RtdFood
+     rtd_food.v3v3 ~ v3v3
+     rtd_food.gnd ~ selv_gnd

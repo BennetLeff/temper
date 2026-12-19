@@ -1,0 +1,188 @@
+--- a/components/power/n21_binding.c
++++ b/components/power/n21_binding.c
+@@ -95,0 +96,4 @@
++    if (b->j11_pending) {
++        b->j11_pending = false;
++        latch(b, N21_FAULT_HW);
++    }
+@@ -390,0 +395,20 @@
++    return true;
++}
++
++/* J4-I review only. The local ARMED input is separate from J4.1. */
++#define J11_WAIT_US UINT64_C(5000000)
++static bool j11_read(n21_binding_t *b, bool (*read)(void *, bool *), bool expected)
++{
++    bool high = !expected;
++    return read && read(b->ops.ctx, &high) && high == expected;
++}
++
++static bool j11_fresh(n21_binding_t *b, bool *high)
++{
++    uint64_t start = now_us(b), sampled = 0;
++    if (!b->ops.read_j11_armed || !b->ops.read_j11_armed(b->ops.ctx, high, &sampled))
++        return false;
++    uint64_t end = now_us(b);
++    if (sampled < start || sampled > end || sampled <= b->j11_polled_us ||
++        end - start > b->cfg.sample_max_age_us) return false;
++    b->j11_polled_us = sampled;
+@@ -404,0 +429,6 @@
++    else if (b->cfg.require_j11 && (b->gate_on || !b->armed_line)) {
++        bool high = !b->gate_on;
++        if (!j11_fresh(b, &high) || high != b->gate_on ||
++            !j11_read(b, b->ops.read_bias_good, b->gate_on)) latch(b, N21_FAULT_HW);
++    }
++    uint64_t entered = now;
+@@ -405,0 +436,3 @@
++    /* A live U8 transfer can overlap acquisition. Date freshness with the
++     * lock held. Still charge the whole transfer to the capture budget. */
++    if (b->cfg.require_j11) now = now_us(b);
+@@ -436 +469 @@
+-    if (observed < now || observed - now > b->cfg.capture_age_us) ok = false;
++    if (now < entered || observed < now || observed - entered > b->cfg.capture_age_us) ok = false;
+@@ -522,0 +556,74 @@
++    b->pads_live = true;
++    return true;
++}
++
++static bool j11_stop(n21_binding_t *b)
++{
++    latch(b, N21_FAULT_HW);
++    pads_off(b);
++    return false;
++}
++
++static bool j11_healthy(n21_binding_t *b)
++{
++    n21_status_rb_t s;
++    if (!status(b, &s) || !interlock_healthy(b, &s)) return false;
++    lock(b);
++    bool good = b->pan_refusal == N21_PAN_OK && !b->invalid && !b->invalid_pending &&
++                sample_fresh(b, now_us(b));
++    unlock(b);
++    return good && b->fault == N21_FAULT_NONE && b->j11_pending;
++}
++
++static bool j11_begin(n21_binding_t *b)
++{
++    if (b->j11_pending || b->gate_on) return j11_stop(b);
++    b->j11_pending = true;
++    if (!b->ops.pwm_outputs(b->ops.ctx, false)) return j11_stop(b);
++    b->pads_live = false;
++    b->j11_seen_low = false;
++    if (!j11_read(b, b->ops.read_bias_good, false) || !j11_healthy(b))
++        return j11_stop(b);
++    b->j11_started_us = now_us(b);
++    if (b->j11_started_us < b->j11_polled_us) return j11_stop(b);
++    return true;
++}
++
++static bool j11_waiting(void *ctx)
++{
++    return ((n21_binding_t *)ctx)->j11_pending;
++}
++
++static bool j11_poll(void *ctx, bool demand)
++{
++    n21_binding_t *b = ctx;
++    bool high = false;
++    if (!b->j11_pending || !demand || b->gate_on || b->pads_live || !j11_healthy(b) ||
++        !j11_read(b, b->ops.read_bias_good, false) ||
++        !j11_fresh(b, &high))
++        return j11_stop(b);
++    uint64_t now = now_us(b);
++    if (!b->j11_pending || b->j11_polled_us <= b->j11_started_us ||
++        now - b->j11_started_us >= J11_WAIT_US)
++        return j11_stop(b);
++    if (!high) {
++        b->j11_seen_low = true;
++        return true; /* return to the 10 ms scheduler */
++    }
++    if (!b->j11_seen_low || !j11_healthy(b) ||
++        !j11_read(b, b->ops.read_bias_good, false)) return j11_stop(b);
++    now = now_us(b);
++    if (now - b->j11_polled_us > b->cfg.sample_max_age_us || now - b->j11_started_us >= J11_WAIT_US ||
++        !b->j11_pending || !gate_set(b, true)) return j11_stop(b);
++    b->gate_rises++;
++    high = false;
++    /* Keep the existing C39 wait after the gate rises. No release on refusal. */
++    if (!b->j11_pending || !wait_since(b, b->gate_edge_us, b->cfg.start_check_us) ||
++        now_us(b) < b->gate_edge_us || !b->gate_on ||
++        /* Check at wakeup too. The P03 transaction must not extend the rise window. */
++        !j11_read(b, b->ops.read_bias_good, true) ||
++        !j11_fresh(b, &high) || !high || !j11_healthy(b) ||
++        !j11_read(b, b->ops.read_bias_good, true) || !b->j11_pending ||
++        now_us(b) - b->j11_polled_us > b->cfg.sample_max_age_us ||
++        !b->ops.pwm_outputs(b->ops.ctx, true) || !b->j11_pending)
++        return j11_stop(b);
+@@ -523,0 +631 @@
++    b->j11_pending = false;
+@@ -530,0 +639 @@
++        if (b->j11_pending) return j11_stop(b);
+@@ -557 +666 @@
+-    return start_sequence(b);
++    return b->cfg.require_j11 ? j11_begin(b) : start_sequence(b);
+@@ -598,0 +708,3 @@
++    if (c->require_j11 && (c->mode != N21_MODE_COMMISSIONED || !ops->read_j11_armed ||
++                           !ops->read_bias_good || c->start_check_us != 2000u))
++        return N21_INIT_ERROR;
+@@ -628,0 +741,4 @@
++    if (c->require_j11) {
++        out->quiet_start_pending = j11_waiting;
++        out->poll_quiet_start = j11_poll;
++    }
+@@ -670 +786 @@
+-        !confirmed || b->pads_live || b->gate_on || b->bench_active)
++        !confirmed || b->pads_live || b->gate_on || b->bench_active || b->j11_pending)
+--- a/components/power/power_service.c
++++ b/components/power/power_service.c
+@@ -21 +21,2 @@
+-        (b->burst.burst_enabled && (!b->sample_bus || !b->set_burst_gate)))
++        (!!b->poll_quiet_start != !!b->quiet_start_pending) ||
++        (b->burst.burst_enabled && (!b->sample_bus || !b->set_burst_gate || b->poll_quiet_start)))
+@@ -49,0 +51,11 @@
++    if (owner.quiet_start_pending && owner.quiet_start_pending(owner.context)) {
++        bool demand = bridge.requested_w > 0 && bridge.conductance_s > 0 &&
++                      (uint32_t)(now - bridge.last_line_us) <= 22000u;
++        if (!owner.poll_quiet_start(owner.context, demand)) {
++            pwm_disable_all();
++            bridge.tripped = true;
++        }
++        /* Pads were held low at sample time. Require a new live capture
++         * next tick, even if the backend just completed its start. */
++        return;
++    }
+@@ -71,0 +84,5 @@
++    if (owner.quiet_start_pending && owner.quiet_start_pending(owner.context)) {
++        bridge.have_capture = false;
++        bridge.armed = false;
++        return;
++    }
+--- a/components/power/include/n21_binding.h
++++ b/components/power/include/n21_binding.h
+@@ -35,0 +36,7 @@
++ *
++ * J4-I review mode (require_j11, default false). A separate supervisor ARMED
++ * input must be low with the PWM pads quiet, then high before expiry. No J11
++ * controller GPIO exists. Do not substitute PERMIT_RB or J4.1. While waiting,
++ * gate and pads stay off and live capture qualification is unavailable. A
++ * pending cancellation or failed check latches off. Only the legacy mode
++ * supports the optional J4.1 input and retry policy described below.
+@@ -113,0 +121 @@
++    bool require_j11; /* Review option for a different board, unsupported in BENCH. */
+@@ -154,0 +163,3 @@
++    /* New successful independent read on each call. No cache. Timestamp at
++     * hardware observation using now_us. Failed/partial transaction => false. */
++    bool (*read_j11_armed)(void *, bool *high, uint64_t *sampled_us);
+@@ -239,0 +251,3 @@
++    /* Sole control owner. Reset on every cancellation, including inhibit. */
++    bool j11_pending, j11_seen_low;
++    uint64_t j11_started_us, j11_polled_us;
+--- a/components/power/include/power_service.h
++++ b/components/power/include/power_service.h
+@@ -23,0 +24,5 @@
++    /* Called after a healthy sample and line update, before PWM capture
++     * validation. Only defer while the backend owns a quiet startup.
++     * Return false for a latched stop. Never used for burst operation. */
++    bool (*quiet_start_pending)(void *);
++    bool (*poll_quiet_start)(void *, bool demand);

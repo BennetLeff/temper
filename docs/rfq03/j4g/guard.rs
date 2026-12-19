@@ -4,6 +4,8 @@
 // No model of their sources, supply integrity, propagation, or power electronics.
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Node {
+    #[cfg(j4i)]
+    Witness(usize),
     OkA,
     OkB,
     Por,
@@ -156,6 +158,14 @@ fn step(prev: State, mut i: Input, f: &[Fault]) -> Seen {
     };
     let clear_a = force(f, ClearA, valid(0));
     let clear_b = force(f, ClearB, valid(1));
+    #[cfg(j4i)]
+    let clear_b = {
+        let observations = [i.ok_a, i.ok_b, i.por, i.clean, i.clear_n];
+        let actual = |k: usize| force(f, Witness(k), observations[k]);
+        let good = force(f, Witness(5), actual(2) && actual(3) && actual(4));
+        let approval = force(f, Witness(6), actual(0) && actual(1) && good);
+        force(f, Witness(7), clear_b && approval)
+    };
     let arm = force(f, Arm, i.strobe);
     let ca = force(f, ClockA, arm);
     let cb = force(f, ClockB, arm);
@@ -230,6 +240,8 @@ fn nodes() -> Vec<Node> {
     for k in 0..4 {
         v.extend([Buffer(k), RawPwm(k), PwmAnd(k), PwmPin(k)])
     }
+    #[cfg(j4i)]
+    v.extend((0..8).map(Witness));
     v
 }
 fn sweep() {
@@ -251,6 +263,8 @@ fn sweep() {
     let mut retained = 0;
     let mut lost_a = 0;
     let mut lost_b = 0;
+    #[cfg(j4i)]
+    let mut common = [0; 5];
     let mut admissions = Vec::new();
     // Every prior memory and branch clock combination, even unreachable ones.
     for fault in std::iter::once(None).chain(
@@ -331,7 +345,21 @@ fn sweep() {
                     && force(f, Por, i.por)
                     && force(f, Clean, i.clean)
                     && force(f, ClearN, i.clear_n);
+                #[cfg(j4i)]
                 if hidden {
+                    // Negative control for false upstream information.
+                    let k = [OkA, OkB, Por, Clean, ClearN]
+                        .iter()
+                        .position(|n| *n == f[0].0)
+                        .unwrap();
+                    let simultaneous = [f[0], (Witness(k), true)];
+                    let bad = step(s, i, &simultaneous);
+                    if let Some(c) = &circuit {
+                        assert_eq!(c.simulate(s, i, &simultaneous), bad);
+                    }
+                    common[k] += usize::from(bad.admitted != 0);
+                }
+                if hidden && !cfg!(j4i) {
                     missed += 1;
                 } else {
                     assert_eq!(r.admitted, 0, "{fault:?} {s:?} {i:?}");
@@ -371,6 +399,13 @@ fn sweep() {
     if circuit.is_some() {
         eprintln!("XML gate evaluation agrees in {tests} single-step cases.");
     }
+    #[cfg(j4i)]
+    {
+        assert!(admissions.is_empty());
+        assert_eq!(common, [75; 5]);
+        println!("Common-source control forcing both observations high admits {common:?} for OK_A, OK_B, POR, CLEAN and CLRN.");
+    }
+    #[cfg(not(j4i))]
     assert_eq!(
         admissions.iter().map(|x| x.0).collect::<Vec<_>>(),
         [
@@ -386,7 +421,9 @@ fn sweep() {
     println!("{retained} recovery steps, with the same external ARM level, high commands and persistent or removed fault. Zero admitted inputs.");
     assert_eq!(
         (dual, dual_faults, dual_stress, dual_admitted),
-        if cfg!(j4h) {
+        if cfg!(j4i) {
+            (125 * 32768, 124 * 32768, 125 * 512, 0)
+        } else if cfg!(j4h) {
             (109 * 32768, 108 * 32768, 109 * 512, 0)
         } else {
             (103 * 32768, 102 * 32768, 103 * 512, 0)
@@ -394,10 +431,16 @@ fn sweep() {
     );
     println!("Both OK inputs low subset {dual} total, {dual_faults} single forced, {} controls, {dual_admitted} admitted.",dual-dual_faults);
     println!("Within that subset {dual_stress} cases also present permit, grant and all four PWM high before node forcing.");
-    let name = if cfg!(j4h) { "H" } else { "G4" };
+    let name = if cfg!(j4i) {
+        "I"
+    } else if cfg!(j4h) {
+        "H"
+    } else {
+        "G4"
+    };
     println!("Controls only, 131072 independent states. Grant-only return HIGH while blocked {old_blocked_high}. {name} zero. {name} asserted in {new_high} states.");
     if cfg!(j4h) {
-        println!("H assertion while a grant, command or memory was missing or either DIS was high {false_reports:?}.");
+        println!("{name} assertion while a grant, command or memory was missing or either DIS was high {false_reports:?}.");
     } else {
         println!("G4 assertion with missing local grant or memory, or either DIS high, by fault {false_reports:?}.");
     }
@@ -423,6 +466,9 @@ fn trace(label: &str, rows: &[(Input, &[Fault], [u8; 5])]) {
 }
 fn main() {
     if cfg!(j4h) {
+        #[cfg(j4i)]
+        println!("I guard boundary. Paired observations track the same demand before single output forcing.");
+        #[cfg(not(j4i))]
         println!("H guard boundary only. Inject supervisor outputs directly. See supervisor tests for the closed loop.");
         sweep();
         return;

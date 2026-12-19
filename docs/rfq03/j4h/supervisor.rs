@@ -16,19 +16,22 @@ enum Op {
     Mono,
     Other,
 }
+const NETS: usize = if cfg!(j4i) { 389 } else { 357 };
 struct Board {
     guard: schematic_logic::Circuit,
-    pins: [[usize; 9]; 167],
-    ops: [Op; 167],
+    pins: [[usize; 9]; 187],
+    ops: [Op; 187],
     ids: BTreeMap<String, usize>,
 }
+#[cfg(j4i)]
+include!("../j4i/events.rs");
 fn board() -> &'static Board {
     static B: OnceLock<Board> = OnceLock::new();
     B.get_or_init(|| {
         let mut b = Board {
             guard: schematic_logic::Circuit::load(),
-            pins: [[usize::MAX; 9]; 167],
-            ops: [Op::Other; 167],
+            pins: [[usize::MAX; 9]; 187],
+            ops: [Op::Other; 187],
             ids: BTreeMap::new(),
         };
         for line in fs::read_to_string("xml-pins.tsv").unwrap().lines() {
@@ -38,7 +41,7 @@ fn board() -> &'static Board {
             if let Some(part) = key.strip_prefix('U') {
                 let (u, p) = part.split_once('.').unwrap();
                 let u = u.parse::<usize>().unwrap();
-                if (100..=166).contains(&u) {
+                if (100..=186).contains(&u) {
                     b.pins[u][p.parse::<usize>().unwrap()] = net
                 }
             }
@@ -49,7 +52,7 @@ fn board() -> &'static Board {
                 continue;
             };
             let u = index.parse::<usize>().unwrap();
-            if !(102..=166).contains(&u) || [109, 110, 140, 164].contains(&u) {
+            if !(102..=186).contains(&u) || [109, 110, 140, 164].contains(&u) {
                 continue;
             }
             b.ops[u] = match row.next().unwrap() {
@@ -80,7 +83,7 @@ impl Memory {
         assert!(matches!(u, 123 | 128 | 153 | 158));
         self.q &= !(1 << (u - 100));
     }
-    fn evaluate(&mut self, w: &mut [Option<bool>; 357], u: usize, forced: Option<(usize, bool)>) {
+    fn evaluate(&mut self, w: &mut [Option<bool>; NETS], u: usize, forced: Option<(usize, bool)>) {
         let b = board();
         let pin = b.pins[u];
         let read = |p: usize| w[pin[p]].unwrap_or_else(|| panic!("undriven input U{u}.{p}"));
@@ -147,6 +150,8 @@ const HEALTH: [&str; 15] = [
 struct Trial {
     mem: Memory,
     last: Seen,
+    #[cfg(j4i)]
+    extra: Extra,
     key: u8,
     arm: bool,
     drive: bool,
@@ -160,6 +165,8 @@ impl Trial {
         let mut s = Self {
             mem: Memory::default(),
             last: outputs(State::default(), IDLE, &[]),
+            #[cfg(j4i)]
+            extra: Extra::default(),
             key: 0,
             arm: false,
             drive: false,
@@ -175,7 +182,7 @@ impl Trial {
         let b = board();
         for _ in 0..10 {
             let before = (self.mem, self.last, self.drive, self.ok);
-            let mut w = [None; 357];
+            let mut w = [None; NETS];
             let mut i = self.input;
             if self.loss == Some(4) {
                 i.clear_n = false;
@@ -206,22 +213,41 @@ impl Trial {
             ] {
                 w[b.ids[net]] = Some(v);
             }
-            // Topological order inside each settled event. U108 charges
-            // C223. The Schmitt crossing can be scheduled independently.
+            // H schedules the C223 crossing. I advances on oscillator edges.
+            #[cfg(j4i)]
+            for (k, name) in ["j4_alive", "j4_ok", "i_alive"].iter().enumerate() {
+                w[b.ids[*name]] = Some((self.extra.down & (1 << k)) == 0);
+            }
             for u in (102..=107)
                 .chain([165, 166])
                 .chain(111..=133)
                 .chain(141..=163)
-                .chain([108])
+                .chain([108].into_iter().filter(|_| !cfg!(j4i)))
             {
+                #[cfg(j4i)]
+                if u == 143 {
+                    for gate in [170, 171, 174] {
+                        self.mem.evaluate(&mut w, gate, self.forced);
+                    }
+                }
                 self.mem.evaluate(&mut w, u, self.forced);
             }
-            self.drive = w[b.ids["h_clock_src"]].unwrap();
+            #[cfg(not(j4i))]
+            {
+                self.drive = w[b.ids["h_clock_src"]].unwrap();
+            }
             self.ok = ["g_ok_a_in", "g_ok_b_in"].map(|n| w[b.ids[n]].unwrap());
             i.ok_a = self.ok[0];
             i.ok_b = self.ok[1];
             i.strobe = self.arm;
-            self.last = b.guard.simulate(self.last.s, i, &[]);
+            #[cfg(not(j4i))]
+            {
+                self.last = b.guard.simulate(self.last.s, i, &[]);
+            }
+            #[cfg(j4i)]
+            if self.settle_i(&mut w, i) {
+                continue;
+            }
             if before == (self.mem, self.last, self.drive, self.ok) {
                 return self.last;
             }
@@ -233,7 +259,14 @@ impl Trial {
         self.settle()
     }
     fn cross(&mut self) -> Seen {
-        self.arm = self.drive;
+        #[cfg(not(j4i))]
+        {
+            self.arm = self.drive;
+        }
+        #[cfg(j4i)]
+        for _ in 0..4 {
+            self.tick();
+        }
         self.settle()
     }
     fn expire(&mut self, u: usize) -> Seen {
@@ -424,6 +457,10 @@ fn explore_authorization_history() {
         ] {
             bits = (bits << 1) | u32::from(bit);
         }
+        #[cfg(j4i)]
+        for n in t.extra.samples {
+            bits = (bits << 3) | u32::from(n);
+        }
         // In this alphabet DIS and PWM are functions of grant, A and B.
         (t.mem.q, t.mem.clock, bits)
     }
@@ -467,7 +504,10 @@ fn explore_authorization_history() {
                     })
                 }
                 6 => t.command(LIVE),
+                #[cfg(not(j4i))]
                 7 => t.cross(),
+                #[cfg(j4i)]
+                7 => t.tick(),
                 8..=11 => {
                     let timer = [123, 153, 128, 158][event as usize - 8];
                     if matches!(timer, 128 | 158) && !s.last.report && s.key != 0 {
