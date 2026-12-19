@@ -49,7 +49,7 @@ fn pins(text: &str, attributes: &str, net_count: usize) -> Map<String, String> {
     for (alias, first) in aliases.values() {
         assert_eq!(mpns[first], *alias);
     }
-    assert_eq!(mismatches, if net_count == 194 { 191 } else { 206 });
+    assert_eq!(mismatches, if net_count == 194 { 191 } else { 208 });
     let mut result = Map::new();
     let mut names = Set::new();
     let mut codes = Set::new();
@@ -114,16 +114,16 @@ fn main() {
             ("R14.1", "permit".into())
         ])
     );
-    assert_eq!(touched.len(), 85);
-    assert_eq!(expected.len(), 1093);
+    assert_eq!(touched.len(), 105);
+    assert_eq!(expected.len(), 1113);
     let built = pins(
         &read(&std::env::args().nth(1).unwrap()),
         &read("new.tsv"),
-        210,
+        214,
     );
     assert_eq!(built.len(), expected.len());
     for (key, net) in expected {
         assert_eq!(built.get(&key), Some(&net), "endpoint {key}");
     }
-    println!("351 original parts plus 25 new. 210 nets and 1093 endpoints checked, including 3 moved and 82 added.");
+    println!("351 original parts plus 29 new. 214 nets and 1113 endpoints checked, including 3 moved and 102 added.");
 }

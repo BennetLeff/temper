@@ -1,0 +1,176 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-18T18:43:14",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.99.0",
+    "schematic_parity": [],
+    "source": "section.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Items shorting two nets (nets selv_gnd and ct_mon)",
+            "items": [
+                {
+                    "description": "Pad 2 [selv_gnd] of C173 on F.Cu",
+                    "pos": {
+                        "x": 23.775,
+                        "y": 155.6
+                    },
+                    "uuid": "c36189e2-7490-4014-a85a-6dcb6e2c467d"
+                },
+                {
+                    "description": "Via [ct_mon] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 23.8,
+                        "y": 154.865
+                    },
+                    "uuid": "c6ae6d46-9632-4eaf-9346-4021b84921a9"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.1100 mm)",
+            "items": [
+                {
+                    "description": "Pad 2 [selv_gnd] of C173 on F.Cu",
+                    "pos": {
+                        "x": 23.775,
+                        "y": 155.6
+                    },
+                    "uuid": "c36189e2-7490-4014-a85a-6dcb6e2c467d"
+                },
+                {
+                    "description": "Via [ct_mon] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 23.8,
+                        "y": 154.865
+                    },
+                    "uuid": "c6ae6d46-9632-4eaf-9346-4021b84921a9"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Items shorting two nets (nets ct_mon and selv_gnd)",
+            "items": [
+                {
+                    "description": "Track [ct_mon] on F.Cu, length 11.3137 mm",
+                    "pos": {
+                        "x": 23.8,
+                        "y": 154.865
+                    },
+                    "uuid": "2d0f9eaf-f775-4e1e-a222-248336a1dbce"
+                },
+                {
+                    "description": "Pad 2 [selv_gnd] of C173 on F.Cu",
+                    "pos": {
+                        "x": 23.775,
+                        "y": 155.6
+                    },
+                    "uuid": "c36189e2-7490-4014-a85a-6dcb6e2c467d"
+                }
+            ],
+            "severity": "error",
+            "type": "shorting_items"
+        },
+        {
+            "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.1100 mm)",
+            "items": [
+                {
+                    "description": "Pad 2 [selv_gnd] of C173 on F.Cu",
+                    "pos": {
+                        "x": 23.775,
+                        "y": 155.6
+                    },
+                    "uuid": "c36189e2-7490-4014-a85a-6dcb6e2c467d"
+                },
+                {
+                    "description": "Via [ct_mon] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 23.8,
+                        "y": 154.865
+                    },
+                    "uuid": "c6ae6d46-9632-4eaf-9346-4021b84921a9"
+                }
+            ],
+            "severity": "error",
+            "type": "hole_clearance"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Track [ct_mon] on F.Cu, length 11.3137 mm",
+                    "pos": {
+                        "x": 23.8,
+                        "y": 154.865
+                    },
+                    "uuid": "2d0f9eaf-f775-4e1e-a222-248336a1dbce"
+                },
+                {
+                    "description": "Pad 2 [selv_gnd] of C173 on F.Cu",
+                    "pos": {
+                        "x": 23.775,
+                        "y": 155.6
+                    },
+                    "uuid": "c36189e2-7490-4014-a85a-6dcb6e2c467d"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 2 [selv_gnd] of C173 on F.Cu",
+                    "pos": {
+                        "x": 23.775,
+                        "y": 155.6
+                    },
+                    "uuid": "c36189e2-7490-4014-a85a-6dcb6e2c467d"
+                },
+                {
+                    "description": "Via [ct_mon] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 23.8,
+                        "y": 154.865
+                    },
+                    "uuid": "c6ae6d46-9632-4eaf-9346-4021b84921a9"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        }
+    ]
+}

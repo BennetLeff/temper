@@ -1,0 +1,46 @@
+--- a/elec/src/power_stage_120v.ato
++++ b/elec/src/power_stage_120v.ato
+@@ -981,0 +982,16 @@
++
++    # J4-B. Two rising clock edges after clear before a fresh request.
++    signal J4_FIRST
++    signal J4_READY
++    signal J4_FIRST_NC
++    signal J4_READY_NC
++    j4_first_ff = new LatchGuard
++    j4_first_ff.designator = "U60"
++    j4_first_ff.CLK ~ J4_CLK
++    j4_first_ff.D ~ V3V3
++    j4_first_ff.Q_N ~ J4_FIRST_NC
++    j4_first_ff.GND ~ SELV_GND
++    j4_first_ff.Q ~ J4_FIRST
++    j4_first_ff.CLR_N ~ J4_CLRN
++    j4_first_ff.PRE_N ~ V3V3
++    j4_first_ff.VCC ~ V3V3
+@@ -982,0 +999,23 @@
++    j4_ready_ff = new LatchGuard
++    j4_ready_ff.designator = "U61"
++    j4_ready_ff.CLK ~ J4_CLK
++    j4_ready_ff.D ~ J4_FIRST
++    j4_ready_ff.Q_N ~ J4_READY_NC
++    j4_ready_ff.GND ~ SELV_GND
++    j4_ready_ff.Q ~ J4_READY
++    j4_ready_ff.CLR_N ~ J4_CLRN
++    j4_ready_ff.PRE_N ~ V3V3
++    j4_ready_ff.VCC ~ V3V3
++
++    c_j4_u60 = new C100n0603
++    c_j4_u60.designator = "C172"
++    c_j4_u60.value = 100nF
++    c_j4_u60.p1 ~ V3V3
++    c_j4_u60.p2 ~ SELV_GND
++
++    c_j4_u61 = new C100n0603
++    c_j4_u61.designator = "C173"
++    c_j4_u61.value = 100nF
++    c_j4_u61.p1 ~ V3V3
++    c_j4_u61.p2 ~ SELV_GND
++
+@@ -990 +1029 @@
+-    j4_memory.CLR_N ~ J4_CLRN
++    j4_memory.CLR_N ~ J4_READY

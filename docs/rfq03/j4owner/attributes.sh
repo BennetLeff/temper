@@ -4,8 +4,8 @@ here=$(cd "$(dirname "$0")" && pwd)
 before=native-21/frozen/resolved-components.json
 jq -e --slurpfile old "$before" '
   def index_parts: .components | map({key:.attributes.designator, value:.attributes}) | from_entries;
-  .atopile_version=="0.2.69" and (.components|length)==376 and
-  (index_parts|length)==376 and ($old[0]|index_parts|length)==351 and
+  .atopile_version=="0.2.69" and (.components|length)==380 and
+  (index_parts|length)==380 and ($old[0]|index_parts|length)==351 and
   (index_parts as $new | $old[0]|index_parts|to_entries|all(.value==$new[.key]))' resolved.json >/dev/null
 attributes() {
     jq -r '.components | map(.attributes) | sort_by(.designator)[] |

@@ -30,13 +30,19 @@ sh "$here/base.sh" "$root" board
 cp -R board original
 sh "$here/../j4receiver/check.sh" "$root"
 node "$here/history.cjs"
+rustc --edition 2021 -Dwarnings "$here/edges.rs" -o edges
+./edges > edges.txt
+cmp "$here/edges.txt" edges.txt
+rustc --edition 2021 -Dwarnings "$here/placement.rs" -o placement
 rustc --edition 2021 -Dwarnings -O "$here/route.rs" -o route
 rustc --edition 2021 -Dwarnings "$here/verify.rs" -o verify
 cd board
 "$py" -IB "$here/kicad.py" prep
 "$py" -IB "$here/kicad.py" export >geom
+../placement
 ../route >route.tsv
 test -s route.tsv
+cmp "$here/route.tsv" route.tsv
 "$py" -IB "$here/kicad.py" route
 "$py" -IB "$here/kicad.py" refill >fill.log
 grep -Fx 'unconnected 0' fill.log
@@ -52,14 +58,16 @@ for version in old new; do
 done
 test "$(comm -23 old.labels new.labels | wc -l)" -eq 0
 comm -13 old.labels new.labels > added.labels
-test "$(wc -l < added.labels)" -eq 3
-for label in j4_nq_nc j4_buf_nc v15_selv; do grep -F "Global Label '$label'" added.labels; done
+test "$(wc -l < added.labels)" -eq 5
+for label in j4_nq_nc j4_buf_nc j4_first_nc j4_ready_nc v15_selv; do grep -F "Global Label '$label'" added.labels; done
 "$py" -IB "$here/extract.py" "$root/hardware/native21-stage15b/section.kicad_pcb" \
     "$root/worktrees/ctrl-c51/zapote/controller/evidence/c53-order/standard-vias/board/controller.kicad_pcb" > pins 2>extract.log
 ../verify
+sh "$here/negative.sh"
+shasum -a256 --quiet -c "$here/board.sha256"
 "$cli" pcb drc --all-track-errors --schematic-parity --severity-all --format json -o drc.json section.kicad_pcb >drc.log 2>&1
 tail -5 drc.log
 jq -e '.violations==[] and .unconnected_items==[] and .schematic_parity==[] and
     (.ignored_checks | map(.key)|sort)==["footprint_filters_mismatch","footprint_type_mismatch","missing_courtyard","track_not_centered_on_via","tuning_profile_track_geometries"]' drc.json
 verify
-echo "J4-A design study only. No mating, powered test or release."
+echo "J4-B design study only. No mating, powered test or release."

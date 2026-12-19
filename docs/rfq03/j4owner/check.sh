@@ -27,10 +27,12 @@ for f in elec/src/*.ato; do
 done
 patch -s -F0 -p1 -i "$here/source.patch"
 shasum -a256 --quiet -c "$here/patched.sha256"
+patch -s -F0 -p1 -i "$here/edges.patch"
+shasum -a256 --quiet -c "$here/edges.sha256"
 cp -R "$cache" "$w/cache"
 export UV_CACHE_DIR="$w/cache" UV_TOOL_DIR="$w/tools" UV_PYTHON=3.12
 sh "$here/compile.sh" "$w"
-shasum -a256 --quiet -c "$here/patched.sha256"
+shasum -a256 --quiet -c "$here/edges.sha256"
 sh "$here/attributes.sh"
 rustc -Dwarnings --edition 2021 "$here/verify.rs" -o verify
 ./verify build/default.net
@@ -48,6 +50,8 @@ reject 's/(ref "U54") (pin "6")/(ref "U54") (pin "5")/' 'duplicate endpoint'
 reject 's/(ref "J4") (pin "1")/(ref "J4") (pin "17")/' 'endpoint J4.1'
 reject 's/(name "j4_cmd")/(name "permit")/' 'names.insert'
 reject 's/(name "j4_clk")/(name "no_clock")/' 'endpoint'
+reject 's/(name "j4_first")/(name "false_first")/' 'endpoint'
+reject 's/(name "j4_ready")/(name "early_clear")/' 'endpoint'
 mv resolved.json good.json
 jq '(.components[] | select(.attributes.designator=="U54").attributes.mpn)="SN74LVC1G123DCTR"' good.json >resolved.json
 if sh "$here/attributes.sh" >failure 2>&1; then
@@ -55,5 +59,5 @@ if sh "$here/attributes.sh" >failure 2>&1; then
     exit 1
 fi
 grep -Fq 'differ' failure
-echo 'Six netlist mutations and one resolved MPN substitution rejected.'
+echo 'Eight netlist mutations and one resolved MPN substitution rejected.'
 baseline

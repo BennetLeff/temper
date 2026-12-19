@@ -1,7 +1,7 @@
 U51 SN74LVC1G27DBVR 8 144 A,GND,B,Y,VCC,C bias_bad_raw selv_gnd bias_bad j4_clean v3v3 bus_fault
 U52 SN74LVC1G132DBVR 7 153 A,B,GND,Y,VCC j4_clean j4_rc selv_gnd j4_clk v3v3
 U53 SN74LVC1G123DCTR 15 153 A,B,~{CLR},GND,Q,Cext,RCext,VCC j4_clk v3v3 j4_clean selv_gnd j4_alive j4_cx j4_rx v3v3
-U54 SN74LVC1G74DCTR 17 164 CLK,D,~{Q},GND,Q,~{CLR},~{PRE},VCC j4_cmd v3v3 j4_nq_nc selv_gnd j4_latched j4_clrn v3v3 v3v3
+U54 SN74LVC1G74DCTR 17 164 CLK,D,~{Q},GND,Q,~{CLR},~{PRE},VCC j4_cmd v3v3 j4_nq_nc selv_gnd j4_latched j4_ready v3v3 v3v3
 U55 SN74LVC1G08DBVR 25 164 A,B,GND,Y,VCC j4_latched j4_cmd selv_gnd permit_safe v3v3
 U56 SN74LVC1G08DBVR 25 172 A,B,GND,Y,VCC permit_safe j4_cmd selv_gnd j4_drive v3v3
 U57 TLV809EA29DBZR 7 169 GND,~{RESET},VDD selv_gnd j4_por v3v3
@@ -23,3 +23,7 @@ R154 0603WAF1002T5E 29.7 172 1,2 j4_drive j4_mid
 R155 0603WAF1002T5E 33.7 172 1,2 j4_mid bias_good
 U59 SN74LVC1G17DBVR 16 175 NC,A,GND,Y,VCC j4_buf_nc permit selv_gnd j4_cmd v3v3
 C171 CC0603KRX7R9BB104 17 171.8 1,2 v3v3 selv_gnd
+U60 SN74LVC1G74DCTR 13.9 158.2 CLK,D,~{Q},GND,Q,~{CLR},~{PRE},VCC j4_clk v3v3 j4_first_nc selv_gnd j4_first j4_clrn v3v3 v3v3
+U61 SN74LVC1G74DCTR 21.4 158.2 CLK,D,~{Q},GND,Q,~{CLR},~{PRE},VCC j4_clk j4_first j4_ready_nc selv_gnd j4_ready j4_clrn v3v3 v3v3
+C172 CC0603KRX7R9BB104 15.5 155.6 1,2 v3v3 selv_gnd
+C173 CC0603KRX7R9BB104 21.3 155.6 1,2 v3v3 selv_gnd

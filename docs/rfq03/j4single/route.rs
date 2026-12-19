@@ -76,8 +76,12 @@ impl Grid {
             }
         }
     }
-    fn find(&self, n: &str, start: usize, goal: Option<usize>) -> Option<Vec<usize>> {
+    fn find(&self, n: &str, start: usize, goal: Option<&[usize]>) -> Option<Vec<usize>> {
         let mask = self.names[n];
+        let mut tree = vec![false; 2 * N];
+        for &i in goal.unwrap_or_default() {
+            tree[i] = true;
+        }
         let mut dist = vec![u32::MAX; 2 * N];
         let mut prev = vec![usize::MAX; 2 * N];
         let mut heap = BinaryHeap::new();
@@ -87,7 +91,7 @@ impl Grid {
             if cost != dist[i] {
                 continue;
             }
-            if goal.map_or(!self.via[i % N] && i / N == 0, |g| i == g) {
+            if tree[i] || (goal.is_none() && !self.via[i % N] && i / N == 0) {
                 let mut path = vec![i];
                 while *path.last().unwrap() != start {
                     path.push(prev[*path.last().unwrap()]);
@@ -130,12 +134,9 @@ impl Grid {
                 if nd < dist[j] {
                     prev[j] = i;
                     dist[j] = nd;
-                    let h = goal.map_or(0, |g| {
-                        let a = (j % W).abs_diff(g % W);
-                        let b = (j % N / W).abs_diff(g % N / W);
-                        (10 * a.max(b) + 4 * a.min(b) + if j / N != g / N { 520 } else { 0 }) as u32
-                    });
-                    heap.push(Reverse((nd + h, nd, j)));
+                    // End at the first reachable point on the tree. A single target
+                    // can send copper back along an existing branch and create a loop.
+                    heap.push(Reverse((nd, nd, j)));
                 }
             }
         }
@@ -210,24 +211,62 @@ fn main() {
     ] {
         pins.get_mut(n).unwrap().push(("Z".into(), id((x, y), l)))
     }
-    let mut failed = 0;
-    for n in "v3v3 selv_gnd j4_cx j4_rx j4_rc j4_clk j4_drive j4_mid j4_alive j4_clrn j4_por j4_clean j4_latched j4_cmd bias_good bias_bad bias_bad_raw bus_fault permit_safe permit".split_whitespace(){
-  let mut ends=pins.remove(n).unwrap();ends.sort();
-  if n=="v3v3"||n=="selv_gnd"{
-   for (tag,i) in ends{if let Some(path)=g.find(n,i,None){g.draw(n,&path,true)}else{eprintln!("failed {tag}");failed+=1}}
-   continue
-  }
-  let mut tree=vec![ends.remove(0).1];
-  while !ends.is_empty(){
-   let (_,idx,start)=ends.iter().enumerate().flat_map(|(k,(_,p))|tree.iter().map(move |&s|{
-    let a=xy(*p);let c=xy(s);(((a.0-c.0).hypot(a.1-c.1)*100.) as usize,k,s)
-   })).min().unwrap();
-   let (tag,target)=ends.remove(idx);
-   if let Some(path)=g.find(n,target,Some(start)){
-    g.draw(n,&path,false);tree.extend(path)
-   }else{eprintln!("failed {n} {tag} {:?} -> {:?}",xy(target),xy(start));failed+=1}
-  }
- }
+    let order = [
+        "j4_first",
+        "v3v3",
+        "selv_gnd",
+        "j4_cx",
+        "j4_rx",
+        "j4_rc",
+        "j4_clk",
+        "j4_drive",
+        "j4_mid",
+        "j4_ready",
+        "j4_alive",
+        "j4_clrn",
+        "j4_por",
+        "j4_clean",
+        "j4_latched",
+        "j4_cmd",
+        "bias_good",
+        "bias_bad",
+        "bias_bad_raw",
+        "bus_fault",
+        "permit_safe",
+        "permit",
+    ];
+    for n in order {
+        let mut ends = pins.remove(n).unwrap();
+        ends.sort();
+        if n == "v3v3" || n == "selv_gnd" {
+            for (tag, i) in ends {
+                let path = g.find(n, i, None).unwrap_or_else(|| panic!("failed {tag}"));
+                g.draw(n, &path, true);
+            }
+            continue;
+        }
+        let mut tree = vec![ends.remove(0).1];
+        while !ends.is_empty() {
+            let (_, idx) = ends
+                .iter()
+                .enumerate()
+                .flat_map(|(k, (_, p))| {
+                    tree.iter().map(move |&s| {
+                        let a = xy(*p);
+                        let c = xy(s);
+                        (((a.0 - c.0).hypot(a.1 - c.1) * 100.) as usize, k)
+                    })
+                })
+                .min()
+                .unwrap();
+            let (tag, target) = ends.remove(idx);
+            let path = g
+                .find(n, target, Some(&tree))
+                .unwrap_or_else(|| panic!("failed {n} {tag}"));
+            assert_eq!(path.iter().filter(|i| tree.contains(i)).count(), 1);
+            g.draw(n, &path, false);
+            tree.extend(path);
+        }
+    }
     assert!(pins.keys().all(|n| n.ends_with("_nc")));
-    assert_eq!(failed, 0)
 }

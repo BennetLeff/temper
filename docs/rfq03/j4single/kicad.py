@@ -3,6 +3,7 @@
 import sys
 from pathlib import Path
 from uuid import UUID, uuid5
+
 import pcbnew as p
 
 here = Path(__file__).resolve().parent
@@ -45,8 +46,8 @@ def sheet_and_footprints():
     ]:
         a = f'global_label "{old}" (shape bidirectional) (at {x}'
         s = insert(s, a, a.replace(old, new))
-    s = insert(s, "21-candidate", "J4-A STUDY ONLY - DO NOT BUILD")
-    s = insert(s, "2160 1400", "2160 1600")
+    s = insert(s, "21-candidate", "J4-B STUDY ONLY - DO NOT BUILD")
+    s = insert(s, "2160 1400", "2160 1700")
     defs, items = [], []
     for idx, (ref, value, x, y, names, *nets) in enumerate(parts):
         pins = names.split(",")
@@ -81,7 +82,7 @@ def sheet_and_footprints():
         def fields(a, c, values):
             return "".join(
                 f'(property "{k}" "{v}" (at {a:.4f} {c + dy:.4f} 0) (effects (font (size 1.27 1.27)){hide}))\n'
-                for k, v, dy, hide in zip(
+                for k, v, dy, hide in zip(  # noqa: B905 - KiCad embeds Python 3.9
                     ("Reference", "Value", "Footprint", "Datasheet"),
                     values,
                     (-15.24, 15.24, 0, 0),
@@ -94,7 +95,8 @@ def sheet_and_footprints():
         sym += f'(symbol "Part_{ref}_0_1" (rectangle (start -12.7 -12.7) (end 12.7 12.7) (stroke (width 0.254) (type default)) (fill (type background))))\n(symbol "Part_{ref}_1_1"\n'
         inst = f'(symbol (lib_id "Native21:Part_{ref}") (at {cx:.4f} {cy:.4f} 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "{uid(ref)}")\n'
         inst += fields(cx, cy, [ref, value, fp, ""])
-        for j, (pin, n) in enumerate(zip(pins, nets)):
+        for j, pin in enumerate(pins):
+            n = nets[j]
             half = (len(pins) + 1) // 2
             left = j < half
             dx = -15.24 if left else 15.24
@@ -215,6 +217,9 @@ def export():
                 bb.GetHeight(),
                 "X" if pad.GetDrillSize().x else "F" if pad.IsOnLayer(p.F_Cu) else "B",
                 int(f.GetReference() in new),
+                pad.GetRoundRectCornerRadius(p.F_Cu)
+                if f.GetReference() in new and pad.GetShape(p.F_Cu) == p.PAD_SHAPE_ROUNDRECT
+                else 0,
             )
     for t in b.GetTracks():
         a, c = t.GetStart(), t.GetEnd()
@@ -238,8 +243,8 @@ elif sys.argv[1] == "export":
     export()
 elif sys.argv[1] == "route":
     for line in Path("route.tsv").read_text().splitlines():
-        n, l, x, y, u, v = line.split()
-        track(n, l, point(x, y), point(u, v))
+        n, layer, x, y, u, v = line.split()
+        track(n, layer, point(x, y), point(u, v))
     p.SaveBoard(str(board.absolute()), b)
 elif sys.argv[1] == "refill":
     assert b.BuildConnectivity()

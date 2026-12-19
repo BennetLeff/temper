@@ -1,0 +1,21 @@
+Reachable states 36, transitions 4608, new grant transitions 10, clear transitions 4460, held inhibited 1024
+Post-request model only. 40 states, 5120 transitions, 2 qualifying transitions.
+Post-request stopped before request 00
+Post-request one more fall 0000
+Post-request two more falls then stop 00010
+Post-request command falls and returns 0000001
+Post-request fault between falls 0000000
+Post-request sensitivity assuming 1552.196 us receiver rise. Within remaining budget 65486, late 5929, timeout or tie 154335. No analog timing guarantee.
+clock LOW at release 0000
+one rise 00000
+two rises then request 000001
+early held command 000000
+stopped after two rises, before timeout 0000010
+request coincides with rise two 00000
+rise two settles first 000001
+raw held through recovery, then fresh request 000001000000001
+filtered held through recovery, then fresh request 000001000000001
+bus held through recovery, then fresh request 000001000000001
+power reset held through recovery, then fresh request 000001000000001
+timeout held through recovery, then fresh request 000001000000001
+Effective skew grid -2000..2000 ps step 10 ps. Hold margin negative 100, zero 1, positive 300. No measured path delay.

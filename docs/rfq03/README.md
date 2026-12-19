@@ -1,10 +1,12 @@
-# Temper RFQ 03 decision log · U27–U721
+# Temper RFQ 03 decision log · U27–U734
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
 **Review started 16 December 2026 Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
+
+**J4-B is a separate power-board trial.** It preserves the unmodified R8-VIA controller. [The proposed interface](j4single/README.md) replaces the 15 V export with supervised feedback and requires two local clock edges before a fresh request. A stopped clock can still leave a window after the second edge. The local clock cannot expose an upstream monitor stuck healthy. The original stage15b pairing remains blocked.
 
 **Keep RFQ 03 unchanged. Hold payment, allocation, substitutions and manufacture.** The [18 December stock review](lotcheck/README.md) covers fitted quantities for 109 of 110 exact codes. U14 had 32 and U34 had 78. U21 had zero against three required before loading losses. All [three DigiKey presentations](u21reel/README.md) showed zero units. G4 remains unapproved. The [supplier questions](parts/JLC-SUPPLY.md) are unsent. The display needs a physical fit check. All diagnostic images remain INHIBITED.
 
@@ -835,6 +837,19 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U719 · Repeat on each input | [Compare both guard inputs with each bypass](directguard/results.tsv). | A lead of 3 ns still gives a 2.5 ns pulse. At zero lead the pulse is 5.5 ns. |
 | U720 · Partial transitions | [Classify partial peaks separately](directguard/README.md). | Six of 48 withdrawals stay low, six give partial transitions and 36 reach the high rail. |
 | U721 · Recheck U21 | [Refresh both JLC codes](u21-2354.tsv) on 18 December at 23:54 UTC with minimum stock zero. | C702191 and C43695307 both return zero. Keep the original demand of three before assembly losses. No G4 credit. |
+| U722 · Change the power side | [Build the single-cable trial](j4owner/source.patch) on a copy of the pinned owner revision. | Only J4.1, R6.1 and R14.1 change among original schematic pins. Retain all 351 existing part selections. |
+| U723 · Check J4-A | [Compare the connector and endpoints](j4single/verify.rs). | All 16 signal roles agree including the feedback alias. The initial 25-part trial has 1,093 schematic pins. TP12 stays at 15 V, TP17 moves to qualified permission. |
+| U724 · Repair the first layout | [Review J4-A DRC](j4single/j4-a-drc.json). | After moving C167 and separating UUID seeds, full headless DRC found no violations, opens or parity findings. This result belongs to the first trial only. |
+| U725 · Screen R8-VIA | [Vary loading and feedback faults](j4receiver/README.md). | A weak-drive case leaves 447.804 µs for upstream delays. A 47 kΩ bridge to PERMIT impersonates both levels in 320 open-source cases. |
+| U726 · Hold through recovery | [Test the latch with ordered input events](j4single/history.cjs). | Held requests remain off after a settled trip. A new rising request can re-arm. A shared fault or spurious edge remains possible. |
+| U727 · Preserve the false grant | [Model U53 clear release](j4single/README.md). | J4-A can admit a request with the clock stuck LOW. The two-edge model rejects this case. |
+| U728 · Require two edges | [Add U60 and U61 on J4-B](j4owner/edges.patch). | The compiled owner trial has 380 components, 214 nets and 1,113 pins. Eight altered netlists and a wrong part are rejected. |
+| U729 · Route each branch once | [Join the first reachable tree point](j4single/route.rs). | The local route contains 193 segments and 66 vias. The clock route no longer doubles back through an existing branch. |
+| U730 · Stop a CT_MON short | [Reject the initial C173 placement](j4single/c173-before.json). | Zero opens coexisted with six violations. Moving C173 left 1.7 mm clears the via by 1.051460 mm in the rounded-pad check. |
+| U731 · Guard placement and identity | [Compare 102 pads to existing copper](j4single/placement.rs). | 24,574 comparisons. Rejected the former C173 position and eight corrupted pin or part records. Two builds matched and the 52 zone layers refilled identically. |
+| U732 · Test loss and restart | [Visit 36 reachable states](j4single/edges.rs). | All 4,608 transitions obeyed the settled model. A clock stopping after edge two can still leave a window before timeout. Hold and reset timing remain unmeasured. |
+| U733 · Try post-request qualification | [Count two more falls only in software](j4single/edges.txt). | Stops before the request are rejected. A later burst can pass and 5,929 timing samples exceed the remaining receiver budget. Keep this extra counter out of the board trial. |
+| U734 · Verify the revised board | [Run full headless DRC and parity](j4single/j4-b-drc.json) and [compare ERC](j4single/b-erc.rpt). | No DRC findings, opens or parity differences under the five existing ignores. ERC has zero errors and 68 warnings. Keep manufacture and powered work blocked. |
 
 ## Revision identities
 

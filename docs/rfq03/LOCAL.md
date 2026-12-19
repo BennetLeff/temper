@@ -1,8 +1,10 @@
-# RFQ 03 local review · through U721
+# RFQ 03 local review · through U734
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
 
 ## 18 December 2026 · Current local result
+
+**J4-B is a separate power-board trial.** It preserves the unmodified R8-VIA controller. [The proposed interface](j4single/README.md) replaces the 15 V export with supervised feedback and requires two local clock edges before a fresh request. A stopped clock can still leave a window after the second edge. The local clock cannot expose an upstream monitor stuck healthy. The original stage15b pairing remains blocked.
 
 The original root's `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks verified all 69 inputs. The [original source list](originals.sha256) also matched. The controller study starts from the unchanged RFQ 03 R8-VIA. All modifications and image builds use disposable copies.
 
@@ -76,6 +78,10 @@ The original root's `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-2
 | [U715–U717](pulsemerge/README.md) | A hypothetical 0.54–0.56 V ceiling separates all 6,912 paired histories. The smaller modeled margin is 8.65 ns before comparator or trip delays. |
 | [U718–U720](directguard/README.md) | Adding the guards at both contributions shortens full pulses by 2 ns where compared. Six partial transitions remain distinct from full suppression. |
 | [U721](u21-2354.tsv) | The JLC model query at 23:54 UTC returned zero for both U21 codes. No order or substitution. |
+| [U722–U727](j4receiver/README.md) | The J4-A trial removes the 15 V export. A 47 kΩ bridge can still produce false confirmation. |
+| [U728–U731](j4owner/README.md) | J4-B adds two clock stages. The 1,113 pins match. A C173 placement check reproduces and rejects a CT_MON short. |
+| [U732–U733](j4single/edges.txt) | Both a stopped-low clock and a lone rising edge fail the settled model. Finite bursts remain unresolved. |
+| [U734](j4single/j4-b-drc.json) | J4-B full DRC found zero violations, opens or parity issues under the project rules. ERC has 68 warnings including five new isolated labels. |
 
 The [compiled trial PCB](sourceboard/trial.sha256) has SHA-256 `e9875429f8a6d2eb3fc9143f3aef6f16053d9ba0a726d698dcd44c886a00345e`. Two complete source replays using the retained U546 routing produced identical review directories. Keep these files out of production. Set `RFQ03_CONTROLLER_REVIEW` to a new absolute directory to keep the [intermediate U531 copy](j16parts/README.md). Use a different new absolute `RFQ03_BIAS_REVIEW` during the extended replay for U546 and follow the [separate compiler instructions](sourceboard/README.md) for the compiled board and sheet. Offline package lookup alone did not disable telemetry. The compiler runner verifies opt-out in a private home and blocks Python socket calls.
 

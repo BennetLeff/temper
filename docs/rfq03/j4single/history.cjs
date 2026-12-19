@@ -58,8 +58,8 @@ check(JSON.stringify(traces) === JSON.stringify({
 }))
 const events={visited,inhibited,heldTrips,traces}
 
-// Simulated change only. Require two low-to-high clock transitions
-// since the last clear, POR or timeout, before a fresh PERMIT request.
+// Ideal counter for comparison with the J4-B flip-flops in edges.rs.
+// Require two rising edges after clear before a fresh PERMIT request.
 // Use the earlier tick function, replacing only its U54 clear condition.
 function filter(s, bits) {
   const t=tick(s,bits)

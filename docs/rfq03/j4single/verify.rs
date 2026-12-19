@@ -64,14 +64,14 @@ fn main() {
             delta.len(),
             ctrl.len()
         ),
-        (1068, 1068, 1011, 85, 16)
+        (1068, 1068, 1011, 105, 16)
     );
     before.sort();
     after.sort();
     assert_eq!(before, after);
     assert_eq!(old["J4.1"], "v15_selv");
     old.extend(delta);
-    assert_eq!(old.len(), 1093);
+    assert_eq!(old.len(), 1113);
     assert_eq!(old, sch);
     for (pin, n) in &sch {
         assert_eq!(new[pin], *n, "{pin}")
@@ -104,5 +104,5 @@ fn main() {
             }
         );
     }
-    println!("All 1093 schematic endpoints match the expected source delta and PCB. 1068 original numbered pads retained in place. 16 J4 roles agree including the feedback alias. PS1.4 and TP12 alone retain v15_selv.");
+    println!("All 1113 schematic endpoints match the expected source delta and PCB. 1068 original numbered pads retained in place. 16 J4 roles agree including the feedback alias. PS1.4 and TP12 alone retain v15_selv.");
 }
