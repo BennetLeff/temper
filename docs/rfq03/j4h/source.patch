@@ -1,0 +1,1132 @@
+--- a/elec/src/parts.ato
++++ b/elec/src/parts.ato
+@@ -867,2 +867,23 @@
+     footprint = "TestPoint:TestPoint_Pad_D1.0mm"
+     signal port ~ pin 1
++
++component SupervisorSupply:
++    designator_prefix = "U"
++    mpn = "TPS70933DBVR"
++    manufacturer = "Texas Instruments"
++    footprint = "Package_TO_SOT_SMD:SOT-23-5"
++    signal IN ~ pin 1
++    signal GND ~ pin 2
++    signal EN ~ pin 3
++    signal NC ~ pin 4
++    signal OUT ~ pin 5
++
++component SupervisorContact:
++    designator_prefix = "J"
++    mpn = "B4B-XH-A(LF)(SN)"
++    manufacturer = "JST"
++    footprint = "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical"
++    signal p1 ~ pin 1
++    signal p2 ~ pin 2
++    signal p3 ~ pin 3
++    signal p4 ~ pin 4
+--- a/elec/src/power_stage_120v.ato
++++ b/elec/src/power_stage_120v.ato
+@@ -1,2 +1,3 @@
++from "parts.ato" import SupervisorSupply, SupervisorContact
+ # 120 V full-bridge induction power stage (single board).
+ #
+@@ -330,4 +331,5 @@
+     signal G_OK_B_NC
+     signal G_PASS
++    signal H_MASK_READY
+     signal G_READY
+     signal G_REQUEST
+@@ -1723,5 +1725,5 @@
+     u_bias_flt.designator = "U40"
+-
++
+-    # J4-G review only. A new external supervisor and interface are required.
++    # J4-H experiment. Local supervisor below supplies both OKs and ARM.
+-
++
+     guard_u70 = new SchmittNandGuard
+@@ -1900,5 +1902,5 @@
+     guard_u80.Q_N ~ G_B_NC
+     guard_u80.GND ~ SELV_GND
+-    guard_u80.Q ~ G_PASS
++    guard_u80.Q ~ H_MASK_READY
+     guard_u80.CLR_N ~ G_CLEAR_B
+     guard_u80.PRE_N ~ V3V3
+@@ -2133,16 +2135,4 @@
+     guard_c206.p2 ~ SELV_GND
+-
++
+-    guard_tp101 = new GuardBoundary
+-    guard_tp101.designator = "TP101"
+-    guard_tp101.port ~ G_OK_A_IN
+-
+-    guard_tp102 = new GuardBoundary
+-    guard_tp102.designator = "TP102"
+-    guard_tp102.port ~ G_OK_B_IN
+-
+-    guard_tp103 = new GuardBoundary
+-    guard_tp103.designator = "TP103"
+-    guard_tp103.port ~ G_ARM_IN
+-
+     guard_tp104 = new GuardBoundary
+     guard_tp104.designator = "TP104"
+@@ -2250,2 +2240,1059 @@
+     guard_c212.p1 ~ V3V3
+     guard_c212.p2 ~ SELV_GND
++
++    # J4-H. Local, dual contact hold-to-authorize experiment. No fabrication.
++    signal H_A_ACCEPT
++    signal H_A_ANY
++    signal H_A_AUTH
++    signal H_A_AUTH_NC
++    signal H_A_BOTH
++    signal H_A_BOTH_FREE
++    signal H_A_BOTH_N
++    signal H_A_BOTH_SPENT
++    signal H_A_CMD_FREE
++    signal H_A_CMD_N
++    signal H_A_CMD_SPENT
++    signal H_A_ELIGIBLE
++    signal H_A_HEALTH
++    signal H_A_IDLE
++    signal H_A_KEEP
++    signal H_A_LIVE
++    signal H_A_ONLINE
++    signal H_A_POR
++    signal H_A_QUIET
++    signal H_A_QUIET_CX
++    signal H_A_QUIET_RX
++    signal H_A_RELEASED
++    signal H_A_RETURN_FREE
++    signal H_A_RETURN_N
++    signal H_A_RETURN_SPENT
++    signal H_A_RUN_NC
++    signal H_A_RUNNING
++    signal H_A_SAFE
++    signal H_A_UNUSED
++    signal H_A_WINDOW
++    signal H_A_WINDOW_CX
++    signal H_A_WINDOW_RX
++    signal H_AGGREGATE_OK
++    signal H_ARM_LOW
++    signal H_B_ACCEPT
++    signal H_B_ANY
++    signal H_B_AUTH
++    signal H_B_AUTH_NC
++    signal H_B_BOTH
++    signal H_B_BOTH_FREE
++    signal H_B_BOTH_N
++    signal H_B_BOTH_SPENT
++    signal H_B_CMD_FREE
++    signal H_B_CMD_N
++    signal H_B_CMD_SPENT
++    signal H_B_ELIGIBLE
++    signal H_B_HEALTH
++    signal H_B_IDLE
++    signal H_B_KEEP
++    signal H_B_LIVE
++    signal H_B_ONLINE
++    signal H_B_POR
++    signal H_B_QUIET
++    signal H_B_QUIET_CX
++    signal H_B_QUIET_RX
++    signal H_B_RELEASED
++    signal H_B_RETURN_FREE
++    signal H_B_RETURN_N
++    signal H_B_RETURN_SPENT
++    signal H_B_RUN_NC
++    signal H_B_RUNNING
++    signal H_B_SAFE
++    signal H_B_UNUSED
++    signal H_B_WINDOW
++    signal H_B_WINDOW_CX
++    signal H_B_WINDOW_RX
++    signal H_BIAS_OK
++    signal H_CLOCK_SRC
++    signal H_EN_FLOAT
++    signal H_FEED_A
++    signal H_FEED_B
++    signal H_KEY_A
++    signal H_KEY_B
++    signal H_KEY_NC_A
++    signal H_LDO_NC
++    signal H_POWER_OK
++    signal H_PRESS_A
++    signal H_PRESS_B
++    signal H_TARGET
++    signal H_VCC
++
++    sup_u100 = new SupervisorSupply
++    sup_u100.designator = "U100"
++    sup_u100.IN ~ V15_SELV
++    sup_u100.GND ~ SELV_GND
++    sup_u100.EN ~ H_EN_FLOAT
++    sup_u100.NC ~ H_LDO_NC
++    sup_u100.OUT ~ H_VCC
++
++    sup_c213 = new C10u0805
++    sup_c213.designator = "C213"
++    sup_c213.value = 10uF
++    sup_c213.p1 ~ V15_SELV
++    sup_c213.p2 ~ SELV_GND
++
++    sup_c214 = new C10u0805
++    sup_c214.designator = "C214"
++    sup_c214.value = 10uF
++    sup_c214.p1 ~ H_VCC
++    sup_c214.p2 ~ SELV_GND
++
++    sup_u101 = new PowerResetGuard
++    sup_u101.designator = "U101"
++    sup_u101.GND ~ SELV_GND
++    sup_u101.RESET_N ~ H_TARGET
++    sup_u101.VDD ~ V3V3
++
++    sup_c215 = new C100n0603
++    sup_c215.designator = "C215"
++    sup_c215.value = 100nF
++    sup_c215.p1 ~ V3V3
++    sup_c215.p2 ~ SELV_GND
++
++    sup_r166 = new R100k0603
++    sup_r166.designator = "R166"
++    sup_r166.value = 100kohm
++    sup_r166.p1 ~ H_TARGET
++    sup_r166.p2 ~ SELV_GND
++
++    sup_j11 = new SupervisorContact
++    sup_j11.designator = "J11"
++    sup_j11.p1 ~ H_FEED_A
++    sup_j11.p2 ~ H_KEY_A
++    sup_j11.p3 ~ H_FEED_B
++    sup_j11.p4 ~ H_KEY_B
++
++    sup_r167 = new R2k2Guard
++    sup_r167.designator = "R167"
++    sup_r167.value = 2.2kohm
++    sup_r167.p1 ~ H_VCC
++    sup_r167.p2 ~ H_FEED_A
++
++    sup_r168 = new R10k0603
++    sup_r168.designator = "R168"
++    sup_r168.value = 10kohm
++    sup_r168.p1 ~ H_KEY_A
++    sup_r168.p2 ~ SELV_GND
++
++    sup_u102 = new Hot5SchmittBuffer
++    sup_u102.designator = "U102"
++    sup_u102.NC ~ H_KEY_NC_A
++    sup_u102.A ~ H_KEY_A
++    sup_u102.GND ~ SELV_GND
++    sup_u102.Y ~ H_PRESS_A
++    sup_u102.VCC ~ H_VCC
++
++    sup_c216 = new C100n0603
++    sup_c216.designator = "C216"
++    sup_c216.value = 100nF
++    sup_c216.p1 ~ H_VCC
++    sup_c216.p2 ~ SELV_GND
++
++    sup_r169 = new R330R0603
++    sup_r169.designator = "R169"
++    sup_r169.value = 330ohm
++    sup_r169.p1 ~ SELV_GND
++    sup_r169.p2 ~ H_FEED_B
++
++    sup_r170 = new R100k0603
++    sup_r170.designator = "R170"
++    sup_r170.value = 100kohm
++    sup_r170.p1 ~ H_KEY_B
++    sup_r170.p2 ~ H_VCC
++
++    sup_u103 = new SchmittNandGuard
++    sup_u103.designator = "U103"
++    sup_u103.A ~ H_KEY_B
++    sup_u103.B ~ H_VCC
++    sup_u103.GND ~ SELV_GND
++    sup_u103.Y ~ H_PRESS_B
++    sup_u103.VCC ~ H_VCC
++
++    sup_c217 = new C100n0603
++    sup_c217.designator = "C217"
++    sup_c217.value = 100nF
++    sup_c217.p1 ~ H_VCC
++    sup_c217.p2 ~ SELV_GND
++
++    sup_u104 = new Nor3Guard
++    sup_u104.designator = "U104"
++    sup_u104.A ~ BIAS_LS_BAD
++    sup_u104.GND ~ SELV_GND
++    sup_u104.B ~ BIAS_HA_BAD
++    sup_u104.Y ~ H_BIAS_OK
++    sup_u104.VCC ~ H_VCC
++    sup_u104.C ~ BIAS_HB_BAD
++
++    sup_c218 = new C100n0603
++    sup_c218.designator = "C218"
++    sup_c218.value = 100nF
++    sup_c218.p1 ~ H_VCC
++    sup_c218.p2 ~ SELV_GND
++
++    sup_u105 = new Nor3Guard
++    sup_u105.designator = "U105"
++    sup_u105.A ~ BUS_FAULT_ISO
++    sup_u105.GND ~ SELV_GND
++    sup_u105.B ~ CT_OC_POS
++    sup_u105.Y ~ H_POWER_OK
++    sup_u105.VCC ~ H_VCC
++    sup_u105.C ~ CT_OC_NEG
++
++    sup_c219 = new C100n0603
++    sup_c219.designator = "C219"
++    sup_c219.value = 100nF
++    sup_c219.p1 ~ H_VCC
++    sup_c219.p2 ~ SELV_GND
++
++    sup_u106 = new Nor3Guard
++    sup_u106.designator = "U106"
++    sup_u106.A ~ BIAS_BAD_RAW
++    sup_u106.GND ~ SELV_GND
++    sup_u106.B ~ BIAS_BAD
++    sup_u106.Y ~ H_AGGREGATE_OK
++    sup_u106.VCC ~ H_VCC
++    sup_u106.C ~ BUS_FAULT
++
++    sup_c220 = new C100n0603
++    sup_c220.designator = "C220"
++    sup_c220.value = 100nF
++    sup_c220.p1 ~ H_VCC
++    sup_c220.p2 ~ SELV_GND
++
++    sup_u107 = new SchmittNandGuard
++    sup_u107.designator = "U107"
++    sup_u107.A ~ G_ARM
++    sup_u107.B ~ H_VCC
++    sup_u107.GND ~ SELV_GND
++    sup_u107.Y ~ H_ARM_LOW
++    sup_u107.VCC ~ H_VCC
++
++    sup_c221 = new C100n0603
++    sup_c221.designator = "C221"
++    sup_c221.value = 100nF
++    sup_c221.p1 ~ H_VCC
++    sup_c221.p2 ~ SELV_GND
++
++    sup_u108 = new AndGuard
++    sup_u108.designator = "U108"
++    sup_u108.A ~ G_OK_A_IN
++    sup_u108.B ~ G_OK_B_IN
++    sup_u108.GND ~ SELV_GND
++    sup_u108.Y ~ H_CLOCK_SRC
++    sup_u108.VCC ~ H_VCC
++
++    sup_c222 = new C100n0603
++    sup_c222.designator = "C222"
++    sup_c222.value = 100nF
++    sup_c222.p1 ~ H_VCC
++    sup_c222.p2 ~ SELV_GND
++
++    sup_r171 = new R1k0603
++    sup_r171.designator = "R171"
++    sup_r171.value = 1kohm
++    sup_r171.p1 ~ H_CLOCK_SRC
++    sup_r171.p2 ~ G_ARM_IN
++
++    sup_c223 = new C100n0603
++    sup_c223.designator = "C223"
++    sup_c223.value = 100nF
++    sup_c223.p1 ~ G_ARM_IN
++    sup_c223.p2 ~ SELV_GND
++
++    sup_u110 = new PowerResetGuard
++    sup_u110.designator = "U110"
++    sup_u110.GND ~ SELV_GND
++    sup_u110.RESET_N ~ H_A_POR
++    sup_u110.VDD ~ H_VCC
++
++    sup_c224 = new C100n0603
++    sup_c224.designator = "C224"
++    sup_c224.value = 100nF
++    sup_c224.p1 ~ H_VCC
++    sup_c224.p2 ~ SELV_GND
++
++    sup_u111 = new And3Guard
++    sup_u111.designator = "U111"
++    sup_u111.A ~ H_BIAS_OK
++    sup_u111.GND ~ SELV_GND
++    sup_u111.B ~ H_POWER_OK
++    sup_u111.Y ~ H_A_SAFE
++    sup_u111.VCC ~ H_VCC
++    sup_u111.C ~ H_A_POR
++
++    sup_c225 = new C100n0603
++    sup_c225.designator = "C225"
++    sup_c225.value = 100nF
++    sup_c225.p1 ~ H_VCC
++    sup_c225.p2 ~ SELV_GND
++
++    sup_u112 = new And3Guard
++    sup_u112.designator = "U112"
++    sup_u112.A ~ H_TARGET
++    sup_u112.GND ~ SELV_GND
++    sup_u112.B ~ J4_READY
++    sup_u112.Y ~ H_A_ONLINE
++    sup_u112.VCC ~ H_VCC
++    sup_u112.C ~ J4_CLRN
++
++    sup_c226 = new C100n0603
++    sup_c226.designator = "C226"
++    sup_c226.value = 100nF
++    sup_c226.p1 ~ H_VCC
++    sup_c226.p2 ~ SELV_GND
++
++    sup_u113 = new AndGuard
++    sup_u113.designator = "U113"
++    sup_u113.A ~ H_A_SAFE
++    sup_u113.B ~ H_A_ONLINE
++    sup_u113.GND ~ SELV_GND
++    sup_u113.Y ~ H_A_HEALTH
++    sup_u113.VCC ~ H_VCC
++
++    sup_c227 = new C100n0603
++    sup_c227.designator = "C227"
++    sup_c227.value = 100nF
++    sup_c227.p1 ~ H_VCC
++    sup_c227.p2 ~ SELV_GND
++
++    sup_u114 = new DisOr
++    sup_u114.designator = "U114"
++    sup_u114.A ~ H_PRESS_A
++    sup_u114.B ~ H_PRESS_B
++    sup_u114.GND ~ SELV_GND
++    sup_u114.Y ~ H_A_ANY
++    sup_u114.VCC ~ H_VCC
++
++    sup_c228 = new C100n0603
++    sup_c228.designator = "C228"
++    sup_c228.value = 100nF
++    sup_c228.p1 ~ H_VCC
++    sup_c228.p2 ~ SELV_GND
++
++    sup_u115 = new AndGuard
++    sup_u115.designator = "U115"
++    sup_u115.A ~ H_PRESS_A
++    sup_u115.B ~ H_PRESS_B
++    sup_u115.GND ~ SELV_GND
++    sup_u115.Y ~ H_A_BOTH
++    sup_u115.VCC ~ H_VCC
++
++    sup_c229 = new C100n0603
++    sup_c229.designator = "C229"
++    sup_c229.value = 100nF
++    sup_c229.p1 ~ H_VCC
++    sup_c229.p2 ~ SELV_GND
++
++    sup_u116 = new SchmittNandGuard
++    sup_u116.designator = "U116"
++    sup_u116.A ~ J4_CMD
++    sup_u116.B ~ H_VCC
++    sup_u116.GND ~ SELV_GND
++    sup_u116.Y ~ H_A_CMD_N
++    sup_u116.VCC ~ H_VCC
++
++    sup_c230 = new C100n0603
++    sup_c230.designator = "C230"
++    sup_c230.value = 100nF
++    sup_c230.p1 ~ H_VCC
++    sup_c230.p2 ~ SELV_GND
++
++    sup_u117 = new SchmittNandGuard
++    sup_u117.designator = "U117"
++    sup_u117.A ~ H_A_BOTH
++    sup_u117.B ~ H_VCC
++    sup_u117.GND ~ SELV_GND
++    sup_u117.Y ~ H_A_BOTH_N
++    sup_u117.VCC ~ H_VCC
++
++    sup_c231 = new C100n0603
++    sup_c231.designator = "C231"
++    sup_c231.value = 100nF
++    sup_c231.p1 ~ H_VCC
++    sup_c231.p2 ~ SELV_GND
++
++    sup_u118 = new SchmittNandGuard
++    sup_u118.designator = "U118"
++    sup_u118.A ~ J4_DRIVE
++    sup_u118.B ~ H_VCC
++    sup_u118.GND ~ SELV_GND
++    sup_u118.Y ~ H_A_RETURN_N
++    sup_u118.VCC ~ H_VCC
++
++    sup_c232 = new C100n0603
++    sup_c232.designator = "C232"
++    sup_c232.value = 100nF
++    sup_c232.p1 ~ H_VCC
++    sup_c232.p2 ~ SELV_GND
++
++    sup_u119 = new LatchGuard
++    sup_u119.designator = "U119"
++    sup_u119.CLK ~ H_A_CMD_N
++    sup_u119.D ~ H_VCC
++    sup_u119.Q_N ~ H_A_CMD_FREE
++    sup_u119.GND ~ SELV_GND
++    sup_u119.Q ~ H_A_CMD_SPENT
++    sup_u119.CLR_N ~ H_A_ANY
++    sup_u119.PRE_N ~ H_VCC
++    sup_u119.VCC ~ H_VCC
++
++    sup_c233 = new C100n0603
++    sup_c233.designator = "C233"
++    sup_c233.value = 100nF
++    sup_c233.p1 ~ H_VCC
++    sup_c233.p2 ~ SELV_GND
++
++    sup_u120 = new LatchGuard
++    sup_u120.designator = "U120"
++    sup_u120.CLK ~ H_A_BOTH_N
++    sup_u120.D ~ H_VCC
++    sup_u120.Q_N ~ H_A_BOTH_FREE
++    sup_u120.GND ~ SELV_GND
++    sup_u120.Q ~ H_A_BOTH_SPENT
++    sup_u120.CLR_N ~ H_A_ANY
++    sup_u120.PRE_N ~ H_VCC
++    sup_u120.VCC ~ H_VCC
++
++    sup_c234 = new C100n0603
++    sup_c234.designator = "C234"
++    sup_c234.value = 100nF
++    sup_c234.p1 ~ H_VCC
++    sup_c234.p2 ~ SELV_GND
++
++    sup_u121 = new LatchGuard
++    sup_u121.designator = "U121"
++    sup_u121.CLK ~ H_A_RETURN_N
++    sup_u121.D ~ H_VCC
++    sup_u121.Q_N ~ H_A_RETURN_FREE
++    sup_u121.GND ~ SELV_GND
++    sup_u121.Q ~ H_A_RETURN_SPENT
++    sup_u121.CLR_N ~ H_A_ANY
++    sup_u121.PRE_N ~ H_VCC
++    sup_u121.VCC ~ H_VCC
++
++    sup_c235 = new C100n0603
++    sup_c235.designator = "C235"
++    sup_c235.value = 100nF
++    sup_c235.p1 ~ H_VCC
++    sup_c235.p2 ~ SELV_GND
++
++    sup_u122 = new And3Guard
++    sup_u122.designator = "U122"
++    sup_u122.A ~ H_A_CMD_FREE
++    sup_u122.GND ~ SELV_GND
++    sup_u122.B ~ H_A_BOTH_FREE
++    sup_u122.Y ~ H_A_UNUSED
++    sup_u122.VCC ~ H_VCC
++    sup_u122.C ~ H_A_RETURN_FREE
++
++    sup_c236 = new C100n0603
++    sup_c236.designator = "C236"
++    sup_c236.value = 100nF
++    sup_c236.p1 ~ H_VCC
++    sup_c236.p2 ~ SELV_GND
++
++    sup_u123 = new OneShotGuard
++    sup_u123.designator = "U123"
++    sup_u123.A ~ H_A_ANY
++    sup_u123.B ~ H_VCC
++    sup_u123.CLR_N ~ H_A_HEALTH
++    sup_u123.GND ~ SELV_GND
++    sup_u123.Q ~ H_A_QUIET
++    sup_u123.CEXT ~ H_A_QUIET_CX
++    sup_u123.REXT ~ H_A_QUIET_RX
++    sup_u123.VCC ~ H_VCC
++
++    sup_c237 = new C100n0603
++    sup_c237.designator = "C237"
++    sup_c237.value = 100nF
++    sup_c237.p1 ~ H_VCC
++    sup_c237.p2 ~ SELV_GND
++
++    sup_r172 = new R100k0603
++    sup_r172.designator = "R172"
++    sup_r172.value = 100kohm
++    sup_r172.p1 ~ H_VCC
++    sup_r172.p2 ~ H_A_QUIET_RX
++
++    sup_c238 = new C100n0603
++    sup_c238.designator = "C238"
++    sup_c238.value = 100nF
++    sup_c238.p1 ~ H_A_QUIET_CX
++    sup_c238.p2 ~ H_A_QUIET_RX
++
++    sup_u124 = new SchmittNandGuard
++    sup_u124.designator = "U124"
++    sup_u124.A ~ H_A_QUIET
++    sup_u124.B ~ H_VCC
++    sup_u124.GND ~ SELV_GND
++    sup_u124.Y ~ H_A_RELEASED
++    sup_u124.VCC ~ H_VCC
++
++    sup_c239 = new C100n0603
++    sup_c239.designator = "C239"
++    sup_c239.value = 100nF
++    sup_c239.p1 ~ H_VCC
++    sup_c239.p2 ~ SELV_GND
++
++    sup_u125 = new And3Guard
++    sup_u125.designator = "U125"
++    sup_u125.A ~ H_A_HEALTH
++    sup_u125.GND ~ SELV_GND
++    sup_u125.B ~ H_A_UNUSED
++    sup_u125.Y ~ H_A_ELIGIBLE
++    sup_u125.VCC ~ H_VCC
++    sup_u125.C ~ H_A_RELEASED
++
++    sup_c240 = new C100n0603
++    sup_c240.designator = "C240"
++    sup_c240.value = 100nF
++    sup_c240.p1 ~ H_VCC
++    sup_c240.p2 ~ SELV_GND
++
++    sup_u126 = new And3Guard
++    sup_u126.designator = "U126"
++    sup_u126.A ~ G_READY
++    sup_u126.GND ~ SELV_GND
++    sup_u126.B ~ H_ARM_LOW
++    sup_u126.Y ~ H_A_IDLE
++    sup_u126.VCC ~ H_VCC
++    sup_u126.C ~ H_A_RETURN_N
++
++    sup_c241 = new C100n0603
++    sup_c241.designator = "C241"
++    sup_c241.value = 100nF
++    sup_c241.p1 ~ H_VCC
++    sup_c241.p2 ~ SELV_GND
++
++    sup_u127 = new LatchGuard
++    sup_u127.designator = "U127"
++    sup_u127.CLK ~ H_A_ANY
++    sup_u127.D ~ H_A_IDLE
++    sup_u127.Q_N ~ H_A_AUTH_NC
++    sup_u127.GND ~ SELV_GND
++    sup_u127.Q ~ H_A_AUTH
++    sup_u127.CLR_N ~ H_A_ELIGIBLE
++    sup_u127.PRE_N ~ H_VCC
++    sup_u127.VCC ~ H_VCC
++
++    sup_c242 = new C100n0603
++    sup_c242.designator = "C242"
++    sup_c242.value = 100nF
++    sup_c242.p1 ~ H_VCC
++    sup_c242.p2 ~ SELV_GND
++
++    sup_u128 = new OneShotGuard
++    sup_u128.designator = "U128"
++    sup_u128.A ~ SELV_GND
++    sup_u128.B ~ H_VCC
++    sup_u128.CLR_N ~ H_A_ANY
++    sup_u128.GND ~ SELV_GND
++    sup_u128.Q ~ H_A_WINDOW
++    sup_u128.CEXT ~ H_A_WINDOW_CX
++    sup_u128.REXT ~ H_A_WINDOW_RX
++    sup_u128.VCC ~ H_VCC
++
++    sup_c243 = new C100n0603
++    sup_c243.designator = "C243"
++    sup_c243.value = 100nF
++    sup_c243.p1 ~ H_VCC
++    sup_c243.p2 ~ SELV_GND
++
++    sup_r173 = new R100k0603
++    sup_r173.designator = "R173"
++    sup_r173.value = 100kohm
++    sup_r173.p1 ~ H_VCC
++    sup_r173.p2 ~ H_A_WINDOW_RX
++
++    sup_c244 = new C100n0603
++    sup_c244.designator = "C244"
++    sup_c244.value = 100nF
++    sup_c244.p1 ~ H_A_WINDOW_CX
++    sup_c244.p2 ~ H_A_WINDOW_RX
++
++    sup_u129 = new And3Guard
++    sup_u129.designator = "U129"
++    sup_u129.A ~ H_A_WINDOW
++    sup_u129.GND ~ SELV_GND
++    sup_u129.B ~ J4_CMD
++    sup_u129.Y ~ H_A_ACCEPT
++    sup_u129.VCC ~ H_VCC
++    sup_u129.C ~ G_PASS
++
++    sup_c245 = new C100n0603
++    sup_c245.designator = "C245"
++    sup_c245.value = 100nF
++    sup_c245.p1 ~ H_VCC
++    sup_c245.p2 ~ SELV_GND
++
++    sup_u130 = new AndGuard
++    sup_u130.designator = "U130"
++    sup_u130.A ~ H_A_AUTH
++    sup_u130.B ~ H_A_ANY
++    sup_u130.GND ~ SELV_GND
++    sup_u130.Y ~ H_A_KEEP
++    sup_u130.VCC ~ H_VCC
++
++    sup_c246 = new C100n0603
++    sup_c246.designator = "C246"
++    sup_c246.value = 100nF
++    sup_c246.p1 ~ H_VCC
++    sup_c246.p2 ~ SELV_GND
++
++    sup_u131 = new LatchGuard
++    sup_u131.designator = "U131"
++    sup_u131.CLK ~ J4_DRIVE
++    sup_u131.D ~ H_A_ACCEPT
++    sup_u131.Q_N ~ H_A_RUN_NC
++    sup_u131.GND ~ SELV_GND
++    sup_u131.Q ~ H_A_RUNNING
++    sup_u131.CLR_N ~ H_A_KEEP
++    sup_u131.PRE_N ~ H_VCC
++    sup_u131.VCC ~ H_VCC
++
++    sup_c247 = new C100n0603
++    sup_c247.designator = "C247"
++    sup_c247.value = 100nF
++    sup_c247.p1 ~ H_VCC
++    sup_c247.p2 ~ SELV_GND
++
++    sup_u132 = new DisOr
++    sup_u132.designator = "U132"
++    sup_u132.A ~ H_A_WINDOW
++    sup_u132.B ~ H_A_RUNNING
++    sup_u132.GND ~ SELV_GND
++    sup_u132.Y ~ H_A_LIVE
++    sup_u132.VCC ~ H_VCC
++
++    sup_c248 = new C100n0603
++    sup_c248.designator = "C248"
++    sup_c248.value = 100nF
++    sup_c248.p1 ~ H_VCC
++    sup_c248.p2 ~ SELV_GND
++
++    sup_u133 = new And3Guard
++    sup_u133.designator = "U133"
++    sup_u133.A ~ H_A_AUTH
++    sup_u133.GND ~ SELV_GND
++    sup_u133.B ~ H_A_BOTH
++    sup_u133.Y ~ G_OK_A_IN
++    sup_u133.VCC ~ H_VCC
++    sup_u133.C ~ H_A_LIVE
++
++    sup_c249 = new C100n0603
++    sup_c249.designator = "C249"
++    sup_c249.value = 100nF
++    sup_c249.p1 ~ H_VCC
++    sup_c249.p2 ~ SELV_GND
++
++    sup_u140 = new PowerResetGuard
++    sup_u140.designator = "U140"
++    sup_u140.GND ~ SELV_GND
++    sup_u140.RESET_N ~ H_B_POR
++    sup_u140.VDD ~ H_VCC
++
++    sup_c250 = new C100n0603
++    sup_c250.designator = "C250"
++    sup_c250.value = 100nF
++    sup_c250.p1 ~ H_VCC
++    sup_c250.p2 ~ SELV_GND
++
++    sup_u141 = new And3Guard
++    sup_u141.designator = "U141"
++    sup_u141.A ~ H_AGGREGATE_OK
++    sup_u141.GND ~ SELV_GND
++    sup_u141.B ~ J4_CLEAN
++    sup_u141.Y ~ H_B_SAFE
++    sup_u141.VCC ~ H_VCC
++    sup_u141.C ~ H_B_POR
++
++    sup_c251 = new C100n0603
++    sup_c251.designator = "C251"
++    sup_c251.value = 100nF
++    sup_c251.p1 ~ H_VCC
++    sup_c251.p2 ~ SELV_GND
++
++    sup_u142 = new And3Guard
++    sup_u142.designator = "U142"
++    sup_u142.A ~ H_TARGET
++    sup_u142.GND ~ SELV_GND
++    sup_u142.B ~ J4_READY
++    sup_u142.Y ~ H_B_ONLINE
++    sup_u142.VCC ~ H_VCC
++    sup_u142.C ~ J4_CLRN
++
++    sup_c252 = new C100n0603
++    sup_c252.designator = "C252"
++    sup_c252.value = 100nF
++    sup_c252.p1 ~ H_VCC
++    sup_c252.p2 ~ SELV_GND
++
++    sup_u143 = new AndGuard
++    sup_u143.designator = "U143"
++    sup_u143.A ~ H_B_SAFE
++    sup_u143.B ~ H_B_ONLINE
++    sup_u143.GND ~ SELV_GND
++    sup_u143.Y ~ H_B_HEALTH
++    sup_u143.VCC ~ H_VCC
++
++    sup_c253 = new C100n0603
++    sup_c253.designator = "C253"
++    sup_c253.value = 100nF
++    sup_c253.p1 ~ H_VCC
++    sup_c253.p2 ~ SELV_GND
++
++    sup_u144 = new DisOr
++    sup_u144.designator = "U144"
++    sup_u144.A ~ H_PRESS_A
++    sup_u144.B ~ H_PRESS_B
++    sup_u144.GND ~ SELV_GND
++    sup_u144.Y ~ H_B_ANY
++    sup_u144.VCC ~ H_VCC
++
++    sup_c254 = new C100n0603
++    sup_c254.designator = "C254"
++    sup_c254.value = 100nF
++    sup_c254.p1 ~ H_VCC
++    sup_c254.p2 ~ SELV_GND
++
++    sup_u145 = new AndGuard
++    sup_u145.designator = "U145"
++    sup_u145.A ~ H_PRESS_A
++    sup_u145.B ~ H_PRESS_B
++    sup_u145.GND ~ SELV_GND
++    sup_u145.Y ~ H_B_BOTH
++    sup_u145.VCC ~ H_VCC
++
++    sup_c255 = new C100n0603
++    sup_c255.designator = "C255"
++    sup_c255.value = 100nF
++    sup_c255.p1 ~ H_VCC
++    sup_c255.p2 ~ SELV_GND
++
++    sup_u146 = new SchmittNandGuard
++    sup_u146.designator = "U146"
++    sup_u146.A ~ J4_CMD2
++    sup_u146.B ~ H_VCC
++    sup_u146.GND ~ SELV_GND
++    sup_u146.Y ~ H_B_CMD_N
++    sup_u146.VCC ~ H_VCC
++
++    sup_c256 = new C100n0603
++    sup_c256.designator = "C256"
++    sup_c256.value = 100nF
++    sup_c256.p1 ~ H_VCC
++    sup_c256.p2 ~ SELV_GND
++
++    sup_u147 = new SchmittNandGuard
++    sup_u147.designator = "U147"
++    sup_u147.A ~ H_B_BOTH
++    sup_u147.B ~ H_VCC
++    sup_u147.GND ~ SELV_GND
++    sup_u147.Y ~ H_B_BOTH_N
++    sup_u147.VCC ~ H_VCC
++
++    sup_c257 = new C100n0603
++    sup_c257.designator = "C257"
++    sup_c257.value = 100nF
++    sup_c257.p1 ~ H_VCC
++    sup_c257.p2 ~ SELV_GND
++
++    sup_u148 = new SchmittNandGuard
++    sup_u148.designator = "U148"
++    sup_u148.A ~ J4_DRIVE
++    sup_u148.B ~ H_VCC
++    sup_u148.GND ~ SELV_GND
++    sup_u148.Y ~ H_B_RETURN_N
++    sup_u148.VCC ~ H_VCC
++
++    sup_c258 = new C100n0603
++    sup_c258.designator = "C258"
++    sup_c258.value = 100nF
++    sup_c258.p1 ~ H_VCC
++    sup_c258.p2 ~ SELV_GND
++
++    sup_u149 = new LatchGuard
++    sup_u149.designator = "U149"
++    sup_u149.CLK ~ H_B_CMD_N
++    sup_u149.D ~ H_VCC
++    sup_u149.Q_N ~ H_B_CMD_FREE
++    sup_u149.GND ~ SELV_GND
++    sup_u149.Q ~ H_B_CMD_SPENT
++    sup_u149.CLR_N ~ H_B_ANY
++    sup_u149.PRE_N ~ H_VCC
++    sup_u149.VCC ~ H_VCC
++
++    sup_c259 = new C100n0603
++    sup_c259.designator = "C259"
++    sup_c259.value = 100nF
++    sup_c259.p1 ~ H_VCC
++    sup_c259.p2 ~ SELV_GND
++
++    sup_u150 = new LatchGuard
++    sup_u150.designator = "U150"
++    sup_u150.CLK ~ H_B_BOTH_N
++    sup_u150.D ~ H_VCC
++    sup_u150.Q_N ~ H_B_BOTH_FREE
++    sup_u150.GND ~ SELV_GND
++    sup_u150.Q ~ H_B_BOTH_SPENT
++    sup_u150.CLR_N ~ H_B_ANY
++    sup_u150.PRE_N ~ H_VCC
++    sup_u150.VCC ~ H_VCC
++
++    sup_c260 = new C100n0603
++    sup_c260.designator = "C260"
++    sup_c260.value = 100nF
++    sup_c260.p1 ~ H_VCC
++    sup_c260.p2 ~ SELV_GND
++
++    sup_u151 = new LatchGuard
++    sup_u151.designator = "U151"
++    sup_u151.CLK ~ H_B_RETURN_N
++    sup_u151.D ~ H_VCC
++    sup_u151.Q_N ~ H_B_RETURN_FREE
++    sup_u151.GND ~ SELV_GND
++    sup_u151.Q ~ H_B_RETURN_SPENT
++    sup_u151.CLR_N ~ H_B_ANY
++    sup_u151.PRE_N ~ H_VCC
++    sup_u151.VCC ~ H_VCC
++
++    sup_c261 = new C100n0603
++    sup_c261.designator = "C261"
++    sup_c261.value = 100nF
++    sup_c261.p1 ~ H_VCC
++    sup_c261.p2 ~ SELV_GND
++
++    sup_u152 = new And3Guard
++    sup_u152.designator = "U152"
++    sup_u152.A ~ H_B_CMD_FREE
++    sup_u152.GND ~ SELV_GND
++    sup_u152.B ~ H_B_BOTH_FREE
++    sup_u152.Y ~ H_B_UNUSED
++    sup_u152.VCC ~ H_VCC
++    sup_u152.C ~ H_B_RETURN_FREE
++
++    sup_c262 = new C100n0603
++    sup_c262.designator = "C262"
++    sup_c262.value = 100nF
++    sup_c262.p1 ~ H_VCC
++    sup_c262.p2 ~ SELV_GND
++
++    sup_u153 = new OneShotGuard
++    sup_u153.designator = "U153"
++    sup_u153.A ~ H_B_ANY
++    sup_u153.B ~ H_VCC
++    sup_u153.CLR_N ~ H_B_HEALTH
++    sup_u153.GND ~ SELV_GND
++    sup_u153.Q ~ H_B_QUIET
++    sup_u153.CEXT ~ H_B_QUIET_CX
++    sup_u153.REXT ~ H_B_QUIET_RX
++    sup_u153.VCC ~ H_VCC
++
++    sup_c263 = new C100n0603
++    sup_c263.designator = "C263"
++    sup_c263.value = 100nF
++    sup_c263.p1 ~ H_VCC
++    sup_c263.p2 ~ SELV_GND
++
++    sup_r174 = new R100k0603
++    sup_r174.designator = "R174"
++    sup_r174.value = 100kohm
++    sup_r174.p1 ~ H_VCC
++    sup_r174.p2 ~ H_B_QUIET_RX
++
++    sup_c264 = new C100n0603
++    sup_c264.designator = "C264"
++    sup_c264.value = 100nF
++    sup_c264.p1 ~ H_B_QUIET_CX
++    sup_c264.p2 ~ H_B_QUIET_RX
++
++    sup_u154 = new SchmittNandGuard
++    sup_u154.designator = "U154"
++    sup_u154.A ~ H_B_QUIET
++    sup_u154.B ~ H_VCC
++    sup_u154.GND ~ SELV_GND
++    sup_u154.Y ~ H_B_RELEASED
++    sup_u154.VCC ~ H_VCC
++
++    sup_c265 = new C100n0603
++    sup_c265.designator = "C265"
++    sup_c265.value = 100nF
++    sup_c265.p1 ~ H_VCC
++    sup_c265.p2 ~ SELV_GND
++
++    sup_u155 = new And3Guard
++    sup_u155.designator = "U155"
++    sup_u155.A ~ H_B_HEALTH
++    sup_u155.GND ~ SELV_GND
++    sup_u155.B ~ H_B_UNUSED
++    sup_u155.Y ~ H_B_ELIGIBLE
++    sup_u155.VCC ~ H_VCC
++    sup_u155.C ~ H_B_RELEASED
++
++    sup_c266 = new C100n0603
++    sup_c266.designator = "C266"
++    sup_c266.value = 100nF
++    sup_c266.p1 ~ H_VCC
++    sup_c266.p2 ~ SELV_GND
++
++    sup_u156 = new And3Guard
++    sup_u156.designator = "U156"
++    sup_u156.A ~ G_READY
++    sup_u156.GND ~ SELV_GND
++    sup_u156.B ~ H_ARM_LOW
++    sup_u156.Y ~ H_B_IDLE
++    sup_u156.VCC ~ H_VCC
++    sup_u156.C ~ H_B_RETURN_N
++
++    sup_c267 = new C100n0603
++    sup_c267.designator = "C267"
++    sup_c267.value = 100nF
++    sup_c267.p1 ~ H_VCC
++    sup_c267.p2 ~ SELV_GND
++
++    sup_u157 = new LatchGuard
++    sup_u157.designator = "U157"
++    sup_u157.CLK ~ H_B_ANY
++    sup_u157.D ~ H_B_IDLE
++    sup_u157.Q_N ~ H_B_AUTH_NC
++    sup_u157.GND ~ SELV_GND
++    sup_u157.Q ~ H_B_AUTH
++    sup_u157.CLR_N ~ H_B_ELIGIBLE
++    sup_u157.PRE_N ~ H_VCC
++    sup_u157.VCC ~ H_VCC
++
++    sup_c268 = new C100n0603
++    sup_c268.designator = "C268"
++    sup_c268.value = 100nF
++    sup_c268.p1 ~ H_VCC
++    sup_c268.p2 ~ SELV_GND
++
++    sup_u158 = new OneShotGuard
++    sup_u158.designator = "U158"
++    sup_u158.A ~ SELV_GND
++    sup_u158.B ~ H_VCC
++    sup_u158.CLR_N ~ H_B_ANY
++    sup_u158.GND ~ SELV_GND
++    sup_u158.Q ~ H_B_WINDOW
++    sup_u158.CEXT ~ H_B_WINDOW_CX
++    sup_u158.REXT ~ H_B_WINDOW_RX
++    sup_u158.VCC ~ H_VCC
++
++    sup_c269 = new C100n0603
++    sup_c269.designator = "C269"
++    sup_c269.value = 100nF
++    sup_c269.p1 ~ H_VCC
++    sup_c269.p2 ~ SELV_GND
++
++    sup_r175 = new R100k0603
++    sup_r175.designator = "R175"
++    sup_r175.value = 100kohm
++    sup_r175.p1 ~ H_VCC
++    sup_r175.p2 ~ H_B_WINDOW_RX
++
++    sup_c270 = new C100n0603
++    sup_c270.designator = "C270"
++    sup_c270.value = 100nF
++    sup_c270.p1 ~ H_B_WINDOW_CX
++    sup_c270.p2 ~ H_B_WINDOW_RX
++
++    sup_u159 = new And3Guard
++    sup_u159.designator = "U159"
++    sup_u159.A ~ H_B_WINDOW
++    sup_u159.GND ~ SELV_GND
++    sup_u159.B ~ J4_CMD2
++    sup_u159.Y ~ H_B_ACCEPT
++    sup_u159.VCC ~ H_VCC
++    sup_u159.C ~ G_PASS
++
++    sup_c271 = new C100n0603
++    sup_c271.designator = "C271"
++    sup_c271.value = 100nF
++    sup_c271.p1 ~ H_VCC
++    sup_c271.p2 ~ SELV_GND
++
++    sup_u160 = new AndGuard
++    sup_u160.designator = "U160"
++    sup_u160.A ~ H_B_AUTH
++    sup_u160.B ~ H_B_ANY
++    sup_u160.GND ~ SELV_GND
++    sup_u160.Y ~ H_B_KEEP
++    sup_u160.VCC ~ H_VCC
++
++    sup_c272 = new C100n0603
++    sup_c272.designator = "C272"
++    sup_c272.value = 100nF
++    sup_c272.p1 ~ H_VCC
++    sup_c272.p2 ~ SELV_GND
++
++    sup_u161 = new LatchGuard
++    sup_u161.designator = "U161"
++    sup_u161.CLK ~ J4_DRIVE
++    sup_u161.D ~ H_B_ACCEPT
++    sup_u161.Q_N ~ H_B_RUN_NC
++    sup_u161.GND ~ SELV_GND
++    sup_u161.Q ~ H_B_RUNNING
++    sup_u161.CLR_N ~ H_B_KEEP
++    sup_u161.PRE_N ~ H_VCC
++    sup_u161.VCC ~ H_VCC
++
++    sup_c273 = new C100n0603
++    sup_c273.designator = "C273"
++    sup_c273.value = 100nF
++    sup_c273.p1 ~ H_VCC
++    sup_c273.p2 ~ SELV_GND
++
++    sup_u162 = new DisOr
++    sup_u162.designator = "U162"
++    sup_u162.A ~ H_B_WINDOW
++    sup_u162.B ~ H_B_RUNNING
++    sup_u162.GND ~ SELV_GND
++    sup_u162.Y ~ H_B_LIVE
++    sup_u162.VCC ~ H_VCC
++
++    sup_c274 = new C100n0603
++    sup_c274.designator = "C274"
++    sup_c274.value = 100nF
++    sup_c274.p1 ~ H_VCC
++    sup_c274.p2 ~ SELV_GND
++
++    sup_u163 = new And3Guard
++    sup_u163.designator = "U163"
++    sup_u163.A ~ H_B_AUTH
++    sup_u163.GND ~ SELV_GND
++    sup_u163.B ~ H_B_BOTH
++    sup_u163.Y ~ G_OK_B_IN
++    sup_u163.VCC ~ H_VCC
++    sup_u163.C ~ H_B_LIVE
++
++    sup_c275 = new C100n0603
++    sup_c275.designator = "C275"
++    sup_c275.value = 100nF
++    sup_c275.p1 ~ H_VCC
++    sup_c275.p2 ~ SELV_GND
++
++    sup_r176 = new R100k0603
++    sup_r176.designator = "R176"
++    sup_r176.value = 100kohm
++    sup_r176.p1 ~ H_KEY_B
++    sup_r176.p2 ~ H_VCC
++
++    sup_u164 = new And3Guard
++    sup_u164.designator = "U164"
++    sup_u164.A ~ H_MASK_READY
++    sup_u164.GND ~ SELV_GND
++    sup_u164.B ~ J4_CMD
++    sup_u164.Y ~ G_PASS
++    sup_u164.VCC ~ V3V3
++    sup_u164.C ~ J4_CMD2
++
++    sup_c276 = new C100n0603
++    sup_c276.designator = "C276"
++    sup_c276.value = 100nF
++    sup_c276.p1 ~ V3V3
++    sup_c276.p2 ~ SELV_GND

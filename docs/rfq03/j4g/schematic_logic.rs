@@ -18,8 +18,9 @@ struct Part {
     pin: [usize; 9],
     kind: Kind,
 }
+const NETS: usize = if cfg!(j4h) { 354 } else { 273 };
 pub struct Circuit {
-    parts: [Part; 100],
+    parts: [Part; 165],
     ok: [usize; 2],
     arm: usize,
     j4: [usize; 5],
@@ -35,11 +36,11 @@ impl Circuit {
             let index = *nets.entry(net.to_owned()).or_insert(n);
             assert!(pins.insert(pin.to_string(), index).is_none());
         }
-        assert_eq!(nets.len(), 273);
+        assert_eq!(nets.len(), NETS);
         let mut parts = [Part {
             pin: [usize::MAX; 9],
             kind: Kind::Boundary,
-        }; 100];
+        }; 165];
         for line in fs::read_to_string("xml-parts.tsv").unwrap().lines() {
             let mut fields = line.split('\t');
             let r = fields.next().unwrap();
@@ -47,7 +48,9 @@ impl Circuit {
                 continue;
             };
             let id: usize = id.parse().unwrap();
-            if !matches!(id, 1 | 2 | 22 | 23 | 51 | 56 | 57 | 58 | 65 | 74..=99) {
+            if !(cfg!(j4h) && matches!(id, 59 | 68 | 164))
+                && !matches!(id, 1 | 2 | 22 | 23 | 51 | 56 | 57 | 58 | 65 | 74..=99)
+            {
                 continue;
             }
             for p in 1..=8 {
@@ -70,15 +73,15 @@ impl Circuit {
         }
         Self {
             parts,
-            ok: [pins["TP101.1"], pins["TP102.1"]],
-            arm: pins["TP103.1"],
+            ok: [pins["U74.2"], pins["U75.2"]],
+            arm: pins["U76.2"],
             j4: std::array::from_fn(|k| pins[&format!("J4.{}", k + 5)]),
         }
     }
 
     pub fn simulate(&self, previous: State, i: Input, f: &[Fault]) -> Seen {
         // None detects incorrect evaluation order or an unmodelled input.
-        let mut w = [None; 273];
+        let mut w = [None; NETS];
         let pin = |u: usize, p: usize| self.parts[u].pin[p];
         w[self.ok[0]] = Some(force(f, OkA, i.ok_a));
         w[self.ok[1]] = Some(force(f, OkB, i.ok_b));
@@ -97,7 +100,7 @@ impl Circuit {
             w[pin(u, 1)] = Some(!grant);
         }
         w[pin(22, 2)] = Some(force(f, Bias, i.bias_bad));
-        let gate = |w: &mut [Option<bool>; 273], u: usize, site: Node| {
+        let gate = |w: &mut [Option<bool>; NETS], u: usize, site: Node| {
             let input = |p| w[pin(u, p)].unwrap();
             let v = match self.parts[u].kind {
                 Kind::Buffer => input(2),
@@ -152,6 +155,11 @@ impl Circuit {
             for (u, site) in [(87, Idle1), (88, Idle2), (89, Idle3), (93, Ready)] {
                 gate(&mut w, u, site);
             }
+        }
+        if cfg!(j4h) {
+            gate(&mut w, 59, CmdA);
+            gate(&mut w, 68, CmdB);
+            gate(&mut w, 164, PassGate);
         }
         let mut dis = 0;
         let mut pwm = 0;

@@ -29,16 +29,20 @@ def append_sheet(s, lib, sch, rows, root, uid, insert, offset=0):
             dx = -15.24 if left else 15.24
             dy = 2.54 * ((half if left else len(pins) - half) - 1 - 2 * (j % half))
             typ = (
+                "power_out" if pin=="OUT" else
                 "passive"
                 if ref[0] != "U" or pin in ("NC", "Cext", "RCext")
                 else "power_in"
-                if pin in ("VDD", "VCC", "GND")
+                if pin in ("IN", "VDD", "VCC", "GND")
                 else "output"
                 if pin in ("Y", "Q", "~{Q}", "~{RESET}")
                 else "input"
             )
             sym += f'(pin {typ} line (at {dx:.4f} {dy:.4f} {0 if left else 180}) (length 2.54) (name "{pin}" (effects (font (size 1.016 1.016)))) (number "{j + 1}" (effects (font (size 1.016 1.016)))))\n'
             inst += f'(pin "{j + 1}" (uuid "{uid(ref + "/pin/" + str(j))}"))'
+            if n.startswith("h_") and n.endswith(("_nc", "_float", "_spent", "_nc_a")):
+                items.append(f'(no_connect (at {cx + dx:.4f} {cy - dy:.4f}) (uuid "{uid(ref + "/nc/" + str(j))}"))')
+                continue
             items.append(
                 f'(global_label "{n}" (shape bidirectional) (at {cx + dx:.4f} {cy - dy:.4f} {180 if left else 0}) (effects (font (size 1.016 1.016)) (justify left)) (uuid "{uid(ref + "/net/" + str(j))}"))'
             )

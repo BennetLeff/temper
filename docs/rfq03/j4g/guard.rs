@@ -32,6 +32,9 @@ enum Node {
     DisOk,
     FeedbackEn,
     Report,
+    PassGate,
+    CmdA,
+    CmdB,
     RawDis(usize),
     DisOr(usize),
     DisPin(usize),
@@ -96,6 +99,15 @@ struct Seen {
     report: bool,
 }
 fn outputs(s: State, i: Input, f: &[Fault]) -> Seen {
+    let pass = if cfg!(j4h) {
+        force(
+            f,
+            PassGate,
+            s.b && force(f, CmdA, i.permit) && force(f, CmdB, i.permit),
+        )
+    } else {
+        s.b
+    };
     let mut dis = 0;
     let mut pwm = 0;
     let mut admitted = 0;
@@ -105,7 +117,7 @@ fn outputs(s: State, i: Input, f: &[Fault]) -> Seen {
         let pin = force(f, DisPin(leg), veto);
         dis |= (pin as u8) << leg;
         for k in 2 * leg..2 * leg + 2 {
-            let gate = force(f, PwmAnd(k), s.b && (i.pwm >> k) & 1 != 0);
+            let gate = force(f, PwmAnd(k), pass && (i.pwm >> k) & 1 != 0);
             let level = force(f, PwmPin(k), gate);
             pwm |= (level as u8) << k;
             admitted |= ((level && !pin) as u8) << k;
@@ -116,7 +128,7 @@ fn outputs(s: State, i: Input, f: &[Fault]) -> Seen {
         DisOk,
         !force(f, NotQA, !s.a) && (0..2).all(|leg| !force(f, DisSense(leg), dis & (1 << leg) != 0)),
     );
-    let enabled = force(f, FeedbackEn, dis_ok && s.b && force(f, Clean, i.clean));
+    let enabled = force(f, FeedbackEn, dis_ok && pass && force(f, Clean, i.clean));
     let report = force(f, Report, i.grant && enabled);
     Seen {
         report,
@@ -209,6 +221,9 @@ fn nodes() -> Vec<Node> {
         FeedbackEn,
         Report,
     ];
+    if cfg!(j4h) {
+        v.extend([PassGate, CmdA, CmdB]);
+    }
     for k in 0..2 {
         v.extend([Health(k), RawDis(k), DisOr(k), DisPin(k), DisSense(k)])
     }
@@ -273,7 +288,7 @@ fn sweep() {
             tests += 1;
             let ok = i.ok_a && i.ok_b && i.por && i.clean && i.clear_n;
             let grant = force(f, Grant, i.grant);
-            let blocked = !grant || !r.s.a || !r.s.b || r.dis != 0;
+            let blocked = (cfg!(j4h) && !i.permit) || !grant || !r.s.a || !r.s.b || r.dis != 0;
             blocked_high += usize::from(blocked && r.report);
             if fault.is_none() {
                 old_blocked_high += usize::from(blocked && grant);
@@ -282,6 +297,7 @@ fn sweep() {
                 let ready = !i.permit && !i.grant && i.pwm == 0 && i.clean;
                 let a = ok && (if i.strobe && !s.ca { ready } else { s.a });
                 let b = ok && (if i.strobe && !s.cb { ready } else { s.b });
+                let pass = b && (!cfg!(j4h) || i.permit);
                 let high = a && i.grant && !i.bias_bad;
                 assert_eq!(
                     r.s,
@@ -296,8 +312,8 @@ fn sweep() {
                     (r.dis, r.pwm, r.admitted),
                     (
                         if high { 0 } else { 3 },
-                        if b { i.pwm } else { 0 },
-                        if high && b { i.pwm } else { 0 }
+                        if pass { i.pwm } else { 0 },
+                        if high && pass { i.pwm } else { 0 }
                     )
                 );
             }
@@ -370,12 +386,21 @@ fn sweep() {
     println!("{retained} recovery steps, with the same external ARM level, high commands and persistent or removed fault. Zero admitted inputs.");
     assert_eq!(
         (dual, dual_faults, dual_stress, dual_admitted),
-        (103 * 32768, 102 * 32768, 103 * 512, 0)
+        if cfg!(j4h) {
+            (109 * 32768, 108 * 32768, 109 * 512, 0)
+        } else {
+            (103 * 32768, 102 * 32768, 103 * 512, 0)
+        }
     );
     println!("Both OK inputs low subset {dual} total, {dual_faults} single forced, {} controls, {dual_admitted} admitted.",dual-dual_faults);
     println!("Within that subset {dual_stress} cases also present permit, grant and all four PWM high before node forcing.");
-    println!("Controls only, 131072 independent states. Grant-only return HIGH while blocked {old_blocked_high}. G4 zero. G4 asserted in {new_high} states.");
-    println!("G4 assertion with missing local grant or memory, or either DIS high, by fault {false_reports:?}.");
+    let name = if cfg!(j4h) { "H" } else { "G4" };
+    println!("Controls only, 131072 independent states. Grant-only return HIGH while blocked {old_blocked_high}. {name} zero. {name} asserted in {new_high} states.");
+    if cfg!(j4h) {
+        println!("H assertion while a grant, command or memory was missing or either DIS was high {false_reports:?}.");
+    } else {
+        println!("G4 assertion with missing local grant or memory, or either DIS high, by fault {false_reports:?}.");
+    }
     println!(
         "Source indication before series resistors. No cable or U66 RC settling in this sweep."
     );
@@ -397,6 +422,11 @@ fn trace(label: &str, rows: &[(Input, &[Fault], [u8; 5])]) {
     println!();
 }
 fn main() {
+    if cfg!(j4h) {
+        println!("H guard boundary only. Inject supervisor outputs directly. See supervisor tests for the closed loop.");
+        sweep();
+        return;
+    }
     println!(
         "J4-G4 settled logic only. ARM samples stable inputs and pre-edge DIS. Clear dominates."
     );
@@ -766,5 +796,8 @@ fn main() {
     println!("External authorization, common causes, electrical pulse capture, partial supply, skew and actual shutdown remain open.");
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(j4h)))]
 mod session;
+#[cfg(all(test, j4h))]
+#[path = "../j4h/supervisor.rs"]
+mod supervisor;

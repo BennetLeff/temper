@@ -1,0 +1,134 @@
+U100	TPS70933DBVR	Package_TO_SOT_SMD:SOT-23-5	-	IN,GND,EN,NC,OUT	v15_selv	selv_gnd	h_en_float	h_ldo_nc	h_vcc
+C213	GRM21BZ71E106KE15L	Capacitor_SMD:C_0805_2012Metric	10uF	p1,p2	v15_selv	selv_gnd
+C214	GRM21BZ71E106KE15L	Capacitor_SMD:C_0805_2012Metric	10uF	p1,p2	h_vcc	selv_gnd
+U101	TLV809EA29DBZR	Package_TO_SOT_SMD:SOT-23	-	GND,RESET_N,VDD	selv_gnd	h_target	v3v3
+C215	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	v3v3	selv_gnd
+R166	0603WAF1003T5E	Resistor_SMD:R_0603_1608Metric	100kohm	p1,p2	h_target	selv_gnd
+J11	B4B-XH-A(LF)(SN)	Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical	-	p1,p2,p3,p4	h_feed_a	h_key_a	h_feed_b	h_key_b
+R167	0603WAF2201T5E	Resistor_SMD:R_0603_1608Metric	2.2kohm	p1,p2	h_vcc	h_feed_a
+R168	0603WAF1002T5E	Resistor_SMD:R_0603_1608Metric	10kohm	p1,p2	h_key_a	selv_gnd
+U102	SN74LVC1G17DBVR	Package_TO_SOT_SMD:SOT-23-5	-	NC,A,GND,Y,VCC	h_key_nc_a	h_key_a	selv_gnd	h_press_a	h_vcc
+C216	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+R169	0603WAF3300T5E	Resistor_SMD:R_0603_1608Metric	330ohm	p1,p2	selv_gnd	h_feed_b
+R170	0603WAF1003T5E	Resistor_SMD:R_0603_1608Metric	100kohm	p1,p2	h_key_b	h_vcc
+U103	SN74LVC1G132DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	h_key_b	h_vcc	selv_gnd	h_press_b	h_vcc
+C217	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U104	SN74LVC1G27DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	bias_ls_bad	selv_gnd	bias_ha_bad	h_bias_ok	h_vcc	bias_hb_bad
+C218	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U105	SN74LVC1G27DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	bus_fault_iso	selv_gnd	ct_oc_pos	h_power_ok	h_vcc	ct_oc_neg
+C219	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U106	SN74LVC1G27DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	bias_bad_raw	selv_gnd	bias_bad	h_aggregate_ok	h_vcc	bus_fault
+C220	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U107	SN74LVC1G132DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	g_arm	h_vcc	selv_gnd	h_arm_low	h_vcc
+C221	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U108	SN74LVC1G08DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	g_ok_a_in	g_ok_b_in	selv_gnd	h_clock_src	h_vcc
+C222	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+R171	0603WAF1001T5E	Resistor_SMD:R_0603_1608Metric	1kohm	p1,p2	h_clock_src	g_arm_in
+C223	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	g_arm_in	selv_gnd
+U110	TLV809EA29DBZR	Package_TO_SOT_SMD:SOT-23	-	GND,RESET_N,VDD	selv_gnd	h_a_por	h_vcc
+C224	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U111	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	h_bias_ok	selv_gnd	h_power_ok	h_a_safe	h_vcc	h_a_por
+C225	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U112	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	h_target	selv_gnd	j4_ready	h_a_online	h_vcc	j4_clrn
+C226	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U113	SN74LVC1G08DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	h_a_safe	h_a_online	selv_gnd	h_a_health	h_vcc
+C227	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U114	SN74LVC1G32DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	h_press_a	h_press_b	selv_gnd	h_a_any	h_vcc
+C228	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U115	SN74LVC1G08DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	h_press_a	h_press_b	selv_gnd	h_a_both	h_vcc
+C229	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U116	SN74LVC1G132DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	j4_cmd	h_vcc	selv_gnd	h_a_cmd_n	h_vcc
+C230	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U117	SN74LVC1G132DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	h_a_both	h_vcc	selv_gnd	h_a_both_n	h_vcc
+C231	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U118	SN74LVC1G132DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	j4_drive	h_vcc	selv_gnd	h_a_return_n	h_vcc
+C232	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U119	SN74LVC1G74DCTR	Package_SO:SSOP-8_2.95x2.8mm_P0.65mm	-	CLK,D,Q_N,GND,Q,CLR_N,PRE_N,VCC	h_a_cmd_n	h_vcc	h_a_cmd_free	selv_gnd	h_a_cmd_spent	h_a_any	h_vcc	h_vcc
+C233	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U120	SN74LVC1G74DCTR	Package_SO:SSOP-8_2.95x2.8mm_P0.65mm	-	CLK,D,Q_N,GND,Q,CLR_N,PRE_N,VCC	h_a_both_n	h_vcc	h_a_both_free	selv_gnd	h_a_both_spent	h_a_any	h_vcc	h_vcc
+C234	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U121	SN74LVC1G74DCTR	Package_SO:SSOP-8_2.95x2.8mm_P0.65mm	-	CLK,D,Q_N,GND,Q,CLR_N,PRE_N,VCC	h_a_return_n	h_vcc	h_a_return_free	selv_gnd	h_a_return_spent	h_a_any	h_vcc	h_vcc
+C235	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U122	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	h_a_cmd_free	selv_gnd	h_a_both_free	h_a_unused	h_vcc	h_a_return_free
+C236	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U123	SN74LVC1G123DCTR	Package_SO:SSOP-8_2.95x2.8mm_P0.65mm	-	A,B,CLR_N,GND,Q,CEXT,REXT,VCC	h_a_any	h_vcc	h_a_health	selv_gnd	h_a_quiet	h_a_quiet_cx	h_a_quiet_rx	h_vcc
+C237	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+R172	0603WAF1003T5E	Resistor_SMD:R_0603_1608Metric	100kohm	p1,p2	h_vcc	h_a_quiet_rx
+C238	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_a_quiet_cx	h_a_quiet_rx
+U124	SN74LVC1G132DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	h_a_quiet	h_vcc	selv_gnd	h_a_released	h_vcc
+C239	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U125	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	h_a_health	selv_gnd	h_a_unused	h_a_eligible	h_vcc	h_a_released
+C240	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U126	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	g_ready	selv_gnd	h_arm_low	h_a_idle	h_vcc	h_a_return_n
+C241	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U127	SN74LVC1G74DCTR	Package_SO:SSOP-8_2.95x2.8mm_P0.65mm	-	CLK,D,Q_N,GND,Q,CLR_N,PRE_N,VCC	h_a_any	h_a_idle	h_a_auth_nc	selv_gnd	h_a_auth	h_a_eligible	h_vcc	h_vcc
+C242	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U128	SN74LVC1G123DCTR	Package_SO:SSOP-8_2.95x2.8mm_P0.65mm	-	A,B,CLR_N,GND,Q,CEXT,REXT,VCC	selv_gnd	h_vcc	h_a_any	selv_gnd	h_a_window	h_a_window_cx	h_a_window_rx	h_vcc
+C243	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+R173	0603WAF1003T5E	Resistor_SMD:R_0603_1608Metric	100kohm	p1,p2	h_vcc	h_a_window_rx
+C244	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_a_window_cx	h_a_window_rx
+U129	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	h_a_window	selv_gnd	j4_cmd	h_a_accept	h_vcc	g_pass
+C245	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U130	SN74LVC1G08DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	h_a_auth	h_a_any	selv_gnd	h_a_keep	h_vcc
+C246	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U131	SN74LVC1G74DCTR	Package_SO:SSOP-8_2.95x2.8mm_P0.65mm	-	CLK,D,Q_N,GND,Q,CLR_N,PRE_N,VCC	j4_drive	h_a_accept	h_a_run_nc	selv_gnd	h_a_running	h_a_keep	h_vcc	h_vcc
+C247	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U132	SN74LVC1G32DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	h_a_window	h_a_running	selv_gnd	h_a_live	h_vcc
+C248	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U133	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	h_a_auth	selv_gnd	h_a_both	g_ok_a_in	h_vcc	h_a_live
+C249	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U140	TLV809EA29DBZR	Package_TO_SOT_SMD:SOT-23	-	GND,RESET_N,VDD	selv_gnd	h_b_por	h_vcc
+C250	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U141	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	h_aggregate_ok	selv_gnd	j4_clean	h_b_safe	h_vcc	h_b_por
+C251	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U142	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	h_target	selv_gnd	j4_ready	h_b_online	h_vcc	j4_clrn
+C252	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U143	SN74LVC1G08DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	h_b_safe	h_b_online	selv_gnd	h_b_health	h_vcc
+C253	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U144	SN74LVC1G32DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	h_press_a	h_press_b	selv_gnd	h_b_any	h_vcc
+C254	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U145	SN74LVC1G08DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	h_press_a	h_press_b	selv_gnd	h_b_both	h_vcc
+C255	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U146	SN74LVC1G132DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	j4_cmd2	h_vcc	selv_gnd	h_b_cmd_n	h_vcc
+C256	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U147	SN74LVC1G132DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	h_b_both	h_vcc	selv_gnd	h_b_both_n	h_vcc
+C257	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U148	SN74LVC1G132DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	j4_drive	h_vcc	selv_gnd	h_b_return_n	h_vcc
+C258	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U149	SN74LVC1G74DCTR	Package_SO:SSOP-8_2.95x2.8mm_P0.65mm	-	CLK,D,Q_N,GND,Q,CLR_N,PRE_N,VCC	h_b_cmd_n	h_vcc	h_b_cmd_free	selv_gnd	h_b_cmd_spent	h_b_any	h_vcc	h_vcc
+C259	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U150	SN74LVC1G74DCTR	Package_SO:SSOP-8_2.95x2.8mm_P0.65mm	-	CLK,D,Q_N,GND,Q,CLR_N,PRE_N,VCC	h_b_both_n	h_vcc	h_b_both_free	selv_gnd	h_b_both_spent	h_b_any	h_vcc	h_vcc
+C260	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U151	SN74LVC1G74DCTR	Package_SO:SSOP-8_2.95x2.8mm_P0.65mm	-	CLK,D,Q_N,GND,Q,CLR_N,PRE_N,VCC	h_b_return_n	h_vcc	h_b_return_free	selv_gnd	h_b_return_spent	h_b_any	h_vcc	h_vcc
+C261	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U152	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	h_b_cmd_free	selv_gnd	h_b_both_free	h_b_unused	h_vcc	h_b_return_free
+C262	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U153	SN74LVC1G123DCTR	Package_SO:SSOP-8_2.95x2.8mm_P0.65mm	-	A,B,CLR_N,GND,Q,CEXT,REXT,VCC	h_b_any	h_vcc	h_b_health	selv_gnd	h_b_quiet	h_b_quiet_cx	h_b_quiet_rx	h_vcc
+C263	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+R174	0603WAF1003T5E	Resistor_SMD:R_0603_1608Metric	100kohm	p1,p2	h_vcc	h_b_quiet_rx
+C264	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_b_quiet_cx	h_b_quiet_rx
+U154	SN74LVC1G132DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	h_b_quiet	h_vcc	selv_gnd	h_b_released	h_vcc
+C265	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U155	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	h_b_health	selv_gnd	h_b_unused	h_b_eligible	h_vcc	h_b_released
+C266	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U156	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	g_ready	selv_gnd	h_arm_low	h_b_idle	h_vcc	h_b_return_n
+C267	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U157	SN74LVC1G74DCTR	Package_SO:SSOP-8_2.95x2.8mm_P0.65mm	-	CLK,D,Q_N,GND,Q,CLR_N,PRE_N,VCC	h_b_any	h_b_idle	h_b_auth_nc	selv_gnd	h_b_auth	h_b_eligible	h_vcc	h_vcc
+C268	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U158	SN74LVC1G123DCTR	Package_SO:SSOP-8_2.95x2.8mm_P0.65mm	-	A,B,CLR_N,GND,Q,CEXT,REXT,VCC	selv_gnd	h_vcc	h_b_any	selv_gnd	h_b_window	h_b_window_cx	h_b_window_rx	h_vcc
+C269	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+R175	0603WAF1003T5E	Resistor_SMD:R_0603_1608Metric	100kohm	p1,p2	h_vcc	h_b_window_rx
+C270	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_b_window_cx	h_b_window_rx
+U159	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	h_b_window	selv_gnd	j4_cmd2	h_b_accept	h_vcc	g_pass
+C271	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U160	SN74LVC1G08DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	h_b_auth	h_b_any	selv_gnd	h_b_keep	h_vcc
+C272	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U161	SN74LVC1G74DCTR	Package_SO:SSOP-8_2.95x2.8mm_P0.65mm	-	CLK,D,Q_N,GND,Q,CLR_N,PRE_N,VCC	j4_drive	h_b_accept	h_b_run_nc	selv_gnd	h_b_running	h_b_keep	h_vcc	h_vcc
+C273	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U162	SN74LVC1G32DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	h_b_window	h_b_running	selv_gnd	h_b_live	h_vcc
+C274	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U163	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	h_b_auth	selv_gnd	h_b_both	g_ok_b_in	h_vcc	h_b_live
+C275	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+R176	0603WAF1003T5E	Resistor_SMD:R_0603_1608Metric	100kohm	p1,p2	h_key_b	h_vcc
+U164	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	h_mask_ready	selv_gnd	j4_cmd	g_pass	v3v3	j4_cmd2
+C276	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	v3v3	selv_gnd

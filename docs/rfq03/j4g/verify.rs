@@ -43,16 +43,24 @@ fn main() {
         );
     }
     assert_eq!(moved.len(), 8);
+    #[cfg(j4h)]
+    let additions = include_str!("../j4h/parts.tsv");
+    #[cfg(not(j4h))]
+    let additions = "";
     let mut parts = Map::new();
     for line in read("old.tsv")
         .lines()
         .chain(include_str!("../j4fowner/parts.tsv").lines())
         .chain(include_str!("parts.tsv").lines())
+        .chain(additions.lines())
     {
         let cols: Vec<_> = line.split('\t').collect();
         let [r, mpn, fp, value, ref rest @ ..] = cols[..] else {
             panic!("bad part")
         };
+        if cfg!(j4h) && matches!(r, "TP101" | "TP102" | "TP103") {
+            continue;
+        }
         assert!(parts
             .insert(r.to_owned(), format!("{mpn}\t{fp}\t{value}"))
             .is_none());
@@ -65,7 +73,19 @@ fn main() {
             }
         }
     }
-    assert_eq!((parts.len(), expected.len()), (473, 1438));
+    #[cfg(j4h)]
+    assert_eq!(
+        expected
+            .insert("U80.5".into(), "h_mask_ready".into())
+            .as_deref(),
+        Some("g_pass")
+    );
+    let (counts, nets) = if cfg!(j4h) {
+        ((604, 1933), 354)
+    } else {
+        ((473, 1438), 273)
+    };
+    assert_eq!((parts.len(), expected.len()), counts);
     check("resolved part", &parts, &table("new.tsv"));
     let xml_parts = parts
         .into_iter()
@@ -75,8 +95,37 @@ fn main() {
     check(
         "Atopile pin",
         &expected,
-        &net::pins(&read("build/default.net"), &read("new.tsv"), 273),
+        &net::pins(&read("build/default.net"), &read("new.tsv"), nets),
     );
+    #[cfg(j4h)]
+    {
+        // KiCad replaces single-pin aliases by explicit no-connect names.
+        let mut n = 0;
+        for row in additions.lines() {
+            let c: Vec<_> = row.split('\t').collect();
+            for (idx, label) in c[4].split(',').enumerate() {
+                let name = c[5 + idx];
+                if ["_nc", "_float", "_spent", "_nc_a"]
+                    .iter()
+                    .any(|x| name.ends_with(x))
+                {
+                    let p = idx + 1;
+                    let pin = if label == "Q_N" { "~{Q}" } else { label };
+                    let actual = format!("unconnected-({}-{}-Pad{})", c[0], pin, p);
+                    assert_eq!(
+                        expected.insert(format!("{}.{p}", c[0]), actual).as_deref(),
+                        Some(name)
+                    );
+                    n += 1;
+                }
+            }
+        }
+        assert_eq!(n, 13);
+    }
     check("KiCad pin", &expected, &table("xml-pins.tsv"));
-    println!("G matches frozen + F + 8 moves + 256 added pins. Both exports agree on 473 components, 273 nets, 1438 endpoints.");
+    if cfg!(j4h) {
+        println!("H matched 604 parts, 354 nets, 1933 endpoints and 13 explicit NC pins. TP101-103 removed.");
+    } else {
+        println!("G matches frozen + F + 8 moves + 256 added pins. Both exports agree on 473 components, 273 nets, 1438 endpoints.");
+    }
 }

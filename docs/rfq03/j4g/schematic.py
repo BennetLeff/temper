@@ -1,9 +1,11 @@
 """Append the G schematic to a disposable, pinned F schematic. No G layout."""
 import runpy
+import sys
 from pathlib import Path
 from uuid import UUID, uuid5
 
 here = Path(__file__).resolve().parent
+extras = Path(sys.argv[1]) if len(sys.argv)>1 else None
 root = '333dfbd3-34f7-529a-9e72-7310ff2d001b'
 def uid(tag):
     return str(uuid5(UUID(root), 'j4-g/' + tag))
@@ -26,9 +28,18 @@ for old,new,xy in [
 ]:
     tag=f'global_label "{old}" (shape bidirectional) (at {xy} '
     s=insert(s,tag,tag.replace(old,new))
-names={'Q_N':'~{Q}','CLR_N':'~{CLR}','PRE_N':'~{PRE}'}
+if extras:
+    s=insert(s,'J4-G4 SCHEMATIC ONLY','J4-H SUPERVISOR STUDY ONLY')
+    s=insert(s,'2160 2600','2160 3700')
+names={'RESET_N':'~{RESET}','CEXT':'Cext','REXT':'RCext','Q_N':'~{Q}','CLR_N':'~{CLR}','PRE_N':'~{PRE}'}
 rows=[]
-for line in (here/'parts.tsv').read_text().splitlines():
+lines=(here/'parts.tsv').read_text().splitlines()
+if extras:
+    # Replace the three external stimulus ports. Preserve TP104-106.
+    lines=[line for line in lines if line.split()[0] not in {'TP101','TP102','TP103'}]
+    lines=[line.replace('\tg_pass\t','\th_mask_ready\t') if line.startswith('U80\t') else line for line in lines]
+    lines+=extras.read_text().splitlines()
+for line in lines:
     ref,mpn,fp,_,labels,*nets=line.split()
     pins=[names.get(k,k) for k in labels.split(',')]
     rows.append((ref,mpn,fp,pins,nets))

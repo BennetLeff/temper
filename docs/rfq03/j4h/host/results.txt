@@ -1,0 +1,19 @@
+Commissioned host only       asks  rises gate pads
+two fresh starts             2     2     1    1
+20 repeated live demands     1     1     1    1
+high before first request    0     0     0    0
+high across withdrawal       1     1     0    0
+first ID on second start     2     1     0    0
+cancel before matching ack   1     0     0    0
+cancel/reassert before ack   1     0     0    0
+wrong ID                     1     0     0    0
+absent ack                   1     0     0    0
+ack at synthetic 500 us      2     2     1    1
+ack at synthetic 501 us      1     0     0    0
+rail lost during handshake   1     0     0    0
+ack lost before PWM          1     1     0    0
+J4.1 low despite ack         1     1     0    0
+ack lost during run          1     1     0    0
+exhausted sequence           0     0     0    0
+16 scenarios matched. Software polling leaves a loss window.
+Source hashes matched before and after.

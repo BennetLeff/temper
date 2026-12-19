@@ -1,0 +1,18 @@
+* J4-H local ARM passive path only. Ideal U108, two channels of the same RC.
+* Thresholds are 3.0 V U76 table endpoints. No device/load model.
+Vrise src 0 PULSE(0 3 1u 1n 1n 800u 3m)
+R171 src arm 1k
+R159 arm 0 10k
+C223 arm 0 100n
+Vpair src2 0 PWL(0 0 1u 0 1.001u 3 63u 3 63.001u 0 68u 0 68.001u 3 130u 3 130.001u 0)
+Rpair src2 arm2 1k
+Rpull arm2 0 10k
+Cpair arm2 0 100n
+.tran 0.05u 1.2m
+.meas tran early_rise TRIG v(src) VAL=1.5 RISE=1 TARG v(arm) VAL=1.48 RISE=1
+.meas tran late_rise TRIG v(src) VAL=1.5 RISE=1 TARG v(arm) VAL=1.92 RISE=1
+.meas tran early_fall TRIG v(src) VAL=1.5 FALL=1 TARG v(arm) VAL=1.20 FALL=1
+.meas tran late_fall TRIG v(src) VAL=1.5 FALL=1 TARG v(arm) VAL=0.89 FALL=1
+.meas tran first_peak MAX v(arm2) FROM=1u TO=65u
+.meas tran second_peak MAX v(arm2) FROM=68u TO=132u
+.end
