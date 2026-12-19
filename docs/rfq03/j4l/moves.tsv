@@ -1,0 +1,7 @@
+U81.4	leg_a-driver_dis	1602.7400	2004.0600	l_prior_a
+U82.4	leg_b-driver_dis	91.4400	2080.2600	l_prior_b
+U93.4	g_ready	307.3400	2306.3200	l_ready_raw
+U184.6	g_arm	1386.8400	3916.6800	l_arm_a
+U196.6	g_arm	749.30	4246.88	l_arm_b
+U81.2	g_inhibit	1572.2600	2006.6000	l_inhibit
+U82.2	g_inhibit	60.9600	2082.8000	l_inhibit

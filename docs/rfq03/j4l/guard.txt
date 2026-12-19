@@ -1,0 +1,9 @@
+K controller and power XML match both archived exports. L has 757 parts, 2554 terminals, 7 prior terminals moved.
+60 sustained final-high starts refused on or before sampling. Subsequent low alone did not release DIS.
+2048 stops across 16 PWM patterns and 16 stuck masks. Both DIS high and both ARMED low. Fresh restart verified.
+Three held prior disables prevented both legs releasing. Next clock latched refusal. No clock left ARMED high. Three releases before the edge passed.
+A final DIS forced high leaves the other leg enabled until the proof edge in both cases.
+With four outputs forced high and prior authorization held, additional faults exposing driver inputs: [(216, false, 3), (217, false, 12)]
+Four single receiver concealments stopped. Forcing both observations high hid either command loss.
+ARM low then high without a fresh sample edge stayed inhibited.
+15 high masks first applied after sampling still reached enabled driver inputs. No pulse or energy bound.

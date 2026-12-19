@@ -1,10 +1,12 @@
-# Temper RFQ 03 decision log · U27–U760
+# Temper RFQ 03 decision log · U27–U765
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
 **Review started 16 December 2026 Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
+
+**19 December 2026 · [J4-L](j4l/README.md) adds a hardware disable path to the recovered K schematics.** A persistent PWM high at the release sample blocked both legs. A high that begins after that sample can still pass. No driver output, shutdown time or energy isolation is proven. Keep the original boards disconnected and manufacturing on hold.
 
 **19 December 2026 · [J4-J](j4j/README.md) adds a controller veto.** Both fourth-transfer withdrawals stopped before pad release. A later loss still permitted one release before same-tick inhibition. Keep manufacturing on hold.
 
@@ -884,6 +886,11 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U758 · Spend authorization | Hold off until an ARMED low after withdrawal. | [56 transitions](j4j/veto.txt) checked. U57 stuck high and faulty U59 or U60 remain risks. |
 | U759 · Separate grant and wake timing | Keep the 2 ms deadline with optional [timestamped evidence](j4i/firmware/timestamp.md). | 51 admitted and 39 refused timing cases, plus 19 additional refusals. No target observer. |
 | U760 · Recheck around pad release | Replay the recovered 31-file firmware fixture against both schematic models. | [20 attempts per mode](j4j/linked.txt). A withdrawal inside release can produce one request before the same tick latches off. |
+| U761 · Reconcile the Mac and cloud work | Recover the exact [K archive](j4l/reference/Temper-J4-K.zip) and all 31 owner firmware inputs. | Both K XML exports match on the Mac. The J and K controller proposals are separate. |
+| U762 · Check final PWM inputs | Sample the actual input nets before releasing both disables. | [60 refusals](j4l/guard.txt) for held highs. All 15 masks first applied after sampling still appeared at enabled inputs. |
+| U763 · Split stop paths | Require both command receiver pairs. Latch either disable edge into both ARMED returns. | [2,048 stops](j4l/guard.txt) blocked. Final U216 and U217 defects and shared false commands remain open. |
+| U764 · Check missing release | Hold both legs off on either prior disable. Sample the final DIS states on the next clock. | No proof edge with a stopped clock. One stuck final disable can leave its mate enabled until the check. [ERC](j4l/erc.json) unchanged on KiCad 10.0.4. |
+| U765 · Replay shutdown feedback | Use [settled stop levels](j4l/returns.tsv) at ten firmware boundaries. | [320 attempts per mode](j4l/firmware/results.txt) stopped by the next poll. A downstream-only rejection with falsely high J4.1 still fooled the binding. |
 
 ## Revision identities
 

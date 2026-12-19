@@ -1,0 +1,50 @@
+U209	U87	g_ha selv_gnd g_la l_idle_a v3v3 pwm_ha
+U210	U87	g_hb selv_gnd g_lb l_idle_b v3v3 selv_gnd
+U211	U184	l_idle_a selv_gnd l_idle_b l_quiet v3v3 k_other_quiet
+U212	U184	k_req_a selv_gnd k_req_b l_live v3v3 i_second_b
+U213	U184	k_qualified selv_gnd k_pass l_sample v3v3 l_live
+U214	U79	l_sample l_quiet - selv_gnd l_ok l_clear_n v3v3 v3v3
+U215	U116	l_sample l_valid selv_gnd l_veto v3v3
+U216	U81	l_prior_a l_veto selv_gnd leg_a-driver_dis v3v3
+U217	U81	l_prior_b l_veto selv_gnd leg_b-driver_dis v3v3
+U218	U108	l_ready_raw l_quiet selv_gnd g_ready v3v3
+U219	U79	g_sense_a v3v3 l_free_a selv_gnd - g_arm v3v3 v3v3
+U220	U79	g_sense_b v3v3 l_free_b selv_gnd - g_arm v3v3 v3v3
+U221	U184	l_free_a selv_gnd l_free_b l_arm_a v3v3 l_window
+U222	U184	l_free_a selv_gnd l_free_b l_arm_b v3v3 l_window
+U223	U184	l_checked selv_gnd l_arm_a l_valid v3v3 l_arm_b
+C328	C314	v3v3 selv_gnd
+C329	C314	v3v3 selv_gnd
+C330	C314	v3v3 selv_gnd
+C331	C314	v3v3 selv_gnd
+C332	C314	v3v3 selv_gnd
+C333	C314	v3v3 selv_gnd
+C334	C314	v3v3 selv_gnd
+C335	C314	v3v3 selv_gnd
+C336	C314	v3v3 selv_gnd
+C337	C314	v3v3 selv_gnd
+C338	C314	v3v3 selv_gnd
+C339	C314	v3v3 selv_gnd
+C340	C314	v3v3 selv_gnd
+C341	C314	v3v3 selv_gnd
+C342	C314	v3v3 selv_gnd
+U224	U184	j4_cmd selv_gnd j4_cmd2 l_guarded v3v3 i_second_b
+U225	U116	l_guarded g_arm selv_gnd l_stop v3v3
+U226	U81	g_inhibit l_stop selv_gnd l_inhibit v3v3
+U227	U108	l_live g_arm selv_gnd l_clear_n v3v3
+C343	C314	v3v3 selv_gnd
+C344	C314	v3v3 selv_gnd
+C345	C314	v3v3 selv_gnd
+C346	C314	v3v3 selv_gnd
+U228	U79	j4_clk v3v3 - selv_gnd l_due l_sample v3v3 v3v3
+U229	U81	g_sense_a g_sense_b selv_gnd l_missing v3v3
+U230	U79	l_due l_missing l_fault_n selv_gnd - g_arm v3v3 v3v3
+U231	U108	g_arm l_fault_n selv_gnd l_window v3v3
+U232	U87	l_prior_a selv_gnd l_prior_b l_prior_ok v3v3 selv_gnd
+U233	U108	l_prior_ok l_ok selv_gnd l_checked v3v3
+C347	C314	v3v3 selv_gnd
+C348	C314	v3v3 selv_gnd
+C349	C314	v3v3 selv_gnd
+C350	C314	v3v3 selv_gnd
+C351	C314	v3v3 selv_gnd
+C352	C314	v3v3 selv_gnd

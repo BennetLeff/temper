@@ -1,0 +1,14 @@
+Strict synchronous grant
+Healthy request, fresh P03 transaction complete 7375 us after pad request.
+RX A: 40 withdrawals, 21 refused, 9 revoked in callback tick, 10 awaiting next tick, 0 still requested after next tick.
+RX B: 40 withdrawals, 21 refused, 9 revoked in callback tick, 10 awaiting next tick, 0 still requested after next tick.
+Downstream: 40 withdrawals, 12 refused, 6 revoked in callback tick, 22 awaiting next tick, 20 still requested after next tick.
+Eight L stop traces, 320 withdrawals. 168 refused, 72 revoked in callback tick, 80 revoked next tick. No persistent request.
+Two triple false-high controls still requesting PWM after next tick.
+Timestamped grant, wake 1 ms late
+Healthy request, fresh P03 transaction complete 6375 us after pad request.
+RX A: 40 withdrawals, 21 refused, 9 revoked in callback tick, 10 awaiting next tick, 0 still requested after next tick.
+RX B: 40 withdrawals, 21 refused, 9 revoked in callback tick, 10 awaiting next tick, 0 still requested after next tick.
+Downstream: 40 withdrawals, 12 refused, 6 revoked in callback tick, 22 awaiting next tick, 20 still requested after next tick.
+Eight L stop traces, 320 withdrawals. 168 refused, 72 revoked in callback tick, 80 revoked next tick. No persistent request.
+Two triple false-high controls still requesting PWM after next tick.

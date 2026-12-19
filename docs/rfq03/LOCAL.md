@@ -1,6 +1,8 @@
-# RFQ 03 local review · through U760
+# RFQ 03 local review · through U765
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
+
+**19 December 2026 · [J4-L](j4l/README.md) adds a hardware disable path to the recovered K schematics.** A persistent PWM high at the release sample blocked both legs. A high that begins after that sample can still pass. No driver output, shutdown time or energy isolation is proven. Keep the original boards disconnected and manufacturing on hold.
 
 **19 December 2026 · [J4-J](j4j/README.md) adds a controller veto.** Both fourth-transfer withdrawals stopped before pad release. A later loss still permitted one release before same-tick inhibition. Keep manufacturing on hold.
 
