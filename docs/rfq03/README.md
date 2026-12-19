@@ -1,10 +1,12 @@
-# Temper RFQ 03 decision log · U27–U765
+# Temper RFQ 03 decision log · U27–U773
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
 **Review started 16 December 2026 Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
+
+**19 December 2026 · [Discrete shutdown study](pivot/README.md) selected for offline development.** Freeze J4-L as a regression reference. The new power schematic adds local DIS control and PWM masking. Two supply branches are open. Independent source switches and the J11 sequencer exist only in models. A stuck authorization wire, a hidden trip or a late PWM high can still leave driver inputs exposed. Keep manufacturing and powered testing on hold.
 
 **19 December 2026 · [J4-L](j4l/README.md) adds a hardware disable path to the recovered K schematics.** A persistent PWM high at the release sample blocked both legs. A high that begins after that sample can still pass. No driver output, shutdown time or energy isolation is proven. Keep the original boards disconnected and manufacturing on hold.
 
@@ -891,6 +893,14 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U763 · Split stop paths | Require both command receiver pairs. Latch either disable edge into both ARMED returns. | [2,048 stops](j4l/guard.txt) blocked. Final U216 and U217 defects and shared false commands remain open. |
 | U764 · Check missing release | Hold both legs off on either prior disable. Sample the final DIS states on the next clock. | No proof edge with a stopped clock. One stuck final disable can leave its mate enabled until the check. [ERC](j4l/erc.json) unchanged on KiCad 10.0.4. |
 | U765 · Replay shutdown feedback | Use [settled stop levels](j4l/returns.tsv) at ten firmware boundaries. | [320 attempts per mode](j4l/firmware/results.txt) stopped by the next poll. A downstream-only rejection with falsely high J4.1 still fooled the binding. |
+| U766 · Freeze J4-L | Retain the [J4-L study](j4l/README.md) for regression and [J4-F](j4f/README.md) for layout comparison. | J4-L replay repeated the late PWM failure. Its 640 firmware attempts comprised 80 distinct boundary scenarios. [All eight causes](j4l/returns.tsv) returned identical settled levels. |
+| U767 · Select the first prototype | Compare [discrete, CPLD and MCU candidates](pivot/README.md) against the same shutdown obligations. | First implement a discrete inhibit. Reserve programmable logic for sequencing if timing or placement requires it. The source interruption path requires independent hardware in every candidate. |
+| U768 · Separate the supply paths | Split BR1.2 and J3.1 upstream of the original thermal loop. Preserve PS1.1. | [128 ngspice states](pivot/cut/results.txt) distinguish contact position, thermal cutoff, both links and external bus power. The two open feeds have no physical interrupters in the schematic. |
+| U769 · Implement local inhibit | Apply the [Atopile patch](pivot/source.patch) directly to the pinned stage15b source. U54 samples raw and final quiet. U56 checks both DIS pins. | The [KiCad study](pivot/Temper-Discrete-Study.zip) matches all 397 parts, 221 nets and 1,169 pins. ERC has zero errors and 69 warnings. No layout. |
+| U770 · Separate WINDOW withdrawal | U58 stuck high defeated withdrawal in the first model. Feed WINDOW directly to three-input U55 as well. Keep U61.6 on CLEAR_N to preserve the reset veto. | [672 linked withdrawals](pivot/linked.rs) exposed zero enabled inputs with WINDOW actually low. U56 or U66 stuck high gave 32 false reports. A stuck-high WINDOW wire still defeats withdrawal. |
+| U771 · Require fresh authority | [Model J11 sequencing](pivot/interlock/README.md), actual switch feedback, independent off-state observations and fresh PERMIT. | [88 trip injections and 60 quiet checks](pivot/interlock/results.txt). Shared false health, hidden weld and missed waveform faults remain. The sensor and sequencer implementation is open. |
+| U772 · Account for stored energy | Use component identities despite the legacy BusFilm2u7 name. Test both banks with every single bleed resistor open and with continued supply. | [150 ngspice comparisons](pivot/energy/results.txt) in 50 circuits. The dedicated paths give nominal RC of 8.096 s for the 18.4 µF bus and 0.940 s for the tank. Neither sets a restart delay. |
+| U773 · Keep release blocked | [Two clean replays](pivot/check.sh) matched each other. The archive manifest verifies 72 files. The original 97-suite record remains historical. | [255 startup refusals and 1,536 settled stops](pivot/results.txt). All 15 late forced-high masks still reached enabled inputs. Implement and time independent detection, interruption and off-state proof before layout. |
 
 ## Revision identities
 

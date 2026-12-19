@@ -1,0 +1,15 @@
+Cutoff study matched 128 ngspice states against 9 source indicators each. Rejected 10 endpoint mutations.
+Case                   request actual TCO links ext   PS1 BR1 PS2 RECT BUS
+Original                 --     --    1    11   0     1   1   1    1   1
+Bias startup             01     01    1    11   0     1   0   1    0   0
+Both closed              11     11    1    11   0     1   1   1    1   1
+Stop                     00     00    1    11   0     1   0   0    0   0
+Bridge welded            00     10    1    11   0     1   1   0    1   1
+Bias welded              00     01    1    11   0     1   0   1    0   0
+Both welded              00     11    1    11   0     1   1   1    1   1
+Bridge failed open       11     01    1    11   0     1   0   1    0   0
+Bias failed open         11     10    1    11   0     1   1   0    1   1
+TCO alone open           11     11    0    11   0     1   1   0    1   1
+External, linked         00     00    1    11   1     1   0   0    1   1
+External, unlinked       00     00    1    00   1     1   0   0    0   1
+Positions are imposed independently of DIS. Absence of a source cannot prove discharge.

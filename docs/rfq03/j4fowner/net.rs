@@ -52,6 +52,7 @@ pub fn pins(text: &str, attributes: &str, net_count: usize) -> Map<String, Strin
         mismatches,
         match net_count {
             194 => 191,
+            221 => 216, // Discrete source-interruption study.
             226 => 218,
             273 => 255,
             357 => 320,

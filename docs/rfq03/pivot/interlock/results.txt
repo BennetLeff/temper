@@ -1,0 +1,5 @@
+Ordered start passed. 88 trip injections across 11 event positions.
+Both contact orders, stale commands, proof losses and 60 raw or final high startup cases refused or sequenced as required.
+Two welded contacts, residual bus, tank and three bias rails, and external feed prevent rearm while visible.
+1 of 4 trip masking patterns escapes. Hidden weld allows PS2 demand. Hidden late high leaves PWM enabled.
+Contract only. No physical interruption or time bound proven.

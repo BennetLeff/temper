@@ -1,0 +1,6 @@
+stage15b KiCad export matched 11 capacitors, 6 bleeders and 9 supply / sensing components.
+Bus 18.400 uF, 440 kOhm. Nominal tau 8.096000 s, tolerance endpoints 7.213536 to 8.994656 s.
+Tank 0.500 uF, 1880 kOhm. Nominal tau 0.940000 s, tolerance endpoints 0.837540 to 1.044340 s.
+ngspice matched 150 normalized voltages in 50 circuits within 0.000002 at 0.25, 1 and 3 nominal time constants.
+At one nominal time constant, V/V0 = 0.367879, E/E0 = 0.135335 for the nominal isolated path.
+Each single open or continued ideal supply retained V/V0 = 1 in this reduced model. No shutdown or restart time established.

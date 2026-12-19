@@ -1,0 +1,46 @@
+U51	SN74LVC1G27DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	bias_bad_raw	selv_gnd	bias_bad	local_ok	v3v3	bus_fault
+U52	SN74LVC1G27DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	pwm_ha	selv_gnd	pwm_la	raw_quiet3	v3v3	pwm_hb
+U53	SN74LVC1G132DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	pwm_lb	v3v3	selv_gnd	raw_quiet4	v3v3
+U54	SN74LVC1G74DCTR	Package_SO:SSOP-8_2.95x2.8mm_P0.65mm	-	CLK,D,~{Q},GND,Q,~{CLR},~{PRE},VCC	cmd	quiet	q_unused	selv_gnd	armed	clear_n	v3v3	v3v3
+U55	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	armed	selv_gnd	cmd	permit_safe	v3v3	window
+U56	SN74LVC1G27DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	leg_a-driver_dis	selv_gnd	leg_b-driver_dis	allow	v3v3	mask_denied
+U57	TLV809EA29DBZR	Package_TO_SOT_SMD:SOT-23	-	GND,~{RESET},VDD	selv_gnd	power_ok	v3v3
+U58	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	local_ok	selv_gnd	power_ok	clear_n	v3v3	window
+U59	SN74LVC1G17DBVR	Package_TO_SOT_SMD:SOT-23-5	-	NC,A,GND,Y,VCC	rx_unused	permit	selv_gnd	cmd	v3v3
+U60	SN74LVC1G08DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	raw_quiet3	raw_quiet4	selv_gnd	raw_quiet	v3v3
+U61	SN74LVC1G10DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	armed	selv_gnd	cmd	mask_denied	v3v3	clear_n
+U62	SN74LVC1G08DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	pwm_ha	allow	selv_gnd	g_ha	v3v3
+U63	SN74LVC1G08DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	pwm_la	allow	selv_gnd	g_la	v3v3
+U64	SN74LVC1G08DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	pwm_hb	allow	selv_gnd	g_hb	v3v3
+U65	SN74LVC1G08DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	pwm_lb	allow	selv_gnd	g_lb	v3v3
+U66	SN74LVC1G17DBVR	Package_TO_SOT_SMD:SOT-23-5	-	NC,A,GND,Y,VCC	tx_unused	allow	selv_gnd	report	v3v3
+U67	SN74LVC1G27DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	g_ha	selv_gnd	g_la	final_quiet3	v3v3	g_hb
+U68	SN74LVC1G132DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	g_lb	v3v3	selv_gnd	final_quiet4	v3v3
+U69	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	raw_quiet	selv_gnd	final_quiet3	quiet	v3v3	final_quiet4
+R151	0603WAF1002T5E	Resistor_SMD:R_0603_1608Metric	10kohm	1,2	window	selv_gnd
+R152	0603WAF2201T5E	Resistor_SMD:R_0603_1608Metric	2.2kohm	1,2	permit	selv_gnd
+R153	0603WAF1002T5E	Resistor_SMD:R_0603_1608Metric	10kohm	1,2	report	report_mid
+R154	0603WAF1002T5E	Resistor_SMD:R_0603_1608Metric	10kohm	1,2	report_mid	bias_good
+R155	0603WAF1002T5E	Resistor_SMD:R_0603_1608Metric	10kohm	1,2	pwm_ha	selv_gnd
+R156	0603WAF1002T5E	Resistor_SMD:R_0603_1608Metric	10kohm	1,2	pwm_la	selv_gnd
+R157	0603WAF1002T5E	Resistor_SMD:R_0603_1608Metric	10kohm	1,2	pwm_hb	selv_gnd
+R158	0603WAF1002T5E	Resistor_SMD:R_0603_1608Metric	10kohm	1,2	pwm_lb	selv_gnd
+C161	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C162	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C163	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C164	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C165	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C166	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C167	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C168	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C169	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C170	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C171	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C172	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C173	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C174	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C175	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C176	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C177	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C178	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C179	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd

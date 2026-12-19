@@ -1,0 +1,51 @@
+* RFQ 03 source connectivity only. All values are numerical normalizations.
+* No AC waveforms, impedance estimates, storage, load model or physical timing.
+Vindex idx 0 0
+.func bit(k) {floor(v(idx)/k)-2*floor(v(idx)/(2*k))}
+Vreference n_filt 0 0
+Bline l_filt n_filt V=bit(1)
+Bbr pos_br 0 V=bit(2)
+Bps pos_ps 0 V=bit(4)
+Btco thermal 0 V=bit(8)
+Bpos positive 0 V=bit(16)
+Bneg negative 0 V=bit(32)
+Bext external 0 V=bit(64)
+.model contact sw(Ron=1m Roff=1T Vt=0.5 Vh=0)
+* PS1 is always on the line side of both experimental breaks.
+Rps1 l_filt n_filt 1k
+* The two ideal normally open contacts below exist only in this model.
+Sbr l_filt bridge_feed pos_br 0 contact
+Sps l_filt bias_feed pos_ps 0 contact
+Rbridge bridge_feed n_filt 1k
+Rbias bias_feed n_filt 1k
+* Both versions share the same external conditions and link positions.
+Xoriginal l_filt l_filt n_filt orig_tco orig_rp orig_rn orig_bus orig_ret thermal positive negative external downstream
+Xsplit bridge_feed bias_feed n_filt tco_l rect_p rect_n bus_p hv_ret thermal positive negative external downstream
+
+.subckt downstream ac1 tco_in ac2 ps2 rp rn bus ret hot_ok jp jn aux
+Stco tco_in ps2 hot_ok 0 contact
+Rps2 ps2 ac2 1k
+* BR1 is a forward supply presence abstraction. An absent source does
+* not clamp its output. No reverse conduction into the AC side is modeled.
+Brect feed rn V=v(ac1,ac2)
+Srect feed rp ac1 ac2 contact
+Rrect rp rn 1k
+* Two distinct external links at J7/J8 and J9/J10.
+Splus rp bus jp 0 contact
+Sminus rn ret jn 0 contact
+* Separate hypothetical source on the bus side of the links.
+Vaux source ret 1
+Saux source bus aux 0 contact
+Rbus bus ret 1k
+* Numerical references for floating differential nodes.
+Rref1 rn 0 1G
+Rref2 ret 0 1G
+.ends downstream
+.control
+set wr_singlescale
+set numdgt=10
+dc Vindex 0 127 1
+wrdata paths.dat v(l_filt,n_filt) v(orig_tco,n_filt) v(orig_rp,orig_rn) v(orig_bus,orig_ret) v(bridge_feed,n_filt) v(bias_feed,n_filt) v(tco_l,n_filt) v(rect_p,rect_n) v(bus_p,hv_ret)
+quit
+.endc
+.end

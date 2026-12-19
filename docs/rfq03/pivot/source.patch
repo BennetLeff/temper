@@ -1,0 +1,502 @@
+--- a/elec/src/parts.ato
++++ b/elec/src/parts.ato
+@@ -747,7 +747,67 @@
+     4 Y, 5 VCC, 6 C (SCES489E page 1). tpd <= 4.5 ns at 3.3 V."""
+     designator_prefix = "U"
+     mpn = "SN74LVC1G332DBVR"
++    manufacturer = "Texas Instruments"
++    footprint = "Package_TO_SOT_SMD:SOT-23-6"
++    signal A ~ pin 1
++    signal GND ~ pin 2
++    signal B ~ pin 3
++    signal Y ~ pin 4
++    signal VCC ~ pin 5
++    signal C ~ pin 6
++
++component Nor3Guard:
++    designator_prefix = "U"
++    mpn = "SN74LVC1G27DBVR"
++    manufacturer = "Texas Instruments"
++    footprint = "Package_TO_SOT_SMD:SOT-23-6"
++    signal A ~ pin 1
++    signal GND ~ pin 2
++    signal B ~ pin 3
++    signal Y ~ pin 4
++    signal VCC ~ pin 5
++    signal C ~ pin 6
++
++component SchmittNandGuard:
++    designator_prefix = "U"
++    mpn = "SN74LVC1G132DBVR"
++    manufacturer = "Texas Instruments"
++    footprint = "Package_TO_SOT_SMD:SOT-23-5"
++    signal A ~ pin 1
++    signal B ~ pin 2
++    signal GND ~ pin 3
++    signal Y ~ pin 4
++    signal VCC ~ pin 5
++
++component LatchGuard:
++    designator_prefix = "U"
++    mpn = "SN74LVC1G74DCTR"
++    manufacturer = "Texas Instruments"
++    footprint = "Package_SO:SSOP-8_2.95x2.8mm_P0.65mm"
++    signal CLK ~ pin 1
++    signal D ~ pin 2
++    signal Q_N ~ pin 3
++    signal GND ~ pin 4
++    signal Q ~ pin 5
++    signal CLR_N ~ pin 6
++    signal PRE_N ~ pin 7
++    signal VCC ~ pin 8
++
++component AndGuard:
++    designator_prefix = "U"
++    mpn = "SN74LVC1G08DBVR"
+     manufacturer = "Texas Instruments"
++    footprint = "Package_TO_SOT_SMD:SOT-23-5"
++    signal A ~ pin 1
++    signal B ~ pin 2
++    signal GND ~ pin 3
++    signal Y ~ pin 4
++    signal VCC ~ pin 5
++
++component And3Guard:
++    designator_prefix = "U"
++    mpn = "SN74LVC1G11DBVR"
++    manufacturer = "Texas Instruments"
+     footprint = "Package_TO_SOT_SMD:SOT-23-6"
+     signal A ~ pin 1
+     signal GND ~ pin 2
+@@ -755,3 +815,21 @@
+     signal Y ~ pin 4
+     signal VCC ~ pin 5
+     signal C ~ pin 6
++
++component PowerResetGuard:
++    designator_prefix = "U"
++    mpn = "TLV809EA29DBZR"
++    manufacturer = "Texas Instruments"
++    footprint = "Package_TO_SOT_SMD:SOT-23"
++    signal GND ~ pin 1
++    signal RESET_N ~ pin 2
++    signal VDD ~ pin 3
++
++component R2k2Guard:
++    designator_prefix = "R"
++    mpn = "0603WAF2201T5E"
++    manufacturer = "UNI-ROYAL(Uniroyal Elec)"
++    footprint = "Resistor_SMD:R_0603_1608Metric"
++    value: resistance
++    signal p1 ~ pin 1
++    signal p2 ~ pin 2
+--- a/elec/src/power_stage_120v.ato
++++ b/elec/src/power_stage_120v.ato
+@@ -32,6 +32,7 @@
+ from "parts.ato" import Iso7710, SelvHeader16, Nand3Lvc1g10, FunctionalEarthLink
+ from "parts.ato" import Hot5Supervisor, Hot5SchmittBuffer, R105kThin
+ from "parts.ato" import BusTvs30kpa150
++from "parts.ato" import Nor3Guard, SchmittNandGuard, LatchGuard, AndGuard, And3Guard, PowerResetGuard, R2k2Guard
+ from "parts.ato" import Burden1R5, C100nC0G1206, R1kThin, R2k21Thin, R1k1206, ClampBas116h, Or3Lvc1g332
+
+ from "f6_parts.ato" import HotSupply24, HotLdo, GateDischarge, Gate1R, DisOr, Bias4k99, Bias10u, Bias27k
+@@ -299,6 +300,12 @@
+     signal PWM_HB
+     signal PWM_LB
+     signal PERMIT
++    signal PERMIT_SAFE
++    signal BIAS_GOOD
++    signal G_HA
++    signal G_LA
++    signal G_HB
++    signal G_LB
+     signal BUS_FAULT
+     signal VBUS_P
+     signal VBUS_N
+@@ -351,7 +358,9 @@
+
+     # ---------------- rectifier, film bus, bleed, DC shunt
+     br1 = new BridgeGbj2510
+-    br1.AC1 ~ L_FILT
++    # Open functional boundary for the bridge interrupter. No contact fitted.
++    signal BRIDGE_FEED
++    br1.AC1 ~ BRIDGE_FEED
+     br1.AC2 ~ N_FILT
+     br1.PLUS ~ RECT_P
+     br1.MINUS ~ RECT_N
+@@ -387,9 +396,9 @@
+     leg_a = new BridgeLeg
+     leg_a.v3v3 ~ V3V3
+     leg_a.selv_gnd ~ SELV_GND
+-    leg_a.pwm_h ~ PWM_HA
+-    leg_a.pwm_l ~ PWM_LA
+-    leg_a.permit ~ PERMIT
++    leg_a.pwm_h ~ G_HA
++    leg_a.pwm_l ~ G_LA
++    leg_a.permit ~ PERMIT_SAFE
+     leg_a.v15_ls ~ V15_LS
+     leg_a.n_ls ~ N_LS
+     leg_a.p_hs ~ P_HA
+@@ -401,9 +410,9 @@
+     leg_b = new BridgeLeg
+     leg_b.v3v3 ~ V3V3
+     leg_b.selv_gnd ~ SELV_GND
+-    leg_b.pwm_h ~ PWM_HB
+-    leg_b.pwm_l ~ PWM_LB
+-    leg_b.permit ~ PERMIT
++    leg_b.pwm_h ~ G_HB
++    leg_b.pwm_l ~ G_LB
++    leg_b.permit ~ PERMIT_SAFE
+     leg_b.v15_ls ~ V15_LS
+     leg_b.n_ls ~ N_LS
+     leg_b.p_hs ~ P_HB
+@@ -470,7 +479,9 @@
+     # Gate-driver supply through the off-board thermal-cutoff loop: an open
+     # TCO removes all gate drive, the HOT 5 V rail and the OCP "OK" signal.
+     j_tco = new TcoLoopHeader
+-    j_tco.p1 ~ L_FILT
++    # An independent open boundary upstream of the original thermal loop.
++    signal BIAS_FEED
++    j_tco.p1 ~ BIAS_FEED
+     j_tco.p2 ~ TCO_L
+     ps_gate = new HotSupply24
+     ps_gate.ACL ~ TCO_L
+@@ -656,7 +667,7 @@
+
+     # ---------------- SELV controller header (Micro-Fit 2x8)
+     j_selv = new SelvHeader16
+-    j_selv.p1 ~ V15_SELV
++    j_selv.p1 ~ BIAS_GOOD
+     j_selv.p2 ~ SELV_GND
+     j_selv.p3 ~ V3V3
+     j_selv.p4 ~ SELV_GND
+@@ -1290,3 +1301,329 @@
+     c_bias_flt.designator = "C143"
+     c_bias_flt_vcc.designator = "C144"
+     u_bias_flt.designator = "U40"
++
++    # Offline discrete inhibit. WINDOW has only a pull-down in this study.
++    # A real supervisory circuit and both source interrupters are outstanding.
++    signal LOCAL_OK
++    signal WINDOW
++    signal POWER_OK
++    signal CMD
++    signal CLEAR_N
++    signal RAW_QUIET3
++    signal RAW_QUIET4
++    signal RAW_QUIET
++    signal FINAL_QUIET3
++    signal FINAL_QUIET4
++    signal QUIET
++    signal ARMED
++    signal Q_UNUSED
++    signal RX_UNUSED
++    signal TX_UNUSED
++    signal MASK_DENIED
++    signal ALLOW
++    signal REPORT
++    signal REPORT_MID
++
++    local_ok = new Nor3Guard
++    local_ok.designator = "U51"
++    local_ok.A ~ BIAS_BAD_RAW
++    local_ok.GND ~ SELV_GND
++    local_ok.B ~ BIAS_BAD
++    local_ok.Y ~ LOCAL_OK
++    local_ok.VCC ~ V3V3
++    local_ok.C ~ BUS_FAULT
++    c_local_ok = new C100n0603
++    c_local_ok.designator = "C161"
++    c_local_ok.value = 100nF
++    c_local_ok.p1 ~ V3V3
++    c_local_ok.p2 ~ SELV_GND
++
++    raw_quiet = new Nor3Guard
++    raw_quiet.designator = "U52"
++    raw_quiet.A ~ PWM_HA
++    raw_quiet.GND ~ SELV_GND
++    raw_quiet.B ~ PWM_LA
++    raw_quiet.Y ~ RAW_QUIET3
++    raw_quiet.VCC ~ V3V3
++    raw_quiet.C ~ PWM_HB
++    c_raw_quiet = new C100n0603
++    c_raw_quiet.designator = "C162"
++    c_raw_quiet.value = 100nF
++    c_raw_quiet.p1 ~ V3V3
++    c_raw_quiet.p2 ~ SELV_GND
++
++    raw_last = new SchmittNandGuard
++    raw_last.designator = "U53"
++    raw_last.A ~ PWM_LB
++    raw_last.B ~ V3V3
++    raw_last.GND ~ SELV_GND
++    raw_last.Y ~ RAW_QUIET4
++    raw_last.VCC ~ V3V3
++    c_raw_last = new C100n0603
++    c_raw_last.designator = "C163"
++    c_raw_last.value = 100nF
++    c_raw_last.p1 ~ V3V3
++    c_raw_last.p2 ~ SELV_GND
++
++    capture = new LatchGuard
++    capture.designator = "U54"
++    capture.CLK ~ CMD
++    capture.D ~ QUIET
++    capture.Q_N ~ Q_UNUSED
++    capture.GND ~ SELV_GND
++    capture.Q ~ ARMED
++    capture.CLR_N ~ CLEAR_N
++    capture.PRE_N ~ V3V3
++    capture.VCC ~ V3V3
++    c_capture = new C100n0603
++    c_capture.designator = "C164"
++    c_capture.value = 100nF
++    c_capture.p1 ~ V3V3
++    c_capture.p2 ~ SELV_GND
++
++    release_dis = new And3Guard
++    release_dis.designator = "U55"
++    release_dis.A ~ ARMED
++    release_dis.GND ~ SELV_GND
++    release_dis.B ~ CMD
++    release_dis.Y ~ PERMIT_SAFE
++    release_dis.VCC ~ V3V3
++    release_dis.C ~ WINDOW
++    c_release_dis = new C100n0603
++    c_release_dis.designator = "C165"
++    c_release_dis.value = 100nF
++    c_release_dis.p1 ~ V3V3
++    c_release_dis.p2 ~ SELV_GND
++
++    allow = new Nor3Guard
++    allow.designator = "U56"
++    allow.A ~ leg_a.driver_dis
++    allow.GND ~ SELV_GND
++    allow.B ~ leg_b.driver_dis
++    allow.Y ~ ALLOW
++    allow.VCC ~ V3V3
++    allow.C ~ MASK_DENIED
++    c_allow = new C100n0603
++    c_allow.designator = "C166"
++    c_allow.value = 100nF
++    c_allow.p1 ~ V3V3
++    c_allow.p2 ~ SELV_GND
++
++    reset = new PowerResetGuard
++    reset.designator = "U57"
++    reset.GND ~ SELV_GND
++    reset.RESET_N ~ POWER_OK
++    reset.VDD ~ V3V3
++    c_reset = new C100n0603
++    c_reset.designator = "C167"
++    c_reset.value = 100nF
++    c_reset.p1 ~ V3V3
++    c_reset.p2 ~ SELV_GND
++
++    clear = new And3Guard
++    clear.designator = "U58"
++    clear.A ~ LOCAL_OK
++    clear.GND ~ SELV_GND
++    clear.B ~ POWER_OK
++    clear.Y ~ CLEAR_N
++    clear.VCC ~ V3V3
++    clear.C ~ WINDOW
++    c_clear = new C100n0603
++    c_clear.designator = "C168"
++    c_clear.value = 100nF
++    c_clear.p1 ~ V3V3
++    c_clear.p2 ~ SELV_GND
++
++    command = new Hot5SchmittBuffer
++    command.designator = "U59"
++    command.NC ~ RX_UNUSED
++    command.A ~ PERMIT
++    command.GND ~ SELV_GND
++    command.Y ~ CMD
++    command.VCC ~ V3V3
++    c_command = new C100n0603
++    c_command.designator = "C169"
++    c_command.value = 100nF
++    c_command.p1 ~ V3V3
++    c_command.p2 ~ SELV_GND
++
++    raw_all = new AndGuard
++    raw_all.designator = "U60"
++    raw_all.A ~ RAW_QUIET3
++    raw_all.B ~ RAW_QUIET4
++    raw_all.GND ~ SELV_GND
++    raw_all.Y ~ RAW_QUIET
++    raw_all.VCC ~ V3V3
++    c_raw_all = new C100n0603
++    c_raw_all.designator = "C170"
++    c_raw_all.value = 100nF
++    c_raw_all.p1 ~ V3V3
++    c_raw_all.p2 ~ SELV_GND
++
++    deny = new Nand3Lvc1g10
++    deny.designator = "U61"
++    deny.A ~ ARMED
++    deny.GND ~ SELV_GND
++    deny.B ~ CMD
++    deny.Y ~ MASK_DENIED
++    deny.VCC ~ V3V3
++    deny.C ~ CLEAR_N
++    c_deny = new C100n0603
++    c_deny.designator = "C171"
++    c_deny.value = 100nF
++    c_deny.p1 ~ V3V3
++    c_deny.p2 ~ SELV_GND
++
++    mask_ha = new AndGuard
++    mask_ha.designator = "U62"
++    mask_ha.A ~ PWM_HA
++    mask_ha.B ~ ALLOW
++    mask_ha.GND ~ SELV_GND
++    mask_ha.Y ~ G_HA
++    mask_ha.VCC ~ V3V3
++    c_mask_ha = new C100n0603
++    c_mask_ha.designator = "C172"
++    c_mask_ha.value = 100nF
++    c_mask_ha.p1 ~ V3V3
++    c_mask_ha.p2 ~ SELV_GND
++
++    mask_la = new AndGuard
++    mask_la.designator = "U63"
++    mask_la.A ~ PWM_LA
++    mask_la.B ~ ALLOW
++    mask_la.GND ~ SELV_GND
++    mask_la.Y ~ G_LA
++    mask_la.VCC ~ V3V3
++    c_mask_la = new C100n0603
++    c_mask_la.designator = "C173"
++    c_mask_la.value = 100nF
++    c_mask_la.p1 ~ V3V3
++    c_mask_la.p2 ~ SELV_GND
++
++    mask_hb = new AndGuard
++    mask_hb.designator = "U64"
++    mask_hb.A ~ PWM_HB
++    mask_hb.B ~ ALLOW
++    mask_hb.GND ~ SELV_GND
++    mask_hb.Y ~ G_HB
++    mask_hb.VCC ~ V3V3
++    c_mask_hb = new C100n0603
++    c_mask_hb.designator = "C174"
++    c_mask_hb.value = 100nF
++    c_mask_hb.p1 ~ V3V3
++    c_mask_hb.p2 ~ SELV_GND
++
++    mask_lb = new AndGuard
++    mask_lb.designator = "U65"
++    mask_lb.A ~ PWM_LB
++    mask_lb.B ~ ALLOW
++    mask_lb.GND ~ SELV_GND
++    mask_lb.Y ~ G_LB
++    mask_lb.VCC ~ V3V3
++    c_mask_lb = new C100n0603
++    c_mask_lb.designator = "C175"
++    c_mask_lb.value = 100nF
++    c_mask_lb.p1 ~ V3V3
++    c_mask_lb.p2 ~ SELV_GND
++
++    report = new Hot5SchmittBuffer
++    report.designator = "U66"
++    report.NC ~ TX_UNUSED
++    report.A ~ ALLOW
++    report.GND ~ SELV_GND
++    report.Y ~ REPORT
++    report.VCC ~ V3V3
++    c_report = new C100n0603
++    c_report.designator = "C176"
++    c_report.value = 100nF
++    c_report.p1 ~ V3V3
++    c_report.p2 ~ SELV_GND
++
++    check_inputs = new Nor3Guard
++    check_inputs.designator = "U67"
++    check_inputs.A ~ G_HA
++    check_inputs.GND ~ SELV_GND
++    check_inputs.B ~ G_LA
++    check_inputs.Y ~ FINAL_QUIET3
++    check_inputs.VCC ~ V3V3
++    check_inputs.C ~ G_HB
++    c_check_inputs = new C100n0603
++    c_check_inputs.designator = "C177"
++    c_check_inputs.value = 100nF
++    c_check_inputs.p1 ~ V3V3
++    c_check_inputs.p2 ~ SELV_GND
++
++    check_last = new SchmittNandGuard
++    check_last.designator = "U68"
++    check_last.A ~ G_LB
++    check_last.B ~ V3V3
++    check_last.GND ~ SELV_GND
++    check_last.Y ~ FINAL_QUIET4
++    check_last.VCC ~ V3V3
++    c_check_last = new C100n0603
++    c_check_last.designator = "C178"
++    c_check_last.value = 100nF
++    c_check_last.p1 ~ V3V3
++    c_check_last.p2 ~ SELV_GND
++
++    check_all = new And3Guard
++    check_all.designator = "U69"
++    check_all.A ~ RAW_QUIET
++    check_all.GND ~ SELV_GND
++    check_all.B ~ FINAL_QUIET3
++    check_all.Y ~ QUIET
++    check_all.VCC ~ V3V3
++    check_all.C ~ FINAL_QUIET4
++    c_check_all = new C100n0603
++    c_check_all.designator = "C179"
++    c_check_all.value = 100nF
++    c_check_all.p1 ~ V3V3
++    c_check_all.p2 ~ SELV_GND
++
++    r_window = new R10k0603
++    r_window.designator = "R151"
++    r_window.value = 10kohm
++    r_window.p1 ~ WINDOW
++    r_window.p2 ~ SELV_GND
++
++    r_permit = new R2k2Guard
++    r_permit.designator = "R152"
++    r_permit.value = 2.2kohm
++    r_permit.p1 ~ PERMIT
++    r_permit.p2 ~ SELV_GND
++
++    r_report = new R10k0603
++    r_report.designator = "R153"
++    r_report.value = 10kohm
++    r_report.p1 ~ REPORT
++    r_report.p2 ~ REPORT_MID
++
++    r_report_mid = new R10k0603
++    r_report_mid.designator = "R154"
++    r_report_mid.value = 10kohm
++    r_report_mid.p1 ~ REPORT_MID
++    r_report_mid.p2 ~ BIAS_GOOD
++
++    r_pwm_ha = new R10k0603
++    r_pwm_ha.designator = "R155"
++    r_pwm_ha.value = 10kohm
++    r_pwm_ha.p1 ~ PWM_HA
++    r_pwm_ha.p2 ~ SELV_GND
++
++    r_pwm_la = new R10k0603
++    r_pwm_la.designator = "R156"
++    r_pwm_la.value = 10kohm
++    r_pwm_la.p1 ~ PWM_LA
++    r_pwm_la.p2 ~ SELV_GND
++
++    r_pwm_hb = new R10k0603
++    r_pwm_hb.designator = "R157"
++    r_pwm_hb.value = 10kohm
++    r_pwm_hb.p1 ~ PWM_HB
++    r_pwm_hb.p2 ~ SELV_GND
++
++    r_pwm_lb = new R10k0603
++    r_pwm_lb.designator = "R158"
++    r_pwm_lb.value = 10kohm
++    r_pwm_lb.p1 ~ PWM_LB
++    r_pwm_lb.p2 ~ SELV_GND

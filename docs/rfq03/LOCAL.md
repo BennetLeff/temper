@@ -1,6 +1,12 @@
-# RFQ 03 local review · through U765
+# RFQ 03 local review · through U773
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
+
+**19 December 2026 · [Discrete shutdown study](pivot/README.md) selected for offline development.** Freeze J4-L as a regression reference. The new power schematic adds local DIS control and PWM masking. Two supply branches are open. Independent source switches and the J11 sequencer exist only in models. A stuck authorization wire, a hidden trip or a late PWM high can still leave driver inputs exposed. Keep manufacturing and powered testing on hold.
+
+[Open the source and KiCad study](pivot/Temper-Discrete-Study.zip) or [run the checks](pivot/README.md#reproduce). Two fresh builds matched 397 parts, 221 nets and 1,169 pins. KiCad 10.0.4 reported 69 warnings and no ERC errors. No PCB was produced. The part count excludes the independent cutoff circuit and external sensing.
+
+With WINDOW withdrawn at the circuit, none of 672 gate-force cases exposed PWM at enabled driver inputs. Two faults produced 32 false reports. All 15 late forced-high patterns still reached enabled inputs during RUN. [The supply model](pivot/cut/README.md) and [bleeder checks](pivot/energy/README.md) give no safe shutdown or restart time. The matching controller, timing and off-state evidence remain outstanding.
 
 **19 December 2026 · [J4-L](j4l/README.md) adds a hardware disable path to the recovered K schematics.** A persistent PWM high at the release sample blocked both legs. A high that begins after that sample can still pass. No driver output, shutdown time or energy isolation is proven. Keep the original boards disconnected and manufacturing on hold.
 

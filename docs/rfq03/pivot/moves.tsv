@@ -1,0 +1,9 @@
+BR1.2	l_filt	bridge_feed	619.7600	180.3400
+J3.1	l_filt	bias_feed	1762.7600	1130.3000
+J4.1	v15_selv	bias_good	848.3600	1176.0200
+U1.1	pwm_ha	g_ha	1076.9600	162.5600
+U1.2	pwm_la	g_la	1076.9600	167.6400
+U2.1	pwm_hb	g_hb	1191.2600	162.5600
+U2.2	pwm_lb	g_lb	1191.2600	167.6400
+R6.1	permit	permit_safe	619.7600	495.3000
+R14.1	permit	permit_safe	1648.4600	495.3000
