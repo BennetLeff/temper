@@ -6,6 +6,8 @@ struct Extra {
     enabled: [bool; 2],
     samples: [u8; 2],
     status: bool,
+    trip: u8,
+    blind: u16,
 }
 
 impl Trial {
@@ -18,7 +20,7 @@ impl Trial {
 
     fn settle_i(&mut self, w: &mut [Option<bool>; NETS], i: Input) -> bool {
         let b = board();
-        for u in [167, 168, 172] {
+        for u in [187, 188, 189, 167, 168, 172] {
             self.mem.evaluate(w, u, self.forced);
         }
         // No primary guard-internal faults in this history exploration.
@@ -108,7 +110,9 @@ fn status_only_after_four_edges_and_through_grant() {
 }
 #[test]
 fn extra_output_withdrawal() {
-    for site in [167, 168, 170, 171, 172, 173, 174, 184, 185, 186] {
+    for site in [
+        167, 168, 170, 171, 172, 173, 174, 184, 185, 186, 187, 188, 189,
+    ] {
         for level in [false, true] {
             for mut s in [Trial::armed(), Trial::run()] {
                 if !s.input.permit {
@@ -125,3 +129,115 @@ fn extra_output_withdrawal() {
         }
     }
 }
+
+// Grant after expiry on either side must be unable to bootstrap a valid
+// "running" indication from an OR or running latch stuck high on that side.
+#[test]
+fn one_expired_window_cannot_be_hidden_by_live_or_running() {
+    let mut checked = 0;
+    for (early, late) in [(128, 158), (158, 128)] {
+        for site in [131, 132, 133, 161, 162, 163, 167, 168, 187, 188, 189] {
+            for request_first in [false, true] {
+                let mut s = Trial::armed();
+                s.forced = Some((site, true));
+                s.settle();
+                if request_first {
+                    blocked(s.command(Input {
+                        permit: true,
+                        ..IDLE
+                    }));
+                }
+                blocked(s.expire(early));
+                assert!(
+                    !s.extra.status,
+                    "stale approval U{site} after U{early} expiry"
+                );
+                blocked(s.command(LIVE));
+                blocked(s.expire(late));
+                s.replay();
+                checked += 1;
+            }
+        }
+    }
+    assert_eq!(checked, 44);
+    println!("{checked} skewed-window traces blocked with a live, approval or running output stuck high.");
+}
+
+// Deliberate limits. A failed timer has no observable expiry of its own.
+// A grant in the skew can still pass. The intact timer must be adequate alone.
+#[test]
+fn stuck_timer_leaves_only_the_other_deadline() {
+    for (early, late) in [(128, 158), (158, 128)] {
+        let mut s = Trial::armed();
+        s.forced = Some((early, true));
+        s.expire(early);
+        let mut before_grant = s;
+        assert_eq!(s.command(LIVE).admitted, 9);
+        assert_eq!(s.expire(late).admitted, 9);
+        blocked(before_grant.expire(late));
+        blocked(before_grant.command(LIVE));
+    }
+    println!("Negative controls admit a grant before the intact timer expires in both orders. Later grants blocked.");
+}
+
+// Six shared physical demands. Each has an original logic output (low
+// six bits of blind) and a separate new one (upper six). Filtered bias
+// is still low at the instant modelled, forcing the raw paths to act.
+const SECOND: [&str; 6] = [
+    "i_bias_ls_bad",
+    "i_bias_ha_bad",
+    "i_bias_hb_bad",
+    "i_bus_fault_iso",
+    "i_ct_oc_pos",
+    "i_ct_oc_neg",
+];
+impl Trial {
+    fn receivers(&mut self, w: &mut [Option<bool>; NETS], i: &mut Input) {
+        let b = board();
+        for (k, duplicate) in SECOND.iter().enumerate() {
+            let demand = self.extra.trip & (1 << k) != 0 || self.loss == Some(k + 6);
+            w[b.ids[HEALTH[6 + k]]] = Some(demand && self.extra.blind & (1 << k) == 0);
+            w[b.ids[*duplicate]] = Some(demand && self.extra.blind & (1 << (6 + k)) == 0);
+        }
+        if self.extra.trip != 0 {
+            for u in [13, 25, 51] {
+                self.mem.evaluate(w, u, self.forced);
+            }
+            i.clean = w[b.ids["j4_clean"]].unwrap();
+        }
+    }
+}
+
+#[test]
+fn receiver_loss_during_run() {
+    let mut live = Trial::run();
+    live.expire(128);
+    assert_eq!(live.expire(158).admitted, 9);
+    let mut count = 0;
+    for mask in 1..64 {
+        for fault in 0..=12 {
+            let mut s = live;
+            s.extra.trip = mask;
+            s.extra.blind = if fault == 12 { 0 } else { 1 << fault };
+            blocked(s.settle());
+            assert!(!s.extra.status);
+            s.extra.trip = 0;
+            blocked(s.settle());
+            s.replay();
+            count += 1;
+        }
+    }
+    assert_eq!(count, 819);
+    println!("{count} receiver cases blocked across all nonempty trip masks with one output stuck low or no fault.");
+    // An actual sensor or upstream wire stuck healthy can fool both inputs.
+    for k in 0..6 {
+        let mut s = live;
+        s.extra.trip = 1 << k;
+        s.extra.blind = 0x41 << k;
+        assert_eq!(s.settle().admitted, 9);
+    }
+    println!("All six single-source negative controls admitted when both receivers saw false healthy levels.");
+}
+
+#[cfg(j4i_host)]
+include!("firmware/loop.rs");

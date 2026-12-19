@@ -1,4 +1,4 @@
-running 15 tests
+running 18 tests
 test supervisor::block_grant_fault_before_command ... ok
 test supervisor::both_open_and_quiet_then_new_press_required ... ok
 test supervisor::consume_normal_and_aborted_requests ... ok
@@ -12,8 +12,15 @@ test supervisor::inject_each_supervisor_output_before_withdrawal ... Checked 440
 ok
 test supervisor::loss_of_grant_before_window_expiry_is_latched ... ok
 test supervisor::loss_then_recovery_cannot_reuse_held_press ... ok
+test supervisor::one_expired_window_cannot_be_hidden_by_live_or_running ... 44 skewed-window traces blocked with a live, approval or running output stuck high.
+ok
 test supervisor::one_failed_receiver_cannot_replace_a_contact ... ok
 test supervisor::one_stuck_channel_does_not_allow_reuse ... ok
+test supervisor::receiver_loss_during_run ... 819 receiver cases blocked across all nonempty trip masks with one output stuck low or no fault.
+All six single-source negative controls admitted when both receivers saw false healthy levels.
+ok
 test supervisor::status_only_after_four_edges_and_through_grant ... ok
+test supervisor::stuck_timer_leaves_only_the_other_deadline ... Negative controls admit a grant before the intact timer expires in both orders. Later grants blocked.
+ok
 test supervisor::timeout_stale_clock_and_late_second_pole ... ok
-test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out

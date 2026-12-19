@@ -5,10 +5,7 @@
 +        b->j11_pending = false;
 +        latch(b, N21_FAULT_HW);
 +    }
-@@ -390,0 +395,20 @@
-+    return true;
-+}
-+
+@@ -393,0 +398,20 @@
 +/* J4-I review only. The local ARMED input is separate from J4.1. */
 +#define J11_WAIT_US UINT64_C(5000000)
 +static bool j11_read(n21_binding_t *b, bool (*read)(void *, bool *), bool expected)
@@ -26,6 +23,9 @@
 +    if (sampled < start || sampled > end || sampled <= b->j11_polled_us ||
 +        end - start > b->cfg.sample_max_age_us) return false;
 +    b->j11_polled_us = sampled;
++    return true;
++}
++
 @@ -404,0 +429,6 @@
 +    else if (b->cfg.require_j11 && (b->gate_on || !b->armed_line)) {
 +        bool high = !b->gate_on;
@@ -40,7 +40,7 @@
 @@ -436 +469 @@
 -    if (observed < now || observed - now > b->cfg.capture_age_us) ok = false;
 +    if (now < entered || observed < now || observed - entered > b->cfg.capture_age_us) ok = false;
-@@ -522,0 +556,74 @@
+@@ -522,0 +556,78 @@
 +    b->pads_live = true;
 +    return true;
 +}
@@ -107,31 +107,35 @@
 +    high = false;
 +    /* Keep the existing C39 wait after the gate rises. No release on refusal. */
 +    if (!b->j11_pending || !wait_since(b, b->gate_edge_us, b->cfg.start_check_us) ||
-+        now_us(b) < b->gate_edge_us || !b->gate_on ||
-+        /* Check at wakeup too. The P03 transaction must not extend the rise window. */
++        !b->gate_on ||
++        /* Strict host policy. No credit for a late wakeup, a late GPIO read
++         * or an apparent rise during P03 traffic. A target needs a timed
++         * observation path, not a task delay with a minimum sleep time. */
++        now_us(b) - b->gate_edge_us != b->cfg.start_check_us ||
 +        !j11_read(b, b->ops.read_bias_good, true) ||
++        now_us(b) - b->gate_edge_us != b->cfg.start_check_us ||
 +        !j11_fresh(b, &high) || !high || !j11_healthy(b) ||
 +        !j11_read(b, b->ops.read_bias_good, true) || !b->j11_pending ||
 +        now_us(b) - b->j11_polled_us > b->cfg.sample_max_age_us ||
 +        !b->ops.pwm_outputs(b->ops.ctx, true) || !b->j11_pending)
 +        return j11_stop(b);
-@@ -523,0 +631 @@
+@@ -523,0 +635 @@
 +    b->j11_pending = false;
-@@ -530,0 +639 @@
+@@ -530,0 +643 @@
 +        if (b->j11_pending) return j11_stop(b);
-@@ -557 +666 @@
+@@ -557 +670 @@
 -    return start_sequence(b);
 +    return b->cfg.require_j11 ? j11_begin(b) : start_sequence(b);
-@@ -598,0 +708,3 @@
+@@ -598,0 +712,3 @@
 +    if (c->require_j11 && (c->mode != N21_MODE_COMMISSIONED || !ops->read_j11_armed ||
 +                           !ops->read_bias_good || c->start_check_us != 2000u))
 +        return N21_INIT_ERROR;
-@@ -628,0 +741,4 @@
+@@ -628,0 +745,4 @@
 +    if (c->require_j11) {
 +        out->quiet_start_pending = j11_waiting;
 +        out->poll_quiet_start = j11_poll;
 +    }
-@@ -670 +786 @@
+@@ -670 +790 @@
 -        !confirmed || b->pads_live || b->gate_on || b->bench_active)
 +        !confirmed || b->pads_live || b->gate_on || b->bench_active || b->j11_pending)
 --- a/components/power/power_service.c

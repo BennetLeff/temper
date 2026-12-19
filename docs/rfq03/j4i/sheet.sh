@@ -27,6 +27,6 @@ shasum -a256 --quiet -c "$here/schematic.sha256"
 jq -e --slurpfile reference "$here/erc.json" '
     def canonical: del(.date) | .sheets |= map(.violations |= sort_by(.type,.items));
     .kicad_version=="10.0.4" and (canonical==($reference[0]|canonical)) and
-    ([.sheets[].violations[]] | length==81 and all(.severity=="warning"))
+    ([.sheets[].violations[]] | length==89 and all(.severity=="warning"))
 ' erc.json >/dev/null
-echo "I schematic hashes match. ERC has zero errors and the same 81 warnings."
+echo "I schematic hashes match. ERC has zero errors and the same 89 warnings."

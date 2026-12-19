@@ -54,7 +54,11 @@ grep -q 'XML mismatch' failure
 mv pins.orig xml-pins.tsv
 echo 'XML evaluator rejected a two-branch CLEAN bypass.'
 sh "$here/simulate.sh"
-bash "$here/firmware/replay.sh" "$root/worktrees/fw-unified/firmware" >host.txt
+bash "$here/firmware/replay.sh" "$root/worktrees/fw-unified/firmware" "$w/source" >host-linked.txt
+sed '$d' host-linked.txt >host.txt
+tail -1 host-linked.txt >linked.txt
+cmp "$here/firmware/linked.txt" linked.txt
+cat linked.txt
 cmp "$here/firmware/results.txt" host.txt
 baseline
 echo 'I source, schematic, logic and host checks complete. No I board or release.'

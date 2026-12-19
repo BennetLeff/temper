@@ -19,6 +19,22 @@ static bool ready(void *ctx, bool *high, uint64_t *stamp)
     }
     return !unreadable;
 }
+static void wake_one_us_late(void *ctx, uint32_t us)
+{
+    f_delay(ctx, us);
+    /* Advance the observation clock, preserving the fake scheduler grid. */
+    F.observed_until = F.now + 1;
+}
+static void wake_125_us_late(void *ctx, uint32_t us)
+{
+    f_delay(ctx, us + 125);
+}
+static bool slow_gpio(void *ctx, bool *high)
+{
+    bool ok = f_bias(ctx, high);
+    if (F.gate) F.observed_until = F.now + 1;
+    return ok;
+}
 static void setup(void)
 {
     power_service_bootstrap();
@@ -138,6 +154,15 @@ int main(void)
     request(); wait_low(); F.acquiring=false; armed=true; run_ms(10); refused("ADC stops",0);
     request(); wait_low(); F.bias_stuck_high=true; run_ms(10); refused("J4.1 high before gate",0);
     request(); wait_low(); F.bias_rise_us=2001; armed=true; run_ms(10); refused("J4.1 late",1);
+    request(); wait_low(); B.ops.delay_us=wake_one_us_late; armed=true;
+    run_ms(10); refused("wake at +2001 us despite valid high",1);
+    request(); wait_low(); B.ops.delay_us=wake_125_us_late; F.bias_rise_us=2001; armed=true;
+    run_ms(10); refused("late rise hidden by 125 us oversleep",1);
+    request(); wait_low(); B.ops.read_bias_good=slow_gpio; armed=true;
+    run_ms(10); refused("J4.1 read completes at +2001 us",1);
+    request(); wait_low(); F.bias_rise_us=2000; armed=true; run_ms(10);
+    assert(running() && B.gate_rises==1);
+    puts("J4.1 high and observation exactly at +2000 us accepted.");
     request(); wait_low(); retract_on_gate=true; armed=true; run_ms(10); refused("ready lost during rise",1);
     request(); wait_low(); armed=true; run_ms(10); F.bias_ok=false; run_ms(10); refused("J4.1 lost running",1);
     request(); wait_low(); armed=true; run_ms(10); armed=false; run_ms(10); refused("ready lost running",1);

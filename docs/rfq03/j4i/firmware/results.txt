@@ -21,16 +21,22 @@ Refused interlock lost, 0 gate-on calls
 Refused ADC stops, 0 gate-on calls
 Refused J4.1 high before gate, 0 gate-on calls
 Refused J4.1 late, 1 gate-on calls
+Refused wake at +2001 us despite valid high, 1 gate-on calls
+Refused late rise hidden by 125 us oversleep, 1 gate-on calls
+Refused J4.1 read completes at +2001 us, 1 gate-on calls
+J4.1 high and observation exactly at +2000 us accepted.
 Refused ready lost during rise, 1 gate-on calls
 Refused J4.1 lost running, 1 gate-on calls
 Refused ready lost running, 1 gate-on calls
 Refused high held across normal withdrawal, 1 gate-on calls
 Refused at 5 s expiry, 0 gate-on calls
 Last tick before 5 s accepted. Delayed high within window is indistinguishable.
-19 refusals verified, no C39 startup order breaches
+22 refusals verified, no C39 startup order breaches
 J11 callback on emulated U8 P03 with the real controller register plan
 All 65536 U8 inputs decoded. 85 adverse polls rejected. 900 us accepted, 905 us rejected.
 J4.1 early and lost during the respective P03 reads refused.
 J4.1 late by 1 us refused before post-gate U8 read.
+Post-gate P03 withdrawal on transfer 4 with J4.1 low refused.
+Counterexample: transfer 4 withdrawal plus false J4.1 admitted PWM until next poll.
 Binding with U8 adapter started once and inhibited on ARMED loss. All five read failures and post-input inversion blocked startup.
 31 source and header hashes checked before and after

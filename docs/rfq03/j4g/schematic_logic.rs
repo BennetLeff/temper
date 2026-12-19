@@ -19,7 +19,7 @@ struct Part {
     kind: Kind,
 }
 const NETS: usize = if cfg!(j4i) {
-    389
+    430
 } else if cfg!(j4h) {
     357
 } else {

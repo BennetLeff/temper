@@ -23,7 +23,7 @@
 -    signal G_A_NC
      signal G_B_NC
      signal G_CLEAR_A
-@@ -331,4 +331,37 @@
+@@ -331,4 +331,78 @@
      signal G_OK_B_NC
      signal G_PASS
 +    signal I_A1
@@ -40,11 +40,19 @@
 +    signal I_B2_NC
 +    signal I_B3
 +    signal I_B3_NC
++    signal I_BIAS_HA_BAD
++    signal I_BIAS_HB_BAD
++    signal I_BIAS_LS_BAD
++    signal I_BUS_FAULT_ISO
 +    signal I_CLOCK_OK
++    signal I_CT_OC_NEG
++    signal I_CT_OC_POS
 +    signal I_CX
 +    signal I_DIS_RELEASED
 +    signal I_FIRST_B
 +    signal I_HEALTH
++    signal I_LIVE_A
++    signal I_LIVE_B
 +    signal I_OK_A
 +    signal I_OK_B
 +    signal I_ONLINE_B
@@ -52,6 +60,7 @@
 +    signal I_OSC_RC
 +    signal I_RESET_A
 +    signal I_RESET_B
++    signal I_RUNNING
 +    signal I_RX
 +    signal I_SECOND_B
 +    signal I_STABLE_A
@@ -59,23 +68,85 @@
 +    signal I_STABLE_B
 +    signal I_STABLE_B_NC
 +    signal I_STATUS
++    signal I_U190_10_NC
++    signal I_U190_11_NC
++    signal I_U190_12_NC
++    signal I_U190_15_NC
++    signal I_U190_2_NC
++    signal I_U190_5_NC
++    signal I_U190_6_NC
++    signal I_U190_8_NC
++    signal I_U193_10_NC
++    signal I_U193_11_NC
++    signal I_U193_12_NC
++    signal I_U193_15_NC
++    signal I_U193_2_NC
++    signal I_U193_5_NC
++    signal I_U193_6_NC
++    signal I_U193_8_NC
++    signal I_U194_10_NC
++    signal I_U194_11_NC
++    signal I_U194_12_NC
++    signal I_U194_15_NC
++    signal I_U194_2_NC
++    signal I_U194_5_NC
++    signal I_U194_6_NC
++    signal I_U194_8_NC
++    signal I_U195_10_NC
++    signal I_U195_11_NC
++    signal I_U195_12_NC
++    signal I_U195_15_NC
++    signal I_U195_2_NC
++    signal I_U195_5_NC
++    signal I_U195_6_NC
++    signal I_U195_8_NC
      signal H_MASK_READY
      signal G_READY
-@@ -1869,5 +1902,5 @@
+@@ -1869,5 +1943,5 @@
      guard_u78.GND ~ SELV_GND
      guard_u78.B ~ G_OK_B2
 -    guard_u78.Y ~ G_CLEAR_B
 +    guard_u78.Y ~ I_FIRST_B
      guard_u78.VCC ~ V3V3
      guard_u78.C ~ G_HEALTH_B
-@@ -1885,5 +1918,5 @@
+@@ -1885,5 +1959,5 @@
      guard_u79.Q_N ~ G_INHIBIT
      guard_u79.GND ~ SELV_GND
 -    guard_u79.Q ~ G_A_NC
 +    guard_u79.Q ~ I_DIS_RELEASED
      guard_u79.CLR_N ~ G_CLEAR_A
      guard_u79.PRE_N ~ V3V3
-@@ -2484,6 +2517,6 @@
+@@ -2425,10 +2499,10 @@
+     sup_u104 = new Nor3Guard
+     sup_u104.designator = "U104"
+-    sup_u104.A ~ BIAS_LS_BAD
++    sup_u104.A ~ I_BIAS_LS_BAD
+     sup_u104.GND ~ SELV_GND
+-    sup_u104.B ~ BIAS_HA_BAD
++    sup_u104.B ~ I_BIAS_HA_BAD
+     sup_u104.Y ~ H_BIAS_OK
+     sup_u104.VCC ~ H_VCC
+-    sup_u104.C ~ BIAS_HB_BAD
++    sup_u104.C ~ I_BIAS_HB_BAD
+-
++
+     sup_c218 = new C100n0603
+@@ -2440,10 +2514,10 @@
+     sup_u105 = new Nor3Guard
+     sup_u105.designator = "U105"
+-    sup_u105.A ~ BUS_FAULT_ISO
++    sup_u105.A ~ I_BUS_FAULT_ISO
+     sup_u105.GND ~ SELV_GND
+-    sup_u105.B ~ CT_OC_POS
++    sup_u105.B ~ I_CT_OC_POS
+     sup_u105.Y ~ H_POWER_OK
+     sup_u105.VCC ~ H_VCC
+-    sup_u105.C ~ CT_OC_NEG
++    sup_u105.C ~ I_CT_OC_NEG
+-
++
+     sup_c219 = new C100n0603
+@@ -2484,6 +2558,6 @@
      sup_u108 = new AndGuard
      sup_u108.designator = "U108"
 -    sup_u108.A ~ G_OK_A_IN
@@ -84,7 +155,7 @@
 +    sup_u108.B ~ I_STABLE_B
      sup_u108.GND ~ SELV_GND
      sup_u108.Y ~ H_CLOCK_SRC
-@@ -2501,10 +2534,4 @@
+@@ -2501,10 +2575,4 @@
      sup_r171.p1 ~ H_CLOCK_SRC
      sup_r171.p2 ~ G_ARM_IN
 -
@@ -96,7 +167,7 @@
 -
 +
      sup_u110 = new PowerResetGuard
-@@ -2813,7 +2840,7 @@
+@@ -2813,7 +2881,7 @@
      sup_r173.p2 ~ H_A_WINDOW_RX
 -
 +
@@ -107,14 +178,14 @@
 +    sup_c244.value = 1uF
      sup_c244.p1 ~ H_A_WINDOW_CX
      sup_c244.p2 ~ H_A_WINDOW_RX
-@@ -2939,5 +2966,5 @@
+@@ -2939,5 +3007,5 @@
      sup_u143.designator = "U143"
      sup_u143.A ~ H_B_SAFE
 -    sup_u143.B ~ H_B_ONLINE
 +    sup_u143.B ~ I_ONLINE_B
      sup_u143.GND ~ SELV_GND
      sup_u143.Y ~ H_B_HEALTH
-@@ -3199,7 +3226,7 @@
+@@ -3199,7 +3267,7 @@
      sup_r175.p2 ~ H_B_WINDOW_RX
 -
 +
@@ -125,7 +196,7 @@
 +    sup_c270.value = 1uF
      sup_c270.p1 ~ H_B_WINDOW_CX
      sup_c270.p2 ~ H_B_WINDOW_RX
-@@ -3328,2 +3355,364 @@
+@@ -3328,2 +3396,558 @@
      sup_c278.p1 ~ H_VCC
      sup_c278.p2 ~ SELV_GND
 +
@@ -138,7 +209,7 @@
 +    trip_u167.B ~ H_A_BOTH
 +    trip_u167.Y ~ I_OK_A
 +    trip_u167.VCC ~ H_VCC
-+    trip_u167.C ~ H_A_LIVE
++    trip_u167.C ~ I_LIVE_A
 +
 +    trip_c279 = new C100n0603
 +    trip_c279.designator = "C279"
@@ -159,7 +230,7 @@
 +    trip_u168.B ~ H_B_BOTH
 +    trip_u168.Y ~ I_OK_B
 +    trip_u168.VCC ~ H_VCC
-+    trip_u168.C ~ H_B_LIVE
++    trip_u168.C ~ I_LIVE_B
 +
 +    trip_c280 = new C100n0603
 +    trip_c280.designator = "C280"
@@ -479,6 +550,200 @@
 +    trip_c301.value = 100nF
 +    trip_c301.p1 ~ V3V3
 +    trip_c301.p2 ~ SELV_GND
++
++    trip_u187 = new AndGuard
++    trip_u187.designator = "U187"
++    trip_u187.A ~ H_A_RUNNING
++    trip_u187.B ~ H_B_RUNNING
++    trip_u187.GND ~ SELV_GND
++    trip_u187.Y ~ I_RUNNING
++    trip_u187.VCC ~ H_VCC
++
++    trip_c302 = new C100n0603
++    trip_c302.designator = "C302"
++    trip_c302.value = 100nF
++    trip_c302.p1 ~ H_VCC
++    trip_c302.p2 ~ SELV_GND
++
++    trip_u188 = new DisOr
++    trip_u188.designator = "U188"
++    trip_u188.A ~ H_A_WINDOW
++    trip_u188.B ~ I_RUNNING
++    trip_u188.GND ~ SELV_GND
++    trip_u188.Y ~ I_LIVE_A
++    trip_u188.VCC ~ H_VCC
++
++    trip_c303 = new C100n0603
++    trip_c303.designator = "C303"
++    trip_c303.value = 100nF
++    trip_c303.p1 ~ H_VCC
++    trip_c303.p2 ~ SELV_GND
++
++    trip_u189 = new DisOr
++    trip_u189.designator = "U189"
++    trip_u189.A ~ H_B_WINDOW
++    trip_u189.B ~ I_RUNNING
++    trip_u189.GND ~ SELV_GND
++    trip_u189.Y ~ I_LIVE_B
++    trip_u189.VCC ~ H_VCC
++
++    trip_c304 = new C100n0603
++    trip_c304.designator = "C304"
++    trip_c304.value = 100nF
++    trip_c304.p1 ~ H_VCC
++    trip_c304.p2 ~ SELV_GND
++
++    trip_u190 = new Iso7710
++    trip_u190.designator = "U190"
++    trip_u190.GND1 ~ OCP_KELVIN_P
++    trip_u190.NC2 ~ I_U190_2_NC
++    trip_u190.VCC1 ~ HOT5
++    trip_u190.IN ~ BUS_FAULT_HOT
++    trip_u190.NC5 ~ I_U190_5_NC
++    trip_u190.NC6 ~ I_U190_6_NC
++    trip_u190.GND1B ~ OCP_KELVIN_P
++    trip_u190.NC8 ~ I_U190_8_NC
++    trip_u190.GND2 ~ SELV_GND
++    trip_u190.NC10 ~ I_U190_10_NC
++    trip_u190.NC11 ~ I_U190_11_NC
++    trip_u190.NC12 ~ I_U190_12_NC
++    trip_u190.OUT ~ I_BUS_FAULT_ISO
++    trip_u190.VCC2 ~ V3V3
++    trip_u190.NC15 ~ I_U190_15_NC
++    trip_u190.GND2B ~ SELV_GND
++
++    trip_c305 = new C100n0603
++    trip_c305.designator = "C305"
++    trip_c305.value = 100nF
++    trip_c305.p1 ~ HOT5
++    trip_c305.p2 ~ OCP_KELVIN_P
++
++    trip_c306 = new C100n0603
++    trip_c306.designator = "C306"
++    trip_c306.value = 100nF
++    trip_c306.p1 ~ V3V3
++    trip_c306.p2 ~ SELV_GND
++
++    trip_u193 = new Iso7710
++    trip_u193.designator = "U193"
++    trip_u193.GND1 ~ N_LS
++    trip_u193.NC2 ~ I_U193_2_NC
++    trip_u193.VCC1 ~ monitor_ls.v5
++    trip_u193.IN ~ monitor_ls.isoin
++    trip_u193.NC5 ~ I_U193_5_NC
++    trip_u193.NC6 ~ I_U193_6_NC
++    trip_u193.GND1B ~ N_LS
++    trip_u193.NC8 ~ I_U193_8_NC
++    trip_u193.GND2 ~ SELV_GND
++    trip_u193.NC10 ~ I_U193_10_NC
++    trip_u193.NC11 ~ I_U193_11_NC
++    trip_u193.NC12 ~ I_U193_12_NC
++    trip_u193.OUT ~ I_BIAS_LS_BAD
++    trip_u193.VCC2 ~ V3V3
++    trip_u193.NC15 ~ I_U193_15_NC
++    trip_u193.GND2B ~ SELV_GND
++
++    trip_c307 = new C100n0603
++    trip_c307.designator = "C307"
++    trip_c307.value = 100nF
++    trip_c307.p1 ~ monitor_ls.v5
++    trip_c307.p2 ~ N_LS
++
++    trip_c308 = new C100n0603
++    trip_c308.designator = "C308"
++    trip_c308.value = 100nF
++    trip_c308.p1 ~ V3V3
++    trip_c308.p2 ~ SELV_GND
++
++    trip_u194 = new Iso7710
++    trip_u194.designator = "U194"
++    trip_u194.GND1 ~ N_HA
++    trip_u194.NC2 ~ I_U194_2_NC
++    trip_u194.VCC1 ~ bias_ha.monitor.v5
++    trip_u194.IN ~ bias_ha.monitor.isoin
++    trip_u194.NC5 ~ I_U194_5_NC
++    trip_u194.NC6 ~ I_U194_6_NC
++    trip_u194.GND1B ~ N_HA
++    trip_u194.NC8 ~ I_U194_8_NC
++    trip_u194.GND2 ~ SELV_GND
++    trip_u194.NC10 ~ I_U194_10_NC
++    trip_u194.NC11 ~ I_U194_11_NC
++    trip_u194.NC12 ~ I_U194_12_NC
++    trip_u194.OUT ~ I_BIAS_HA_BAD
++    trip_u194.VCC2 ~ V3V3
++    trip_u194.NC15 ~ I_U194_15_NC
++    trip_u194.GND2B ~ SELV_GND
++
++    trip_c309 = new C100n0603
++    trip_c309.designator = "C309"
++    trip_c309.value = 100nF
++    trip_c309.p1 ~ bias_ha.monitor.v5
++    trip_c309.p2 ~ N_HA
++
++    trip_c310 = new C100n0603
++    trip_c310.designator = "C310"
++    trip_c310.value = 100nF
++    trip_c310.p1 ~ V3V3
++    trip_c310.p2 ~ SELV_GND
++
++    trip_u195 = new Iso7710
++    trip_u195.designator = "U195"
++    trip_u195.GND1 ~ N_HB
++    trip_u195.NC2 ~ I_U195_2_NC
++    trip_u195.VCC1 ~ bias_hb.monitor.v5
++    trip_u195.IN ~ bias_hb.monitor.isoin
++    trip_u195.NC5 ~ I_U195_5_NC
++    trip_u195.NC6 ~ I_U195_6_NC
++    trip_u195.GND1B ~ N_HB
++    trip_u195.NC8 ~ I_U195_8_NC
++    trip_u195.GND2 ~ SELV_GND
++    trip_u195.NC10 ~ I_U195_10_NC
++    trip_u195.NC11 ~ I_U195_11_NC
++    trip_u195.NC12 ~ I_U195_12_NC
++    trip_u195.OUT ~ I_BIAS_HB_BAD
++    trip_u195.VCC2 ~ V3V3
++    trip_u195.NC15 ~ I_U195_15_NC
++    trip_u195.GND2B ~ SELV_GND
++
++    trip_c311 = new C100n0603
++    trip_c311.designator = "C311"
++    trip_c311.value = 100nF
++    trip_c311.p1 ~ bias_hb.monitor.v5
++    trip_c311.p2 ~ N_HB
++
++    trip_c312 = new C100n0603
++    trip_c312.designator = "C312"
++    trip_c312.value = 100nF
++    trip_c312.p1 ~ V3V3
++    trip_c312.p2 ~ SELV_GND
++
++    trip_u191 = new Tlv3201
++    trip_u191.designator = "U191"
++    trip_u191.OUT ~ I_CT_OC_POS
++    trip_u191.GND ~ SELV_GND
++    trip_u191.INP ~ CT_SENSE_MON
++    trip_u191.INN ~ CT_REF_HI
++    trip_u191.VCC ~ V3V3
++
++    trip_c313 = new C100n0603
++    trip_c313.designator = "C313"
++    trip_c313.value = 100nF
++    trip_c313.p1 ~ V3V3
++    trip_c313.p2 ~ SELV_GND
++
++    trip_u192 = new Tlv3201
++    trip_u192.designator = "U192"
++    trip_u192.OUT ~ I_CT_OC_NEG
++    trip_u192.GND ~ SELV_GND
++    trip_u192.INP ~ CT_REF_LO
++    trip_u192.INN ~ CT_SENSE_MON
++    trip_u192.VCC ~ V3V3
++
++    trip_c314 = new C100n0603
++    trip_c314.designator = "C314"
++    trip_c314.value = 100nF
++    trip_c314.p1 ~ V3V3
++    trip_c314.p2 ~ SELV_GND
 +
 +    trip_r181 = new R330R0603
 +    trip_r181.designator = "R181"

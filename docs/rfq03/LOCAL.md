@@ -1,8 +1,8 @@
-# RFQ 03 local review · through U751
+# RFQ 03 local review · through U756
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
 
-**19 December 2026 · [J4-I](j4i/README.md) checks the supervisor outputs and adds a controller return.** None of 15,872,000 modeled single-output trip demands admitted a driver input. A common false observation still reproduced 375 failures. Two four-edge shift paths replace the ARM capacitor. A host firmware patch requires a fresh low and high before requesting drive. No new layout or target enable. Keep manufacturing on hold.
+**19 December 2026 · [J4-I](j4i/README.md) now checks six receiver pairs and both start windows.** The [coupled host test](j4i/firmware/linked.txt) exposed a late release that fooled the firmware for one poll while the local guard blocked the driver inputs. A shared sensor fault can still defeat both receivers. Neither PCB has been revised. Keep the original boards disconnected and manufacturing on hold.
 
 **19 December 2026 · [J4-H](j4h/README.md) adds a local hardware supervisor.** J11 represents a two-pole held control. Each request consumes its authorization, including an aborted start. The new [event tests](j4h/replay.txt) found no stale reuse across 27,930 transitions. J4-H requires different hardware and a new startup handshake. It shares sensors and ground and has no routed board. Do not connect the original boards or release manufacturing.
 

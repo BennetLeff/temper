@@ -96,6 +96,27 @@ U185.1 v3v3
 U185.2 v3v3
 U186.1 v3v3
 U186.2 v3v3
+U167.6 h_a_live
+U168.6 h_b_live
+U187.1 h_vcc
+U187.2 h_vcc
+U188.1 h_vcc
+U188.2 h_a_running
+U189.1 h_vcc
+U189.2 h_b_running
+U104.1 bias_ls_bad
+U104.3 bias_ha_bad
+U104.6 bias_hb_bad
+U105.1 bus_fault_iso
+U105.3 ct_oc_pos
+U105.6 ct_oc_neg
+U190.1 selv_gnd
+U190.14 hot5
+U191.3 ct_ref_hi
+U192.4 ct_ref_lo
+U193.7 n_ha
+U194.7 n_hb
+U195.7 n_ls
 END
 mv good-pins xml-pins.tsv
 cp build/default.net good-net
@@ -109,4 +130,4 @@ sed '/^U81[[:space:]]/s/1G32/1G08/' good-parts >new.tsv
 reject 'resolved part U81'
 mv good-parts new.tsv
 ./verify >/dev/null
-echo 'Rejected 86 KiCad pin, 8 Atopile net and 1 resolved MPN mutations.'
+echo 'Rejected 107 KiCad pin, 8 Atopile net and 1 resolved MPN mutations.'

@@ -41,7 +41,7 @@ if extras:
     lines+=extras.read_text().splitlines()
 if len(sys.argv) == 3:
     s=insert(s,'J4-H SUPERVISOR STUDY ONLY','J4-I SUPERVISOR STUDY ONLY')
-    s=insert(s,'2160 3700','2160 4200')
+    s=insert(s,'2160 3700','2160 4400')
     by_ref={line.split()[0]:line for line in lines}
     del by_ref['C223']
     for line in Path(sys.argv[2]).read_text().splitlines():

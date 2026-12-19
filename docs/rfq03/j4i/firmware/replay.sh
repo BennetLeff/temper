@@ -4,6 +4,7 @@ set -euo pipefail
 export LC_ALL=C
 here=$(cd "$(dirname "$0")" && pwd -P)
 fw=$(cd "${1:?Pass fw-unified/firmware}" && pwd -P)
+if [[ $# == 2 ]]; then exports=$(cd "$2" && pwd -P); fi
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 ulimit -c 0
@@ -39,3 +40,10 @@ echo "J11 callback on emulated U8 P03 with the real controller register plan"
 build "$here/test_p03.c" "$here/p03.c" components/hal/controller_board.c
 originals
 echo "31 source and header hashes checked before and after"
+if [[ $# == 2 ]]; then
+    clang "${flags[@]}" "${src[@]}" "$here/loop.c" "$here/p03.c" components/hal/controller_board.c -lm -o "$tmp/loop"
+    rustc --edition 2021 -O -Dwarnings --cfg j4h --cfg j4i --cfg j4i_host --test "$here/../../j4g/guard.rs" -o "$tmp/linked"
+    (cd "$exports" && J4I_LOOP="$tmp/loop" "$tmp/linked" --exact supervisor::coupled_host --nocapture > "$tmp/link.log")
+    grep '18 coupled trials' "$tmp/link.log"
+    originals
+fi

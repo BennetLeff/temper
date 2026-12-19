@@ -1,0 +1,2 @@
+All 16 revised J4 positions matched. J11 local. Separate ARMED through J12/J16 to U8.7 and grant through J4.1 to U4.28.
+Six receiver pairs share sense inputs and have distinct output nets. Original J4 remains incompatible.

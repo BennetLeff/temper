@@ -1,13 +1,15 @@
+U104	SN74LVC1G27DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	i_bias_ls_bad	selv_gnd	i_bias_ha_bad	h_bias_ok	h_vcc	i_bias_hb_bad
+U105	SN74LVC1G27DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	i_bus_fault_iso	selv_gnd	i_ct_oc_pos	h_power_ok	h_vcc	i_ct_oc_neg
 U78	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	g_ok_a2	selv_gnd	g_ok_b2	i_first_b	v3v3	g_health_b
 U79	SN74LVC1G74DCTR	Package_SO:SSOP-8_2.95x2.8mm_P0.65mm	-	CLK,D,Q_N,GND,Q,CLR_N,PRE_N,VCC	g_arm	g_ready	g_inhibit	selv_gnd	i_dis_released	g_clear_a	v3v3	v3v3
 U108	SN74LVC1G08DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	i_stable_a	i_stable_b	selv_gnd	h_clock_src	h_vcc
 U143	SN74LVC1G08DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	h_b_safe	i_online_b	selv_gnd	h_b_health	h_vcc
 C244	CL21B105KBFNNNE	Capacitor_SMD:C_0805_2012Metric	1uF	p1,p2	h_a_window_cx	h_a_window_rx
 C270	CL21B105KBFNNNE	Capacitor_SMD:C_0805_2012Metric	1uF	p1,p2	h_b_window_cx	h_b_window_rx
-U167	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	h_a_auth	selv_gnd	h_a_both	i_ok_a	h_vcc	h_a_live
+U167	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	h_a_auth	selv_gnd	h_a_both	i_ok_a	h_vcc	i_live_a
 C279	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
 R177	0603WAF1002T5E	Resistor_SMD:R_0603_1608Metric	10kohm	p1,p2	i_ok_a	selv_gnd
-U168	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	h_b_auth	selv_gnd	h_b_both	i_ok_b	h_vcc	h_b_live
+U168	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	h_b_auth	selv_gnd	h_b_both	i_ok_b	h_vcc	i_live_b
 C280	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
 R178	0603WAF1002T5E	Resistor_SMD:R_0603_1608Metric	10kohm	p1,p2	i_ok_b	selv_gnd
 U169	SN74LVC1G123DCTR	Package_SO:SSOP-8_2.95x2.8mm_P0.65mm	-	A,B,CLR_N,GND,Q,CEXT,REXT,VCC	j4_clk	v3v3	h_aggregate_ok	selv_gnd	i_alive	i_cx	i_rx	v3v3
@@ -50,5 +52,27 @@ U185	SN74LVC1G08DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	g_clear_a	g_cle
 C300	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	v3v3	selv_gnd
 U186	SN74LVC1G08DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	g_clear_a	g_clear_b	selv_gnd	i_reset_b	v3v3
 C301	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	v3v3	selv_gnd
+U187	SN74LVC1G08DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	h_a_running	h_b_running	selv_gnd	i_running	h_vcc
+C302	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U188	SN74LVC1G32DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	h_a_window	i_running	selv_gnd	i_live_a	h_vcc
+C303	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U189	SN74LVC1G32DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	h_b_window	i_running	selv_gnd	i_live_b	h_vcc
+C304	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	h_vcc	selv_gnd
+U190	ISO7710DWR	lib:SOIC16W_DW0016B_HV	-	GND1,NC2,VCC1,IN,NC5,NC6,GND1B,NC8,GND2,NC10,NC11,NC12,OUT,VCC2,NC15,GND2B	ocp_kelvin_p	i_u190_2_nc	hot5	bus_fault_hot	i_u190_5_nc	i_u190_6_nc	ocp_kelvin_p	i_u190_8_nc	selv_gnd	i_u190_10_nc	i_u190_11_nc	i_u190_12_nc	i_bus_fault_iso	v3v3	i_u190_15_nc	selv_gnd
+C305	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	hot5	ocp_kelvin_p
+C306	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	v3v3	selv_gnd
+U193	ISO7710DWR	lib:SOIC16W_DW0016B_HV	-	GND1,NC2,VCC1,IN,NC5,NC6,GND1B,NC8,GND2,NC10,NC11,NC12,OUT,VCC2,NC15,GND2B	n_ls	i_u193_2_nc	monitor_ls-v5	monitor_ls-isoin	i_u193_5_nc	i_u193_6_nc	n_ls	i_u193_8_nc	selv_gnd	i_u193_10_nc	i_u193_11_nc	i_u193_12_nc	i_bias_ls_bad	v3v3	i_u193_15_nc	selv_gnd
+C307	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	monitor_ls-v5	n_ls
+C308	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	v3v3	selv_gnd
+U194	ISO7710DWR	lib:SOIC16W_DW0016B_HV	-	GND1,NC2,VCC1,IN,NC5,NC6,GND1B,NC8,GND2,NC10,NC11,NC12,OUT,VCC2,NC15,GND2B	n_ha	i_u194_2_nc	bias_ha.monitor-v5	bias_ha.monitor-isoin	i_u194_5_nc	i_u194_6_nc	n_ha	i_u194_8_nc	selv_gnd	i_u194_10_nc	i_u194_11_nc	i_u194_12_nc	i_bias_ha_bad	v3v3	i_u194_15_nc	selv_gnd
+C309	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	bias_ha.monitor-v5	n_ha
+C310	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	v3v3	selv_gnd
+U195	ISO7710DWR	lib:SOIC16W_DW0016B_HV	-	GND1,NC2,VCC1,IN,NC5,NC6,GND1B,NC8,GND2,NC10,NC11,NC12,OUT,VCC2,NC15,GND2B	n_hb	i_u195_2_nc	bias_hb.monitor-v5	bias_hb.monitor-isoin	i_u195_5_nc	i_u195_6_nc	n_hb	i_u195_8_nc	selv_gnd	i_u195_10_nc	i_u195_11_nc	i_u195_12_nc	i_bias_hb_bad	v3v3	i_u195_15_nc	selv_gnd
+C311	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	bias_hb.monitor-v5	n_hb
+C312	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	v3v3	selv_gnd
+U191	TLV3201AIDBVR	Package_TO_SOT_SMD:SOT-23-5	-	OUT,GND,INP,INN,VCC	i_ct_oc_pos	selv_gnd	ct_sense_mon	ct_ref_hi	v3v3
+C313	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	v3v3	selv_gnd
+U192	TLV3201AIDBVR	Package_TO_SOT_SMD:SOT-23-5	-	OUT,GND,INP,INN,VCC	i_ct_oc_neg	selv_gnd	ct_ref_lo	ct_sense_mon	v3v3
+C314	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	v3v3	selv_gnd
 R181	0603WAF3300T5E	Resistor_SMD:R_0603_1608Metric	330ohm	p1,p2	i_armed	i_status
 J12	B2B-XH-A(LF)(SN)	Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical	-	p1,p2	i_status	selv_gnd

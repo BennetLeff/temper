@@ -10,17 +10,18 @@ enum Op {
     And3,
     Nor,
     Or,
+    Or3,
     Nand,
     Buf,
     Dff,
     Mono,
     Other,
 }
-const NETS: usize = if cfg!(j4i) { 389 } else { 357 };
+const NETS: usize = if cfg!(j4i) { 430 } else { 357 };
 struct Board {
     guard: schematic_logic::Circuit,
-    pins: [[usize; 9]; 187],
-    ops: [Op; 187],
+    pins: [[usize; 9]; 190],
+    ops: [Op; 190],
     ids: BTreeMap<String, usize>,
 }
 #[cfg(j4i)]
@@ -30,8 +31,8 @@ fn board() -> &'static Board {
     B.get_or_init(|| {
         let mut b = Board {
             guard: schematic_logic::Circuit::load(),
-            pins: [[usize::MAX; 9]; 187],
-            ops: [Op::Other; 187],
+            pins: [[usize::MAX; 9]; 190],
+            ops: [Op::Other; 190],
             ids: BTreeMap::new(),
         };
         for line in fs::read_to_string("xml-pins.tsv").unwrap().lines() {
@@ -41,7 +42,7 @@ fn board() -> &'static Board {
             if let Some(part) = key.strip_prefix('U') {
                 let (u, p) = part.split_once('.').unwrap();
                 let u = u.parse::<usize>().unwrap();
-                if (100..=186).contains(&u) {
+                if (100..=189).contains(&u) || (cfg!(j4i) && matches!(u, 13 | 25 | 51)) {
                     b.pins[u][p.parse::<usize>().unwrap()] = net
                 }
             }
@@ -52,7 +53,9 @@ fn board() -> &'static Board {
                 continue;
             };
             let u = index.parse::<usize>().unwrap();
-            if !(102..=186).contains(&u) || [109, 110, 140, 164].contains(&u) {
+            if (!(102..=189).contains(&u) && !(cfg!(j4i) && matches!(u, 13 | 25 | 51)))
+                || [109, 110, 140, 164].contains(&u)
+            {
                 continue;
             }
             b.ops[u] = match row.next().unwrap() {
@@ -60,6 +63,7 @@ fn board() -> &'static Board {
                 "SN74LVC1G08DBVR" => Op::And,
                 "SN74LVC1G11DBVR" => Op::And3,
                 "SN74LVC1G27DBVR" => Op::Nor,
+                "SN74LVC1G332DBVR" => Op::Or3,
                 "SN74LVC1G32DBVR" => Op::Or,
                 "SN74LVC1G132DBVR" => Op::Nand,
                 "SN74LVC1G74DCTR" => Op::Dff,
@@ -94,6 +98,7 @@ impl Memory {
             Op::Nand => (4, !(read(1) & read(2))),
             Op::Or => (4, read(1) | read(2)),
             Op::And3 => (4, read(1) & read(3) & read(6)),
+            Op::Or3 => (4, read(1) | read(3) | read(6)),
             Op::Nor => (4, !(read(1) | read(3) | read(6))),
             Op::Dff | Op::Mono => {
                 let mask = 1u64 << (u - 100);
@@ -196,6 +201,8 @@ impl Trial {
             for (k, &name) in HEALTH.iter().enumerate() {
                 w[b.ids[name]] = Some((k < 6) ^ (self.loss == Some(k)));
             }
+            #[cfg(j4i)]
+            self.receivers(&mut w, &mut i);
             for (net, v) in [
                 ("selv_gnd", false),
                 ("h_vcc", true),

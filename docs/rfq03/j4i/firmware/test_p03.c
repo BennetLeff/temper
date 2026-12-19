@@ -4,7 +4,7 @@
 #undef main
 
 static struct {
-    bool held, busy, realtime, stale, early, drop;
+    bool held, busy, realtime, stale, early, drop, withdraw, false_return;
     unsigned step, bad_step, returned, poll_us, invalidate_count;
     uint16_t mutation;
     uint8_t reg[8];
@@ -38,6 +38,12 @@ static size_t transfer(void *ctx,uint8_t addr,uint8_t reg,uint8_t rx[2],uint32_t
     assert(bus.step < 5 && reg == expected[bus.step]);
     assert(left == 900 - bus.step * bus.poll_us);
     bus.step++;
+    if (bus.withdraw && F.gate && bus.step == 4) {
+        /* After the INPUT pair and before P03 is returned to the caller. */
+        bus.reg[0] &= ~8;
+        F.bias_ok = false;
+        F.bias_stuck_high = bus.false_return;
+    }
     if (bus.early && !F.gate) F.bias_stuck_high=true;
     if (bus.drop && F.gate) F.bias_ok=false;
     F.now += bus.poll_us;
@@ -132,7 +138,11 @@ static void pending(void)
     for (unsigned n=0;n<50 && !B.j11_seen_low;n++) run_ms(1);
     assert(B.j11_pending && B.j11_seen_low && inhibited());
 }
+#ifdef J4I_LINK
+int p03_unit_tests(void)
+#else
 int main(void)
+#endif
 {
     setbuf(stdout,NULL);
     isolated();
@@ -153,6 +163,22 @@ int main(void)
     run_ms(20);
     assert(inhibited() && F.gate_on_calls==1 && B.fault==N21_FAULT_HW);
     puts("J4.1 late by 1 us refused before post-gate U8 read.");
+    pending();
+    bus.reg[0] |= 8;
+    bus.withdraw=true;
+    run_ms(10);
+    assert(inhibited() && F.gate_on_calls==1 && B.fault==N21_FAULT_HW);
+    puts("Post-gate P03 withdrawal on transfer 4 with J4.1 low refused.");
+    pending();
+    bus.reg[0] |= 8;
+    bus.withdraw=bus.false_return=true;
+    /* Negative control. Independent false J4.1 hides the withdrawal until
+     * a later P03 observation. Software cannot revoke that first release. */
+    run_ms(10);
+    assert(running() && !(bus.reg[0]&8) && F.bias_stuck_high && !F.bias_ok);
+    run_ms(10);
+    assert(inhibited() && B.fault==N21_FAULT_HW);
+    puts("Counterexample: transfer 4 withdrawal plus false J4.1 admitted PWM until next poll.");
     pending();
     bus.reg[0] |= 8;
     run_ms(30);
@@ -176,4 +202,5 @@ int main(void)
     assert(inhibited() && !F.gate_on_calls && B.fault==N21_FAULT_HW);
     assert(!c39_gate_rise_with_pads_live && !c39_pads_released_early);
     puts("Binding with U8 adapter started once and inhibited on ARMED loss. All five read failures and post-input inversion blocked startup.");
+    return 0;
 }

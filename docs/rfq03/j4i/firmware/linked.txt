@@ -1,0 +1,1 @@
+18 coupled trials. 12 receiver trips, contact release and watchdog loss blocked locally before the next host tick. Expiry prevented start. Normal stop cleared status. Both late contact losses kept local drive blocked, including one with host PWM on.

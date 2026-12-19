@@ -4,14 +4,13 @@ SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
 PASS: /Users/bennet/Desktop/temper/hardware/native21-stage15b/section.kicad_pcb
 SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
 69 pinned inputs checked. Identity only; not manufacturing or mains release.
-I schematic hashes match. ERC has zero errors and the same 81 warnings.
+I schematic hashes match. ERC has zero errors and the same 89 warnings.
 Atopile 0.2.69 with telemetry disabled and Python socket guard verified.
-I matched 655 parts, 389 nets, 2134 endpoints and 22 explicit NC pins. C223 removed.
-Rejected 86 KiCad pin, 8 Atopile net and 1 resolved MPN mutations.
+I matched 677 parts, 430 nets, 2249 endpoints and 54 explicit NC pins. C223 removed.
+Rejected 107 KiCad pin, 8 Atopile net and 1 resolved MPN mutations.
 XML gate evaluation agrees in 16384000 single-step cases.
 XML evaluator rejected a two-branch CLEAN bypass.
-
-running 15 tests
+running 18 tests
 test supervisor::block_grant_fault_before_command ... ok
 test supervisor::both_open_and_quiet_then_new_press_required ... ok
 test supervisor::consume_normal_and_aborted_requests ... ok
@@ -25,13 +24,18 @@ test supervisor::inject_each_supervisor_output_before_withdrawal ... Checked 440
 ok
 test supervisor::loss_of_grant_before_window_expiry_is_latched ... ok
 test supervisor::loss_then_recovery_cannot_reuse_held_press ... ok
+test supervisor::one_expired_window_cannot_be_hidden_by_live_or_running ... 44 skewed-window traces blocked with a live, approval or running output stuck high.
+ok
 test supervisor::one_failed_receiver_cannot_replace_a_contact ... ok
 test supervisor::one_stuck_channel_does_not_allow_reuse ... ok
+test supervisor::receiver_loss_during_run ... 819 receiver cases blocked across all nonempty trip masks with one output stuck low or no fault.
+All six single-source negative controls admitted when both receivers saw false healthy levels.
+ok
 test supervisor::status_only_after_four_edges_and_through_grant ... ok
+test supervisor::stuck_timer_leaves_only_the_other_deadline ... Negative controls admit a grant before the intact timer expires in both orders. Later grants blocked.
+ok
 test supervisor::timeout_stale_clock_and_late_second_pole ... ok
-
-test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
-
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 XML U175 oscillator, U185/U186 reset gates, U176-U183 shifts, U108 to U76, U79/U80 to U184 and J12. 2048 shift and clear checks.
 27 inter-edge loss patterns restart qualification. READY low on edge four requires a new ARM edge.
 60 dropout cases. One stuck stage Q or U185/U186 output, either level, across A, B and dual loss. Low blocks. High still needs four new edges.
@@ -41,6 +45,8 @@ Ideal 3 V RC, independent threshold extrema. Period 411.059..1608.931 us. Four e
 20 us fast clock admits 4000/20000 phases. Holding both shift resets permissive admits 15000/20000. Missing the entire low admits 20000/20000.
 No electrical qualification. No propagation, skew, recovery, startup, leakage, supply or retained-charge guarantees.
 H arm waveform and rejected analog alternative reproduced.
+Reconnecting either shared path reproduced its original failure.
+18 coupled trials. 12 receiver trips, contact release and watchdog loss blocked locally before the next host tick. Expiry prevented start. Normal stop cleared status. Both late contact losses kept local drive blocked, including one with host PWM on.
 PASS: /Users/bennet/Desktop/temper/hardware/native21-stage15b/section.kicad_pcb
 SHA-256 9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94
 69 pinned inputs checked. Identity only; not manufacturing or mains release.

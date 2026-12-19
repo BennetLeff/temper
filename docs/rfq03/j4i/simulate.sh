@@ -12,3 +12,26 @@ cmp "$here/filter.txt" filter.txt
 cat filter.txt
 sh "$here/rc-control/check.sh" "$here/../j4h" >analog.txt
 echo 'H arm waveform and rejected analog alternative reproduced.'
+# Rejoin each split path on a temporary table. A structural comparator
+# alone cannot show that the behavioral tests detect the old fault.
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT
+cp xml-parts.tsv supervisor "$dir/"
+for case in one_expired_window_cannot_be_hidden_by_live_or_running receiver_loss_during_run; do
+    if [ "$case" = receiver_loss_during_run ]; then
+        pin=U105.1
+        net=bus_fault_iso
+        reason='left: (9, true)'
+    else
+        pin=U167.6
+        net=h_a_live
+        reason='stale approval U131 after U128 expiry'
+    fi
+    awk -F '\t' -v p="$pin" -v n="$net" 'BEGIN{OFS=FS} $1==p{$2=n} {print}' xml-pins.tsv >"$dir/xml-pins.tsv"
+    if (cd "$dir" && ./supervisor --exact "supervisor::$case") >"$dir/log" 2>&1; then
+        echo "Missed shared connection on $pin" >&2
+        exit 1
+    fi
+    grep -Fq "$reason" "$dir/log"
+done
+echo 'Reconnecting either shared path reproduced its original failure.'

@@ -27,7 +27,7 @@ def append_sheet(s, lib, sch, rows, root, uid, insert, offset=0):
             half = (len(pins) + 1) // 2
             left = j < half
             dx = -15.24 if left else 15.24
-            dy = 2.54 * ((half if left else len(pins) - half) - 1 - 2 * (j % half))
+            dy = (1.27 if half > 4 else 2.54) * ((half if left else len(pins) - half) - 1 - 2 * (j % half))
             typ = (
                 "power_out" if pin=="OUT" else
                 "passive"
@@ -38,6 +38,13 @@ def append_sheet(s, lib, sch, rows, root, uid, insert, offset=0):
                 if pin in ("Y", "Q", "~{Q}", "~{RESET}")
                 else "input"
             )
+            if value in ("ISO7710DWR", "TLV3201AIDBVR"):
+                if pin.startswith("NC"):
+                    typ = "no_connect"
+                elif pin.startswith(("VCC", "GND")):
+                    typ = "power_in"
+                else:
+                    typ = "output" if pin == "OUT" else "input"
             sym += f'(pin {typ} line (at {dx:.4f} {dy:.4f} {0 if left else 180}) (length 2.54) (name "{pin}" (effects (font (size 1.016 1.016)))) (number "{j + 1}" (effects (font (size 1.016 1.016)))))\n'
             inst += f'(pin "{j + 1}" (uuid "{uid(ref + "/pin/" + str(j))}"))'
             if n.startswith(("h_", "i_")) and n.endswith(("_nc", "_float", "_spent", "_nc_a")):
