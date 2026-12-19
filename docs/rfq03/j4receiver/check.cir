@@ -1,0 +1,60 @@
+J4 candidate 3 V, high component corners. Steps start at 100 us.
+Vrise a 0 PULSE(0 2.7 100u 1n 1n 5m 10m)
+Rsrc1 a x 20200
+Rx x p 10100
+Rpin1 p 0 1010k
+Cx x 0 20n
+Cp p 0 1052p
+Ip p 0 50n
+Ix x 0 1u
+Vfall d 0 PULSE(2.88 0.1 100u 1n 1n 5m 10m)
+Vperm e 0 PULSE(0 3 100u 1n 1n 5m 10m)
+Rleak e y 100k
+Rsrc2 d y 20200
+Ry y q 10100
+Rpin2 q 0 1010k
+Cy y 0 20n
+Cq q 0 1052p
+Iq 0 q 50n
+Iy 0 y 1u
+Vdd v 0 3
+Vctrl ctrl 0 PULSE(1 0 100u 1n 1n 5m 10m)
+Sopen v s ctrl 0 cable
+.model cable SW(Ron=0.01 Roff=1e15 Vt=0.5 Vh=0.001)
+Rsrc3 s z 20200
+Rz z r 10100
+Rpin3 r 0 1010k
+Cz z 0 5n
+Cr r 0 1052p
+Ir 0 r 50n
+* Open feedback lead, retained wire coupled resistively to controller PERMIT
+Vbridge f 0 PULSE(0.1 2.88 100u 1n 1n 5m 10m)
+Rbridge f w 47k
+Rw w b 10100
+Rpin4 b 0 1010k
+Cw w 0 5n
+Cb b 0 1052p
+Ib b 0 50n
+Iw w 0 1u
+* Same charged conductor pair with high-Z PERMIT and feedback stuck at 3V.
+* One series section shorted, nominally high R124 R123 C97.
+S1 v tied ctrl 0 cable
+S2 v inpin ctrl 0 cable
+Rsurvivor v tied 9900
+Rshunt tied 0 2222
+Rtied tied inpin 10100
+Rinpin inpin 0 1010k
+Itied 0 tied 33u
+Iinpin 0 inpin 50n
+Ctied tied 0 20n
+Cinpin inpin 0 1052p
+.options reltol=1e-8 abstol=1e-14
+.tran 50n 2200u
+.meas tran rise when v(p)=2.25 rise=1
+.meas tran fall when v(q)=0.75 fall=1
+.meas tran high find v(p) at=2100u
+.meas tran low find v(q) at=2100u
+.meas tran floating find v(r) at=2100u
+.meas tran falsehigh find v(b) at=2100u
+.meas tran discharge when v(tied)=0.89 fall=1
+.end
