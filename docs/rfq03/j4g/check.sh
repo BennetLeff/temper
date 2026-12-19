@@ -52,5 +52,6 @@ if ./guard --xml >failure 2>&1; then echo "Missed CLEAN bypass" >&2; exit 1; fi
 grep -q 'XML mismatch' failure
 mv pins.orig xml-pins.tsv
 echo 'XML evaluator rejected a two-branch CLEAN bypass.'
+sh "$here/session.sh"
 baseline
 echo 'G source, schematic and settled logic checks complete. No G board or release.'

@@ -42,7 +42,7 @@ fn main() {
             Some(old)
         );
     }
-    assert_eq!(moved.len(), 7);
+    assert_eq!(moved.len(), 8);
     let mut parts = Map::new();
     for line in read("old.tsv")
         .lines()
@@ -65,7 +65,7 @@ fn main() {
             }
         }
     }
-    assert_eq!((parts.len(), expected.len()), (469, 1420));
+    assert_eq!((parts.len(), expected.len()), (473, 1436));
     check("resolved part", &parts, &table("new.tsv"));
     let xml_parts = parts
         .into_iter()
@@ -75,8 +75,8 @@ fn main() {
     check(
         "Atopile pin",
         &expected,
-        &net::pins(&read("build/default.net"), &read("new.tsv"), 271),
+        &net::pins(&read("build/default.net"), &read("new.tsv"), 273),
     );
     check("KiCad pin", &expected, &table("xml-pins.tsv"));
-    println!("G matches frozen + F + 7 moves + 238 added pins. Both exports agree on 469 components, 271 nets, 1420 endpoints.");
+    println!("G matches frozen + F + 8 moves + 254 added pins. Both exports agree on 473 components, 273 nets, 1436 endpoints.");
 }

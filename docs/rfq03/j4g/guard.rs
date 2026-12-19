@@ -28,6 +28,9 @@ enum Node {
     QA,
     QB,
     NotQA,
+    DisOk,
+    FeedbackEn,
+    Report,
     RawDis(usize),
     DisOr(usize),
     DisPin(usize),
@@ -87,6 +90,7 @@ struct Seen {
     dis: u8,
     pwm: u8,
     admitted: u8,
+    report: bool,
 }
 fn outputs(s: State, i: Input, f: &[Fault]) -> Seen {
     let mut dis = 0;
@@ -104,7 +108,15 @@ fn outputs(s: State, i: Input, f: &[Fault]) -> Seen {
             admitted |= ((level && !pin) as u8) << k;
         }
     }
+    let dis_ok = force(
+        f,
+        DisOk,
+        !force(f, NotQA, !s.a) && (0..2).all(|leg| !force(f, DisSense(leg), dis & (1 << leg) != 0)),
+    );
+    let enabled = force(f, FeedbackEn, dis_ok && s.b && force(f, Clean, i.clean));
+    let report = force(f, Report, i.grant && enabled);
     Seen {
+        report,
         s,
         dis,
         pwm,
@@ -189,6 +201,9 @@ fn nodes() -> Vec<Node> {
         QA,
         QB,
         NotQA,
+        DisOk,
+        FeedbackEn,
+        Report,
     ];
     for k in 0..2 {
         v.extend([Health(k), RawDis(k), DisOr(k), DisPin(k), DisSense(k)])
@@ -204,6 +219,9 @@ fn sweep() {
         assert_eq!(arg, "--xml");
         schematic_logic::Circuit::load()
     });
+    let mut old_blocked_high = 0;
+    let mut new_high = 0;
+    let mut false_reports = Vec::new();
     let mut tests = 0;
     let mut trips = 0;
     let mut missed = 0;
@@ -222,6 +240,7 @@ fn sweep() {
             .flat_map(|&n| [Some((n, false)), Some((n, true))]),
     ) {
         let mut count = 0;
+        let mut blocked_high = 0;
         let f = fault.as_slice();
         for w in 0_u32..(1 << 16) {
             let bit = |n: u32| w & (1 << n) != 0;
@@ -248,7 +267,13 @@ fn sweep() {
             }
             tests += 1;
             let ok = i.ok_a && i.ok_b && i.por && i.clean;
+            let grant = force(f, Grant, i.grant);
+            let blocked = !grant || !r.s.a || !r.s.b || r.dis != 0;
+            blocked_high += usize::from(blocked && r.report);
             if fault.is_none() {
+                old_blocked_high += usize::from(blocked && grant);
+                new_high += usize::from(r.report);
+                assert_eq!(r.report, !blocked, "nominal source indication");
                 let ready = !i.permit && !i.grant && i.pwm == 0 && i.clean;
                 let a = ok && (if i.strobe && !s.ca { ready } else { s.a });
                 let b = ok && (if i.strobe && !s.cb { ready } else { s.b });
@@ -314,6 +339,9 @@ fn sweep() {
                 }
             }
         }
+        if blocked_high > 0 {
+            false_reports.push((fault.unwrap(), blocked_high));
+        }
         if count != 0 {
             admissions.push((fault.unwrap(), count));
         }
@@ -330,10 +358,15 @@ fn sweep() {
     println!("{retained} recovery steps, with the same external ARM level, high commands and persistent or removed fault. Zero admitted inputs.");
     assert_eq!(
         (dual, dual_faults, dual_stress, dual_admitted),
-        (95 * 16384, 94 * 16384, 95 * 256, 0)
+        (101 * 16384, 100 * 16384, 101 * 256, 0)
     );
     println!("Both OK inputs low subset {dual} total, {dual_faults} single forced, {} controls, {dual_admitted} admitted.",dual-dual_faults);
     println!("Within that subset {dual_stress} cases also present permit, grant and all four PWM high before node forcing.");
+    println!("Controls only, 65536 independent states. Grant-only return HIGH while blocked {old_blocked_high}. G3 zero. G3 asserted in {new_high} states.");
+    println!("G3 assertion with missing local grant or memory, or either DIS high, by fault {false_reports:?}.");
+    println!(
+        "Source indication before series resistors. No cable or U66 RC settling in this sweep."
+    );
     println!("{missed} trip cases masked by a shared input fault. Cases admitting at least one input {admissions:?}.");
 }
 fn trace(label: &str, rows: &[(Input, &[Fault], [u8; 5])]) {
@@ -353,7 +386,7 @@ fn trace(label: &str, rows: &[(Input, &[Fault], [u8; 5])]) {
 }
 fn main() {
     println!(
-        "J4-G2 settled logic only. ARM samples stable inputs and pre-edge DIS. Clear dominates."
+        "J4-G3 settled logic only. ARM samples stable inputs and pre-edge DIS. Clear dominates."
     );
     println!("Raw permit, grant, clean, bias and PWM are independent stresses. No timing or switching inference.");
     sweep();
@@ -713,3 +746,6 @@ fn main() {
     );
     println!("External authorization, common causes, electrical pulse capture, partial supply, skew and actual shutdown remain open.");
 }
+
+#[cfg(test)]
+mod session;

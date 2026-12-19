@@ -33,7 +33,7 @@
 +    dis_or.Y ~ raw_dis
      dis_or.VCC ~ v3v3
      dis_or.GND ~ selv_gnd
-@@ -297,4 +298,47 @@
+@@ -297,4 +298,49 @@
      signal V3V3
      signal PWM_HA
 +    signal G_OK_A2
@@ -42,6 +42,8 @@
 +    signal G_OK_B2_NC
 +    signal G_HEALTH_A
 +    signal G_HEALTH_B
++    signal G_DIS_OK
++    signal G_FEEDBACK_EN
 +    signal G_ARM
 +    signal G_ARM_IN
 +    signal G_ARM_NC
@@ -81,7 +83,7 @@
 +    signal J4_POST2_B_NC
      signal PWM_LA
      signal PWM_HB
-@@ -405,6 +449,6 @@
+@@ -405,6 +451,6 @@
      leg_a.v3v3 ~ V3V3
      leg_a.selv_gnd ~ SELV_GND
 -    leg_a.pwm_h ~ PWM_HA
@@ -90,7 +92,7 @@
 +    leg_a.pwm_l ~ G_LA
      leg_a.permit ~ PERMIT_SAFE
      leg_a.v15_ls ~ V15_LS
-@@ -419,6 +463,6 @@
+@@ -419,6 +465,6 @@
      leg_b.v3v3 ~ V3V3
      leg_b.selv_gnd ~ SELV_GND
 -    leg_b.pwm_h ~ PWM_HB
@@ -99,14 +101,21 @@
 +    leg_b.pwm_l ~ G_LB
      leg_b.permit ~ PERMIT_SAFE
      leg_b.v15_ls ~ V15_LS
-@@ -1077,5 +1121,5 @@
+@@ -1077,5 +1123,5 @@
      j4_final = new And3Guard
      j4_final.designator = "U65"
 -    j4_final.A ~ J4_ARM
 +    j4_final.A ~ J4_ARM_B
      j4_final.B ~ J4_POST2
      j4_final.C ~ J4_CMD2
-@@ -1676,2 +1720,495 @@
+@@ -1190,5 +1236,5 @@
+     j4_report_and.designator = "U56"
+     j4_report_and.A ~ PERMIT_SAFE
+-    j4_report_and.B ~ V3V3
++    j4_report_and.B ~ G_FEEDBACK_EN
+     j4_report_and.GND ~ SELV_GND
+     j4_report_and.Y ~ J4_DRIVE
+@@ -1676,2 +1722,528 @@
      c_bias_flt_vcc.designator = "C144"
      u_bias_flt.designator = "U40"
 +
@@ -602,3 +611,36 @@
 +    guard_c210.value = 100nF
 +    guard_c210.p1 ~ V3V3
 +    guard_c210.p2 ~ SELV_GND
++
++    # G3. Report permission only when both DIS taps are low, inhibition
++    # is released and the PWM path and CLEAN are high. U66 sees disagreement.
++
++    guard_u98 = new Nor3Guard
++    guard_u98.designator = "U98"
++    guard_u98.A ~ G_SENSE_A
++    guard_u98.GND ~ SELV_GND
++    guard_u98.B ~ G_SENSE_B
++    guard_u98.Y ~ G_DIS_OK
++    guard_u98.VCC ~ V3V3
++    guard_u98.C ~ G_INHIBIT
++
++    guard_c211 = new C100n0603
++    guard_c211.designator = "C211"
++    guard_c211.value = 100nF
++    guard_c211.p1 ~ V3V3
++    guard_c211.p2 ~ SELV_GND
++
++    guard_u99 = new And3Guard
++    guard_u99.designator = "U99"
++    guard_u99.A ~ G_DIS_OK
++    guard_u99.GND ~ SELV_GND
++    guard_u99.B ~ G_PASS
++    guard_u99.Y ~ G_FEEDBACK_EN
++    guard_u99.VCC ~ V3V3
++    guard_u99.C ~ J4_CLEAN
++
++    guard_c212 = new C100n0603
++    guard_c212.designator = "C212"
++    guard_c212.value = 100nF
++    guard_c212.p1 ~ V3V3
++    guard_c212.p2 ~ SELV_GND

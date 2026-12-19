@@ -53,7 +53,7 @@ pub fn pins(text: &str, attributes: &str, net_count: usize) -> Map<String, Strin
         match net_count {
             194 => 191,
             226 => 218,
-            271 => 253,
+            273 => 255,
             _ => panic!("unknown build"),
         }
     );

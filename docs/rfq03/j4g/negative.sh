@@ -30,6 +30,12 @@ U77.6 j4_por
 U78.6 j4_por
 U78.1 g_ok_a
 U78.3 g_ok_b
+U56.2 v3v3
+U98.1 selv_gnd
+U98.3 selv_gnd
+U98.6 selv_gnd
+U99.3 v3v3
+U99.6 v3v3
 J4.1 v15_selv
 END
 mv good-pins xml-pins.tsv
@@ -44,4 +50,4 @@ sed '/^U81[[:space:]]/s/1G32/1G08/' good-parts >new.tsv
 reject 'resolved part U81'
 mv good-parts new.tsv
 ./verify >/dev/null
-echo 'Rejected 21 KiCad pin, 5 Atopile net and 1 resolved MPN mutations.'
+echo 'Rejected 27 KiCad pin, 5 Atopile net and 1 resolved MPN mutations.'

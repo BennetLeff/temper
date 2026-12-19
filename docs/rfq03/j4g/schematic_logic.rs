@@ -19,7 +19,7 @@ struct Part {
     kind: Kind,
 }
 pub struct Circuit {
-    parts: [Part; 98],
+    parts: [Part; 100],
     ok: [usize; 2],
     arm: usize,
     j4: [usize; 5],
@@ -35,11 +35,11 @@ impl Circuit {
             let index = *nets.entry(net.to_owned()).or_insert(n);
             assert!(pins.insert(pin.to_string(), index).is_none());
         }
-        assert_eq!(nets.len(), 271);
+        assert_eq!(nets.len(), 273);
         let mut parts = [Part {
             pin: [usize::MAX; 9],
             kind: Kind::Boundary,
-        }; 98];
+        }; 100];
         for line in fs::read_to_string("xml-parts.tsv").unwrap().lines() {
             let mut fields = line.split('\t');
             let r = fields.next().unwrap();
@@ -47,7 +47,7 @@ impl Circuit {
                 continue;
             };
             let id: usize = id.parse().unwrap();
-            if !matches!(id, 1 | 2 | 22 | 23 | 51 | 57 | 65 | 74..=97) {
+            if !matches!(id, 1 | 2 | 22 | 23 | 51 | 56 | 57 | 65 | 74..=99) {
                 continue;
             }
             for p in 1..=8 {
@@ -78,7 +78,7 @@ impl Circuit {
 
     pub fn simulate(&self, previous: State, i: Input, f: &[Fault]) -> Seen {
         // None detects incorrect evaluation order or an unmodelled input.
-        let mut w = [None; 271];
+        let mut w = [None; 273];
         let pin = |u: usize, p: usize| self.parts[u].pin[p];
         w[self.ok[0]] = Some(force(f, OkA, i.ok_a));
         w[self.ok[1]] = Some(force(f, OkB, i.ok_b));
@@ -96,7 +96,7 @@ impl Circuit {
             w[pin(u, 1)] = Some(!grant);
         }
         w[pin(22, 2)] = Some(force(f, Bias, i.bias_bad));
-        let gate = |w: &mut [Option<bool>; 271], u: usize, site: Node| {
+        let gate = |w: &mut [Option<bool>; 273], u: usize, site: Node| {
             let input = |p| w[pin(u, p)].unwrap();
             let v = match self.parts[u].kind {
                 Kind::Buffer => input(2),
@@ -170,7 +170,11 @@ impl Circuit {
                 }
             }
         }
+        gate(&mut w, 98, DisOk);
+        gate(&mut w, 99, FeedbackEn);
+        gate(&mut w, 56, Report);
         Seen {
+            report: w[pin(56, 4)].unwrap(),
             s: State {
                 a: q[0],
                 b: q[1],

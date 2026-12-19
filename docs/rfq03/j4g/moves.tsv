@@ -5,3 +5,4 @@ U2.2	pwm_lb	g_lb
 U22.4	leg_a-driver_dis	leg_a-raw_dis
 U23.4	leg_b-driver_dis	leg_b-raw_dis
 U65.1	j4_arm	j4_arm_b
+U56.2	v3v3	g_feedback_en

@@ -69,3 +69,7 @@ U96	SN74LVC1G08DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	j4_por	j4_clean	
 C209	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	v3v3	selv_gnd
 U97	SN74LVC1G08DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	j4_por	j4_clean	selv_gnd	g_health_b	v3v3
 C210	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	v3v3	selv_gnd
+U98	SN74LVC1G27DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	g_sense_a	selv_gnd	g_sense_b	g_dis_ok	v3v3	g_inhibit
+C211	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	v3v3	selv_gnd
+U99	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	g_dis_ok	selv_gnd	g_pass	g_feedback_en	v3v3	j4_clean
+C212	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	p1,p2	v3v3	selv_gnd

@@ -1,10 +1,13 @@
-J4-G2 settled logic only. ARM samples stable inputs and pre-edge DIS. Clear dominates.
+J4-G3 settled logic only. ARM samples stable inputs and pre-edge DIS. Clear dominates.
 Raw permit, grant, clean, bias and PWM are independent stresses. No timing or switching inference.
-47 forced sites x two levels plus control. 6225920 single-step cases, 5836800 demanded trip cases.
-5820416 trips reach the guard. Zero admitted inputs. DIS-only loss 284160, PWM-only loss 577920.
-11640832 recovery steps, with the same external ARM level, high commands and persistent or removed fault. Zero admitted inputs.
-Both OK inputs low subset 1556480 total, 1540096 single forced, 16384 controls, 0 admitted.
-Within that subset 24320 cases also present permit, grant and all four PWM high before node forcing.
+50 forced sites x two levels plus control. 6619136 single-step cases, 6205440 demanded trip cases.
+6189056 trips reach the guard. Zero admitted inputs. DIS-only loss 284160, PWM-only loss 577920.
+12378112 recovery steps, with the same external ARM level, high commands and persistent or removed fault. Zero admitted inputs.
+Both OK inputs low subset 1654784 total, 1638400 single forced, 16384 controls, 0 admitted.
+Within that subset 25856 cases also present permit, grant and all four PWM high before node forcing.
+Controls only, 65536 independent states. Grant-only return HIGH while blocked 32608. G3 zero. G3 asserted in 160 states.
+G3 assertion with missing local grant or memory, or either DIS high, by fault [((NotQA, false), 224), ((DisOk, true), 608), ((FeedbackEn, true), 32608), ((Report, true), 65376)].
+Source indication before series resistors. No cable or U66 RC settling in this sweep.
 16384 trip cases masked by a shared input fault. Cases admitting at least one input [((OkA, true), 150), ((OkB, true), 150), ((Por, true), 150), ((Clean, true), 150)].
 Shared OK_A/B wires, CLEAN U51, POR U57, ARM U76, idle U87-89, DIS sense U90/91, request sense U92, ready U93.
 Separate OK receivers U74/75 and U94/95, health U96/97, clears U77/78, FFs U79/80, DIS ORs U81/82, PWM gates U83-86. DIS pin faults are visible to healthy sense taps.
