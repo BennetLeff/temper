@@ -1,0 +1,18 @@
+U54	SN74LVC1G17DBVR	veto_u54-nc1	arm_status	selv_gnd	arm_check	v3v3
+C145	CC0603KRX7R9BB104	v3v3	selv_gnd
+R164	RC0603FR-0710KL	arm_check	selv_gnd
+U61	SN74LVC1G17DBVR	veto_u61-nc1	arm_status	selv_gnd	arm_vote	v3v3
+C152	CC0603KRX7R9BB104	v3v3	selv_gnd
+R165	RC0603FR-0710KL	arm_vote	selv_gnd
+U55	SN74LVC1G11DBVR	arm_vote	selv_gnd	arm_check	ctrl_clear_n	v3v3	PERMIT_LATCH
+C146	CC0603KRX7R9BB104	v3v3	selv_gnd
+U57	SN74LVC1G11DBVR	permit_raw	selv_gnd	ctrl_ok	permit	v3v3	ctrl_check
+C148	CC0603KRX7R9BB104	v3v3	selv_gnd
+U58	SN74LVC1G11DBVR	RUN_EN	selv_gnd	arm_check	ctrl_check	v3v3	ctrl_free
+C149	CC0603KRX7R9BB104	v3v3	selv_gnd
+U56	SN74LVC1G74DCUR	RUN_EN	ctrl_free	q_n	selv_gnd	ctrl_ok	ctrl_clear_n	v3v3	v3v3
+C147	CC0603KRX7R9BB104	v3v3	selv_gnd
+U59	SN74LVC1G74DCUR	ctrl_fall	v3v3	ctrl_free	selv_gnd	q	arm_check	v3v3	v3v3
+C150	CC0603KRX7R9BB104	v3v3	selv_gnd
+U60	SN74LVC1G14DBVR	veto_u60-nc1	RUN_EN	selv_gnd	ctrl_fall	v3v3
+C151	CC0603KRX7R9BB104	v3v3	selv_gnd

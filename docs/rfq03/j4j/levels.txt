@@ -1,0 +1,7 @@
+384 matched 3.0 V DC cases. Seven resistors at +/-1%, R160/R161 present or either open.
+J16.1 (three Schmitt inputs) high min 2.2439, low max 0.3922, inactive driver max 0.2525 V, load limit 0.6211 mA
+U8.P03 high min 2.2670, low max 0.4156, inactive driver max 0.7555 V, load limit 0.5456 mA
+U54 arm_check high min 2.4000, low max 0.4000, inactive driver max 0.2525 V, load limit 0.3180 mA
+U61 arm_vote high min 2.4000, low max 0.4000, inactive driver max 0.1515 V, load limit 0.3080 mA
+Negative control: two added LVC loads on inactive U53.Y reach 0.8320 V, exceeding the 0.8 V low limit.
+No proof for 3.3 V corners, rail sequencing, common input faults, active bus contention or timing.

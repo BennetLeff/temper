@@ -1,0 +1,84 @@
+--- a/components/power/n21_binding.c
++++ b/components/power/n21_binding.c
+@@ -596,0 +597,29 @@
++/* Distinguish grant arrival from the time the owner task runs again.
++ * Require low after the write, then exactly one rise, no fall. The first
++ * and final snapshots must agree across the P03 transaction. */
++typedef struct {
++    uint64_t attempt, before_write, low, first_high;
++} j11_window_t;
++
++static bool j11_evidence(n21_binding_t *b, j11_window_t *w)
++{
++    if (!b->cfg.require_j11_observation)
++        return now_us(b) - b->gate_edge_us == b->cfg.start_check_us &&
++               j11_read(b, b->ops.read_bias_good, true) &&
++               now_us(b) - b->gate_edge_us == b->cfg.start_check_us;
++
++    n21_j11_observation_t e = {0};
++    uint64_t snapshot = now_us(b);
++    if (!b->ops.read_j11_observation(b->ops.ctx, &e)) return false;
++    uint64_t end = now_us(b);
++    if (!b->gate_on || !b->j11_pending || !e.valid || e.attempt_us != w->attempt ||
++        e.rises != 1 || e.falls != 0 || e.high_us <= w->low || e.high_us > snapshot ||
++        e.high_us - w->before_write > b->cfg.start_check_us ||
++        snapshot < b->gate_edge_us || snapshot - b->gate_edge_us < b->cfg.start_check_us ||
++        end < snapshot || end - w->before_write > 2u * b->cfg.start_check_us)
++        return false;
++    if (w->first_high) return w->first_high == e.high_us;
++    w->first_high = e.high_us;
++    return j11_read(b, b->ops.read_bias_good, true);
++}
++
+@@ -615 +644,5 @@
+-    now = now_us(b);
++    j11_window_t w = {.attempt = b->j11_polled_us};
++    if (b->cfg.require_j11_observation &&
++        (!b->ops.arm_j11_observation(b->ops.ctx, w.attempt) || !j11_healthy(b) ||
++         !j11_read(b, b->ops.read_bias_good, false))) return j11_stop(b);
++    w.before_write = now = now_us(b);
+@@ -618,0 +652,7 @@
++    if (b->cfg.require_j11_observation) {
++        if (b->gate_edge_us < w.before_write || !b->j11_pending ||
++            !j11_read(b, b->ops.read_bias_good, false)) return j11_stop(b);
++        w.low = now_us(b);
++        if (w.low < b->gate_edge_us || w.low - w.before_write >= b->cfg.start_check_us)
++            return j11_stop(b);
++    }
+@@ -623,6 +663 @@
+-        /* Strict host policy. No credit for a late wakeup, a late GPIO read
+-         * or an apparent rise during P03 traffic. A target needs a timed
+-         * observation path, not a task delay with a minimum sleep time. */
+-        now_us(b) - b->gate_edge_us != b->cfg.start_check_us ||
+-        !j11_read(b, b->ops.read_bias_good, true) ||
+-        now_us(b) - b->gate_edge_us != b->cfg.start_check_us ||
++        !j11_evidence(b, &w) ||
+@@ -630,0 +666 @@
++        (b->cfg.require_j11_observation && !j11_evidence(b, &w)) ||
+@@ -714,0 +751,5 @@
++#if !defined(HOST_BUILD) || defined(ESP_PLATFORM)
++    if (c->require_j11_observation) return N21_INIT_ERROR;
++#endif
++    if (c->require_j11_observation && (!c->require_j11 || !ops->arm_j11_observation ||
++                                       !ops->read_j11_observation)) return N21_INIT_ERROR;
+--- a/components/power/include/n21_binding.h
++++ b/components/power/include/n21_binding.h
+@@ -121,0 +122 @@
++    bool require_j11_observation; /* Host study, requires require_j11. */
+@@ -123,0 +125,3 @@
++/* One atomic snapshot of an active observation spanning the gate write.
++ * The producer records the first observed high in the binding clock domain.
++ * Counter loss, overflow, reset or ambiguous ordering invalidate the snapshot. */
+@@ -124,0 +129,6 @@
++    uint64_t attempt_us, high_us;
++    uint32_t rises, falls;
++    bool valid;
++} n21_j11_observation_t;
++
++typedef struct {
+@@ -165,0 +176,5 @@
++    /* Start from low, reset evidence for this attempt, and keep observing
++     * through final readback. Disarm on gate-off or failed arm. Each read
++     * must return a coherent, current snapshot, never a saved first read. */
++    bool (*arm_j11_observation)(void *, uint64_t attempt_us);
++    bool (*read_j11_observation)(void *, n21_j11_observation_t *);

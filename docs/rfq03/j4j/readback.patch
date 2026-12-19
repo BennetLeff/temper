@@ -1,0 +1,10 @@
+--- a/components/power/n21_binding.c
++++ b/components/power/n21_binding.c
+@@ -668 +668,6 @@
+-        !b->ops.pwm_outputs(b->ops.ctx, true) || !b->j11_pending)
++        !j11_healthy(b) ||
++        (b->cfg.require_j11_observation && now_us(b) - w.before_write > 2u * b->cfg.start_check_us) ||
++        !b->ops.pwm_outputs(b->ops.ctx, true) || !b->j11_pending ||
++        /* A withdrawal inside the callback may already have caused a pulse.
++         * Revoke immediately on either lost return, before leaving this tick. */
++        !j11_read(b, b->ops.read_bias_good, true) || !j11_healthy(b))

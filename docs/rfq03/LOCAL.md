@@ -1,6 +1,8 @@
-# RFQ 03 local review · through U756
+# RFQ 03 local review · through U760
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
+
+**19 December 2026 · [J4-J](j4j/README.md) adds a controller veto.** Both fourth-transfer withdrawals stopped before pad release. A later loss still permitted one release before same-tick inhibition. Keep manufacturing on hold.
 
 **19 December 2026 · [J4-I](j4i/README.md) now checks six receiver pairs and both start windows.** The [coupled host test](j4i/firmware/linked.txt) exposed a late release that fooled the firmware for one poll while the local guard blocked the driver inputs. A shared sensor fault can still defeat both receivers. Neither PCB has been revised. Keep the original boards disconnected and manufacturing on hold.
 

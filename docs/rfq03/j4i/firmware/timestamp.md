@@ -1,0 +1,21 @@
+# Timestamped grant trial
+
+**Host only. The default remains off.** The [second patch](timestamp.patch) applies to the four-file J11 trial after checking its original patched hashes. The replay then checks the two [new file hashes](timestamp.sha256). Setting `require_j11_observation` requires J11 itself, both observation callbacks, and the commissioned host fixture. Non-host and ESP builds reject this option. The existing synchronous trial remains available with the opt-in flag false.
+
+## What the timestamps mean
+
+1. Use the fresh, strictly increasing P03 sample time as the attempt identifier. Start a new observation from J4.1 low. The observer must reset old event state and reject overflow, reset, a lost event or ambiguous ordering.
+2. Timestamp immediately before writing RUN_EN. This starts the maximum grant interval. Separately, use the existing timestamp after the successful write for the minimum 2 ms PWM hold. Delay in the write cannot extend the grant deadline.
+3. Require a new low read of GPIO35 after the write. A grant already high at that read is refused, even if a physical grant happened very quickly. This conservative rule makes early high tests explicit.
+4. After the minimum hold, require one valid recorded high, strictly after the last low and by 2,000 µs from the pre-write timestamp, with one rising edge and no falling edges. Check J4.1 live. Recheck P03, interlock, acquisition health and J4.1. Re-read the full observation before requesting pad release. The attempt and first-high time must still agree, including when the owner task wakes late.
+5. Both observation reads must finish within 4,000 µs from the pre-write timestamp. This is a trial limit on stale startup evidence, chosen as twice the existing start delay. It leaves the 2,000 µs high deadline unchanged. No response to a missed deadline can certify the physical time at which RUN_EN changed.
+
+The [host test](test_timestamp.c) models a trustworthy observer. It exhausts five first-high delays from 1,998 to 2,002 µs against 18 wake delays from zero through 2,125 µs. An observation at 2,000 µs followed by a 1,000 µs late wake passes. A 2,001 µs high fails despite a live high at that wake. The delayed-write case puts the GPIO high 2,001 µs after the simulated physical edge while the post-write timestamp lags by 125 µs. The pre-write bound refuses it. Nineteen additional cases include overflow, a stale attempt, two edges, a changed final snapshot, withdrawal during the callback, missing low, failed reads and slow operations. Two sequential successful starts require distinct identifiers. The linked host and supervisor replay uses the original synchronous mode unless explicitly changed.
+
+## Target constraints
+
+The pinned ESP32-S3 code in `components/power/n21_hw_esp32.c` allocates all six MCPWM capture channels in `cap_create`. Group 0 reads HA, LA and CT_ZC. Group 1 reads HA, HB and LB. Both HA references are necessary for the current cross-group phase algorithm. The local ESP-IDF 5.3.6 S3 capability header reports two groups of three capture channels. Removing a capture to make room for J4.1 would invalidate existing diagnostics.
+
+The R8 controller assigns GPIO14 to RUN_EN, GPIO36 to final local PERMIT and GPIO35 to the filtered J4.1 return. The existing GPIO level check and tick-rounded task delay supply no independent observation record. One route to evaluate offline is a timestamped GPIO35 high observation plus a separate both-edge count. The S3 capability header lists four PCNT units and the blower uses one in `components/hal/esp32/controller_board_esp32.c`. This inventory alone cannot establish availability, edge retention or performance. A late ISR timestamp can conservatively refuse a timely edge. Never backdate it by an assumed latency. Demonstrate coherent event snapshots, signal polarity and threshold, clock error, edge loss and overflow handling, cancellation and startup ordering under contention before considering a target adapter.
+
+This experiment supplies neither an ESP32 observer nor a physical cutoff. A false-high J4.1 with stale P03 data can still mask a withdrawal. The observer does not measure actual driver inhibition or supply integrity. A direct local veto remains necessary.

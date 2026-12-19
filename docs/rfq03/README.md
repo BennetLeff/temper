@@ -1,10 +1,12 @@
-# Temper RFQ 03 decision log · U27–U756
+# Temper RFQ 03 decision log · U27–U760
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
 **Review started 16 December 2026 Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
+
+**19 December 2026 · [J4-J](j4j/README.md) adds a controller veto.** Both fourth-transfer withdrawals stopped before pad release. A later loss still permitted one release before same-tick inhibition. Keep manufacturing on hold.
 
 **19 December 2026 · [J4-I](j4i/README.md) now checks six receiver pairs and both start windows.** The [coupled host test](j4i/firmware/linked.txt) exposed a late release that fooled the firmware for one poll while the local guard blocked the driver inputs. A shared sensor fault can still defeat both receivers. Neither PCB has been revised. Keep the original boards disconnected and manufacturing on hold.
 
@@ -878,6 +880,10 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U754 · Test the deadline | A 125 µs wakeup delay could hide a grant 1 µs late. Require the first host observation to begin and finish at the 2 ms mark. | [22 refusals](j4i/firmware/results.txt) verified. Target timing and the physical edge reference remain unverified. |
 | U755 · Couple the host and guard | Drive the XML supervisor from real host callbacks and feed ARMED and grant back to the binding. | [18 trials](j4i/firmware/linked.txt) passed, including the expected software failure with false grant during late release. The local guard still blocked all driver inputs in that case. |
 | U756 · Recheck both exports | Compare [16 J4 positions and the separate status return](j4i/paths.txt). Exercise the pin checker with three corruptions. | [Power](j4i/replay.txt) matched 677 parts, 430 nets and 2,249 pins. [Controller](j4i/controller/replay.txt) retained all 1,061 original pins. No ERC errors. 89 and 28 warnings respectively. No DRC or manufacturing release. |
+| U757 · Check final permit | Move U37.4 and put J4.9 and U9.2 downstream of U57. | [Controller](j4j/README.md) retains 1,060 original pin nets. 369 symbols, 1,147 pins, 33 warnings, no ERC errors. |
+| U758 · Spend authorization | Hold off until an ARMED low after withdrawal. | [56 transitions](j4j/veto.txt) checked. U57 stuck high and faulty U59 or U60 remain risks. |
+| U759 · Separate grant and wake timing | Keep the 2 ms deadline with optional [timestamped evidence](j4i/firmware/timestamp.md). | 51 admitted and 39 refused timing cases, plus 19 additional refusals. No target observer. |
+| U760 · Recheck around pad release | Replay the recovered 31-file firmware fixture against both schematic models. | [20 attempts per mode](j4j/linked.txt). A withdrawal inside release can produce one request before the same tick latches off. |
 
 ## Revision identities
 

@@ -34,7 +34,14 @@ fn main() {
     let c = read(controller, "xml-pins.tsv");
     let a = read(power, "xml-parts.tsv");
     let b = read(controller, "xml-parts.tsv");
-    assert_eq!((p.len(), c.len(), a.len(), b.len()), (2249, 1078, 677, 351));
+    assert_eq!(
+        (p.len(), c.len(), a.len(), b.len()),
+        if cfg!(j4j) {
+            (2249, 1147, 677, 369)
+        } else {
+            (2249, 1078, 677, 351)
+        }
+    );
     let order="bias_good selv_gnd v3v3 selv_gnd pwm_ha pwm_la pwm_hb pwm_lb permit bus_fault vbus_p vbus_n ct_zc ct_mon selv_gnd line_zc";
     for (k, n) in order.split_whitespace().enumerate() {
         let pin = format!("J4.{}", k + 1);
@@ -65,7 +72,15 @@ fn main() {
     assert_eq!(c["J16.2"], "selv_gnd");
     net(&p, "i_armed", "U184.4 R181.1");
     net(&p, "i_status", "R181.2 J12.1");
-    net(&c, "arm_status", "J16.1 R160.1 R161.1 U53.2");
+    net(
+        &c,
+        "arm_status",
+        if cfg!(j4j) {
+            "J16.1 R160.1 R161.1 U53.2 U54.2 U61.2"
+        } else {
+            "J16.1 R160.1 R161.1 U53.2"
+        },
+    );
     net(&c, "arm_local", "U53.4 R162.1");
     net(&c, "p03", "R162.2 R163.1 U8.7");
     println!("All 16 revised J4 positions matched. J11 local. Separate ARMED through J12/J16 to U8.7 and grant through J4.1 to U4.28.");

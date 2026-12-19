@@ -1,0 +1,2 @@
+14 states, 56 settled transitions, 2 permit outcomes. No stale restart.
+Single-output faults allowing continued permit after ARMED low [(57, true)]. Held-high repeat request faults [(57, true), (59, true), (60, false)].

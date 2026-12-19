@@ -2,6 +2,8 @@
 
 **Keep the boards disconnected. No target enable or image.** The [patch](j11.patch) changes the actual power service, native-21 binding and their headers on disposable source copies. It does not depend on the earlier G4 patch or the separate hypothetical request-ID experiment. The selected hardware lacks an independent ARMED input at the controller. J11 is a local contact. No firmware output drives it.
 
+The [timestamp trial](timestamp.md) is optional. A third argument to the replay script adds the [J4-J tests](../../j4j/README.md) after the synchronous I replay.
+
 ## Contract
 
 - The default remains INHIBITED. Setting `require_j11` in a commissioned fixture requires both a new `read_j11_armed` callback and the existing J4.1 reader. Missing readers, a different startup delay or BENCH mode with this option fail initialization. No ESP32 callback or configuration change enables this path.

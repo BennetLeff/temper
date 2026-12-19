@@ -39,4 +39,9 @@ J4.1 late by 1 us refused before post-gate U8 read.
 Post-gate P03 withdrawal on transfer 4 with J4.1 low refused.
 Counterexample: transfer 4 withdrawal plus false J4.1 admitted PWM until next poll.
 Binding with U8 adapter started once and inhibited on ARMED loss. All five read failures and post-input inversion blocked startup.
+Opt-in grant timestamp contract
+Timestamped mode default off. Three invalid observer configurations refused.
+90 arrival and wake combinations. 51 timely with bounded wake, 39 late observation or wake refusals.
+19 additional malformed, stale, withdrawal and timing cases blocked before pad release.
+Two starts with distinct attempts and 1 ms late wakes. No early PWM release.
 31 source and header hashes checked before and after

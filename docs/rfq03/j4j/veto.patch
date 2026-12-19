@@ -1,0 +1,188 @@
+--- elec/src/controller.ato
++++ elec/src/controller.ato
+@@ -51,4 +51,32 @@
+     signal Y ~ pin 4
+     signal VCC ~ pin 5
++
++
++component VetoAnd:
++    designator_prefix = "U"
++    mpn = "SN74LVC1G11DBVR"
++    manufacturer = "Texas Instruments"
++    footprint = "Package_TO_SOT_SMD:SOT-23-6"
++    signal A ~ pin 1
++    signal GND ~ pin 2
++    signal B ~ pin 3
++    signal Y ~ pin 4
++    signal VCC ~ pin 5
++    signal C ~ pin 6
++
++
++component VetoMemory:
++    designator_prefix = "U"
++    mpn = "SN74LVC1G74DCUR"
++    manufacturer = "Texas Instruments"
++    footprint = "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
++    signal CLK ~ pin 1
++    signal D ~ pin 2
++    signal Q_N ~ pin 3
++    signal GND ~ pin 4
++    signal Q ~ pin 5
++    signal CLR_N ~ pin 6
++    signal PRE_N ~ pin 7
++    signal VCC ~ pin 8
+-
++
+ module SelvController:
+@@ -623,5 +651,5 @@
+     interlock.permit ~ permit_latch
+-
++
+-    # PERMIT (J4.9) = interlock latch Q AND RUN_EN (firmware binding, COMMISSIONING.md H1).
++    # Raw permit = interlock latch Q AND RUN_EN (firmware binding, COMMISSIONING.md H1).
+     # RUN_EN is a direct GPIO (GPIO14) that can only remove permission: with the latch
+     # tripped the AND output is low whatever RUN_EN does. RUN_EN has a 4.7 k pull-down, so
+@@ -634,5 +662,6 @@
+     u_permit.A ~ permit_latch
+     u_permit.B ~ run_en
+-    u_permit.Y ~ permit
++    signal permit_raw
++    u_permit.Y ~ permit_raw
+     u_permit.VCC ~ v3v3
+     u_permit.GND ~ selv_gnd
+@@ -1528,4 +1557,134 @@
+     u_io.P03 ~ p03
+-
++
++    # Controller veto trial. U53 remains readback-only. U54 and U61
++    # independently sense J16. A falling RUN consumes the held assertion.
++    signal arm_check
++    signal arm_vote
++    signal ctrl_clear_n
++    signal ctrl_ok
++    signal ctrl_check
++    signal ctrl_free
++    signal ctrl_fall
++    veto_u54 = new ArmStatusBuffer
++    veto_u54.designator = "U54"
++    veto_u54.A ~ arm_status
++    veto_u54.GND ~ selv_gnd
++    veto_u54.Y ~ arm_check
++    veto_u54.VCC ~ v3v3
++    veto_c145 = new Capacitor
++    veto_c145.designator = "C145"
++    veto_c145.value = 100nF +/- 10%
++    veto_c145.mpn = "CC0603KRX7R9BB104"
++    veto_c145.p1 ~ v3v3
++    veto_c145.p2 ~ selv_gnd
++    veto_r164 = new Resistor
++    veto_r164.designator = "R164"
++    veto_r164.value = 10kohm +/- 1%
++    veto_r164.mpn = "RC0603FR-0710KL"
++    veto_r164.p1 ~ arm_check
++    veto_r164.p2 ~ selv_gnd
++    veto_u61 = new ArmStatusBuffer
++    veto_u61.designator = "U61"
++    veto_u61.A ~ arm_status
++    veto_u61.GND ~ selv_gnd
++    veto_u61.Y ~ arm_vote
++    veto_u61.VCC ~ v3v3
++    veto_c152 = new Capacitor
++    veto_c152.designator = "C152"
++    veto_c152.value = 100nF +/- 10%
++    veto_c152.mpn = "CC0603KRX7R9BB104"
++    veto_c152.p1 ~ v3v3
++    veto_c152.p2 ~ selv_gnd
++    veto_r165 = new Resistor
++    veto_r165.designator = "R165"
++    veto_r165.value = 10kohm +/- 1%
++    veto_r165.mpn = "RC0603FR-0710KL"
++    veto_r165.p1 ~ arm_vote
++    veto_r165.p2 ~ selv_gnd
++    veto_u55 = new VetoAnd
++    veto_u55.designator = "U55"
++    veto_u55.A ~ arm_vote
++    veto_u55.GND ~ selv_gnd
++    veto_u55.B ~ arm_check
++    veto_u55.Y ~ ctrl_clear_n
++    veto_u55.VCC ~ v3v3
++    veto_u55.C ~ permit_latch
++    veto_c146 = new Capacitor
++    veto_c146.designator = "C146"
++    veto_c146.value = 100nF +/- 10%
++    veto_c146.mpn = "CC0603KRX7R9BB104"
++    veto_c146.p1 ~ v3v3
++    veto_c146.p2 ~ selv_gnd
++    veto_u57 = new VetoAnd
++    veto_u57.designator = "U57"
++    veto_u57.A ~ permit_raw
++    veto_u57.GND ~ selv_gnd
++    veto_u57.B ~ ctrl_ok
++    veto_u57.Y ~ permit
++    veto_u57.VCC ~ v3v3
++    veto_u57.C ~ ctrl_check
++    veto_c148 = new Capacitor
++    veto_c148.designator = "C148"
++    veto_c148.value = 100nF +/- 10%
++    veto_c148.mpn = "CC0603KRX7R9BB104"
++    veto_c148.p1 ~ v3v3
++    veto_c148.p2 ~ selv_gnd
++    veto_u58 = new VetoAnd
++    veto_u58.designator = "U58"
++    veto_u58.A ~ run_en
++    veto_u58.GND ~ selv_gnd
++    veto_u58.B ~ arm_check
++    veto_u58.Y ~ ctrl_check
++    veto_u58.VCC ~ v3v3
++    veto_u58.C ~ ctrl_free
++    veto_c149 = new Capacitor
++    veto_c149.designator = "C149"
++    veto_c149.value = 100nF +/- 10%
++    veto_c149.mpn = "CC0603KRX7R9BB104"
++    veto_c149.p1 ~ v3v3
++    veto_c149.p2 ~ selv_gnd
++    veto_u56 = new VetoMemory
++    veto_u56.designator = "U56"
++    veto_u56.CLK ~ run_en
++    veto_u56.D ~ ctrl_free
++    veto_u56.GND ~ selv_gnd
++    veto_u56.Q ~ ctrl_ok
++    veto_u56.CLR_N ~ ctrl_clear_n
++    veto_u56.PRE_N ~ v3v3
++    veto_u56.VCC ~ v3v3
++    veto_c147 = new Capacitor
++    veto_c147.designator = "C147"
++    veto_c147.value = 100nF +/- 10%
++    veto_c147.mpn = "CC0603KRX7R9BB104"
++    veto_c147.p1 ~ v3v3
++    veto_c147.p2 ~ selv_gnd
++    veto_u59 = new VetoMemory
++    veto_u59.designator = "U59"
++    veto_u59.CLK ~ ctrl_fall
++    veto_u59.D ~ v3v3
++    veto_u59.Q_N ~ ctrl_free
++    veto_u59.GND ~ selv_gnd
++    veto_u59.CLR_N ~ arm_check
++    veto_u59.PRE_N ~ v3v3
++    veto_u59.VCC ~ v3v3
++    veto_c150 = new Capacitor
++    veto_c150.designator = "C150"
++    veto_c150.value = 100nF +/- 10%
++    veto_c150.mpn = "CC0603KRX7R9BB104"
++    veto_c150.p1 ~ v3v3
++    veto_c150.p2 ~ selv_gnd
++    veto_u60 = new Lvc1g14
++    veto_u60.designator = "U60"
++    veto_u60.A ~ run_en
++    veto_u60.GND ~ selv_gnd
++    veto_u60.Y ~ ctrl_fall
++    veto_u60.VCC ~ v3v3
++    veto_c151 = new Capacitor
++    veto_c151.designator = "C151"
++    veto_c151.value = 100nF +/- 10%
++    veto_c151.mpn = "CC0603KRX7R9BB104"
++    veto_c151.p1 ~ v3v3
++    veto_c151.p2 ~ selv_gnd
++
+     u_io.P07 ~ rtd_drdy
+     # C51: food probe CS# (P06) and DRDY# (P05), R45 fan ALERT# (P17). Spare: P04.
