@@ -18,7 +18,8 @@
  from "parts.ato" import Burden1R5, C100nC0G1206, R1kThin, R2k21Thin, R1k1206, ClampBas116h, Or3Lvc1g332
 -from "parts.ato" import Nor3Guard, SchmittNandGuard, OneShotGuard, LatchGuard, AndGuard, PowerResetGuard, R2k2Guard, And3Guard, XorGuard
 +from "parts.ato" import GuardBoundary, Nor3Guard, SchmittNandGuard, OneShotGuard, LatchGuard, AndGuard, PowerResetGuard, R2k2Guard, And3Guard, XorGuard
- 
+-
++
  from "f6_parts.ato" import HotSupply24, HotLdo, GateDischarge, Gate1R, DisOr, Bias4k99, Bias10u, Bias27k
 @@ -70,4 +70,5 @@
      signal bias_bad
