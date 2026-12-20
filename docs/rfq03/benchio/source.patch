@@ -1,0 +1,163 @@
+--- a/elec/src/power_stage_120v.ato
++++ b/elec/src/power_stage_120v.ato
+@@ -1821,5 +1821,5 @@
+     # OFFLINE harness sketch. K1/K2 are off board. The field rail is external.
+-    # HOLD, FIRE and WINDOW have no drivers. No production power connection.
++    # J11 commands use local Schmitt receivers. No production power connection.
+     signal SERIES_MID
+     signal FIELD_24
+     signal SINK_A
+@@ -2285,14 +2285,19 @@
+     signal SENSE_A
+     signal SENSE_B
+     signal SENSE_BUS
++    signal J11_WINDOW
++    signal J11_HOLD_A
++    signal J11_FIRE_A
++    signal J11_HOLD_B
++    signal J11_FIRE_B
+     logic_port = new BenchLogic12
+     logic_port.designator = "J11"
+-    logic_port.p1 ~ WINDOW
++    logic_port.p1 ~ J11_WINDOW
+     logic_port.p2 ~ SELV_GND
+-    logic_port.p3 ~ HOLD_A
+-    logic_port.p4 ~ FIRE_A
+-    logic_port.p5 ~ HOLD_B
+-    logic_port.p6 ~ FIRE_B
++    logic_port.p3 ~ J11_HOLD_A
++    logic_port.p4 ~ J11_FIRE_A
++    logic_port.p5 ~ J11_HOLD_B
++    logic_port.p6 ~ J11_FIRE_B
+     logic_port.p7 ~ SELV_GND
+     logic_port.p8 ~ SENSE_CT
+     logic_port.p9 ~ SENSE_A
+@@ -2321,3 +2326,128 @@
+     tap_bus.value = 10kohm
+     tap_bus.p1 ~ OBS_BUS_PRESENT
+     tap_bus.p2 ~ SENSE_BUS
++
++    # External bench connector. Keep a pull-down on each side of each receiver.
++    io_r0 = new R10k0603
++    io_r0.designator = "R198"
++    io_r0.value = 10kohm
++    io_r0.p1 ~ J11_WINDOW
++    io_r0.p2 ~ SELV_GND
++    signal IO_UNUSED_0
++    io_u0 = new Hot5SchmittBuffer
++    io_u0.designator = "U90"
++    io_u0.NC ~ IO_UNUSED_0
++    io_u0.A ~ J11_WINDOW
++    io_u0.GND ~ SELV_GND
++    io_u0.Y ~ WINDOW
++    io_u0.VCC ~ V3V3
++    io_c0 = new C100n0603
++    io_c0.designator = "C202"
++    io_c0.value = 100nF
++    io_c0.p1 ~ V3V3
++    io_c0.p2 ~ SELV_GND
++    io_r1 = new R10k0603
++    io_r1.designator = "R199"
++    io_r1.value = 10kohm
++    io_r1.p1 ~ J11_HOLD_A
++    io_r1.p2 ~ SELV_GND
++    signal IO_UNUSED_1
++    io_u1 = new Hot5SchmittBuffer
++    io_u1.designator = "U91"
++    io_u1.NC ~ IO_UNUSED_1
++    io_u1.A ~ J11_HOLD_A
++    io_u1.GND ~ SELV_GND
++    io_u1.Y ~ HOLD_A
++    io_u1.VCC ~ V3V3
++    io_c1 = new C100n0603
++    io_c1.designator = "C203"
++    io_c1.value = 100nF
++    io_c1.p1 ~ V3V3
++    io_c1.p2 ~ SELV_GND
++    io_r2 = new R10k0603
++    io_r2.designator = "R200"
++    io_r2.value = 10kohm
++    io_r2.p1 ~ J11_FIRE_A
++    io_r2.p2 ~ SELV_GND
++    signal IO_UNUSED_2
++    io_u2 = new Hot5SchmittBuffer
++    io_u2.designator = "U92"
++    io_u2.NC ~ IO_UNUSED_2
++    io_u2.A ~ J11_FIRE_A
++    io_u2.GND ~ SELV_GND
++    io_u2.Y ~ FIRE_A
++    io_u2.VCC ~ V3V3
++    io_c2 = new C100n0603
++    io_c2.designator = "C204"
++    io_c2.value = 100nF
++    io_c2.p1 ~ V3V3
++    io_c2.p2 ~ SELV_GND
++    io_r3 = new R10k0603
++    io_r3.designator = "R201"
++    io_r3.value = 10kohm
++    io_r3.p1 ~ J11_HOLD_B
++    io_r3.p2 ~ SELV_GND
++    signal IO_UNUSED_3
++    io_u3 = new Hot5SchmittBuffer
++    io_u3.designator = "U93"
++    io_u3.NC ~ IO_UNUSED_3
++    io_u3.A ~ J11_HOLD_B
++    io_u3.GND ~ SELV_GND
++    io_u3.Y ~ HOLD_B
++    io_u3.VCC ~ V3V3
++    io_c3 = new C100n0603
++    io_c3.designator = "C205"
++    io_c3.value = 100nF
++    io_c3.p1 ~ V3V3
++    io_c3.p2 ~ SELV_GND
++    io_r4 = new R10k0603
++    io_r4.designator = "R202"
++    io_r4.value = 10kohm
++    io_r4.p1 ~ J11_FIRE_B
++    io_r4.p2 ~ SELV_GND
++    signal IO_UNUSED_4
++    io_u4 = new Hot5SchmittBuffer
++    io_u4.designator = "U94"
++    io_u4.NC ~ IO_UNUSED_4
++    io_u4.A ~ J11_FIRE_B
++    io_u4.GND ~ SELV_GND
++    io_u4.Y ~ FIRE_B
++    io_u4.VCC ~ V3V3
++    io_c4 = new C100n0603
++    io_c4.designator = "C206"
++    io_c4.value = 100nF
++    io_c4.p1 ~ V3V3
++    io_c4.p2 ~ SELV_GND
++    # Parallel timing measurement only. U87.4 still directly drives U88.6.
++    # R204 normally zero. C208 is unpopulated in the bench variant.
++    signal CT_TRIAL
++    signal CT_TRIAL_SRC
++    signal CT_TRIAL_IN
++    ct_isolate = new R1k0603
++    ct_isolate.designator = "R203"
++    ct_isolate.value = 1kohm
++    ct_isolate.p1 ~ CT_ACTIVE
++    ct_isolate.p2 ~ CT_TRIAL_SRC
++    ct_select = new FunctionalEarthLink
++    ct_select.designator = "R204"
++    ct_select.value = 0ohm
++    ct_select.p1 ~ CT_TRIAL_SRC
++    ct_select.p2 ~ CT_TRIAL_IN
++    ct_optional = new C100n0603
++    ct_optional.designator = "C208"
++    ct_optional.value = 100nF
++    ct_optional.p1 ~ CT_TRIAL_IN
++    ct_optional.p2 ~ SELV_GND
++    signal IO_UNUSED_5
++    io_u5 = new Hot5SchmittBuffer
++    io_u5.designator = "U95"
++    io_u5.NC ~ IO_UNUSED_5
++    io_u5.A ~ CT_TRIAL_IN
++    io_u5.GND ~ SELV_GND
++    io_u5.Y ~ CT_TRIAL
++    io_u5.VCC ~ V3V3
++    io_c5 = new C100n0603
++    io_c5.designator = "C207"
++    io_c5.value = 100nF
++    io_c5.p1 ~ V3V3
++    io_c5.p2 ~ SELV_GND

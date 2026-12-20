@@ -1,0 +1,14 @@
+Boundary: 100 references and 426 pin assignments match KiCad XML and resolved parts.
+Restart inhibit model: 640 loss and frozen-return cases blocked. One of 256 four-step control histories admitted a cycle. All 124 nonzero command injections during recovery blocked it.
+Stop test: WINDOW alone cleared arm but left Q=3. Unrecognized field loss with WINDOW low retained at least one Q for 24/32 upstream words.
+Recognized START_OK loss cleared Q for 32/32. After return, a renewed FIRE edge set at least one Q for 14/32. Independent all-low override cleared Q and arm in all cases.
+Nominal: 2401 ticks, 16 nonfault phases, one FIRE per pole, two consecutive crests, fresh permit, quiet DIS release, no automatic restart.
+Trip injection: 33614 missing proofs, 74431 wrong command readbacks, 2401 stale frames, 2400 skipped ticks and 2401 inhibits. Each withdrew all demands and stayed latched.
+Independent settled coil and arm feedback: 16807 corrupted latch states rejected.
+Startup: 49290 nonzero raw or final masks and 1643 CT excursions rejected before grant.
+Mirror checkpoints: 1/1024 histories reached discharge. Any out-of-order edge or lost active mirror blocks the reference cycle.
+Rejected early bus, false/missed crests, stale permit, release skew, illegal pairs, missed release, late CT, mirror reclosure, charged restart and seven frozen-signal deadlines.
+J11-only replay: no demand on any frame. Eight held-button cold starts never armed.
+Negative controls: hidden K2 weld can energize on K1 closure. Lost field and both open NC loops can read alike. A frozen asserted command retained Q and arm for 10000 observations. A recognized START_OK loss clears them.
+External monitor model: 32 edge intervals, 3072 stuck-line and demand cases. Fault retained. An unchanged input expires after 12 monitor ticks from its last accepted edge. A spurious edge can add one tick from fault onset.
+Negative controls: a clocked but unrelated toggle passes. A stalled monitor with no independent cutoff retains its last grant. Neither case supplies a progress guarantee.

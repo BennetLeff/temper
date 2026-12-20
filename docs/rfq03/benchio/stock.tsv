@@ -1,0 +1,8 @@
+observed_utc	source	order_code	manufacturer	mpn	stock_seen	scope	url
+2026-12-20T21:06:21+00:00	digikey	1866-3464-ND	MEAN WELL USA Inc.	MPM-30-24	15	PS2	https://www.digikey.com/en/products/detail/mean-well-usa-inc/MPM-30-24/7707308
+2026-12-20T21:06:22+00:00	digikey	1866-5336-ND	MEAN WELL USA Inc.	MPM-20-15	11	PS1	https://www.digikey.com/en/products/detail/mean-well-usa-inc/MPM-20-15/9451823
+2026-12-18T14:42:11+00:00	mouser	595-PS3823A-33DBVRG4	Texas Instruments	TPS3823A-33DBVRG4	1140	controller only	https://www.mouser.ca/en/ProductDetail/Texas-Instruments/TPS3823A-33DBVRG4?qs=7%2F6SraaimPRIG%2FSuPSGUWA%3D%3D
+2026-12-20T20:12:43+00:00	digikey	296-11933-1-ND	Texas Instruments	SN74LVC1G17DBVR	0	11 per bench PCB	https://www.digikey.com/en/products/detail/texas-instruments/SN74LVC1G17DBVR/389051
+2026-12-20T21:30:48+00:00	mouser	595-SN74LVC1G17DBVR	Texas Instruments	SN74LVC1G17DBVR	103	11 per bench PCB	https://www.mouser.ca/en/ProductDetail/Texas-Instruments/SN74LVC1G17DBVR?qs=fvkeCqCHl3BQIcdbAa1fbQ%3D%3D
+2026-12-20T21:30:21+00:00	mouser	996-LC1D18BL	Schneider Electric	LC1D18BL	54	two external candidates	https://www.mouser.ca/en/ProductDetail/Schneider-Electric/LC1D18BL?qs=2kOmHSv6VfS44old%252BLtxmw%3D%3D
+2026-12-20T21:30:30+00:00	digikey	1736-1058-ND	PULS, LP	ML15.241	66	external candidate	https://www.digikey.com/en/products/detail/puls-lp/ML15-241/6591560

@@ -1,0 +1,11 @@
+net	tree_mm	vias
+j11_window	13.134	0
+window	102.391	4
+j11_hold_a	13.341	0
+hold_a	29.479	2
+j11_fire_a	12.305	0
+fire_a	29.148	2
+j11_hold_b	11.387	0
+hold_b	21.105	0
+j11_fire_b	11.228	0
+fire_b	21.940	2

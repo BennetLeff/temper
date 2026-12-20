@@ -1,0 +1,21 @@
+J11 j11_window selv_gnd j11_hold_a j11_fire_a j11_hold_b j11_fire_b selv_gnd sense_ct sense_a sense_b sense_bus selv_gnd
+U90 io_unused_0 j11_window selv_gnd window v3v3
+U91 io_unused_1 j11_hold_a selv_gnd hold_a v3v3
+U92 io_unused_2 j11_fire_a selv_gnd fire_a v3v3
+U93 io_unused_3 j11_hold_b selv_gnd hold_b v3v3
+U94 io_unused_4 j11_fire_b selv_gnd fire_b v3v3
+U95 io_unused_5 ct_trial_in selv_gnd ct_trial v3v3
+R198 j11_window selv_gnd
+R199 j11_hold_a selv_gnd
+R200 j11_fire_a selv_gnd
+R201 j11_hold_b selv_gnd
+R202 j11_fire_b selv_gnd
+R203 ct_active ct_trial_src
+R204 ct_trial_src ct_trial_in
+C202 v3v3 selv_gnd
+C203 v3v3 selv_gnd
+C204 v3v3 selv_gnd
+C205 v3v3 selv_gnd
+C206 v3v3 selv_gnd
+C207 v3v3 selv_gnd
+C208 ct_trial_in selv_gnd

@@ -1,0 +1,4 @@
+511 parts, 295 nets, 1514 terminals matched the bench circuit in Atopile and KiCad XML.
+509 board components, 47 probes, 10 mechanical features. 1575 numbered pads on 1549 logical pins. KiCad opens: 0.
+Rejected 1549 board pin mutations, including J4.1 supply restoration and bridge, permit and PWM bypasses.
+138 exact placements, 22 connector contacts and the off-board series link matched. No TP38–47.

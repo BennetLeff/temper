@@ -1,0 +1,10 @@
+TP48 g_lb 35.025 74.5 F inline
+TP49 leg_a-driver_dis 81.95 60.3 B via
+TP50 leg_b-driver_dis 29.1 61.4 B via
+TP51 obs_p 212.45 166.06 F inline
+TP52 obs_n 211.95 160.12 F R168.1
+TP53 obs_diag_n 211.8 171.7 F inline
+TP54 ct_clean 91.5 152 F U84.3
+TP55 ct_trial 89.2 155 F U95.4
+TP56 selv_gnd 211.65 168.75 F plane
+TP57 selv_gnd 91.5 155 F plane

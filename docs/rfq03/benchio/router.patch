@@ -1,0 +1,121 @@
+--- a/route.rs
++++ b/route.rs
+@@ -31,7 +31,7 @@
+ }
+ fn region(group: usize, p: Pt) -> bool {
+     let (x, y) = p;
+-    if !(1.0..=289.).contains(&x) || !(56.0..=189.).contains(&y) {
++    if !(1.0..=289.).contains(&x) || !(55.8..=189.).contains(&y) {
+         return false;
+     }
+     match group {
+@@ -39,7 +39,7 @@
+         1 => (139.0..=189.0).contains(&x) && y >= 162.2,
+         _ => {
+             x <= 215.0
+-                && (y >= 127. || (x <= 82.0 && y >= 61. && !(x >= 38. && x <= 57. && y < 126.)))
++                && (y >= 127. || (x <= 82.0 && y >= 55.8 && !(x >= 38. && x <= 57. && y < 126.)))
+                 && (y <= 139. || x <= 133. || x >= 195. || y <= 156.8)
+         }
+     }
+@@ -196,6 +196,7 @@
+                 if group == 0
+                     && point(j).1 < if point(j).0 < 29. { 123. } else { 126.8 }
+                     && !name.ends_with("-driver_dis")
++                    && name != "g_lb"
+                 {
+                     continue;
+                 }
+@@ -263,45 +264,22 @@
+         };
+         if f[0] == "P" {
+             let pt = (x(4), x(5));
+-            let l = if f[2] == "R76.2" { 2 } else { layer(f[3]) };
++            let l = layer(f[3]);
+             b.mark(n, l, pt, pt, (x(6) * 0.5, x(7) * 0.5), true);
+-            if (f[8] == "1" && !matches!(name, "l_filt" | "bridge_feed"))
+-                || matches!(
+-                    f[2],
+-                    "J4.1"
+-                        | "J4.5"
+-                        | "J4.6"
+-                        | "J4.7"
+-                        | "J4.8"
+-                        | "J4.9"
+-                        | "U25.4"
+-                        | "TP18.1"
+-                        | "TP19.1"
+-                        | "R73.2"
+-                        | "R76.2"
+-                        | "TP12.1"
+-                        | "C42.1"
+-                        | "C42.2"
+-                        | "D3.1"
+-                        | "D17.2"
+-                )
+-            {
+-                if matches!(f[2], "U71.2" | "U71.4" | "U71.7") {
+-                    let v = id((226.2, pt.1));
+-                    b.add(n, name, id(pt), v);
+-                    b.add(n, name, v, v + NN);
+-                    sites.entry(name).or_default().push((v, 1));
+-                } else {
+-                    sites.entry(name).or_default().push((id(pt), l));
+-                }
++            if f[8] == "1" {
++                sites.entry(name).or_default().push((id(pt), l));
+             }
+         } else {
+             let a = (x(3), x(4));
+             let c = (x(5), x(6));
+             let l = layer(f[2]);
+             b.mark(n, l, a, c, (x(7) * 0.5, x(7) * 0.5), false);
+-            if c.1 == 140. && matches!(name, "permit_safe" | "g_ha" | "g_la" | "g_hb" | "g_lb") {
+-                sites.entry(name).or_default().push((id(c), l))
++            // Two underside scope pads go to existing disable vias at the ICs.
++            if l == 2 && matches!((name,id(a)),("leg_a-driver_dis",v) if v==id((80.833,58.875)))
++                || l == 2 && matches!((name,id(a)),("leg_b-driver_dis",v) if v==id((30.819,60.697)))
++                || l == 2 && name == "ct_active" && id(a) == id((90.9, 145.1))
++            {
++                sites.entry(name).or_default().push((id(a), 1));
+             }
+         }
+     }
+@@ -321,37 +299,6 @@
+             }
+         }
+     }
+-    // Keep the bus pickup away from PS1 AC pads and clear of the diode mid-node.
+-    let taps = sites.remove("bus_p").unwrap();
+-    assert_eq!(taps.len(), 2);
+-    let run = [
+-        (254., 106.),
+-        (262., 114.),
+-        (262., 144.),
+-        (267., 149.),
+-        (267., 154.),
+-    ];
+-    for pair in run.windows(2) {
+-        b.add(nets["bus_p"], "bus_p", id(pair[0]), id(pair[1]));
+-    }
+-    // Keep the long shunt-return pickup on B.Cu under the divider.
+-    let out = sites.get_mut("hv_ret").unwrap();
+-    let start = id((283.2, 106.));
+-    assert!(out.contains(&(start, 2)));
+-    out.retain(|p| p.0 != start);
+-    let back = [
+-        (283.2, 106.),
+-        (283.2, 117.7),
+-        (247.9, 153.),
+-        (238.8, 153.),
+-        (233.8, 158.),
+-    ];
+-    for p in back.windows(2) {
+-        b.add(nets["hv_ret"], "hv_ret", id(p[0]) + NN, id(p[1]) + NN)
+-    }
+-    let end = id((233.8, 158.));
+-    b.add(nets["hv_ret"], "hv_ret", end, end + NN);
+-    out.push((end, 0));
+     let mut jobs = vec![];
+     for (name, mut nodes) in sites {
+         let mut set = vec![nodes.pop().unwrap()];

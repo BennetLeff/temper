@@ -1,0 +1,7 @@
++warning	isolated_pin_label	Label connected to only one pin	Global Label 'ct_trial'
++warning	isolated_pin_label	Label connected to only one pin	Global Label 'io_unused_0'
++warning	isolated_pin_label	Label connected to only one pin	Global Label 'io_unused_1'
++warning	isolated_pin_label	Label connected to only one pin	Global Label 'io_unused_2'
++warning	isolated_pin_label	Label connected to only one pin	Global Label 'io_unused_3'
++warning	isolated_pin_label	Label connected to only one pin	Global Label 'io_unused_4'
++warning	isolated_pin_label	Label connected to only one pin	Global Label 'io_unused_5'

@@ -1,0 +1,9 @@
+--- a/fp-lib-table
++++ b/fp-lib-table
+@@ -1,5 +1,6 @@
+ (fp_lib_table
+   (version 7)
++  (lib (name "TestPoint")(type "KiCad")(uri "${KIPRJMOD}/candidate-libs/TestPoint.pretty")(options "")(descr "Bench probe pads"))
+   (lib (name "temper")(type "KiCad")(uri "${KIPRJMOD}/candidate-libs/temper.pretty")(options "")(descr "U2 candidate-local vendored copy"))
+   (lib (name "Capacitor_SMD")(type "KiCad")(uri "${KIPRJMOD}/candidate-libs/Capacitor_SMD.pretty")(options "")(descr "U2 candidate-local vendored copy"))
+   (lib (name "Diode_THT")(type "KiCad")(uri "${KIPRJMOD}/candidate-libs/Diode_THT.pretty")(options "")(descr "U2 candidate-local vendored copy"))

@@ -1,0 +1,109 @@
+--- a/bench1/verify.rs
++++ b/bench1/verify.rs
+@@ -62,7 +62,7 @@
+     }
+     assert_eq!(pins["J12.4"], "field_24");
+     assert_eq!(pins["J12.5"], "field_ret");
+-    assert_eq!((parts.len(), pins.len()), (489, 1444));
++    assert_eq!((parts.len(), pins.len()), (509, 1502));
+     // TP14–17 now observe the qualified signals downstream of the interlock.
+     let probes = [
+         "leg_a-out_l",
+@@ -121,7 +121,16 @@
+             .insert(format!("FID{i}"), "FIDUCIAL\tFiducial_1mm_Mask3mm".into())
+             .is_none());
+     }
+-    assert_eq!((parts.len(), pins.len()), (536, 1481));
++    for row in include_str!("../io/probes.tsv").lines() {
++        let mut t = row.split_whitespace();
++        let id = t.next().unwrap();
++        let n = t.next().unwrap();
++        assert!(pins.insert(format!("{id}.1"), n.into()).is_none());
++        assert!(parts
++            .insert(id.into(), format!("{n}\tTestPoint:TestPoint_Pad_D1.0mm"))
++            .is_none());
++    }
++    assert_eq!((parts.len(), pins.len()), (566, 1549));
+     for (n, list) in [
+         ("v15_selv", "PS1.4 F2.1 TP12.1"),
+         ("bias_good", "J4.1 R154.2"),
+@@ -130,7 +139,15 @@
+         ("bridge_feed", "BR1.2 J13.1"),
+         ("l_filt", "C2.1 C3.1 J3.1 L1.4 PS1.1 R67.1 J14.1"),
+         ("series_mid", ""),
+-        ("ct_active", "U87.4 U88.6 R194.1"),
++        ("ct_active", "U87.4 U88.6 R194.1 R203.1"),
++        ("ct_trial_src", "R203.2 R204.1"),
++        ("ct_trial_in", "R204.2 C208.1 U95.2"),
++        ("ct_trial", "U95.4 TP55.1"),
++        ("window", "U90.4 U55.6 U58.6 R151.1"),
++        ("hold_a", "U91.4 U73.6 R170.1"),
++        ("hold_b", "U93.4 U74.6 R177.1"),
++        ("fire_a", "U92.4 U75.1 R171.1"),
++        ("fire_b", "U94.4 U76.1 R178.1"),
+         ("sense_ct", "R194.2 J11.8"),
+         ("sense_a", "R195.2 J11.9"),
+         ("sense_b", "R196.2 J11.10"),
+@@ -173,8 +190,25 @@
+         }
+     }
+     assert_eq!((parts.len(), pins.len()), (491, 1456));
++    for row in include_str!("../io/parts.tsv").lines() {
++        let (id, part) = row.split_once('\t').unwrap();
++        assert!(parts.insert(id.into(), part.into()).is_none());
++    }
++    for row in include_str!("../io/ports.tsv").lines() {
++        let mut t = row.split_whitespace();
++        let id = t.next().unwrap();
++        for (i, n) in t.enumerate() {
++            let prior = pins.insert(format!("{id}.{}", i + 1), n.into());
++            if id == "J11" {
++                assert_eq!(prior.as_deref(), Some(n.strip_prefix("j11_").unwrap_or(n)));
++            } else {
++                assert!(prior.is_none());
++            }
++        }
++    }
++    assert_eq!((parts.len(), pins.len()), (511, 1514));
+     compare("part", &parts, &table("new.tsv"))?;
+-    let mut compiled = net::pins(&read("build/default.net"), &read("new.tsv"), 281);
++    let mut compiled = net::pins(&read("build/default.net"), &read("new.tsv"), 295);
+     // The two compiler aliases are permitted only for these exact five-pin nets.
+     for (alias, label) in [("a", "leg_a-driver_dis"), ("b", "leg_b-driver_dis")] {
+         assert!(!compiled.values().any(|n| n == label));
+@@ -190,7 +224,7 @@
+     compare("KiCad part", &parts, &table("xml-parts.tsv"))?;
+     compare("KiCad pin", &pins, &table("xml-pins.tsv"))?;
+     println!(
+-        "491 parts, 281 nets, 1456 terminals matched the bench circuit in Atopile and KiCad XML."
++        "511 parts, 295 nets, 1514 terminals matched the bench circuit in Atopile and KiCad XML."
+     );
+     board_targets(&mut parts, &mut pins);
+     let mut bodies = Table::new();
+@@ -264,7 +298,7 @@
+             ("4", (x + 61_500_000, y, 1_600_000)),
+         ])
+     );
+-    println!("489 board components, 37 probes, 10 mechanical features. 1507 numbered pads on 1481 logical pins. KiCad opens: {opens}.");
++    println!("509 board components, 47 probes, 10 mechanical features. 1575 numbered pads on 1549 logical pins. KiCad opens: {opens}.");
+     // Challenge every on-board pin including each qualifier and harness bypass.
+     for (id, n) in &pins {
+         let bad = match id.as_str() {
+@@ -284,6 +318,6 @@
+         );
+         pads.insert(id.clone(), n.clone());
+     }
+-    println!("Rejected 1481 board pin mutations, including J4.1 supply restoration and bridge, permit and PWM bypasses.");
++    println!("Rejected 1549 board pin mutations, including J4.1 supply restoration and bridge, permit and PWM bypasses.");
+     Ok(())
+ }
+--- a/j4fowner/net.rs
++++ b/j4fowner/net.rs
+@@ -58,6 +58,7 @@
+             262 => 251, // Series contactor harness study.
+             273 => 255,
+             281 if mpns.get("J11") == Some(&"0430451212") => 268,
++            295 if mpns.get("U95") == Some(&"SN74LVC1G17DBVR") => 281,
+             277 if mpns.get("PS2") == Some(&"MPM-30-24") => 264, // Unified board study.
+             277 if mpns.get("R127") == Some(&"0603WAF2002T5E") => 266, // Shutdown sizing study.
+             277 => 264,                                          // Field loss and CT inhibit study.

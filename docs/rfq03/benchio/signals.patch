@@ -1,0 +1,37 @@
+--- a/access.rs
++++ b/access.rs
+@@ -18,2 +18,4 @@
+     for (group, items) in [
++        ("cable", "U90.2 U91.2 U92.2 U93.2 U94.2"),
++        ("trial", "R203.1 R204.1 U95.2 U95.4"),
+         ("command", "U58.6 U55.6 U73.6 U75.1 U74.6 U76.1"),
+@@ -42,4 +44,13 @@
+     }
+-    for pin in ["U2.2", "U1.5", "U2.5", "U71.14", "U71.10", "U71.11"] {
+-        assert!(!taps.contains_key(pins[pin]));
++    for (pin, tp) in [
++        ("U2.2", "TP48.1"),
++        ("U1.5", "TP49.1"),
++        ("U2.5", "TP50.1"),
++        ("U71.11", "TP51.1"),
++        ("U71.10", "TP52.1"),
++        ("U71.14", "TP53.1"),
++        ("U84.3", "TP54.1"),
++        ("U95.4", "TP55.1"),
++    ] {
++        assert_eq!(taps[pins[pin]], vec![tp]);
+     }
+--- a/trials.rs
++++ b/trials.rs
+@@ -31,3 +31,3 @@
+     }
+-    assert_eq!(pins.len(), 1456);
++    assert_eq!(pins.len(), 1514);
+     println!(
+@@ -90,2 +90,3 @@
+     bind();
++    restart();
+     let mut seq = Supervisor::default();
+@@ -464 +465,2 @@
+ }
++include!("stop.rs");

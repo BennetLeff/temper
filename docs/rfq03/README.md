@@ -1,10 +1,12 @@
-# Temper RFQ 03 decision log · U27–U850
+# Temper RFQ 03 decision log · U27–U858
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
 **Review started 16 December 2026 Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
+
+**20 December 2026 · [Bench 1 command inputs and access](benchio/README.md) · U851–U858.** The [bench I/O study](benchio/Temper-Bench1-IO-Study.zip) adds five Schmitt receivers, [ten scope pads](benchio/probes.svg) and a parallel timing branch. U88 remains direct and unblanked. The 19 power paths reproduce U850. [External stop tests](benchio/box.md) show that WINDOW alone can leave both coil requests set. Hold purchasing, assembly and power pending independent interruption, restart control, physical verification and the PS2 pin answer.
 
 **20 December 2026 · [Bench copper and external sequencer](benchproof/README.md) · U841–U850.** On the [bench-only PCB](benchproof/Temper-Bench1-Copper-Study.zip), the modeled loss in the three filtered sections falls from 6.314 to 4.954 W at 20 A. A gate via move splits the return and lowers its peak 5 × 5 mm tile from 344 to 122 mW. Three native runs agree on zero errors, warnings, opens and parity issues. ERC retains 74 warnings. The [external model](benchproof/sequencer.md) requires feedback and independent shutdown beyond J11. Hold the order and all powered tests.
 
@@ -996,6 +998,14 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U848 · Expose frozen authority | [Progress monitor](benchproof/guard.rs) exercises static lines and timing faults. An unrelated toggle and a stalled monitor escape simple supervision. | Require fail-inactive outputs and persistent failed-stop lockout. |
 | U849 · Bound the cable experiment | [Receiver simulations](benchproof/receiver.txt) miss a 2 µs CT indication at 200 pF. High-impedance command release is too slow in all tested cases. | Keep U88 direct. Resolve local capture, driver faults and unpowered behavior. |
 | U850 · Repeat native checks | [Three native reports](benchproof/native.sha256) agree on zero errors, warnings, opens and parity issues. Archive and refill replays passed. ERC retains 74 warnings. | Keep the RFQ, order, assembly and powered tests on hold. |
+| U851 · Condition J11 locally | [Five TI buffers](benchio/ports.tsv) take WINDOW, HOLD_A/B and FIRE_A/B. Keep the original header pinout, output pulls and four status taps. | The new input trees are 11.23–13.34 mm with no vias. Validate transitions, cable faults and timing at each receiver. |
+| U852 · Preserve the direct trip | [U95](benchio/source.patch) observes a parallel branch. R203 is 1 kΩ, R204 is zero and C208 is DNP. TP55 is the only output destination. | U87.4 still drives U88.6 directly. Keep blanking out of the trip path pending measured ring-down and fault analysis. |
+| U853 · Add local access | [TP48–57](benchio/probes.svg) expose seven missing signals, timing and two logic returns. TP49 and TP50 are on the back. | Check all 30 new courtyard shapes, side, flags and pad placements. Three taps use existing tracks. |
+| U854 · Replay the copper checks | [The replay](benchio/check.sh) checks both meshes, both return profiles, local gaps, pad access, PWM and return projections against U850. | The 4.954 W filtered subtotal is a model. Thermal, switching and terminal limits remain open. |
+| U855 · Test reset and field loss | [Settled logic cases](benchio/trials.txt) retain both Q signals on WINDOW loss alone. Renewed FIRE edges after a recognized field dip can set Q. | Require independent interruption, all-low override and deliberate recovery. 640 modeled loss and frozen-return cases block sequencing under the assumed inhibit. |
+| U856 · Size the external field source | [PULS ML15.241](benchio/box.md) has a floating output and a 12 W derated planning value at 5,000 m. The nominal coil and board screen is 5.45 W. | Supply hold-up prevents crediting input removal for immediate shutdown. Validate pickup, fault limits, altitude, protection and contactor duty. |
+| U857 · Match manufacturer and package | [JLC](benchio/jlc.tsv) showed zero TI C7836. [Mouser](benchio/stock.tsv) showed 103 exact TI parts against 11 per board. | Reject a name-only match. No stock reserved. Maintain the PS2 fifth-position hold. |
+| U858 · Freeze the bench review package | [Three full native runs](benchio/native.sha256) agree on zero errors, warnings, opens and parity issues. Atopile, XML and PCB agree. ERC has 74 inherited and [seven added warnings](benchio/erc-delta.tsv). | Archive and offline build replay the design. Keep the quote, product shape and selected board unchanged. Hold purchasing, assembly and powered tests. |
 
 ## Revision identities
 
