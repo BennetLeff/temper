@@ -1,0 +1,973 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1248" viewBox="0 0 1440 1248">
+<title>Bench 1 | Copper loss by location</title>
+<rect width="1440" height="1248" fill="#eaf0f3"/>
+<g font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#173446">
+<text x="40" y="46" font-size="16" font-weight="700" fill="#146584" letter-spacing="2">TEMPER   /   BENCH 1     +     OFFLINE STUDY</text>
+<text x="40" y="96" font-size="38" font-weight="700">Where the copper dissipates power</text>
+<text x="40" y="133" font-size="19">Filtered path includes L_FILT, N_FILT and BRIDGE_FEED. Each lower panel shows a separate trial on the revised board.</text>
+<text x="40" y="177" font-size="17" font-weight="700">mW per 5 × 5 mm tile</text>
+<rect x="258" y="161" width="18" height="18" rx="3" fill="#dde7ed"/><text x="283" y="176" font-size="16">&lt; 1</text>
+<rect x="376" y="161" width="18" height="18" rx="3" fill="#90c6d6"/><text x="401" y="176" font-size="16">1–10</text>
+<rect x="494" y="161" width="18" height="18" rx="3" fill="#408caa"/><text x="519" y="176" font-size="16">10–50</text>
+<rect x="612" y="161" width="18" height="18" rx="3" fill="#edb44d"/><text x="637" y="176" font-size="16">50–100</text>
+<rect x="730" y="161" width="18" height="18" rx="3" fill="#df702e"/><text x="755" y="176" font-size="16">100–200</text>
+<rect x="848" y="161" width="18" height="18" rx="3" fill="#aa2341"/><text x="873" y="176" font-size="16">≥ 200</text>
+<text x="1400" y="177" font-size="16" text-anchor="end">Ring marks peak tile · X and Y in mm</text><g transform="translate(40 204)"><rect width="668" height="302" rx="14" fill="white"/><text x="24" y="37" font-size="21" font-weight="700">Original filtered path   /   20 A</text><text x="642" y="37" text-anchor="end" font-size="16">276 mW at (135, 15)</text>
+<text x="48" y="73" text-anchor="middle">80</text>
+<text x="112" y="73" text-anchor="middle">100</text>
+<text x="176" y="73" text-anchor="middle">120</text>
+<text x="240" y="73" text-anchor="middle">140</text>
+<text x="304" y="73" text-anchor="middle">160</text>
+<text x="368" y="73" text-anchor="middle">180</text>
+<text x="432" y="73" text-anchor="middle">200</text>
+<text x="496" y="73" text-anchor="middle">220</text>
+<text x="560" y="73" text-anchor="middle">240</text>
+<text x="624" y="73" text-anchor="middle">260</text>
+<text x="37" y="89" text-anchor="end">0</text>
+<text x="37" y="137" text-anchor="end">15</text>
+<text x="37" y="185" text-anchor="end">30</text>
+<text x="37" y="233" text-anchor="end">45</text>
+<text x="37" y="281" text-anchor="end">60</text>
+<rect x="48" y="84" width="576" height="192" fill="#f4f7fa"/><rect x="64" y="84" width="15.5" height="15.5" fill="#90c6d6"><title>X85 Y0 · 2.79 mW</title></rect>
+<rect x="64" y="100" width="15.5" height="15.5" fill="#408caa"><title>X85 Y5 · 24.36 mW</title></rect>
+<rect x="64" y="116" width="15.5" height="15.5" fill="#dde7ed"><title>X85 Y10 · 0.59 mW</title></rect>
+<rect x="80" y="84" width="15.5" height="15.5" fill="#90c6d6"><title>X90 Y0 · 3.80 mW</title></rect>
+<rect x="80" y="100" width="15.5" height="15.5" fill="#408caa"><title>X90 Y5 · 48.50 mW</title></rect>
+<rect x="80" y="116" width="15.5" height="15.5" fill="#90c6d6"><title>X90 Y10 · 1.37 mW</title></rect>
+<rect x="96" y="84" width="15.5" height="15.5" fill="#dde7ed"><title>X95 Y0 · 0.64 mW</title></rect>
+<rect x="96" y="100" width="15.5" height="15.5" fill="#edb44d"><title>X95 Y5 · 53.08 mW</title></rect>
+<rect x="96" y="116" width="15.5" height="15.5" fill="#90c6d6"><title>X95 Y10 · 3.76 mW</title></rect>
+<rect x="112" y="84" width="15.5" height="15.5" fill="#90c6d6"><title>X100 Y0 · 2.64 mW</title></rect>
+<rect x="112" y="100" width="15.5" height="15.5" fill="#df702e"><title>X100 Y5 · 104.00 mW</title></rect>
+<rect x="112" y="116" width="15.5" height="15.5" fill="#edb44d"><title>X100 Y10 · 82.16 mW</title></rect>
+<rect x="112" y="132" width="15.5" height="15.5" fill="#90c6d6"><title>X100 Y15 · 9.57 mW</title></rect>
+<rect x="112" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X100 Y20 · 1.88 mW</title></rect>
+<rect x="112" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X100 Y25 · 0.03 mW</title></rect>
+<rect x="128" y="100" width="15.5" height="15.5" fill="#408caa"><title>X105 Y5 · 19.52 mW</title></rect>
+<rect x="128" y="116" width="15.5" height="15.5" fill="#df702e"><title>X105 Y10 · 162.68 mW</title></rect>
+<rect x="128" y="132" width="15.5" height="15.5" fill="#408caa"><title>X105 Y15 · 31.68 mW</title></rect>
+<rect x="128" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X105 Y20 · 9.07 mW</title></rect>
+<rect x="128" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X105 Y25 · 0.04 mW</title></rect>
+<rect x="144" y="100" width="15.5" height="15.5" fill="#90c6d6"><title>X110 Y5 · 6.77 mW</title></rect>
+<rect x="144" y="116" width="15.5" height="15.5" fill="#df702e"><title>X110 Y10 · 156.18 mW</title></rect>
+<rect x="144" y="132" width="15.5" height="15.5" fill="#edb44d"><title>X110 Y15 · 77.71 mW</title></rect>
+<rect x="144" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X110 Y20 · 1.32 mW</title></rect>
+<rect x="144" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X110 Y25 · 0.00 mW</title></rect>
+<rect x="160" y="116" width="15.5" height="15.5" fill="#df702e"><title>X115 Y10 · 125.75 mW</title></rect>
+<rect x="160" y="132" width="15.5" height="15.5" fill="#aa2341"><title>X115 Y15 · 243.87 mW</title></rect>
+<rect x="176" y="116" width="15.5" height="15.5" fill="#edb44d"><title>X120 Y10 · 98.36 mW</title></rect>
+<rect x="176" y="132" width="15.5" height="15.5" fill="#aa2341"><title>X120 Y15 · 275.94 mW</title></rect>
+<rect x="192" y="116" width="15.5" height="15.5" fill="#edb44d"><title>X125 Y10 · 99.00 mW</title></rect>
+<rect x="192" y="132" width="15.5" height="15.5" fill="#aa2341"><title>X125 Y15 · 248.66 mW</title></rect>
+<rect x="208" y="116" width="15.5" height="15.5" fill="#df702e"><title>X130 Y10 · 103.92 mW</title></rect>
+<rect x="208" y="132" width="15.5" height="15.5" fill="#aa2341"><title>X130 Y15 · 275.16 mW</title></rect>
+<rect x="224" y="116" width="15.5" height="15.5" fill="#edb44d"><title>X135 Y10 · 76.30 mW</title></rect>
+<rect x="224" y="132" width="15.5" height="15.5" fill="#aa2341"><title>X135 Y15 · 276.17 mW</title></rect>
+<rect x="224" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X135 Y20 · 1.51 mW</title></rect>
+<rect x="224" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X135 Y25 · 0.40 mW</title></rect>
+<rect x="224" y="180" width="15.5" height="15.5" fill="#dde7ed"><title>X135 Y30 · 0.08 mW</title></rect>
+<rect x="240" y="116" width="15.5" height="15.5" fill="#408caa"><title>X140 Y10 · 12.01 mW</title></rect>
+<rect x="240" y="132" width="15.5" height="15.5" fill="#df702e"><title>X140 Y15 · 149.02 mW</title></rect>
+<rect x="240" y="148" width="15.5" height="15.5" fill="#408caa"><title>X140 Y20 · 49.58 mW</title></rect>
+<rect x="240" y="164" width="15.5" height="15.5" fill="#408caa"><title>X140 Y25 · 16.59 mW</title></rect>
+<rect x="240" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X140 Y30 · 3.34 mW</title></rect>
+<rect x="256" y="116" width="15.5" height="15.5" fill="#dde7ed"><title>X145 Y10 · 0.02 mW</title></rect>
+<rect x="256" y="132" width="15.5" height="15.5" fill="#408caa"><title>X145 Y15 · 27.12 mW</title></rect>
+<rect x="256" y="148" width="15.5" height="15.5" fill="#408caa"><title>X145 Y20 · 33.86 mW</title></rect>
+<rect x="256" y="164" width="15.5" height="15.5" fill="#408caa"><title>X145 Y25 · 40.08 mW</title></rect>
+<rect x="256" y="180" width="15.5" height="15.5" fill="#408caa"><title>X145 Y30 · 21.42 mW</title></rect>
+<rect x="272" y="116" width="15.5" height="15.5" fill="#dde7ed"><title>X150 Y10 · 0.10 mW</title></rect>
+<rect x="272" y="132" width="15.5" height="15.5" fill="#90c6d6"><title>X150 Y15 · 3.34 mW</title></rect>
+<rect x="272" y="148" width="15.5" height="15.5" fill="#408caa"><title>X150 Y20 · 13.49 mW</title></rect>
+<rect x="272" y="164" width="15.5" height="15.5" fill="#edb44d"><title>X150 Y25 · 83.28 mW</title></rect>
+<rect x="272" y="180" width="15.5" height="15.5" fill="#edb44d"><title>X150 Y30 · 66.53 mW</title></rect>
+<rect x="288" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X155 Y20 · 8.68 mW</title></rect>
+<rect x="288" y="164" width="15.5" height="15.5" fill="#edb44d"><title>X155 Y25 · 59.81 mW</title></rect>
+<rect x="288" y="180" width="15.5" height="15.5" fill="#df702e"><title>X155 Y30 · 116.37 mW</title></rect>
+<rect x="304" y="148" width="15.5" height="15.5" fill="#dde7ed"><title>X160 Y20 · 0.29 mW</title></rect>
+<rect x="304" y="164" width="15.5" height="15.5" fill="#edb44d"><title>X160 Y25 · 58.61 mW</title></rect>
+<rect x="304" y="180" width="15.5" height="15.5" fill="#df702e"><title>X160 Y30 · 120.48 mW</title></rect>
+<rect x="320" y="148" width="15.5" height="15.5" fill="#dde7ed"><title>X165 Y20 · 0.31 mW</title></rect>
+<rect x="320" y="164" width="15.5" height="15.5" fill="#edb44d"><title>X165 Y25 · 51.49 mW</title></rect>
+<rect x="320" y="180" width="15.5" height="15.5" fill="#df702e"><title>X165 Y30 · 124.63 mW</title></rect>
+<rect x="336" y="164" width="15.5" height="15.5" fill="#edb44d"><title>X170 Y25 · 50.96 mW</title></rect>
+<rect x="336" y="180" width="15.5" height="15.5" fill="#df702e"><title>X170 Y30 · 126.33 mW</title></rect>
+<rect x="352" y="164" width="15.5" height="15.5" fill="#408caa"><title>X175 Y25 · 49.99 mW</title></rect>
+<rect x="352" y="180" width="15.5" height="15.5" fill="#df702e"><title>X175 Y30 · 127.26 mW</title></rect>
+<rect x="368" y="164" width="15.5" height="15.5" fill="#408caa"><title>X180 Y25 · 49.86 mW</title></rect>
+<rect x="368" y="180" width="15.5" height="15.5" fill="#df702e"><title>X180 Y30 · 127.39 mW</title></rect>
+<rect x="384" y="164" width="15.5" height="15.5" fill="#408caa"><title>X185 Y25 · 49.27 mW</title></rect>
+<rect x="384" y="180" width="15.5" height="15.5" fill="#df702e"><title>X185 Y30 · 126.57 mW</title></rect>
+<rect x="400" y="164" width="15.5" height="15.5" fill="#408caa"><title>X190 Y25 · 48.42 mW</title></rect>
+<rect x="400" y="180" width="15.5" height="15.5" fill="#df702e"><title>X190 Y30 · 124.55 mW</title></rect>
+<rect x="416" y="164" width="15.5" height="15.5" fill="#408caa"><title>X195 Y25 · 48.30 mW</title></rect>
+<rect x="416" y="180" width="15.5" height="15.5" fill="#df702e"><title>X195 Y30 · 124.68 mW</title></rect>
+<rect x="432" y="164" width="15.5" height="15.5" fill="#408caa"><title>X200 Y25 · 48.26 mW</title></rect>
+<rect x="432" y="180" width="15.5" height="15.5" fill="#df702e"><title>X200 Y30 · 124.71 mW</title></rect>
+<rect x="448" y="164" width="15.5" height="15.5" fill="#408caa"><title>X205 Y25 · 47.95 mW</title></rect>
+<rect x="448" y="180" width="15.5" height="15.5" fill="#df702e"><title>X205 Y30 · 125.03 mW</title></rect>
+<rect x="464" y="164" width="15.5" height="15.5" fill="#408caa"><title>X210 Y25 · 45.17 mW</title></rect>
+<rect x="464" y="180" width="15.5" height="15.5" fill="#df702e"><title>X210 Y30 · 128.54 mW</title></rect>
+<rect x="480" y="164" width="15.5" height="15.5" fill="#408caa"><title>X215 Y25 · 33.33 mW</title></rect>
+<rect x="480" y="180" width="15.5" height="15.5" fill="#df702e"><title>X215 Y30 · 129.19 mW</title></rect>
+<rect x="480" y="196" width="15.5" height="15.5" fill="#408caa"><title>X215 Y35 · 22.31 mW</title></rect>
+<rect x="480" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X215 Y40 · 8.26 mW</title></rect>
+<rect x="480" y="228" width="15.5" height="15.5" fill="#90c6d6"><title>X215 Y45 · 1.55 mW</title></rect>
+<rect x="496" y="164" width="15.5" height="15.5" fill="#408caa"><title>X220 Y25 · 19.65 mW</title></rect>
+<rect x="496" y="180" width="15.5" height="15.5" fill="#edb44d"><title>X220 Y30 · 97.92 mW</title></rect>
+<rect x="496" y="196" width="15.5" height="15.5" fill="#408caa"><title>X220 Y35 · 25.33 mW</title></rect>
+<rect x="496" y="212" width="15.5" height="15.5" fill="#408caa"><title>X220 Y40 · 20.12 mW</title></rect>
+<rect x="496" y="228" width="15.5" height="15.5" fill="#90c6d6"><title>X220 Y45 · 8.38 mW</title></rect>
+<rect x="512" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X225 Y25 · 5.34 mW</title></rect>
+<rect x="512" y="180" width="15.5" height="15.5" fill="#edb44d"><title>X225 Y30 · 93.75 mW</title></rect>
+<rect x="512" y="196" width="15.5" height="15.5" fill="#408caa"><title>X225 Y35 · 49.12 mW</title></rect>
+<rect x="512" y="212" width="15.5" height="15.5" fill="#edb44d"><title>X225 Y40 · 58.22 mW</title></rect>
+<rect x="512" y="228" width="15.5" height="15.5" fill="#408caa"><title>X225 Y45 · 35.18 mW</title></rect>
+<rect x="512" y="244" width="15.5" height="15.5" fill="#408caa"><title>X225 Y50 · 12.16 mW</title></rect>
+<rect x="512" y="260" width="15.5" height="15.5" fill="#dde7ed"><title>X225 Y55 · 0.53 mW</title></rect>
+<rect x="528" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X230 Y30 · 8.54 mW</title></rect>
+<rect x="528" y="196" width="15.5" height="15.5" fill="#408caa"><title>X230 Y35 · 19.62 mW</title></rect>
+<rect x="528" y="212" width="15.5" height="15.5" fill="#408caa"><title>X230 Y40 · 48.21 mW</title></rect>
+<rect x="528" y="228" width="15.5" height="15.5" fill="#edb44d"><title>X230 Y45 · 58.38 mW</title></rect>
+<rect x="528" y="244" width="15.5" height="15.5" fill="#edb44d"><title>X230 Y50 · 55.98 mW</title></rect>
+<rect x="528" y="260" width="15.5" height="15.5" fill="#edb44d"><title>X230 Y55 · 72.99 mW</title></rect>
+<rect x="544" y="180" width="15.5" height="15.5" fill="#dde7ed"><title>X235 Y30 · 0.08 mW</title></rect>
+<rect x="544" y="196" width="15.5" height="15.5" fill="#90c6d6"><title>X235 Y35 · 2.02 mW</title></rect>
+<rect x="544" y="212" width="15.5" height="15.5" fill="#408caa"><title>X235 Y40 · 19.33 mW</title></rect>
+<rect x="544" y="228" width="15.5" height="15.5" fill="#408caa"><title>X235 Y45 · 43.88 mW</title></rect>
+<rect x="544" y="244" width="15.5" height="15.5" fill="#408caa"><title>X235 Y50 · 28.35 mW</title></rect>
+<rect x="544" y="260" width="15.5" height="15.5" fill="#90c6d6"><title>X235 Y55 · 2.78 mW</title></rect>
+<rect x="560" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X240 Y40 · 4.77 mW</title></rect>
+<rect x="560" y="228" width="15.5" height="15.5" fill="#408caa"><title>X240 Y45 · 16.83 mW</title></rect>
+<rect x="560" y="244" width="15.5" height="15.5" fill="#408caa"><title>X240 Y50 · 37.39 mW</title></rect>
+<rect x="560" y="260" width="15.5" height="15.5" fill="#90c6d6"><title>X240 Y55 · 4.23 mW</title></rect>
+<rect x="576" y="212" width="15.5" height="15.5" fill="#dde7ed"><title>X245 Y40 · 0.36 mW</title></rect>
+<rect x="576" y="228" width="15.5" height="15.5" fill="#90c6d6"><title>X245 Y45 · 2.44 mW</title></rect>
+<rect x="576" y="244" width="15.5" height="15.5" fill="#90c6d6"><title>X245 Y50 · 4.32 mW</title></rect>
+<rect x="576" y="260" width="15.5" height="15.5" fill="#dde7ed"><title>X245 Y55 · 0.44 mW</title></rect>
+<rect x="592" y="260" width="15.5" height="15.5" fill="#dde7ed"><title>X250 Y55 · 0.00 mW</title></rect>
+<circle cx="232" cy="140" r="5" fill="none" stroke="#102f46" stroke-width="4"/><circle cx="232" cy="140" r="5" fill="none" stroke="white" stroke-width="2"/></g>
+<g transform="translate(732 204)"><rect width="668" height="302" rx="14" fill="white"/><text x="24" y="37" font-size="21" font-weight="700">Revised filtered path   /   20 A</text><text x="642" y="37" text-anchor="end" font-size="16">276 mW at (120, 15)</text>
+<text x="48" y="73" text-anchor="middle">80</text>
+<text x="112" y="73" text-anchor="middle">100</text>
+<text x="176" y="73" text-anchor="middle">120</text>
+<text x="240" y="73" text-anchor="middle">140</text>
+<text x="304" y="73" text-anchor="middle">160</text>
+<text x="368" y="73" text-anchor="middle">180</text>
+<text x="432" y="73" text-anchor="middle">200</text>
+<text x="496" y="73" text-anchor="middle">220</text>
+<text x="560" y="73" text-anchor="middle">240</text>
+<text x="624" y="73" text-anchor="middle">260</text>
+<text x="37" y="89" text-anchor="end">0</text>
+<text x="37" y="137" text-anchor="end">15</text>
+<text x="37" y="185" text-anchor="end">30</text>
+<text x="37" y="233" text-anchor="end">45</text>
+<text x="37" y="281" text-anchor="end">60</text>
+<rect x="48" y="84" width="576" height="192" fill="#f4f7fa"/><rect x="64" y="84" width="15.5" height="15.5" fill="#90c6d6"><title>X85 Y0 · 1.68 mW</title></rect>
+<rect x="64" y="100" width="15.5" height="15.5" fill="#408caa"><title>X85 Y5 · 14.61 mW</title></rect>
+<rect x="64" y="116" width="15.5" height="15.5" fill="#90c6d6"><title>X85 Y10 · 1.66 mW</title></rect>
+<rect x="64" y="132" width="15.5" height="15.5" fill="#dde7ed"><title>X85 Y15 · 0.13 mW</title></rect>
+<rect x="80" y="84" width="15.5" height="15.5" fill="#408caa"><title>X90 Y0 · 10.02 mW</title></rect>
+<rect x="80" y="100" width="15.5" height="15.5" fill="#408caa"><title>X90 Y5 · 29.56 mW</title></rect>
+<rect x="80" y="116" width="15.5" height="15.5" fill="#90c6d6"><title>X90 Y10 · 1.76 mW</title></rect>
+<rect x="80" y="132" width="15.5" height="15.5" fill="#dde7ed"><title>X90 Y15 · 0.11 mW</title></rect>
+<rect x="96" y="84" width="15.5" height="15.5" fill="#dde7ed"><title>X95 Y0 · 0.64 mW</title></rect>
+<rect x="96" y="100" width="15.5" height="15.5" fill="#edb44d"><title>X95 Y5 · 53.08 mW</title></rect>
+<rect x="96" y="116" width="15.5" height="15.5" fill="#90c6d6"><title>X95 Y10 · 3.81 mW</title></rect>
+<rect x="96" y="132" width="15.5" height="15.5" fill="#dde7ed"><title>X95 Y15 · 0.01 mW</title></rect>
+<rect x="112" y="84" width="15.5" height="15.5" fill="#90c6d6"><title>X100 Y0 · 2.64 mW</title></rect>
+<rect x="112" y="100" width="15.5" height="15.5" fill="#df702e"><title>X100 Y5 · 104.00 mW</title></rect>
+<rect x="112" y="116" width="15.5" height="15.5" fill="#edb44d"><title>X100 Y10 · 82.16 mW</title></rect>
+<rect x="112" y="132" width="15.5" height="15.5" fill="#90c6d6"><title>X100 Y15 · 9.57 mW</title></rect>
+<rect x="112" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X100 Y20 · 1.88 mW</title></rect>
+<rect x="112" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X100 Y25 · 0.03 mW</title></rect>
+<rect x="128" y="100" width="15.5" height="15.5" fill="#408caa"><title>X105 Y5 · 19.50 mW</title></rect>
+<rect x="128" y="116" width="15.5" height="15.5" fill="#df702e"><title>X105 Y10 · 162.73 mW</title></rect>
+<rect x="128" y="132" width="15.5" height="15.5" fill="#408caa"><title>X105 Y15 · 31.68 mW</title></rect>
+<rect x="128" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X105 Y20 · 9.07 mW</title></rect>
+<rect x="128" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X105 Y25 · 0.04 mW</title></rect>
+<rect x="144" y="100" width="15.5" height="15.5" fill="#90c6d6"><title>X110 Y5 · 6.72 mW</title></rect>
+<rect x="144" y="116" width="15.5" height="15.5" fill="#df702e"><title>X110 Y10 · 153.53 mW</title></rect>
+<rect x="144" y="132" width="15.5" height="15.5" fill="#edb44d"><title>X110 Y15 · 77.32 mW</title></rect>
+<rect x="144" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X110 Y20 · 1.32 mW</title></rect>
+<rect x="144" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X110 Y25 · 0.00 mW</title></rect>
+<rect x="160" y="116" width="15.5" height="15.5" fill="#df702e"><title>X115 Y10 · 124.56 mW</title></rect>
+<rect x="160" y="132" width="15.5" height="15.5" fill="#aa2341"><title>X115 Y15 · 244.37 mW</title></rect>
+<rect x="176" y="116" width="15.5" height="15.5" fill="#edb44d"><title>X120 Y10 · 98.36 mW</title></rect>
+<rect x="176" y="132" width="15.5" height="15.5" fill="#aa2341"><title>X120 Y15 · 275.94 mW</title></rect>
+<rect x="192" y="116" width="15.5" height="15.5" fill="#edb44d"><title>X125 Y10 · 99.00 mW</title></rect>
+<rect x="192" y="132" width="15.5" height="15.5" fill="#aa2341"><title>X125 Y15 · 248.66 mW</title></rect>
+<rect x="208" y="116" width="15.5" height="15.5" fill="#df702e"><title>X130 Y10 · 103.92 mW</title></rect>
+<rect x="208" y="132" width="15.5" height="15.5" fill="#aa2341"><title>X130 Y15 · 275.16 mW</title></rect>
+<rect x="224" y="116" width="15.5" height="15.5" fill="#edb44d"><title>X135 Y10 · 76.36 mW</title></rect>
+<rect x="224" y="132" width="15.5" height="15.5" fill="#aa2341"><title>X135 Y15 · 275.78 mW</title></rect>
+<rect x="224" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X135 Y20 · 1.26 mW</title></rect>
+<rect x="224" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X135 Y25 · 0.24 mW</title></rect>
+<rect x="224" y="180" width="15.5" height="15.5" fill="#dde7ed"><title>X135 Y30 · 0.04 mW</title></rect>
+<rect x="240" y="116" width="15.5" height="15.5" fill="#408caa"><title>X140 Y10 · 12.13 mW</title></rect>
+<rect x="240" y="132" width="15.5" height="15.5" fill="#df702e"><title>X140 Y15 · 149.62 mW</title></rect>
+<rect x="240" y="148" width="15.5" height="15.5" fill="#408caa"><title>X140 Y20 · 42.80 mW</title></rect>
+<rect x="240" y="164" width="15.5" height="15.5" fill="#408caa"><title>X140 Y25 · 10.11 mW</title></rect>
+<rect x="240" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X140 Y30 · 1.55 mW</title></rect>
+<rect x="256" y="116" width="15.5" height="15.5" fill="#dde7ed"><title>X145 Y10 · 0.03 mW</title></rect>
+<rect x="256" y="132" width="15.5" height="15.5" fill="#408caa"><title>X145 Y15 · 31.79 mW</title></rect>
+<rect x="256" y="148" width="15.5" height="15.5" fill="#408caa"><title>X145 Y20 · 34.83 mW</title></rect>
+<rect x="256" y="164" width="15.5" height="15.5" fill="#408caa"><title>X145 Y25 · 18.62 mW</title></rect>
+<rect x="256" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X145 Y30 · 7.74 mW</title></rect>
+<rect x="272" y="116" width="15.5" height="15.5" fill="#dde7ed"><title>X150 Y10 · 0.14 mW</title></rect>
+<rect x="272" y="132" width="15.5" height="15.5" fill="#90c6d6"><title>X150 Y15 · 5.19 mW</title></rect>
+<rect x="272" y="148" width="15.5" height="15.5" fill="#408caa"><title>X150 Y20 · 39.03 mW</title></rect>
+<rect x="272" y="164" width="15.5" height="15.5" fill="#408caa"><title>X150 Y25 · 29.08 mW</title></rect>
+<rect x="272" y="180" width="15.5" height="15.5" fill="#408caa"><title>X150 Y30 · 15.61 mW</title></rect>
+<rect x="288" y="148" width="15.5" height="15.5" fill="#408caa"><title>X155 Y20 · 29.56 mW</title></rect>
+<rect x="288" y="164" width="15.5" height="15.5" fill="#408caa"><title>X155 Y25 · 35.18 mW</title></rect>
+<rect x="288" y="180" width="15.5" height="15.5" fill="#408caa"><title>X155 Y30 · 22.20 mW</title></rect>
+<rect x="304" y="148" width="15.5" height="15.5" fill="#408caa"><title>X160 Y20 · 22.91 mW</title></rect>
+<rect x="304" y="164" width="15.5" height="15.5" fill="#408caa"><title>X160 Y25 · 36.05 mW</title></rect>
+<rect x="304" y="180" width="15.5" height="15.5" fill="#408caa"><title>X160 Y30 · 25.43 mW</title></rect>
+<rect x="320" y="148" width="15.5" height="15.5" fill="#408caa"><title>X165 Y20 · 21.60 mW</title></rect>
+<rect x="320" y="164" width="15.5" height="15.5" fill="#408caa"><title>X165 Y25 · 35.51 mW</title></rect>
+<rect x="320" y="180" width="15.5" height="15.5" fill="#408caa"><title>X165 Y30 · 26.51 mW</title></rect>
+<rect x="336" y="148" width="15.5" height="15.5" fill="#408caa"><title>X170 Y20 · 21.12 mW</title></rect>
+<rect x="336" y="164" width="15.5" height="15.5" fill="#408caa"><title>X170 Y25 · 34.92 mW</title></rect>
+<rect x="336" y="180" width="15.5" height="15.5" fill="#408caa"><title>X170 Y30 · 26.76 mW</title></rect>
+<rect x="352" y="148" width="15.5" height="15.5" fill="#408caa"><title>X175 Y20 · 20.93 mW</title></rect>
+<rect x="352" y="164" width="15.5" height="15.5" fill="#408caa"><title>X175 Y25 · 34.81 mW</title></rect>
+<rect x="352" y="180" width="15.5" height="15.5" fill="#408caa"><title>X175 Y30 · 27.06 mW</title></rect>
+<rect x="368" y="148" width="15.5" height="15.5" fill="#408caa"><title>X180 Y20 · 20.83 mW</title></rect>
+<rect x="368" y="164" width="15.5" height="15.5" fill="#408caa"><title>X180 Y25 · 34.76 mW</title></rect>
+<rect x="368" y="180" width="15.5" height="15.5" fill="#408caa"><title>X180 Y30 · 27.20 mW</title></rect>
+<rect x="384" y="148" width="15.5" height="15.5" fill="#408caa"><title>X185 Y20 · 20.72 mW</title></rect>
+<rect x="384" y="164" width="15.5" height="15.5" fill="#408caa"><title>X185 Y25 · 34.56 mW</title></rect>
+<rect x="384" y="180" width="15.5" height="15.5" fill="#408caa"><title>X185 Y30 · 27.29 mW</title></rect>
+<rect x="400" y="148" width="15.5" height="15.5" fill="#408caa"><title>X190 Y20 · 20.59 mW</title></rect>
+<rect x="400" y="164" width="15.5" height="15.5" fill="#408caa"><title>X190 Y25 · 34.28 mW</title></rect>
+<rect x="400" y="180" width="15.5" height="15.5" fill="#408caa"><title>X190 Y30 · 27.24 mW</title></rect>
+<rect x="416" y="148" width="15.5" height="15.5" fill="#408caa"><title>X195 Y20 · 20.46 mW</title></rect>
+<rect x="416" y="164" width="15.5" height="15.5" fill="#408caa"><title>X195 Y25 · 34.20 mW</title></rect>
+<rect x="416" y="180" width="15.5" height="15.5" fill="#408caa"><title>X195 Y30 · 27.45 mW</title></rect>
+<rect x="432" y="148" width="15.5" height="15.5" fill="#408caa"><title>X200 Y20 · 20.18 mW</title></rect>
+<rect x="432" y="164" width="15.5" height="15.5" fill="#408caa"><title>X200 Y25 · 34.13 mW</title></rect>
+<rect x="432" y="180" width="15.5" height="15.5" fill="#408caa"><title>X200 Y30 · 27.81 mW</title></rect>
+<rect x="448" y="148" width="15.5" height="15.5" fill="#408caa"><title>X205 Y20 · 19.28 mW</title></rect>
+<rect x="448" y="164" width="15.5" height="15.5" fill="#408caa"><title>X205 Y25 · 33.89 mW</title></rect>
+<rect x="448" y="180" width="15.5" height="15.5" fill="#408caa"><title>X205 Y30 · 29.11 mW</title></rect>
+<rect x="464" y="148" width="15.5" height="15.5" fill="#408caa"><title>X210 Y20 · 16.57 mW</title></rect>
+<rect x="464" y="164" width="15.5" height="15.5" fill="#408caa"><title>X210 Y25 · 32.83 mW</title></rect>
+<rect x="464" y="180" width="15.5" height="15.5" fill="#408caa"><title>X210 Y30 · 35.33 mW</title></rect>
+<rect x="480" y="148" width="15.5" height="15.5" fill="#408caa"><title>X215 Y20 · 10.63 mW</title></rect>
+<rect x="480" y="164" width="15.5" height="15.5" fill="#408caa"><title>X215 Y25 · 29.53 mW</title></rect>
+<rect x="480" y="180" width="15.5" height="15.5" fill="#edb44d"><title>X215 Y30 · 51.82 mW</title></rect>
+<rect x="480" y="196" width="15.5" height="15.5" fill="#408caa"><title>X215 Y35 · 20.31 mW</title></rect>
+<rect x="480" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X215 Y40 · 8.02 mW</title></rect>
+<rect x="480" y="228" width="15.5" height="15.5" fill="#90c6d6"><title>X215 Y45 · 1.52 mW</title></rect>
+<rect x="496" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X220 Y20 · 3.29 mW</title></rect>
+<rect x="496" y="164" width="15.5" height="15.5" fill="#408caa"><title>X220 Y25 · 27.75 mW</title></rect>
+<rect x="496" y="180" width="15.5" height="15.5" fill="#edb44d"><title>X220 Y30 · 53.65 mW</title></rect>
+<rect x="496" y="196" width="15.5" height="15.5" fill="#408caa"><title>X220 Y35 · 25.91 mW</title></rect>
+<rect x="496" y="212" width="15.5" height="15.5" fill="#408caa"><title>X220 Y40 · 20.06 mW</title></rect>
+<rect x="496" y="228" width="15.5" height="15.5" fill="#90c6d6"><title>X220 Y45 · 8.31 mW</title></rect>
+<rect x="512" y="148" width="15.5" height="15.5" fill="#dde7ed"><title>X225 Y20 · 0.09 mW</title></rect>
+<rect x="512" y="164" width="15.5" height="15.5" fill="#408caa"><title>X225 Y25 · 13.71 mW</title></rect>
+<rect x="512" y="180" width="15.5" height="15.5" fill="#edb44d"><title>X225 Y30 · 92.53 mW</title></rect>
+<rect x="512" y="196" width="15.5" height="15.5" fill="#408caa"><title>X225 Y35 · 49.18 mW</title></rect>
+<rect x="512" y="212" width="15.5" height="15.5" fill="#edb44d"><title>X225 Y40 · 58.34 mW</title></rect>
+<rect x="512" y="228" width="15.5" height="15.5" fill="#408caa"><title>X225 Y45 · 35.13 mW</title></rect>
+<rect x="512" y="244" width="15.5" height="15.5" fill="#408caa"><title>X225 Y50 · 12.15 mW</title></rect>
+<rect x="512" y="260" width="15.5" height="15.5" fill="#dde7ed"><title>X225 Y55 · 0.53 mW</title></rect>
+<rect x="528" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X230 Y30 · 8.66 mW</title></rect>
+<rect x="528" y="196" width="15.5" height="15.5" fill="#408caa"><title>X230 Y35 · 19.69 mW</title></rect>
+<rect x="528" y="212" width="15.5" height="15.5" fill="#408caa"><title>X230 Y40 · 48.24 mW</title></rect>
+<rect x="528" y="228" width="15.5" height="15.5" fill="#edb44d"><title>X230 Y45 · 58.37 mW</title></rect>
+<rect x="528" y="244" width="15.5" height="15.5" fill="#edb44d"><title>X230 Y50 · 55.98 mW</title></rect>
+<rect x="528" y="260" width="15.5" height="15.5" fill="#edb44d"><title>X230 Y55 · 72.99 mW</title></rect>
+<rect x="544" y="180" width="15.5" height="15.5" fill="#dde7ed"><title>X235 Y30 · 0.08 mW</title></rect>
+<rect x="544" y="196" width="15.5" height="15.5" fill="#90c6d6"><title>X235 Y35 · 2.03 mW</title></rect>
+<rect x="544" y="212" width="15.5" height="15.5" fill="#408caa"><title>X235 Y40 · 19.34 mW</title></rect>
+<rect x="544" y="228" width="15.5" height="15.5" fill="#408caa"><title>X235 Y45 · 43.88 mW</title></rect>
+<rect x="544" y="244" width="15.5" height="15.5" fill="#408caa"><title>X235 Y50 · 28.35 mW</title></rect>
+<rect x="544" y="260" width="15.5" height="15.5" fill="#90c6d6"><title>X235 Y55 · 2.78 mW</title></rect>
+<rect x="560" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X240 Y40 · 4.77 mW</title></rect>
+<rect x="560" y="228" width="15.5" height="15.5" fill="#408caa"><title>X240 Y45 · 16.83 mW</title></rect>
+<rect x="560" y="244" width="15.5" height="15.5" fill="#408caa"><title>X240 Y50 · 37.39 mW</title></rect>
+<rect x="560" y="260" width="15.5" height="15.5" fill="#90c6d6"><title>X240 Y55 · 4.23 mW</title></rect>
+<rect x="576" y="212" width="15.5" height="15.5" fill="#dde7ed"><title>X245 Y40 · 0.36 mW</title></rect>
+<rect x="576" y="228" width="15.5" height="15.5" fill="#90c6d6"><title>X245 Y45 · 2.44 mW</title></rect>
+<rect x="576" y="244" width="15.5" height="15.5" fill="#90c6d6"><title>X245 Y50 · 4.32 mW</title></rect>
+<rect x="576" y="260" width="15.5" height="15.5" fill="#dde7ed"><title>X245 Y55 · 0.44 mW</title></rect>
+<rect x="592" y="260" width="15.5" height="15.5" fill="#dde7ed"><title>X250 Y55 · 0.00 mW</title></rect>
+<circle cx="184" cy="140" r="5" fill="none" stroke="#102f46" stroke-width="4"/><circle cx="184" cy="140" r="5" fill="none" stroke="white" stroke-width="2"/></g>
+<g transform="translate(40 528)"><rect width="668" height="302" rx="14" fill="white"/><text x="24" y="37" font-size="21" font-weight="700">HV_RET   /   J10 to R5   /   20 A</text><text x="642" y="37" text-anchor="end" font-size="16">122 mW at (75, 30)</text>
+<text x="48" y="73" text-anchor="middle">0</text>
+<text x="112" y="73" text-anchor="middle">20</text>
+<text x="176" y="73" text-anchor="middle">40</text>
+<text x="240" y="73" text-anchor="middle">60</text>
+<text x="304" y="73" text-anchor="middle">80</text>
+<text x="368" y="73" text-anchor="middle">100</text>
+<text x="432" y="73" text-anchor="middle">120</text>
+<text x="496" y="73" text-anchor="middle">140</text>
+<text x="560" y="73" text-anchor="middle">160</text>
+<text x="624" y="73" text-anchor="middle">180</text>
+<text x="37" y="89" text-anchor="end">0</text>
+<text x="37" y="137" text-anchor="end">15</text>
+<text x="37" y="185" text-anchor="end">30</text>
+<text x="37" y="233" text-anchor="end">45</text>
+<text x="37" y="281" text-anchor="end">60</text>
+<rect x="48" y="84" width="576" height="192" fill="#f4f7fa"/><rect x="64" y="116" width="15.5" height="15.5" fill="#dde7ed"><title>X5 Y10 · 0.00 mW</title></rect>
+<rect x="64" y="132" width="15.5" height="15.5" fill="#dde7ed"><title>X5 Y15 · 0.01 mW</title></rect>
+<rect x="64" y="148" width="15.5" height="15.5" fill="#dde7ed"><title>X5 Y20 · 0.01 mW</title></rect>
+<rect x="64" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X5 Y25 · 0.03 mW</title></rect>
+<rect x="64" y="180" width="15.5" height="15.5" fill="#dde7ed"><title>X5 Y30 · 0.01 mW</title></rect>
+<rect x="64" y="196" width="15.5" height="15.5" fill="#dde7ed"><title>X5 Y35 · 0.00 mW</title></rect>
+<rect x="80" y="116" width="15.5" height="15.5" fill="#dde7ed"><title>X10 Y10 · 0.01 mW</title></rect>
+<rect x="80" y="132" width="15.5" height="15.5" fill="#dde7ed"><title>X10 Y15 · 0.04 mW</title></rect>
+<rect x="80" y="148" width="15.5" height="15.5" fill="#dde7ed"><title>X10 Y20 · 0.12 mW</title></rect>
+<rect x="80" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X10 Y25 · 0.11 mW</title></rect>
+<rect x="80" y="180" width="15.5" height="15.5" fill="#dde7ed"><title>X10 Y30 · 0.06 mW</title></rect>
+<rect x="80" y="196" width="15.5" height="15.5" fill="#dde7ed"><title>X10 Y35 · 0.03 mW</title></rect>
+<rect x="80" y="212" width="15.5" height="15.5" fill="#dde7ed"><title>X10 Y40 · 0.00 mW</title></rect>
+<rect x="96" y="116" width="15.5" height="15.5" fill="#dde7ed"><title>X15 Y10 · 0.06 mW</title></rect>
+<rect x="96" y="132" width="15.5" height="15.5" fill="#dde7ed"><title>X15 Y15 · 0.13 mW</title></rect>
+<rect x="96" y="148" width="15.5" height="15.5" fill="#dde7ed"><title>X15 Y20 · 0.20 mW</title></rect>
+<rect x="96" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X15 Y25 · 0.35 mW</title></rect>
+<rect x="96" y="180" width="15.5" height="15.5" fill="#dde7ed"><title>X15 Y30 · 0.36 mW</title></rect>
+<rect x="96" y="196" width="15.5" height="15.5" fill="#dde7ed"><title>X15 Y35 · 0.09 mW</title></rect>
+<rect x="96" y="212" width="15.5" height="15.5" fill="#dde7ed"><title>X15 Y40 · 0.00 mW</title></rect>
+<rect x="112" y="116" width="15.5" height="15.5" fill="#dde7ed"><title>X20 Y10 · 0.23 mW</title></rect>
+<rect x="112" y="132" width="15.5" height="15.5" fill="#dde7ed"><title>X20 Y15 · 0.43 mW</title></rect>
+<rect x="112" y="148" width="15.5" height="15.5" fill="#dde7ed"><title>X20 Y20 · 0.21 mW</title></rect>
+<rect x="112" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X20 Y25 · 0.02 mW</title></rect>
+<rect x="112" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X20 Y30 · 1.40 mW</title></rect>
+<rect x="112" y="196" width="15.5" height="15.5" fill="#dde7ed"><title>X20 Y35 · 0.25 mW</title></rect>
+<rect x="128" y="116" width="15.5" height="15.5" fill="#90c6d6"><title>X25 Y10 · 1.08 mW</title></rect>
+<rect x="128" y="132" width="15.5" height="15.5" fill="#90c6d6"><title>X25 Y15 · 2.18 mW</title></rect>
+<rect x="128" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X25 Y20 · 2.72 mW</title></rect>
+<rect x="128" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X25 Y25 · 3.02 mW</title></rect>
+<rect x="128" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X25 Y30 · 3.08 mW</title></rect>
+<rect x="128" y="196" width="15.5" height="15.5" fill="#dde7ed"><title>X25 Y35 · 0.00 mW</title></rect>
+<rect x="144" y="116" width="15.5" height="15.5" fill="#90c6d6"><title>X30 Y10 · 6.45 mW</title></rect>
+<rect x="144" y="132" width="15.5" height="15.5" fill="#408caa"><title>X30 Y15 · 12.01 mW</title></rect>
+<rect x="144" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X30 Y20 · 9.49 mW</title></rect>
+<rect x="144" y="164" width="15.5" height="15.5" fill="#408caa"><title>X30 Y25 · 10.50 mW</title></rect>
+<rect x="144" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X30 Y30 · 9.89 mW</title></rect>
+<rect x="144" y="196" width="15.5" height="15.5" fill="#90c6d6"><title>X30 Y35 · 4.31 mW</title></rect>
+<rect x="144" y="212" width="15.5" height="15.5" fill="#dde7ed"><title>X30 Y40 · 0.02 mW</title></rect>
+<rect x="160" y="116" width="15.5" height="15.5" fill="#408caa"><title>X35 Y10 · 19.16 mW</title></rect>
+<rect x="160" y="132" width="15.5" height="15.5" fill="#408caa"><title>X35 Y15 · 41.82 mW</title></rect>
+<rect x="160" y="148" width="15.5" height="15.5" fill="#408caa"><title>X35 Y20 · 18.45 mW</title></rect>
+<rect x="160" y="164" width="15.5" height="15.5" fill="#408caa"><title>X35 Y25 · 20.44 mW</title></rect>
+<rect x="160" y="180" width="15.5" height="15.5" fill="#408caa"><title>X35 Y30 · 32.77 mW</title></rect>
+<rect x="160" y="196" width="15.5" height="15.5" fill="#408caa"><title>X35 Y35 · 13.92 mW</title></rect>
+<rect x="160" y="212" width="15.5" height="15.5" fill="#dde7ed"><title>X35 Y40 · 0.24 mW</title></rect>
+<rect x="176" y="116" width="15.5" height="15.5" fill="#dde7ed"><title>X40 Y10 · 0.28 mW</title></rect>
+<rect x="176" y="132" width="15.5" height="15.5" fill="#90c6d6"><title>X40 Y15 · 3.79 mW</title></rect>
+<rect x="176" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X40 Y20 · 3.92 mW</title></rect>
+<rect x="176" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X40 Y25 · 6.95 mW</title></rect>
+<rect x="176" y="180" width="15.5" height="15.5" fill="#edb44d"><title>X40 Y30 · 60.79 mW</title></rect>
+<rect x="176" y="196" width="15.5" height="15.5" fill="#408caa"><title>X40 Y35 · 29.98 mW</title></rect>
+<rect x="176" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X40 Y40 · 1.13 mW</title></rect>
+<rect x="192" y="116" width="15.5" height="15.5" fill="#dde7ed"><title>X45 Y10 · 0.02 mW</title></rect>
+<rect x="192" y="132" width="15.5" height="15.5" fill="#dde7ed"><title>X45 Y15 · 0.31 mW</title></rect>
+<rect x="192" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X45 Y20 · 2.66 mW</title></rect>
+<rect x="192" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X45 Y25 · 5.63 mW</title></rect>
+<rect x="192" y="180" width="15.5" height="15.5" fill="#408caa"><title>X45 Y30 · 13.70 mW</title></rect>
+<rect x="192" y="196" width="15.5" height="15.5" fill="#408caa"><title>X45 Y35 · 13.34 mW</title></rect>
+<rect x="192" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X45 Y40 · 1.71 mW</title></rect>
+<rect x="208" y="116" width="15.5" height="15.5" fill="#dde7ed"><title>X50 Y10 · 0.17 mW</title></rect>
+<rect x="208" y="132" width="15.5" height="15.5" fill="#dde7ed"><title>X50 Y15 · 0.76 mW</title></rect>
+<rect x="208" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X50 Y20 · 2.02 mW</title></rect>
+<rect x="208" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X50 Y25 · 3.16 mW</title></rect>
+<rect x="208" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X50 Y30 · 7.97 mW</title></rect>
+<rect x="208" y="196" width="15.5" height="15.5" fill="#408caa"><title>X50 Y35 · 24.26 mW</title></rect>
+<rect x="208" y="212" width="15.5" height="15.5" fill="#dde7ed"><title>X50 Y40 · 0.50 mW</title></rect>
+<rect x="224" y="116" width="15.5" height="15.5" fill="#dde7ed"><title>X55 Y10 · 0.27 mW</title></rect>
+<rect x="224" y="132" width="15.5" height="15.5" fill="#90c6d6"><title>X55 Y15 · 1.56 mW</title></rect>
+<rect x="224" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X55 Y20 · 2.85 mW</title></rect>
+<rect x="224" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X55 Y25 · 1.14 mW</title></rect>
+<rect x="224" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X55 Y30 · 5.97 mW</title></rect>
+<rect x="224" y="196" width="15.5" height="15.5" fill="#edb44d"><title>X55 Y35 · 56.15 mW</title></rect>
+<rect x="240" y="116" width="15.5" height="15.5" fill="#dde7ed"><title>X60 Y10 · 0.19 mW</title></rect>
+<rect x="240" y="132" width="15.5" height="15.5" fill="#90c6d6"><title>X60 Y15 · 1.90 mW</title></rect>
+<rect x="240" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X60 Y20 · 3.88 mW</title></rect>
+<rect x="240" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X60 Y25 · 0.18 mW</title></rect>
+<rect x="240" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X60 Y30 · 2.77 mW</title></rect>
+<rect x="240" y="196" width="15.5" height="15.5" fill="#edb44d"><title>X60 Y35 · 58.83 mW</title></rect>
+<rect x="256" y="116" width="15.5" height="15.5" fill="#dde7ed"><title>X65 Y10 · 0.07 mW</title></rect>
+<rect x="256" y="132" width="15.5" height="15.5" fill="#dde7ed"><title>X65 Y15 · 1.00 mW</title></rect>
+<rect x="256" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X65 Y20 · 2.53 mW</title></rect>
+<rect x="256" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X65 Y25 · 4.66 mW</title></rect>
+<rect x="256" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X65 Y30 · 8.06 mW</title></rect>
+<rect x="256" y="196" width="15.5" height="15.5" fill="#edb44d"><title>X65 Y35 · 62.05 mW</title></rect>
+<rect x="272" y="132" width="15.5" height="15.5" fill="#dde7ed"><title>X70 Y15 · 0.27 mW</title></rect>
+<rect x="272" y="148" width="15.5" height="15.5" fill="#dde7ed"><title>X70 Y20 · 0.65 mW</title></rect>
+<rect x="272" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X70 Y25 · 2.12 mW</title></rect>
+<rect x="272" y="180" width="15.5" height="15.5" fill="#edb44d"><title>X70 Y30 · 81.12 mW</title></rect>
+<rect x="272" y="196" width="15.5" height="15.5" fill="#edb44d"><title>X70 Y35 · 65.48 mW</title></rect>
+<rect x="288" y="132" width="15.5" height="15.5" fill="#dde7ed"><title>X75 Y15 · 0.00 mW</title></rect>
+<rect x="288" y="148" width="15.5" height="15.5" fill="#dde7ed"><title>X75 Y20 · 0.04 mW</title></rect>
+<rect x="288" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X75 Y25 · 0.01 mW</title></rect>
+<rect x="288" y="180" width="15.5" height="15.5" fill="#df702e"><title>X75 Y30 · 121.75 mW</title></rect>
+<rect x="288" y="196" width="15.5" height="15.5" fill="#edb44d"><title>X75 Y35 · 69.41 mW</title></rect>
+<rect x="304" y="180" width="15.5" height="15.5" fill="#408caa"><title>X80 Y30 · 39.05 mW</title></rect>
+<rect x="304" y="196" width="15.5" height="15.5" fill="#edb44d"><title>X80 Y35 · 88.72 mW</title></rect>
+<rect x="320" y="180" width="15.5" height="15.5" fill="#408caa"><title>X85 Y30 · 27.64 mW</title></rect>
+<rect x="320" y="196" width="15.5" height="15.5" fill="#edb44d"><title>X85 Y35 · 51.80 mW</title></rect>
+<rect x="336" y="180" width="15.5" height="15.5" fill="#408caa"><title>X90 Y30 · 37.06 mW</title></rect>
+<rect x="336" y="196" width="15.5" height="15.5" fill="#edb44d"><title>X90 Y35 · 69.99 mW</title></rect>
+<rect x="352" y="180" width="15.5" height="15.5" fill="#408caa"><title>X95 Y30 · 30.49 mW</title></rect>
+<rect x="352" y="196" width="15.5" height="15.5" fill="#edb44d"><title>X95 Y35 · 91.29 mW</title></rect>
+<rect x="368" y="180" width="15.5" height="15.5" fill="#408caa"><title>X100 Y30 · 24.15 mW</title></rect>
+<rect x="368" y="196" width="15.5" height="15.5" fill="#edb44d"><title>X100 Y35 · 95.58 mW</title></rect>
+<rect x="384" y="180" width="15.5" height="15.5" fill="#408caa"><title>X105 Y30 · 21.50 mW</title></rect>
+<rect x="384" y="196" width="15.5" height="15.5" fill="#df702e"><title>X105 Y35 · 101.39 mW</title></rect>
+<rect x="400" y="180" width="15.5" height="15.5" fill="#408caa"><title>X110 Y30 · 21.35 mW</title></rect>
+<rect x="400" y="196" width="15.5" height="15.5" fill="#df702e"><title>X110 Y35 · 101.54 mW</title></rect>
+<rect x="416" y="180" width="15.5" height="15.5" fill="#408caa"><title>X115 Y30 · 20.59 mW</title></rect>
+<rect x="416" y="196" width="15.5" height="15.5" fill="#df702e"><title>X115 Y35 · 102.41 mW</title></rect>
+<rect x="432" y="180" width="15.5" height="15.5" fill="#408caa"><title>X120 Y30 · 16.37 mW</title></rect>
+<rect x="432" y="196" width="15.5" height="15.5" fill="#edb44d"><title>X120 Y35 · 77.88 mW</title></rect>
+<rect x="432" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X120 Y40 · 9.17 mW</title></rect>
+<rect x="432" y="228" width="15.5" height="15.5" fill="#dde7ed"><title>X120 Y45 · 0.98 mW</title></rect>
+<rect x="432" y="244" width="15.5" height="15.5" fill="#dde7ed"><title>X120 Y50 · 0.02 mW</title></rect>
+<rect x="448" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X125 Y30 · 9.31 mW</title></rect>
+<rect x="448" y="196" width="15.5" height="15.5" fill="#408caa"><title>X125 Y35 · 18.08 mW</title></rect>
+<rect x="448" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X125 Y40 · 8.32 mW</title></rect>
+<rect x="448" y="228" width="15.5" height="15.5" fill="#90c6d6"><title>X125 Y45 · 2.95 mW</title></rect>
+<rect x="448" y="244" width="15.5" height="15.5" fill="#dde7ed"><title>X125 Y50 · 0.21 mW</title></rect>
+<rect x="464" y="84" width="15.5" height="15.5" fill="#dde7ed"><title>X130 Y0 · 0.36 mW</title></rect>
+<rect x="464" y="100" width="15.5" height="15.5" fill="#90c6d6"><title>X130 Y5 · 2.45 mW</title></rect>
+<rect x="464" y="116" width="15.5" height="15.5" fill="#90c6d6"><title>X130 Y10 · 6.40 mW</title></rect>
+<rect x="464" y="132" width="15.5" height="15.5" fill="#dde7ed"><title>X130 Y15 · 0.74 mW</title></rect>
+<rect x="464" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X130 Y30 · 9.22 mW</title></rect>
+<rect x="464" y="196" width="15.5" height="15.5" fill="#408caa"><title>X130 Y35 · 12.29 mW</title></rect>
+<rect x="464" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X130 Y40 · 6.93 mW</title></rect>
+<rect x="464" y="228" width="15.5" height="15.5" fill="#90c6d6"><title>X130 Y45 · 4.44 mW</title></rect>
+<rect x="464" y="244" width="15.5" height="15.5" fill="#dde7ed"><title>X130 Y50 · 0.40 mW</title></rect>
+<rect x="480" y="84" width="15.5" height="15.5" fill="#90c6d6"><title>X135 Y0 · 3.30 mW</title></rect>
+<rect x="480" y="100" width="15.5" height="15.5" fill="#90c6d6"><title>X135 Y5 · 8.39 mW</title></rect>
+<rect x="480" y="116" width="15.5" height="15.5" fill="#408caa"><title>X135 Y10 · 23.93 mW</title></rect>
+<rect x="480" y="132" width="15.5" height="15.5" fill="#408caa"><title>X135 Y15 · 23.45 mW</title></rect>
+<rect x="480" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X135 Y20 · 2.90 mW</title></rect>
+<rect x="480" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X135 Y25 · 2.94 mW</title></rect>
+<rect x="480" y="180" width="15.5" height="15.5" fill="#408caa"><title>X135 Y30 · 22.74 mW</title></rect>
+<rect x="480" y="196" width="15.5" height="15.5" fill="#408caa"><title>X135 Y35 · 10.30 mW</title></rect>
+<rect x="480" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X135 Y40 · 5.25 mW</title></rect>
+<rect x="480" y="228" width="15.5" height="15.5" fill="#90c6d6"><title>X135 Y45 · 4.57 mW</title></rect>
+<rect x="480" y="244" width="15.5" height="15.5" fill="#dde7ed"><title>X135 Y50 · 0.44 mW</title></rect>
+<rect x="496" y="84" width="15.5" height="15.5" fill="#90c6d6"><title>X140 Y0 · 8.86 mW</title></rect>
+<rect x="496" y="100" width="15.5" height="15.5" fill="#90c6d6"><title>X140 Y5 · 1.21 mW</title></rect>
+<rect x="496" y="116" width="15.5" height="15.5" fill="#408caa"><title>X140 Y10 · 17.54 mW</title></rect>
+<rect x="496" y="132" width="15.5" height="15.5" fill="#408caa"><title>X140 Y15 · 38.08 mW</title></rect>
+<rect x="496" y="148" width="15.5" height="15.5" fill="#408caa"><title>X140 Y20 · 21.20 mW</title></rect>
+<rect x="496" y="164" width="15.5" height="15.5" fill="#408caa"><title>X140 Y25 · 18.64 mW</title></rect>
+<rect x="496" y="180" width="15.5" height="15.5" fill="#408caa"><title>X140 Y30 · 22.33 mW</title></rect>
+<rect x="496" y="196" width="15.5" height="15.5" fill="#90c6d6"><title>X140 Y35 · 3.25 mW</title></rect>
+<rect x="496" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X140 Y40 · 3.98 mW</title></rect>
+<rect x="496" y="228" width="15.5" height="15.5" fill="#90c6d6"><title>X140 Y45 · 4.20 mW</title></rect>
+<rect x="496" y="244" width="15.5" height="15.5" fill="#dde7ed"><title>X140 Y50 · 0.41 mW</title></rect>
+<rect x="512" y="84" width="15.5" height="15.5" fill="#408caa"><title>X145 Y0 · 13.15 mW</title></rect>
+<rect x="512" y="132" width="15.5" height="15.5" fill="#90c6d6"><title>X145 Y15 · 6.80 mW</title></rect>
+<rect x="512" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X145 Y20 · 7.21 mW</title></rect>
+<rect x="512" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X145 Y25 · 5.38 mW</title></rect>
+<rect x="512" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X145 Y30 · 1.52 mW</title></rect>
+<rect x="512" y="196" width="15.5" height="15.5" fill="#dde7ed"><title>X145 Y35 · 0.35 mW</title></rect>
+<rect x="512" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X145 Y40 · 5.90 mW</title></rect>
+<rect x="512" y="228" width="15.5" height="15.5" fill="#90c6d6"><title>X145 Y45 · 3.56 mW</title></rect>
+<rect x="512" y="244" width="15.5" height="15.5" fill="#dde7ed"><title>X145 Y50 · 0.32 mW</title></rect>
+<rect x="528" y="84" width="15.5" height="15.5" fill="#90c6d6"><title>X150 Y0 · 4.02 mW</title></rect>
+<rect x="528" y="100" width="15.5" height="15.5" fill="#90c6d6"><title>X150 Y5 · 1.47 mW</title></rect>
+<rect x="528" y="116" width="15.5" height="15.5" fill="#dde7ed"><title>X150 Y10 · 0.95 mW</title></rect>
+<rect x="528" y="132" width="15.5" height="15.5" fill="#90c6d6"><title>X150 Y15 · 1.60 mW</title></rect>
+<rect x="528" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X150 Y20 · 3.20 mW</title></rect>
+<rect x="528" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X150 Y25 · 3.13 mW</title></rect>
+<rect x="528" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X150 Y30 · 2.84 mW</title></rect>
+<rect x="528" y="196" width="15.5" height="15.5" fill="#90c6d6"><title>X150 Y35 · 4.39 mW</title></rect>
+<rect x="528" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X150 Y40 · 3.40 mW</title></rect>
+<rect x="528" y="228" width="15.5" height="15.5" fill="#90c6d6"><title>X150 Y45 · 2.04 mW</title></rect>
+<rect x="528" y="244" width="15.5" height="15.5" fill="#dde7ed"><title>X150 Y50 · 0.17 mW</title></rect>
+<rect x="544" y="84" width="15.5" height="15.5" fill="#dde7ed"><title>X155 Y0 · 0.35 mW</title></rect>
+<rect x="544" y="100" width="15.5" height="15.5" fill="#dde7ed"><title>X155 Y5 · 0.83 mW</title></rect>
+<rect x="544" y="116" width="15.5" height="15.5" fill="#90c6d6"><title>X155 Y10 · 1.16 mW</title></rect>
+<rect x="544" y="132" width="15.5" height="15.5" fill="#90c6d6"><title>X155 Y15 · 1.73 mW</title></rect>
+<rect x="544" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X155 Y20 · 2.85 mW</title></rect>
+<rect x="544" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X155 Y25 · 3.61 mW</title></rect>
+<rect x="544" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X155 Y30 · 1.81 mW</title></rect>
+<rect x="544" y="196" width="15.5" height="15.5" fill="#90c6d6"><title>X155 Y35 · 1.46 mW</title></rect>
+<rect x="544" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X155 Y40 · 1.35 mW</title></rect>
+<rect x="544" y="228" width="15.5" height="15.5" fill="#90c6d6"><title>X155 Y45 · 1.00 mW</title></rect>
+<rect x="544" y="244" width="15.5" height="15.5" fill="#dde7ed"><title>X155 Y50 · 0.02 mW</title></rect>
+<rect x="560" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X160 Y25 · 0.75 mW</title></rect>
+<rect x="560" y="180" width="15.5" height="15.5" fill="#dde7ed"><title>X160 Y30 · 0.63 mW</title></rect>
+<rect x="560" y="196" width="15.5" height="15.5" fill="#dde7ed"><title>X160 Y35 · 0.45 mW</title></rect>
+<rect x="560" y="212" width="15.5" height="15.5" fill="#dde7ed"><title>X160 Y40 · 0.46 mW</title></rect>
+<rect x="560" y="228" width="15.5" height="15.5" fill="#dde7ed"><title>X160 Y45 · 0.27 mW</title></rect>
+<rect x="576" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X165 Y25 · 0.09 mW</title></rect>
+<rect x="576" y="180" width="15.5" height="15.5" fill="#dde7ed"><title>X165 Y30 · 0.13 mW</title></rect>
+<rect x="576" y="196" width="15.5" height="15.5" fill="#dde7ed"><title>X165 Y35 · 0.11 mW</title></rect>
+<rect x="576" y="212" width="15.5" height="15.5" fill="#dde7ed"><title>X165 Y40 · 0.10 mW</title></rect>
+<rect x="576" y="228" width="15.5" height="15.5" fill="#dde7ed"><title>X165 Y45 · 0.05 mW</title></rect>
+<rect x="592" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X170 Y25 · 0.02 mW</title></rect>
+<rect x="592" y="180" width="15.5" height="15.5" fill="#dde7ed"><title>X170 Y30 · 0.03 mW</title></rect>
+<rect x="592" y="196" width="15.5" height="15.5" fill="#dde7ed"><title>X170 Y35 · 0.02 mW</title></rect>
+<rect x="592" y="212" width="15.5" height="15.5" fill="#dde7ed"><title>X170 Y40 · 0.02 mW</title></rect>
+<rect x="592" y="228" width="15.5" height="15.5" fill="#dde7ed"><title>X170 Y45 · 0.01 mW</title></rect>
+<rect x="608" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X175 Y25 · 0.00 mW</title></rect>
+<rect x="608" y="180" width="15.5" height="15.5" fill="#dde7ed"><title>X175 Y30 · 0.01 mW</title></rect>
+<rect x="608" y="196" width="15.5" height="15.5" fill="#dde7ed"><title>X175 Y35 · 0.01 mW</title></rect>
+<rect x="608" y="212" width="15.5" height="15.5" fill="#dde7ed"><title>X175 Y40 · 0.00 mW</title></rect>
+<rect x="608" y="228" width="15.5" height="15.5" fill="#dde7ed"><title>X175 Y45 · 0.00 mW</title></rect>
+<circle cx="296" cy="188" r="5" fill="none" stroke="#102f46" stroke-width="4"/><circle cx="296" cy="188" r="5" fill="none" stroke="white" stroke-width="2"/></g>
+<g transform="translate(732 528)"><rect width="668" height="302" rx="14" fill="white"/><text x="24" y="37" font-size="21" font-weight="700">BUS_P   /   J8 to Q5   /   20 A</text><text x="642" y="37" text-anchor="end" font-size="16">125 mW at (40, 15)</text>
+<text x="48" y="73" text-anchor="middle">0</text>
+<text x="112" y="73" text-anchor="middle">20</text>
+<text x="176" y="73" text-anchor="middle">40</text>
+<text x="240" y="73" text-anchor="middle">60</text>
+<text x="304" y="73" text-anchor="middle">80</text>
+<text x="368" y="73" text-anchor="middle">100</text>
+<text x="432" y="73" text-anchor="middle">120</text>
+<text x="496" y="73" text-anchor="middle">140</text>
+<text x="560" y="73" text-anchor="middle">160</text>
+<text x="624" y="73" text-anchor="middle">180</text>
+<text x="37" y="89" text-anchor="end">0</text>
+<text x="37" y="137" text-anchor="end">15</text>
+<text x="37" y="185" text-anchor="end">30</text>
+<text x="37" y="233" text-anchor="end">45</text>
+<text x="37" y="281" text-anchor="end">60</text>
+<rect x="48" y="84" width="576" height="192" fill="#f4f7fa"/><rect x="48" y="116" width="15.5" height="15.5" fill="#90c6d6"><title>X0 Y10 · 2.22 mW</title></rect>
+<rect x="48" y="132" width="15.5" height="15.5" fill="#90c6d6"><title>X0 Y15 · 5.22 mW</title></rect>
+<rect x="48" y="148" width="15.5" height="15.5" fill="#408caa"><title>X0 Y20 · 13.61 mW</title></rect>
+<rect x="48" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X0 Y25 · 7.27 mW</title></rect>
+<rect x="48" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X0 Y30 · 2.17 mW</title></rect>
+<rect x="48" y="196" width="15.5" height="15.5" fill="#dde7ed"><title>X0 Y35 · 0.31 mW</title></rect>
+<rect x="48" y="212" width="15.5" height="15.5" fill="#dde7ed"><title>X0 Y40 · 0.00 mW</title></rect>
+<rect x="64" y="84" width="15.5" height="15.5" fill="#edb44d"><title>X5 Y0 · 80.61 mW</title></rect>
+<rect x="64" y="100" width="15.5" height="15.5" fill="#edb44d"><title>X5 Y5 · 98.90 mW</title></rect>
+<rect x="64" y="116" width="15.5" height="15.5" fill="#408caa"><title>X5 Y10 · 22.75 mW</title></rect>
+<rect x="64" y="132" width="15.5" height="15.5" fill="#90c6d6"><title>X5 Y15 · 7.25 mW</title></rect>
+<rect x="64" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X5 Y20 · 3.36 mW</title></rect>
+<rect x="64" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X5 Y25 · 5.50 mW</title></rect>
+<rect x="64" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X5 Y30 · 6.18 mW</title></rect>
+<rect x="64" y="196" width="15.5" height="15.5" fill="#90c6d6"><title>X5 Y35 · 3.46 mW</title></rect>
+<rect x="80" y="84" width="15.5" height="15.5" fill="#90c6d6"><title>X10 Y0 · 3.37 mW</title></rect>
+<rect x="80" y="100" width="15.5" height="15.5" fill="#df702e"><title>X10 Y5 · 111.27 mW</title></rect>
+<rect x="80" y="116" width="15.5" height="15.5" fill="#408caa"><title>X10 Y10 · 26.45 mW</title></rect>
+<rect x="80" y="132" width="15.5" height="15.5" fill="#408caa"><title>X10 Y15 · 13.98 mW</title></rect>
+<rect x="80" y="148" width="15.5" height="15.5" fill="#408caa"><title>X10 Y20 · 17.33 mW</title></rect>
+<rect x="80" y="164" width="15.5" height="15.5" fill="#408caa"><title>X10 Y25 · 17.20 mW</title></rect>
+<rect x="80" y="180" width="15.5" height="15.5" fill="#408caa"><title>X10 Y30 · 21.88 mW</title></rect>
+<rect x="80" y="196" width="15.5" height="15.5" fill="#90c6d6"><title>X10 Y35 · 9.92 mW</title></rect>
+<rect x="80" y="212" width="15.5" height="15.5" fill="#dde7ed"><title>X10 Y40 · 0.35 mW</title></rect>
+<rect x="96" y="100" width="15.5" height="15.5" fill="#dde7ed"><title>X15 Y5 · 0.07 mW</title></rect>
+<rect x="96" y="116" width="15.5" height="15.5" fill="#90c6d6"><title>X15 Y10 · 4.94 mW</title></rect>
+<rect x="96" y="132" width="15.5" height="15.5" fill="#408caa"><title>X15 Y15 · 10.81 mW</title></rect>
+<rect x="96" y="148" width="15.5" height="15.5" fill="#408caa"><title>X15 Y20 · 17.35 mW</title></rect>
+<rect x="96" y="180" width="15.5" height="15.5" fill="#408caa"><title>X15 Y30 · 29.64 mW</title></rect>
+<rect x="96" y="196" width="15.5" height="15.5" fill="#408caa"><title>X15 Y35 · 16.68 mW</title></rect>
+<rect x="96" y="212" width="15.5" height="15.5" fill="#dde7ed"><title>X15 Y40 · 0.45 mW</title></rect>
+<rect x="112" y="148" width="15.5" height="15.5" fill="#408caa"><title>X20 Y20 · 21.66 mW</title></rect>
+<rect x="112" y="164" width="15.5" height="15.5" fill="#edb44d"><title>X20 Y25 · 66.67 mW</title></rect>
+<rect x="112" y="180" width="15.5" height="15.5" fill="#408caa"><title>X20 Y30 · 45.18 mW</title></rect>
+<rect x="112" y="196" width="15.5" height="15.5" fill="#90c6d6"><title>X20 Y35 · 7.62 mW</title></rect>
+<rect x="128" y="116" width="15.5" height="15.5" fill="#dde7ed"><title>X25 Y10 · 0.01 mW</title></rect>
+<rect x="128" y="132" width="15.5" height="15.5" fill="#dde7ed"><title>X25 Y15 · 0.57 mW</title></rect>
+<rect x="128" y="148" width="15.5" height="15.5" fill="#408caa"><title>X25 Y20 · 11.57 mW</title></rect>
+<rect x="128" y="164" width="15.5" height="15.5" fill="#408caa"><title>X25 Y25 · 49.69 mW</title></rect>
+<rect x="128" y="180" width="15.5" height="15.5" fill="#408caa"><title>X25 Y30 · 25.69 mW</title></rect>
+<rect x="144" y="116" width="15.5" height="15.5" fill="#dde7ed"><title>X30 Y10 · 0.01 mW</title></rect>
+<rect x="144" y="132" width="15.5" height="15.5" fill="#90c6d6"><title>X30 Y15 · 6.35 mW</title></rect>
+<rect x="144" y="148" width="15.5" height="15.5" fill="#408caa"><title>X30 Y20 · 34.52 mW</title></rect>
+<rect x="144" y="164" width="15.5" height="15.5" fill="#408caa"><title>X30 Y25 · 36.29 mW</title></rect>
+<rect x="144" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X30 Y30 · 6.04 mW</title></rect>
+<rect x="144" y="196" width="15.5" height="15.5" fill="#dde7ed"><title>X30 Y35 · 0.21 mW</title></rect>
+<rect x="160" y="132" width="15.5" height="15.5" fill="#408caa"><title>X35 Y15 · 22.31 mW</title></rect>
+<rect x="160" y="148" width="15.5" height="15.5" fill="#edb44d"><title>X35 Y20 · 87.05 mW</title></rect>
+<rect x="160" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X35 Y25 · 3.63 mW</title></rect>
+<rect x="160" y="180" width="15.5" height="15.5" fill="#dde7ed"><title>X35 Y30 · 0.30 mW</title></rect>
+<rect x="160" y="196" width="15.5" height="15.5" fill="#dde7ed"><title>X35 Y35 · 0.01 mW</title></rect>
+<rect x="176" y="116" width="15.5" height="15.5" fill="#dde7ed"><title>X40 Y10 · 0.34 mW</title></rect>
+<rect x="176" y="132" width="15.5" height="15.5" fill="#df702e"><title>X40 Y15 · 124.75 mW</title></rect>
+<rect x="176" y="148" width="15.5" height="15.5" fill="#edb44d"><title>X40 Y20 · 78.59 mW</title></rect>
+<rect x="192" y="100" width="15.5" height="15.5" fill="#dde7ed"><title>X45 Y5 · 0.22 mW</title></rect>
+<rect x="192" y="116" width="15.5" height="15.5" fill="#90c6d6"><title>X45 Y10 · 7.46 mW</title></rect>
+<rect x="192" y="132" width="15.5" height="15.5" fill="#edb44d"><title>X45 Y15 · 99.27 mW</title></rect>
+<rect x="192" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X45 Y20 · 6.97 mW</title></rect>
+<rect x="192" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X45 Y25 · 0.06 mW</title></rect>
+<rect x="192" y="180" width="15.5" height="15.5" fill="#dde7ed"><title>X45 Y30 · 0.41 mW</title></rect>
+<rect x="192" y="196" width="15.5" height="15.5" fill="#dde7ed"><title>X45 Y35 · 0.71 mW</title></rect>
+<rect x="192" y="212" width="15.5" height="15.5" fill="#dde7ed"><title>X45 Y40 · 0.88 mW</title></rect>
+<rect x="192" y="228" width="15.5" height="15.5" fill="#dde7ed"><title>X45 Y45 · 0.06 mW</title></rect>
+<rect x="208" y="100" width="15.5" height="15.5" fill="#dde7ed"><title>X50 Y5 · 0.43 mW</title></rect>
+<rect x="208" y="116" width="15.5" height="15.5" fill="#90c6d6"><title>X50 Y10 · 7.57 mW</title></rect>
+<rect x="208" y="132" width="15.5" height="15.5" fill="#408caa"><title>X50 Y15 · 19.93 mW</title></rect>
+<rect x="208" y="148" width="15.5" height="15.5" fill="#408caa"><title>X50 Y20 · 16.22 mW</title></rect>
+<rect x="208" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X50 Y25 · 4.17 mW</title></rect>
+<rect x="208" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X50 Y30 · 2.90 mW</title></rect>
+<rect x="208" y="196" width="15.5" height="15.5" fill="#dde7ed"><title>X50 Y35 · 0.61 mW</title></rect>
+<rect x="208" y="212" width="15.5" height="15.5" fill="#dde7ed"><title>X50 Y40 · 0.11 mW</title></rect>
+<rect x="208" y="228" width="15.5" height="15.5" fill="#dde7ed"><title>X50 Y45 · 0.21 mW</title></rect>
+<rect x="224" y="100" width="15.5" height="15.5" fill="#dde7ed"><title>X55 Y5 · 0.02 mW</title></rect>
+<rect x="224" y="116" width="15.5" height="15.5" fill="#90c6d6"><title>X55 Y10 · 6.20 mW</title></rect>
+<rect x="224" y="132" width="15.5" height="15.5" fill="#408caa"><title>X55 Y15 · 15.11 mW</title></rect>
+<rect x="224" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X55 Y20 · 9.75 mW</title></rect>
+<rect x="224" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X55 Y25 · 5.88 mW</title></rect>
+<rect x="224" y="180" width="15.5" height="15.5" fill="#dde7ed"><title>X55 Y30 · 0.85 mW</title></rect>
+<rect x="224" y="196" width="15.5" height="15.5" fill="#90c6d6"><title>X55 Y35 · 1.68 mW</title></rect>
+<rect x="224" y="212" width="15.5" height="15.5" fill="#dde7ed"><title>X55 Y40 · 0.09 mW</title></rect>
+<rect x="224" y="228" width="15.5" height="15.5" fill="#dde7ed"><title>X55 Y45 · 0.20 mW</title></rect>
+<rect x="240" y="116" width="15.5" height="15.5" fill="#90c6d6"><title>X60 Y10 · 1.62 mW</title></rect>
+<rect x="240" y="132" width="15.5" height="15.5" fill="#408caa"><title>X60 Y15 · 12.30 mW</title></rect>
+<rect x="240" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X60 Y20 · 7.95 mW</title></rect>
+<rect x="240" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X60 Y25 · 4.03 mW</title></rect>
+<rect x="240" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X60 Y30 · 5.69 mW</title></rect>
+<rect x="240" y="196" width="15.5" height="15.5" fill="#90c6d6"><title>X60 Y35 · 2.12 mW</title></rect>
+<rect x="240" y="212" width="15.5" height="15.5" fill="#dde7ed"><title>X60 Y40 · 0.67 mW</title></rect>
+<rect x="240" y="228" width="15.5" height="15.5" fill="#dde7ed"><title>X60 Y45 · 0.23 mW</title></rect>
+<rect x="256" y="100" width="15.5" height="15.5" fill="#dde7ed"><title>X65 Y5 · 0.01 mW</title></rect>
+<rect x="256" y="116" width="15.5" height="15.5" fill="#dde7ed"><title>X65 Y10 · 0.61 mW</title></rect>
+<rect x="256" y="132" width="15.5" height="15.5" fill="#90c6d6"><title>X65 Y15 · 9.92 mW</title></rect>
+<rect x="256" y="148" width="15.5" height="15.5" fill="#408caa"><title>X65 Y20 · 17.73 mW</title></rect>
+<rect x="256" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X65 Y30 · 2.46 mW</title></rect>
+<rect x="256" y="196" width="15.5" height="15.5" fill="#90c6d6"><title>X65 Y35 · 2.44 mW</title></rect>
+<rect x="256" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X65 Y40 · 1.18 mW</title></rect>
+<rect x="256" y="228" width="15.5" height="15.5" fill="#dde7ed"><title>X65 Y45 · 0.37 mW</title></rect>
+<rect x="272" y="116" width="15.5" height="15.5" fill="#dde7ed"><title>X70 Y10 · 0.00 mW</title></rect>
+<rect x="272" y="132" width="15.5" height="15.5" fill="#90c6d6"><title>X70 Y15 · 6.41 mW</title></rect>
+<rect x="272" y="148" width="15.5" height="15.5" fill="#408caa"><title>X70 Y20 · 27.10 mW</title></rect>
+<rect x="272" y="164" width="15.5" height="15.5" fill="#408caa"><title>X70 Y25 · 11.50 mW</title></rect>
+<rect x="272" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X70 Y30 · 1.45 mW</title></rect>
+<rect x="272" y="196" width="15.5" height="15.5" fill="#90c6d6"><title>X70 Y35 · 3.66 mW</title></rect>
+<rect x="272" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X70 Y40 · 1.35 mW</title></rect>
+<rect x="272" y="228" width="15.5" height="15.5" fill="#dde7ed"><title>X70 Y45 · 0.33 mW</title></rect>
+<rect x="288" y="132" width="15.5" height="15.5" fill="#dde7ed"><title>X75 Y15 · 0.13 mW</title></rect>
+<rect x="288" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X75 Y20 · 8.98 mW</title></rect>
+<rect x="288" y="164" width="15.5" height="15.5" fill="#df702e"><title>X75 Y25 · 105.13 mW</title></rect>
+<rect x="288" y="180" width="15.5" height="15.5" fill="#408caa"><title>X75 Y30 · 11.72 mW</title></rect>
+<rect x="288" y="196" width="15.5" height="15.5" fill="#408caa"><title>X75 Y35 · 12.73 mW</title></rect>
+<rect x="288" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X75 Y40 · 1.28 mW</title></rect>
+<rect x="288" y="228" width="15.5" height="15.5" fill="#dde7ed"><title>X75 Y45 · 0.07 mW</title></rect>
+<rect x="304" y="164" width="15.5" height="15.5" fill="#edb44d"><title>X80 Y25 · 57.84 mW</title></rect>
+<rect x="304" y="180" width="15.5" height="15.5" fill="#edb44d"><title>X80 Y30 · 93.33 mW</title></rect>
+<rect x="304" y="196" width="15.5" height="15.5" fill="#90c6d6"><title>X80 Y35 · 2.01 mW</title></rect>
+<rect x="320" y="164" width="15.5" height="15.5" fill="#408caa"><title>X85 Y25 · 41.74 mW</title></rect>
+<rect x="320" y="180" width="15.5" height="15.5" fill="#408caa"><title>X85 Y30 · 32.24 mW</title></rect>
+<rect x="320" y="196" width="15.5" height="15.5" fill="#dde7ed"><title>X85 Y35 · 0.34 mW</title></rect>
+<rect x="336" y="164" width="15.5" height="15.5" fill="#408caa"><title>X90 Y25 · 27.05 mW</title></rect>
+<rect x="336" y="180" width="15.5" height="15.5" fill="#408caa"><title>X90 Y30 · 27.98 mW</title></rect>
+<rect x="336" y="196" width="15.5" height="15.5" fill="#90c6d6"><title>X90 Y35 · 2.41 mW</title></rect>
+<rect x="336" y="228" width="15.5" height="15.5" fill="#dde7ed"><title>X90 Y45 · 0.00 mW</title></rect>
+<rect x="352" y="164" width="15.5" height="15.5" fill="#408caa"><title>X95 Y25 · 22.11 mW</title></rect>
+<rect x="352" y="180" width="15.5" height="15.5" fill="#408caa"><title>X95 Y30 · 44.63 mW</title></rect>
+<rect x="352" y="196" width="15.5" height="15.5" fill="#90c6d6"><title>X95 Y35 · 4.92 mW</title></rect>
+<rect x="352" y="212" width="15.5" height="15.5" fill="#dde7ed"><title>X95 Y40 · 0.24 mW</title></rect>
+<rect x="352" y="228" width="15.5" height="15.5" fill="#dde7ed"><title>X95 Y45 · 0.08 mW</title></rect>
+<rect x="352" y="244" width="15.5" height="15.5" fill="#dde7ed"><title>X95 Y50 · 0.00 mW</title></rect>
+<rect x="368" y="164" width="15.5" height="15.5" fill="#408caa"><title>X100 Y25 · 12.59 mW</title></rect>
+<rect x="368" y="180" width="15.5" height="15.5" fill="#408caa"><title>X100 Y30 · 27.19 mW</title></rect>
+<rect x="368" y="196" width="15.5" height="15.5" fill="#408caa"><title>X100 Y35 · 20.26 mW</title></rect>
+<rect x="368" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X100 Y40 · 3.67 mW</title></rect>
+<rect x="368" y="228" width="15.5" height="15.5" fill="#dde7ed"><title>X100 Y45 · 0.80 mW</title></rect>
+<rect x="368" y="244" width="15.5" height="15.5" fill="#dde7ed"><title>X100 Y50 · 0.05 mW</title></rect>
+<rect x="384" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X105 Y25 · 4.51 mW</title></rect>
+<rect x="384" y="180" width="15.5" height="15.5" fill="#408caa"><title>X105 Y30 · 12.95 mW</title></rect>
+<rect x="384" y="196" width="15.5" height="15.5" fill="#408caa"><title>X105 Y35 · 10.42 mW</title></rect>
+<rect x="384" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X105 Y40 · 4.85 mW</title></rect>
+<rect x="384" y="228" width="15.5" height="15.5" fill="#90c6d6"><title>X105 Y45 · 2.45 mW</title></rect>
+<rect x="384" y="244" width="15.5" height="15.5" fill="#dde7ed"><title>X105 Y50 · 0.21 mW</title></rect>
+<rect x="400" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X110 Y25 · 0.50 mW</title></rect>
+<rect x="400" y="180" width="15.5" height="15.5" fill="#408caa"><title>X110 Y30 · 12.93 mW</title></rect>
+<rect x="400" y="196" width="15.5" height="15.5" fill="#408caa"><title>X110 Y35 · 10.64 mW</title></rect>
+<rect x="400" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X110 Y40 · 6.22 mW</title></rect>
+<rect x="400" y="228" width="15.5" height="15.5" fill="#90c6d6"><title>X110 Y45 · 4.25 mW</title></rect>
+<rect x="400" y="244" width="15.5" height="15.5" fill="#dde7ed"><title>X110 Y50 · 0.39 mW</title></rect>
+<rect x="416" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X115 Y30 · 8.75 mW</title></rect>
+<rect x="416" y="196" width="15.5" height="15.5" fill="#408caa"><title>X115 Y35 · 11.24 mW</title></rect>
+<rect x="416" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X115 Y40 · 6.98 mW</title></rect>
+<rect x="416" y="228" width="15.5" height="15.5" fill="#90c6d6"><title>X115 Y45 · 5.20 mW</title></rect>
+<rect x="416" y="244" width="15.5" height="15.5" fill="#dde7ed"><title>X115 Y50 · 0.49 mW</title></rect>
+<rect x="432" y="180" width="15.5" height="15.5" fill="#408caa"><title>X120 Y30 · 12.32 mW</title></rect>
+<rect x="432" y="196" width="15.5" height="15.5" fill="#408caa"><title>X120 Y35 · 11.35 mW</title></rect>
+<rect x="432" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X120 Y40 · 6.53 mW</title></rect>
+<rect x="432" y="228" width="15.5" height="15.5" fill="#90c6d6"><title>X120 Y45 · 4.88 mW</title></rect>
+<rect x="432" y="244" width="15.5" height="15.5" fill="#dde7ed"><title>X120 Y50 · 0.46 mW</title></rect>
+<rect x="448" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X125 Y20 · 1.43 mW</title></rect>
+<rect x="448" y="164" width="15.5" height="15.5" fill="#408caa"><title>X125 Y25 · 21.15 mW</title></rect>
+<rect x="448" y="180" width="15.5" height="15.5" fill="#408caa"><title>X125 Y30 · 21.23 mW</title></rect>
+<rect x="448" y="196" width="15.5" height="15.5" fill="#90c6d6"><title>X125 Y35 · 8.75 mW</title></rect>
+<rect x="448" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X125 Y40 · 4.80 mW</title></rect>
+<rect x="448" y="228" width="15.5" height="15.5" fill="#90c6d6"><title>X125 Y45 · 3.55 mW</title></rect>
+<rect x="448" y="244" width="15.5" height="15.5" fill="#dde7ed"><title>X125 Y50 · 0.33 mW</title></rect>
+<rect x="464" y="148" width="15.5" height="15.5" fill="#dde7ed"><title>X130 Y20 · 0.94 mW</title></rect>
+<rect x="464" y="164" width="15.5" height="15.5" fill="#408caa"><title>X130 Y25 · 16.29 mW</title></rect>
+<rect x="464" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X130 Y30 · 9.35 mW</title></rect>
+<rect x="464" y="196" width="15.5" height="15.5" fill="#90c6d6"><title>X130 Y35 · 4.70 mW</title></rect>
+<rect x="464" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X130 Y40 · 2.69 mW</title></rect>
+<rect x="464" y="228" width="15.5" height="15.5" fill="#90c6d6"><title>X130 Y45 · 1.99 mW</title></rect>
+<rect x="464" y="244" width="15.5" height="15.5" fill="#dde7ed"><title>X130 Y50 · 0.19 mW</title></rect>
+<rect x="480" y="148" width="15.5" height="15.5" fill="#dde7ed"><title>X135 Y20 · 0.52 mW</title></rect>
+<rect x="480" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X135 Y25 · 6.56 mW</title></rect>
+<rect x="480" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X135 Y30 · 3.98 mW</title></rect>
+<rect x="480" y="196" width="15.5" height="15.5" fill="#90c6d6"><title>X135 Y35 · 2.19 mW</title></rect>
+<rect x="480" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X135 Y40 · 1.14 mW</title></rect>
+<rect x="480" y="228" width="15.5" height="15.5" fill="#dde7ed"><title>X135 Y45 · 0.87 mW</title></rect>
+<rect x="480" y="244" width="15.5" height="15.5" fill="#dde7ed"><title>X135 Y50 · 0.08 mW</title></rect>
+<rect x="496" y="148" width="15.5" height="15.5" fill="#dde7ed"><title>X140 Y20 · 0.08 mW</title></rect>
+<rect x="496" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X140 Y25 · 0.38 mW</title></rect>
+<rect x="496" y="180" width="15.5" height="15.5" fill="#dde7ed"><title>X140 Y30 · 0.61 mW</title></rect>
+<rect x="496" y="196" width="15.5" height="15.5" fill="#dde7ed"><title>X140 Y35 · 0.69 mW</title></rect>
+<rect x="496" y="212" width="15.5" height="15.5" fill="#dde7ed"><title>X140 Y40 · 0.27 mW</title></rect>
+<rect x="496" y="228" width="15.5" height="15.5" fill="#dde7ed"><title>X140 Y45 · 0.32 mW</title></rect>
+<rect x="496" y="244" width="15.5" height="15.5" fill="#dde7ed"><title>X140 Y50 · 0.03 mW</title></rect>
+<rect x="512" y="148" width="15.5" height="15.5" fill="#dde7ed"><title>X145 Y20 · 0.03 mW</title></rect>
+<rect x="512" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X145 Y25 · 0.29 mW</title></rect>
+<rect x="512" y="180" width="15.5" height="15.5" fill="#dde7ed"><title>X145 Y30 · 0.18 mW</title></rect>
+<rect x="512" y="196" width="15.5" height="15.5" fill="#dde7ed"><title>X145 Y35 · 0.01 mW</title></rect>
+<rect x="512" y="212" width="15.5" height="15.5" fill="#dde7ed"><title>X145 Y40 · 0.14 mW</title></rect>
+<rect x="512" y="228" width="15.5" height="15.5" fill="#dde7ed"><title>X145 Y45 · 0.14 mW</title></rect>
+<rect x="512" y="244" width="15.5" height="15.5" fill="#dde7ed"><title>X145 Y50 · 0.01 mW</title></rect>
+<rect x="528" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X150 Y25 · 0.11 mW</title></rect>
+<rect x="528" y="180" width="15.5" height="15.5" fill="#dde7ed"><title>X150 Y30 · 0.20 mW</title></rect>
+<rect x="528" y="196" width="15.5" height="15.5" fill="#dde7ed"><title>X150 Y35 · 0.16 mW</title></rect>
+<rect x="528" y="212" width="15.5" height="15.5" fill="#dde7ed"><title>X150 Y40 · 0.10 mW</title></rect>
+<rect x="528" y="228" width="15.5" height="15.5" fill="#dde7ed"><title>X150 Y45 · 0.06 mW</title></rect>
+<rect x="528" y="244" width="15.5" height="15.5" fill="#dde7ed"><title>X150 Y50 · 0.01 mW</title></rect>
+<rect x="544" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X155 Y25 · 0.02 mW</title></rect>
+<rect x="544" y="180" width="15.5" height="15.5" fill="#dde7ed"><title>X155 Y30 · 0.04 mW</title></rect>
+<rect x="544" y="196" width="15.5" height="15.5" fill="#dde7ed"><title>X155 Y35 · 0.04 mW</title></rect>
+<rect x="544" y="212" width="15.5" height="15.5" fill="#dde7ed"><title>X155 Y40 · 0.03 mW</title></rect>
+<rect x="544" y="228" width="15.5" height="15.5" fill="#dde7ed"><title>X155 Y45 · 0.03 mW</title></rect>
+<rect x="560" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X160 Y25 · 0.00 mW</title></rect>
+<rect x="560" y="180" width="15.5" height="15.5" fill="#dde7ed"><title>X160 Y30 · 0.01 mW</title></rect>
+<rect x="560" y="196" width="15.5" height="15.5" fill="#dde7ed"><title>X160 Y35 · 0.01 mW</title></rect>
+<rect x="560" y="212" width="15.5" height="15.5" fill="#dde7ed"><title>X160 Y40 · 0.01 mW</title></rect>
+<rect x="560" y="228" width="15.5" height="15.5" fill="#dde7ed"><title>X160 Y45 · 0.01 mW</title></rect>
+<rect x="576" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X165 Y25 · 0.00 mW</title></rect>
+<rect x="576" y="180" width="15.5" height="15.5" fill="#dde7ed"><title>X165 Y30 · 0.00 mW</title></rect>
+<rect x="576" y="196" width="15.5" height="15.5" fill="#dde7ed"><title>X165 Y35 · 0.00 mW</title></rect>
+<rect x="576" y="212" width="15.5" height="15.5" fill="#dde7ed"><title>X165 Y40 · 0.00 mW</title></rect>
+<circle cx="184" cy="140" r="5" fill="none" stroke="#102f46" stroke-width="4"/><circle cx="184" cy="140" r="5" fill="none" stroke="white" stroke-width="2"/></g>
+<g transform="translate(40 852)"><rect width="668" height="302" rx="14" fill="white"/><text x="24" y="37" font-size="21" font-weight="700">SW_A   /   Q3 to T1   /   28 A</text><text x="642" y="37" text-anchor="end" font-size="16">373 mW at (70, 5)</text>
+<text x="48" y="73" text-anchor="middle">0</text>
+<text x="112" y="73" text-anchor="middle">20</text>
+<text x="176" y="73" text-anchor="middle">40</text>
+<text x="240" y="73" text-anchor="middle">60</text>
+<text x="304" y="73" text-anchor="middle">80</text>
+<text x="368" y="73" text-anchor="middle">100</text>
+<text x="432" y="73" text-anchor="middle">120</text>
+<text x="496" y="73" text-anchor="middle">140</text>
+<text x="560" y="73" text-anchor="middle">160</text>
+<text x="624" y="73" text-anchor="middle">180</text>
+<text x="37" y="89" text-anchor="end">0</text>
+<text x="37" y="137" text-anchor="end">15</text>
+<text x="37" y="185" text-anchor="end">30</text>
+<text x="37" y="233" text-anchor="end">45</text>
+<text x="37" y="281" text-anchor="end">60</text>
+<rect x="48" y="84" width="576" height="192" fill="#f4f7fa"/><rect x="192" y="84" width="15.5" height="15.5" fill="#90c6d6"><title>X45 Y0 · 4.93 mW</title></rect>
+<rect x="192" y="100" width="15.5" height="15.5" fill="#df702e"><title>X45 Y5 · 135.15 mW</title></rect>
+<rect x="192" y="116" width="15.5" height="15.5" fill="#90c6d6"><title>X45 Y10 · 9.38 mW</title></rect>
+<rect x="208" y="84" width="15.5" height="15.5" fill="#aa2341"><title>X50 Y0 · 229.96 mW</title></rect>
+<rect x="208" y="100" width="15.5" height="15.5" fill="#aa2341"><title>X50 Y5 · 258.63 mW</title></rect>
+<rect x="208" y="116" width="15.5" height="15.5" fill="#df702e"><title>X50 Y10 · 140.63 mW</title></rect>
+<rect x="224" y="100" width="15.5" height="15.5" fill="#408caa"><title>X55 Y5 · 46.97 mW</title></rect>
+<rect x="224" y="116" width="15.5" height="15.5" fill="#df702e"><title>X55 Y10 · 181.98 mW</title></rect>
+<rect x="240" y="100" width="15.5" height="15.5" fill="#408caa"><title>X60 Y5 · 47.20 mW</title></rect>
+<rect x="240" y="116" width="15.5" height="15.5" fill="#df702e"><title>X60 Y10 · 115.17 mW</title></rect>
+<rect x="256" y="100" width="15.5" height="15.5" fill="#408caa"><title>X65 Y5 · 49.34 mW</title></rect>
+<rect x="256" y="116" width="15.5" height="15.5" fill="#aa2341"><title>X65 Y10 · 208.82 mW</title></rect>
+<rect x="272" y="84" width="15.5" height="15.5" fill="#aa2341"><title>X70 Y0 · 250.03 mW</title></rect>
+<rect x="272" y="100" width="15.5" height="15.5" fill="#aa2341"><title>X70 Y5 · 373.18 mW</title></rect>
+<rect x="272" y="116" width="15.5" height="15.5" fill="#df702e"><title>X70 Y10 · 142.34 mW</title></rect>
+<rect x="272" y="132" width="15.5" height="15.5" fill="#dde7ed"><title>X70 Y15 · 0.49 mW</title></rect>
+<rect x="288" y="84" width="15.5" height="15.5" fill="#408caa"><title>X75 Y0 · 13.21 mW</title></rect>
+<rect x="288" y="100" width="15.5" height="15.5" fill="#df702e"><title>X75 Y5 · 158.07 mW</title></rect>
+<rect x="288" y="116" width="15.5" height="15.5" fill="#df702e"><title>X75 Y10 · 104.17 mW</title></rect>
+<rect x="288" y="132" width="15.5" height="15.5" fill="#edb44d"><title>X75 Y15 · 64.71 mW</title></rect>
+<rect x="288" y="148" width="15.5" height="15.5" fill="#408caa"><title>X75 Y20 · 13.44 mW</title></rect>
+<rect x="304" y="100" width="15.5" height="15.5" fill="#dde7ed"><title>X80 Y5 · 0.46 mW</title></rect>
+<rect x="304" y="116" width="15.5" height="15.5" fill="#408caa"><title>X80 Y10 · 22.30 mW</title></rect>
+<rect x="304" y="132" width="15.5" height="15.5" fill="#edb44d"><title>X80 Y15 · 95.71 mW</title></rect>
+<rect x="304" y="148" width="15.5" height="15.5" fill="#df702e"><title>X80 Y20 · 120.83 mW</title></rect>
+<rect x="320" y="132" width="15.5" height="15.5" fill="#dde7ed"><title>X85 Y15 · 0.68 mW</title></rect>
+<rect x="320" y="148" width="15.5" height="15.5" fill="#df702e"><title>X85 Y20 · 177.90 mW</title></rect>
+<rect x="320" y="164" width="15.5" height="15.5" fill="#408caa"><title>X85 Y25 · 39.88 mW</title></rect>
+<rect x="320" y="180" width="15.5" height="15.5" fill="#dde7ed"><title>X85 Y30 · 0.42 mW</title></rect>
+<rect x="336" y="148" width="15.5" height="15.5" fill="#408caa"><title>X90 Y20 · 41.73 mW</title></rect>
+<rect x="336" y="164" width="15.5" height="15.5" fill="#edb44d"><title>X90 Y25 · 77.16 mW</title></rect>
+<rect x="336" y="180" width="15.5" height="15.5" fill="#408caa"><title>X90 Y30 · 15.15 mW</title></rect>
+<rect x="352" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X95 Y20 · 7.53 mW</title></rect>
+<rect x="352" y="164" width="15.5" height="15.5" fill="#df702e"><title>X95 Y25 · 114.97 mW</title></rect>
+<rect x="352" y="180" width="15.5" height="15.5" fill="#edb44d"><title>X95 Y30 · 59.07 mW</title></rect>
+<rect x="368" y="164" width="15.5" height="15.5" fill="#edb44d"><title>X100 Y25 · 59.64 mW</title></rect>
+<rect x="368" y="180" width="15.5" height="15.5" fill="#df702e"><title>X100 Y30 · 140.49 mW</title></rect>
+<rect x="368" y="196" width="15.5" height="15.5" fill="#408caa"><title>X100 Y35 · 27.50 mW</title></rect>
+<rect x="368" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X100 Y40 · 6.43 mW</title></rect>
+<rect x="368" y="228" width="15.5" height="15.5" fill="#dde7ed"><title>X100 Y45 · 0.39 mW</title></rect>
+<rect x="384" y="164" width="15.5" height="15.5" fill="#408caa"><title>X105 Y25 · 11.56 mW</title></rect>
+<rect x="384" y="180" width="15.5" height="15.5" fill="#edb44d"><title>X105 Y30 · 69.80 mW</title></rect>
+<rect x="384" y="196" width="15.5" height="15.5" fill="#df702e"><title>X105 Y35 · 101.88 mW</title></rect>
+<rect x="384" y="212" width="15.5" height="15.5" fill="#408caa"><title>X105 Y40 · 27.29 mW</title></rect>
+<rect x="384" y="228" width="15.5" height="15.5" fill="#90c6d6"><title>X105 Y45 · 5.64 mW</title></rect>
+<rect x="400" y="196" width="15.5" height="15.5" fill="#408caa"><title>X110 Y35 · 46.14 mW</title></rect>
+<rect x="400" y="212" width="15.5" height="15.5" fill="#408caa"><title>X110 Y40 · 39.91 mW</title></rect>
+<rect x="400" y="228" width="15.5" height="15.5" fill="#408caa"><title>X110 Y45 · 15.82 mW</title></rect>
+<rect x="416" y="196" width="15.5" height="15.5" fill="#408caa"><title>X115 Y35 · 26.34 mW</title></rect>
+<rect x="416" y="212" width="15.5" height="15.5" fill="#408caa"><title>X115 Y40 · 41.43 mW</title></rect>
+<rect x="416" y="228" width="15.5" height="15.5" fill="#408caa"><title>X115 Y45 · 22.13 mW</title></rect>
+<rect x="432" y="196" width="15.5" height="15.5" fill="#408caa"><title>X120 Y35 · 23.68 mW</title></rect>
+<rect x="432" y="212" width="15.5" height="15.5" fill="#408caa"><title>X120 Y40 · 41.41 mW</title></rect>
+<rect x="432" y="228" width="15.5" height="15.5" fill="#408caa"><title>X120 Y45 · 24.33 mW</title></rect>
+<rect x="448" y="196" width="15.5" height="15.5" fill="#408caa"><title>X125 Y35 · 22.57 mW</title></rect>
+<rect x="448" y="212" width="15.5" height="15.5" fill="#408caa"><title>X125 Y40 · 41.35 mW</title></rect>
+<rect x="448" y="228" width="15.5" height="15.5" fill="#408caa"><title>X125 Y45 · 25.51 mW</title></rect>
+<rect x="464" y="196" width="15.5" height="15.5" fill="#408caa"><title>X130 Y35 · 20.22 mW</title></rect>
+<rect x="464" y="212" width="15.5" height="15.5" fill="#408caa"><title>X130 Y40 · 41.09 mW</title></rect>
+<rect x="464" y="228" width="15.5" height="15.5" fill="#408caa"><title>X130 Y45 · 28.79 mW</title></rect>
+<rect x="480" y="196" width="15.5" height="15.5" fill="#408caa"><title>X135 Y35 · 13.58 mW</title></rect>
+<rect x="480" y="212" width="15.5" height="15.5" fill="#408caa"><title>X135 Y40 · 38.30 mW</title></rect>
+<rect x="480" y="228" width="15.5" height="15.5" fill="#edb44d"><title>X135 Y45 · 62.10 mW</title></rect>
+<rect x="480" y="244" width="15.5" height="15.5" fill="#408caa"><title>X135 Y50 · 11.90 mW</title></rect>
+<rect x="480" y="260" width="15.5" height="15.5" fill="#90c6d6"><title>X135 Y55 · 6.65 mW</title></rect>
+<rect x="496" y="196" width="15.5" height="15.5" fill="#90c6d6"><title>X140 Y35 · 4.19 mW</title></rect>
+<rect x="496" y="212" width="15.5" height="15.5" fill="#408caa"><title>X140 Y40 · 26.50 mW</title></rect>
+<rect x="496" y="228" width="15.5" height="15.5" fill="#edb44d"><title>X140 Y45 · 53.25 mW</title></rect>
+<rect x="496" y="244" width="15.5" height="15.5" fill="#edb44d"><title>X140 Y50 · 52.45 mW</title></rect>
+<rect x="496" y="260" width="15.5" height="15.5" fill="#408caa"><title>X140 Y55 · 37.81 mW</title></rect>
+<rect x="512" y="212" width="15.5" height="15.5" fill="#90c6d6"><title>X145 Y40 · 5.72 mW</title></rect>
+<rect x="512" y="228" width="15.5" height="15.5" fill="#408caa"><title>X145 Y45 · 20.71 mW</title></rect>
+<rect x="512" y="244" width="15.5" height="15.5" fill="#408caa"><title>X145 Y50 · 39.36 mW</title></rect>
+<rect x="512" y="260" width="15.5" height="15.5" fill="#408caa"><title>X145 Y55 · 38.13 mW</title></rect>
+<rect x="528" y="260" width="15.5" height="15.5" fill="#90c6d6"><title>X150 Y55 · 5.51 mW</title></rect>
+<circle cx="280" cy="108" r="5" fill="none" stroke="#102f46" stroke-width="4"/><circle cx="280" cy="108" r="5" fill="none" stroke="white" stroke-width="2"/></g>
+<g transform="translate(732 852)"><rect width="668" height="302" rx="14" fill="white"/><text x="24" y="37" font-size="21" font-weight="700">SW_B   /   Q6 to tank   /   28 A</text><text x="642" y="37" text-anchor="end" font-size="16">351 mW at (25, 5)</text>
+<text x="48" y="73" text-anchor="middle">0</text>
+<text x="112" y="73" text-anchor="middle">20</text>
+<text x="176" y="73" text-anchor="middle">40</text>
+<text x="240" y="73" text-anchor="middle">60</text>
+<text x="304" y="73" text-anchor="middle">80</text>
+<text x="368" y="73" text-anchor="middle">100</text>
+<text x="432" y="73" text-anchor="middle">120</text>
+<text x="496" y="73" text-anchor="middle">140</text>
+<text x="560" y="73" text-anchor="middle">160</text>
+<text x="624" y="73" text-anchor="middle">180</text>
+<text x="37" y="89" text-anchor="end">0</text>
+<text x="37" y="137" text-anchor="end">15</text>
+<text x="37" y="185" text-anchor="end">30</text>
+<text x="37" y="233" text-anchor="end">45</text>
+<text x="37" y="281" text-anchor="end">60</text>
+<rect x="48" y="84" width="576" height="192" fill="#f4f7fa"/><rect x="80" y="116" width="15.5" height="15.5" fill="#dde7ed"><title>X10 Y10 · 0.00 mW</title></rect>
+<rect x="80" y="132" width="15.5" height="15.5" fill="#dde7ed"><title>X10 Y15 · 0.01 mW</title></rect>
+<rect x="80" y="148" width="15.5" height="15.5" fill="#dde7ed"><title>X10 Y20 · 0.00 mW</title></rect>
+<rect x="96" y="116" width="15.5" height="15.5" fill="#dde7ed"><title>X15 Y10 · 0.15 mW</title></rect>
+<rect x="96" y="132" width="15.5" height="15.5" fill="#dde7ed"><title>X15 Y15 · 0.20 mW</title></rect>
+<rect x="96" y="148" width="15.5" height="15.5" fill="#dde7ed"><title>X15 Y20 · 0.04 mW</title></rect>
+<rect x="112" y="100" width="15.5" height="15.5" fill="#dde7ed"><title>X20 Y5 · 0.93 mW</title></rect>
+<rect x="112" y="116" width="15.5" height="15.5" fill="#408caa"><title>X20 Y10 · 16.76 mW</title></rect>
+<rect x="112" y="132" width="15.5" height="15.5" fill="#408caa"><title>X20 Y15 · 10.49 mW</title></rect>
+<rect x="112" y="148" width="15.5" height="15.5" fill="#dde7ed"><title>X20 Y20 · 0.12 mW</title></rect>
+<rect x="128" y="84" width="15.5" height="15.5" fill="#aa2341"><title>X25 Y0 · 234.88 mW</title></rect>
+<rect x="128" y="100" width="15.5" height="15.5" fill="#aa2341"><title>X25 Y5 · 351.10 mW</title></rect>
+<rect x="128" y="116" width="15.5" height="15.5" fill="#edb44d"><title>X25 Y10 · 89.59 mW</title></rect>
+<rect x="128" y="132" width="15.5" height="15.5" fill="#df702e"><title>X25 Y15 · 101.47 mW</title></rect>
+<rect x="128" y="148" width="15.5" height="15.5" fill="#edb44d"><title>X25 Y20 · 60.78 mW</title></rect>
+<rect x="128" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X25 Y25 · 1.37 mW</title></rect>
+<rect x="144" y="100" width="15.5" height="15.5" fill="#90c6d6"><title>X30 Y5 · 5.19 mW</title></rect>
+<rect x="144" y="116" width="15.5" height="15.5" fill="#408caa"><title>X30 Y10 · 20.37 mW</title></rect>
+<rect x="144" y="132" width="15.5" height="15.5" fill="#edb44d"><title>X30 Y15 · 70.37 mW</title></rect>
+<rect x="144" y="148" width="15.5" height="15.5" fill="#df702e"><title>X30 Y20 · 112.72 mW</title></rect>
+<rect x="144" y="164" width="15.5" height="15.5" fill="#408caa"><title>X30 Y25 · 10.01 mW</title></rect>
+<rect x="160" y="132" width="15.5" height="15.5" fill="#408caa"><title>X35 Y15 · 30.06 mW</title></rect>
+<rect x="160" y="148" width="15.5" height="15.5" fill="#df702e"><title>X35 Y20 · 174.22 mW</title></rect>
+<rect x="160" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X35 Y25 · 2.06 mW</title></rect>
+<rect x="176" y="132" width="15.5" height="15.5" fill="#aa2341"><title>X40 Y15 · 200.20 mW</title></rect>
+<rect x="176" y="148" width="15.5" height="15.5" fill="#df702e"><title>X40 Y20 · 147.84 mW</title></rect>
+<rect x="192" y="132" width="15.5" height="15.5" fill="#aa2341"><title>X45 Y15 · 243.73 mW</title></rect>
+<rect x="192" y="148" width="15.5" height="15.5" fill="#408caa"><title>X45 Y20 · 24.48 mW</title></rect>
+<rect x="192" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X45 Y25 · 0.03 mW</title></rect>
+<rect x="208" y="132" width="15.5" height="15.5" fill="#edb44d"><title>X50 Y15 · 87.84 mW</title></rect>
+<rect x="208" y="148" width="15.5" height="15.5" fill="#edb44d"><title>X50 Y20 · 52.33 mW</title></rect>
+<rect x="208" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X50 Y25 · 3.00 mW</title></rect>
+<rect x="224" y="132" width="15.5" height="15.5" fill="#edb44d"><title>X55 Y15 · 54.02 mW</title></rect>
+<rect x="224" y="148" width="15.5" height="15.5" fill="#edb44d"><title>X55 Y20 · 62.15 mW</title></rect>
+<rect x="224" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X55 Y25 · 2.51 mW</title></rect>
+<rect x="240" y="132" width="15.5" height="15.5" fill="#edb44d"><title>X60 Y15 · 55.43 mW</title></rect>
+<rect x="240" y="148" width="15.5" height="15.5" fill="#edb44d"><title>X60 Y20 · 75.34 mW</title></rect>
+<rect x="240" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X60 Y25 · 0.01 mW</title></rect>
+<rect x="256" y="132" width="15.5" height="15.5" fill="#408caa"><title>X65 Y15 · 48.19 mW</title></rect>
+<rect x="256" y="148" width="15.5" height="15.5" fill="#edb44d"><title>X65 Y20 · 92.61 mW</title></rect>
+<rect x="272" y="132" width="15.5" height="15.5" fill="#408caa"><title>X70 Y15 · 43.60 mW</title></rect>
+<rect x="272" y="148" width="15.5" height="15.5" fill="#edb44d"><title>X70 Y20 · 94.77 mW</title></rect>
+<rect x="272" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X70 Y25 · 8.30 mW</title></rect>
+<rect x="288" y="116" width="15.5" height="15.5" fill="#dde7ed"><title>X75 Y10 · 0.01 mW</title></rect>
+<rect x="288" y="132" width="15.5" height="15.5" fill="#408caa"><title>X75 Y15 · 32.80 mW</title></rect>
+<rect x="288" y="148" width="15.5" height="15.5" fill="#edb44d"><title>X75 Y20 · 68.66 mW</title></rect>
+<rect x="288" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X75 Y25 · 9.70 mW</title></rect>
+<rect x="304" y="116" width="15.5" height="15.5" fill="#dde7ed"><title>X80 Y10 · 0.10 mW</title></rect>
+<rect x="304" y="132" width="15.5" height="15.5" fill="#408caa"><title>X80 Y15 · 31.76 mW</title></rect>
+<rect x="304" y="148" width="15.5" height="15.5" fill="#df702e"><title>X80 Y20 · 156.03 mW</title></rect>
+<rect x="320" y="132" width="15.5" height="15.5" fill="#dde7ed"><title>X85 Y15 · 0.37 mW</title></rect>
+<rect x="320" y="148" width="15.5" height="15.5" fill="#df702e"><title>X85 Y20 · 172.11 mW</title></rect>
+<rect x="320" y="164" width="15.5" height="15.5" fill="#edb44d"><title>X85 Y25 · 53.96 mW</title></rect>
+<rect x="320" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X85 Y30 · 2.64 mW</title></rect>
+<rect x="336" y="148" width="15.5" height="15.5" fill="#408caa"><title>X90 Y20 · 31.06 mW</title></rect>
+<rect x="336" y="164" width="15.5" height="15.5" fill="#edb44d"><title>X90 Y25 · 81.28 mW</title></rect>
+<rect x="336" y="180" width="15.5" height="15.5" fill="#408caa"><title>X90 Y30 · 39.61 mW</title></rect>
+<rect x="352" y="148" width="15.5" height="15.5" fill="#90c6d6"><title>X95 Y20 · 1.94 mW</title></rect>
+<rect x="352" y="164" width="15.5" height="15.5" fill="#df702e"><title>X95 Y25 · 115.18 mW</title></rect>
+<rect x="352" y="180" width="15.5" height="15.5" fill="#df702e"><title>X95 Y30 · 150.52 mW</title></rect>
+<rect x="368" y="164" width="15.5" height="15.5" fill="#408caa"><title>X100 Y25 · 29.29 mW</title></rect>
+<rect x="368" y="180" width="15.5" height="15.5" fill="#df702e"><title>X100 Y30 · 115.96 mW</title></rect>
+<rect x="368" y="196" width="15.5" height="15.5" fill="#408caa"><title>X100 Y35 · 39.30 mW</title></rect>
+<rect x="368" y="212" width="15.5" height="15.5" fill="#408caa"><title>X100 Y40 · 12.04 mW</title></rect>
+<rect x="368" y="228" width="15.5" height="15.5" fill="#90c6d6"><title>X100 Y45 · 2.45 mW</title></rect>
+<rect x="384" y="164" width="15.5" height="15.5" fill="#90c6d6"><title>X105 Y25 · 4.27 mW</title></rect>
+<rect x="384" y="180" width="15.5" height="15.5" fill="#408caa"><title>X105 Y30 · 25.99 mW</title></rect>
+<rect x="384" y="196" width="15.5" height="15.5" fill="#408caa"><title>X105 Y35 · 41.41 mW</title></rect>
+<rect x="384" y="212" width="15.5" height="15.5" fill="#408caa"><title>X105 Y40 · 20.54 mW</title></rect>
+<rect x="384" y="228" width="15.5" height="15.5" fill="#90c6d6"><title>X105 Y45 · 9.41 mW</title></rect>
+<rect x="400" y="164" width="15.5" height="15.5" fill="#dde7ed"><title>X110 Y25 · 0.06 mW</title></rect>
+<rect x="400" y="180" width="15.5" height="15.5" fill="#90c6d6"><title>X110 Y30 · 3.40 mW</title></rect>
+<rect x="400" y="196" width="15.5" height="15.5" fill="#408caa"><title>X110 Y35 · 43.29 mW</title></rect>
+<rect x="400" y="212" width="15.5" height="15.5" fill="#408caa"><title>X110 Y40 · 30.08 mW</title></rect>
+<rect x="400" y="228" width="15.5" height="15.5" fill="#408caa"><title>X110 Y45 · 19.12 mW</title></rect>
+<rect x="416" y="196" width="15.5" height="15.5" fill="#408caa"><title>X115 Y35 · 20.02 mW</title></rect>
+<rect x="416" y="212" width="15.5" height="15.5" fill="#408caa"><title>X115 Y40 · 30.58 mW</title></rect>
+<rect x="416" y="228" width="15.5" height="15.5" fill="#408caa"><title>X115 Y45 · 25.63 mW</title></rect>
+<rect x="432" y="196" width="15.5" height="15.5" fill="#408caa"><title>X120 Y35 · 17.32 mW</title></rect>
+<rect x="432" y="212" width="15.5" height="15.5" fill="#408caa"><title>X120 Y40 · 29.82 mW</title></rect>
+<rect x="432" y="228" width="15.5" height="15.5" fill="#408caa"><title>X120 Y45 · 28.35 mW</title></rect>
+<rect x="448" y="196" width="15.5" height="15.5" fill="#408caa"><title>X125 Y35 · 16.48 mW</title></rect>
+<rect x="448" y="212" width="15.5" height="15.5" fill="#408caa"><title>X125 Y40 · 29.47 mW</title></rect>
+<rect x="448" y="228" width="15.5" height="15.5" fill="#408caa"><title>X125 Y45 · 29.50 mW</title></rect>
+<rect x="464" y="196" width="15.5" height="15.5" fill="#408caa"><title>X130 Y35 · 15.60 mW</title></rect>
+<rect x="464" y="212" width="15.5" height="15.5" fill="#408caa"><title>X130 Y40 · 29.20 mW</title></rect>
+<rect x="464" y="228" width="15.5" height="15.5" fill="#408caa"><title>X130 Y45 · 30.72 mW</title></rect>
+<rect x="480" y="196" width="15.5" height="15.5" fill="#408caa"><title>X135 Y35 · 12.87 mW</title></rect>
+<rect x="480" y="212" width="15.5" height="15.5" fill="#408caa"><title>X135 Y40 · 29.80 mW</title></rect>
+<rect x="480" y="228" width="15.5" height="15.5" fill="#408caa"><title>X135 Y45 · 33.82 mW</title></rect>
+<rect x="496" y="196" width="15.5" height="15.5" fill="#90c6d6"><title>X140 Y35 · 6.11 mW</title></rect>
+<rect x="496" y="212" width="15.5" height="15.5" fill="#408caa"><title>X140 Y40 · 45.57 mW</title></rect>
+<rect x="496" y="228" width="15.5" height="15.5" fill="#408caa"><title>X140 Y45 · 40.43 mW</title></rect>
+<rect x="512" y="196" width="15.5" height="15.5" fill="#90c6d6"><title>X145 Y35 · 1.83 mW</title></rect>
+<rect x="512" y="212" width="15.5" height="15.5" fill="#edb44d"><title>X145 Y40 · 60.21 mW</title></rect>
+<rect x="512" y="228" width="15.5" height="15.5" fill="#408caa"><title>X145 Y45 · 42.23 mW</title></rect>
+<rect x="528" y="196" width="15.5" height="15.5" fill="#408caa"><title>X150 Y35 · 12.94 mW</title></rect>
+<rect x="528" y="212" width="15.5" height="15.5" fill="#408caa"><title>X150 Y40 · 36.95 mW</title></rect>
+<rect x="528" y="228" width="15.5" height="15.5" fill="#408caa"><title>X150 Y45 · 31.80 mW</title></rect>
+<rect x="544" y="196" width="15.5" height="15.5" fill="#408caa"><title>X155 Y35 · 21.55 mW</title></rect>
+<rect x="544" y="212" width="15.5" height="15.5" fill="#408caa"><title>X155 Y40 · 40.18 mW</title></rect>
+<rect x="544" y="228" width="15.5" height="15.5" fill="#408caa"><title>X155 Y45 · 27.40 mW</title></rect>
+<rect x="560" y="196" width="15.5" height="15.5" fill="#408caa"><title>X160 Y35 · 26.19 mW</title></rect>
+<rect x="560" y="212" width="15.5" height="15.5" fill="#edb44d"><title>X160 Y40 · 50.46 mW</title></rect>
+<rect x="560" y="228" width="15.5" height="15.5" fill="#408caa"><title>X160 Y45 · 23.08 mW</title></rect>
+<rect x="576" y="196" width="15.5" height="15.5" fill="#408caa"><title>X165 Y35 · 24.76 mW</title></rect>
+<rect x="576" y="212" width="15.5" height="15.5" fill="#408caa"><title>X165 Y40 · 43.47 mW</title></rect>
+<rect x="576" y="228" width="15.5" height="15.5" fill="#408caa"><title>X165 Y45 · 25.68 mW</title></rect>
+<rect x="592" y="196" width="15.5" height="15.5" fill="#408caa"><title>X170 Y35 · 20.36 mW</title></rect>
+<rect x="592" y="212" width="15.5" height="15.5" fill="#408caa"><title>X170 Y40 · 32.23 mW</title></rect>
+<rect x="592" y="228" width="15.5" height="15.5" fill="#408caa"><title>X170 Y45 · 23.62 mW</title></rect>
+<rect x="608" y="196" width="15.5" height="15.5" fill="#408caa"><title>X175 Y35 · 17.18 mW</title></rect>
+<rect x="608" y="212" width="15.5" height="15.5" fill="#408caa"><title>X175 Y40 · 28.83 mW</title></rect>
+<rect x="608" y="228" width="15.5" height="15.5" fill="#408caa"><title>X175 Y45 · 28.53 mW</title></rect>
+<circle cx="136" cy="108" r="5" fill="none" stroke="#102f46" stroke-width="4"/><circle cx="136" cy="108" r="5" fill="none" stroke="white" stroke-width="2"/></g>
+<text x="40" y="1192" font-size="17">Cropped to Y 0–60 mm. Coordinates identify the upper left of each tile. All four layers and plated walls contribute.</text>
+<text x="40" y="1220" font-size="17">Resistive model at fixed 20 °C, 0.10 mm mesh and 20 µm walls. Temperature rise, switching effects and hardware losses remain unmeasured.</text>
+</g></svg>

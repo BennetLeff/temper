@@ -1,0 +1,8 @@
+Proposed ADC input, two 100k bias resistors. 256 illustrative static corners.
+Low <= 0.714 V, high >= 2.449 V, open 1.527..1.775 V. 0.9/2.3 V decisions leave 0.149 V before ADC and noise error.
+Nominal SPICE, lumped cable. Command columns: average ns/V from 0.8 to 2.0, inverse slope at 0.8 on active fall, high-Z decay ns/V. CT columns: peak volts after a single isolated pulse, no residual.
+pF rise fall slowest_fall high_Z CT_0.5us CT_2us CT_6us
+47 1.03 1.43 2.34 358.9 2.258 3.008 3.025
+100 2.19 3.04 4.98 763.6 1.516 2.776 3.023
+200 4.37 6.08 9.96 1527.2 0.988 2.197 2.950
+500 10.94 15.21 24.90 3817.9 0.586 1.323 2.373

@@ -1,0 +1,7 @@
+PS2 reservation minimum in screen 3.2497 mm on - and n_filt
+bridge break minimum in screen 3.1997 mm on bridge_feed and sw_b
+bus/AC minimum in screen 3.1996 mm on n_filt and bus_p
+bus/return minimum in screen 3.1995 mm on bus_p and hv_ret
+hot/isolated minimum in screen 8.0454 mm on leg_b-dis and n_hb
+other minimum in screen 0.1995 mm on bias_ha-fbm and n_ha
+11206 polygons, 0 flagged pairs.

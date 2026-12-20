@@ -1,6 +1,8 @@
-# RFQ 03 local review · through U840
+# RFQ 03 local review · through U850
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
+
+**20 December 2026 · [Bench copper and external sequencer](benchproof/README.md) · U841–U850.** On the [bench-only PCB](benchproof/Temper-Bench1-Copper-Study.zip), the modeled loss in the three filtered sections falls from 6.314 to 4.954 W at 20 A. A gate via move splits the return and lowers its peak 5 × 5 mm tile from 344 to 122 mW. Three native runs agree on zero errors, warnings, opens and parity issues. ERC retains 74 warnings. The [external model](benchproof/sequencer.md) requires feedback and independent shutdown beyond J11. Hold the order and all powered tests.
 
 **20 December 2026 · [Bench 1 connector and copper study](bench1/README.md) · U832–U840.** The [rectangular bench study](bench1/Temper-Bench1-Study.zip) replaces TP38–47, retains the shortened low-B PWM path and removes all 12 stubs. Three native KiCad 10.0.4 runs agree on zero errors, warnings, opens and parity issues. ERC retains 74 warnings. The [revised line pour](bench1/copper.svg) stays connected when the old 0.4 mm segment is removed in memory. Review the smaller bridge and SW_A widths. Hold assembly, power and orders. R43 still needs its original cutout.
 

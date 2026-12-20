@@ -1,10 +1,12 @@
-# Temper RFQ 03 decision log · U27–U840
+# Temper RFQ 03 decision log · U27–U850
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
 **Review started 16 December 2026 Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
+
+**20 December 2026 · [Bench copper and external sequencer](benchproof/README.md) · U841–U850.** On the [bench-only PCB](benchproof/Temper-Bench1-Copper-Study.zip), the modeled loss in the three filtered sections falls from 6.314 to 4.954 W at 20 A. A gate via move splits the return and lowers its peak 5 × 5 mm tile from 344 to 122 mW. Three native runs agree on zero errors, warnings, opens and parity issues. ERC retains 74 warnings. The [external model](benchproof/sequencer.md) requires feedback and independent shutdown beyond J11. Hold the order and all powered tests.
 
 **20 December 2026 · [Bench 1 connector and copper study](bench1/README.md) · U832–U840.** The [rectangular bench study](bench1/Temper-Bench1-Study.zip) replaces TP38–47, retains the shortened low-B PWM path and removes all 12 stubs. Three native KiCad 10.0.4 runs agree on zero errors, warnings, opens and parity issues. ERC retains 74 warnings. The [revised line pour](bench1/copper.svg) stays connected when the old 0.4 mm segment is removed in memory. Review the smaller bridge and SW_A widths. Hold assembly, power and orders. R43 still needs its original cutout.
 
@@ -984,6 +986,16 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U838 · Keep the CT input direct | [Ideal blanking](bench1/delay.txt) at 150, 200 and 250 µs hides 11, 13 and 15 of 24 finite test packets. R194 offers a digital observation branch without a series link in the U88 path. | Validate tap loading and fault response. No RC or zero-ohm selection in the trip path. |
 | U839 · Retain PS2 reservation | [Unsent supplier question](bench1/README.md) covers the unlabeled lead. The cached distributor counts still show 15 and 11 units. | Obtain written pin and derating evidence. No part approval, purchase or reservation. |
 | U840 · Bind the results to the new board | [Three native reports](bench1/native.sha256) agree on zero errors, warnings, opens and schematic parity issues. [491-part verification](bench1/verified.txt) rejects 1,481 pin changes. ERC retains 74 warnings. | Review the disabled checks and remaining engineering items. No change to the selected baseline or order package. |
+| U841 · Pin both bench PCBs | [Separate identities](benchproof/README.md) preserve U840, stage15b and the original RFQ. The archived circuit and all component origins match U840. | Work only on the rectangular bench copy. |
+| U842 · Widen five pours | [Filtered and switch copper changes](benchproof/pours.tsv) include a parallel back layer at J13. SW_A recovers 3.0 mm. N_FILT retains 2.4 mm. | Preserve isolation and test both conductors. |
+| U843 · Compare full paths | [19 terminal pairs](benchproof/new100.tsv) include hole and wall resistance. The filtered subtotal falls 21.5% in the fixed-temperature model. | Obtain finished minima, actual RMS and thermal evidence. |
+| U844 · Measure beyond X87 | The [extended probe](benchproof/span.txt) found a 1.2 mm return restriction outside both previous probes. [One via moved](benchproof/changes-drills.tsv) and all parts stayed fixed. | Check gate-loop effects before adoption. |
+| U845 · Track current splitting | [Fine mesh](benchproof/new-0.075.tsv) puts 8.09 A in 0.675 mm at X78. [Peak tiles](benchproof/peaks.tsv) still concentrate loss by the switches and stud rows. | Measure local temperature and protection margins. |
+| U846 · Trace sequencer access | [Pad and connector inventory](benchproof/access.tsv) covers 43 observations. The fourth masked PWM, both disable pins and observer diagnostics lack dedicated external access. | Reserve conditioned feedback and independent interruption. |
+| U847 · Reject stale control | [Host tests](benchproof/trials.txt) include bad commands, missing health checks, latch faults, unexpected drive and wrong mirror order. | Model only. No release timing inferred. |
+| U848 · Expose frozen authority | [Progress monitor](benchproof/guard.rs) exercises static lines and timing faults. An unrelated toggle and a stalled monitor escape simple supervision. | Require fail-inactive outputs and persistent failed-stop lockout. |
+| U849 · Bound the cable experiment | [Receiver simulations](benchproof/receiver.txt) miss a 2 µs CT indication at 200 pF. High-impedance command release is too slow in all tested cases. | Keep U88 direct. Resolve local capture, driver faults and unpowered behavior. |
+| U850 · Repeat native checks | [Three native reports](benchproof/native.sha256) agree on zero errors, warnings, opens and parity issues. Archive and refill replays passed. ERC retains 74 warnings. | Keep the RFQ, order, assembly and powered tests on hold. |
 
 ## Revision identities
 

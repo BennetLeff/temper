@@ -1,0 +1,9 @@
+sw_a layer 0 (78.0, 18.0) to (127.0, 42.0) 3.00 mm
+sw_b layer 2 (78.0, 21.0) to (127.0, 44.0) 3.10 mm
+rect_p layer 4 (83.0, 6.0) to (116.0, 21.8) 2.60 mm
+rect_n layer 6 (107.0, 6.0) to (119.0, 9.4) 2.60 mm
+n_filt layer 0 (99.0, 6.0) to (146.0, 29.0) 2.40 mm
+hv_ret layer 4 (139.5, 6.5) to (155.0, 30.0) 4.20 mm
+bridge_feed layer 0 (91.5, 4.6) to (91.5, 9.5) 2.70 mm
+l_filt layer 2 (104.0, 16.0) to (232.0, 54.0) 2.70 mm
+hv_ret layer 4 (87.0, 35.0) to (139.0, 34.0) 4.10 mm

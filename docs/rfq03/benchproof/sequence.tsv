@@ -1,0 +1,17 @@
+tick_100us	phase_after_sample	J11_1	J11_3	J11_4	J11_5	J11_6	grant	coil_Q_AB	NC_loop_absent_AB	permit	DIS_AB	bus_mV
+0	Boot	0	0	0	0	0	0	00	00	0	11	0
+10	Reset	0	0	0	0	0	0	00	00	0	11	0
+13	Ready	0	0	0	0	0	0	00	00	0	11	0
+20	HoldA	0	1	0	0	0	0	00	00	0	11	0
+30	FireA	0	1	1	0	0	0	10	00	0	11	0
+31	WaitA	0	1	0	0	0	0	10	00	0	11	0
+750	HoldB	0	1	0	1	0	0	10	10	0	11	0
+760	FireB	0	1	0	1	1	0	11	10	0	11	0
+761	WaitB	0	1	0	1	0	0	11	10	0	11	0
+1500	Crests	0	1	0	1	0	0	11	11	0	11	170000
+1593	Window	1	1	0	1	0	0	11	11	0	11	170000
+1660	WaitDis	1	1	0	1	0	0	11	11	1	11	170000
+1662	Run	1	1	0	1	0	1	11	11	1	00	170000
+2000	Release	0	0	0	0	0	0	00	11	0	11	170000
+2280	Discharge	0	0	0	0	0	0	00	00	0	11	170000
+2390	Stopped	0	0	0	0	0	0	00	00	0	11	0

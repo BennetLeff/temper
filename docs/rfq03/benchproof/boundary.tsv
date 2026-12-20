@@ -1,0 +1,80 @@
+D18	SMBJ36CA	field_24	sink_a
+D19	SMBJ36CA	field_24	sink_b
+J11	0430451212	window	selv_gnd	hold_a	fire_a	hold_b	fire_b	selv_gnd	sense_ct	sense_a	sense_b	sense_bus	selv_gnd
+J12	B8B-XH-A(LF)(SN)	field_24	sink_a	nc_a	field_24	field_ret	field_24	sink_b	nc_b
+J13	74650074	bridge_feed
+J14	74650074	l_filt
+J4	0430451612	bias_good	selv_gnd	v3v3	selv_gnd	pwm_ha	pwm_la	pwm_hb	pwm_lb	permit	bus_fault	vbus_p	vbus_n	ct_zc	ct_mon	selv_gnd	line_zc
+K1	LC1D18BL	l_filt	series_mid	field_24	sink_a	field_24	nc_a
+K2	LC1D18BL	series_mid	bridge_feed	field_24	sink_b	field_24	nc_b
+Q10	DMN10H220LQ-7	fet_g_a	field_ret	sink_a
+Q11	DMN10H220LQ-7	fet_g_b	field_ret	sink_b
+R151	0603WAF1002T5E	window	selv_gnd
+R152	0603WAF2201T5E	permit	selv_gnd
+R153	0603WAF1002T5E	report	report_mid
+R154	0603WAF1002T5E	report_mid	bias_good
+R170	0603WAF1002T5E	hold_a	selv_gnd
+R171	0603WAF1002T5E	fire_a	selv_gnd
+R172	0603WAF3300T5E	coil_q_a	led_a
+R173	0603WAF1002T5E	field_24	fet_bias_a
+R174	0603WAF4991T5E	fet_g_a	field_ret
+R175	RC2010FR-073K3L	nc_a	mirror_led_a
+R176	0603WAF1002T5E	obs_3v3	open_a_n
+R177	0603WAF1002T5E	hold_b	selv_gnd
+R178	0603WAF1002T5E	fire_b	selv_gnd
+R179	0603WAF3300T5E	coil_q_b	led_b
+R180	0603WAF1002T5E	field_24	fet_bias_b
+R181	0603WAF4991T5E	fet_g_b	field_ret
+R182	RC2010FR-073K3L	nc_b	mirror_led_b
+R183	0603WAF1002T5E	obs_3v3	open_b_n
+R184	RC0603FR-071ML	obs_bus_present	obs_cmp_p
+R185	RT0603BRD0771K5L	field_24	field_ref
+R186	RT0603BRD0710KL	field_ref	field_ret
+R187	RC2010FR-073K3L	field_24	field_led
+R188	0603WAF1002T5E	v3v3	field_bad
+R194	0603WAF1002T5E	ct_active	sense_ct
+R195	0603WAF1002T5E	open_a_n	sense_a
+R196	0603WAF1002T5E	open_b_n	sense_b
+R197	0603WAF1002T5E	obs_bus_present	sense_bus
+U1	UCC21550BDWKR	g_ha	g_la	v3v3	selv_gnd	leg_a-driver_dis	leg_a.driver-dt	leg_a.driver-nc_7	v3v3	n_ls	leg_a-out_l	v15_ls	-	-	n_ha	leg_a-out_h	p_ha
+U2	UCC21550BDWKR	g_hb	g_lb	v3v3	selv_gnd	leg_b-driver_dis	leg_b.driver-dt	leg_b.driver-nc_7	v3v3	n_ls	leg_b-out_l	v15_ls	-	-	n_hb	leg_b-out_h	p_hb
+U22	SN74LVC1G32DBVR	leg_a-dis	bias_bad	selv_gnd	leg_a-driver_dis	v3v3
+U23	SN74LVC1G32DBVR	leg_b-dis	bias_bad	selv_gnd	leg_b-driver_dis	v3v3
+U51	SN74LVC1G27DBVR	bias_bad_raw	selv_gnd	bias_bad	local_ok	v3v3	bus_fault
+U52	SN74LVC1G27DBVR	pwm_ha	selv_gnd	pwm_la	raw_quiet3	v3v3	pwm_hb
+U53	SN74LVC1G132DBVR	pwm_lb	v3v3	selv_gnd	raw_quiet4	v3v3
+U54	SN74LVC1G74DCTR	cmd	quiet	q_unused	selv_gnd	armed	clear_n	v3v3	v3v3
+U55	SN74LVC1G11DBVR	armed	selv_gnd	cmd	permit_safe	v3v3	window
+U56	SN74LVC1G27DBVR	leg_a-driver_dis	selv_gnd	leg_b-driver_dis	allow	v3v3	mask_denied
+U57	TLV809EA29DBZR	selv_gnd	power_ok	v3v3
+U58	SN74LVC1G11DBVR	local_ok	selv_gnd	start_ok	clear_n	v3v3	window
+U59	SN74LVC1G17DBVR	rx_unused	permit	selv_gnd	cmd	v3v3
+U60	SN74LVC1G08DBVR	raw_quiet3	raw_quiet4	selv_gnd	raw_quiet	v3v3
+U61	SN74LVC1G10DBVR	armed	selv_gnd	cmd	mask_denied	v3v3	clear_n
+U62	SN74LVC1G08DBVR	pwm_ha	allow	selv_gnd	g_ha	v3v3
+U63	SN74LVC1G08DBVR	pwm_la	allow	selv_gnd	g_la	v3v3
+U64	SN74LVC1G08DBVR	pwm_hb	allow	selv_gnd	g_hb	v3v3
+U65	SN74LVC1G08DBVR	pwm_lb	allow	selv_gnd	g_lb	v3v3
+U66	SN74LVC1G17DBVR	tx_unused	allow	selv_gnd	report	v3v3
+U67	SN74LVC1G27DBVR	g_ha	selv_gnd	g_la	final_quiet3	v3v3	g_hb
+U68	SN74LVC1G132DBVR	g_lb	v3v3	selv_gnd	final_quiet4	v3v3
+U69	SN74LVC1G11DBVR	raw_quiet	selv_gnd	final_quiet3	quiet	v3v3	final_quiet4
+U71	AMC3311DWER	obs_hvin	hv_ret	obs_hvin	hv_ret	obs_hldo	obs_in	hv_ret	hv_ret	selv_gnd	obs_n	obs_p	obs_3v3	obs_ldo	obs_diag_n	selv_gnd	obs_ldo
+U72	TLV3201AIDBVR	obs_bus_present	selv_gnd	obs_cmp_p	obs_cmp_n	obs_3v3
+U73	SN74LVC1G11DBVR	local_ok	selv_gnd	start_ok	coil_clear_a	v3v3	hold_a
+U74	SN74LVC1G11DBVR	local_ok	selv_gnd	start_ok	coil_clear_b	v3v3	hold_b
+U75	SN74LVC1G74DCTR	fire_a	v3v3	unused_a	selv_gnd	coil_q_a	coil_clear_a	v3v3	v3v3
+U76	SN74LVC1G74DCTR	fire_b	v3v3	unused_b	selv_gnd	coil_q_b	coil_clear_b	v3v3	v3v3
+U77	VO617A-3	led_a	selv_gnd	fet_g_a	fet_bias_a
+U78	VO617A-3	led_b	selv_gnd	fet_g_b	fet_bias_b
+U79	VO617A-3	mirror_led_a	field_ret	selv_gnd	open_a_n
+U80	VO617A-3	mirror_led_b	field_ret	selv_gnd	open_b_n
+U81	TL431AIDBZR	field_k	field_ref	field_ret
+U82	VO617A-3	field_led	field_k	selv_gnd	field_bad
+U83	SN74LVC1G132DBVR	field_bad	field_bad	selv_gnd	field_ok	v3v3
+U84	SN74LVC1G11DBVR	field_ok	selv_gnd	ct_clean	start_ok	v3v3	power_ok
+U85	TLV3201AIDBVR	ct_high	selv_gnd	ct_post	ct_upper	v3v3
+U86	TLV3201AIDBVR	ct_low	selv_gnd	ct_lower	ct_post	v3v3
+U87	SN74LVC1G32DBVR	ct_high	ct_low	selv_gnd	ct_active	v3v3
+U88	SN74LVC1G10DBVR	leg_a-driver_dis	selv_gnd	leg_b-driver_dis	ct_trip_n	v3v3	ct_active
+U89	SN74LVC1G74DCTR	power_ok	v3v3	ct_spent	selv_gnd	ct_clean	ct_trip_n	v3v3	v3v3
