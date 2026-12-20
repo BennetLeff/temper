@@ -1,0 +1,35 @@
+PS1	MPM-20-15	Converter_ACDC:Converter_ACDC_MeanWell_IRM-20-xx_THT	-	ACL,ACN,VN,VP	l_filt	n_filt	selv_gnd	v15_selv
+PS2	MPM-20-24	Converter_ACDC:Converter_ACDC_MeanWell_IRM-20-xx_THT	-	ACL,ACN,VN,VP	tco_l	n_filt	n_ls	v24_raw
+Q10	DMN10H220LQ-7	Package_TO_SOT_SMD:SOT-23	-	G,S,D	fet_g_a	field_ret	sink_a
+D18	SMBJ36CA	Diode_SMD:D_SMB	-	1,2	field_24	sink_a
+R174	0603WAF4991T5E	Resistor_SMD:R_0603_1608Metric	4.99kohm	1,2	fet_g_a	field_ret
+Q11	DMN10H220LQ-7	Package_TO_SOT_SMD:SOT-23	-	G,S,D	fet_g_b	field_ret	sink_b
+D19	SMBJ36CA	Diode_SMD:D_SMB	-	1,2	field_24	sink_b
+R181	0603WAF4991T5E	Resistor_SMD:R_0603_1608Metric	4.99kohm	1,2	fet_g_b	field_ret
+U81	TL431AIDBZR	Package_TO_SOT_SMD:SOT-23	-	K,REF,A	field_k	field_ref	field_ret
+U82	VO617A-3	Package_DIP:DIP-4_W7.62mm	-	A,K,E,C	field_led	field_k	selv_gnd	field_bad
+U83	SN74LVC1G132DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	field_bad	field_bad	selv_gnd	field_ok	v3v3
+U84	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	field_ok	selv_gnd	ct_clean	start_ok	v3v3	power_ok
+U85	TLV3201AIDBVR	Package_TO_SOT_SMD:SOT-23-5	-	OUT,GND,IN+,IN-,VCC	ct_high	selv_gnd	ct_post	ct_upper	v3v3
+U86	TLV3201AIDBVR	Package_TO_SOT_SMD:SOT-23-5	-	OUT,GND,IN+,IN-,VCC	ct_low	selv_gnd	ct_lower	ct_post	v3v3
+U87	SN74LVC1G32DBVR	Package_TO_SOT_SMD:SOT-23-5	-	A,B,GND,Y,VCC	ct_high	ct_low	selv_gnd	ct_active	v3v3
+U88	SN74LVC1G10DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	leg_a-driver_dis	selv_gnd	leg_b-driver_dis	ct_trip_n	v3v3	ct_active
+U89	SN74LVC1G74DCTR	Package_SO:SSOP-8_2.95x2.8mm_P0.65mm	-	CLK,D,~{Q},GND,Q,~{CLR},~{PRE},VCC	power_ok	v3v3	ct_spent	selv_gnd	ct_clean	ct_trip_n	v3v3	v3v3
+R185	RC0603FR-0775KL	Resistor_SMD:R_0603_1608Metric	75kohm	1,2	field_24	field_ref
+R186	RT0603BRD0710KL	Resistor_SMD:R_0603_1608Metric	10kohm	1,2	field_ref	field_ret
+R187	RC2010FR-073K3L	Resistor_SMD:R_2010_5025Metric	3.3kohm	1,2	field_24	field_led
+R188	0603WAF1002T5E	Resistor_SMD:R_0603_1608Metric	10kohm	1,2	v3v3	field_bad
+R189	0603WAF1003T5E	Resistor_SMD:R_0603_1608Metric	100kohm	1,2	v3v3	ct_upper
+R190	RC2010FR-073K3L	Resistor_SMD:R_2010_5025Metric	3.3kohm	1,2	ct_upper	ct_s2
+R191	RC2010FR-073K3L	Resistor_SMD:R_2010_5025Metric	3.3kohm	1,2	ct_s2	ct_lower
+R192	0603WAF1003T5E	Resistor_SMD:R_0603_1608Metric	100kohm	1,2	ct_lower	selv_gnd
+C195	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C196	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C197	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C198	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C199	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C200	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C201	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+R193	1206W4F1001T5E	Resistor_SMD:R_1206_3216Metric	1kohm	1,2	ct_s1	ct_post
+D20	BAS116H,115	Diode_SMD:D_SOD-123F	-	K,A	v3v3	ct_post
+D21	BAS116H,115	Diode_SMD:D_SOD-123F	-	K,A	ct_post	selv_gnd

@@ -1,0 +1,386 @@
+--- a/elec/src/parts.ato
++++ b/elec/src/parts.ato
+@@ -401,10 +401,10 @@
+     signal VN ~ pin 3
+     signal VP ~ pin 4
+
+-component Irm20_15:
+-    """MEAN WELL IRM-20-15, 15 V 1.4 A, 4.2 kVac I/O. Pin 1 = AC/L, 2 = AC/N."""
++component Mpm20_15:
++    """MEAN WELL MPM-20-15, 15 V 1.4 A, Case 219A. Pin 1 = AC/L, 2 = AC/N."""
+     designator_prefix = "PS"
+-    mpn = "IRM-20-15"
++    mpn = "MPM-20-15"
+     manufacturer = "MEAN WELL"
+     footprint = "Converter_ACDC:Converter_ACDC_MeanWell_IRM-20-xx_THT"
+     signal ACL ~ pin 1
+@@ -897,9 +897,9 @@
+
+ component FieldSwitch:
+     designator_prefix = "Q"
+-    mpn = "DMN62D2UT-7"
++    mpn = "DMN10H220LQ-7"
+     manufacturer = "Diodes Incorporated"
+-    footprint = "Package_TO_SOT_SMD:SOT-523"
++    footprint = "Package_TO_SOT_SMD:SOT-23"
+     signal G ~ pin 1
+     signal S ~ pin 2
+     signal D ~ pin 3
+@@ -921,3 +921,20 @@
+     value: resistance
+     signal p1 ~ pin 1
+     signal p2 ~ pin 2
++
++component CoilTvs:
++    designator_prefix = "D"
++    mpn = "SMBJ36CA"
++    manufacturer = "Littelfuse"
++    footprint = "Diode_SMD:D_SMB"
++    signal p1 ~ pin 1
++    signal p2 ~ pin 2
++
++component Field75k:
++    designator_prefix = "R"
++    mpn = "RC0603FR-0775KL"
++    manufacturer = "Yageo"
++    footprint = "Resistor_SMD:R_0603_1608Metric"
++    value: resistance
++    signal p1 ~ pin 1
++    signal p2 ~ pin 2
+--- a/elec/src/f6_parts.ato
++++ b/elec/src/f6_parts.ato
+@@ -246,7 +246,7 @@
+
+ component HotSupply24:
+     designator_prefix = "PS"
+-    mpn = "IRM-20-24"
++    mpn = "MPM-20-24"
+     manufacturer = "Mean Well"
+     footprint = "Converter_ACDC:Converter_ACDC_MeanWell_IRM-20-xx_THT"
+     signal ACL ~ pin 1
+--- a/elec/src/power_stage_120v.ato
++++ b/elec/src/power_stage_120v.ato
+@@ -14,13 +14,13 @@
+ #                 control circuits to the separate R5 sense terminal. This is
+ #                 a loaded Kelvin reference, not a zero-current sense lead.
+ #   SELV:         everything on the 16-pin controller header, isolated by
+-#                 UCC21550, AMC1311, ISO7710, CST3015 and the IRM-20-15.
++#                 UCC21550, AMC1311, ISO7710, CST3015 and the MPM-20-15.
+ #
+ # Coil-dependent values (resonant capacitance, CT burden on the
+ # current-sense board) are provisional for the 70 uH / 32 kHz nominal coil
+ # until the coil and pan measurements in COIL-MC.md are taken.
+
+-from "parts.ato" import FieldContactor, FieldOpto, FieldSwitch, MirrorLoad, PresenceFeedback
++from "parts.ato" import FieldContactor, FieldOpto, FieldSwitch, MirrorLoad, PresenceFeedback, CoilTvs, Field75k
+ from "parts.ato" import ObserverFuse, ObserverBuck, ObserverIsolation
+ from "parts.ato" import MainsTerminal2, PowerTerminalM4, PeBranchTerminal, MainsFuse25A, Tmov175, Cmc20A
+ from "parts.ato" import CapX2_1u, CapY1_2n2, R100k1206, BridgeGbj2510, BusFilm2u7, LocalBus100n
+@@ -28,7 +28,7 @@
+ from "parts.ato" import PermitFet, R3R9Gate, R49k9Dt, R10k0603, R100k0603, R100R0603
+ from "parts.ato" import R1k0603, R330R0603, C100n0603, C10u1210, C10u0805, ResB32654
+ from "parts.ato" import C100n0805, C1u0805
+-from "parts.ato" import CST3015_100E, Irm20_15, TcoLoopHeader
++from "parts.ato" import CST3015_100E, Mpm20_15, TcoLoopHeader
+ from "parts.ato" import Amc1311, R470k1206, R15k8Thin, C1nC0G0603, C100pC0G0603
+ from "parts.ato" import Tlv3201, Ref2V5, R10kThin, R12k6Thin, R11k7Thin, R140kThin, R5k6Bias
+ from "parts.ato" import Iso7710, SelvHeader16, Nand3Lvc1g10, FunctionalEarthLink
+@@ -37,7 +37,7 @@
+ from "parts.ato" import Nor3Guard, SchmittNandGuard, LatchGuard, AndGuard, And3Guard, PowerResetGuard, R2k2Guard
+ from "parts.ato" import Burden1R5, C100nC0G1206, R1kThin, R2k21Thin, R1k1206, ClampBas116h, Or3Lvc1g332
+
+-from "f6_parts.ato" import HotSupply24, HotLdo, GateDischarge, Gate1R, DisOr, Bias4k99, Bias10u, Bias27k
++from "f6_parts.ato" import HotSupply24, BiasReference, HotLdo, GateDischarge, Gate1R, DisOr, Bias4k99, Bias10u, Bias27k
+ from "f6_bias.ato" import BiasReservoir, RegulatedSplit, RailMonitor, HighBias, LineZeroCross
+
+ module BusBringupLink:
+@@ -473,7 +473,7 @@
+
+     # ---------------- supplies
+     # SELV 15 V for the controller, fan and sensor boards.
+-    ps_selv = new Irm20_15
++    ps_selv = new Mpm20_15
+     ps_selv.ACL ~ L_FILT
+     ps_selv.ACN ~ N_FILT
+     ps_selv.VP ~ V15_SELV
+@@ -1308,6 +1308,7 @@
+     signal LOCAL_OK
+     signal WINDOW
+     signal POWER_OK
++    signal START_OK
+     signal CMD
+     signal CLEAR_N
+     signal RAW_QUIET3
+@@ -1425,7 +1426,7 @@
+     clear.designator = "U58"
+     clear.A ~ LOCAL_OK
+     clear.GND ~ SELV_GND
+-    clear.B ~ POWER_OK
++    clear.B ~ START_OK
+     clear.Y ~ CLEAR_N
+     clear.VCC ~ V3V3
+     clear.C ~ WINDOW
+@@ -1860,7 +1861,7 @@
+     trial_u73.designator = "U73"
+     trial_u73.A ~ LOCAL_OK
+     trial_u73.GND ~ SELV_GND
+-    trial_u73.B ~ POWER_OK
++    trial_u73.B ~ START_OK
+     trial_u73.Y ~ COIL_CLEAR_A
+     trial_u73.VCC ~ V3V3
+     trial_u73.C ~ HOLD_A
+@@ -1896,10 +1897,10 @@
+     trial_q10.S ~ FIELD_RET
+     trial_q10.D ~ SINK_A
+
+-    trial_d18 = new GateDischarge
++    trial_d18 = new CoilTvs
+     trial_d18.designator = "D18"
+-    trial_d18.K ~ FIELD_24
+-    trial_d18.A ~ SINK_A
++    trial_d18.p1 ~ FIELD_24
++    trial_d18.p2 ~ SINK_A
+
+     trial_r170 = new R10k0603
+     trial_r170.designator = "R170"
+@@ -1925,9 +1926,9 @@
+     trial_r173.p1 ~ FIELD_24
+     trial_r173.p2 ~ FET_BIAS_A
+
+-    trial_r174 = new R2k2Guard
++    trial_r174 = new Bias4k99
+     trial_r174.designator = "R174"
+-    trial_r174.value = 2.2kohm
++    trial_r174.value = 4.99kohm
+     trial_r174.p1 ~ FET_G_A
+     trial_r174.p2 ~ FIELD_RET
+
+@@ -1968,7 +1969,7 @@
+     trial_u74.designator = "U74"
+     trial_u74.A ~ LOCAL_OK
+     trial_u74.GND ~ SELV_GND
+-    trial_u74.B ~ POWER_OK
++    trial_u74.B ~ START_OK
+     trial_u74.Y ~ COIL_CLEAR_B
+     trial_u74.VCC ~ V3V3
+     trial_u74.C ~ HOLD_B
+@@ -2004,10 +2005,10 @@
+     trial_q11.S ~ FIELD_RET
+     trial_q11.D ~ SINK_B
+
+-    trial_d19 = new GateDischarge
++    trial_d19 = new CoilTvs
+     trial_d19.designator = "D19"
+-    trial_d19.K ~ FIELD_24
+-    trial_d19.A ~ SINK_B
++    trial_d19.p1 ~ FIELD_24
++    trial_d19.p2 ~ SINK_B
+
+     trial_r177 = new R10k0603
+     trial_r177.designator = "R177"
+@@ -2033,9 +2034,9 @@
+     trial_r180.p1 ~ FIELD_24
+     trial_r180.p2 ~ FET_BIAS_B
+
+-    trial_r181 = new R2k2Guard
++    trial_r181 = new Bias4k99
+     trial_r181.designator = "R181"
+-    trial_r181.value = 2.2kohm
++    trial_r181.value = 4.99kohm
+     trial_r181.p1 ~ FET_G_B
+     trial_r181.p2 ~ FIELD_RET
+
+@@ -2069,3 +2070,193 @@
+     presence_feedback.value = 1000kohm
+     presence_feedback.p1 ~ OBS_BUS_PRESENT
+     presence_feedback.p2 ~ OBS_CMP_P
++
++    # Dark optocoupler withdraws permission. No FIELD_RET bond to SELV_GND.
++    signal FIELD_REF
++    signal FIELD_K
++    signal FIELD_LED
++    signal FIELD_BAD
++    signal FIELD_OK
++    signal CT_POST
++    signal CT_UPPER
++    signal CT_LOWER
++    signal CT_HIGH
++    signal CT_LOW
++    signal CT_ACTIVE
++    signal CT_TRIP_N
++    signal CT_CLEAN
++    signal CT_SPENT
++
++    field_ref = new BiasReference
++    field_ref.designator = "U81"
++    field_ref.K ~ FIELD_K
++    field_ref.REF ~ FIELD_REF
++    field_ref.A ~ FIELD_RET
++    field_proof = new FieldOpto
++    field_proof.designator = "U82"
++    field_proof.A ~ FIELD_LED
++    field_proof.K ~ FIELD_K
++    field_proof.E ~ SELV_GND
++    field_proof.C ~ FIELD_BAD
++    field_inv = new SchmittNandGuard
++    field_inv.designator = "U83"
++    field_inv.A ~ FIELD_BAD
++    field_inv.B ~ FIELD_BAD
++    field_inv.GND ~ SELV_GND
++    field_inv.Y ~ FIELD_OK
++    field_inv.VCC ~ V3V3
++    start_guard = new And3Guard
++    start_guard.designator = "U84"
++    start_guard.A ~ FIELD_OK
++    start_guard.B ~ CT_CLEAN
++    start_guard.C ~ POWER_OK
++    start_guard.Y ~ START_OK
++    start_guard.VCC ~ V3V3
++    start_guard.GND ~ SELV_GND
++
++    # Separate protected pickup on the burden side of R42. No DC or open-sensor proof.
++    post_pos = new Tlv3201
++    post_pos.designator = "U85"
++    post_pos.INP ~ CT_POST
++    post_pos.INN ~ CT_UPPER
++    post_pos.OUT ~ CT_HIGH
++    post_pos.VCC ~ V3V3
++    post_pos.GND ~ SELV_GND
++    post_neg = new Tlv3201
++    post_neg.designator = "U86"
++    post_neg.INP ~ CT_LOWER
++    post_neg.INN ~ CT_POST
++    post_neg.OUT ~ CT_LOW
++    post_neg.VCC ~ V3V3
++    post_neg.GND ~ SELV_GND
++    post_excursion = new DisOr
++    post_excursion.designator = "U87"
++    post_excursion.A ~ CT_HIGH
++    post_excursion.B ~ CT_LOW
++    post_excursion.Y ~ CT_ACTIVE
++    post_excursion.VCC ~ V3V3
++    post_excursion.GND ~ SELV_GND
++    post_gate = new Nand3Lvc1g10
++    post_gate.designator = "U88"
++    post_gate.A ~ leg_a.driver_dis
++    post_gate.B ~ leg_b.driver_dis
++    post_gate.C ~ CT_ACTIVE
++    post_gate.Y ~ CT_TRIP_N
++    post_gate.VCC ~ V3V3
++    post_gate.GND ~ SELV_GND
++
++    # An excursion with both DIS high clears eligibility until the next POR edge.
++    post_latch = new LatchGuard
++    post_latch.designator = "U89"
++    post_latch.CLK ~ POWER_OK
++    post_latch.D ~ V3V3
++    post_latch.CLR_N ~ CT_TRIP_N
++    post_latch.PRE_N ~ V3V3
++    post_latch.Q ~ CT_CLEAN
++    post_latch.Q_N ~ CT_SPENT
++    post_latch.VCC ~ V3V3
++    post_latch.GND ~ SELV_GND
++
++    guard_r185 = new Field75k
++    guard_r185.designator = "R185"
++    guard_r185.value = 75kohm
++    guard_r185.p1 ~ FIELD_24
++    guard_r185.p2 ~ FIELD_REF
++
++    guard_r186 = new R10kThin
++    guard_r186.designator = "R186"
++    guard_r186.value = 10kohm
++    guard_r186.p1 ~ FIELD_REF
++    guard_r186.p2 ~ FIELD_RET
++
++    guard_r187 = new MirrorLoad
++    guard_r187.designator = "R187"
++    guard_r187.value = 3.3kohm
++    guard_r187.p1 ~ FIELD_24
++    guard_r187.p2 ~ FIELD_LED
++
++    guard_r188 = new R10k0603
++    guard_r188.designator = "R188"
++    guard_r188.value = 10kohm
++    guard_r188.p1 ~ V3V3
++    guard_r188.p2 ~ FIELD_BAD
++
++    guard_r189 = new R100k0603
++    guard_r189.designator = "R189"
++    guard_r189.value = 100kohm
++    guard_r189.p1 ~ V3V3
++    guard_r189.p2 ~ CT_UPPER
++
++    guard_r190 = new MirrorLoad
++    guard_r190.designator = "R190"
++    guard_r190.value = 3.3kohm
++    guard_r190.p1 ~ CT_UPPER
++    guard_r190.p2 ~ CT_S2
++
++    guard_r191 = new MirrorLoad
++    guard_r191.designator = "R191"
++    guard_r191.value = 3.3kohm
++    guard_r191.p1 ~ CT_S2
++    guard_r191.p2 ~ CT_LOWER
++
++    guard_r192 = new R100k0603
++    guard_r192.designator = "R192"
++    guard_r192.value = 100kohm
++    guard_r192.p1 ~ CT_LOWER
++    guard_r192.p2 ~ SELV_GND
++
++    guard_c195 = new C100n0603
++    guard_c195.designator = "C195"
++    guard_c195.value = 100nF
++    guard_c195.p1 ~ V3V3
++    guard_c195.p2 ~ SELV_GND
++
++    guard_c196 = new C100n0603
++    guard_c196.designator = "C196"
++    guard_c196.value = 100nF
++    guard_c196.p1 ~ V3V3
++    guard_c196.p2 ~ SELV_GND
++
++    guard_c197 = new C100n0603
++    guard_c197.designator = "C197"
++    guard_c197.value = 100nF
++    guard_c197.p1 ~ V3V3
++    guard_c197.p2 ~ SELV_GND
++
++    guard_c198 = new C100n0603
++    guard_c198.designator = "C198"
++    guard_c198.value = 100nF
++    guard_c198.p1 ~ V3V3
++    guard_c198.p2 ~ SELV_GND
++
++    guard_c199 = new C100n0603
++    guard_c199.designator = "C199"
++    guard_c199.value = 100nF
++    guard_c199.p1 ~ V3V3
++    guard_c199.p2 ~ SELV_GND
++
++    guard_c200 = new C100n0603
++    guard_c200.designator = "C200"
++    guard_c200.value = 100nF
++    guard_c200.p1 ~ V3V3
++    guard_c200.p2 ~ SELV_GND
++
++    guard_c201 = new C100n0603
++    guard_c201.designator = "C201"
++    guard_c201.value = 100nF
++    guard_c201.p1 ~ V3V3
++    guard_c201.p2 ~ SELV_GND
++
++    guard_r193 = new R1k1206
++    guard_r193.designator = "R193"
++    guard_r193.value = 1kohm
++    guard_r193.p1 ~ CT_S1
++    guard_r193.p2 ~ CT_POST
++    post_upper_clamp = new ClampBas116h
++    post_upper_clamp.designator = "D20"
++    post_upper_clamp.A ~ CT_POST
++    post_upper_clamp.K ~ V3V3
++    post_lower_clamp = new ClampBas116h
++    post_lower_clamp.designator = "D21"
++    post_lower_clamp.A ~ SELV_GND
++    post_lower_clamp.K ~ CT_POST

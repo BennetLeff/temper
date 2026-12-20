@@ -1,0 +1,15 @@
+One energized coil with idealized opposing voltage. No armature, leads or internal suppressor model.
+.param vs=@VS@ inductance=@L@ clamp=@CLAMP@
+Vfield field 0 {vs}
+Rcoil field winding 240
+Lcoil winding drain {inductance}
+Vdrive command 0 pulse(3.3 0 1m 5n 5n 1 2)
+Sfet drain 0 command 0 fet
+.model fet sw(ron=0.25 roff=1e10 vt=1.65 vh=0.1)
+* Unilateral piecewise branch for the turn-off polarity only
+Blimit drain field i=max(0,(v(drain,field)-{clamp})/0.05)
+.tran 1u 100m 0 1u
+.meas tran initial_i find i(Lcoil) at=0.9m
+.meas tran tenth when i(Lcoil)={vs/2402.5} fall=1
+.meas tran peak max v(drain) from=1m to=100m
+.end

@@ -1,0 +1,3 @@
+483 parts including 2 external contactors, 277 nets and 1426 pins matched.
+8 replacements with original nets, 27 additions and 3 moved inputs.
+Field and CT veto reach U54, U61, U75 and U76. WINDOW, HOLD and FIRE have no drivers.

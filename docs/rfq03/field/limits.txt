@@ -1,0 +1,29 @@
+Case 219A nominal pin centres match all 4 pads. Nominal radial slack 0.23 mm before tolerances.
+Local air 51.5 C at 3000 m: PS1 21.000 W, PS2 21.600 W. With 10% reserve PS2 19.440 W.
+Local air 61.0 C at 3000 m: PS1 12.810 W, PS2 13.176 W. With 10% reserve PS2 11.858 W.
+Local air 70.0 C at 3000 m: PS1 9.520 W, PS2 9.792 W. With 10% reserve PS2 8.813 W.
+Local air 76.0 C at 3000 m: PS1 7.840 W, PS2 8.064 W. With 10% reserve PS2 7.258 W.
+Local air 81.5 C at 3000 m: PS1 6.300 W, PS2 6.480 W. With 10% reserve PS2 5.832 W.
+93 C outside curve. No budget.
+Illustrative 7.08 W permits local air through 76.68 C with 10% reserve.
+Illustrative 9.59 W permits local air through 67.00 C with 10% reserve.
+U41/U42 CTRL screen 4.673..5.326 V. At 27 V, unloaded worst divider 5.831 V exceeds 5.5 V.
+Example 3.0 mm air base -> 3.42 mm, U71 package margin +4.58 mm, provisional PCB clearance 8.00 mm.
+Example 5.5 mm air base -> 6.27 mm, U71 package margin +1.73 mm, provisional PCB clearance 8.00 mm.
+Example 8.0 mm air base -> 9.12 mm, U71 package margin -1.12 mm, provisional PCB clearance 9.12 mm.
+16 TL431 reference-divider cases 20.505..22.412 V, nominal 21.357 V at 2 uA. No dynamic UVLO guarantee.
+U82 stress example 4.89 mA LED, 7.15% transfer needed for full pull-up current. Gate divider 6.60..8.50 V if saturated.
+25.2 V resistive allocation 238.5 mA / 6.01 W, excluding cold and faults.
+1024 CT corners, ideal 1:100 transfer 2.91..4.14 A peak. Added midpoint shift <= 0.183 mV.
+Forced 0.4 / 40 / 58.1 V at 0.25 H, 22.8 V: 2.248 / 0.412 / 0.304 ms to 10% coil current.
+Forced 0.4 / 40 / 58.1 V at 0.25 H, 25.2 V: 2.261 / 0.445 / 0.331 ms to 10% coil current.
+Forced 0.4 / 40 / 58.1 V at 1.00 H, 22.8 V: 8.991 / 1.647 / 1.218 ms to 10% coil current.
+Forced 0.4 / 40 / 58.1 V at 1.00 H, 25.2 V: 9.044 / 1.780 / 1.323 ms to 10% coil current.
+Forced 0.4 / 40 / 58.1 V at 4.00 H, 22.8 V: 35.963 / 6.588 / 4.872 ms to 10% coil current.
+Forced 0.4 / 40 / 58.1 V at 4.00 H, 25.2 V: 36.174 / 7.119 / 5.292 ms to 10% coil current.
+Forced 0.4 / 40 / 58.1 V at 9.60 H, 22.8 V: 86.311 / 15.812 / 11.692 ms to 10% coil current.
+Forced 0.4 / 40 / 58.1 V at 9.60 H, 25.2 V: 86.818 / 17.085 / 12.702 ms to 10% coil current.
+24 ideal RL runs. Largest modeled drain 83.31 V. No release or transient rating inferred.
+60 CT runs. All 12 monitor-to-midpoint 1 ohm faults hide 5 A peak at the shared pickup. The new R193 branch detects both polarities in all 12.
+A direct 1 ohm fault on CT_POST hides 5 A in all 12 cases. Sustained 2 A peak also goes undetected.
+All 12 decaying 20 A / 40 us cases assert within the first cycle and are quiet after 150 us. No blanking fitted.

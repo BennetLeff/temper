@@ -1,0 +1,6 @@
+32768 detected field interruptions. U54/U75/U76 cleared. Held clocks never reasserted a request.
+A stuck-good proof or missed dip can retain both coil commands. A new spurious edge after return can set them.
+13/32 hypothetical inertial delay cases retained commands. These counts do not estimate physical probabilities.
+8 DIS/activity combinations. Only both DIS high plus excursion trips U89. A new clean POWER_OK edge erases the trip.
+1/1024 mirror histories matched. Four stuck inputs, two final weld reports, five invalid proofs and five missed deadlines rejected.
+Hidden K2 weld can energize at stage 1, before stuck-low rejection at 2. A replayed good sequence passes.

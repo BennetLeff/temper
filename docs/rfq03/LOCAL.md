@@ -1,6 +1,8 @@
-# RFQ 03 local review · through U790
+# RFQ 03 local review · through U798
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
+
+**19 December 2026 · [Field loss and post-inhibit current](field/README.md) · U791–U798.** The [483-part study](field/Temper-Field-Study.zip) uses MPM supplies, revised coil protection and a separate CT pickup. Detected field loss clears stored commands. A masked dip can retain them. Ring-down can trip the latch, and a short on the pickup can hide current. No independent shutdown proof or start sequencer exists. [Verification and limits](field/README.md#replay) apply only to this schematic. Hold powered tests and manufacturing.
 
 **19 December 2026 · [Two series contactors](series/README.md) added to the offline study.** The new [circuit sketch](series/sketch.svg) keeps PS2 on its thermal loop. A hidden K2 weld can energize BR1 on the first K1 closure. A field supply interruption alone can leave the latches set. PS1 and PS2 also need an altitude review. The [new archive](series/Temper-Series-Study.zip) has no start controller or routed board. Hold powered testing and manufacturing.
 

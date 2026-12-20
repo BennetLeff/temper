@@ -1,0 +1,30 @@
+Imposed sinusoid after both DIS asserted at t=0. 1:100 ideal CT with stage15b burden.
+.param amp=@AMP@ tau=@TAU@ freq=@FREQ@ load=@LOAD@ phase=@PHASE@
+Vrail rail 0 3.3
+Bct midpoint sec i={amp/100*exp(-time/tau)*sin(6.283185307179586*freq*time+phase)}
+R39 sec midpoint 1.5
+C42 sec midpoint 100n
+R40 rail midpoint 1k
+R41 midpoint 0 1k
+C43 midpoint 0 100n
+R42 sec sense 1k
+R47 sense monitor 1k
+R193 sec post 1k
+* Lumped provisional input capacitance. No clamp conduction in the bounded stimuli.
+Cpost post 0 10p
+Rfault post midpoint @FAULT@
+Rload monitor midpoint {load}
+R189 rail upper 100k
+R190 upper midpoint 3.3k
+R191 midpoint lower 3.3k
+R192 lower 0 100k
+Bpos pos 0 v=v(post,upper)
+Bneg neg 0 v=v(lower,post)
+Bold alternate 0 v=max(v(sense,upper),v(lower,sense))
+.tran 20n 250u 0 20n
+.meas tran pos_peak max v(pos) from=0 to='1/freq'
+.meas tran neg_peak max v(neg) from=0 to='1/freq'
+.meas tran old_peak max v(alternate) from=0 to='1/freq'
+.meas tran late_p max v(pos) from=150u to=250u
+.meas tran late_n max v(neg) from=150u to=250u
+.end
