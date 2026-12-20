@@ -1,0 +1,13 @@
+U4 and U71 scales 119.98734 and 177 V/V. At 170 V, nominal differentials 1.4168 and 0.9605 V.
+Six pre-existing U71 divider faults blocked all 24 crest/flag trials with valid U4.
+28 bad crest trials and seven failed prerequisites denied. Shared fabricated observations can still pass.
+One of 64 NC sequences eligible (both, K2 only, neither). No inference of NO closure from NC alone.
+One intact series break interrupts a single weld in the ideal path. Both welded leave it live.
+Hidden K2 weld with false open proof energizes BR1 on the first K1 closure, before the post-close check.
+64 ideal latch states checked. Lost field voltage alone does not clear either latch. Restoration may reclose.
+50 ms precedes both catalog close intervals. A timer cannot prove contact position.
+Two 15 V, 249 ohm coils: 120.5 mA nominal, 137.2 mA at +2.5% and -10% R, 2.11 W in that corner at reference temperature.
+24 V mirror branch sensitivity 6.36 to 7.71 mA, resistor up to 0.194 W. Two BL coils 4.8 W and two BD coils 10.8 W nominal.
+R184 1 Mohm feedback gives ideal rising 29.10 V and falling 23.29 V.
+ngspice agrees within 0.1 mV. Ideal 60 Hz rectified valley spans 0.821 ms below the switching levels.
+Imposed 1 Mohm/contact sensing paths at 40 s: 12.17 V both open, 22.01 V one welded, <0.1 mV without sensing.

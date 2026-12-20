@@ -1,0 +1,25 @@
+Reduced U71 + U72 hysteresis screen with each output state forced
+Vbus bus 0 0
+Vrail rail 0 3.3
+Ra bus a 220k
+Rb a b 220k
+Rc b c 220k
+Rd c tap 220k
+Re tap 0 10k
+Rf tap 0 10k
+Bp p 0 v=1.44+v(tap)/2
+Bn n 0 v=1.44-v(tap)/2
+R166l p plusl 10k
+R167l plusl 0 220k
+R184l plusl 0 1meg
+R166h p plush 10k
+R167h plush 0 220k
+R184h plush rail 1meg
+R168 n minus 10k
+R169 rail minus 220k
+Br rise 0 v=v(plusl)-v(minus)
+Bf fall 0 v=v(plush)-v(minus)
+.dc Vbus 0 50 0.01
+.meas dc up WHEN v(rise)=0 rise=1
+.meas dc down WHEN v(fall)=0 rise=1
+.end

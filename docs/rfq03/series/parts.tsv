@@ -1,0 +1,33 @@
+K1	LC1D18BL	Harness:External_1L1_2T1_A1_A2_21_22	-	1L1,2T1,A1,A2,21,22	l_filt	series_mid	field_24	sink_a	field_24	nc_a
+K2	LC1D18BL	Harness:External_1L1_2T1_A1_A2_21_22	-	1L1,2T1,A1,A2,21,22	series_mid	bridge_feed	field_24	sink_b	field_24	nc_b
+U73	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	local_ok	selv_gnd	power_ok	coil_clear_a	v3v3	hold_a
+U75	SN74LVC1G74DCTR	Package_SO:SSOP-8_2.95x2.8mm_P0.65mm	-	CLK,D,~{Q},GND,Q,~{CLR},~{PRE},VCC	fire_a	v3v3	unused_a	selv_gnd	coil_q_a	coil_clear_a	v3v3	v3v3
+U77	VO617A-3	Package_DIP:DIP-4_W7.62mm	-	A,K,E,C	led_a	selv_gnd	fet_g_a	fet_bias_a
+U79	VO617A-3	Package_DIP:DIP-4_W7.62mm	-	A,K,E,C	mirror_led_a	field_ret	selv_gnd	open_a_n
+Q10	DMN62D2UT-7	Package_TO_SOT_SMD:SOT-523	-	G,S,D	fet_g_a	field_ret	sink_a
+D18	PMEG6030EP,115	Diode_SMD:D_SOD-128	-	K,A	field_24	sink_a
+R170	0603WAF1002T5E	Resistor_SMD:R_0603_1608Metric	10kohm	1,2	hold_a	selv_gnd
+R171	0603WAF1002T5E	Resistor_SMD:R_0603_1608Metric	10kohm	1,2	fire_a	selv_gnd
+R172	0603WAF3300T5E	Resistor_SMD:R_0603_1608Metric	330ohm	1,2	coil_q_a	led_a
+R173	0603WAF1002T5E	Resistor_SMD:R_0603_1608Metric	10kohm	1,2	field_24	fet_bias_a
+R174	0603WAF2201T5E	Resistor_SMD:R_0603_1608Metric	2.2kohm	1,2	fet_g_a	field_ret
+R175	RC2010FR-073K3L	Resistor_SMD:R_2010_5025Metric	3.3kohm	1,2	nc_a	mirror_led_a
+R176	0603WAF1002T5E	Resistor_SMD:R_0603_1608Metric	10kohm	1,2	obs_3v3	open_a_n
+C191	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C192	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+U74	SN74LVC1G11DBVR	Package_TO_SOT_SMD:SOT-23-6	-	A,GND,B,Y,VCC,C	local_ok	selv_gnd	power_ok	coil_clear_b	v3v3	hold_b
+U76	SN74LVC1G74DCTR	Package_SO:SSOP-8_2.95x2.8mm_P0.65mm	-	CLK,D,~{Q},GND,Q,~{CLR},~{PRE},VCC	fire_b	v3v3	unused_b	selv_gnd	coil_q_b	coil_clear_b	v3v3	v3v3
+U78	VO617A-3	Package_DIP:DIP-4_W7.62mm	-	A,K,E,C	led_b	selv_gnd	fet_g_b	fet_bias_b
+U80	VO617A-3	Package_DIP:DIP-4_W7.62mm	-	A,K,E,C	mirror_led_b	field_ret	selv_gnd	open_b_n
+Q11	DMN62D2UT-7	Package_TO_SOT_SMD:SOT-523	-	G,S,D	fet_g_b	field_ret	sink_b
+D19	PMEG6030EP,115	Diode_SMD:D_SOD-128	-	K,A	field_24	sink_b
+R177	0603WAF1002T5E	Resistor_SMD:R_0603_1608Metric	10kohm	1,2	hold_b	selv_gnd
+R178	0603WAF1002T5E	Resistor_SMD:R_0603_1608Metric	10kohm	1,2	fire_b	selv_gnd
+R179	0603WAF3300T5E	Resistor_SMD:R_0603_1608Metric	330ohm	1,2	coil_q_b	led_b
+R180	0603WAF1002T5E	Resistor_SMD:R_0603_1608Metric	10kohm	1,2	field_24	fet_bias_b
+R181	0603WAF2201T5E	Resistor_SMD:R_0603_1608Metric	2.2kohm	1,2	fet_g_b	field_ret
+R182	RC2010FR-073K3L	Resistor_SMD:R_2010_5025Metric	3.3kohm	1,2	nc_b	mirror_led_b
+R183	0603WAF1002T5E	Resistor_SMD:R_0603_1608Metric	10kohm	1,2	obs_3v3	open_b_n
+C193	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+C194	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	v3v3	selv_gnd
+R184	RC0603FR-071ML	Resistor_SMD:R_0603_1608Metric	1000kohm	1,2	obs_bus_present	obs_cmp_p

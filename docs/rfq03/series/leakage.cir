@@ -1,0 +1,31 @@
+AC potential sensing can itself feed an open bridge -- reduced sketch
+* Idealized line, 1 Mohm resistive sensing across each opening. 0 = neutral.
+Vsource line 0 sin(0 170 60)
+.model rect D(Is=10n N=1.5 Rs=0.05)
+.subckt load ac n
+D1 ac p rect
+D2 n p rect
+D3 m ac rect
+D4 m n rect
+Cbank p m 18.4u
+Rbleed p m 440k
+Rnew p m 885k
+* Illustrative old sense path with its Kelvin return assumed connected.
+Rold p m 1895.8k
+Eread sense 0 p m 1
+.ends load
+* Both contacts open with only measurement impedances.
+Ra line mid 1meg
+Rb mid ac 1meg
+Xboth ac 0 load
+* One weld and one open contact.
+Rc line ac2 1meg
+Xsingle ac2 0 load
+* Control: no sense bypass.
+Rd line ac3 1e12
+Xnone ac3 0 load
+.tran 200u 40 39 200u
+.meas tran two MAX v(xboth.sense) from=39.9 to=40
+.meas tran one MAX v(xsingle.sense) from=39.9 to=40
+.meas tran none MAX v(xnone.sense) from=39.9 to=40
+.end

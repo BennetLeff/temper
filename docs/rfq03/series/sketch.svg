@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="870" viewBox="0 0 1220 870" role="img" aria-labelledby="title desc">
+<title id="title">Temper series contactor study</title>
+<desc id="desc">Two separate normally open poles interrupt only the bridge line. Two coil channels share a local trip and isolated field power. The observer cross-check has no hardware implementation.</desc>
+<rect width="1220" height="870" fill="#f7f6f1"/>
+<g font-family="Helvetica, Arial, sans-serif" fill="#152b38">
+<text x="42" y="46" font-size="17" letter-spacing="2" font-weight="bold">TEMPER   /   RFQ 03    •    ELECTRICAL STUDY</text>
+<text x="1176" y="46" text-anchor="end" fill="#9e392d" font-size="17" font-weight="bold">HOLD   /   DO NOT BUILD OR POWER</text>
+<text x="42" y="100" font-size="38" font-weight="bold">Two breaks in the bridge feed</text>
+<text x="42" y="134" font-size="19">One pole from each LC1D18BL. Both are drawn open. The thermal cutoff still controls PS2.</text>
+<rect x="40" y="160" width="1140" height="242" rx="12" fill="#ffffff" stroke="#ccd6d8"/>
+<g stroke="#a14a2a" stroke-width="3.5" fill="none">
+<path d="M75 239 H347 M347 239 L412 209 M415 239 H633 M633 239 L698 209 M701 239 H927"/>
+<path d="M200 239 V310 H328 M200 310 V364 H328"/>
+<g fill="white"><circle cx="347" cy="239" r="5"/><circle cx="415" cy="239" r="5"/><circle cx="633" cy="239" r="5"/><circle cx="701" cy="239" r="5"/></g>
+<g fill="#a14a2a"><circle cx="200" cy="239" r="4"/><circle cx="200" cy="310" r="4"/></g>
+</g>
+<g font-size="18" font-weight="bold">
+<text x="74" y="216">L_FILT</text><text x="382" y="195" text-anchor="middle">K1</text><text x="668" y="195" text-anchor="middle">K2</text>
+<text x="523" y="224" text-anchor="middle" font-weight="normal">SERIES_MID</text>
+<text x="813" y="224" text-anchor="middle" font-weight="normal">BRIDGE_FEED</text>
+<rect x="927" y="202" width="216" height="73" rx="6" fill="#f9e9e0"/>
+<text x="1035" y="232" text-anchor="middle">BR1.2  /  AC1</text>
+<text x="1035" y="255" font-weight="normal" text-anchor="middle">BR1.3 to N_FILT</text>
+<text x="345" y="317">J3 → thermal cutoff → PS2</text><text x="654" y="317" font-weight="normal">Bias may still fail on line loss or a thermal trip.</text>
+<text x="345" y="370">PS1 → F2 → U70 → U71</text><text x="654" y="370" font-weight="normal">15 V supply for the observer. No coil load here.</text>
+</g>
+<g font-size="15" fill="#7a4534" text-anchor="middle"><text x="347" y="266">1L1</text><text x="415" y="266">2T1</text><text x="633" y="266">1L1</text><text x="701" y="266">2T1</text></g>
+<text x="42" y="450" font-size="24" font-weight="bold">Coil paths and contact feedback</text>
+<text x="1176" y="449" text-anchor="end" font-size="16" fill="#4d626a">U13 trip → U51 LOCAL_OK low → asynchronous clear on both channels</text>
+<rect x="40" y="471" width="1140" height="213" rx="12" fill="#ffffff" stroke="#ccd6d8"/>
+<rect x="700" y="472" width="346" height="211" fill="#f0eae0"/>
+<g font-size="14" font-weight="bold" fill="#49606c">
+<text x="64" y="500">INPUTS • HELD LOW</text><text x="246" y="500">TRIP AND LATCH</text><text x="491" y="500">OPTICAL DRIVE</text><text x="718" y="500">FLOATING 24 V • SOURCE ABSENT</text><text x="1066" y="500">RETURN</text>
+</g>
+<g font-size="17">
+<text x="65" y="544">HOLD A, FIRE A</text><text x="65" y="604">HOLD B, FIRE B</text>
+<g fill="#dff0ea"><rect x="240" y="515" width="204" height="44" rx="5"/><rect x="240" y="575" width="204" height="44" rx="5"/></g>
+<g font-weight="bold" fill="#155b51"><text x="254" y="543">U73 → U75</text><text x="254" y="603">U74 → U76</text></g>
+<text x="492" y="544">U77 → Q10</text><text x="492" y="604">U78 → Q11</text>
+<text x="718" y="544">K1 coil</text><text x="718" y="604">K2 coil</text>
+<text x="818" y="544">21–22 → R175 → U79</text><text x="818" y="604">21–22 → R182 → U80</text>
+<text x="1066" y="544">OPEN_A_N</text><text x="1066" y="604">OPEN_B_N</text>
+<path d="M204 538 h27 l-7 -5 m7 5 l-7 5 M204 598 h27 l-7 -5 m7 5 l-7 5 M445 538 h35 l-7 -5 m7 5 l-7 5 M445 598 h35 l-7 -5 m7 5 l-7 5 M600 538 h106 l-7 -5 m7 5 l-7 5 M600 598 h106 l-7 -5 m7 5 l-7 5 M1004 538 h51 l-7 -5 m7 5 l-7 5 M1004 598 h51 l-7 -5 m7 5 l-7 5" fill="none" stroke="#36655f" stroke-width="2"/>
+<text x="65" y="660" fill="#435a64">Each coil and its mirror share a mechanism. A low return indicates a conducting NC loop only with valid power and wiring.</text>
+</g>
+<rect x="40" y="706" width="1140" height="126" rx="12" fill="#142e3d"/>
+<text x="64" y="741" font-size="19" font-weight="bold" fill="#a5ead9">STARTUP CHECK   /   MODEL ONLY</text>
+<text x="64" y="776" font-size="19" fill="white">Compare 119.987 × U4 differential with 177 × U71 differential on two fresh, matched line crests.</text>
+<text x="64" y="806" font-size="18" fill="#d9e7ec">No feedback receiver drives WINDOW. A hidden K2 weld can energize BR1 as soon as K1 closes.</text>
+</g></svg>

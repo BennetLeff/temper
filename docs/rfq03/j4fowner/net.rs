@@ -55,6 +55,7 @@ pub fn pins(text: &str, attributes: &str, net_count: usize) -> Map<String, Strin
             221 => 216, // Discrete source-interruption study.
             226 => 218,
             236 => 236, // PS1-powered bus observer study.
+            262 => 251, // Series contactor harness study.
             273 => 255,
             357 => 320,
             430 => 350,

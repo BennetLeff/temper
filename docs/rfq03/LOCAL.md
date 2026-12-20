@@ -1,6 +1,8 @@
-# RFQ 03 local review · through U781
+# RFQ 03 local review · through U790
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
+
+**19 December 2026 · [Two series contactors](series/README.md) added to the offline study.** The new [circuit sketch](series/sketch.svg) keeps PS2 on its thermal loop. A hidden K2 weld can energize BR1 on the first K1 closure. A field supply interruption alone can leave the latches set. PS1 and PS2 also need an altitude review. The [new archive](series/Temper-Series-Study.zip) has no start controller or routed board. Hold powered testing and manufacturing.
 
 **19 December 2026 · [Channel B bus observer](channelb/README.md) added to the offline study.** PS1 now powers an isolated voltage monitor. The [fault screen](channelb/sense/README.md) found six divider faults that hide 170 V. A live zero crossing can also read low. Both outputs remain advisory. The [timing comparison](channelb/timing/README.md) shows why commanding both feeds open together cannot guarantee that bias outlasts the bridge feed. No interrupter is selected. Hold powered tests and manufacturing.
 

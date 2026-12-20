@@ -1,0 +1,14 @@
+Stage15b only. 398 non-text bounding boxes on both faces, 6 outline edges.
+T9G with 0 um per-side allowance: single true, pair witness true.
+T9G with 1000 um per-side allowance: single true, pair witness true.
+U71 courtyard with 0 um per-side allowance: single true, pair witness true.
+U71 courtyard with 1000 um per-side allowance: single true, pair witness true.
+LC1D18BL base with 0 um per-side allowance: single false, pair witness false.
+LC1D18BL base with 1000 um per-side allowance: single false, pair witness false.
+No routing, height, electrical clearance or insulation credit. Pair search is witness-only.
+Trial A padded center (100.07500, 18.87500) mm. Box 31.0 x 23.5 mm.
+Trial B padded center (131.07500, 36.31500) mm. Box 31.0 x 23.5 mm.
+Trial U71 padded center (83.70000, 136.18000) mm. Box 14.0 x 13.3 mm.
+If base clearance is 6000 um, factor 1.14 gives 6840 um. Nominal U71 land margin +1260 um, package minimum margin +1160 um.
+If base clearance is 7000 um, factor 1.14 gives 7980 um. Nominal U71 land margin +120 um, package minimum margin +20 um.
+If base clearance is 8000 um, factor 1.14 gives 9120 um. Nominal U71 land margin -1020 um, package minimum margin -1120 um.

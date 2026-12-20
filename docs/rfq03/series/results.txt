@@ -1,0 +1,4 @@
+456 parts including 2 off-board contactors, 262 nets, 1343 pins matched.
+All 423 prior parts retained. J3.1 returns to filtered line, 104 endpoints added.
+K1 and K2 break only BR1.2. WINDOW, HOLD and FIRE remain pulled low.
+No sequencer, field supply or independent current-off detector installed.

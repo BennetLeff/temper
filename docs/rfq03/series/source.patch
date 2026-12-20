@@ -1,0 +1,334 @@
+--- a/elec/src/parts.ato
++++ b/elec/src/parts.ato
+@@ -872,3 +872,52 @@
+     signal DIAG ~ pin 14
+     signal DCDC_GND ~ pin 15
+     signal DCDC_IN ~ pin 16
++
++component FieldContactor:
++    designator_prefix = "K"
++    mpn = "LC1D18BL"
++    manufacturer = "Schneider Electric"
++    footprint = "Harness:External_1L1_2T1_A1_A2_21_22"
++    signal L1 ~ pin 1
++    signal T1 ~ pin 2
++    signal A1 ~ pin 3
++    signal A2 ~ pin 4
++    signal NC21 ~ pin 5
++    signal NC22 ~ pin 6
++
++component FieldOpto:
++    designator_prefix = "U"
++    mpn = "VO617A-3"
++    manufacturer = "Vishay"
++    footprint = "Package_DIP:DIP-4_W7.62mm"
++    signal A ~ pin 1
++    signal K ~ pin 2
++    signal E ~ pin 3
++    signal C ~ pin 4
++
++component FieldSwitch:
++    designator_prefix = "Q"
++    mpn = "DMN62D2UT-7"
++    manufacturer = "Diodes Incorporated"
++    footprint = "Package_TO_SOT_SMD:SOT-523"
++    signal G ~ pin 1
++    signal S ~ pin 2
++    signal D ~ pin 3
++
++component MirrorLoad:
++    designator_prefix = "R"
++    mpn = "RC2010FR-073K3L"
++    manufacturer = "Yageo"
++    footprint = "Resistor_SMD:R_2010_5025Metric"
++    value: resistance
++    signal p1 ~ pin 1
++    signal p2 ~ pin 2
++
++component PresenceFeedback:
++    designator_prefix = "R"
++    mpn = "RC0603FR-071ML"
++    manufacturer = "Yageo"
++    footprint = "Resistor_SMD:R_0603_1608Metric"
++    value: resistance
++    signal p1 ~ pin 1
++    signal p2 ~ pin 2
+--- a/elec/src/power_stage_120v.ato
++++ b/elec/src/power_stage_120v.ato
+@@ -20,6 +20,7 @@
+ # current-sense board) are provisional for the 70 uH / 32 kHz nominal coil
+ # until the coil and pan measurements in COIL-MC.md are taken.
+
++from "parts.ato" import FieldContactor, FieldOpto, FieldSwitch, MirrorLoad, PresenceFeedback
+ from "parts.ato" import ObserverFuse, ObserverBuck, ObserverIsolation
+ from "parts.ato" import MainsTerminal2, PowerTerminalM4, PeBranchTerminal, MainsFuse25A, Tmov175, Cmc20A
+ from "parts.ato" import CapX2_1u, CapY1_2n2, R100k1206, BridgeGbj2510, BusFilm2u7, LocalBus100n
+@@ -480,9 +481,8 @@
+     # Gate-driver supply through the off-board thermal-cutoff loop: an open
+     # TCO removes all gate drive, the HOT 5 V rail and the OCP "OK" signal.
+     j_tco = new TcoLoopHeader
+-    # An independent open boundary upstream of the original thermal loop.
+-    signal BIAS_FEED
+-    j_tco.p1 ~ BIAS_FEED
++    # Retain the thermal loop. K1 and K2 interrupt only the bridge branch.
++    j_tco.p1 ~ L_FILT
+     j_tco.p2 ~ TCO_L
+     ps_gate = new HotSupply24
+     ps_gate.ACL ~ TCO_L
+@@ -1816,3 +1816,256 @@
+     observer_c190.value = 1nF
+     observer_c190.p1 ~ OBS_IN
+     observer_c190.p2 ~ HV_RET
++
++    # OFFLINE harness sketch. K1/K2 are off board. The field rail is external.
++    # HOLD, FIRE and WINDOW have no drivers. No production power connection.
++    signal SERIES_MID
++    signal FIELD_24
++    signal SINK_A
++    signal NC_A
++    signal COIL_CLEAR_A
++    signal HOLD_A
++    signal FIRE_A
++    signal UNUSED_A
++    signal COIL_Q_A
++    signal LED_A
++    signal FET_G_A
++    signal FET_BIAS_A
++    signal MIRROR_LED_A
++    signal FIELD_RET
++    signal OPEN_A_N
++    signal SINK_B
++    signal NC_B
++    signal COIL_CLEAR_B
++    signal HOLD_B
++    signal FIRE_B
++    signal UNUSED_B
++    signal COIL_Q_B
++    signal LED_B
++    signal FET_G_B
++    signal FET_BIAS_B
++    signal MIRROR_LED_B
++    signal OPEN_B_N
++
++    trial_k1 = new FieldContactor
++    trial_k1.designator = "K1"
++    trial_k1.L1 ~ L_FILT
++    trial_k1.T1 ~ SERIES_MID
++    trial_k1.A1 ~ FIELD_24
++    trial_k1.A2 ~ SINK_A
++    trial_k1.NC21 ~ FIELD_24
++    trial_k1.NC22 ~ NC_A
++
++    trial_u73 = new And3Guard
++    trial_u73.designator = "U73"
++    trial_u73.A ~ LOCAL_OK
++    trial_u73.GND ~ SELV_GND
++    trial_u73.B ~ POWER_OK
++    trial_u73.Y ~ COIL_CLEAR_A
++    trial_u73.VCC ~ V3V3
++    trial_u73.C ~ HOLD_A
++
++    trial_u75 = new LatchGuard
++    trial_u75.designator = "U75"
++    trial_u75.CLK ~ FIRE_A
++    trial_u75.D ~ V3V3
++    trial_u75.Q_N ~ UNUSED_A
++    trial_u75.GND ~ SELV_GND
++    trial_u75.Q ~ COIL_Q_A
++    trial_u75.CLR_N ~ COIL_CLEAR_A
++    trial_u75.PRE_N ~ V3V3
++    trial_u75.VCC ~ V3V3
++
++    trial_u77 = new FieldOpto
++    trial_u77.designator = "U77"
++    trial_u77.A ~ LED_A
++    trial_u77.K ~ SELV_GND
++    trial_u77.E ~ FET_G_A
++    trial_u77.C ~ FET_BIAS_A
++
++    trial_u79 = new FieldOpto
++    trial_u79.designator = "U79"
++    trial_u79.A ~ MIRROR_LED_A
++    trial_u79.K ~ FIELD_RET
++    trial_u79.E ~ SELV_GND
++    trial_u79.C ~ OPEN_A_N
++
++    trial_q10 = new FieldSwitch
++    trial_q10.designator = "Q10"
++    trial_q10.G ~ FET_G_A
++    trial_q10.S ~ FIELD_RET
++    trial_q10.D ~ SINK_A
++
++    trial_d18 = new GateDischarge
++    trial_d18.designator = "D18"
++    trial_d18.K ~ FIELD_24
++    trial_d18.A ~ SINK_A
++
++    trial_r170 = new R10k0603
++    trial_r170.designator = "R170"
++    trial_r170.value = 10kohm
++    trial_r170.p1 ~ HOLD_A
++    trial_r170.p2 ~ SELV_GND
++
++    trial_r171 = new R10k0603
++    trial_r171.designator = "R171"
++    trial_r171.value = 10kohm
++    trial_r171.p1 ~ FIRE_A
++    trial_r171.p2 ~ SELV_GND
++
++    trial_r172 = new R330R0603
++    trial_r172.designator = "R172"
++    trial_r172.value = 330ohm
++    trial_r172.p1 ~ COIL_Q_A
++    trial_r172.p2 ~ LED_A
++
++    trial_r173 = new R10k0603
++    trial_r173.designator = "R173"
++    trial_r173.value = 10kohm
++    trial_r173.p1 ~ FIELD_24
++    trial_r173.p2 ~ FET_BIAS_A
++
++    trial_r174 = new R2k2Guard
++    trial_r174.designator = "R174"
++    trial_r174.value = 2.2kohm
++    trial_r174.p1 ~ FET_G_A
++    trial_r174.p2 ~ FIELD_RET
++
++    trial_r175 = new MirrorLoad
++    trial_r175.designator = "R175"
++    trial_r175.value = 3.3kohm
++    trial_r175.p1 ~ NC_A
++    trial_r175.p2 ~ MIRROR_LED_A
++
++    trial_r176 = new R10k0603
++    trial_r176.designator = "R176"
++    trial_r176.value = 10kohm
++    trial_r176.p1 ~ OBS_3V3
++    trial_r176.p2 ~ OPEN_A_N
++
++    trial_c191 = new C100n0603
++    trial_c191.designator = "C191"
++    trial_c191.value = 100nF
++    trial_c191.p1 ~ V3V3
++    trial_c191.p2 ~ SELV_GND
++
++    trial_c192 = new C100n0603
++    trial_c192.designator = "C192"
++    trial_c192.value = 100nF
++    trial_c192.p1 ~ V3V3
++    trial_c192.p2 ~ SELV_GND
++
++    trial_k2 = new FieldContactor
++    trial_k2.designator = "K2"
++    trial_k2.L1 ~ SERIES_MID
++    trial_k2.T1 ~ BRIDGE_FEED
++    trial_k2.A1 ~ FIELD_24
++    trial_k2.A2 ~ SINK_B
++    trial_k2.NC21 ~ FIELD_24
++    trial_k2.NC22 ~ NC_B
++
++    trial_u74 = new And3Guard
++    trial_u74.designator = "U74"
++    trial_u74.A ~ LOCAL_OK
++    trial_u74.GND ~ SELV_GND
++    trial_u74.B ~ POWER_OK
++    trial_u74.Y ~ COIL_CLEAR_B
++    trial_u74.VCC ~ V3V3
++    trial_u74.C ~ HOLD_B
++
++    trial_u76 = new LatchGuard
++    trial_u76.designator = "U76"
++    trial_u76.CLK ~ FIRE_B
++    trial_u76.D ~ V3V3
++    trial_u76.Q_N ~ UNUSED_B
++    trial_u76.GND ~ SELV_GND
++    trial_u76.Q ~ COIL_Q_B
++    trial_u76.CLR_N ~ COIL_CLEAR_B
++    trial_u76.PRE_N ~ V3V3
++    trial_u76.VCC ~ V3V3
++
++    trial_u78 = new FieldOpto
++    trial_u78.designator = "U78"
++    trial_u78.A ~ LED_B
++    trial_u78.K ~ SELV_GND
++    trial_u78.E ~ FET_G_B
++    trial_u78.C ~ FET_BIAS_B
++
++    trial_u80 = new FieldOpto
++    trial_u80.designator = "U80"
++    trial_u80.A ~ MIRROR_LED_B
++    trial_u80.K ~ FIELD_RET
++    trial_u80.E ~ SELV_GND
++    trial_u80.C ~ OPEN_B_N
++
++    trial_q11 = new FieldSwitch
++    trial_q11.designator = "Q11"
++    trial_q11.G ~ FET_G_B
++    trial_q11.S ~ FIELD_RET
++    trial_q11.D ~ SINK_B
++
++    trial_d19 = new GateDischarge
++    trial_d19.designator = "D19"
++    trial_d19.K ~ FIELD_24
++    trial_d19.A ~ SINK_B
++
++    trial_r177 = new R10k0603
++    trial_r177.designator = "R177"
++    trial_r177.value = 10kohm
++    trial_r177.p1 ~ HOLD_B
++    trial_r177.p2 ~ SELV_GND
++
++    trial_r178 = new R10k0603
++    trial_r178.designator = "R178"
++    trial_r178.value = 10kohm
++    trial_r178.p1 ~ FIRE_B
++    trial_r178.p2 ~ SELV_GND
++
++    trial_r179 = new R330R0603
++    trial_r179.designator = "R179"
++    trial_r179.value = 330ohm
++    trial_r179.p1 ~ COIL_Q_B
++    trial_r179.p2 ~ LED_B
++
++    trial_r180 = new R10k0603
++    trial_r180.designator = "R180"
++    trial_r180.value = 10kohm
++    trial_r180.p1 ~ FIELD_24
++    trial_r180.p2 ~ FET_BIAS_B
++
++    trial_r181 = new R2k2Guard
++    trial_r181.designator = "R181"
++    trial_r181.value = 2.2kohm
++    trial_r181.p1 ~ FET_G_B
++    trial_r181.p2 ~ FIELD_RET
++
++    trial_r182 = new MirrorLoad
++    trial_r182.designator = "R182"
++    trial_r182.value = 3.3kohm
++    trial_r182.p1 ~ NC_B
++    trial_r182.p2 ~ MIRROR_LED_B
++
++    trial_r183 = new R10k0603
++    trial_r183.designator = "R183"
++    trial_r183.value = 10kohm
++    trial_r183.p1 ~ OBS_3V3
++    trial_r183.p2 ~ OPEN_B_N
++
++    trial_c193 = new C100n0603
++    trial_c193.designator = "C193"
++    trial_c193.value = 100nF
++    trial_c193.p1 ~ V3V3
++    trial_c193.p2 ~ SELV_GND
++
++    trial_c194 = new C100n0603
++    trial_c194.designator = "C194"
++    trial_c194.value = 100nF
++    trial_c194.p1 ~ V3V3
++    trial_c194.p2 ~ SELV_GND
++
++    # Positive feedback only. A normal line valley may still cross both thresholds.
++    presence_feedback = new PresenceFeedback
++    presence_feedback.designator = "R184"
++    presence_feedback.value = 1000kohm
++    presence_feedback.p1 ~ OBS_BUS_PRESENT
++    presence_feedback.p2 ~ OBS_CMP_P
