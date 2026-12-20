@@ -1,0 +1,8 @@
+J11 window selv_gnd hold_a fire_a hold_b fire_b selv_gnd sense_ct sense_a sense_b sense_bus selv_gnd
+J12 field_24 sink_a nc_a field_24 field_ret field_24 sink_b nc_b
+J13 bridge_feed
+J14 l_filt
+R194 ct_active sense_ct
+R195 open_a_n sense_a
+R196 open_b_n sense_b
+R197 obs_bus_present sense_bus

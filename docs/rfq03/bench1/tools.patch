@@ -1,0 +1,136 @@
+--- a/j4fowner/net.rs
++++ b/j4fowner/net.rs
+@@ -59,0 +60 @@
++            281 if mpns.get("J11") == Some(&"0430451212") => 268,
+--- a/bench1/layout.rs
++++ b/bench1/layout.rs
+@@ -16 +16 @@
+-    assert_eq!(boxes.len(), 538);
++    assert_eq!(boxes.len(), 536);
+@@ -22 +22 @@
+-    assert_eq!(changes.len(), 149);
++    assert_eq!(changes.len(), 147);
+@@ -46 +46 @@
+-    println!("149 changed boxes checked against 537 neighbors each. PS2 edge {top:.3} mm, bleed row {gap:.3} mm, row to C21 {tank:.3} mm.");
++    println!("147 changed boxes checked against 535 neighbors each. PS2 edge {top:.3} mm, bleed row {gap:.3} mm, row to C21 {tank:.3} mm.");
+@@ -74 +74 @@
+-<title>Unified layout trial with the original step shown dashed</title>
++<title>Bench 1 layout trial with the original step shown dashed</title>
+@@ -77 +77 @@
+-<text x="12" y="10" font-weight="bold" font-size="6">Temper / interlock placement</text>
++<text x="12" y="10" font-weight="bold" font-size="6">Temper / Bench 1 connector placement</text>
+@@ -100 +100,15 @@
+-            "PS2" | "J4" | "PS1" | "J7" | "J8" | "J9" | "J10" | "U70" | "U71" | "BR1" | "C21"
++            "PS2"
++                | "J4"
++                | "PS1"
++                | "J7"
++                | "J8"
++                | "J9"
++                | "J10"
++                | "J11"
++                | "J12"
++                | "J13"
++                | "J14"
++                | "U70"
++                | "U71"
++                | "BR1"
++                | "C21"
+@@ -114 +128 @@
+-<text x="145" y="222" fill="#975389">Field and mirrors</text>
++<text x="145" y="222" fill="#975369">Field and mirrors</text>
+@@ -117 +131 @@
+-</g><text x="12" y="232" font-size="3.7">External contactors and sequencing hardware are outside this layout. The added board area needs enclosure review.</text>
++</g><text x="12" y="232" font-size="3.7">External contactors and sequencing hardware are outside this layout. The filled cutout conflicts with R43.</text>
+--- a/bench1/verify.rs
++++ b/bench1/verify.rs
+@@ -1 +1 @@
+-// Match the U806 circuit against Atopile, KiCad XML and the numbered PCB pads.
++// Match the bench circuit against Atopile, KiCad XML and the numbered PCB pads.
+@@ -51,21 +51,11 @@
+-    let ends = [
+-        "K2.2", "K1.1", "K1.3", "K1.4", "K1.6", "K2.3", "K2.4", "K2.6", "supply", "supply",
+-    ];
+-    for (i, row) in include_str!("harness.tsv").lines().enumerate() {
+-        let fields: Vec<_> = row.split_whitespace().collect();
+-        let [tp, n, dest] = fields[..] else {
+-            panic!("bad harness row")
+-        };
+-        let id = format!("TP{}", 38 + i);
+-        assert_eq!(tp, format!("{id}.1"));
+-        assert_eq!(dest, ends[i]);
+-        match i {
+-            8 => assert_eq!(n, "field_24"),
+-            9 => assert_eq!(n, "field_ret"),
+-            _ => assert_eq!(pins.remove(dest).unwrap(), n, "harness {dest}"),
+-        }
+-        let class = if i < 2 { "AC" } else { "Field" };
+-        assert!(pins.insert(tp.into(), n.into()).is_none());
+-        assert!(parts
+-            .insert(id, format!("{n}\ttemper:{class}_Link_ReviewOnly"))
+-            .is_none());
++    for (contact, pad) in [
++        ("K2.2", "J13.1"),
++        ("K1.1", "J14.1"),
++        ("K1.3", "J12.1"),
++        ("K1.4", "J12.2"),
++        ("K1.6", "J12.3"),
++        ("K2.3", "J12.6"),
++        ("K2.4", "J12.7"),
++        ("K2.6", "J12.8"),
++    ] {
++        assert_eq!(pins.remove(contact).as_ref(), Some(&pins[pad]));
+@@ -73 +63,3 @@
+-    assert_eq!((parts.len(), pins.len()), (481 + 10, 1426 - 12 + 10));
++    assert_eq!(pins["J12.4"], "field_24");
++    assert_eq!(pins["J12.5"], "field_ret");
++    assert_eq!((parts.len(), pins.len()), (489, 1444));
+@@ -132 +124 @@
+-    assert_eq!((parts.len(), pins.len()), (538, 1461));
++    assert_eq!((parts.len(), pins.len()), (536, 1481));
+@@ -138,2 +130,2 @@
+-        ("bridge_feed", "BR1.2 TP38.1"),
+-        ("l_filt", "C2.1 C3.1 J3.1 L1.4 PS1.1 R67.1 TP39.1"),
++        ("bridge_feed", "BR1.2 J13.1"),
++        ("l_filt", "C2.1 C3.1 J3.1 L1.4 PS1.1 R67.1 J14.1"),
+@@ -140,0 +133,5 @@
++        ("ct_active", "U87.4 U88.6 R194.1"),
++        ("sense_ct", "R194.2 J11.8"),
++        ("sense_a", "R195.2 J11.9"),
++        ("sense_b", "R196.2 J11.10"),
++        ("sense_bus", "R197.2 J11.11"),
+@@ -166,0 +164,12 @@
++    for row in include_str!("parts.tsv").lines() {
++        let (id, val) = row.split_once('\t').unwrap();
++        assert!(parts.insert(id.into(), val.into()).is_none());
++    }
++    for row in include_str!("ports.tsv").lines() {
++        let mut cols = row.split_whitespace();
++        let id = cols.next().unwrap();
++        for (i, n) in cols.enumerate() {
++            assert!(pins.insert(format!("{id}.{}", i + 1), n.into()).is_none());
++        }
++    }
++    assert_eq!((parts.len(), pins.len()), (491, 1456));
+@@ -168 +177 @@
+-    let mut compiled = net::pins(&read("build/default.net"), &read("new.tsv"), 277);
++    let mut compiled = net::pins(&read("build/default.net"), &read("new.tsv"), 281);
+@@ -183 +192,3 @@
+-    println!("483 parts, 277 nets, 1426 terminals matched U806 with the PS2 and R159 substitutions in Atopile and KiCad XML.");
++    println!(
++        "491 parts, 281 nets, 1456 terminals matched the bench circuit in Atopile and KiCad XML."
++    );
+@@ -226,0 +238 @@
++    assert_eq!(opens, 0);
+@@ -239,0 +252,2 @@
++            ("J13.1", 3),
++            ("J14.1", 3),
+@@ -253 +267 @@
+-    println!("481 board components, 47 test or harness points, 10 mechanical features. 1481 numbered pads on 1461 logical pins. KiCad opens: {opens}.");
++    println!("489 board components, 37 probes, 10 mechanical features. 1507 numbered pads on 1481 logical pins. KiCad opens: {opens}.");
+@@ -257 +271 @@
+-            "BR1.2" | "TP38.1" | "PS2.1" => "l_filt",
++            "BR1.2" | "J13.1" | "PS2.1" => "l_filt",
+@@ -273 +287 @@
+-    println!("Rejected 1461 board pin mutations, including J4.1 supply restoration and bridge, permit and PWM bypasses.");
++    println!("Rejected 1481 board pin mutations, including J4.1 supply restoration and bridge, permit and PWM bypasses.");

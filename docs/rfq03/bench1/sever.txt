@@ -1,0 +1,4 @@
+saved L1.4 to TP39.1 reaches 1/1 lands, opens=0
+cut L1.4 to TP39.1 reaches 0/1 lands, opens=1
+saved L1.4 to J14.1 reaches 4/4 lands, opens=0
+cut L1.4 to J14.1 reaches 4/4 lands, opens=0

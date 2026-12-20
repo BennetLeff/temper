@@ -1,0 +1,24 @@
+terminal	net	external	notes
+J13.1	bridge_feed	K2.2	K2 power contact return to BR1.2
+J14.1	l_filt	K1.1	Line out to K1 power contact
+J12.1	field_24	K1.3	K1.5 shared externally
+J12.2	sink_a	K1.4	Coil A low side
+J12.3	nc_a	K1.6	Mirror A
+J12.4	field_24	supply+	External floating field supply
+J12.5	field_ret	supply-	No SELV_GND bond
+J12.6	field_24	K2.3	K2.5 shared externally
+J12.7	sink_b	K2.4	Coil B low side
+J12.8	nc_b	K2.6	Mirror B
+J11.1	window	input	External sequence window
+J11.2	selv_gnd	return	Logic domain only
+J11.3	hold_a	input	Channel A hold
+J11.4	fire_a	input	Channel A edge
+J11.5	hold_b	input	Channel B hold
+J11.6	fire_b	input	Channel B edge
+J11.7	selv_gnd	return	Logic domain only
+J11.8	sense_ct	monitor	R194 from CT_ACTIVE
+J11.9	sense_a	monitor	R195 from OPEN_A_N
+J11.10	sense_b	monitor	R196 from OPEN_B_N
+J11.11	sense_bus	monitor	R197 from OBS_BUS_PRESENT
+J11.12	selv_gnd	return	Logic domain only
+K1.2	series_mid	K2.1	Off-board only

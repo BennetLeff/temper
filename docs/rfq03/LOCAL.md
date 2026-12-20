@@ -1,6 +1,8 @@
-# RFQ 03 local review · through U831
+# RFQ 03 local review · through U840
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
+
+**20 December 2026 · [Bench 1 connector and copper study](bench1/README.md) · U832–U840.** The [rectangular bench study](bench1/Temper-Bench1-Study.zip) replaces TP38–47, retains the shortened low-B PWM path and removes all 12 stubs. Three native KiCad 10.0.4 runs agree on zero errors, warnings, opens and parity issues. ERC retains 74 warnings. The [revised line pour](bench1/copper.svg) stays connected when the old 0.4 mm segment is removed in memory. Review the smaller bridge and SW_A widths. Hold assembly, power and orders. R43 still needs its original cutout.
 
 **20 December 2026 · [R43 interference and low-B PWM trial](bayfit/README.md) · U825–U831.** The filled outline intersects 54 R8-VIA parts and the J13 barrier. Moving the controller 2.5 mm forward leaves 53 conflicts. The separate [bench placement](bayfit/Temper-PWM-Placement-Study.zip) shortens the J4.8 to U2.2 path from 351.70 to 147.82 mm. [Drawing](bayfit/bay.svg) and [measurements](bayfit/fit.tsv). Keep the product cutout reserved. Native DRC, actual terminals, field and sequencer design, and tank exceptions remain open. No order or powered test.
 

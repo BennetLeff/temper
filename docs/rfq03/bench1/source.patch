@@ -1,0 +1,106 @@
+--- a/elec/src/parts.ato
++++ b/elec/src/parts.ato
+@@ -957,0 +958,22 @@
++    signal p1 ~ pin 1
++    signal p2 ~ pin 2
++
++component FieldXH8:
++    designator_prefix = "J"
++    mpn = "B8B-XH-A(LF)(SN)"
++    manufacturer = "JST"
++    footprint = "Connector_JST:JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical"
++    signal p1 ~ pin 1
++    signal p2 ~ pin 2
++    signal p3 ~ pin 3
++    signal p4 ~ pin 4
++    signal p5 ~ pin 5
++    signal p6 ~ pin 6
++    signal p7 ~ pin 7
++    signal p8 ~ pin 8
++
++component BenchLogic12:
++    designator_prefix = "J"
++    mpn = "0430451212"
++    manufacturer = "Molex"
++    footprint = "Connector_Molex:Molex_Micro-Fit_3.0_43045-1212_2x06_P3.00mm_Vertical"
+@@ -959,0 +982,10 @@
++    signal p3 ~ pin 3
++    signal p4 ~ pin 4
++    signal p5 ~ pin 5
++    signal p6 ~ pin 6
++    signal p7 ~ pin 7
++    signal p8 ~ pin 8
++    signal p9 ~ pin 9
++    signal p10 ~ pin 10
++    signal p11 ~ pin 11
++    signal p12 ~ pin 12
+--- a/elec/src/power_stage_120v.ato
++++ b/elec/src/power_stage_120v.ato
+@@ -25 +25 @@
+-from "parts.ato" import MainsTerminal2, PowerTerminalM4, PeBranchTerminal, MainsFuse25A, Tmov175, Cmc20A
++from "parts.ato" import FieldXH8, BenchLogic12, MainsTerminal2, PowerTerminalM4, PeBranchTerminal, MainsFuse25A, Tmov175, Cmc20A
+@@ -1306 +1306 @@
+-    # Offline discrete inhibit. WINDOW has only a pull-down in this study.
++    # Offline discrete inhibit. WINDOW defaults low with J11 disconnected.
+@@ -2262,0 +2263,61 @@
++
++    # Bench 1 only. External K1.2 to K2.1 stays off-board.
++    ac_out = new PowerTerminalM4
++    ac_out.designator = "J14"
++    ac_out.p1 ~ L_FILT
++    ac_in = new PowerTerminalM4
++    ac_in.designator = "J13"
++    ac_in.p1 ~ BRIDGE_FEED
++
++    field_port = new FieldXH8
++    field_port.designator = "J12"
++    field_port.p1 ~ FIELD_24
++    field_port.p2 ~ SINK_A
++    field_port.p3 ~ NC_A
++    field_port.p4 ~ FIELD_24
++    field_port.p5 ~ FIELD_RET
++    field_port.p6 ~ FIELD_24
++    field_port.p7 ~ SINK_B
++    field_port.p8 ~ NC_B
++
++    # No power export. The monitor contacts require high impedance receivers.
++    signal SENSE_CT
++    signal SENSE_A
++    signal SENSE_B
++    signal SENSE_BUS
++    logic_port = new BenchLogic12
++    logic_port.designator = "J11"
++    logic_port.p1 ~ WINDOW
++    logic_port.p2 ~ SELV_GND
++    logic_port.p3 ~ HOLD_A
++    logic_port.p4 ~ FIRE_A
++    logic_port.p5 ~ HOLD_B
++    logic_port.p6 ~ FIRE_B
++    logic_port.p7 ~ SELV_GND
++    logic_port.p8 ~ SENSE_CT
++    logic_port.p9 ~ SENSE_A
++    logic_port.p10 ~ SENSE_B
++    logic_port.p11 ~ SENSE_BUS
++    logic_port.p12 ~ SELV_GND
++
++    # Observation only. No filter or series component in U87 to U88.
++    tap_ct = new R10k0603
++    tap_ct.designator = "R194"
++    tap_ct.value = 10kohm
++    tap_ct.p1 ~ CT_ACTIVE
++    tap_ct.p2 ~ SENSE_CT
++    tap_a = new R10k0603
++    tap_a.designator = "R195"
++    tap_a.value = 10kohm
++    tap_a.p1 ~ OPEN_A_N
++    tap_a.p2 ~ SENSE_A
++    tap_b = new R10k0603
++    tap_b.designator = "R196"
++    tap_b.value = 10kohm
++    tap_b.p1 ~ OPEN_B_N
++    tap_b.p2 ~ SENSE_B
++    tap_bus = new R10k0603
++    tap_bus.designator = "R197"
++    tap_bus.value = 10kohm
++    tap_bus.p1 ~ OBS_BUS_PRESENT
++    tap_bus.p2 ~ SENSE_BUS

@@ -1,0 +1,9 @@
+board	channel	input	gate	driver	raw_mm	raw_vias	gated_mm	gated_vias	sum_mm	sum_vias
+U831	ha	J4.5	U62	U1.1	49.22	1	112.74	2	161.97	3
+U831	la	J4.6	U63	U1.2	48.88	5	97.16	2	146.04	7
+U831	hb	J4.7	U64	U2.1	44.28	2	120.61	8	164.89	10
+U831	lb	J4.8	U65	U2.2	47.06	5	100.77	2	147.82	7
+Bench1	ha	J4.5	U62	U1.1	49.22	1	112.74	2	161.97	3
+Bench1	la	J4.6	U63	U1.2	48.88	5	97.16	2	146.04	7
+Bench1	hb	J4.7	U64	U2.1	44.28	2	120.61	8	164.89	10
+Bench1	lb	J4.8	U65	U2.2	47.06	5	100.77	2	147.82	7

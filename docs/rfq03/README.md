@@ -1,10 +1,12 @@
-# Temper RFQ 03 decision log · U27–U831
+# Temper RFQ 03 decision log · U27–U840
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
 **Review started 16 December 2026 Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
+
+**20 December 2026 · [Bench 1 connector and copper study](bench1/README.md) · U832–U840.** The [rectangular bench study](bench1/Temper-Bench1-Study.zip) replaces TP38–47, retains the shortened low-B PWM path and removes all 12 stubs. Three native KiCad 10.0.4 runs agree on zero errors, warnings, opens and parity issues. ERC retains 74 warnings. The [revised line pour](bench1/copper.svg) stays connected when the old 0.4 mm segment is removed in memory. Review the smaller bridge and SW_A widths. Hold assembly, power and orders. R43 still needs its original cutout.
 
 **20 December 2026 · [R43 interference and low-B PWM trial](bayfit/README.md) · U825–U831.** The filled outline intersects 54 R8-VIA parts and the J13 barrier. Moving the controller 2.5 mm forward leaves 53 conflicts. The separate [bench placement](bayfit/Temper-PWM-Placement-Study.zip) shortens the J4.8 to U2.2 path from 351.70 to 147.82 mm. [Drawing](bayfit/bay.svg) and [measurements](bayfit/fit.tsv). Keep the product cutout reserved. Native DRC, actual terminals, field and sequencer design, and tank exceptions remain open. No order or powered test.
 
@@ -973,6 +975,15 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U829 · Recheck the filled board | [Zero opens and zero selected polygon flags](bayfit/results.txt). [Low-B projection](bayfit/return.tsv) still leaves 12.740 mm outside In2 ground. | Resolve return transitions, DIS and START_OK routing, native DRC and timing. |
 | U830 · Check the bleed string | [All 16 rows](unified/ps2-gaps.tsv) span adjacent nodes. B.Cu zones approach 5.0005 mm end to end. | Retain exceptions for review pending transient, failure and voltage-sharing evidence. |
 | U831 · Test warning cleanup in memory | [Endpoint test](bayfit/ends.txt) exposes a second V15_LS segment after the first 11 trims. A second trim and refill leave zero dangling tracks and zero opens. | Keep the trim separate. Review Q2 silk and run full DRC before adopting it. |
+| U832 · Separate bench and product | [Bench 1](bench1/layout.svg) retains the U831 rectangle and three-part PWM move. Its controller bay conflicts with R43. | Keep the product cutout. Check a separate fixture and evaluate external safety functions one interface at a time. |
+| U833 · Replace TP38–47 | [J11–J14](bench1/parts.tsv) and R194–R197 now exist in Atopile, schematic and PCB. The two M4 sites moved to (91.25, 13.25) and (104.25, 20.15) mm to allow repours. | Verify full lug and tool access, support, strain relief, insulation and heat rise. |
+| U834 · Give the harness a pin schedule | [All 22 contacts](bench1/harness.tsv) and the off-board K1.2 to K2.1 link match. J11 is logic and J12 is field. | Keep returns separate. Resolve harness keying, unpowered faults and external sequencing. |
+| U835 · Expose the line bottleneck | [Removing one 0.4 mm segment](bench1/copper.svg) opens U831 and leaves all four revised J14 lands connected. [Zone probes](bench1/widths.txt) now measure 2.70 mm on L_FILT and BRIDGE_FEED. | Review bridge reduction from 4.00 mm and SW_A reduction from 3.00 to 2.90 mm before accepting loaded operation. |
+| U836 · Carry the placement through refill | [Four complete PWM paths](bench1/paths.tsv) span 146.04–164.89 mm, low B 147.82 mm and seven vias. [12 ends](bench1/trim.txt) removed in two passes, Q2 and the AC mark moved. | Review DIS and PWM return paths, edge noise and actual delay. |
+| U837 · Add tank margin | [Bottom-layer end gap](bench1/lands.txt) increases from 5.0005 to 5.4005 mm. The 16 local adjacent-node review findings persist. | Keep the voltage, open-fault and insulation review open. |
+| U838 · Keep the CT input direct | [Ideal blanking](bench1/delay.txt) at 150, 200 and 250 µs hides 11, 13 and 15 of 24 finite test packets. R194 offers a digital observation branch without a series link in the U88 path. | Validate tap loading and fault response. No RC or zero-ohm selection in the trip path. |
+| U839 · Retain PS2 reservation | [Unsent supplier question](bench1/README.md) covers the unlabeled lead. The cached distributor counts still show 15 and 11 units. | Obtain written pin and derating evidence. No part approval, purchase or reservation. |
+| U840 · Bind the results to the new board | [Three native reports](bench1/native.sha256) agree on zero errors, warnings, opens and schematic parity issues. [491-part verification](bench1/verified.txt) rejects 1,481 pin changes. ERC retains 74 warnings. | Review the disabled checks and remaining engineering items. No change to the selected baseline or order package. |
 
 ## Revision identities
 

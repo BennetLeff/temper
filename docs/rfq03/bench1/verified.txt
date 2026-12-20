@@ -1,0 +1,7 @@
+491 parts, 281 nets, 1456 terminals matched the bench circuit in Atopile and KiCad XML.
+489 board components, 37 probes, 10 mechanical features. 1507 numbered pads on 1481 logical pins. KiCad opens: 0.
+Rejected 1481 board pin mutations, including J4.1 supply restoration and bridge, permit and PWM bypasses.
+147 changed boxes checked against 535 neighbors each. PS2 edge 1.325 mm, bleed row 1.420 mm, row to C21 0.870 mm.
+1207 new trace segments, 3672.6 mm total, 318 new vias. Review long signal routes and returns.
+138 exact placements, 22 connector contacts and the off-board series link matched. No TP38–47.
+J10 at 135.00 mm. HV_RET 4.20 mm. N_FILT 2.40 mm.

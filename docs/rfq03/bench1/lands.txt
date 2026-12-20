@@ -1,0 +1,36 @@
+RES_A to SW_B on layer 0 25.1000 mm C151.1 to C151.2
+RES_A to SW_B on layer 4 25.1000 mm C151.1 to C151.2
+RES_A to SW_B on layer 6 25.1000 mm C151.1 to C151.2
+RES_A to SW_B on layer 2 5.4005 mm zone to zone
+J13.1 layer 0 at first vertex 89.915,10.263 mm nearest zone sw_a 3.1997 mm
+J13.1 layer 4 at first vertex 89.915,10.263 mm nearest zone rect_p 3.1997 mm
+J13.1 layer 6 at first vertex 89.915,10.263 mm nearest BR1.1 rect_p 4.3237 mm
+J13.1 layer 2 at first vertex 89.915,10.263 mm nearest zone sw_b 3.1997 mm
+J13.1 layer 0 at first vertex 89.915,16.133 mm nearest zone sw_a 3.1997 mm
+J13.1 layer 4 at first vertex 89.915,16.133 mm nearest zone rect_p 3.1997 mm
+J13.1 layer 6 at first vertex 89.915,16.133 mm nearest zone bus_p 7.7150 mm
+J13.1 layer 2 at first vertex 89.915,16.133 mm nearest zone sw_b 3.1997 mm
+J13.1 layer 0 at first vertex 95.785,10.263 mm nearest zone n_filt 3.1997 mm
+J13.1 layer 4 at first vertex 95.785,10.263 mm nearest zone rect_p 3.1997 mm
+J13.1 layer 6 at first vertex 95.785,10.263 mm nearest BR1.3 n_filt 4.0031 mm
+J13.1 layer 2 at first vertex 95.785,10.263 mm nearest BR1.3 n_filt 4.0031 mm
+J13.1 layer 0 at first vertex 95.785,16.133 mm nearest zone n_filt 3.1997 mm
+J13.1 layer 4 at first vertex 95.785,16.133 mm nearest zone rect_p 3.1997 mm
+J13.1 layer 6 at first vertex 95.785,16.133 mm nearest J14.1 l_filt 4.0034 mm
+J13.1 layer 2 at first vertex 95.785,16.133 mm nearest zone sw_b 3.1997 mm
+J14.1 layer 0 at first vertex 102.915,17.163 mm nearest zone n_filt 3.1997 mm
+J14.1 layer 4 at first vertex 102.915,17.163 mm nearest zone rect_p 3.1997 mm
+J14.1 layer 6 at first vertex 102.915,17.163 mm nearest zone rect_n 3.5216 mm
+J14.1 layer 2 at first vertex 102.915,17.163 mm nearest J13.1 bridge_feed 4.0034 mm
+J14.1 layer 0 at first vertex 102.915,23.033 mm nearest zone sw_a 3.1997 mm
+J14.1 layer 4 at first vertex 102.915,23.033 mm nearest zone rect_p 3.1997 mm
+J14.1 layer 6 at first vertex 102.915,23.033 mm nearest zone bus_p 3.1997 mm
+J14.1 layer 2 at first vertex 102.915,23.033 mm nearest zone sw_b 3.7150 mm
+J14.1 layer 0 at first vertex 108.785,17.163 mm nearest zone n_filt 3.1997 mm
+J14.1 layer 4 at first vertex 108.785,17.163 mm nearest zone rect_p 3.1997 mm
+J14.1 layer 6 at first vertex 108.785,17.163 mm nearest zone rect_n 3.1997 mm
+J14.1 layer 2 at first vertex 108.785,17.163 mm nearest zone rect_p 6.2328 mm
+J14.1 layer 0 at first vertex 108.785,23.033 mm nearest zone sw_a 3.1997 mm
+J14.1 layer 4 at first vertex 108.785,23.033 mm nearest zone rect_p 3.1997 mm
+J14.1 layer 6 at first vertex 108.785,23.033 mm nearest zone bus_p 3.1997 mm
+J14.1 layer 2 at first vertex 108.785,23.033 mm nearest zone sw_b 3.9150 mm

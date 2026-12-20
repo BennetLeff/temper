@@ -1,0 +1,14 @@
+10 kOhm + 33 nF, initial 0.10 V: 144.6..518.0 us across 64 illustrative corners.
+10 kOhm + 33 nF, initial 1.20 V: 29.3..346.6 us across 64 illustrative corners.
+10 kOhm + 100 nF, initial 0.10 V: 438.2..1569.6 us across 64 illustrative corners.
+10 kOhm + 100 nF, initial 1.20 V: 88.9..1050.2 us across 64 illustrative corners.
+10 kOhm + 150 nF, initial 0.10 V: 657.3..2354.4 us across 64 illustrative corners.
+10 kOhm + 150 nF, initial 1.20 V: 133.4..1575.3 us across 64 illustrative corners.
+Blanking 0 us hides 0/24 finite 10 A peak, 60 kHz packets under ideal detection.
+Blanking 100 us hides 7/24 finite 10 A peak, 60 kHz packets under ideal detection.
+Blanking 150 us hides 11/24 finite 10 A peak, 60 kHz packets under ideal detection.
+Blanking 200 us hides 13/24 finite 10 A peak, 60 kHz packets under ideal detection.
+Blanking 250 us hides 15/24 finite 10 A peak, 60 kHz packets under ideal detection.
+Blanking 500 us hides 20/24 finite 10 A peak, 60 kHz packets under ideal detection.
+Blanking 1000 us hides 24/24 finite 10 A peak, 60 kHz packets under ideal detection.
+Blanking 2000 us hides 24/24 finite 10 A peak, 60 kHz packets under ideal detection.
