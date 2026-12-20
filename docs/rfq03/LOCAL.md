@@ -1,6 +1,8 @@
-# RFQ 03 local review · through U814
+# RFQ 03 local review · through U824
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
+
+**20 December 2026 · [Unified interlock and MPM-30-24](unified/README.md) · U815–U824.** The [483-part study](unified/Temper-Unified-Study.zip) has one routed board and two external contactors. [Desktop KiCad](unified/final.rpt) reports zero errors, opens or parity issues and 12 warnings. The headless CLI still crashes. [Placement](unified/layout.svg) adds 22% board area by filling the cutout. PS2 has 1.325 mm to the edge and 1.420 mm to R22–R25. Resolve enclosure fit, long control paths, 16 stricter tank-spacing findings, external wiring and shutdown sequencing. [DigiKey listed both supplies](unified/sourcing.md). Controller U21 remains three short. Keep the original J4 disconnected and purchasing, fabrication and powered tests on hold.
 
 **20 December 2026 · [PS2 placement and signed current](recovery/README.md) · U807–U814.** The [MPM-30-24 placement](recovery/location.svg) preserves the sampled 4.3 mm return and 2.4 mm neutral paths. The [351-part layout study](recovery/Temper-PS2-Fit-Study.zip) has zero opens and matches 1,011 terminals. It omits the U806 interlocks. Native DRC crashed on both the control and trial. Resolve the fifth supply position, thermal limits, link fit and clearance findings before integration. Signed current caught 52/54 drive faults and also tripped on passive recovery. Keep it diagnostic only. Hold powered tests, orders and fabrication.
 

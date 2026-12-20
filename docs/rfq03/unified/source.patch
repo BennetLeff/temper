@@ -1,0 +1,30 @@
+--- a/elec/src/f6_parts.ato
++++ b/elec/src/f6_parts.ato
+@@ -249 +249 @@
+-    mpn = "MPM-20-24"
++    mpn = "MPM-30-24"
+@@ -251 +251 @@
+-    footprint = "Converter_ACDC:Converter_ACDC_MeanWell_IRM-20-xx_THT"
++    footprint = "Converter_ACDC:MPM30_ReviewOnly"
+--- a/elec/src/parts.ato
++++ b/elec/src/parts.ato
+@@ -158,0 +159,9 @@
++    signal p1 ~ pin 1
++    signal p2 ~ pin 2
++
++component R220k2512:
++    designator_prefix = "R"
++    mpn = "RC2512FK-07220KL"
++    manufacturer = "Yageo"
++    footprint = "Resistor_SMD:R_2512_6332Metric"
++    value: resistance
+@@ -161,0 +171 @@
++
+--- a/elec/src/power_stage_120v.ato
++++ b/elec/src/power_stage_120v.ato
+@@ -27 +27 @@
+-from "parts.ato" import R220k1206, Shunt1m, MosfetCfd7, Snubber1n1kV, UCC21550BDWK
++from "parts.ato" import R220k2512, R220k1206, Shunt1m, MosfetCfd7, Snubber1n1kV, UCC21550BDWK
+@@ -1689 +1689 @@
+-    observer_r159 = new R220k1206
++    observer_r159 = new R220k2512

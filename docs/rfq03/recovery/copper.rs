@@ -14,7 +14,7 @@ struct Shape<'a> {
 fn bb(a: Pt, b: Pt) -> Box4 {
     [a.0.min(b.0), a.1.min(b.1), a.0.max(b.0), a.1.max(b.1)]
 }
-fn close(a: Box4, b: Box4, d: f64) -> bool {
+pub(crate) fn close(a: Box4, b: Box4, d: f64) -> bool {
     a[0] <= b[2] + d && a[1] <= b[3] + d && b[0] <= a[2] + d && b[1] <= a[3] + d
 }
 fn sub(a: Pt, b: Pt) -> Pt {
@@ -45,7 +45,7 @@ fn inside(p: Pt, poly: &[Pt]) -> bool {
         % 2
         == 1
 }
-fn dist(p: &[Pt], q: &[Pt], limit: f64) -> f64 {
+pub(crate) fn dist(p: &[Pt], q: &[Pt], limit: f64) -> f64 {
     if inside(p[0], q) || inside(q[0], p) {
         return 0.;
     }

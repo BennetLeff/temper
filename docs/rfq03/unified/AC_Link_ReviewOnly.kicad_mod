@@ -1,0 +1,7 @@
+(footprint "AC_Link_ReviewOnly" (version 20240108) (generator "temper")
+  (layer "F.Cu")
+  (descr "Off-board harness landing reservation only. No termination or current rating.")
+  (attr through_hole board_only exclude_from_pos_files exclude_from_bom)
+  (fp_text reference "REF**" (at 0 -3) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
+  (fp_text value "AC_Link_ReviewOnly" (at 0 3) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
+  (pad "1" thru_hole circle (at 0 0) (size 4.5 4.5) (drill 2.4) (layers "*.Cu" "*.Mask")))

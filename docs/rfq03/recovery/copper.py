@@ -1,5 +1,6 @@
 """Export actual filled zones and external approximations of pads/tracks from a saved board."""
 
+import sys
 from pathlib import Path
 
 import pcbnew as p
@@ -33,7 +34,9 @@ for item in list(b.GetTracks()) + list(b.GetPads()):
         else "trace"
     )
     box = item.GetBoundingBox()
-    if box.GetRight() < 100000000 or box.GetLeft() > 238000000 or box.GetTop() > 62500000:
+    if "--all-copper" not in sys.argv and (
+        box.GetRight() < 100000000 or box.GetLeft() > 238000000 or box.GetTop() > 62500000
+    ):
         continue
     for layer in [p.F_Cu, p.In1_Cu, p.In2_Cu, p.B_Cu]:
         if item.IsOnLayer(layer):

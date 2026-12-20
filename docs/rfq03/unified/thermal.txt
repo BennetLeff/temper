@@ -1,0 +1,18 @@
+MPM-30-24 horizontal, 120 VAC 60 Hz, 3000 m, fanless. Chart estimate only.
+local_C chart_C load_pct gross_W reserved_W
+56.5 60.0 100.0 31.2000 28.0800
+66.5 70.0 80.0 24.9600 22.4640
+76.0 79.5 51.5 16.0680 14.4612
+76.5 80.0 50.0 15.6000 14.0400
+81.0 84.5 41.0 12.7920 11.5128
+81.5 85.0 40.0 12.4800 11.2320
+U806 case kHz demand_W margin_76C_W margin_81.5C_W
+edge 60 6.4398 +8.0214 +4.7922
+edge 80 7.9689 +6.4923 +3.2631
+higher_eff 60 8.0411 +6.4201 +3.1909
+higher_eff 80 9.7154 +4.7458 +1.5166
+lower_eff 60 9.3852 +5.0760 +1.8468
+lower_eff 80 11.3664 +3.0948 -0.1344
+sizing 60 8.7763 +5.6849 +2.4557
+sizing 80 10.6185 +3.8427 +0.6135
+20 demands screened. Above 81.5 C local exceeds the chart at 3000 m.

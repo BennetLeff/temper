@@ -1,0 +1,55 @@
+** Drc report for section.kicad_pcb **
+** Created on 2026-12-20T11:25:21 **
+** Report includes: Errors, Warnings **
+
+** Found 12 DRC violations **
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(105.9000 mm, 68.3950 mm): Track [hot5] on F.Cu, length 1.0250 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(108.5750 mm, 115.8500 mm): Track [hot5] on In1.Cu, length 0.2778 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(117.9500 mm, 126.7750 mm): Track [selv_gnd] on F.Cu, length 0.2908 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(99.8750 mm, 126.8000 mm): Track [selv_gnd] on F.Cu, length 0.1226 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(82.4200 mm, 42.6500 mm): Track [v15_ls] on B.Cu, length 0.3960 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(59.2750 mm, 57.2000 mm): Track [n_ls] on F.Cu, length 0.2016 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(96.9500 mm, 39.1000 mm): Track [n_ls] on In1.Cu, length 0.1026 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(13.1580 mm, 95.9450 mm): Track [p_hb] on F.Cu, length 0.2471 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(14.1250 mm, 40.7500 mm): Track [sw_b] on F.Cu, length 0.1418 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(105.3000 mm, 102.8350 mm): Track [leg_ret] on F.Cu, length 0.5657 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(19.1000 mm, 109.4750 mm): Track [bias_hb.monitor-v5] on In2.Cu, length 0.2332 mm
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(78.2000 mm, 1.0000 mm): Rectangle on F.Silkscreen
+    @(77.4950 mm, 4.4000 mm): Reference field of Q2
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **

@@ -57,8 +57,9 @@ pub fn pins(text: &str, attributes: &str, net_count: usize) -> Map<String, Strin
             236 => 236, // PS1-powered bus observer study.
             262 => 251, // Series contactor harness study.
             273 => 255,
+            277 if mpns.get("PS2") == Some(&"MPM-30-24") => 264, // Unified board study.
             277 if mpns.get("R127") == Some(&"0603WAF2002T5E") => 266, // Shutdown sizing study.
-            277 => 264, // Field loss and CT inhibit study.
+            277 => 264,                                          // Field loss and CT inhibit study.
             357 => 320,
             430 => 350,
             _ => panic!("unknown build"),

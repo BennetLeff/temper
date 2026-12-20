@@ -1,0 +1,10 @@
+TP38.1 bridge_feed K2.2
+TP39.1 l_filt K1.1
+TP40.1 field_24 K1.3
+TP41.1 sink_a K1.4
+TP42.1 nc_a K1.6
+TP43.1 field_24 K2.3
+TP44.1 sink_b K2.4
+TP45.1 nc_b K2.6
+TP46.1 field_24 supply
+TP47.1 field_ret supply
