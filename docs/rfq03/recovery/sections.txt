@@ -1,0 +1,7 @@
+n_filt x 126..209 cross 24..37: 1.439 mm at 127.525.
+sw_a x 117..147 cross 37..52: 10.800 mm at 117.025.
+hv_ret x 140..150 cross 0..13.2: 0.850 mm at 145.075.
+hv_ret y 14..26 cross 145..162: 10.399 mm at 14.025.
+rect_n x 110..117 cross 0..14: 12.600 mm at 110.025.
+rect_p x 110..117 cross 14..25: 9.461 mm at 116.975.
+bus_p y 25..39 cross 115..161: 11.500 mm at 25.025.

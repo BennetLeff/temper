@@ -1,0 +1,13 @@
+--- a/elec/src/f6_parts.ato
++++ b/elec/src/f6_parts.ato
+@@ -247,8 +247,8 @@
+ component HotSupply24:
+     designator_prefix = "PS"
+-    mpn = "IRM-20-24"
++    mpn = "MPM-30-24"
+     manufacturer = "Mean Well"
+-    footprint = "Converter_ACDC:Converter_ACDC_MeanWell_IRM-20-xx_THT"
++    footprint = "Converter_ACDC:MPM30_ReviewOnly"
+     signal ACL ~ pin 1
+     signal ACN ~ pin 2
+     signal VN ~ pin 3

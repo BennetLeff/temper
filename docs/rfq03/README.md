@@ -1,10 +1,12 @@
-# Temper RFQ 03 decision log · U27–U806
+# Temper RFQ 03 decision log · U27–U814
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
 **Review started 16 December 2026 Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
+
+**20 December 2026 · [PS2 placement and signed current](recovery/README.md) · U807–U814.** The [MPM-30-24 placement](recovery/location.svg) preserves the sampled 4.3 mm return and 2.4 mm neutral paths. The [351-part layout study](recovery/Temper-PS2-Fit-Study.zip) has zero opens and matches 1,011 terminals. It omits the U806 interlocks. Native DRC crashed on both the control and trial. Resolve the fifth supply position, thermal limits, link fit and clearance findings before integration. Signed current caught 52/54 drive faults and also tripped on passive recovery. Keep it diagnostic only. Hold powered tests, orders and fabrication.
 
 **20 December 2026 · [Bias power and shutdown timing](shutdown/README.md) · U799–U806.** The [483-part study](shutdown/Temper-Shutdown-Study.zip) changes five resistors. At 60 kHz, PS2 sizing needs 8.78 W against 7.26 W available at 76 °C local air and 3,000 m with reserve. The larger body overlaps J3 and L1 near PS2. In 122,400 all-off model starts, the latest 2.91 A crossing was 99.27 µs. A 1 ms delay hid 24 of 24 short fault packets. Leave U88 unblanked pending fault discrimination. No validated extinction bound or routed board. Hold powered tests and manufacturing.
 
@@ -942,6 +944,14 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U804 · Bound the tested all-off cases | [Sweep 122,400 starts](shutdown/ring.txt) with the 0.50 µF tank and 18.4 µF bus including tolerance cases. [Run 24 ngspice transients](shutdown/waveforms.tsv). | Latest 2.91 A crossing 99.27 µs from gates off. A circulating fault at 0.116 Ω has a 3.80 ms envelope. No universal shutdown time. |
 | U805 · Reject a blind delay | [1 and 2 ms each hide all 24 short packets](shutdown/delay.txt). Keep U88 and fast OCP unblanked. | Benign stops can still latch. Require detection of renewed drive, a bounded stop deadline and independent shutdown. No interlock header or sequencer fitted. |
 | U806 · Rebuild and hold | [Full build and archive replay](shutdown/README.md#replay) agree on 483 parts, 277 nets, 1,426 pins, 40 rejected pin mutations and ERC with zero errors and 74 warnings. | Preserve the original RFQ. Keep boards disconnected and powered tests, procurement and fabrication on hold. |
+| U807 · Isolate the PS2 layout trial | [Replace only HotSupply24](recovery/supply.patch) on the pinned stage15b control. Atopile 0.2.69 preserves the net section byte for byte. | This 351-part study retains the original PS1 and J4. The 483-part U806 circuit still needs integration. |
+| U808 · Reserve the larger case | [Review footprint](recovery/MPM30_ReviewOnly.kicad_mod) maps four signals by function and reserves a fifth position without a net. | Confirm lead identity, tolerances and insulation with the manufacturer. Verify thermal derating at 3,000 m and actual supply availability. |
+| U809 · Separate the link rows | [Move J7–J10 and R22–R25](recovery/location.svg) around PS2. Both links retain 13 mm pitch. Nine changed boxes clear all neighbors. | Row spacing grows to 18.25 mm with 3 mm offset. Check hardware, cable access, enclosure, tools and cooling. |
+| U810 · Check actual copper | [Reroute L_FILT past J7.1](recovery/trial.tsv) after a connected trial shorted them. The final [gap](recovery/gaps.tsv) is 3.915 mm. | Sixteen pre-existing bleed-pair flags remain in the local screen. Native PCB DRC crashed on both boards. Keep complete DRC and parity open. |
+| U811 · Restore continuous paths | [Connected zone estimates](recovery/neck.txt) match [the control](recovery/original.txt) at 4.3 mm HV_RET and 2.4 mm N_FILT after refill. | The 50 µm grid excludes pad entry and cannot establish current capacity or temperature. |
+| U812 · Test signed current | [Behavioral R5 pickup](recovery/direction.cir) spans 3.080–4.263 A over 1,024 assumed threshold corners. | Shares the shunt with OCP. No hardware connection. Require separate sensor health and drive evidence. |
+| U813 · Reject a sole direction test | [106 ngspice runs](recovery/events.tsv) include 52/54 driven detections and ten false indications in twelve passive 2 nH cases scored from 4 µs. | Keep fast OCP and U88 unblanked. Neither negative nor quiet current authorizes restart. |
+| U814 · Preserve a replayable layout | [Full rebuild and archive](recovery/README.md#replay) agree on 194 nets, 1,011 terminals, zero opens, 13 rejected XML pin mutations and ERC with zero errors and 63 warnings. | No native DRC pass or assembled interlock. Keep boards disconnected and powered tests, purchasing and fabrication on hold. |
 
 ## Revision identities
 

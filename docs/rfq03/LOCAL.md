@@ -1,6 +1,8 @@
-# RFQ 03 local review · through U806
+# RFQ 03 local review · through U814
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
+
+**20 December 2026 · [PS2 placement and signed current](recovery/README.md) · U807–U814.** The [MPM-30-24 placement](recovery/location.svg) preserves the sampled 4.3 mm return and 2.4 mm neutral paths. The [351-part layout study](recovery/Temper-PS2-Fit-Study.zip) has zero opens and matches 1,011 terminals. It omits the U806 interlocks. Native DRC crashed on both the control and trial. Resolve the fifth supply position, thermal limits, link fit and clearance findings before integration. Signed current caught 52/54 drive faults and also tripped on passive recovery. Keep it diagnostic only. Hold powered tests, orders and fabrication.
 
 **20 December 2026 · [Bias power and shutdown timing](shutdown/README.md) · U799–U806.** The [483-part study](shutdown/Temper-Shutdown-Study.zip) changes five resistors. At 60 kHz, PS2 sizing needs 8.78 W against 7.26 W available at 76 °C local air and 3,000 m with reserve. The larger body overlaps J3 and L1 near PS2. In 122,400 all-off model starts, the latest 2.91 A crossing was 99.27 µs. A 1 ms delay hid 24 of 24 short fault packets. Leave U88 unblanked pending fault discrimination. No validated extinction bound or routed board. Hold powered tests and manufacturing.
 

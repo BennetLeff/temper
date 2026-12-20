@@ -1,0 +1,8 @@
+1024 assumed static corners, signed R5 trip 3.080..4.263 A. Nominal 3.659 A.
+off, rested: 12 cases, 0 low trips, 0 low trips from 4 us, 0 high trips.
+off, preloaded: 12 cases, 12 low trips, 0 low trips from 4 us, 12 high trips.
+off, 0.5 nH: 12 cases, 12 low trips, 0 low trips from 4 us, 12 high trips.
+off, 2 nH: 12 cases, 12 low trips, 10 low trips from 4 us, 12 high trips.
+driven, peak below 64.55 A: 54 cases, 52 low trips, 52 low trips from 4 us, 52 high trips.
+driven, higher peak: 0 cases, 0 low trips, 0 low trips from 4 us, 0 high trips.
+5 vs 10 ns step, two 106 V driven cases: high threshold first crossing differs by at most 0.008 us.

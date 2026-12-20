@@ -1,0 +1,1 @@
+J10 at 135.00 mm. HV_RET 4.30 mm. N_FILT 2.40 mm.

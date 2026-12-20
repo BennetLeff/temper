@@ -1,0 +1,25 @@
+move J7 -11 5.25
+move J8 -11 5.25
+move J9 -8 0
+move J10 -8 0
+move R22 0 1.5
+move R23 0 1.5
+move R24 0 1.5
+move R25 0 1.5
+replace PS2 146.25 5.75
+delete n_ls 208.7 24.4 211 26
+delete v24_raw 208.7 16.4 212.2 17.6
+delete tco_l 163.7 3.6 217.5 3.6
+delete l_filt 112.1 15.6 130.1 33.6
+delete l_filt 130.1 33.6 228.5 33.6
+run n_ls In1.Cu 0.4 207.75 14.75 211 18 211 26
+run v24_raw In1.Cu 0.4 207.75 5.75 212.2 10.2 212.2 17.6
+run tco_l F.Cu 0.4 146.25 5.75 151 1 214.9 1 217.5 3.6
+run l_filt B.Cu 0.4 112.1 15.6 112.6 16.1 150 16.1 167.5 33.6 228.5 33.6
+vertex hv_ret 144.5 0.6 132 0.6
+vertex hv_ret 144.5 13.2 132 13.2
+run n_filt F.Cu 0.4 146.25 35.75 146.25 31
+vertex hv_ret 150.8 13.2 132.25 13.2
+vertex hv_ret 150.8 27.2 132.25 27.2
+vertex n_filt 122.2 27.2 151 27.2
+vertex n_filt 122.2 9.8 151 9.8

@@ -1,0 +1,28 @@
+* U806 bridge with a signed Kelvin pickup and optional finite drive fault.
+* Approximate differential ESL. The R5 power path itself stays ideal.
+Rdiff ret lag 1k
+Clag lag 0 5p
+Bpick sense 0 v=v(ret)+@LS@*v(ret,lag)/5p
+.options method=gear
+Rplus sense in_p 10
+Rminus 0 in_n 10
+Cdiff in_p in_n 1n
+* AMC3302 differential gain and clipping sensitivity, no delay or overload recovery.
+Biso raw 0 v=max(-2.49,min(2.49,41*v(in_p,in_n)))
+Riso raw filt 1k
+Ciso filt 0 549p ic=@PRE@
+* Orthogonal diagonals. Short, finite command after all healthy gates have turned off.
+Vga ca 0 pulse(0 1 @START@ 20n 20n 7.93u 16.6666667u @N@)
+Vgb cb 0 pulse(0 1 @SECOND@ 20n 20n 7.93u 16.6666667u @N@)
+Bah p a i=v(p,a)*v(ca)/0.025
+Bbl b ret i=v(b,ret)*v(ca)/0.025
+Bbh p b i=v(p,b)*v(cb)/0.025
+Bal a ret i=v(a,ret)*v(cb)/0.025
+.tran @STEP@ 180u 0 @STEP@ uic
+.control
+set wr_singlescale
+run
+wrdata raw.dat v(filt) v(ret) i(Lt) v(p)
+quit
+.endc
+.end
