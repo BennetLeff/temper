@@ -1,0 +1,22 @@
+85 footprint boxes touch the added area, 81 wholly inside
+C180 C181 C182 C183 C184 C185 C186 C187 C188 C189 C190 C191 C192 C193 C194 C195 C196 C199 D18 D19 D20 D21 F2 PS1 Q10 Q11 R159 R160 R161 R162 R163 R164 R165 R166 R167 R168 R169 R170 R171 R172 R173 R174 R175 R176 R177 R178 R179 R180 R181 R182 R183 R184 R185 R186 R187 R188 R190 R192 TP40 TP41 TP42 TP43 TP44 TP45 TP46 TP47 U70 U71 U72 U73 U74 U75 U76 U77 U78 U79 U80 U81 U82 U83 U84 U85 U86 U87 U89
+TP38 centered REDCUBE box overlaps BR1 box by 1.190 mm in Y
+bridge_feed (91.700,15.000) nearest BR1 2.810 mm, edge 9.935 mm
+l_filt (106.000,18.000) nearest J7 2.870 mm, edge 12.935 mm
+field (154.000,185.000) nearest D18 0.850 mm, edge 1.075 mm
+logic (97.000,181.500) nearest R178 2.390 mm, edge 1.665 mm
+16 rows across adjacent nodes only, pad/pad 4, pad/trace 8, trace/trace 4
+bridge_feed pad 88.765,12.065 nearest rect_p layer 4 zone gap 0.730 mm
+bridge_feed pad 88.765,17.935 nearest sw_a layer 0 zone gap 0.000 mm
+bridge_feed pad 94.635,12.065 nearest rect_p layer 4 zone gap 0.730 mm
+bridge_feed pad 94.635,17.935 nearest sw_b layer 2 zone gap 0.000 mm
+l_filt pad 103.065,15.065 nearest rect_p layer 4 zone gap 0.000 mm
+l_filt pad 103.065,20.935 nearest sw_a layer 0 zone gap 0.000 mm
+l_filt pad 108.935,15.065 nearest n_filt layer 0 zone gap 0.000 mm
+l_filt pad 108.935,20.935 nearest rect_p layer 4 zone gap 0.000 mm
+RES_A to SW_B layer 0 25.1000 mm C151.1 to C151.2
+RES_A to SW_B layer 4 25.1000 mm C151.1 to C151.2
+RES_A to SW_B layer 6 25.1000 mm C151.1 to C151.2
+RES_A to SW_B layer 2 5.0005 mm zone to zone
+Resistive screen 449.5 Vpk, 4 active, largest 114.069 Vpk, sine 80.659 Vrms, 13.705 mW, 200 V peak comparison at 788.12 Vpk bank
+Resistive screen 449.5 Vpk, 3 active, largest 151.838 Vpk, sine 107.366 Vrms, 24.283 mW, 200 V peak comparison at 592.08 Vpk bank

@@ -1,10 +1,12 @@
-# Temper RFQ 03 decision log · U27–U824
+# Temper RFQ 03 decision log · U27–U831
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
 **Review started 16 December 2026 Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
+
+**20 December 2026 · [R43 interference and low-B PWM trial](bayfit/README.md) · U825–U831.** The filled outline intersects 54 R8-VIA parts and the J13 barrier. Moving the controller 2.5 mm forward leaves 53 conflicts. The separate [bench placement](bayfit/Temper-PWM-Placement-Study.zip) shortens the J4.8 to U2.2 path from 351.70 to 147.82 mm. [Drawing](bayfit/bay.svg) and [measurements](bayfit/fit.tsv). Keep the product cutout reserved. Native DRC, actual terminals, field and sequencer design, and tank exceptions remain open. No order or powered test.
 
 **20 December 2026 · [Unified interlock and MPM-30-24](unified/README.md) · U815–U824.** The [483-part study](unified/Temper-Unified-Study.zip) has one routed board and two external contactors. [Desktop KiCad](unified/final.rpt) reports zero errors, opens or parity issues and 12 warnings. The headless CLI still crashes. [Placement](unified/layout.svg) adds 22% board area by filling the cutout. PS2 has 1.325 mm to the edge and 1.420 mm to R22–R25. Resolve enclosure fit, long control paths, 16 stricter tank-spacing findings, external wiring and shutdown sequencing. [DigiKey listed both supplies](unified/sourcing.md). Controller U21 remains three short. Keep the original J4 disconnected and purchasing, fabrication and powered tests on hold.
 
@@ -964,6 +966,13 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U822 · Size MPM-30-24 | [Interpolated 3,000 m budget](unified/thermal.md) at 76 °C is 14.46 W after reserve, 5.68 W above the 60 kHz sizing case. | At the 81.5 °C endpoint one 80 kHz stress case exceeds budget. Measure low-line load and temperature. |
 | U823 · Check the supply and supervisor lots | [Distributor snapshot](unified/sourcing.md) gives DigiKey 15 PS2 and 11 PS1. Mouser listed 1,140 G4 devices in a cached result. | Base controller U21 remains three short. No G4 substitution, reservation or purchase. |
 | U824 · Retain native and rebuild evidence | [Final KiCad desktop DRC](unified/final.rpt) shows zero errors, opens and parity issues, 11 dangling tracks and one silk overlap. [Rebuild](unified/README.md#replay) matches archived copper. ERC has zero errors and 74 warnings. | The headless CLI failed. Review the unresolved warnings, physical layout and shutdown before any release. Quote unchanged, no powered tests or manufacturing. |
+| U825 · Register both boards in R43 | [STEP intersections](bayfit/fit.tsv) find 54 controller parts and the J13 barrier in the filled board. A 2.5 mm shift leaves 53 parts. | Reserve the controller bay for the product. Verify a separate bench chassis. |
+| U826 · Screen connector sites | [Physical footprints](bayfit/screen.txt) expose the TP38 to BR1 overlap and six projected lands on other pours. | Rework high-current pours, harness access and isolation before adopting real terminals. Keep command and status wiring provisional. |
+| U827 · Trace pin-to-pin PWM | [Both outer layers](bayfit/paths.tsv) give 351.70 mm and 26 vias from J4.8 through U65 to U2.2 in U824. | Distinguish centerline length from net totals and delay. |
+| U828 · Move U65, C175 and R158 | [Bench trial](bayfit/placement.patch) reduces that path to 147.82 mm and seven vias. | Retain separately. No native DRC result transfers from U824. |
+| U829 · Recheck the filled board | [Zero opens and zero selected polygon flags](bayfit/results.txt). [Low-B projection](bayfit/return.tsv) still leaves 12.740 mm outside In2 ground. | Resolve return transitions, DIS and START_OK routing, native DRC and timing. |
+| U830 · Check the bleed string | [All 16 rows](unified/ps2-gaps.tsv) span adjacent nodes. B.Cu zones approach 5.0005 mm end to end. | Retain exceptions for review pending transient, failure and voltage-sharing evidence. |
+| U831 · Test warning cleanup in memory | [Endpoint test](bayfit/ends.txt) exposes a second V15_LS segment after the first 11 trims. A second trim and refill leave zero dangling tracks and zero opens. | Keep the trim separate. Review Q2 silk and run full DRC before adopting it. |
 
 ## Revision identities
 

@@ -1,0 +1,6 @@
+adf2bb72f91b5f704553fb135360e1044ce37662fbf11e58105e339227e5e00d  hardware/CURRENT.tsv
+aca70907b7c8f45467a8abb1de5fad460410ad626cdc3493231c13981e9ddf6e  output/temper-manufacturing-r43/catalog.json
+1d1d3e84e745b2e9e4aa7363919defcc7e50407788b03128873436128e2fe6a0  output/temper-manufacturing-r43/STEP/parts/electronics_J13_barrier.step
+9357bd8859db36deb379fb378eef608be2330a3f56cfed23c2cc63a73b1f34db  output/temper-manufacturing-r43/STEP/parts/electronics_blower_Delta_BFB1012VH.step
+d80c91ac3f0e7a2694a6e8118e0e3661cae165704decd3462752c7c96a48c0cd  worktrees/ps-unified/zapote/power-stage-120v/validation-results/08-manufacturing-package/native-21/owner-items/order/body-rfq03/input.sha256
+f3a676ad091526ee70c33000ea7c08690f0c46db6ed2b35050f52e563f832810  worktrees/ps-unified/zapote/power-stage-120v/validation-results/08-manufacturing-package/native-21/owner-items/order/body-rfq03/read_step.py

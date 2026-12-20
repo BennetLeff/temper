@@ -1,0 +1,13 @@
+483 parts, 277 nets, 1426 terminals matched U806 with the PS2 and R159 substitutions in Atopile and KiCad XML.
+481 board components, 47 test or harness points, 10 mechanical features. 1481 numbered pads on 1461 logical pins. KiCad opens: 0.
+Rejected 1461 board pin mutations, including J4.1 supply restoration and bridge, permit and PWM bypasses.
+149 changed boxes checked against 537 neighbors each. PS2 edge 1.325 mm, bleed row 1.420 mm, row to C21 0.870 mm.
+1120 new trace segments, 3168.1 mm total, 307 new vias. Review long signal routes and returns.
+J10 at 135.00 mm. HV_RET 4.20 mm. N_FILT 2.40 mm.
+PS2 reservation minimum in screen 3.2497 mm on - and n_filt
+bridge break minimum in screen 3.1996 mm on bridge_feed and sw_a
+bus/AC minimum in screen 3.1996 mm on n_filt and bus_p
+bus/return minimum in screen 3.1995 mm on bus_p and hv_ret
+hot/isolated minimum in screen 8.0454 mm on leg_b-dis and n_hb
+other minimum in screen 0.1995 mm on bias_ha-fbm and n_ha
+11010 polygons, 0 flagged pairs.

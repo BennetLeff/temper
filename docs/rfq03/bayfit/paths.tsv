@@ -1,0 +1,9 @@
+board	channel	input	gate	driver	raw_mm	raw_vias	gated_mm	gated_vias	sum_mm	sum_vias
+Temper-Unified-Study	ha	J4.5	U62	U1.1	48.79	1	112.74	2	161.54	3
+Temper-Unified-Study	la	J4.6	U63	U1.2	50.27	3	97.16	2	147.43	5
+Temper-Unified-Study	hb	J4.7	U64	U2.1	44.28	2	120.61	8	164.89	10
+Temper-Unified-Study	lb	J4.8	U65	U2.2	192.35	18	159.35	8	351.70	26
+trial	ha	J4.5	U62	U1.1	49.22	1	112.74	2	161.97	3
+trial	la	J4.6	U63	U1.2	48.88	5	97.16	2	146.04	7
+trial	hb	J4.7	U64	U2.1	44.28	2	120.61	8	164.89	10
+trial	lb	J4.8	U65	U2.2	47.06	5	100.77	2	147.82	7

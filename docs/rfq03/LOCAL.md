@@ -1,6 +1,8 @@
-# RFQ 03 local review · through U824
+# RFQ 03 local review · through U831
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
+
+**20 December 2026 · [R43 interference and low-B PWM trial](bayfit/README.md) · U825–U831.** The filled outline intersects 54 R8-VIA parts and the J13 barrier. Moving the controller 2.5 mm forward leaves 53 conflicts. The separate [bench placement](bayfit/Temper-PWM-Placement-Study.zip) shortens the J4.8 to U2.2 path from 351.70 to 147.82 mm. [Drawing](bayfit/bay.svg) and [measurements](bayfit/fit.tsv). Keep the product cutout reserved. Native DRC, actual terminals, field and sequencer design, and tank exceptions remain open. No order or powered test.
 
 **20 December 2026 · [Unified interlock and MPM-30-24](unified/README.md) · U815–U824.** The [483-part study](unified/Temper-Unified-Study.zip) has one routed board and two external contactors. [Desktop KiCad](unified/final.rpt) reports zero errors, opens or parity issues and 12 warnings. The headless CLI still crashes. [Placement](unified/layout.svg) adds 22% board area by filling the cutout. PS2 has 1.325 mm to the edge and 1.420 mm to R22–R25. Resolve enclosure fit, long control paths, 16 stricter tank-spacing findings, external wiring and shutdown sequencing. [DigiKey listed both supplies](unified/sourcing.md). Controller U21 remains three short. Keep the original J4 disconnected and purchasing, fabrication and powered tests on hold.
 
