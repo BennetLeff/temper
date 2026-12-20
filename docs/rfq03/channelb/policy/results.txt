@@ -1,0 +1,7 @@
+Normal stop and pan loss consume authorization. Six coincident faults took priority.
+16 unsafe reset inputs rejected. A held reset cannot clear a trip when proof returns.
+Nine observed contact pairs tested. 8 incomplete openings at the deadline require service.
+Nine other failed-stop cases stayed locked after reset and restoration. Missing retention locks out.
+Independent current-off evidence required. A timeout cannot authorize restart.
+Negative control: a weld hidden by apparently valid proof still allows a PS2 closure request after reset.
+Offline policy only. No hardware, time, stored energy or diagnostic coverage proven.

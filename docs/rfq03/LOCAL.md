@@ -1,6 +1,10 @@
-# RFQ 03 local review · through U773
+# RFQ 03 local review · through U781
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
+
+**19 December 2026 · [Channel B bus observer](channelb/README.md) added to the offline study.** PS1 now powers an isolated voltage monitor. The [fault screen](channelb/sense/README.md) found six divider faults that hide 170 V. A live zero crossing can also read low. Both outputs remain advisory. The [timing comparison](channelb/timing/README.md) shows why commanding both feeds open together cannot guarantee that bias outlasts the bridge feed. No interrupter is selected. Hold powered tests and manufacturing.
+
+[KiCad and Atopile archive](channelb/Temper-Observer-Study.zip) · [Cache-free replay](channelb/README.md#reproduce) · [Stop and restart policy](channelb/policy/README.md). KiCad and Atopile matched 423 parts, 236 nets and 1,239 pins. KiCad 10.0.4 returned 72 warnings and zero ERC errors. No PCB was made. A weld hidden by false feedback can still permit a PS2 request in the model. Neither this study nor the earlier one replaces the quoted originals.
 
 **19 December 2026 · [Discrete shutdown study](pivot/README.md) selected for offline development.** Freeze J4-L as a regression reference. The new power schematic adds local DIS control and PWM masking. Two supply branches are open. Independent source switches and the J11 sequencer exist only in models. A stuck authorization wire, a hidden trip or a late PWM high can still leave driver inputs exposed. Keep manufacturing and powered testing on hold.
 

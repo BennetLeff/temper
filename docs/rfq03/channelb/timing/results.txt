@@ -1,0 +1,27 @@
+60 Hz, 250 phases per rectified period. All times in ms.
+BR1 parting | arc assumption | feed end range | crest count | latest crest | no crest
+          5 |           None |   5.00..  5.00 | 0..1         |         5.00 | 100
+          5 |        Plus2ms |   7.00..  7.00 | 0..1         |         7.00 | 40
+          5 |         ToZero |   5.00.. 13.30 | 1..2         |         9.13 | 0
+         10 |           None |  10.00.. 10.00 | 1..2         |        10.00 | 0
+         10 |        Plus2ms |  12.00.. 12.00 | 1..2         |        12.00 | 0
+         10 |         ToZero |  10.00.. 18.30 | 1..2         |        14.13 | 0
+         20 |           None |  20.00.. 20.00 | 2..3         |        20.00 | 0
+         20 |        Plus2ms |  22.00.. 22.00 | 2..3         |        22.00 | 0
+         20 |         ToZero |  20.00.. 28.30 | 2..3         |        24.13 | 0
+         30 |           None |  30.00.. 30.00 | 3..4         |        30.00 | 0
+         30 |        Plus2ms |  32.00.. 32.00 | 3..4         |        32.00 | 0
+         30 |         ToZero |  30.00.. 38.30 | 4..5         |        34.13 | 0
+PS2 loss scenario | hold | cases | loss <= BR1 end | loss <= last crest | max positive gap
+   Both commanded |    0 | 36000 |           19610 |              13399 |            33.30
+   Both commanded |   10 | 36000 |            9306 |               6554 |            23.30
+   Both commanded |   50 | 36000 |               0 |                  0 |             0.00
+   Both commanded |  200 | 36000 |               0 |                  0 |             0.00
+ PS2 AC lost at 0 |    0 |  3000 |            3000 |               2860 |            38.30
+ PS2 AC lost at 0 |   10 |  3000 |            2350 |               1687 |            28.30
+ PS2 AC lost at 0 |   50 |  3000 |               0 |                  0 |             0.00
+ PS2 AC lost at 0 |  200 |  3000 |               0 |                  0 |             0.00
+BR1 only with intact live PS2 feed gives no modeled bias loss.
+Welded sole BR1 contact on live mains leaves crest opportunities unbounded.
+Mains lost at command ends both feeds at zero even with a weld. Bias loss then follows assumed hold.
+Illustrative event ordering only. No electrical or safety bound.

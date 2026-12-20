@@ -1,0 +1,6 @@
+Nominal ratio 1/177, input at 170 V 0.9605 V, threshold 26.55 V. Two-path RC tau 5.407517 s.
+65536 illustrative corners span 23.10 to 30.21 V. No safe-voltage criterion.
+ngspice matched a healthy divider and 12 single faults at 170 V.
+Six faults hide 170 V in the reduced model. R159 open, R160 open, R161 open, R162 open, R163 short, R164 short.
+Forced 170 V peak full-wave input at 60 Hz gives 0.832 ms below threshold around a live zero crossing.
+A low indication cannot establish feed interruption or permit restart.

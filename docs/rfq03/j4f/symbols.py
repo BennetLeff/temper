@@ -1,6 +1,6 @@
 """Native-21 schematic I/O shared by both experimental copies."""
 
-def append_sheet(s, lib, sch, rows, root, uid, insert, offset=0):
+def append_sheet(s, lib, sch, rows, root, uid, insert, offset=0, pin_types=None):
     defs, items = [], []
     for idx, (ref, value, fp, pins, nets) in enumerate(rows, offset):
         assert len(nets) == len(pins)
@@ -45,6 +45,8 @@ def append_sheet(s, lib, sch, rows, root, uid, insert, offset=0):
                     typ = "power_in"
                 else:
                     typ = "output" if pin == "OUT" else "input"
+            if pin_types and ref in pin_types:
+                typ = pin_types[ref][j]
             sym += f'(pin {typ} line (at {dx:.4f} {dy:.4f} {0 if left else 180}) (length 2.54) (name "{pin}" (effects (font (size 1.016 1.016)))) (number "{j + 1}" (effects (font (size 1.016 1.016)))))\n'
             inst += f'(pin "{j + 1}" (uuid "{uid(ref + "/pin/" + str(j))}"))'
             if n.startswith(("h_", "i_")) and n.endswith(("_nc", "_float", "_spent", "_nc_a")):

@@ -1,0 +1,26 @@
+F2	0451001.MRL	Fuse:Fuse_Littelfuse-NANO2-451_453	-	p1,p2	v15_selv	obs_15
+U70	OKI-78SR-3.3/1.5-W36-C	Converter_DCDC:Converter_DCDC_Murata_OKI-78SR_Vertical	-	VIN,GND,VOUT	obs_15	selv_gnd	obs_3v3
+U71	AMC3311DWER	temper:DWE0016A_Isolation_ReviewOnly	-	DCDC_OUT,DCDC_HGND,HLDO_IN,NC,HLDO_OUT,IN,HGND_A,HGND_B,GND,OUTN,OUTP,VDD,LDO_OUT,DIAG,DCDC_GND,DCDC_IN	obs_hvin	hv_ret	obs_hvin	hv_ret	obs_hldo	obs_in	hv_ret	hv_ret	selv_gnd	obs_n	obs_p	obs_3v3	obs_ldo	obs_diag_n	selv_gnd	obs_ldo
+U72	TLV3201AIDBVR	Package_TO_SOT_SMD:SOT-23-5	-	OUT,GND,INP,INN,VCC	obs_bus_present	selv_gnd	obs_cmp_p	obs_cmp_n	obs_3v3
+R159	RC1206FR-07220KL	Resistor_SMD:R_1206_3216Metric	220kohm	1,2	bus_p	obs_div_a
+R160	RC1206FR-07220KL	Resistor_SMD:R_1206_3216Metric	220kohm	1,2	obs_div_a	obs_div_b
+R161	RC1206FR-07220KL	Resistor_SMD:R_1206_3216Metric	220kohm	1,2	obs_div_b	obs_div_c
+R162	RC1206FR-07220KL	Resistor_SMD:R_1206_3216Metric	220kohm	1,2	obs_div_c	obs_in
+R163	0603WAF1002T5E	Resistor_SMD:R_0603_1608Metric	10kohm	1,2	obs_in	hv_ret
+R164	0603WAF1002T5E	Resistor_SMD:R_0603_1608Metric	10kohm	1,2	obs_in	hv_ret
+R165	0603WAF1002T5E	Resistor_SMD:R_0603_1608Metric	10kohm	1,2	obs_3v3	obs_diag_n
+R166	0603WAF1002T5E	Resistor_SMD:R_0603_1608Metric	10kohm	1,2	obs_p	obs_cmp_p
+R167	RC1206FR-07220KL	Resistor_SMD:R_1206_3216Metric	220kohm	1,2	obs_cmp_p	selv_gnd
+R168	0603WAF1002T5E	Resistor_SMD:R_0603_1608Metric	10kohm	1,2	obs_n	obs_cmp_n
+R169	RC1206FR-07220KL	Resistor_SMD:R_1206_3216Metric	220kohm	1,2	obs_cmp_n	obs_3v3
+C180	GRM21BZ71E106KE15L	Capacitor_SMD:C_0805_2012Metric	10uF	1,2	obs_15	selv_gnd
+C181	GRM21BZ71E106KE15L	Capacitor_SMD:C_0805_2012Metric	10uF	1,2	obs_3v3	selv_gnd
+C182	C0603C102J5GACTU	Capacitor_SMD:C_0603_1608Metric	1nF	1,2	obs_3v3	selv_gnd
+C183	CL21B105KBFNNNE	Capacitor_SMD:C_0805_2012Metric	1uF	1,2	obs_3v3	selv_gnd
+C184	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	obs_ldo	selv_gnd
+C185	C0603C102J5GACTU	Capacitor_SMD:C_0603_1608Metric	1nF	1,2	obs_hvin	hv_ret
+C186	CL21B105KBFNNNE	Capacitor_SMD:C_0805_2012Metric	1uF	1,2	obs_hvin	hv_ret
+C187	C0603C102J5GACTU	Capacitor_SMD:C_0603_1608Metric	1nF	1,2	obs_hldo	hv_ret
+C188	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	obs_hldo	hv_ret
+C189	CC0603KRX7R9BB104	Capacitor_SMD:C_0603_1608Metric	100nF	1,2	obs_3v3	selv_gnd
+C190	C0603C102J5GACTU	Capacitor_SMD:C_0603_1608Metric	1nF	1,2	obs_in	hv_ret

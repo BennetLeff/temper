@@ -1,0 +1,3 @@
+Atopile and KiCad matched 423 parts, 236 nets and 1239 pins.
+All 397 prior parts and 1169 endpoints preserved. 26 parts and 70 pins added.
+BR1.2 and J3.1 open. No observer output drives WINDOW, PERMIT, J4 or either DIS.

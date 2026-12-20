@@ -1,0 +1,247 @@
+--- a/elec/src/parts.ato
++++ b/elec/src/parts.ato
+@@ -833,3 +833,42 @@
+     value: resistance
+     signal p1 ~ pin 1
+     signal p2 ~ pin 2
++
++component ObserverFuse:
++    designator_prefix = "F"
++    mpn = "0451001.MRL"
++    manufacturer = "Littelfuse"
++    footprint = "Fuse:Fuse_Littelfuse-NANO2-451_453"
++    signal p1 ~ pin 1
++    signal p2 ~ pin 2
++
++component ObserverBuck:
++    designator_prefix = "U"
++    mpn = "OKI-78SR-3.3/1.5-W36-C"
++    manufacturer = "Murata"
++    footprint = "Converter_DCDC:Converter_DCDC_Murata_OKI-78SR_Vertical"
++    signal VIN ~ pin 1
++    signal GND ~ pin 2
++    signal VOUT ~ pin 3
++
++component ObserverIsolation:
++    designator_prefix = "U"
++    mpn = "AMC3311DWER"
++    manufacturer = "Texas Instruments"
++    footprint = "temper:DWE0016A_Isolation_ReviewOnly"
++    signal DCDC_OUT ~ pin 1
++    signal DCDC_HGND ~ pin 2
++    signal HLDO_IN ~ pin 3
++    signal NC ~ pin 4
++    signal HLDO_OUT ~ pin 5
++    signal IN ~ pin 6
++    signal HGND_A ~ pin 7
++    signal HGND_B ~ pin 8
++    signal GND ~ pin 9
++    signal OUTN ~ pin 10
++    signal OUTP ~ pin 11
++    signal VDD ~ pin 12
++    signal LDO_OUT ~ pin 13
++    signal DIAG ~ pin 14
++    signal DCDC_GND ~ pin 15
++    signal DCDC_IN ~ pin 16
+--- a/elec/src/power_stage_120v.ato
++++ b/elec/src/power_stage_120v.ato
+@@ -20,6 +20,7 @@
+ # current-sense board) are provisional for the 70 uH / 32 kHz nominal coil
+ # until the coil and pan measurements in COIL-MC.md are taken.
+
++from "parts.ato" import ObserverFuse, ObserverBuck, ObserverIsolation
+ from "parts.ato" import MainsTerminal2, PowerTerminalM4, PeBranchTerminal, MainsFuse25A, Tmov175, Cmc20A
+ from "parts.ato" import CapX2_1u, CapY1_2n2, R100k1206, BridgeGbj2510, BusFilm2u7, LocalBus100n
+ from "parts.ato" import R220k1206, Shunt1m, MosfetCfd7, Snubber1n1kV, UCC21550BDWK
+@@ -1627,3 +1628,191 @@
+     r_pwm_lb.value = 10kohm
+     r_pwm_lb.p1 ~ PWM_LB
+     r_pwm_lb.p2 ~ SELV_GND
++
++    # Study only. U71 pins 1-8 and divider are HOT. PS1 and controller
++    # share SELV_GND only. Neither raw indicator can authorize a restart.
++    signal OBS_15
++    signal OBS_3V3
++    signal OBS_HVIN
++    signal OBS_HLDO
++    signal OBS_IN
++    signal OBS_N
++    signal OBS_P
++    signal OBS_LDO
++    signal OBS_DIAG_N
++    signal OBS_BUS_PRESENT
++    signal OBS_CMP_P
++    signal OBS_CMP_N
++    signal OBS_DIV_A
++    signal OBS_DIV_B
++    signal OBS_DIV_C
++
++    observer_f2 = new ObserverFuse
++    observer_f2.designator = "F2"
++    observer_f2.p1 ~ V15_SELV
++    observer_f2.p2 ~ OBS_15
++
++    observer_u70 = new ObserverBuck
++    observer_u70.designator = "U70"
++    observer_u70.VIN ~ OBS_15
++    observer_u70.GND ~ SELV_GND
++    observer_u70.VOUT ~ OBS_3V3
++
++    observer_u71 = new ObserverIsolation
++    observer_u71.designator = "U71"
++    observer_u71.DCDC_OUT ~ OBS_HVIN
++    observer_u71.DCDC_HGND ~ HV_RET
++    observer_u71.HLDO_IN ~ OBS_HVIN
++    observer_u71.NC ~ HV_RET
++    observer_u71.HLDO_OUT ~ OBS_HLDO
++    observer_u71.IN ~ OBS_IN
++    observer_u71.HGND_A ~ HV_RET
++    observer_u71.HGND_B ~ HV_RET
++    observer_u71.GND ~ SELV_GND
++    observer_u71.OUTN ~ OBS_N
++    observer_u71.OUTP ~ OBS_P
++    observer_u71.VDD ~ OBS_3V3
++    observer_u71.LDO_OUT ~ OBS_LDO
++    observer_u71.DIAG ~ OBS_DIAG_N
++    observer_u71.DCDC_GND ~ SELV_GND
++    observer_u71.DCDC_IN ~ OBS_LDO
++
++    observer_u72 = new Tlv3201
++    observer_u72.designator = "U72"
++    observer_u72.OUT ~ OBS_BUS_PRESENT
++    observer_u72.GND ~ SELV_GND
++    observer_u72.INP ~ OBS_CMP_P
++    observer_u72.INN ~ OBS_CMP_N
++    observer_u72.VCC ~ OBS_3V3
++
++    observer_r159 = new R220k1206
++    observer_r159.designator = "R159"
++    observer_r159.value = 220kohm
++    observer_r159.p1 ~ BUS_P
++    observer_r159.p2 ~ OBS_DIV_A
++
++    observer_r160 = new R220k1206
++    observer_r160.designator = "R160"
++    observer_r160.value = 220kohm
++    observer_r160.p1 ~ OBS_DIV_A
++    observer_r160.p2 ~ OBS_DIV_B
++
++    observer_r161 = new R220k1206
++    observer_r161.designator = "R161"
++    observer_r161.value = 220kohm
++    observer_r161.p1 ~ OBS_DIV_B
++    observer_r161.p2 ~ OBS_DIV_C
++
++    observer_r162 = new R220k1206
++    observer_r162.designator = "R162"
++    observer_r162.value = 220kohm
++    observer_r162.p1 ~ OBS_DIV_C
++    observer_r162.p2 ~ OBS_IN
++
++    observer_r163 = new R10k0603
++    observer_r163.designator = "R163"
++    observer_r163.value = 10kohm
++    observer_r163.p1 ~ OBS_IN
++    observer_r163.p2 ~ HV_RET
++
++    observer_r164 = new R10k0603
++    observer_r164.designator = "R164"
++    observer_r164.value = 10kohm
++    observer_r164.p1 ~ OBS_IN
++    observer_r164.p2 ~ HV_RET
++
++    observer_r165 = new R10k0603
++    observer_r165.designator = "R165"
++    observer_r165.value = 10kohm
++    observer_r165.p1 ~ OBS_3V3
++    observer_r165.p2 ~ OBS_DIAG_N
++
++    observer_r166 = new R10k0603
++    observer_r166.designator = "R166"
++    observer_r166.value = 10kohm
++    observer_r166.p1 ~ OBS_P
++    observer_r166.p2 ~ OBS_CMP_P
++
++    observer_r167 = new R220k1206
++    observer_r167.designator = "R167"
++    observer_r167.value = 220kohm
++    observer_r167.p1 ~ OBS_CMP_P
++    observer_r167.p2 ~ SELV_GND
++
++    observer_r168 = new R10k0603
++    observer_r168.designator = "R168"
++    observer_r168.value = 10kohm
++    observer_r168.p1 ~ OBS_N
++    observer_r168.p2 ~ OBS_CMP_N
++
++    observer_r169 = new R220k1206
++    observer_r169.designator = "R169"
++    observer_r169.value = 220kohm
++    observer_r169.p1 ~ OBS_CMP_N
++    observer_r169.p2 ~ OBS_3V3
++
++    observer_c180 = new C10u0805
++    observer_c180.designator = "C180"
++    observer_c180.value = 10uF
++    observer_c180.p1 ~ OBS_15
++    observer_c180.p2 ~ SELV_GND
++
++    observer_c181 = new C10u0805
++    observer_c181.designator = "C181"
++    observer_c181.value = 10uF
++    observer_c181.p1 ~ OBS_3V3
++    observer_c181.p2 ~ SELV_GND
++
++    observer_c182 = new C1nC0G0603
++    observer_c182.designator = "C182"
++    observer_c182.value = 1nF
++    observer_c182.p1 ~ OBS_3V3
++    observer_c182.p2 ~ SELV_GND
++
++    observer_c183 = new C1u0805
++    observer_c183.designator = "C183"
++    observer_c183.value = 1uF
++    observer_c183.p1 ~ OBS_3V3
++    observer_c183.p2 ~ SELV_GND
++
++    observer_c184 = new C100n0603
++    observer_c184.designator = "C184"
++    observer_c184.value = 100nF
++    observer_c184.p1 ~ OBS_LDO
++    observer_c184.p2 ~ SELV_GND
++
++    observer_c185 = new C1nC0G0603
++    observer_c185.designator = "C185"
++    observer_c185.value = 1nF
++    observer_c185.p1 ~ OBS_HVIN
++    observer_c185.p2 ~ HV_RET
++
++    observer_c186 = new C1u0805
++    observer_c186.designator = "C186"
++    observer_c186.value = 1uF
++    observer_c186.p1 ~ OBS_HVIN
++    observer_c186.p2 ~ HV_RET
++
++    observer_c187 = new C1nC0G0603
++    observer_c187.designator = "C187"
++    observer_c187.value = 1nF
++    observer_c187.p1 ~ OBS_HLDO
++    observer_c187.p2 ~ HV_RET
++
++    observer_c188 = new C100n0603
++    observer_c188.designator = "C188"
++    observer_c188.value = 100nF
++    observer_c188.p1 ~ OBS_HLDO
++    observer_c188.p2 ~ HV_RET
++
++    observer_c189 = new C100n0603
++    observer_c189.designator = "C189"
++    observer_c189.value = 100nF
++    observer_c189.p1 ~ OBS_3V3
++    observer_c189.p2 ~ SELV_GND
++
++    observer_c190 = new C1nC0G0603
++    observer_c190.designator = "C190"
++    observer_c190.value = 1nF
++    observer_c190.p1 ~ OBS_IN
++    observer_c190.p2 ~ HV_RET
