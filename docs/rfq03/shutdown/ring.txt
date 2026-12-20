@@ -1,0 +1,11 @@
+Round 6 nominal: 8640 starts. Latest 2.91 A crossing 54.66 us. Latest ideal conduction end 68.31 us.
+  Last crossing case d228_gap84-L70-C050-I28-pan180|aluminium_clad_multiply-high-140v: L 52.788 uH R 1.9835 ohm C 0.500 uF Cbus 18.40 uF I0 -38.62 A Vc0 317.84 V bus 0.00 V Vf 0.8 V.
+Pan stress: 77760 starts. Latest 2.91 A crossing 61.96 us. Latest ideal conduction end 71.64 us.
+  Last crossing case d228_gap84-L70-C050-I28-pan180|aluminium_clad_multiply-high-140v: L 52.788 uH R 1.9835 ohm C 0.450 uF Cbus 20.24 uF I0 54.62 A Vc0 449.50 V bus 0.00 V Vf 0.0 V.
+Lift stress: 36000 starts. Latest 2.91 A crossing 99.27 us. Latest ideal conduction end 107.31 us.
+  Last crossing case removal: L 77.000 uH R 0.0500 ohm C 0.500 uF Cbus 20.24 uF I0 59.20 A Vc0 450.00 V bus 0.00 V Vf 0.0 V.
+Shorted-loop sensitivity 0.0500 ohm: 2.91 A envelope 8.815 ms.
+Shorted-loop sensitivity 0.1160 ohm: 2.91 A envelope 3.800 ms.
+Shorted-loop sensitivity 0.2500 ohm: 2.91 A envelope 1.763 ms.
+Shorted-loop sensitivity 1.2135 ohm: 2.91 A envelope 0.363 ms.
+24 ngspice runs. Latest 43.65 mV crossing 97.153 us, 5 vs 10 ns step difference up to 0.001 us. Max |I| in 300-400 us 1.190 A.

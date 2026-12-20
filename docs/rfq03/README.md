@@ -1,10 +1,12 @@
-# Temper RFQ 03 decision log · U27–U798
+# Temper RFQ 03 decision log · U27–U806
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
 **Review started 16 December 2026 Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
+
+**20 December 2026 · [Bias power and shutdown timing](shutdown/README.md) · U799–U806.** The [483-part study](shutdown/Temper-Shutdown-Study.zip) changes five resistors. At 60 kHz, PS2 sizing needs 8.78 W against 7.26 W available at 76 °C local air and 3,000 m with reserve. The larger body overlaps J3 and L1 near PS2. In 122,400 all-off model starts, the latest 2.91 A crossing was 99.27 µs. A 1 ms delay hid 24 of 24 short fault packets. Leave U88 unblanked pending fault discrimination. No validated extinction bound or routed board. Hold powered tests and manufacturing.
 
 **19 December 2026 · [Field loss and post-inhibit current](field/README.md) · U791–U798.** The [483-part study](field/Temper-Field-Study.zip) uses MPM supplies, revised coil protection and a separate CT pickup. Detected field loss clears stored commands. A masked dip can retain them. Ring-down can trip the latch, and a short on the pickup can hide current. No independent shutdown proof or start sequencer exists. [Verification and limits](field/README.md#replay) apply only to this schematic. Hold powered tests and manufacturing.
 
@@ -932,6 +934,14 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U796 · Separate the CT pickup | [R193, D20/D21 and U85–U89](field/README.md#trip-circuit) trip on either excursion with both DIS high. The new branch sees all 12 monitor faults hiding 5 A at the shared pickup. | [60 CT simulations](field/current.cir) also show 12 direct shorts hiding current and 12 decays causing lockout. No independent extinction proof, delay allowance or persistent fault memory. |
 | U797 · Check mirror transitions | [Require both edges on both returns](field/lockout.rs) and valid, timely samples. One of 1,024 histories matches. | A hidden K2 weld can energize the bridge before its failed transition is observable. Mirror checks remain requirements without a sequencer. |
 | U798 · Reproduce and hold | [Archive and full builds](field/README.md#replay) match 483 parts, 277 nets and 1,426 pins. Reject 135 pin mutations. KiCad ERC gives zero errors and 74 warnings. | [Supplier observations](field/availability.tsv) show zero at JLC for both controller U21 codes. Keep boards disconnected, original RFQ unchanged and manufacturing on hold. |
+| U799 · Reconcile the bias topology | [Pin D33 and 135 pan rows](shutdown/inputs.sha256) against the owner history. Count U26 once and two single-output R24C2T25/R converters. | The old transformer sizing model is obsolete. Edge charge is a simulation proxy. |
+| U800 · Correct the CTRL dividers | [Change R127 and R129](shutdown/source.patch) to 20 kΩ. Screen 3.277–4.576 V across the 21–27 V range. | The /R recommended CTRL ceiling is 5.5 V and the absolute limit is 7 V. No surge protection credit. |
+| U801 · Adjust field sensing and CT references | [Use 71.5 kΩ on R185](shutdown/bias.txt) for a static 19.819–21.317 V range. Keep 3.3 kΩ on R190/R191 in 0603. | 62 kΩ can report good below the contactor operating floor. Optical delay, slow ramps, hysteresis and dip capture remain open. |
+| U802 · Budget PS2 at 60 kHz | [Model 6.440 W with the edge proxy and 8.776 W at 45% sizing efficiency](shutdown/loads.tsv). MPM-20-24 has 7.258 W at 76 °C local air with reserve. | Require measured losses, airflow and startup. The sizing case needs local air at or below 70.14 °C and only 67.79 °C at 40% efficiency. |
+| U803 · Reserve space for PS2 | [Exclude the SELV extension](shutdown/space.txt). The MPM-30-24 body overlaps J3 and L1 near PS2. Evaluate redistribution or separate protected mounting behind the J3 thermal loop. | Verify its own derating and [sourcing](shutdown/availability.tsv). No copper or DRC. |
+| U804 · Bound the tested all-off cases | [Sweep 122,400 starts](shutdown/ring.txt) with the 0.50 µF tank and 18.4 µF bus including tolerance cases. [Run 24 ngspice transients](shutdown/waveforms.tsv). | Latest 2.91 A crossing 99.27 µs from gates off. A circulating fault at 0.116 Ω has a 3.80 ms envelope. No universal shutdown time. |
+| U805 · Reject a blind delay | [1 and 2 ms each hide all 24 short packets](shutdown/delay.txt). Keep U88 and fast OCP unblanked. | Benign stops can still latch. Require detection of renewed drive, a bounded stop deadline and independent shutdown. No interlock header or sequencer fitted. |
+| U806 · Rebuild and hold | [Full build and archive replay](shutdown/README.md#replay) agree on 483 parts, 277 nets, 1,426 pins, 40 rejected pin mutations and ERC with zero errors and 74 warnings. | Preserve the original RFQ. Keep boards disconnected and powered tests, procurement and fabrication on hold. |
 
 ## Revision identities
 

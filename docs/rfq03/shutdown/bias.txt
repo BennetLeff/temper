@@ -1,0 +1,15 @@
+CTRL 27 kOhm: min at 21 V 4.183 V, max at 27 V 5.831 V, max at 32 V 6.911 V.
+CTRL 20 kOhm: min at 21 V 3.277 V, max at 27 V 4.576 V, max at 32 V 5.423 V.
+Field 75.0 kOhm: 20.505..22.412 V, static margins vs 19.2 and 22.8 V +1.305 / +0.388 V.
+Field 60.4 kOhm: 16.988..18.547 V, static margins vs 19.2 and 22.8 V -2.212 / +4.253 V.
+Field 62.0 kOhm: 17.373..18.970 V, static margins vs 19.2 and 22.8 V -1.827 / +3.830 V.
+Field 71.5 kOhm: 19.819..21.317 V, static margins vs 19.2 and 22.8 V +0.619 / +1.483 V.
+R190/R191 nominal 15.973 uA, 0.842 uW each.
+Max simulated edge proxy 661.205 nC. Sizing 740 nC. HS span 16.909 V.
+MPM-20-24 at 3000 m, reserve 10%, 61/70/76 C local air: 11.858/8.813/7.258 W.
+edge 60 kHz: PS2 6.440 W, 0.268 A. HS 0.931 W output each. U26 heat 0.807 W. Margin +0.818 W at 76 C, max air 79.15 C.
+sizing 60 kHz: PS2 8.776 W, 0.356 A. HS 1.096 W output each. U26 heat 1.380 W. Margin -1.519 W at 76 C, max air 70.14 C.
+sizing 80 kHz: PS2 10.619 W, 0.431 A. HS 1.346 W output each. U26 heat 1.607 W. Margin -3.361 W at 76 C, max air 64.18 C.
+lower_eff 60 kHz: PS2 9.385 W, 0.381 A. HS 1.096 W output each. U26 heat 1.380 W. Margin -2.128 W at 76 C, max air 67.79 C.
+higher_eff 60 kHz: PS2 8.041 W, 0.326 A. HS 1.096 W output each. U26 heat 1.380 W. Margin -0.784 W at 76 C, max air 72.97 C.
+For 60 kHz sizing at 76 C, MPM-20 needs 65.4% all-in HS efficiency. MPM-30 needs 31.3% of nameplate at the assumed 45% efficiency.

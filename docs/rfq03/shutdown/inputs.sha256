@@ -1,0 +1,6 @@
+465387fdc4f6a67918654dab01ceb176c2031fff88aaa011030d026bfdca79f0  native-21/bias_sizing.py
+a5778efcdbc351c65466f4e180dab2e51af6fafd9a699b8d5a94e3568fe2c9d8  validation-results/01-switching-parasitics/round17/delegation/out-D33/edge-current/summary.json
+6c238e09e251f8acaff4b68381c103a8016a70be3837c3ac9c1833aff3809029  validation-results/01-switching-parasitics/round17/delegation/out-D33/edge-current-2.4V/summary.json
+b2002a567581a17358b03cfe1867cce530f15908ab086913f8381bafb2fdd0ad  validation-results/05-resonant-tank-envelope/round6-full-power/outputs/grid6-d228_gap84-L70-C050-I28-pan180-cases.csv
+91f2fce38fbe3a30b0badb56cfa68e627af969860dbf77fb60adecfd878eed25  validation-results/05-resonant-tank-envelope/round6-full-power/outputs/grid6-d228_gap84-L70-C050-I28-pan220-cases.csv
+f69f404a8804b73ed88737370b6f01642c6161c8bd0eca9b7903ce8f40e36c4e  validation-results/05-resonant-tank-envelope/round6-full-power/outputs/grid6-d228_gap84-L70-C050-I28-pan260-cases.csv

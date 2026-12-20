@@ -1,6 +1,8 @@
-# RFQ 03 local review · through U798
+# RFQ 03 local review · through U806
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
+
+**20 December 2026 · [Bias power and shutdown timing](shutdown/README.md) · U799–U806.** The [483-part study](shutdown/Temper-Shutdown-Study.zip) changes five resistors. At 60 kHz, PS2 sizing needs 8.78 W against 7.26 W available at 76 °C local air and 3,000 m with reserve. The larger body overlaps J3 and L1 near PS2. In 122,400 all-off model starts, the latest 2.91 A crossing was 99.27 µs. A 1 ms delay hid 24 of 24 short fault packets. Leave U88 unblanked pending fault discrimination. No validated extinction bound or routed board. Hold powered tests and manufacturing.
 
 **19 December 2026 · [Field loss and post-inhibit current](field/README.md) · U791–U798.** The [483-part study](field/Temper-Field-Study.zip) uses MPM supplies, revised coil protection and a separate CT pickup. Detected field loss clears stored commands. A masked dip can retain them. Ring-down can trip the latch, and a short on the pickup can hide current. No independent shutdown proof or start sequencer exists. [Verification and limits](field/README.md#replay) apply only to this schematic. Hold powered tests and manufacturing.
 

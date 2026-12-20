@@ -1,0 +1,112 @@
+--- a/elec/src/parts.ato
++++ b/elec/src/parts.ato
+@@ -930,11 +930,20 @@
+     signal p1 ~ pin 1
+     signal p2 ~ pin 2
+
+-component Field75k:
++component Field71k5:
+     designator_prefix = "R"
+-    mpn = "RC0603FR-0775KL"
++    mpn = "RT0603BRD0771K5L"
+     manufacturer = "Yageo"
+     footprint = "Resistor_SMD:R_0603_1608Metric"
+     value: resistance
+     signal p1 ~ pin 1
+     signal p2 ~ pin 2
++
++component Pickup3k3:
++    designator_prefix = "R"
++    mpn = "0603WAF3301T5E"
++    manufacturer = "UNI-ROYAL(Uniroyal Elec)"
++    footprint = "Resistor_SMD:R_0603_1608Metric"
++    value: resistance
++    signal p1 ~ pin 1
++    signal p2 ~ pin 2
+--- a/elec/src/f6_parts.ato
++++ b/elec/src/f6_parts.ato
+@@ -387,9 +387,9 @@
+     signal p1 ~ pin 1
+     signal p2 ~ pin 2
+
+-component Bias27k:
++component Bias20k:
+     designator_prefix = "R"
+-    mpn = "0603WAF2702T5E"
++    mpn = "0603WAF2002T5E"
+     manufacturer = "UNI-ROYAL(Uniroyal Elec)"
+     footprint = "Resistor_SMD:R_0603_1608Metric"
+     value: resistance
+--- a/elec/src/f6_bias.ato
++++ b/elec/src/f6_bias.ato
+@@ -1,4 +1,4 @@
+-from "f6_parts.ato" import Bias10u, BiasComparator, BiasReference, BiasOpto, BiasNpn, BiasSilicon, GateDischarge, Bias4k42, Bias7k68, Bias120k, Bias133k, Bias2k2, Bias2k7, Gate1R, Bias6k2, Bias4k99, Bias18k, Bias30k, BiasDamping, Bias680, Line16k5, Line33k, Bias1u, Bias100n, Bias220u, Bias4u7, HotSupply24, NegativeShunt, SpanRegulator, HotLdo, DisOr, LineOpto, IsoBiasModule, BiasFb63k4, BiasFb11k, C330pC0G0603, Bias27k
++from "f6_parts.ato" import Bias10u, BiasComparator, BiasReference, BiasOpto, BiasNpn, BiasSilicon, GateDischarge, Bias4k42, Bias7k68, Bias120k, Bias133k, Bias2k2, Bias2k7, Gate1R, Bias6k2, Bias4k99, Bias18k, Bias30k, BiasDamping, Bias680, Line16k5, Line33k, Bias1u, Bias100n, Bias220u, Bias4u7, HotSupply24, NegativeShunt, SpanRegulator, HotLdo, DisOr, LineOpto, IsoBiasModule, BiasFb63k4, BiasFb11k, C330pC0G0603, Bias20k
+ from "parts.ato" import C100n0603, C1nC0G0603, R10kThin, R1k0603, R10k0603, C100pC0G0603, Hot5SchmittBuffer, Iso7710, C10u1210, R100k0603
+
+ module BiasReservoir:
+@@ -342,13 +342,13 @@
+     iso.p34 ~ fbm
+     iso.p35 ~ n
+     # PG (3) and COM (32) are left open (single-output configuration; PG unused).
+-    # Own enable divider per module: CTRL = 24 V x 27/127 = 5.10 V (4.97-5.23 V; abs max 5.5 V).
++    # Own enable divider per module: CTRL = 24 V x 20/120 = 4 V unloaded. Check against the 5.5 V operating limit.
+     ren_top = new R100k0603
+     ren_top.value = 100kohm
+     ren_top.p1 ~ raw24
+     ren_top.p2 ~ en
+-    ren_bot = new Bias27k
+-    ren_bot.value = 27kohm
++    ren_bot = new Bias20k
++    ren_bot.value = 20kohm
+     ren_bot.p1 ~ en
+     ren_bot.p2 ~ nls
+     cin1 = new Bias10u
+--- a/elec/src/power_stage_120v.ato
++++ b/elec/src/power_stage_120v.ato
+@@ -20,7 +20,7 @@
+ # current-sense board) are provisional for the 70 uH / 32 kHz nominal coil
+ # until the coil and pan measurements in COIL-MC.md are taken.
+
+-from "parts.ato" import FieldContactor, FieldOpto, FieldSwitch, MirrorLoad, PresenceFeedback, CoilTvs, Field75k
++from "parts.ato" import FieldContactor, FieldOpto, FieldSwitch, MirrorLoad, PresenceFeedback, CoilTvs, Field71k5, Pickup3k3
+ from "parts.ato" import ObserverFuse, ObserverBuck, ObserverIsolation
+ from "parts.ato" import MainsTerminal2, PowerTerminalM4, PeBranchTerminal, MainsFuse25A, Tmov175, Cmc20A
+ from "parts.ato" import CapX2_1u, CapY1_2n2, R100k1206, BridgeGbj2510, BusFilm2u7, LocalBus100n
+@@ -37,7 +37,7 @@
+ from "parts.ato" import Nor3Guard, SchmittNandGuard, LatchGuard, AndGuard, And3Guard, PowerResetGuard, R2k2Guard
+ from "parts.ato" import Burden1R5, C100nC0G1206, R1kThin, R2k21Thin, R1k1206, ClampBas116h, Or3Lvc1g332
+
+-from "f6_parts.ato" import HotSupply24, BiasReference, HotLdo, GateDischarge, Gate1R, DisOr, Bias4k99, Bias10u, Bias27k
++from "f6_parts.ato" import HotSupply24, BiasReference, HotLdo, GateDischarge, Gate1R, DisOr, Bias4k99, Bias10u, Bias20k
+ from "f6_bias.ato" import BiasReservoir, RegulatedSplit, RailMonitor, HighBias, LineZeroCross
+
+ module BusBringupLink:
+@@ -2157,9 +2157,9 @@
+     post_latch.VCC ~ V3V3
+     post_latch.GND ~ SELV_GND
+
+-    guard_r185 = new Field75k
++    guard_r185 = new Field71k5
+     guard_r185.designator = "R185"
+-    guard_r185.value = 75kohm
++    guard_r185.value = 71.5kohm
+     guard_r185.p1 ~ FIELD_24
+     guard_r185.p2 ~ FIELD_REF
+
+@@ -2187,13 +2187,13 @@
+     guard_r189.p1 ~ V3V3
+     guard_r189.p2 ~ CT_UPPER
+
+-    guard_r190 = new MirrorLoad
++    guard_r190 = new Pickup3k3
+     guard_r190.designator = "R190"
+     guard_r190.value = 3.3kohm
+     guard_r190.p1 ~ CT_UPPER
+     guard_r190.p2 ~ CT_S2
+
+-    guard_r191 = new MirrorLoad
++    guard_r191 = new Pickup3k3
+     guard_r191.designator = "R191"
+     guard_r191.value = 3.3kohm
+     guard_r191.p1 ~ CT_S2

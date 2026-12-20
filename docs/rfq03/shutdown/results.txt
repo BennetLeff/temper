@@ -1,0 +1,2 @@
+483 parts including 2 external contactors, 277 nets and 1426 pins matched.
+5 resistor substitutions. All U798 endpoints retained, including the unblanked U88 and OCP paths.

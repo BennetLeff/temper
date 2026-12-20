@@ -1,0 +1,38 @@
+All four gates off. Isolated finite bus and two antiparallel body diode paths.
+.param L=@L@ R=@R@ C=@C@ CB=@CB@ I0=@I0@ VC=@VC@ BUS=@BUS@ CP=@CP@ STEP=@STEP@
+* Positive current flows A to B. Start SW_A high and SW_B low.
+Cbus p 0 {CB} ic={BUS}
+Rbleed p 0 440k
+Ru4 p 0 1895.8k
+Ru71 p 0 885k
+R5 ret 0 1m
+Dha a p body
+Dla ret a body
+Dhb b p body
+Dlb ret b body
+.model body D(is=1e-9 n=1.4 rs=0.009)
+C12 p a {CP} ic=0
+C13 a ret {CP} ic={BUS}
+C19 p b {CP} ic={BUS}
+C20 b ret {CP} ic=0
+Lt a loss {L} ic={I0}
+Rt loss cap {R}
+Ct cap b {C} ic={VC}
+Rbank cap b 1880k
+* Ideal CT secondary and small-signal front end, single equivalent input capacitance
+Bct 0 sec i=i(Lt)/100
+R39 sec 0 1.5
+C42 sec 0 100n
+R193 sec post 1k
+Cpost post 0 10p
+Bmag mag 0 v=abs(v(post))
+Bamps amps 0 v=abs(i(Lt))
+Bres res 0 v=v(cap,b)
+.tran {STEP} 400u 0 {STEP} uic
+.meas tran last_low when v(mag)=0.04365 fall=last
+.meas tran last_nom when v(mag)=0.05271 fall=last
+.meas tran final_i max v(amps) from=300u to=400u
+.meas tran bus_pk max v(p)
+.meas tran peak_i max v(amps)
+.meas tran res_end find v(res) at=399u
+.end

@@ -1,0 +1,8 @@
+Stage15b only. 397 other footprint boxes on both faces, 6 outline edges. Exclude the 91 x 50 mm SELV tongue.
+MPM-20 + 0 um per side: empty rectangle found at [148.06, 0.00, 200.47, 27.20] mm.
+MPM-20 + 1000 um per side: empty rectangle found at [148.06, 0.00, 202.47, 29.20] mm.
+MPM-30 + 0 um per side: no empty rectangle without redistribution in this projection.
+MPM-30 + 1000 um per side: no empty rectangle without redistribution in this projection.
+MPM-30 + 0 mm, minimum intersections 2, sample bounds [148.065, 0.0, 217.565, 39.0] mm, refs ["J3", "L1"].
+MPM-30 + 1 mm, minimum intersections 3, sample bounds [193.025, 19.425, 234.025, 90.925] mm, refs ["C5", "L1", "R2"].
+MPM-30 body at x=151.75..221.25 y=0..39 mm overlaps ["J3", "L1"] before adding clearance.
