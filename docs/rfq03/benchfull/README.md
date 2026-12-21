@@ -4,7 +4,7 @@
 
 21 December 2026 · The original checkout's hardware/CURRENT.tsv selects native-21 stage15b at SHA-256 **9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94** across 69 pinned inputs. Keep it disconnected from R8-VIA. Stage15b J4.1 supplies 15 V at a logic input. The separate rectangular U858 Bench 1 board is **e1096a6371bdfbc2eec64a367dad9796b9e3469f42f9ab0b9ce8e3aa52119780**. Neither board was edited.
 
-**HOLD all submissions and purchases, including a PS2 sample.** [Temper-Bench1-Full-HOLD.zip](Temper-Bench1-Full-HOLD.zip) is the current internal power review, SHA-256 43b005d8da6c20c96c3ad43109ed5ab6a8cbfec8c2cba293f54ac818d5b37676. Read [HOLD.md](HOLD.md) first. Withdraw the U859–U870 assembly packages and every 425-part subset. Never assemble from the old CAD value, BOM, CPL, PDF or subset stencil. Historical exports remain immutable to make comparisons reproducible.
+**HOLD all submissions and purchases, including a PS2 sample.** [Temper-Bench1-Full-HOLD.zip](Temper-Bench1-Full-HOLD.zip) is the U876 input to the [U888 assembly candidate](../benchparts/README.md), SHA-256 43b005d8da6c20c96c3ad43109ed5ab6a8cbfec8c2cba293f54ac818d5b37676. Read [HOLD.md](HOLD.md) first. Withdraw the U859–U870 assembly packages and every 425-part subset. Never assemble from the old CAD value, BOM, CPL, PDF or subset stencil. Historical exports remain immutable to make comparisons reproducible.
 
 | Decision | Result |
 | --- | --- |

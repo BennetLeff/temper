@@ -1,10 +1,12 @@
-# Temper RFQ 03 decision log · U27–U882
+# Temper RFQ 03 decision log · U27–U888
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
 **Review started 16 December 2026 Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
+
+**21 December 2026 · [Bench 1 assembly candidate](benchparts/README.md) · U883–U888.** Keep all submissions, purchases and power on hold. The [220 µF, 16 V review](benchparts/Engineering.md) preserves the unit artwork and passes the modeled loop screen. Eight [sourcing exceptions](benchparts/assembly/Sourcing-8.csv), the [supplier preview](benchparts/assembly/Review.svg), PS2, J1, protection, active faults and thermal checks remain open.
 
 **21 December 2026 · [Bench 1 component limits](ratings/README.md) · U877–U882.** Continue the hold on orders, uploads and power. Resolve [J1 wiring, F1 protection and L1 duty](ratings/Inlet.md) for the intended 15–20 A input. C126–C129 pass the nominal DC check, but an open split regulator with sustained bias can exceed 6.3 V in the resistor model. The U876 assembly archive is unchanged.
 
@@ -1038,6 +1040,12 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U880 · Review signal and gate parts | [U36 and D6–D9](ratings/README.md) have plausible nominal drive. [Paste readback](ratings/Apertures.tsv) flags diode volume for review. | Verify detection timing, repeated pulse stress and joint geometry. |
 | U881 · Check split failure | [C126–C129 calculations](ratings/Stress.tsv) give 2.009 V nominal and 6.94 or 8.64 V with an open regulator in the sustained-bias resistor model. | Establish fault containment and branch ripple before release. |
 | U882 · Check shunt and terminations | [R5 derating](ratings/README.md) leaves 8.16 mW in the assumed 28 A, 90 °C case before drift. [Eight stud sites](ratings/Studs.tsv) match the nominal pattern. | Confirm actual waveform, Kelvin contacts, lug fit, board thickness and reflow. Keep all orders on hold. |
+| U883 · Keep 220 µF | [128 corners per option](benchparts/assembly/Loop.tsv) reproduce the D33 control. The 100 µF proposal misses 45° in 22 cases. 16SVPK220M retains 51.62° minimum. | Use 16 V C542293 for review at C126–C129. |
+| U884 · Exercise the split | [1,152 periodic cases](benchparts/evidence/periodic.tsv) and [15 finer repeats](benchparts/evidence/refine.tsv) clear the modeled voltage, current and ripple checks. | Check recovery near zero shunt current, open-shunt loading and startup separately. |
+| U885 · Compare U3 alternatives | [Thermal sensitivities](benchparts/assembly/Screen.tsv) favor NCP718 for U3. Its output accuracy condition excludes the other three nominal inputs. | Keep MIC5233 pending loaded temperature and threshold evidence. |
+| U886 · Check the inlet reversal | [J1 position table](benchparts/assembly/J1.tsv) moves entry to Y 2.2 mm and exchanges terminals. | Trial fit only. Keep line on PCB pad 1. Resolve protection and PS2 before deciding on new copper. |
+| U887 · Reduce sourcing exceptions | [Eleven changes](benchparts/parts.patch) include the split caps, four snubbers and three mirror loads. [Eight exceptions](benchparts/assembly/Sourcing-8.csv) affect 25 placements. | Confirm pulse duty, field heating and genuine allocation. Keep one complete build. |
+| U888 · Rebuild the full candidate | [Offline replay](benchparts/README.md) checks resolved sources, raw nets, 461 placements, unchanged bare archive and ten negative controls. | [Review 22 flagged placements](benchparts/assembly/Review.svg) with the supplier when authorized. No submission or purchase. |
 
 ## Revision identities
 

@@ -1,0 +1,9 @@
+Manufacturer,Manufacturer Part Number,LCSC Part #,Per board,Five minimum,References,Alternate source,Order code,Seen units,Disposition
+Texas Instruments,AMC3311DWER,C22441843,1,5,U71,Mouser,595-AMC3311DWER,0,No confirmed stock. Obtain manufacturer allocation or lead time
+Coilcraft,CST3015-100ED,,1,5,T1,Coilcraft,CST3015-100ED,-,Confirm quantity and packing for exact 1 to 100 device
+Nexperia,"PMEG6030EP,115",C456127,4,20,"D6,D7,D8,D9",Mouser,771-PMEG6030EP-115,25826,Confirm allocation and JLC acceptance before single build
+RECOM,R24C2T25/R-R,,2,10,"U41,U42",Mouser,919-R24C2T25/R-R,848,Confirm allocation and JLC acceptance before single build
+Yageo,RT0603BRD077K68L,C375517,3,15,"R101,R116,R83",Mouser,603-RT0603BRD077K68L,14338,Confirm allocation and JLC acceptance before single build
+Texas Instruments,SN74LVC1G17DBVR,C7836,11,55,"U15,U24,U40,U59,U66,U90,U91,U92,U93,U94,U95",Mouser,595-SN74LVC1G17DBVR,95,Confirm allocation and JLC acceptance before single build
+Texas Instruments,UCC21550BDWKR,,2,10,"U1,U2",Mouser,595-UCC21550BDWKR,114,Confirm allocation and JLC acceptance before single build
+Vishay,VOL628A-3X001T,C17618137,1,5,U36,Mouser,78-VOL628A-3X001T,18043,Confirm allocation and JLC acceptance before single build

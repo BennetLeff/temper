@@ -1,0 +1,36 @@
+Corner	Measure	Value	Unit
+high nominal	open shunt passive DC	6.943296	V
+high nominal	net extra current into split to reach 16 V	4.420019	mA
+high 19V stress	open shunt passive DC	7.894005	V
+high 19V stress	net extra current into split to reach 16 V	3.949360	mA
+shared nominal	open shunt passive DC	8.641918	V
+shared nominal	net extra current into split to reach 16 V	5.801400	mA
+shared 19V stress	open shunt passive DC	9.753572	V
+shared 19V stress	net extra current into split to reach 16 V	4.926243	mA
+64 uF	740 nC Q/C only	11.562500	mV
+80 uF	740 nC Q/C only	9.250000	mV
+100 uF	740 nC Q/C only	7.400000	mV
+220 uF	740 nC Q/C only	3.363636	mV
+NCP hypothetical 15 V 0.0501 mA overhead	Tj at 85 C 235 K/W	117.805107	degC
+NCP hypothetical 15 V 0.3001 mA overhead	Tj at 85 C 235 K/W	118.686357	degC
+MIC sensitivity 15 V 0.7025 mA overhead	Tj at 85 C 235 K/W	120.347108	degC
+MIC sensitivity 15 V 2.0025 mA overhead	Tj at 85 C 235 K/W	124.929608	degC
+NCP hypothetical 15.9 V 0.0501 mA overhead	Tj at 85 C 235 K/W	120.723194	degC
+NCP hypothetical 15.9 V 0.3001 mA overhead	Tj at 85 C 235 K/W	121.657319	degC
+MIC sensitivity 15.9 V 0.7025 mA overhead	Tj at 85 C 235 K/W	123.403177	degC
+MIC sensitivity 15.9 V 2.0025 mA overhead	Tj at 85 C 235 K/W	128.260627	degC
+NCP hypothetical 16 V 0.0501 mA overhead	Tj at 85 C 235 K/W	121.047426	degC
+NCP hypothetical 16 V 0.3001 mA overhead	Tj at 85 C 235 K/W	121.987426	degC
+MIC sensitivity 16 V 0.7025 mA overhead	Tj at 85 C 235 K/W	123.742740	degC
+MIC sensitivity 16 V 2.0025 mA overhead	Tj at 85 C 235 K/W	128.630740	degC
+NCP hypothetical 17 V 0.0501 mA overhead	Tj at 85 C 235 K/W	124.289744	degC
+NCP hypothetical 17 V 0.3001 mA overhead	Tj at 85 C 235 K/W	125.288494	degC
+MIC sensitivity 17 V 0.7025 mA overhead	Tj at 85 C 235 K/W	127.138373	degC
+MIC sensitivity 17 V 2.0025 mA overhead	Tj at 85 C 235 K/W	132.331873	degC
+24 V	3k3 at -1% ignoring LED drop	0.176309	W
+26.4 V	3k3 at -1% ignoring LED drop	0.213333	W
+30 V	3k3 at -1% ignoring LED drop	0.275482	W
+R5 22 Arms	initial +1% only	0.488840	W
+R5 22 Arms	margin at 90 C	0.311160	W
+R5 28 Arms	initial +1% only	0.791840	W
+R5 28 Arms	margin at 90 C	0.008160	W

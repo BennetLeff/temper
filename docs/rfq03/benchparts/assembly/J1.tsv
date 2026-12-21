@@ -1,0 +1,5 @@
+Option	Housing_terminal	PCB_pad	Net	Board_X_mm	Entry_Y_mm	Other_face_Y_mm
+AS_DRAWN	1	1	ac_l_in	280.955	12.800	1.600
+AS_DRAWN	2	2	ac_n_in	286.035	12.800	1.600
+OUTWARD_STUDY	1	2	ac_n_in	286.035	2.200	13.400
+OUTWARD_STUDY	2	1	ac_l_in	280.955	2.200	13.400

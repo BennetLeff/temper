@@ -1,0 +1,27 @@
+Ref	Library_pad	Nearest_board_pad	Center_difference_mm	Body_note
+C12	1	1	0.11800	Nonpolar
+C12	2	2	0.11800	Nonpolar
+C126	1	1	0.13000	Check physical positive
+C126	2	2	0.13000	Check physical positive
+C127	1	1	0.13000	Check physical positive
+C127	2	2	0.13000	Check physical positive
+C128	1	1	0.13000	Check physical positive
+C128	2	2	0.13000	Check physical positive
+C129	1	1	0.13000	Check physical positive
+C129	2	2	0.13000	Check physical positive
+C13	1	1	0.11800	Nonpolar
+C13	2	2	0.11800	Nonpolar
+C19	1	1	0.11800	Nonpolar
+C19	2	2	0.11800	Nonpolar
+C20	1	1	0.11800	Nonpolar
+C20	2	2	0.11800	Nonpolar
+R175	1	1	0.07850	Nonpolar
+R175	2	2	0.07850	Nonpolar
+R182	1	1	0.07850	Nonpolar
+R182	2	2	0.07850	Nonpolar
+R187	1	1	0.07850	Nonpolar
+R187	2	2	0.07850	Nonpolar
+R5	1	1	0.47732	2.8957 mm2 library rectangle overlap. Kelvin review required
+R5	2	3	0.56717	0.7387 mm2 library rectangle overlap. Kelvin review required
+R5	3	2	0.61113	0.7045 mm2 library rectangle overlap. Kelvin review required
+R5	4	4	0.51497	2.7918 mm2 library rectangle overlap. Kelvin review required

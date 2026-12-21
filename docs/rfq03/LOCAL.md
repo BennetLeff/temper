@@ -1,6 +1,8 @@
-# RFQ 03 local review · through U882
+# RFQ 03 local review · through U888
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
+
+**21 December 2026 · [Bench 1 assembly candidate](benchparts/README.md) · U883–U888.** Keep all submissions, purchases and power on hold. The [220 µF, 16 V review](benchparts/Engineering.md) preserves the unit artwork and passes the modeled loop screen. Eight [sourcing exceptions](benchparts/assembly/Sourcing-8.csv), the [supplier preview](benchparts/assembly/Review.svg), PS2, J1, protection, active faults and thermal checks remain open.
 
 **21 December 2026 · [Bench 1 component limits](ratings/README.md) · U877–U882.** Continue the hold on orders, uploads and power. Resolve [J1 wiring, F1 protection and L1 duty](ratings/Inlet.md) for the intended 15–20 A input. C126–C129 pass the nominal DC check, but an open split regulator with sustained bias can exceed 6.3 V in the resistor model. The U876 assembly archive is unchanged.
 

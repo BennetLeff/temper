@@ -1,5 +1,7 @@
 # Bench 1 component limits · U877–U882
 
+**Follow-up** · [U883–U888](../benchparts/README.md) evaluates the 16 V split reservoirs, J1 rotation and sourcing alternatives on the same copper. The original U876 calculations below remain unchanged.
+
 21 December 2026 · **Keep the order on hold.** This pass compares nine part groups (22 references plus both F1 clips) against their data sheets, the actual pad nets and the full assembly package. It covers hardware only. No change to the board, BOM, placement, stencil or supplier files.
 
 | Priority | Result | What would close it |

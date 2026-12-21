@@ -1,0 +1,18 @@
+--- a/elec/src/f6_parts.ato
++++ b/elec/src/f6_parts.ato
+@@ -231 +231 @@
+-    mpn = "6SVPC220M"
++    mpn = "16SVPK220M"
+--- a/elec/src/parts.ato
++++ b/elec/src/parts.ato
+@@ -208 +208 @@
+-    """Murata GRM31A5C3A102JW01D 1 nF 1 kV C0G 1206, drain-source."""
++    """Yageo CC1206JKNPOCBN102 1 nF 1 kV C0G 1206, drain-source."""
+@@ -210,2 +210,2 @@
+-    mpn = "GRM31A5C3A102JW01D"
+-    manufacturer = "Murata"
++    mpn = "CC1206JKNPOCBN102"
++    manufacturer = "Yageo"
+@@ -919 +919 @@
+-    mpn = "RC2010FR-073K3L"
++    mpn = "AC2010FK-073K3L"

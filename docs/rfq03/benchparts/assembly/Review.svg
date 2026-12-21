@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1186" height="1290" viewBox="0 0 1186 1290"><rect width="1186" height="1290" fill="#eaf0f2"/><g font-family="Helvetica,Arial,sans-serif" fill="#172b3d"><text x="32" y="45" font-size="29" font-weight="bold">Bench 1   /   22 placements for supplier review</text><text x="32" y="79" font-size="16">Board top · Orange marks PCB pad 1 · Cross marks placement origin · Separate scales · Local lands only · HOLD</text><g transform="translate(32 120)"><rect width="270" height="174" rx="8" fill="white"/><text x="13" y="24" font-size="18" font-weight="bold">C12</text><text x="256" y="23" text-anchor="end" font-size="14" fill="#466174">0° · passive</text>
+<rect x="26.00" y="37.15" width="61.15" height="95.71" rx="1" fill="#d46b21"/>
+<text x="56.57" y="89.00" font-size="11" fill="white" text-anchor="middle">1</text>
+<rect x="182.85" y="37.15" width="61.15" height="95.71" rx="1" fill="#167a77"/>
+<text x="213.43" y="89.00" font-size="11" fill="white" text-anchor="middle">2</text>
+<path d="M131 85h8m-4 -4v8" stroke="#172b3d"/><text x="135" y="159" text-anchor="middle" font-size="14">Pad 1 · bus_p</text></g>
+<g transform="translate(316 120)"><rect width="270" height="174" rx="8" fill="white"/><text x="13" y="24" font-size="18" font-weight="bold">C126</text><text x="256" y="23" text-anchor="end" font-size="14" fill="#466174">0° · polar</text>
+<rect x="26.00" y="65.84" width="83.85" height="38.33" rx="1" fill="#d46b21"/>
+<text x="67.92" y="89.00" font-size="11" fill="white" text-anchor="middle">1</text>
+<rect x="160.15" y="65.84" width="83.85" height="38.33" rx="1" fill="#167a77"/>
+<text x="202.08" y="89.00" font-size="11" fill="white" text-anchor="middle">2</text>
+<path d="M131 85h8m-4 -4v8" stroke="#172b3d"/><text x="135" y="159" text-anchor="middle" font-size="14">Positive left · stripe right</text></g>
+<g transform="translate(600 120)"><rect width="270" height="174" rx="8" fill="white"/><text x="13" y="24" font-size="18" font-weight="bold">C127</text><text x="256" y="23" text-anchor="end" font-size="14" fill="#466174">0° · polar</text>
+<rect x="26.00" y="65.84" width="83.85" height="38.33" rx="1" fill="#d46b21"/>
+<text x="67.92" y="89.00" font-size="11" fill="white" text-anchor="middle">1</text>
+<rect x="160.15" y="65.84" width="83.85" height="38.33" rx="1" fill="#167a77"/>
+<text x="202.08" y="89.00" font-size="11" fill="white" text-anchor="middle">2</text>
+<path d="M131 85h8m-4 -4v8" stroke="#172b3d"/><text x="135" y="159" text-anchor="middle" font-size="14">Positive left · stripe right</text></g>
+<g transform="translate(884 120)"><rect width="270" height="174" rx="8" fill="white"/><text x="13" y="24" font-size="18" font-weight="bold">C128</text><text x="256" y="23" text-anchor="end" font-size="14" fill="#466174">0° · polar</text>
+<rect x="26.00" y="65.84" width="83.85" height="38.33" rx="1" fill="#d46b21"/>
+<text x="67.92" y="89.00" font-size="11" fill="white" text-anchor="middle">1</text>
+<rect x="160.15" y="65.84" width="83.85" height="38.33" rx="1" fill="#167a77"/>
+<text x="202.08" y="89.00" font-size="11" fill="white" text-anchor="middle">2</text>
+<path d="M131 85h8m-4 -4v8" stroke="#172b3d"/><text x="135" y="159" text-anchor="middle" font-size="14">Positive left · stripe right</text></g>
+<g transform="translate(32 308)"><rect width="270" height="174" rx="8" fill="white"/><text x="13" y="24" font-size="18" font-weight="bold">C129</text><text x="256" y="23" text-anchor="end" font-size="14" fill="#466174">0° · polar</text>
+<rect x="26.00" y="65.84" width="83.85" height="38.33" rx="1" fill="#d46b21"/>
+<text x="67.92" y="89.00" font-size="11" fill="white" text-anchor="middle">1</text>
+<rect x="160.15" y="65.84" width="83.85" height="38.33" rx="1" fill="#167a77"/>
+<text x="202.08" y="89.00" font-size="11" fill="white" text-anchor="middle">2</text>
+<path d="M131 85h8m-4 -4v8" stroke="#172b3d"/><text x="135" y="159" text-anchor="middle" font-size="14">Positive left · stripe right</text></g>
+<g transform="translate(316 308)"><rect width="270" height="174" rx="8" fill="white"/><text x="13" y="24" font-size="18" font-weight="bold">C13</text><text x="256" y="23" text-anchor="end" font-size="14" fill="#466174">0° · passive</text>
+<rect x="26.00" y="37.15" width="61.15" height="95.71" rx="1" fill="#d46b21"/>
+<text x="56.57" y="89.00" font-size="11" fill="white" text-anchor="middle">1</text>
+<rect x="182.85" y="37.15" width="61.15" height="95.71" rx="1" fill="#167a77"/>
+<text x="213.43" y="89.00" font-size="11" fill="white" text-anchor="middle">2</text>
+<path d="M131 85h8m-4 -4v8" stroke="#172b3d"/><text x="135" y="159" text-anchor="middle" font-size="14">Pad 1 · sw_a</text></g>
+<g transform="translate(600 308)"><rect width="270" height="174" rx="8" fill="white"/><text x="13" y="24" font-size="18" font-weight="bold">C19</text><text x="256" y="23" text-anchor="end" font-size="14" fill="#466174">0° · passive</text>
+<rect x="26.00" y="37.15" width="61.15" height="95.71" rx="1" fill="#d46b21"/>
+<text x="56.57" y="89.00" font-size="11" fill="white" text-anchor="middle">1</text>
+<rect x="182.85" y="37.15" width="61.15" height="95.71" rx="1" fill="#167a77"/>
+<text x="213.43" y="89.00" font-size="11" fill="white" text-anchor="middle">2</text>
+<path d="M131 85h8m-4 -4v8" stroke="#172b3d"/><text x="135" y="159" text-anchor="middle" font-size="14">Pad 1 · bus_p</text></g>
+<g transform="translate(884 308)"><rect width="270" height="174" rx="8" fill="white"/><text x="13" y="24" font-size="18" font-weight="bold">C20</text><text x="256" y="23" text-anchor="end" font-size="14" fill="#466174">0° · passive</text>
+<rect x="26.00" y="37.15" width="61.15" height="95.71" rx="1" fill="#d46b21"/>
+<text x="56.57" y="89.00" font-size="11" fill="white" text-anchor="middle">1</text>
+<rect x="182.85" y="37.15" width="61.15" height="95.71" rx="1" fill="#167a77"/>
+<text x="213.43" y="89.00" font-size="11" fill="white" text-anchor="middle">2</text>
+<path d="M131 85h8m-4 -4v8" stroke="#172b3d"/><text x="135" y="159" text-anchor="middle" font-size="14">Pad 1 · sw_b</text></g>
+<g transform="translate(32 496)"><rect width="270" height="174" rx="8" fill="white"/><text x="13" y="24" font-size="18" font-weight="bold">R159</text><text x="256" y="23" text-anchor="end" font-size="14" fill="#466174">180° · passive</text>
+<rect x="202.34" y="37.00" width="35.10" height="96.00" rx="1" fill="#d46b21"/>
+<text x="219.90" y="89.00" font-size="11" fill="white" text-anchor="middle">1</text>
+<rect x="32.55" y="37.00" width="35.10" height="96.00" rx="1" fill="#167a77"/>
+<text x="50.10" y="89.00" font-size="11" fill="white" text-anchor="middle">2</text>
+<path d="M131 85h8m-4 -4v8" stroke="#172b3d"/><text x="135" y="159" text-anchor="middle" font-size="14">Pad 1 · bus_p</text></g>
+<g transform="translate(316 496)"><rect width="270" height="174" rx="8" fill="white"/><text x="13" y="24" font-size="18" font-weight="bold">R175</text><text x="256" y="23" text-anchor="end" font-size="14" fill="#466174">0° · passive</text>
+<rect x="29.04" y="37.00" width="44.38" height="96.00" rx="1" fill="#d46b21"/>
+<text x="51.23" y="89.00" font-size="11" fill="white" text-anchor="middle">1</text>
+<rect x="196.58" y="37.00" width="44.38" height="96.00" rx="1" fill="#167a77"/>
+<text x="218.77" y="89.00" font-size="11" fill="white" text-anchor="middle">2</text>
+<path d="M131 85h8m-4 -4v8" stroke="#172b3d"/><text x="135" y="159" text-anchor="middle" font-size="14">Pad 1 · nc_a</text></g>
+<g transform="translate(600 496)"><rect width="270" height="174" rx="8" fill="white"/><text x="13" y="24" font-size="18" font-weight="bold">R182</text><text x="256" y="23" text-anchor="end" font-size="14" fill="#466174">0° · passive</text>
+<rect x="29.04" y="37.00" width="44.38" height="96.00" rx="1" fill="#d46b21"/>
+<text x="51.23" y="89.00" font-size="11" fill="white" text-anchor="middle">1</text>
+<rect x="196.58" y="37.00" width="44.38" height="96.00" rx="1" fill="#167a77"/>
+<text x="218.77" y="89.00" font-size="11" fill="white" text-anchor="middle">2</text>
+<path d="M131 85h8m-4 -4v8" stroke="#172b3d"/><text x="135" y="159" text-anchor="middle" font-size="14">Pad 1 · nc_b</text></g>
+<g transform="translate(884 496)"><rect width="270" height="174" rx="8" fill="white"/><text x="13" y="24" font-size="18" font-weight="bold">R187</text><text x="256" y="23" text-anchor="end" font-size="14" fill="#466174">0° · passive</text>
+<rect x="29.04" y="37.00" width="44.38" height="96.00" rx="1" fill="#d46b21"/>
+<text x="51.23" y="89.00" font-size="11" fill="white" text-anchor="middle">1</text>
+<rect x="196.58" y="37.00" width="44.38" height="96.00" rx="1" fill="#167a77"/>
+<text x="218.77" y="89.00" font-size="11" fill="white" text-anchor="middle">2</text>
+<path d="M131 85h8m-4 -4v8" stroke="#172b3d"/><text x="135" y="159" text-anchor="middle" font-size="14">Pad 1 · field_24</text></g>
+<g transform="translate(32 684)"><rect width="270" height="174" rx="8" fill="white"/><text x="13" y="24" font-size="18" font-weight="bold">R5</text><text x="256" y="23" text-anchor="end" font-size="14" fill="#466174">270° · Kelvin</text>
+<rect x="130.58" y="37.00" width="23.59" height="38.35" rx="1" fill="#d46b21"/>
+<text x="142.38" y="60.18" font-size="11" fill="white" text-anchor="middle">1</text>
+<rect x="115.82" y="37.00" width="8.83" height="16.27" rx="1" fill="#167a77"/>
+<rect x="145.34" y="116.73" width="8.83" height="16.27" rx="1" fill="#167a77"/>
+<rect x="115.82" y="94.65" width="23.59" height="38.35" rx="1" fill="#167a77"/>
+<text x="127.62" y="117.82" font-size="11" fill="white" text-anchor="middle">4</text>
+<path d="M131 85h8m-4 -4v8" stroke="#172b3d"/><text x="135" y="159" text-anchor="middle" font-size="14">1, 4 force · 2, 3 sense</text></g>
+<g transform="translate(316 684)"><rect width="270" height="174" rx="8" fill="white"/><text x="13" y="24" font-size="18" font-weight="bold">R51</text><text x="256" y="23" text-anchor="end" font-size="14" fill="#466174">90° · passive</text>
+<rect x="114.26" y="106.33" width="41.48" height="26.67" rx="1" fill="#d46b21"/>
+<text x="135.00" y="123.67" font-size="11" fill="white" text-anchor="middle">1</text>
+<rect x="114.26" y="37.00" width="41.48" height="26.67" rx="1" fill="#167a77"/>
+<text x="135.00" y="54.33" font-size="11" fill="white" text-anchor="middle">2</text>
+<path d="M131 85h8m-4 -4v8" stroke="#172b3d"/><text x="135" y="159" text-anchor="middle" font-size="14">Pad 1 · sw_a</text></g>
+<g transform="translate(600 684)"><rect width="270" height="174" rx="8" fill="white"/><text x="13" y="24" font-size="18" font-weight="bold">R52</text><text x="256" y="23" text-anchor="end" font-size="14" fill="#466174">90° · passive</text>
+<rect x="114.26" y="106.33" width="41.48" height="26.67" rx="1" fill="#d46b21"/>
+<text x="135.00" y="123.67" font-size="11" fill="white" text-anchor="middle">1</text>
+<rect x="114.26" y="37.00" width="41.48" height="26.67" rx="1" fill="#167a77"/>
+<text x="135.00" y="54.33" font-size="11" fill="white" text-anchor="middle">2</text>
+<path d="M131 85h8m-4 -4v8" stroke="#172b3d"/><text x="135" y="159" text-anchor="middle" font-size="14">Pad 1 · leg_ret</text></g>
+<g transform="translate(884 684)"><rect width="270" height="174" rx="8" fill="white"/><text x="13" y="24" font-size="18" font-weight="bold">R55</text><text x="256" y="23" text-anchor="end" font-size="14" fill="#466174">90° · passive</text>
+<rect x="114.26" y="106.33" width="41.48" height="26.67" rx="1" fill="#d46b21"/>
+<text x="135.00" y="123.67" font-size="11" fill="white" text-anchor="middle">1</text>
+<rect x="114.26" y="37.00" width="41.48" height="26.67" rx="1" fill="#167a77"/>
+<text x="135.00" y="54.33" font-size="11" fill="white" text-anchor="middle">2</text>
+<path d="M131 85h8m-4 -4v8" stroke="#172b3d"/><text x="135" y="159" text-anchor="middle" font-size="14">Pad 1 · sw_b</text></g>
+<g transform="translate(32 872)"><rect width="270" height="174" rx="8" fill="white"/><text x="13" y="24" font-size="18" font-weight="bold">R56</text><text x="256" y="23" text-anchor="end" font-size="14" fill="#466174">90° · passive</text>
+<rect x="114.26" y="106.33" width="41.48" height="26.67" rx="1" fill="#d46b21"/>
+<text x="135.00" y="123.67" font-size="11" fill="white" text-anchor="middle">1</text>
+<rect x="114.26" y="37.00" width="41.48" height="26.67" rx="1" fill="#167a77"/>
+<text x="135.00" y="54.33" font-size="11" fill="white" text-anchor="middle">2</text>
+<path d="M131 85h8m-4 -4v8" stroke="#172b3d"/><text x="135" y="159" text-anchor="middle" font-size="14">Pad 1 · leg_ret</text></g>
+<g transform="translate(316 872)"><rect width="270" height="174" rx="8" fill="white"/><text x="13" y="24" font-size="18" font-weight="bold">T1</text><text x="256" y="23" text-anchor="end" font-size="14" fill="#466174">0° · 1 to 100</text>
+<rect x="144.51" y="37.00" width="14.36" height="26.92" rx="1" fill="#d46b21"/>
+<text x="151.69" y="54.46" font-size="11" fill="white" text-anchor="middle">1</text>
+<rect x="111.13" y="37.00" width="14.36" height="26.92" rx="1" fill="#167a77"/>
+<text x="118.31" y="54.46" font-size="11" fill="white" text-anchor="middle">2</text>
+<rect x="109.94" y="119.24" width="8.97" height="13.76" rx="1" fill="#167a77"/>
+<rect x="151.09" y="119.24" width="8.97" height="13.76" rx="1" fill="#167a77"/>
+<path d="M131 85h8m-4 -4v8" stroke="#172b3d"/><text x="135" y="159" text-anchor="middle" font-size="14">1 upper right · 3 lower left</text></g>
+<g transform="translate(600 872)"><rect width="270" height="174" rx="8" fill="white"/><text x="13" y="24" font-size="18" font-weight="bold">U1</text><text x="256" y="23" text-anchor="end" font-size="14" fill="#466174">90° · DWK</text>
+<rect x="95.04" y="119.11" width="5.05" height="13.89" rx="1" fill="#d46b21"/>
+<rect x="105.74" y="119.11" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<rect x="116.43" y="119.11" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<rect x="127.13" y="119.11" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<rect x="137.82" y="119.11" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<rect x="148.52" y="119.11" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<rect x="159.21" y="119.11" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<rect x="169.91" y="119.11" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<rect x="169.91" y="37.00" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<rect x="159.21" y="37.00" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<rect x="148.52" y="37.00" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<rect x="116.43" y="37.00" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<rect x="105.74" y="37.00" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<rect x="95.04" y="37.00" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<path d="M131 85h8m-4 -4v8" stroke="#172b3d"/><text x="135" y="159" text-anchor="middle" font-size="14">1 lower left · gaps at 12, 13</text></g>
+<g transform="translate(884 872)"><rect width="270" height="174" rx="8" fill="white"/><text x="13" y="24" font-size="18" font-weight="bold">U2</text><text x="256" y="23" text-anchor="end" font-size="14" fill="#466174">90° · DWK</text>
+<rect x="95.04" y="119.11" width="5.05" height="13.89" rx="1" fill="#d46b21"/>
+<rect x="105.74" y="119.11" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<rect x="116.43" y="119.11" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<rect x="127.13" y="119.11" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<rect x="137.82" y="119.11" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<rect x="148.52" y="119.11" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<rect x="159.21" y="119.11" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<rect x="169.91" y="119.11" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<rect x="169.91" y="37.00" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<rect x="159.21" y="37.00" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<rect x="148.52" y="37.00" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<rect x="116.43" y="37.00" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<rect x="105.74" y="37.00" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<rect x="95.04" y="37.00" width="5.05" height="13.89" rx="1" fill="#167a77"/>
+<path d="M131 85h8m-4 -4v8" stroke="#172b3d"/><text x="135" y="159" text-anchor="middle" font-size="14">1 lower left · gaps at 12, 13</text></g>
+<g transform="translate(32 1060)"><rect width="270" height="174" rx="8" fill="white"/><text x="13" y="24" font-size="18" font-weight="bold">U41</text><text x="256" y="23" text-anchor="end" font-size="14" fill="#466174">270° · SSOP-36</text>
+<rect x="178.12" y="37.00" width="3.66" height="15.05" rx="1" fill="#d46b21"/>
+<rect x="172.83" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="167.54" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="162.25" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="156.97" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="151.68" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="146.39" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="141.10" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="135.81" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="130.53" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="125.24" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="119.95" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="114.66" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="109.37" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="104.08" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="98.80" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="93.51" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="88.22" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="88.22" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="93.51" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="98.80" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="104.08" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="109.37" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="114.66" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="119.95" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="125.24" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="130.53" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="135.81" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="141.10" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="146.39" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="151.68" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="156.97" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="162.25" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="167.54" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="172.83" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="178.12" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<path d="M131 85h8m-4 -4v8" stroke="#172b3d"/><text x="135" y="159" text-anchor="middle" font-size="14">1 upper right · 36 lower right</text></g>
+<g transform="translate(316 1060)"><rect width="270" height="174" rx="8" fill="white"/><text x="13" y="24" font-size="18" font-weight="bold">U42</text><text x="256" y="23" text-anchor="end" font-size="14" fill="#466174">270° · SSOP-36</text>
+<rect x="178.12" y="37.00" width="3.66" height="15.05" rx="1" fill="#d46b21"/>
+<rect x="172.83" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="167.54" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="162.25" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="156.97" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="151.68" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="146.39" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="141.10" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="135.81" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="130.53" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="125.24" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="119.95" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="114.66" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="109.37" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="104.08" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="98.80" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="93.51" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="88.22" y="37.00" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="88.22" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="93.51" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="98.80" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="104.08" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="109.37" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="114.66" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="119.95" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="125.24" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="130.53" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="135.81" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="141.10" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="146.39" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="151.68" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="156.97" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="162.25" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="167.54" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="172.83" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<rect x="178.12" y="117.95" width="3.66" height="15.05" rx="1" fill="#167a77"/>
+<path d="M131 85h8m-4 -4v8" stroke="#172b3d"/><text x="135" y="159" text-anchor="middle" font-size="14">1 upper right · 36 lower right</text></g>
+<text x="610" y="1117" font-size="18" font-weight="bold">Review after final library assignment</text><text x="610" y="1152" font-size="15">Check body, polarity, pin 1 and feeder orientation.</text><text x="610" y="1180" font-size="15">J1 is a separate through-hole decision.</text><text x="610" y="1208" font-size="15">No supplier preview or power release.</text></g></svg>
