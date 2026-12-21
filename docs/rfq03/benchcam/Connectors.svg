@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1420" viewBox="0 0 1100 1420" font-family="Arial, Helvetica, sans-serif" fill="#162c40">
+<title>Bench 1 • U858 connector and probe locator</title>
+<rect width="1100" height="1420" fill="white"/>
+<path d="M48 40H1052" stroke="#006f70" stroke-width="7"/>
+<text x="48" y="79" font-size="18" font-weight="bold" fill="#006f70" letter-spacing="2">TEMPER    /    BENCH 1    •    U858</text>
+<text x="1052" y="79" text-anchor="end" font-size="18" font-weight="bold" fill="#a93420">UNPOWERED INSPECTION ONLY</text>
+<text x="48" y="138" font-size="46" font-weight="bold">Connector and probe locator</text>
+<text x="48" y="176" font-size="21">Component side up. X right, Y down from the upper left in mm. Both bottom pads are projected.</text>
+<rect x="48" y="212" width="580" height="380" fill="#f0f5f8" stroke="#305571" stroke-width="2"/>
+<path d="M148 212v380M248 212v380M348 212v380M448 212v380M548 212v380M48 312h580M48 412h580M48 512h580" stroke="#cedee6" stroke-dasharray="4 6"/>
+<rect x="217" y="213" width="115" height="65" fill="#fbe3d9" stroke="#a93420"/>
+<g font-size="17" font-weight="bold">
+<text x="222" y="299" fill="#a93420">Stud detail ↓</text>
+<text x="375" y="263">PS2</text>
+<text x="234" y="558">J11</text><text x="354" y="558">J12</text>
+<text x="132" y="368">48</text><text x="77" y="325">50</text><text x="190" y="323">49</text>
+<text x="215" y="502">54 / 55 / 57</text><text x="485" y="549">51–53 / 56</text>
+</g>
+<text x="48" y="621" font-size="17">290 × 190 mm    •    Gray rings mark the seven mounting holes.</text>
+<text x="665" y="230" font-size="23" font-weight="bold">Probe centres</text>
+<path d="M665 281H1052" stroke="#acbfca"/>
+<g font-size="16" font-weight="bold"><text x="665" y="270">Pad</text><text x="726" y="270">Net</text><text x="932" y="270" text-anchor="end">X</text><text x="1018" y="270" text-anchor="end">Y</text><text x="1030" y="270">Side</text></g>
+<text x="665" y="621" font-size="17">T = top    /    B = bottom    •    TP55 is trial only.</text>
+<path d="M48 652H1052" stroke="#acbfca"/>
+<text x="48" y="697" font-weight="bold" font-size="26">Stud detail</text>
+<text x="665" y="697" font-weight="bold" font-size="26" fill="#a93420">Hazardous conductors</text>
+<path d="M48 721H628" stroke="#243e55" stroke-width="3"/>
+<text x="48" y="745" font-size="16">TOP EDGE</text>
+<g font-size="20">
+<text x="665" y="753">J14 is filtered line upstream of K1.</text>
+<text x="665" y="787">J13 returns from K2 to the bridge.</text>
+<text x="665" y="839">Keep lug barrels restrained and</text>
+<text x="665" y="869">insulated. The view shows centres</text>
+<text x="665" y="899">only. No links are implied.</text>
+<text x="665" y="951">An open contactor cannot establish</text>
+<text x="665" y="981">absence of voltage.</text></g>
+<path d="M48 1010H1052" stroke="#acbfca"/>
+<text x="48" y="1056" font-size="25" font-weight="bold">J11   /   3.3 V logic</text>
+<text x="600" y="1056" font-size="25" font-weight="bold">J12   /   Floating field</text>
+<text x="600" y="1100" font-size="20" fill="#a93420" font-weight="bold">4 = supply +24 V     •     5 = field return</text>
+<text x="600" y="1132" font-size="18">Keep field return separate from SELV ground.</text>
+<text x="600" y="1162" font-size="18">NC A and NC B are mirror circuits.</text>
+<path d="M48 1271H547M600 1271H1052" stroke="#243e55" stroke-width="3"/>
+<text x="48" y="1300" font-size="16">BOTTOM EDGE    •    Top view of board pins. Verify mating-face numbering independently.</text>
+<path d="M48 1322H1052" stroke="#acbfca"/>
+<text x="48" y="1362" font-weight="bold" font-size="18">Use Pad-map.csv and Harness.tsv for the full pin list. This sheet has no fabrication scale.</text>
+<text x="48" y="1393" font-size="16" fill="#506879">Source PCB e1096a6371bdfbc2eec64a367dad9796b9e3469f42f9ab0b9ce8e3aa52119780</text>
+<circle cx="618" cy="482" r="5" fill="white" stroke="#8494a4" stroke-width="2"/>
+<circle cx="60" cy="572" r="5" fill="white" stroke="#8494a4" stroke-width="2"/>
+<circle cx="220" cy="572" r="5" fill="white" stroke="#8494a4" stroke-width="2"/>
+<circle cx="96" cy="360" r="5" fill="white" stroke="#8494a4" stroke-width="2"/>
+<circle cx="224" cy="412" r="5" fill="white" stroke="#8494a4" stroke-width="2"/>
+<circle cx="304" cy="320" r="5" fill="white" stroke="#8494a4" stroke-width="2"/>
+<circle cx="436" cy="472" r="5" fill="white" stroke="#8494a4" stroke-width="2"/>
+<circle cx="318" cy="225" r="5" fill="#a93420"/>
+<g transform="translate(558 779.5)" text-anchor="middle" font-weight="bold"><circle r="24" fill="#992e1d"/><text y="6" fill="white" font-size="18">J10</text><text y="46" font-size="16">HV_RET</text></g>
+<circle cx="230.5" cy="238.5" r="5" fill="#a93420"/>
+<g transform="translate(120.5 840.25)" text-anchor="middle" font-weight="bold"><circle r="24" fill="#992e1d"/><text y="6" fill="white" font-size="18">J13</text><text y="46" font-size="16">BRIDGE_FEED</text></g>
+<circle cx="256.5" cy="252.3" r="5" fill="#a93420"/>
+<g transform="translate(250.5 902.35)" text-anchor="middle" font-weight="bold"><circle r="24" fill="#992e1d"/><text y="6" fill="white" font-size="18">J14</text><text y="46" font-size="16">L_FILT</text></g>
+<circle cx="286" cy="261.5" r="5" fill="#a93420"/>
+<g transform="translate(398 943.75)" text-anchor="middle" font-weight="bold"><circle r="24" fill="#992e1d"/><text y="6" fill="white" font-size="18">J7</text><text y="46" font-size="16">RECT_P</text></g>
+<circle cx="312" cy="261.5" r="5" fill="#a93420"/>
+<g transform="translate(528 943.75)" text-anchor="middle" font-weight="bold"><circle r="24" fill="#992e1d"/><text y="6" fill="white" font-size="18">J8</text><text y="46" font-size="16">BUS_P</text></g>
+<circle cx="292" cy="225" r="5" fill="#a93420"/>
+<g transform="translate(428 779.5)" text-anchor="middle" font-weight="bold"><circle r="24" fill="#992e1d"/><text y="6" fill="white" font-size="18">J9</text><text y="46" font-size="16">RECT_N</text></g>
+<circle cx="118.05" cy="361" r="3.6" stroke="white" fill="#006f70"/>
+<g font-size="16"><text x="665" y="306" fill="#006f70" font-weight="bold">TP48</text><text x="726" y="306">G_LB</text><text x="932" y="306" text-anchor="end">35.025</text><text x="1018" y="306" text-anchor="end">74.500</text><text x="1044" y="306" text-anchor="middle" fill="#006f70" font-weight="bold">T</text></g>
+<circle cx="211.9" cy="332.6" r="3.6" stroke="white" fill="#754f9c"/>
+<g font-size="16"><text x="665" y="337" fill="#754f9c" font-weight="bold">TP49</text><text x="726" y="337">DIS_A</text><text x="932" y="337" text-anchor="end">81.950</text><text x="1018" y="337" text-anchor="end">60.300</text><text x="1044" y="337" text-anchor="middle" fill="#754f9c" font-weight="bold">B</text></g>
+<circle cx="106.2" cy="334.8" r="3.6" stroke="white" fill="#754f9c"/>
+<g font-size="16"><text x="665" y="368" fill="#754f9c" font-weight="bold">TP50</text><text x="726" y="368">DIS_B</text><text x="932" y="368" text-anchor="end">29.100</text><text x="1018" y="368" text-anchor="end">61.400</text><text x="1044" y="368" text-anchor="middle" fill="#754f9c" font-weight="bold">B</text></g>
+<circle cx="472.9" cy="544.12" r="3.6" stroke="white" fill="#006f70"/>
+<g font-size="16"><text x="665" y="399" fill="#006f70" font-weight="bold">TP51</text><text x="726" y="399">OBS_P</text><text x="932" y="399" text-anchor="end">212.450</text><text x="1018" y="399" text-anchor="end">166.060</text><text x="1044" y="399" text-anchor="middle" fill="#006f70" font-weight="bold">T</text></g>
+<circle cx="471.9" cy="532.24" r="3.6" stroke="white" fill="#006f70"/>
+<g font-size="16"><text x="665" y="430" fill="#006f70" font-weight="bold">TP52</text><text x="726" y="430">OBS_N</text><text x="932" y="430" text-anchor="end">211.950</text><text x="1018" y="430" text-anchor="end">160.120</text><text x="1044" y="430" text-anchor="middle" fill="#006f70" font-weight="bold">T</text></g>
+<circle cx="471.6" cy="555.4" r="3.6" stroke="white" fill="#006f70"/>
+<g font-size="16"><text x="665" y="461" fill="#006f70" font-weight="bold">TP53</text><text x="726" y="461">OBS_DIAG_N</text><text x="932" y="461" text-anchor="end">211.800</text><text x="1018" y="461" text-anchor="end">171.700</text><text x="1044" y="461" text-anchor="middle" fill="#006f70" font-weight="bold">T</text></g>
+<circle cx="231" cy="516" r="3.6" stroke="white" fill="#006f70"/>
+<g font-size="16"><text x="665" y="492" fill="#006f70" font-weight="bold">TP54</text><text x="726" y="492">CT_CLEAN</text><text x="932" y="492" text-anchor="end">91.500</text><text x="1018" y="492" text-anchor="end">152.000</text><text x="1044" y="492" text-anchor="middle" fill="#006f70" font-weight="bold">T</text></g>
+<circle cx="226.4" cy="522" r="3.6" stroke="white" fill="#006f70"/>
+<g font-size="16"><text x="665" y="523" fill="#006f70" font-weight="bold">TP55</text><text x="726" y="523">CT_TRIAL</text><text x="932" y="523" text-anchor="end">89.200</text><text x="1018" y="523" text-anchor="end">155.000</text><text x="1044" y="523" text-anchor="middle" fill="#006f70" font-weight="bold">T</text></g>
+<circle cx="471.3" cy="549.5" r="3.6" stroke="white" fill="#006f70"/>
+<g font-size="16"><text x="665" y="554" fill="#006f70" font-weight="bold">TP56</text><text x="726" y="554">SELV_GND</text><text x="932" y="554" text-anchor="end">211.650</text><text x="1018" y="554" text-anchor="end">168.750</text><text x="1044" y="554" text-anchor="middle" fill="#006f70" font-weight="bold">T</text></g>
+<circle cx="231" cy="522" r="3.6" stroke="white" fill="#006f70"/>
+<g font-size="16"><text x="665" y="585" fill="#006f70" font-weight="bold">TP57</text><text x="726" y="585">SELV_GND</text><text x="932" y="585" text-anchor="end">91.500</text><text x="1018" y="585" text-anchor="end">155.000</text><text x="1044" y="585" text-anchor="middle" fill="#006f70" font-weight="bold">T</text></g>
+<circle cx="242" cy="575" r="2" fill="#204868"/>
+<g transform="translate(89 1107)" font-weight="bold" text-anchor="middle"><circle r="21" fill="#204868"/><text y="7" fill="white" font-size="20">1</text><text y="46" font-size="14" fill="#204868">WINDOW</text></g>
+<circle cx="248" cy="575" r="2" fill="#204868"/>
+<g transform="translate(172.4 1107)" font-weight="bold" text-anchor="middle"><circle r="21" fill="#204868"/><text y="7" fill="white" font-size="20">2</text><text y="46" font-size="14" fill="#204868">GND</text></g>
+<circle cx="254" cy="575" r="2" fill="#204868"/>
+<g transform="translate(255.8 1107)" font-weight="bold" text-anchor="middle"><circle r="21" fill="#204868"/><text y="7" fill="white" font-size="20">3</text><text y="46" font-size="14" fill="#204868">HOLD_A</text></g>
+<circle cx="260" cy="575" r="2" fill="#204868"/>
+<g transform="translate(339.20000000000005 1107)" font-weight="bold" text-anchor="middle"><circle r="21" fill="#204868"/><text y="7" fill="white" font-size="20">4</text><text y="46" font-size="14" fill="#204868">FIRE_A</text></g>
+<circle cx="266" cy="575" r="2" fill="#204868"/>
+<g transform="translate(422.6 1107)" font-weight="bold" text-anchor="middle"><circle r="21" fill="#204868"/><text y="7" fill="white" font-size="20">5</text><text y="46" font-size="14" fill="#204868">HOLD_B</text></g>
+<circle cx="272" cy="575" r="2" fill="#204868"/>
+<g transform="translate(506 1107)" font-weight="bold" text-anchor="middle"><circle r="21" fill="#204868"/><text y="7" fill="white" font-size="20">6</text><text y="46" font-size="14" fill="#204868">FIRE_B</text></g>
+<circle cx="242" cy="581" r="2" fill="#204868"/>
+<g transform="translate(89 1203)" font-weight="bold" text-anchor="middle"><circle r="21" fill="#204868"/><text y="7" fill="white" font-size="20">7</text><text y="46" font-size="14" fill="#204868">GND</text></g>
+<circle cx="248" cy="581" r="2" fill="#204868"/>
+<g transform="translate(172.4 1203)" font-weight="bold" text-anchor="middle"><circle r="21" fill="#204868"/><text y="7" fill="white" font-size="20">8</text><text y="46" font-size="14" fill="#204868">S_CT</text></g>
+<circle cx="254" cy="581" r="2" fill="#204868"/>
+<g transform="translate(255.8 1203)" font-weight="bold" text-anchor="middle"><circle r="21" fill="#204868"/><text y="7" fill="white" font-size="20">9</text><text y="46" font-size="14" fill="#204868">S_A</text></g>
+<circle cx="260" cy="581" r="2" fill="#204868"/>
+<g transform="translate(339.20000000000005 1203)" font-weight="bold" text-anchor="middle"><circle r="21" fill="#204868"/><text y="7" fill="white" font-size="20">10</text><text y="46" font-size="14" fill="#204868">S_B</text></g>
+<circle cx="266" cy="581" r="2" fill="#204868"/>
+<g transform="translate(422.6 1203)" font-weight="bold" text-anchor="middle"><circle r="21" fill="#204868"/><text y="7" fill="white" font-size="20">11</text><text y="46" font-size="14" fill="#204868">S_BUS</text></g>
+<circle cx="272" cy="581" r="2" fill="#204868"/>
+<g transform="translate(506 1203)" font-weight="bold" text-anchor="middle"><circle r="21" fill="#204868"/><text y="7" fill="white" font-size="20">12</text><text y="46" font-size="14" fill="#204868">GND</text></g>
+<circle cx="356" cy="582" r="2" fill="#006f70"/>
+<g transform="translate(625 1203)" font-weight="bold" text-anchor="middle"><circle r="21" fill="#006f70"/><text y="7" fill="white" font-size="20">1</text><text y="46" font-size="14" fill="#006f70">K1 +</text></g>
+<circle cx="361" cy="582" r="2" fill="#006f70"/>
+<g transform="translate(682.5 1203)" font-weight="bold" text-anchor="middle"><circle r="21" fill="#006f70"/><text y="7" fill="white" font-size="20">2</text><text y="46" font-size="14" fill="#006f70">SINK A</text></g>
+<circle cx="366" cy="582" r="2" fill="#006f70"/>
+<g transform="translate(740 1203)" font-weight="bold" text-anchor="middle"><circle r="21" fill="#006f70"/><text y="7" fill="white" font-size="20">3</text><text y="46" font-size="14" fill="#006f70">NC A</text></g>
+<circle cx="371" cy="582" r="2" fill="#a93420"/>
+<g transform="translate(797.5 1203)" font-weight="bold" text-anchor="middle"><circle r="21" fill="#a93420"/><text y="7" fill="white" font-size="20">4</text><text y="46" font-size="14" fill="#a93420">+24 V</text></g>
+<circle cx="376" cy="582" r="2" fill="#a93420"/>
+<g transform="translate(855 1203)" font-weight="bold" text-anchor="middle"><circle r="21" fill="#a93420"/><text y="7" fill="white" font-size="20">5</text><text y="46" font-size="14" fill="#a93420">RET</text></g>
+<circle cx="381" cy="582" r="2" fill="#006f70"/>
+<g transform="translate(912.5 1203)" font-weight="bold" text-anchor="middle"><circle r="21" fill="#006f70"/><text y="7" fill="white" font-size="20">6</text><text y="46" font-size="14" fill="#006f70">K2 +</text></g>
+<circle cx="386" cy="582" r="2" fill="#006f70"/>
+<g transform="translate(970 1203)" font-weight="bold" text-anchor="middle"><circle r="21" fill="#006f70"/><text y="7" fill="white" font-size="20">7</text><text y="46" font-size="14" fill="#006f70">SINK B</text></g>
+<circle cx="391" cy="582" r="2" fill="#006f70"/>
+<g transform="translate(1027.5 1203)" font-weight="bold" text-anchor="middle"><circle r="21" fill="#006f70"/><text y="7" fill="white" font-size="20">8</text><text y="46" font-size="14" fill="#006f70">NC B</text></g>
+<circle cx="340.5" cy="235.7" r="3.5" fill="white" stroke="#345a72"/>
+<circle cx="340.5" cy="224.7" r="3.5" fill="#345a72" stroke="#345a72"/>
+<circle cx="340.5" cy="284.7" r="3.5" fill="#345a72" stroke="#345a72"/>
+<circle cx="463.5" cy="242.7" r="3.5" fill="#345a72" stroke="#345a72"/>
+<circle cx="463.5" cy="224.7" r="3.5" fill="#345a72" stroke="#345a72"/>
+</svg>

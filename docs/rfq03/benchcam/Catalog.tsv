@@ -1,0 +1,26 @@
+MPN requested	JLC code	Catalog MPN	Catalog maker	Package label	JLC count seen	Match note
+R463N410050N1K	C3299886	R463N410050N1K	KEMET	Plugin,P=22.5mm	46	Confirm drawing and lot
+DE1E3RA222MA4BP01F	C907949	DE1E3RA222MA4BP01F	Murata Electronics	Plugin,P=10mm	6	Confirm drawing and lot
+B32676G1905K000	C3802167	B32676G1905K000	TDK	Plugin,P=37.5mm	0	Confirm drawing and lot
+B32652A0104K000	C125402	B32652A0104K000	TDK	Plugin,P=15mm	131	Confirm drawing and lot
+30KPA150CA	C19111562	30KPA150CA	Littelfuse	P600	0	REJECT different manufacturer
+1704004	C5481600	1704004	Phoenix Contact	Plugin	0	Confirm drawing and lot
+B82726S2203A020	C1534260	B82726S2203A020	TDK	Plugin	0	Confirm drawing and lot
+MPM-30-24	C5776643	MPM-30-24	MW(MEAN WELL Enterprises)	DIP-5	0	DIP-5 label cannot resolve lead function
+TMOV20RP175E	C1527834	TMOV20RP175E	Littelfuse	Plugin	109	Confirm drawing and lot
+VOL628A-3X001T	C17618137	VOL628A-3X001T	Vishay Intertech	SOP-4	0	Confirm drawing and lot
+R24C2T25/R-R	C9900245652	R24C2T25/R-R	JLCPCB Assembly	SMD-36P	0	Verify actual manufacturer
+AMC3311DWER	C22441843	AMC3311DWER	Texas Instruments	SOIC-16	0	Confirm drawing and lot
+1711725	C89120	1711725	Phoenix Contact	Plugin,P=5.08mm	5079	Confirm drawing and lot
+CST3015-100ED	-	-	-	-	-	No exact lookup result
+0430451212	C485572	430451212	MOLEX	Plugin,P=3mm	2471	Verify leading zero and drawing
+0430451212	C17620372	0430451212	MOLEX	Plugin	0	Confirm drawing and lot
+0430451612	C491447	430451612	MOLEX	Plugin,P=3mm	1634	Verify leading zero and drawing
+0430451612	C17616543	0430451612	MOLEX	Plugin	0	Confirm drawing and lot
+B8B-XH-A(LF)(SN)	C157972	B8B-XH-A(LF)(SN)	JST	Plugin,P=2.5mm	34190	Confirm drawing and lot
+74650074	-	-	-	-	-	No exact lookup result
+MPM-20-15	C5799607	MPM-20-15	MW(MEAN WELL Enterprises)	DIP,52.4x27.2mm	0	Confirm drawing and lot
+01250003H	C223911	01250003H	Littelfuse	Plugin	132	Confirm drawing and lot
+SN74LVC1G10DBVR	C403721	SN74LVC1G10DBVR	Texas Instruments	SOT-23-6	6675	Confirm drawing and lot
+SN74LVC1G10DBVR	C52817170	SN74LVC1G10DBVR	TECH PUBLIC	SOT-23-6	2726	REJECT different manufacturer
+SN74LVC1G17DBVR	C7836	SN74LVC1G17DBVR	Texas Instruments	SOT-23-5	0	Confirm drawing and lot

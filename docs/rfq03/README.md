@@ -1,10 +1,12 @@
-# Temper RFQ 03 decision log · U27–U858
+# Temper RFQ 03 decision log · U27–U864
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
 **Review started 16 December 2026 Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
+
+**20 December 2026 · [Bench 1 fabrication review](benchcam/README.md) · U859–U864.** The [review ZIP](benchcam/Temper-Bench1-Order-Review.zip) exports the unchanged U858 board. Fit U88 and 0 Ω R204, leave C208 empty. The [Gerber sections](benchcam/sections.tsv) confirm 0.6355 mm on HV_RET and 0.6267 mm on BUS_P. Hold purchase for the PS2 answer, [2 oz fabrication exceptions](benchcam/Fabrication.md) including J11, and [assembler review](benchcam/Land-review.md). [Power qualification](benchcam/Bench.md) remains separate.
 
 **20 December 2026 · [Bench 1 command inputs and access](benchio/README.md) · U851–U858.** The [bench I/O study](benchio/Temper-Bench1-IO-Study.zip) adds five Schmitt receivers, [ten scope pads](benchio/probes.svg) and a parallel timing branch. U88 remains direct and unblanked. The 19 power paths reproduce U850. [External stop tests](benchio/box.md) show that WINDOW alone can leave both coil requests set. Hold purchasing, assembly and power pending independent interruption, restart control, physical verification and the PS2 pin answer.
 
@@ -1006,6 +1008,12 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U856 · Size the external field source | [PULS ML15.241](benchio/box.md) has a floating output and a 12 W derated planning value at 5,000 m. The nominal coil and board screen is 5.45 W. | Supply hold-up prevents crediting input removal for immediate shutdown. Validate pickup, fault limits, altitude, protection and contactor duty. |
 | U857 · Match manufacturer and package | [JLC](benchio/jlc.tsv) showed zero TI C7836. [Mouser](benchio/stock.tsv) showed 103 exact TI parts against 11 per board. | Reject a name-only match. No stock reserved. Maintain the PS2 fifth-position hold. |
 | U858 · Freeze the bench review package | [Three full native runs](benchio/native.sha256) agree on zero errors, warnings, opens and parity issues. Atopile, XML and PCB agree. ERC has 74 inherited and [seven added warnings](benchio/erc-delta.tsv). | Archive and offline build replay the design. Keep the quote, product shape and selected board unchanged. Hold purchasing, assembly and powered tests. |
+| U859 · Freeze the manufacturing input | [U858 source and native identities](benchcam/HOLD.md) verified. The archived export and full rebuild reproduce the same [review ZIP](benchcam/package.sha256). | Keep warning legends, nets, placement, copper and vias unchanged. Use the [component-side guide](benchcam/Connectors.svg) for inspection. |
+| U860 · Resolve drawn widths | [Direct Gerber sections](benchcam/sections.tsv) measure 0.635532 mm on HV_RET and 0.626719 mm on BUS_P. L_FILT and N_FILT both measure 2.639 mm at four stud crossings. | Distinguish these dimensions from mesh and path-probe values. Obtain delivered copper minima. No current rating inferred. |
+| U861 · Specify heavy copper | [Quote requirements](benchcam/Fabrication.md) request 2 oz on all layers. Twelve J11 rings are 0.240 mm against 0.254 mm. 124 via drills touch component openings. | Request unchanged-ring acceptance, hole tolerances, stud thickness control, 68 fine mask webs and a fill/cap quote for 1,108 vias. |
+| U862 · Freeze the assembly option | [Assembly split](benchcam/Assembly.md) covers 461 SMT, eight THR studs, 38 other THT parts, one cartridge and two separate clips. [Custom lands](benchcam/Land-review.md) need assembler review. | Fit U88 and a 0 Ω R204. Omit C208 and its paste. Keep the trip direct. Confirm the PS2 reservation, formed leads, stock and orientation. |
+| U863 · Exercise exported files | [Independent negative controls](benchcam/README.md#replay) change a saved U88.6 pad, PS2 drill, U88 placement and In1 boundary in private copies. | Require the intended diagnoses and a 0.100 mm change at X78. Preserve original hashes. |
+| U864 · Separate power from procurement | [Fixture criteria](benchcam/Bench.md) identify the reverse field path, misleading low indications, retained requests, live upstream loads and residual energy. | No new host model gates the order. Require independent physical stop, restart, isolation, protection and measurement evidence for powered work. |
 
 ## Revision identities
 
