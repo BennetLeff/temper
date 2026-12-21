@@ -1,0 +1,13 @@
+fault	trips_hidden
+U54.7 open	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (holdoff); CT latch -10 A (holdoff); LS split under (holdoff); LS split over (holdoff); LS span under (holdoff); LS span over (holdoff); HA split under (holdoff); HA split over (holdoff); HA span under (holdoff); HA span over (holdoff); HB split under (holdoff); HB split over (holdoff); HB span under (holdoff); HB span over (holdoff); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)
+U75.7 open	OCP 120 A in R5 (K); OVP 300 V bus (K); HOT5 4.3 V (K); CT +90 A (K); CT -90 A (K); CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff); LS split under (K); LS split over (K); LS span under (K); LS span over (K); HA split under (K); HA split over (K); HA span under (K); HA span over (K); HB split under (K); HB split over (K); HB span under (K); HB span over (K); FIELD_24 18 V (K); 3.3 V dip 2.7 V (K)
+U76.7 open	OCP 120 A in R5 (K); OVP 300 V bus (K); HOT5 4.3 V (K); CT +90 A (K); CT -90 A (K); CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff); LS split under (K); LS split over (K); LS span under (K); LS span over (K); HA split under (K); HA split over (K); HA span under (K); HA span over (K); HB split under (K); HB split over (K); HB span under (K); HB span over (K); FIELD_24 18 V (K); 3.3 V dip 2.7 V (K)
+U83.1 open	FIELD_24 18 V (DIS+K)
+U83.2 open	FIELD_24 18 V (DIS+K)
+U87 bridge 1-2	CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff)
+U88.1 open	CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff)
+U88.3 open	CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff)
+U89.7 open	CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff)
+R8 open	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (DIS+K+holdoff); CT latch -10 A (DIS+K+holdoff); LS split under (holdoff); LS split over (holdoff); LS span under (holdoff); LS span over (holdoff); HA split under (holdoff); HA split over (holdoff); HA span under (holdoff); HA span over (holdoff); HB split under (holdoff); HB split over (holdoff); HB span under (holdoff); HB span over (holdoff); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)
+R16 open	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (DIS+K+holdoff); CT latch -10 A (DIS+K+holdoff); LS split under (holdoff); LS split over (holdoff); LS span under (holdoff); LS span over (holdoff); HA split under (holdoff); HA split over (holdoff); HA span under (holdoff); HA span over (holdoff); HB split under (holdoff); HB split over (holdoff); HB span under (holdoff); HB span over (holdoff); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)
+R188 open	FIELD_24 18 V (DIS+K)

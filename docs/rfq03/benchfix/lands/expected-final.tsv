@@ -1,0 +1,6 @@
+# Open items on the final board 523c889b. Nothing else may be open.
+# RV1: leads hand-formed. PS2-drill: holes stay 1.6, accepted open until a sample fit or Mean Well.
+# PS2-extra: unlabelled fifth position, asked of Mean Well.
+RV1-offset	MISFIT
+PS2-drill	MARGINAL
+PS2-extra	UNVERIFIED

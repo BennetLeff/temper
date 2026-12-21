@@ -1,0 +1,14 @@
+# offset_deg: CPL rotation = (KiCad footprint angle + offset_deg) mod 360.
+# placement: 'pads' = rot.rs derives the offset from supplier pad records; 'held' = offset is only what the U888 CPL already uses.
+group	variant	role	mpn	maker	lcsc	offset_deg	placement
+u71	dwer	preferred	AMC3311DWER	Texas Instruments	C22441843	0	pads
+u71	q1	fallback	AMC3311QDWERQ1	Texas Instruments	C22441844	270	pads
+buffer	dbvr	preferred	SN74LVC1G17DBVR	Texas Instruments	C7836	180	pads
+buffer	dbvt	fallback	SN74LVC1G17DBVT	Texas Instruments	C2862344	270	pads
+gate	crcw1	preferred	CRCW12063R90FKEAHP	Vishay	C2095781	0	pads
+gate	crcw5	fallback	CRCW12063R90JNEAHP	Vishay	C3913461	0	held
+gate	esr18	fallback	ESR18EZPF3R90	ROHM	C6040138	0	pads
+gate	old	underrated	RC1206FR-073R9L	YAGEO	C137280	0	pads
+bias	rr	preferred	R24C2T25/R-R	RECOM		0	held
+driver	dwk	preferred	UCC21550BDWKR	Texas Instruments		0	held
+ct	ed100	preferred	CST3015-100ED	Coilcraft		0	held

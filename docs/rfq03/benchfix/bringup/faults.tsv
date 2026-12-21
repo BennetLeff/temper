@@ -1,0 +1,847 @@
+fault	trips_hidden	first_step_that_sees_it
+U1 bridge 1-2	-	S2.4ha: TP14 G_HA
+U1 bridge 2-3	-	S2.3.r2: TP49 DIS_A
+U1 bridge 3-4	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (DIS+holdoff); CT latch -10 A (DIS+holdoff); LS split under (DIS); LS split over (DIS); LS span under (DIS); LS span over (DIS); HA split under (DIS); HA split over (DIS); HA span under (DIS); HA span over (DIS); HB split under (DIS); HB split over (DIS); HB span under (DIS); HB span over (DIS); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S1.1: supply in current limit
+U1 bridge 4-5	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (DIS+K+holdoff); CT latch -10 A (DIS+K+holdoff); LS split under (DIS); LS split over (DIS); LS span under (DIS); LS span over (DIS); HA split under (DIS); HA split over (DIS); HA span under (DIS); HA span over (DIS); HB split under (DIS); HB split over (DIS); HB span under (DIS); HB span over (DIS); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S1.1: TP49 DIS_A
+U1 bridge 5-6	-	NOT SEEN
+U1 bridge 6-7	-	NOT SEEN
+U1 bridge 7-8	-	NOT SEEN
+U1 bridge 9-10	-	S2.4la: Q3 gate - TP22 LEG_RET
+U1 bridge 10-11	-	S2.4ha: Q3 gate - TP22 LEG_RET
+U1 bridge 14-15	-	S2.4ha: Q2 gate - TP28 SW_A
+U1 bridge 15-16	-	S2.4la: Q2 gate - TP28 SW_A
+U1.10 stuck low	-	S2.4la: Q3 gate - TP22 LEG_RET
+U1.10 stuck high	-	S2.4ha: Q3 gate - TP22 LEG_RET
+U1.15 stuck low	-	S2.4ha: Q2 gate - TP28 SW_A
+U1.15 stuck high	-	S2.4la: Q2 gate - TP28 SW_A
+U1.1 open	-	S2.4ha: Q2 gate - TP28 SW_A
+U1.2 open	-	S2.4la: Q3 gate - TP22 LEG_RET
+U1.5 open	-	S2.4ha: Q2 gate - TP28 SW_A
+U2 bridge 1-2	-	S2.4hb: TP16 G_HB
+U2 bridge 2-3	-	S2.3.r2: TP49 DIS_A
+U2 bridge 3-4	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (DIS+holdoff); CT latch -10 A (DIS+holdoff); LS split under (DIS); LS split over (DIS); LS span under (DIS); LS span over (DIS); HA split under (DIS); HA split over (DIS); HA span under (DIS); HA span over (DIS); HB split under (DIS); HB split over (DIS); HB span under (DIS); HB span over (DIS); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S1.1: supply in current limit
+U2 bridge 4-5	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (DIS+K+holdoff); CT latch -10 A (DIS+K+holdoff); LS split under (DIS); LS split over (DIS); LS span under (DIS); LS span over (DIS); HA split under (DIS); HA split over (DIS); HA span under (DIS); HA span over (DIS); HB split under (DIS); HB split over (DIS); HB span under (DIS); HB span over (DIS); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S1.1: TP50 DIS_B
+U2 bridge 5-6	-	NOT SEEN
+U2 bridge 6-7	-	NOT SEEN
+U2 bridge 7-8	-	NOT SEEN
+U2 bridge 9-10	-	S2.4lb: Q6 gate - TP22 LEG_RET
+U2 bridge 10-11	-	S2.4ha: Q6 gate - TP22 LEG_RET
+U2 bridge 14-15	-	S2.4hb: Q5 gate - TP30 SW_B
+U2 bridge 15-16	-	S2.4ha: Q5 gate - TP30 SW_B
+U2.10 stuck low	-	S2.4lb: Q6 gate - TP22 LEG_RET
+U2.10 stuck high	-	S2.4ha: Q6 gate - TP22 LEG_RET
+U2.15 stuck low	-	S2.4hb: Q5 gate - TP30 SW_B
+U2.15 stuck high	-	S2.4ha: Q5 gate - TP30 SW_B
+U2.1 open	-	S2.4hb: Q5 gate - TP30 SW_B
+U2.2 open	-	S2.4lb: Q6 gate - TP22 LEG_RET
+U2.5 open	-	S2.4hb: Q5 gate - TP30 SW_B
+U6 bridge 1-2	-	S2.0: TP19 BUS_FAULT
+U6 bridge 2-3	-	S2.0: TP19 BUS_FAULT
+U6 bridge 4-5	-	S2.0: TP19 BUS_FAULT
+U6.1 stuck low	-	S2.0: TP19 BUS_FAULT
+U6.1 stuck high	OCP 120 A in R5 (DIS+K)	S2.OCP.a: TP49 DIS_A
+U6.3 open	OCP 120 A in R5 (DIS+K)	S2.0: TP19 BUS_FAULT
+U6.4 open	OCP 120 A in R5 (DIS+K)	S2.0: TP19 BUS_FAULT
+U7 bridge 1-2	-	S2.0: TP19 BUS_FAULT
+U7 bridge 2-3	-	S2.0: TP19 BUS_FAULT
+U7 bridge 4-5	-	S2.0: TP19 BUS_FAULT
+U7.1 stuck low	-	S2.0: TP19 BUS_FAULT
+U7.1 stuck high	OVP 300 V bus (DIS+K)	S2.OVP.a: TP49 DIS_A
+U7.3 open	OVP 300 V bus (DIS+K)	S2.0: TP19 BUS_FAULT
+U7.4 open	OVP 300 V bus (DIS+K)	S2.0: TP19 BUS_FAULT
+U8 bridge 1-2	-	S2.0: TP19 BUS_FAULT
+U8 bridge 2-3	-	S2.0: TP19 BUS_FAULT
+U8 bridge 4-5	-	S2.0: TP19 BUS_FAULT
+U8 bridge 5-6	HOT5 4.3 V (DIS+K)	S2.HOT5.a: TP49 DIS_A
+U8.4 stuck low	OCP 120 A in R5 (DIS+K); OVP 300 V bus (DIS+K); HOT5 4.3 V (DIS+K)	S2.OCP.a: TP49 DIS_A
+U8.4 stuck high	-	S2.0: TP19 BUS_FAULT
+U8.1 open	OCP 120 A in R5 (DIS+K)	S2.0: TP19 BUS_FAULT
+U8.3 open	OVP 300 V bus (DIS+K)	S2.0: TP19 BUS_FAULT
+U8.6 open	HOT5 4.3 V (DIS+K)	S2.0: TP19 BUS_FAULT
+U9 bridge 1-2	-	NOT SEEN
+U9 bridge 2-3	-	NOT SEEN
+U9 bridge 3-4	-	S2.0: TP19 BUS_FAULT
+U9 bridge 4-5	-	NOT SEEN
+U9 bridge 5-6	-	NOT SEEN
+U9 bridge 6-7	-	NOT SEEN
+U9 bridge 7-8	-	NOT SEEN
+U9 bridge 9-10	-	NOT SEEN
+U9 bridge 10-11	-	NOT SEEN
+U9 bridge 11-12	-	NOT SEEN
+U9 bridge 12-13	-	NOT SEEN
+U9 bridge 13-14	-	S2.0: TP19 BUS_FAULT
+U9 bridge 14-15	-	NOT SEEN
+U9 bridge 15-16	-	NOT SEEN
+U9.13 stuck low	OCP 120 A in R5 (DIS+K); OVP 300 V bus (DIS+K); HOT5 4.3 V (DIS+K)	S1.1: TP19 BUS_FAULT
+U9.13 stuck high	-	S2.0: TP19 BUS_FAULT
+U9.4 open	-	S2.0: TP19 BUS_FAULT
+U10 bridge 1-2	CT +90 A (DIS+K)	S2.CTP.a: TP49 DIS_A
+U10 bridge 2-3	-	S2.0: TP19 BUS_FAULT
+U10 bridge 4-5	CT +90 A (DIS+K)	S2.CTP.a: TP49 DIS_A
+U10.1 stuck low	CT +90 A (DIS+K)	S2.CTP.a: TP49 DIS_A
+U10.1 stuck high	-	S2.0: TP19 BUS_FAULT
+U10.3 open	CT +90 A (DIS+K)	S2.CTP.a: TP49 DIS_A
+U10.4 open	CT +90 A (DIS+K)	S2.CTP.a: TP49 DIS_A
+U11 bridge 1-2	CT -90 A (DIS+K)	S2.CTN.a: TP49 DIS_A
+U11 bridge 2-3	CT -90 A (DIS+K)	S2.CTN.a: TP49 DIS_A
+U11 bridge 4-5	-	S2.0: TP19 BUS_FAULT
+U11.1 stuck low	CT -90 A (DIS+K)	S2.CTN.a: TP49 DIS_A
+U11.1 stuck high	-	S2.0: TP19 BUS_FAULT
+U11.3 open	CT -90 A (DIS+K)	S2.CTN.a: TP49 DIS_A
+U11.4 open	CT -90 A (DIS+K)	S2.CTN.a: TP49 DIS_A
+U13 bridge 1-2	OCP 120 A in R5 (DIS+K); OVP 300 V bus (DIS+K); HOT5 4.3 V (DIS+K)	S1.1: TP19 BUS_FAULT
+U13 bridge 2-3	CT +90 A (DIS+K)	S2.CTP.a: TP49 DIS_A
+U13 bridge 4-5	-	S2.0: TP19 BUS_FAULT
+U13 bridge 5-6	-	S2.0: TP19 BUS_FAULT
+U13.4 stuck low	OCP 120 A in R5 (DIS+K); OVP 300 V bus (DIS+K); HOT5 4.3 V (DIS+K); CT +90 A (DIS+K); CT -90 A (DIS+K)	S1.1: TP19 BUS_FAULT
+U13.4 stuck high	-	S2.0: TP19 BUS_FAULT
+U13.1 open	OCP 120 A in R5 (DIS+K); OVP 300 V bus (DIS+K); HOT5 4.3 V (DIS+K)	S1.1: TP19 BUS_FAULT
+U13.3 open	CT +90 A (DIS+K)	S2.CTP.a: TP49 DIS_A
+U13.6 open	CT -90 A (DIS+K)	S2.CTN.a: TP49 DIS_A
+U14 bridge 1-2	-	S2.0: TP19 BUS_FAULT
+U14 bridge 2-3	-	S2.0: TP19 BUS_FAULT
+U14 bridge 4-5	HOT5 4.3 V (DIS+K); LS split under (DIS+K); LS span under (DIS+K); LS span over (DIS+K)	S2.0: supply in current limit
+U14 bridge 5-6	-	NOT SEEN
+U14.1 stuck low	-	S2.0: TP19 BUS_FAULT
+U14.1 stuck high	HOT5 4.3 V (DIS+K)	S2.HOT5.a: TP49 DIS_A
+U14.3 open	HOT5 4.3 V (DIS+K)	S2.0: TP19 BUS_FAULT
+U15 bridge 1-2	-	NOT SEEN
+U15 bridge 2-3	-	S2.0: TP19 BUS_FAULT
+U15 bridge 4-5	HOT5 4.3 V (DIS+K)	S2.HOT5.a: TP49 DIS_A
+U15.4 stuck low	-	S2.0: TP19 BUS_FAULT
+U15.4 stuck high	HOT5 4.3 V (DIS+K)	S2.HOT5.a: TP49 DIS_A
+U15.2 open	HOT5 4.3 V (DIS+K)	S2.0: TP19 BUS_FAULT
+U22 bridge 1-2	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (DIS+K+holdoff); CT latch -10 A (DIS+K+holdoff); LS split under (holdoff); LS split over (holdoff); LS span under (holdoff); LS span over (holdoff); HA split under (holdoff); HA split over (holdoff); HA span under (holdoff); HA span over (holdoff); HB split under (holdoff); HB split over (holdoff); HB span under (holdoff); HB span over (holdoff); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S2.0: TP49 DIS_A
+U22 bridge 2-3	-	S1.1: TP18 BIAS_BAD
+U22 bridge 4-5	-	S2.3.r2: TP49 DIS_A
+U22.4 stuck low	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (DIS+K+holdoff); CT latch -10 A (DIS+K+holdoff); LS split under (DIS); LS split over (DIS); LS span under (DIS); LS span over (DIS); HA split under (DIS); HA split over (DIS); HA span under (DIS); HA span over (DIS); HB split under (DIS); HB split over (DIS); HB span under (DIS); HB span over (DIS); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S1.1: TP49 DIS_A
+U22.4 stuck high	-	S2.3.r2: TP49 DIS_A
+U22.1 open	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (DIS+K+holdoff); CT latch -10 A (DIS+K+holdoff); LS split under (holdoff); LS split over (holdoff); LS span under (holdoff); LS span over (holdoff); HA split under (holdoff); HA split over (holdoff); HA span under (holdoff); HA span over (holdoff); HB split under (holdoff); HB split over (holdoff); HB span under (holdoff); HB span over (holdoff); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S2.0: TP49 DIS_A
+U22.2 open	-	NOT SEEN
+U23 bridge 1-2	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (DIS+K+holdoff); CT latch -10 A (DIS+K+holdoff); LS split under (holdoff); LS split over (holdoff); LS span under (holdoff); LS span over (holdoff); HA split under (holdoff); HA split over (holdoff); HA span under (holdoff); HA span over (holdoff); HB split under (holdoff); HB split over (holdoff); HB span under (holdoff); HB span over (holdoff); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S2.0: TP50 DIS_B
+U23 bridge 2-3	-	S1.1: TP18 BIAS_BAD
+U23 bridge 4-5	-	S2.3.r2: TP50 DIS_B
+U23.4 stuck low	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (DIS+K+holdoff); CT latch -10 A (DIS+K+holdoff); LS split under (DIS); LS split over (DIS); LS span under (DIS); LS span over (DIS); HA split under (DIS); HA split over (DIS); HA span under (DIS); HA span over (DIS); HB split under (DIS); HB split over (DIS); HB span under (DIS); HB span over (DIS); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S1.1: TP50 DIS_B
+U23.4 stuck high	-	S2.3.r2: TP50 DIS_B
+U23.1 open	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (DIS+K+holdoff); CT latch -10 A (DIS+K+holdoff); LS split under (holdoff); LS split over (holdoff); LS span under (holdoff); LS span over (holdoff); HA split under (holdoff); HA split over (holdoff); HA span under (holdoff); HA span over (holdoff); HB split under (holdoff); HB split over (holdoff); HB span under (holdoff); HB span over (holdoff); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S2.0: TP50 DIS_B
+U23.2 open	-	NOT SEEN
+U25 bridge 1-2	LS split under (DIS+K); LS split over (DIS+K); LS span under (DIS+K); LS span over (DIS+K)	S2.LS_UV.a: TP49 DIS_A
+U25 bridge 2-3	HA split under (DIS+K); HA split over (DIS+K); HA span under (DIS+K); HA span over (DIS+K)	S2.HA_UV.a: TP49 DIS_A
+U25 bridge 4-5	-	S2.0: TP18 BIAS_BAD
+U25 bridge 5-6	-	S2.0: TP18 BIAS_BAD
+U25.4 stuck low	LS split under (DIS+K); LS split over (DIS+K); LS span under (DIS+K); LS span over (DIS+K); HA split under (DIS+K); HA split over (DIS+K); HA span under (DIS+K); HA span over (DIS+K); HB split under (DIS+K); HB split over (DIS+K); HB span under (DIS+K); HB span over (DIS+K)	S1.1: TP18 BIAS_BAD
+U25.4 stuck high	-	S2.0: TP18 BIAS_BAD
+U25.1 open	LS split under (DIS+K); LS split over (DIS+K); LS span under (DIS+K); LS span over (DIS+K)	S2.LS_UV.a: TP49 DIS_A
+U25.3 open	HA split under (DIS+K); HA split over (DIS+K); HA span under (DIS+K); HA span over (DIS+K)	S2.HA_UV.a: TP49 DIS_A
+U25.6 open	HB split under (DIS+K); HB split over (DIS+K); HB span under (DIS+K); HB span over (DIS+K)	S2.HB_UV.a: TP49 DIS_A
+U29 bridge 2-3	LS split under (DIS+K); LS split over (DIS+K); LS span under (DIS+K); LS span over (DIS+K)	S2.LS_UV.a: TP49 DIS_A
+U29 bridge 3-4	-	S2.0: TP18 BIAS_BAD
+U29 bridge 4-5	LS span under (DIS+K)	S2.LS_SUV.a: TP49 DIS_A
+U29 bridge 6-7	-	S2.0: TP18 BIAS_BAD
+U29 bridge 8-9	LS span under (DIS+K); LS span over (DIS+K)	S2.LS_SUV.a: TP49 DIS_A
+U29 bridge 9-10	-	S2.0: TP18 BIAS_BAD
+U29 bridge 10-11	LS span under (DIS+K); LS span over (DIS+K)	S2.LS_SOV.a: TP49 DIS_A
+U29 bridge 11-12	-	S2.0: TP18 BIAS_BAD
+U29 bridge 12-13	-	S2.0: TP18 BIAS_BAD
+U29.1 stuck low	-	S2.0: TP18 BIAS_BAD
+U29.1 stuck high	LS split under (DIS+K); LS split over (DIS+K); LS span under (DIS+K); LS span over (DIS+K)	S2.LS_UV.a: TP49 DIS_A
+U29.2 stuck low	-	S2.0: TP18 BIAS_BAD
+U29.2 stuck high	LS split under (DIS+K); LS split over (DIS+K); LS span under (DIS+K); LS span over (DIS+K)	S2.LS_UV.a: TP49 DIS_A
+U29.13 stuck low	-	S2.0: TP18 BIAS_BAD
+U29.13 stuck high	LS split under (DIS+K); LS split over (DIS+K); LS span under (DIS+K); LS span over (DIS+K)	S2.LS_UV.a: TP49 DIS_A
+U29.14 stuck low	-	S2.0: TP18 BIAS_BAD
+U29.14 stuck high	LS split under (DIS+K); LS split over (DIS+K); LS span under (DIS+K); LS span over (DIS+K)	S2.LS_UV.a: TP49 DIS_A
+U29.4 open	LS split over (DIS+K)	S2.0: TP18 BIAS_BAD
+U29.5 open	LS split over (DIS+K)	S2.0: TP18 BIAS_BAD
+U29.6 open	LS split under (DIS+K)	S2.0: TP18 BIAS_BAD
+U29.7 open	LS split under (DIS+K)	S2.0: TP18 BIAS_BAD
+U29.8 open	LS span under (DIS+K)	S2.0: TP18 BIAS_BAD
+U29.9 open	LS span under (DIS+K)	S2.0: TP18 BIAS_BAD
+U29.10 open	LS span over (DIS+K)	S2.0: TP18 BIAS_BAD
+U29.11 open	LS span over (DIS+K)	S2.0: TP18 BIAS_BAD
+U30 bridge 2-3	HA split under (DIS+K); HA split over (DIS+K); HA span under (DIS+K); HA span over (DIS+K)	S2.HA_UV.a: TP49 DIS_A
+U30 bridge 3-4	-	S2.0: TP18 BIAS_BAD
+U30 bridge 4-5	HA span under (DIS+K)	S2.HA_SUV.a: TP49 DIS_A
+U30 bridge 6-7	-	S2.0: TP18 BIAS_BAD
+U30 bridge 8-9	HA span under (DIS+K); HA span over (DIS+K)	S2.HA_SUV.a: TP49 DIS_A
+U30 bridge 9-10	-	S2.0: TP18 BIAS_BAD
+U30 bridge 10-11	HA span under (DIS+K); HA span over (DIS+K)	S2.HA_SOV.a: TP49 DIS_A
+U30 bridge 11-12	-	S2.0: TP18 BIAS_BAD
+U30 bridge 12-13	-	S2.0: TP18 BIAS_BAD
+U30.1 stuck low	-	S2.0: TP18 BIAS_BAD
+U30.1 stuck high	HA split under (DIS+K); HA split over (DIS+K); HA span under (DIS+K); HA span over (DIS+K)	S2.HA_UV.a: TP49 DIS_A
+U30.2 stuck low	-	S2.0: TP18 BIAS_BAD
+U30.2 stuck high	HA split under (DIS+K); HA split over (DIS+K); HA span under (DIS+K); HA span over (DIS+K)	S2.HA_UV.a: TP49 DIS_A
+U30.13 stuck low	-	S2.0: TP18 BIAS_BAD
+U30.13 stuck high	HA split under (DIS+K); HA split over (DIS+K); HA span under (DIS+K); HA span over (DIS+K)	S2.HA_UV.a: TP49 DIS_A
+U30.14 stuck low	-	S2.0: TP18 BIAS_BAD
+U30.14 stuck high	HA split under (DIS+K); HA split over (DIS+K); HA span under (DIS+K); HA span over (DIS+K)	S2.HA_UV.a: TP49 DIS_A
+U30.4 open	HA split over (DIS+K)	S2.0: TP18 BIAS_BAD
+U30.5 open	HA split over (DIS+K)	S2.0: TP18 BIAS_BAD
+U30.6 open	HA split under (DIS+K)	S2.0: TP18 BIAS_BAD
+U30.7 open	HA split under (DIS+K)	S2.0: TP18 BIAS_BAD
+U30.8 open	HA span under (DIS+K)	S2.0: TP18 BIAS_BAD
+U30.9 open	HA span under (DIS+K)	S2.0: TP18 BIAS_BAD
+U30.10 open	HA span over (DIS+K)	S2.0: TP18 BIAS_BAD
+U30.11 open	HA span over (DIS+K)	S2.0: TP18 BIAS_BAD
+U31 bridge 2-3	HB split under (DIS+K); HB split over (DIS+K); HB span under (DIS+K); HB span over (DIS+K)	S2.HB_UV.a: TP49 DIS_A
+U31 bridge 3-4	-	S2.0: TP18 BIAS_BAD
+U31 bridge 4-5	HB span under (DIS+K)	S2.HB_SUV.a: TP49 DIS_A
+U31 bridge 6-7	-	S2.0: TP18 BIAS_BAD
+U31 bridge 8-9	HB span under (DIS+K); HB span over (DIS+K)	S2.HB_SUV.a: TP49 DIS_A
+U31 bridge 9-10	-	S2.0: TP18 BIAS_BAD
+U31 bridge 10-11	HB span under (DIS+K); HB span over (DIS+K)	S2.HB_SOV.a: TP49 DIS_A
+U31 bridge 11-12	-	S2.0: TP18 BIAS_BAD
+U31 bridge 12-13	-	S2.0: TP18 BIAS_BAD
+U31.1 stuck low	-	S2.0: TP18 BIAS_BAD
+U31.1 stuck high	HB split under (DIS+K); HB split over (DIS+K); HB span under (DIS+K); HB span over (DIS+K)	S2.HB_UV.a: TP49 DIS_A
+U31.2 stuck low	-	S2.0: TP18 BIAS_BAD
+U31.2 stuck high	HB split under (DIS+K); HB split over (DIS+K); HB span under (DIS+K); HB span over (DIS+K)	S2.HB_UV.a: TP49 DIS_A
+U31.13 stuck low	-	S2.0: TP18 BIAS_BAD
+U31.13 stuck high	HB split under (DIS+K); HB split over (DIS+K); HB span under (DIS+K); HB span over (DIS+K)	S2.HB_UV.a: TP49 DIS_A
+U31.14 stuck low	-	S2.0: TP18 BIAS_BAD
+U31.14 stuck high	HB split under (DIS+K); HB split over (DIS+K); HB span under (DIS+K); HB span over (DIS+K)	S2.HB_UV.a: TP49 DIS_A
+U31.4 open	HB split over (DIS+K)	S2.0: TP18 BIAS_BAD
+U31.5 open	HB split over (DIS+K)	S2.0: TP18 BIAS_BAD
+U31.6 open	HB split under (DIS+K)	S2.0: TP18 BIAS_BAD
+U31.7 open	HB split under (DIS+K)	S2.0: TP18 BIAS_BAD
+U31.8 open	HB span under (DIS+K)	S2.0: TP18 BIAS_BAD
+U31.9 open	HB span under (DIS+K)	S2.0: TP18 BIAS_BAD
+U31.10 open	HB span over (DIS+K)	S2.0: TP18 BIAS_BAD
+U31.11 open	HB span over (DIS+K)	S2.0: TP18 BIAS_BAD
+U32 bridge 1-2	-	NOT SEEN
+U32 bridge 2-3	-	NOT SEEN
+U32 bridge 3-4	-	S2.0: TP18 BIAS_BAD
+U32 bridge 4-5	-	NOT SEEN
+U32 bridge 5-6	-	NOT SEEN
+U32 bridge 6-7	-	NOT SEEN
+U32 bridge 7-8	-	NOT SEEN
+U32 bridge 9-10	-	NOT SEEN
+U32 bridge 10-11	-	NOT SEEN
+U32 bridge 11-12	-	NOT SEEN
+U32 bridge 12-13	-	NOT SEEN
+U32 bridge 13-14	-	S2.0: TP18 BIAS_BAD
+U32 bridge 14-15	-	NOT SEEN
+U32 bridge 15-16	-	NOT SEEN
+U32.13 stuck low	LS split under (DIS+K); LS split over (DIS+K); LS span under (DIS+K); LS span over (DIS+K)	S2.LS_UV.a: TP49 DIS_A
+U32.13 stuck high	-	S2.0: TP18 BIAS_BAD
+U32.4 open	-	S2.0: TP18 BIAS_BAD
+U33 bridge 1-2	-	NOT SEEN
+U33 bridge 2-3	-	NOT SEEN
+U33 bridge 3-4	-	S2.0: TP18 BIAS_BAD
+U33 bridge 4-5	-	NOT SEEN
+U33 bridge 5-6	-	NOT SEEN
+U33 bridge 6-7	-	NOT SEEN
+U33 bridge 7-8	-	NOT SEEN
+U33 bridge 9-10	-	NOT SEEN
+U33 bridge 10-11	-	NOT SEEN
+U33 bridge 11-12	-	NOT SEEN
+U33 bridge 12-13	-	NOT SEEN
+U33 bridge 13-14	-	S2.0: TP18 BIAS_BAD
+U33 bridge 14-15	-	NOT SEEN
+U33 bridge 15-16	-	NOT SEEN
+U33.13 stuck low	HA split under (DIS+K); HA split over (DIS+K); HA span under (DIS+K); HA span over (DIS+K)	S2.HA_UV.a: TP49 DIS_A
+U33.13 stuck high	-	S2.0: TP18 BIAS_BAD
+U33.4 open	-	S2.0: TP18 BIAS_BAD
+U34 bridge 1-2	-	NOT SEEN
+U34 bridge 2-3	-	NOT SEEN
+U34 bridge 3-4	-	S2.0: TP18 BIAS_BAD
+U34 bridge 4-5	-	NOT SEEN
+U34 bridge 5-6	-	NOT SEEN
+U34 bridge 6-7	-	NOT SEEN
+U34 bridge 7-8	-	NOT SEEN
+U34 bridge 9-10	-	NOT SEEN
+U34 bridge 10-11	-	NOT SEEN
+U34 bridge 11-12	-	NOT SEEN
+U34 bridge 12-13	-	NOT SEEN
+U34 bridge 13-14	-	S2.0: TP18 BIAS_BAD
+U34 bridge 14-15	-	NOT SEEN
+U34 bridge 15-16	-	NOT SEEN
+U34.13 stuck low	HB split under (DIS+K); HB split over (DIS+K); HB span under (DIS+K); HB span over (DIS+K)	S2.HB_UV.a: TP49 DIS_A
+U34.13 stuck high	-	S2.0: TP18 BIAS_BAD
+U34.4 open	-	S2.0: TP18 BIAS_BAD
+U40 bridge 1-2	-	NOT SEEN
+U40 bridge 2-3	-	S1.1: TP18 BIAS_BAD
+U40 bridge 4-5	-	S2.0: TP18 BIAS_BAD
+U40.4 stuck low	-	S1.1: TP18 BIAS_BAD
+U40.4 stuck high	-	S2.0: TP18 BIAS_BAD
+U40.2 open	-	S1.1: TP18 BIAS_BAD
+U51 bridge 1-2	LS split under (DIS+K); LS split over (DIS+K); LS span under (DIS+K); LS span over (DIS+K); HA split under (DIS+K); HA split over (DIS+K); HA span under (DIS+K); HA span over (DIS+K); HB split under (DIS+K); HB split over (DIS+K); HB span under (DIS+K); HB span over (DIS+K)	S1.1: TP18 BIAS_BAD
+U51 bridge 2-3	-	S1.1: TP18 BIAS_BAD
+U51 bridge 4-5	OCP 120 A in R5 (DIS+K); OVP 300 V bus (DIS+K); HOT5 4.3 V (DIS+K); CT +90 A (DIS+K); CT -90 A (DIS+K); LS split under (K+holdoff); LS split over (K+holdoff); LS span under (K+holdoff); LS span over (K+holdoff); HA split under (K+holdoff); HA split over (K+holdoff); HA span under (K+holdoff); HA span over (K+holdoff); HB split under (K+holdoff); HB split over (K+holdoff); HB span under (K+holdoff); HB span over (K+holdoff)	S2.OCP.a: TP49 DIS_A
+U51 bridge 5-6	-	S2.0: TP19 BUS_FAULT
+U51.4 stuck low	-	S2.3.r2: TP49 DIS_A
+U51.4 stuck high	OCP 120 A in R5 (DIS+K); OVP 300 V bus (DIS+K); HOT5 4.3 V (DIS+K); CT +90 A (DIS+K); CT -90 A (DIS+K); LS split under (K+holdoff); LS split over (K+holdoff); LS span under (K+holdoff); LS span over (K+holdoff); HA split under (K+holdoff); HA split over (K+holdoff); HA span under (K+holdoff); HA span over (K+holdoff); HB split under (K+holdoff); HB split over (K+holdoff); HB span under (K+holdoff); HB span over (K+holdoff)	S2.OCP.a: TP49 DIS_A
+U51.1 open	-	NOT SEEN
+U51.3 open	-	NOT SEEN
+U51.6 open	OCP 120 A in R5 (DIS+K); OVP 300 V bus (DIS+K); HOT5 4.3 V (DIS+K); CT +90 A (DIS+K); CT -90 A (DIS+K)	S2.OCP.a: TP49 DIS_A
+U52 bridge 1-2	-	S2.1: TP49 DIS_A
+U52 bridge 2-3	-	S2.4la: TP15 G_LA
+U52 bridge 4-5	-	S2.1: TP49 DIS_A
+U52 bridge 5-6	-	S2.3.r2: TP49 DIS_A
+U52.4 stuck low	-	S2.3.r2: TP49 DIS_A
+U52.4 stuck high	-	S2.1: TP49 DIS_A
+U52.1 open	-	S2.1: TP49 DIS_A
+U52.3 open	-	NOT SEEN
+U52.6 open	-	NOT SEEN
+U53 bridge 1-2	-	S2.3.r2: TP49 DIS_A
+U53 bridge 2-3	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (DIS+holdoff); CT latch -10 A (DIS+holdoff); LS split under (DIS); LS split over (DIS); LS span under (DIS); LS span over (DIS); HA split under (DIS); HA split over (DIS); HA span under (DIS); HA span over (DIS); HB split under (DIS); HB split over (DIS); HB span under (DIS); HB span over (DIS); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S1.1: supply in current limit
+U53 bridge 4-5	-	NOT SEEN
+U53.4 stuck low	-	S2.3.r2: TP49 DIS_A
+U53.4 stuck high	-	NOT SEEN
+U53.1 open	-	NOT SEEN
+U53.2 open	-	NOT SEEN
+U54 bridge 1-2	-	S2.4ha: TP49 DIS_A
+U54 bridge 2-3	-	NOT SEEN
+U54 bridge 3-4	-	NOT SEEN
+U54 bridge 5-6	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (holdoff); CT latch -10 A (holdoff); LS split under (holdoff); LS split over (holdoff); LS span under (holdoff); LS span over (holdoff); HA split under (holdoff); HA split over (holdoff); HA span under (holdoff); HA span over (holdoff); HB split under (holdoff); HB split over (holdoff); HB span under (holdoff); HB span over (holdoff); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S2.3.r2: TP49 DIS_A
+U54 bridge 6-7	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (holdoff); CT latch -10 A (holdoff); LS split under (holdoff); LS split over (holdoff); LS span under (holdoff); LS span over (holdoff); HA split under (holdoff); HA split over (holdoff); HA span under (holdoff); HA span over (holdoff); HB split under (holdoff); HB split over (holdoff); HB span under (holdoff); HB span over (holdoff); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S1.2: TP17 PERMIT_SAFE
+U54.5 stuck low	-	S2.3.r2: TP49 DIS_A
+U54.5 stuck high	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (holdoff); CT latch -10 A (holdoff); LS split under (holdoff); LS split over (holdoff); LS span under (holdoff); LS span over (holdoff); HA split under (holdoff); HA split over (holdoff); HA span under (holdoff); HA span over (holdoff); HB split under (holdoff); HB split over (holdoff); HB span under (holdoff); HB span over (holdoff); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S1.2: TP17 PERMIT_SAFE
+U54.1 open	-	S2.3.r2: TP49 DIS_A
+U54.2 open	-	S2.3.r2: TP49 DIS_A
+U54.6 open	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (holdoff); CT latch -10 A (holdoff); LS split under (holdoff); LS split over (holdoff); LS span under (holdoff); LS span over (holdoff); HA split under (holdoff); HA split over (holdoff); HA span under (holdoff); HA span over (holdoff); HB split under (holdoff); HB split over (holdoff); HB span under (holdoff); HB span over (holdoff); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S2.3.r2: TP49 DIS_A
+U54.7 open	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (holdoff); CT latch -10 A (holdoff); LS split under (holdoff); LS split over (holdoff); LS span under (holdoff); LS span over (holdoff); HA split under (holdoff); HA split over (holdoff); HA span under (holdoff); HA span over (holdoff); HB split under (holdoff); HB split over (holdoff); HB span under (holdoff); HB span over (holdoff); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	NOT SEEN
+U55 bridge 1-2	-	S2.3.r2: TP49 DIS_A
+U55 bridge 2-3	-	S2.3.r2: TP49 DIS_A
+U55 bridge 4-5	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (DIS+K+holdoff); CT latch -10 A (DIS+K+holdoff); LS split under (holdoff); LS split over (holdoff); LS span under (holdoff); LS span over (holdoff); HA split under (holdoff); HA split over (holdoff); HA span under (holdoff); HA span over (holdoff); HB split under (holdoff); HB split over (holdoff); HB span under (holdoff); HB span over (holdoff); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S1.1: TP17 PERMIT_SAFE
+U55 bridge 5-6	-	S2.2: TP49 DIS_A
+U55.4 stuck low	-	S2.3.r2: TP49 DIS_A
+U55.4 stuck high	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (DIS+K+holdoff); CT latch -10 A (DIS+K+holdoff); LS split under (holdoff); LS split over (holdoff); LS span under (holdoff); LS span over (holdoff); HA split under (holdoff); HA split over (holdoff); HA span under (holdoff); HA span over (holdoff); HB split under (holdoff); HB split over (holdoff); HB span under (holdoff); HB span over (holdoff); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S1.1: TP17 PERMIT_SAFE
+U55.1 open	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (holdoff); CT latch -10 A (holdoff); LS split under (holdoff); LS split over (holdoff); LS span under (holdoff); LS span over (holdoff); HA split under (holdoff); HA split over (holdoff); HA span under (holdoff); HA span over (holdoff); HB split under (holdoff); HB split over (holdoff); HB span under (holdoff); HB span over (holdoff); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S2.3.r2: TP49 DIS_A
+U55.3 open	CT latch +10 A (DIS+K+holdoff); CT latch -10 A (DIS+K+holdoff)	S2.3.r2: TP49 DIS_A
+U55.6 open	-	NOT SEEN
+U56 bridge 1-2	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (DIS+K+holdoff); CT latch -10 A (DIS+K+holdoff); LS split under (DIS); LS split over (DIS); LS span under (DIS); LS span over (DIS); HA split under (DIS); HA split over (DIS); HA span under (DIS); HA span over (DIS); HB split under (DIS); HB split over (DIS); HB span under (DIS); HB span over (DIS); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S1.1: TP49 DIS_A
+U56 bridge 2-3	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (DIS+K+holdoff); CT latch -10 A (DIS+K+holdoff); LS split under (DIS); LS split over (DIS); LS span under (DIS); LS span over (DIS); HA split under (DIS); HA split over (DIS); HA span under (DIS); HA span over (DIS); HB split under (DIS); HB split over (DIS); HB span under (DIS); HB span over (DIS); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S1.1: TP50 DIS_B
+U56 bridge 4-5	-	S1.1: J4.1 BIAS_GOOD
+U56 bridge 5-6	-	S2.3.r2: J4.1 BIAS_GOOD
+U56.4 stuck low	-	S2.3.r2: J4.1 BIAS_GOOD
+U56.4 stuck high	-	S1.1: J4.1 BIAS_GOOD
+U56.1 open	-	NOT SEEN
+U56.3 open	-	NOT SEEN
+U56.6 open	-	NOT SEEN
+U57.2 stuck low	-	S1.1: TP54 CT_CLEAN
+U57.2 stuck high	-	S1.1: TP54 CT_CLEAN
+U57.3 open	-	S1.1: TP54 CT_CLEAN
+U58 bridge 1-2	-	S2.3.r2: TP49 DIS_A
+U58 bridge 2-3	-	S2.3.r2: TP49 DIS_A
+U58 bridge 4-5	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (holdoff); CT latch -10 A (holdoff); LS split under (holdoff); LS split over (holdoff); LS span under (holdoff); LS span over (holdoff); HA split under (holdoff); HA split over (holdoff); HA span under (holdoff); HA span over (holdoff); HB split under (holdoff); HB split over (holdoff); HB span under (holdoff); HB span over (holdoff); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S1.2: TP17 PERMIT_SAFE
+U58 bridge 5-6	-	S2.2: TP49 DIS_A
+U58.4 stuck low	-	S2.3.r2: TP49 DIS_A
+U58.4 stuck high	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (holdoff); CT latch -10 A (holdoff); LS split under (holdoff); LS split over (holdoff); LS span under (holdoff); LS span over (holdoff); HA split under (holdoff); HA split over (holdoff); HA span under (holdoff); HA span over (holdoff); HB split under (holdoff); HB split over (holdoff); HB span under (holdoff); HB span over (holdoff); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S1.2: TP17 PERMIT_SAFE
+U58.1 open	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); LS split under (holdoff); LS split over (holdoff); LS span under (holdoff); LS span over (holdoff); HA split under (holdoff); HA split over (holdoff); HA span under (holdoff); HA span over (holdoff); HB split under (holdoff); HB split over (holdoff); HB span under (holdoff); HB span over (holdoff)	S2.3.r2: TP49 DIS_A
+U58.3 open	CT latch +10 A (holdoff); CT latch -10 A (holdoff); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S2.3.r2: TP49 DIS_A
+U58.6 open	-	S2.3.r2: TP49 DIS_A
+U59 bridge 1-2	-	NOT SEEN
+U59 bridge 2-3	-	S2.3.r2: TP49 DIS_A
+U59 bridge 4-5	-	S2.3.r2: TP49 DIS_A
+U59.4 stuck low	-	S2.3.r2: TP49 DIS_A
+U59.4 stuck high	-	S2.3.r2: TP49 DIS_A
+U59.2 open	-	S2.3.r2: TP49 DIS_A
+U60 bridge 1-2	-	NOT SEEN
+U60 bridge 2-3	-	S2.3.r2: TP49 DIS_A
+U60 bridge 4-5	-	S2.1: TP49 DIS_A
+U60.4 stuck low	-	S2.3.r2: TP49 DIS_A
+U60.4 stuck high	-	S2.1: TP49 DIS_A
+U60.1 open	-	S2.3.r2: TP49 DIS_A
+U60.2 open	-	NOT SEEN
+U61 bridge 1-2	-	S2.3.r2: TP49 DIS_A
+U61 bridge 2-3	-	S2.3.r2: TP49 DIS_A
+U61 bridge 4-5	-	S2.3.r2: J4.1 BIAS_GOOD
+U61 bridge 5-6	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (holdoff); CT latch -10 A (holdoff); LS split under (holdoff); LS split over (holdoff); LS span under (holdoff); LS span over (holdoff); HA split under (holdoff); HA split over (holdoff); HA span under (holdoff); HA span over (holdoff); HB split under (holdoff); HB split over (holdoff); HB span under (holdoff); HB span over (holdoff); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S1.2: TP17 PERMIT_SAFE
+U61.4 stuck low	-	NOT SEEN
+U61.4 stuck high	-	S2.3.r2: J4.1 BIAS_GOOD
+U61.1 open	-	NOT SEEN
+U61.3 open	-	NOT SEEN
+U61.6 open	-	NOT SEEN
+U62 bridge 1-2	-	S2.1: TP49 DIS_A
+U62 bridge 2-3	-	S2.3.r2: J4.1 BIAS_GOOD
+U62 bridge 4-5	-	S2.3.r2: TP49 DIS_A
+U62.4 stuck low	-	S2.4ha: TP14 G_HA
+U62.4 stuck high	-	S2.3.r2: TP49 DIS_A
+U62.1 open	-	S2.4ha: TP14 G_HA
+U62.2 open	-	NOT SEEN
+U63 bridge 1-2	-	S2.4ha: TP15 G_LA
+U63 bridge 2-3	-	S2.3.r2: J4.1 BIAS_GOOD
+U63 bridge 4-5	-	S2.3.r2: TP49 DIS_A
+U63.4 stuck low	-	S2.4la: TP15 G_LA
+U63.4 stuck high	-	S2.3.r2: TP49 DIS_A
+U63.1 open	-	S2.4la: TP15 G_LA
+U63.2 open	-	NOT SEEN
+U64 bridge 1-2	-	S2.4ha: TP16 G_HB
+U64 bridge 2-3	-	S2.3.r2: J4.1 BIAS_GOOD
+U64 bridge 4-5	-	S2.3.r2: TP49 DIS_A
+U64.4 stuck low	-	S2.4hb: TP16 G_HB
+U64.4 stuck high	-	S2.3.r2: TP49 DIS_A
+U64.1 open	-	S2.4hb: TP16 G_HB
+U64.2 open	-	NOT SEEN
+U65 bridge 1-2	-	S2.4ha: TP48 G_LB
+U65 bridge 2-3	-	S2.3.r2: J4.1 BIAS_GOOD
+U65 bridge 4-5	-	S2.3.r2: TP49 DIS_A
+U65.4 stuck low	-	S2.4lb: TP48 G_LB
+U65.4 stuck high	-	S2.3.r2: TP49 DIS_A
+U65.1 open	-	S2.4lb: TP48 G_LB
+U65.2 open	-	NOT SEEN
+U66 bridge 1-2	-	NOT SEEN
+U66 bridge 2-3	-	S2.3.r2: J4.1 BIAS_GOOD
+U66 bridge 4-5	-	S1.1: J4.1 BIAS_GOOD
+U66.4 stuck low	-	S2.3.r2: J4.1 BIAS_GOOD
+U66.4 stuck high	-	S1.1: J4.1 BIAS_GOOD
+U66.2 open	-	S2.3.r2: J4.1 BIAS_GOOD
+U67 bridge 1-2	-	S2.4ha: TP14 G_HA
+U67 bridge 2-3	-	S2.4la: TP15 G_LA
+U67 bridge 4-5	-	NOT SEEN
+U67 bridge 5-6	-	S2.3.r2: TP49 DIS_A
+U67.4 stuck low	-	S2.3.r2: TP49 DIS_A
+U67.4 stuck high	-	NOT SEEN
+U67.1 open	-	NOT SEEN
+U67.3 open	-	NOT SEEN
+U67.6 open	-	NOT SEEN
+U68 bridge 1-2	-	S2.3.r2: TP49 DIS_A
+U68 bridge 2-3	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (DIS+holdoff); CT latch -10 A (DIS+holdoff); LS split under (DIS); LS split over (DIS); LS span under (DIS); LS span over (DIS); HA split under (DIS); HA split over (DIS); HA span under (DIS); HA span over (DIS); HB split under (DIS); HB split over (DIS); HB span under (DIS); HB span over (DIS); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S1.1: supply in current limit
+U68 bridge 4-5	-	NOT SEEN
+U68.4 stuck low	-	S2.3.r2: TP49 DIS_A
+U68.4 stuck high	-	NOT SEEN
+U68.1 open	-	NOT SEEN
+U68.2 open	-	NOT SEEN
+U69 bridge 1-2	-	S2.3.r2: TP49 DIS_A
+U69 bridge 2-3	-	S2.3.r2: TP49 DIS_A
+U69 bridge 4-5	-	S2.1: TP49 DIS_A
+U69 bridge 5-6	-	NOT SEEN
+U69.4 stuck low	-	S2.3.r2: TP49 DIS_A
+U69.4 stuck high	-	S2.1: TP49 DIS_A
+U69.1 open	-	S2.3.r2: TP49 DIS_A
+U69.3 open	-	NOT SEEN
+U69.6 open	-	NOT SEEN
+U73 bridge 1-2	-	S2.3.r2: TP49 DIS_A
+U73 bridge 2-3	-	S2.3.r2: TP49 DIS_A
+U73 bridge 4-5	OCP 120 A in R5 (K); OVP 300 V bus (K); HOT5 4.3 V (K); CT +90 A (K); CT -90 A (K); CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff); LS split under (K); LS split over (K); LS span under (K); LS span over (K); HA split under (K); HA split over (K); HA span under (K); HA span over (K); HB split under (K); HB split over (K); HB span under (K); HB span over (K); FIELD_24 18 V (K); 3.3 V dip 2.7 V (K)	S1.2: J12.2 coil A sink V
+U73 bridge 5-6	-	S2.6a: J12.2 coil A sink V
+U73.4 stuck low	-	S2.3.r3: J12.2 coil A sink V
+U73.4 stuck high	OCP 120 A in R5 (K); OVP 300 V bus (K); HOT5 4.3 V (K); CT +90 A (K); CT -90 A (K); CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff); LS split under (K); LS split over (K); LS span under (K); LS span over (K); HA split under (K); HA split over (K); HA span under (K); HA span over (K); HB split under (K); HB split over (K); HB span under (K); HB span over (K); FIELD_24 18 V (K); 3.3 V dip 2.7 V (K)	S1.2: J12.2 coil A sink V
+U73.1 open	OCP 120 A in R5 (K); OVP 300 V bus (K); HOT5 4.3 V (K); LS split under (K); LS split over (K); LS span under (K); LS span over (K); HA split under (K); HA split over (K); HA span under (K); HA span over (K); HB split under (K); HB split over (K); HB span under (K); HB span over (K)	S2.3.r3: J12.2 coil A sink V
+U73.3 open	CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff); FIELD_24 18 V (K); 3.3 V dip 2.7 V (K)	S2.3.r3: J12.2 coil A sink V
+U73.6 open	-	S2.3.r3: J12.2 coil A sink V
+U74 bridge 1-2	-	S2.3.r2: TP49 DIS_A
+U74 bridge 2-3	-	S2.3.r2: TP49 DIS_A
+U74 bridge 4-5	OCP 120 A in R5 (K); OVP 300 V bus (K); HOT5 4.3 V (K); CT +90 A (K); CT -90 A (K); CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff); LS split under (K); LS split over (K); LS span under (K); LS span over (K); HA split under (K); HA split over (K); HA span under (K); HA span over (K); HB split under (K); HB split over (K); HB span under (K); HB span over (K); FIELD_24 18 V (K); 3.3 V dip 2.7 V (K)	S1.2: J12.7 coil B sink V
+U74 bridge 5-6	-	S2.6c: J12.7 coil B sink V
+U74.4 stuck low	-	S2.3.r3: J12.7 coil B sink V
+U74.4 stuck high	OCP 120 A in R5 (K); OVP 300 V bus (K); HOT5 4.3 V (K); CT +90 A (K); CT -90 A (K); CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff); LS split under (K); LS split over (K); LS span under (K); LS span over (K); HA split under (K); HA split over (K); HA span under (K); HA span over (K); HB split under (K); HB split over (K); HB span under (K); HB span over (K); FIELD_24 18 V (K); 3.3 V dip 2.7 V (K)	S1.2: J12.7 coil B sink V
+U74.1 open	OCP 120 A in R5 (K); OVP 300 V bus (K); HOT5 4.3 V (K); LS split under (K); LS split over (K); LS span under (K); LS span over (K); HA split under (K); HA split over (K); HA span under (K); HA span over (K); HB split under (K); HB split over (K); HB span under (K); HB span over (K)	S2.3.r3: J12.7 coil B sink V
+U74.3 open	CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff); FIELD_24 18 V (K); 3.3 V dip 2.7 V (K)	S2.3.r3: J12.7 coil B sink V
+U74.6 open	-	S2.3.r3: J12.7 coil B sink V
+U75 bridge 1-2	-	S2.3.r3: J12.2 coil A sink V
+U75 bridge 2-3	-	NOT SEEN
+U75 bridge 3-4	-	NOT SEEN
+U75 bridge 5-6	OCP 120 A in R5 (K+holdoff); OVP 300 V bus (K+holdoff); HOT5 4.3 V (K+holdoff); CT +90 A (K); CT -90 A (K); CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff); LS split under (K+holdoff); LS split over (K+holdoff); LS span under (K+holdoff); LS span over (K+holdoff); HA split under (K+holdoff); HA split over (K+holdoff); HA span under (K+holdoff); HA span over (K+holdoff); HB split under (K+holdoff); HB split over (K+holdoff); HB span under (K+holdoff); HB span over (K+holdoff); FIELD_24 18 V (K+holdoff); 3.3 V dip 2.7 V (K+holdoff)	S2.3.r1: J12.2 coil A sink V
+U75 bridge 6-7	OCP 120 A in R5 (K); OVP 300 V bus (K); HOT5 4.3 V (K); CT +90 A (K); CT -90 A (K); CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff); LS split under (K); LS split over (K); LS span under (K); LS span over (K); HA split under (K); HA split over (K); HA span under (K); HA span over (K); HB split under (K); HB split over (K); HB span under (K); HB span over (K); FIELD_24 18 V (K); 3.3 V dip 2.7 V (K)	S1.2: J12.2 coil A sink V
+U75.5 stuck low	-	S2.3.r3: J12.2 coil A sink V
+U75.5 stuck high	OCP 120 A in R5 (K); OVP 300 V bus (K); HOT5 4.3 V (K); CT +90 A (K); CT -90 A (K); CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff); LS split under (K); LS split over (K); LS span under (K); LS span over (K); HA split under (K); HA split over (K); HA span under (K); HA span over (K); HB split under (K); HB split over (K); HB span under (K); HB span over (K); FIELD_24 18 V (K); 3.3 V dip 2.7 V (K)	S1.1: J12.2 coil A sink V
+U75.1 open	-	S2.3.r3: J12.2 coil A sink V
+U75.2 open	-	NOT SEEN
+U75.6 open	OCP 120 A in R5 (K); OVP 300 V bus (K); HOT5 4.3 V (K); CT +90 A (K); CT -90 A (K); CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff); LS split under (K); LS split over (K); LS span under (K); LS span over (K); HA split under (K); HA split over (K); HA span under (K); HA span over (K); HB split under (K); HB split over (K); HB span under (K); HB span over (K); FIELD_24 18 V (K); 3.3 V dip 2.7 V (K)	S2.3.r3: J12.2 coil A sink V
+U75.7 open	OCP 120 A in R5 (K); OVP 300 V bus (K); HOT5 4.3 V (K); CT +90 A (K); CT -90 A (K); CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff); LS split under (K); LS split over (K); LS span under (K); LS span over (K); HA split under (K); HA split over (K); HA span under (K); HA span over (K); HB split under (K); HB split over (K); HB span under (K); HB span over (K); FIELD_24 18 V (K); 3.3 V dip 2.7 V (K)	NOT SEEN
+U76 bridge 1-2	-	S2.3.r3: J12.7 coil B sink V
+U76 bridge 2-3	-	NOT SEEN
+U76 bridge 3-4	-	NOT SEEN
+U76 bridge 5-6	OCP 120 A in R5 (K+holdoff); OVP 300 V bus (K+holdoff); HOT5 4.3 V (K+holdoff); CT +90 A (K); CT -90 A (K); CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff); LS split under (K+holdoff); LS split over (K+holdoff); LS span under (K+holdoff); LS span over (K+holdoff); HA split under (K+holdoff); HA split over (K+holdoff); HA span under (K+holdoff); HA span over (K+holdoff); HB split under (K+holdoff); HB split over (K+holdoff); HB span under (K+holdoff); HB span over (K+holdoff); FIELD_24 18 V (K+holdoff); 3.3 V dip 2.7 V (K+holdoff)	S2.3.r1: J12.7 coil B sink V
+U76 bridge 6-7	OCP 120 A in R5 (K); OVP 300 V bus (K); HOT5 4.3 V (K); CT +90 A (K); CT -90 A (K); CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff); LS split under (K); LS split over (K); LS span under (K); LS span over (K); HA split under (K); HA split over (K); HA span under (K); HA span over (K); HB split under (K); HB split over (K); HB span under (K); HB span over (K); FIELD_24 18 V (K); 3.3 V dip 2.7 V (K)	S1.2: J12.7 coil B sink V
+U76.5 stuck low	-	S2.3.r3: J12.7 coil B sink V
+U76.5 stuck high	OCP 120 A in R5 (K); OVP 300 V bus (K); HOT5 4.3 V (K); CT +90 A (K); CT -90 A (K); CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff); LS split under (K); LS split over (K); LS span under (K); LS span over (K); HA split under (K); HA split over (K); HA span under (K); HA span over (K); HB split under (K); HB split over (K); HB span under (K); HB span over (K); FIELD_24 18 V (K); 3.3 V dip 2.7 V (K)	S1.1: J12.7 coil B sink V
+U76.1 open	-	S2.3.r3: J12.7 coil B sink V
+U76.2 open	-	NOT SEEN
+U76.6 open	OCP 120 A in R5 (K); OVP 300 V bus (K); HOT5 4.3 V (K); CT +90 A (K); CT -90 A (K); CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff); LS split under (K); LS split over (K); LS span under (K); LS span over (K); HA split under (K); HA split over (K); HA span under (K); HA span over (K); HB split under (K); HB split over (K); HB span under (K); HB span over (K); FIELD_24 18 V (K); 3.3 V dip 2.7 V (K)	S2.3.r3: J12.7 coil B sink V
+U76.7 open	OCP 120 A in R5 (K); OVP 300 V bus (K); HOT5 4.3 V (K); CT +90 A (K); CT -90 A (K); CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff); LS split under (K); LS split over (K); LS span under (K); LS span over (K); HA split under (K); HA split over (K); HA span under (K); HA span over (K); HB split under (K); HB split over (K); HB span under (K); HB span over (K); FIELD_24 18 V (K); 3.3 V dip 2.7 V (K)	NOT SEEN
+U77 bridge 1-2	-	S2.3.r3: J12.2 coil A sink V
+U77 bridge 3-4	OCP 120 A in R5 (K); OVP 300 V bus (K); HOT5 4.3 V (K); CT +90 A (K); CT -90 A (K); CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff); LS split under (K); LS split over (K); LS span under (K); LS span over (K); HA split under (K); HA split over (K); HA span under (K); HA span over (K); HB split under (K); HB split over (K); HB span under (K); HB span over (K); FIELD_24 18 V (K); 3.3 V dip 2.7 V (K)	S1.1: J12.2 coil A sink V
+U77.4 stuck low	-	S2.3.r3: J12.2 coil A sink V
+U77.4 stuck high	-	NOT SEEN
+U77.1 open	-	S2.3.r3: J12.2 coil A sink V
+U77.2 open	-	S2.3.r3: J12.2 coil A sink V
+U78 bridge 1-2	-	S2.3.r3: J12.7 coil B sink V
+U78 bridge 3-4	OCP 120 A in R5 (K); OVP 300 V bus (K); HOT5 4.3 V (K); CT +90 A (K); CT -90 A (K); CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff); LS split under (K); LS split over (K); LS span under (K); LS span over (K); HA split under (K); HA split over (K); HA span under (K); HA span over (K); HB split under (K); HB split over (K); HB span under (K); HB span over (K); FIELD_24 18 V (K); 3.3 V dip 2.7 V (K)	S1.1: J12.7 coil B sink V
+U78.4 stuck low	-	S2.3.r3: J12.7 coil B sink V
+U78.4 stuck high	-	NOT SEEN
+U78.1 open	-	S2.3.r3: J12.7 coil B sink V
+U78.2 open	-	S2.3.r3: J12.7 coil B sink V
+U79 bridge 1-2	-	S2.0: J11.9 OPEN_A_N
+U79 bridge 3-4	-	S2.3.r3: J11.9 OPEN_A_N
+U79.4 stuck low	-	S2.3.r3: J11.9 OPEN_A_N
+U79.4 stuck high	-	S1.1: J11.9 OPEN_A_N
+U79.1 open	-	S2.0: J11.9 OPEN_A_N
+U79.2 open	-	S2.0: J11.9 OPEN_A_N
+U80 bridge 1-2	-	S2.0: J11.10 OPEN_B_N
+U80 bridge 3-4	-	S2.3.r3: J11.10 OPEN_B_N
+U80.4 stuck low	-	S2.3.r3: J11.10 OPEN_B_N
+U80.4 stuck high	-	S1.1: J11.10 OPEN_B_N
+U80.1 open	-	S2.0: J11.10 OPEN_B_N
+U80.2 open	-	S2.0: J11.10 OPEN_B_N
+U82 bridge 1-2	-	S2.3.r2: TP49 DIS_A
+U82 bridge 3-4	FIELD_24 18 V (DIS+K)	S2.FLD.a: TP49 DIS_A
+U82.4 stuck low	FIELD_24 18 V (DIS+K)	S2.FLD.a: TP49 DIS_A
+U82.4 stuck high	-	S2.3.r2: TP49 DIS_A
+U82.1 open	-	S2.3.r2: TP49 DIS_A
+U82.2 open	-	S2.3.r2: TP49 DIS_A
+U83 bridge 2-3	FIELD_24 18 V (DIS+K)	S2.FLD.a: TP49 DIS_A
+U83 bridge 4-5	FIELD_24 18 V (DIS+K)	S2.FLD.a: TP49 DIS_A
+U83.4 stuck low	-	S2.3.r2: TP49 DIS_A
+U83.4 stuck high	FIELD_24 18 V (DIS+K)	S2.FLD.a: TP49 DIS_A
+U83.1 open	FIELD_24 18 V (DIS+K)	NOT SEEN
+U83.2 open	FIELD_24 18 V (DIS+K)	NOT SEEN
+U84 bridge 1-2	-	S2.3.r2: TP49 DIS_A
+U84 bridge 2-3	-	S1.1: TP54 CT_CLEAN
+U84 bridge 4-5	CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff); FIELD_24 18 V (DIS+K); 3.3 V dip 2.7 V (DIS+K)	S2.FLD.a: TP49 DIS_A
+U84 bridge 5-6	-	S1.1: TP54 CT_CLEAN
+U84.4 stuck low	-	S2.3.r2: TP49 DIS_A
+U84.4 stuck high	CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff); FIELD_24 18 V (DIS+K); 3.3 V dip 2.7 V (DIS+K)	S2.FLD.a: TP49 DIS_A
+U84.1 open	FIELD_24 18 V (DIS+K)	S2.3.r2: TP49 DIS_A
+U84.3 open	CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff)	S2.3.r2: TP49 DIS_A
+U84.6 open	3.3 V dip 2.7 V (DIS+K)	S2.3.r2: TP49 DIS_A
+U85 bridge 1-2	CT latch +10 A (K+holdoff)	S2.LATP.a: J11.8 CT_ACTIVE
+U85 bridge 2-3	-	S1.1: TP54 CT_CLEAN
+U85 bridge 4-5	CT latch +10 A (K+holdoff)	S2.0: TP20 CT_MON
+U85.1 stuck low	CT latch +10 A (K+holdoff)	S2.LATP.a: J11.8 CT_ACTIVE
+U85.1 stuck high	-	S1.1: TP54 CT_CLEAN
+U85.3 open	CT latch +10 A (K+holdoff)	S2.LATP.a: J11.8 CT_ACTIVE
+U85.4 open	CT latch +10 A (K+holdoff)	S2.LATP.a: J11.8 CT_ACTIVE
+U86 bridge 1-2	CT latch -10 A (K+holdoff)	S2.LATN.a: J11.8 CT_ACTIVE
+U86 bridge 2-3	CT latch -10 A (K+holdoff)	S2.0: TP20 CT_MON
+U86 bridge 4-5	-	S1.1: TP54 CT_CLEAN
+U86.1 stuck low	CT latch -10 A (K+holdoff)	S2.LATN.a: J11.8 CT_ACTIVE
+U86.1 stuck high	-	S1.1: TP54 CT_CLEAN
+U86.3 open	CT latch -10 A (K+holdoff)	S2.LATN.a: J11.8 CT_ACTIVE
+U86.4 open	CT latch -10 A (K+holdoff)	S2.LATN.a: J11.8 CT_ACTIVE
+U87 bridge 1-2	CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff)	NOT SEEN
+U87 bridge 2-3	CT latch -10 A (K+holdoff)	S2.LATN.a: J11.8 CT_ACTIVE
+U87 bridge 4-5	-	S1.1: TP54 CT_CLEAN
+U87.4 stuck low	CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff)	S2.LATP.a: J11.8 CT_ACTIVE
+U87.4 stuck high	-	S1.1: TP54 CT_CLEAN
+U87.1 open	CT latch +10 A (K+holdoff)	S2.LATP.a: J11.8 CT_ACTIVE
+U87.2 open	CT latch -10 A (K+holdoff)	S2.LATN.a: J11.8 CT_ACTIVE
+U88 bridge 1-2	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (DIS+K+holdoff); CT latch -10 A (DIS+K+holdoff); LS split under (DIS); LS split over (DIS); LS span under (DIS); LS span over (DIS); HA split under (DIS); HA split over (DIS); HA span under (DIS); HA span over (DIS); HB split under (DIS); HB split over (DIS); HB span under (DIS); HB span over (DIS); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S1.1: TP49 DIS_A
+U88 bridge 2-3	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (DIS+K+holdoff); CT latch -10 A (DIS+K+holdoff); LS split under (DIS); LS split over (DIS); LS span under (DIS); LS span over (DIS); HA split under (DIS); HA split over (DIS); HA span under (DIS); HA span over (DIS); HB split under (DIS); HB split over (DIS); HB span under (DIS); HB span over (DIS); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S1.1: TP50 DIS_B
+U88 bridge 4-5	CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff)	S2.LATP.b: TP54 CT_CLEAN
+U88 bridge 5-6	-	S1.1: TP54 CT_CLEAN
+U88.4 stuck low	-	S1.1: TP54 CT_CLEAN
+U88.4 stuck high	CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff)	S2.LATP.b: TP54 CT_CLEAN
+U88.1 open	CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff)	NOT SEEN
+U88.3 open	CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff)	NOT SEEN
+U88.6 open	CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff)	S2.LATP.b: TP54 CT_CLEAN
+U89 bridge 1-2	-	S1.1: TP54 CT_CLEAN
+U89 bridge 2-3	-	NOT SEEN
+U89 bridge 3-4	-	NOT SEEN
+U89 bridge 5-6	CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff)	S1.1: TP54 CT_CLEAN
+U89 bridge 6-7	CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff)	S2.LATP.b: TP54 CT_CLEAN
+U89.5 stuck low	-	S1.1: TP54 CT_CLEAN
+U89.5 stuck high	CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff)	S2.LATP.b: TP54 CT_CLEAN
+U89.1 open	-	S1.1: TP54 CT_CLEAN
+U89.2 open	-	NOT SEEN
+U89.6 open	CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff)	S1.1: TP54 CT_CLEAN
+U89.7 open	CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff)	NOT SEEN
+U90 bridge 1-2	-	NOT SEEN
+U90 bridge 2-3	-	S2.3.r2: TP49 DIS_A
+U90 bridge 4-5	-	S2.2: TP49 DIS_A
+U90.4 stuck low	-	S2.3.r2: TP49 DIS_A
+U90.4 stuck high	-	S2.2: TP49 DIS_A
+U90.2 open	-	S2.3.r2: TP49 DIS_A
+U91 bridge 1-2	-	NOT SEEN
+U91 bridge 2-3	-	S2.3.r3: J12.2 coil A sink V
+U91 bridge 4-5	-	S2.6a: J12.2 coil A sink V
+U91.4 stuck low	-	S2.3.r3: J12.2 coil A sink V
+U91.4 stuck high	-	S2.6a: J12.2 coil A sink V
+U91.2 open	-	S2.3.r3: J12.2 coil A sink V
+U92 bridge 1-2	-	NOT SEEN
+U92 bridge 2-3	-	S2.3.r3: J12.2 coil A sink V
+U92 bridge 4-5	-	S2.3.r3: J12.2 coil A sink V
+U92.4 stuck low	-	S2.3.r3: J12.2 coil A sink V
+U92.4 stuck high	-	S2.3.r3: J12.2 coil A sink V
+U92.2 open	-	S2.3.r3: J12.2 coil A sink V
+U93 bridge 1-2	-	NOT SEEN
+U93 bridge 2-3	-	S2.3.r3: J12.7 coil B sink V
+U93 bridge 4-5	-	S2.6c: J12.7 coil B sink V
+U93.4 stuck low	-	S2.3.r3: J12.7 coil B sink V
+U93.4 stuck high	-	S2.6c: J12.7 coil B sink V
+U93.2 open	-	S2.3.r3: J12.7 coil B sink V
+U94 bridge 1-2	-	NOT SEEN
+U94 bridge 2-3	-	S2.3.r3: J12.7 coil B sink V
+U94 bridge 4-5	-	S2.3.r3: J12.7 coil B sink V
+U94.4 stuck low	-	S2.3.r3: J12.7 coil B sink V
+U94.4 stuck high	-	S2.3.r3: J12.7 coil B sink V
+U94.2 open	-	S2.3.r3: J12.7 coil B sink V
+Q1.3 stuck low	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (DIS+K+holdoff); CT latch -10 A (DIS+K+holdoff); LS split under (holdoff); LS split over (holdoff); LS span under (holdoff); LS span over (holdoff); HA split under (holdoff); HA split over (holdoff); HA span under (holdoff); HA span over (holdoff); HB split under (holdoff); HB split over (holdoff); HB span under (holdoff); HB span over (holdoff); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S2.0: TP49 DIS_A
+Q1.3 stuck high	-	S2.3.r2: TP49 DIS_A
+Q1.1 open	-	S2.3.r2: TP49 DIS_A
+Q4.3 stuck low	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (DIS+K+holdoff); CT latch -10 A (DIS+K+holdoff); LS split under (holdoff); LS split over (holdoff); LS span under (holdoff); LS span over (holdoff); HA split under (holdoff); HA split over (holdoff); HA span under (holdoff); HA span over (holdoff); HB split under (holdoff); HB split over (holdoff); HB span under (holdoff); HB span over (holdoff); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	S2.0: TP50 DIS_B
+Q4.3 stuck high	-	S2.3.r2: TP50 DIS_B
+Q4.1 open	-	S2.3.r2: TP50 DIS_B
+Q7.3 stuck low	LS split under (DIS+K); LS split over (DIS+K); LS span under (DIS+K); LS span over (DIS+K)	S2.LS_UV.a: TP49 DIS_A
+Q7.3 stuck high	-	S2.0: TP18 BIAS_BAD
+Q7.1 open	-	S2.0: TP18 BIAS_BAD
+Q8.3 stuck low	HA split under (DIS+K); HA split over (DIS+K); HA span under (DIS+K); HA span over (DIS+K)	S2.HA_UV.a: TP49 DIS_A
+Q8.3 stuck high	-	S2.0: TP18 BIAS_BAD
+Q8.1 open	-	S2.0: TP18 BIAS_BAD
+Q9.3 stuck low	HB split under (DIS+K); HB split over (DIS+K); HB span under (DIS+K); HB span over (DIS+K)	S2.HB_UV.a: TP49 DIS_A
+Q9.3 stuck high	-	S2.0: TP18 BIAS_BAD
+Q9.1 open	-	S2.0: TP18 BIAS_BAD
+Q10.3 stuck low	OCP 120 A in R5 (K); OVP 300 V bus (K); HOT5 4.3 V (K); CT +90 A (K); CT -90 A (K); CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff); LS split under (K); LS split over (K); LS span under (K); LS span over (K); HA split under (K); HA split over (K); HA span under (K); HA span over (K); HB split under (K); HB split over (K); HB span under (K); HB span over (K); FIELD_24 18 V (K); 3.3 V dip 2.7 V (K)	S1.1: J12.2 coil A sink V
+Q10.3 stuck high	-	S2.3.r3: J12.2 coil A sink V
+Q10.1 open	-	S2.3.r3: J12.2 coil A sink V
+Q11.3 stuck low	OCP 120 A in R5 (K); OVP 300 V bus (K); HOT5 4.3 V (K); CT +90 A (K); CT -90 A (K); CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff); LS split under (K); LS split over (K); LS span under (K); LS span over (K); HA split under (K); HA split over (K); HA span under (K); HA span over (K); HB split under (K); HB split over (K); HB span under (K); HB span over (K); FIELD_24 18 V (K); 3.3 V dip 2.7 V (K)	S1.1: J12.7 coil B sink V
+Q11.3 stuck high	-	S2.3.r3: J12.7 coil B sink V
+Q11.1 open	-	S2.3.r3: J12.7 coil B sink V
+R26 open	OVP 300 V bus (DIS+K)	S3.BUS: R30.1 VSENSE_IN - TP25
+R26 short	-	S3.BUS: R30.1 VSENSE_IN - TP25
+R27 open	OVP 300 V bus (DIS+K)	S3.BUS: R30.1 VSENSE_IN - TP25
+R27 short	-	S3.BUS: R30.1 VSENSE_IN - TP25
+R28 open	OVP 300 V bus (DIS+K)	S3.BUS: R30.1 VSENSE_IN - TP25
+R28 short	-	S3.BUS: R30.1 VSENSE_IN - TP25
+R29 open	OVP 300 V bus (DIS+K)	S3.BUS: R30.1 VSENSE_IN - TP25
+R29 short	-	S3.BUS: R30.1 VSENSE_IN - TP25
+R30 open	-	S2.OVPn.a: TP49 DIS_A
+R30 short	OVP 300 V bus (DIS+K)	S2.OVP.a: TP49 DIS_A
+R31 open	-	S2.0: TP19 BUS_FAULT
+R31 short	OCP 120 A in R5 (DIS+K); OVP 300 V bus (DIS+K)	S2.0: TP5 OCP_NODE - TP25
+R32 open	-	S2.0: TP19 BUS_FAULT
+R32 short	OCP 120 A in R5 (DIS+K)	S2.0: TP5 OCP_NODE - TP25
+R33 open	OCP 120 A in R5 (DIS+K)	S2.0: TP5 OCP_NODE - TP25
+R33 short	-	S2.0: TP19 BUS_FAULT
+R34 open	OCP 120 A in R5 (DIS+K)	S2.0: R35.1 OCP_THRESH - TP25
+R34 short	-	S2.0: TP19 BUS_FAULT
+R35 open	-	S2.0: TP19 BUS_FAULT
+R35 short	OCP 120 A in R5 (DIS+K)	S2.0: R35.1 OCP_THRESH - TP25
+R36 open	-	S2.0: TP19 BUS_FAULT
+R36 short	-	S2.0: R37.1 OVP_THRESH - TP25
+R37 open	-	S2.0: R37.1 OVP_THRESH - TP25
+R37 short	-	S2.0: TP19 BUS_FAULT
+R48 open	-	S2.0: TP19 BUS_FAULT
+R48 short	HOT5 4.3 V (DIS+K)	S2.0: R49.1 HOT5_SENSE - TP25
+R49 open	HOT5 4.3 V (DIS+K)	S2.0: R49.1 HOT5_SENSE - TP25
+R49 short	-	S2.0: TP19 BUS_FAULT
+R50 open	-	NOT SEEN
+R50 short	HOT5 4.3 V (DIS+K)	S2.HOT5.a: TP49 DIS_A
+R39 open	CT +90 A (DIS+K); CT -90 A (DIS+K); CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff)	S2.0: TP20 CT_MON
+R39 short	CT +90 A (DIS+K); CT -90 A (DIS+K); CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff)	S3.CTG+: TP20 CT_MON
+R40 open	-	S2.0: TP19 BUS_FAULT
+R40 short	-	S2.0: TP19 BUS_FAULT
+R41 open	-	S2.0: TP19 BUS_FAULT
+R41 short	-	S2.0: TP19 BUS_FAULT
+R42 open	CT +90 A (DIS+K); CT -90 A (DIS+K)	S2.0: TP20 CT_MON
+R42 short	-	S2.CTP.a: TP49 DIS_A
+R43 open	-	S2.0: TP19 BUS_FAULT
+R43 short	CT +90 A (DIS+K)	S2.CTP.a: TP49 DIS_A
+R44 open	CT +90 A (DIS+K)	S2.CTP.a: TP49 DIS_A
+R44 short	-	S2.0: TP19 BUS_FAULT
+R45 open	CT -90 A (DIS+K)	S2.CTN.a: TP49 DIS_A
+R45 short	-	S2.0: TP19 BUS_FAULT
+R46 open	-	S2.0: TP19 BUS_FAULT
+R46 short	CT -90 A (DIS+K)	S2.CTN.a: TP49 DIS_A
+R47 open	-	S2.0: TP20 CT_MON
+R47 short	-	S2.CTPn.a: TP49 DIS_A
+R189 open	-	S2.CTPn.a: J11.8 CT_ACTIVE
+R189 short	CT latch +10 A (K+holdoff)	S2.0: TP20 CT_MON
+R190 open	CT latch +10 A (K+holdoff)	S2.LATP.a: J11.8 CT_ACTIVE
+R190 short	-	S2.CTPn.a: J11.8 CT_ACTIVE
+R191 open	CT latch -10 A (K+holdoff)	S2.LATN.a: J11.8 CT_ACTIVE
+R191 short	-	S1.1: TP54 CT_CLEAN
+R192 open	-	S2.CTNn.a: J11.8 CT_ACTIVE
+R192 short	CT latch -10 A (K+holdoff)	S2.0: TP20 CT_MON
+R193 open	CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff)	S2.LATPn.a: TP54 CT_CLEAN
+R193 short	-	S2.LATP.a: J11.8 CT_ACTIVE
+D4 open	-	NOT SEEN
+D4 short	-	S2.0: TP19 BUS_FAULT
+D5 open	-	NOT SEEN
+D5 short	-	S2.0: TP19 BUS_FAULT
+D20 open	-	NOT SEEN
+D20 short	-	S1.1: TP54 CT_CLEAN
+D21 open	-	NOT SEEN
+D21 short	-	S1.1: TP54 CT_CLEAN
+R59 open	-	S2.0: TP18 BIAS_BAD
+R59 short	-	S2.0: TP18 BIAS_BAD
+R63 open	-	S2.0: TP18 BIAS_BAD
+R63 short	-	S2.0: TP18 BIAS_BAD
+R65 open	-	S2.0: TP18 BIAS_BAD
+R65 short	-	S2.0: TP18 BIAS_BAD
+R79 open	-	S2.0: TP18 BIAS_BAD
+R79 short	-	S2.0: TP18 BIAS_BAD
+R80 open	-	S2.0: TP18 BIAS_BAD
+R80 short	-	S2.0: TP18 BIAS_BAD
+R81 open	-	S2.0: TP18 BIAS_BAD
+R81 short	LS split under (DIS+K)	S2.LS_UV.a: TP49 DIS_A
+R82 open	LS split under (DIS+K)	S2.LS_UV.a: TP49 DIS_A
+R82 short	-	S2.0: TP18 BIAS_BAD
+R83 open	LS split over (DIS+K)	S2.LS_OV.a: TP49 DIS_A
+R83 short	-	S2.0: TP18 BIAS_BAD
+R84 open	-	S2.0: TP18 BIAS_BAD
+R84 short	LS split over (DIS+K)	S2.LS_OV.a: TP49 DIS_A
+R85 open	-	S2.0: TP18 BIAS_BAD
+R85 short	LS span under (DIS+K)	S2.LS_SUV.a: TP49 DIS_A
+R86 open	LS span under (DIS+K)	S2.LS_SUV.a: TP49 DIS_A
+R86 short	-	S2.0: TP18 BIAS_BAD
+R87 open	LS span over (DIS+K)	S2.LS_SOV.a: TP49 DIS_A
+R87 short	-	S2.0: TP18 BIAS_BAD
+R88 open	-	S2.0: TP18 BIAS_BAD
+R88 short	LS span over (DIS+K)	S2.LS_SOV.a: TP49 DIS_A
+R89 open	-	S2.0: TP18 BIAS_BAD
+R89 short	-	S2.0: TP18 BIAS_BAD
+R90 open	-	S2.0: TP18 BIAS_BAD
+R90 short	-	S2.0: TP18 BIAS_BAD
+R91 open	-	NOT SEEN
+R91 short	-	S2.0: TP18 BIAS_BAD
+D14 open	-	S2.0: TP18 BIAS_BAD
+D14 short	-	NOT SEEN
+R97 open	-	S2.0: TP18 BIAS_BAD
+R97 short	-	S2.0: TP18 BIAS_BAD
+R98 open	-	S2.0: TP18 BIAS_BAD
+R98 short	-	S2.0: TP18 BIAS_BAD
+R99 open	-	S2.0: TP18 BIAS_BAD
+R99 short	HA split under (DIS+K)	S2.HA_UV.a: TP49 DIS_A
+R100 open	HA split under (DIS+K)	S2.HA_UV.a: TP49 DIS_A
+R100 short	-	S2.0: TP18 BIAS_BAD
+R101 open	HA split over (DIS+K)	S2.HA_OV.a: TP49 DIS_A
+R101 short	-	S2.0: TP18 BIAS_BAD
+R102 open	-	S2.0: TP18 BIAS_BAD
+R102 short	HA split over (DIS+K)	S2.HA_OV.a: TP49 DIS_A
+R103 open	-	S2.0: TP18 BIAS_BAD
+R103 short	HA span under (DIS+K)	S2.HA_SUV.a: TP49 DIS_A
+R104 open	HA span under (DIS+K)	S2.HA_SUV.a: TP49 DIS_A
+R104 short	-	S2.0: TP18 BIAS_BAD
+R105 open	HA span over (DIS+K)	S2.HA_SOV.a: TP49 DIS_A
+R105 short	-	S2.0: TP18 BIAS_BAD
+R106 open	-	S2.0: TP18 BIAS_BAD
+R106 short	HA span over (DIS+K)	S2.HA_SOV.a: TP49 DIS_A
+R107 open	-	S2.0: TP18 BIAS_BAD
+R107 short	-	S2.0: TP18 BIAS_BAD
+R108 open	-	S2.0: TP18 BIAS_BAD
+R108 short	-	S2.0: TP18 BIAS_BAD
+R109 open	-	NOT SEEN
+R109 short	-	S2.0: TP18 BIAS_BAD
+D15 open	-	S2.0: TP18 BIAS_BAD
+D15 short	-	NOT SEEN
+R112 open	-	S2.0: TP18 BIAS_BAD
+R112 short	-	S2.0: TP18 BIAS_BAD
+R113 open	-	S2.0: TP18 BIAS_BAD
+R113 short	-	S2.0: TP18 BIAS_BAD
+R114 open	-	S2.0: TP18 BIAS_BAD
+R114 short	HB split under (DIS+K)	S2.HB_UV.a: TP49 DIS_A
+R115 open	HB split under (DIS+K)	S2.HB_UV.a: TP49 DIS_A
+R115 short	-	S2.0: TP18 BIAS_BAD
+R116 open	HB split over (DIS+K)	S2.HB_OV.a: TP49 DIS_A
+R116 short	-	S2.0: TP18 BIAS_BAD
+R117 open	-	S2.0: TP18 BIAS_BAD
+R117 short	HB split over (DIS+K)	S2.HB_OV.a: TP49 DIS_A
+R118 open	-	S2.0: TP18 BIAS_BAD
+R118 short	HB span under (DIS+K)	S2.HB_SUV.a: TP49 DIS_A
+R119 open	HB span under (DIS+K)	S2.HB_SUV.a: TP49 DIS_A
+R119 short	-	S2.0: TP18 BIAS_BAD
+R120 open	HB span over (DIS+K)	S2.HB_SOV.a: TP49 DIS_A
+R120 short	-	S2.0: TP18 BIAS_BAD
+R121 open	-	S2.0: TP18 BIAS_BAD
+R121 short	HB span over (DIS+K)	S2.HB_SOV.a: TP49 DIS_A
+R122 open	-	S2.0: TP18 BIAS_BAD
+R122 short	-	S2.0: TP18 BIAS_BAD
+R123 open	-	S2.0: TP18 BIAS_BAD
+R123 short	-	S2.0: TP18 BIAS_BAD
+R124 open	-	NOT SEEN
+R124 short	-	S2.0: TP18 BIAS_BAD
+D16 open	-	S2.0: TP18 BIAS_BAD
+D16 short	-	NOT SEEN
+R126 open	-	S1.1: TP18 BIAS_BAD
+R126 short	-	NOT SEEN
+R6 open	-	S2.3.r2: TP49 DIS_A
+R6 short	-	NOT SEEN
+R7 open	-	NOT SEEN
+R7 short	-	S2.3.r2: TP49 DIS_A
+R8 open	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (DIS+K+holdoff); CT latch -10 A (DIS+K+holdoff); LS split under (holdoff); LS split over (holdoff); LS span under (holdoff); LS span over (holdoff); HA split under (holdoff); HA split over (holdoff); HA span under (holdoff); HA span over (holdoff); HB split under (holdoff); HB split over (holdoff); HB span under (holdoff); HB span over (holdoff); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	NOT SEEN
+R8 short	-	S2.3.r2: TP49 DIS_A
+R14 open	-	S2.3.r2: TP50 DIS_B
+R14 short	-	NOT SEEN
+R15 open	-	NOT SEEN
+R15 short	-	S2.3.r2: TP50 DIS_B
+R16 open	OCP 120 A in R5 (DIS); OVP 300 V bus (DIS); HOT5 4.3 V (DIS); CT +90 A (DIS); CT -90 A (DIS); CT latch +10 A (DIS+K+holdoff); CT latch -10 A (DIS+K+holdoff); LS split under (holdoff); LS split over (holdoff); LS span under (holdoff); LS span over (holdoff); HA split under (holdoff); HA split over (holdoff); HA span under (holdoff); HA span over (holdoff); HB split under (holdoff); HB split over (holdoff); HB span under (holdoff); HB span over (holdoff); FIELD_24 18 V (DIS); 3.3 V dip 2.7 V (DIS)	NOT SEEN
+R16 short	-	S2.3.r2: TP50 DIS_B
+R73 open	-	NOT SEEN
+R73 short	-	S2.3.r2: TP49 DIS_A
+R76 open	-	NOT SEEN
+R76 short	-	S2.3.r2: TP50 DIS_B
+R151 open	-	NOT SEEN
+R151 short	-	S2.3.r2: TP49 DIS_A
+R152 open	-	NOT SEEN
+R152 short	-	S2.3.r2: TP49 DIS_A
+R155 open	-	NOT SEEN
+R155 short	-	S2.1: TP49 DIS_A
+R156 open	-	NOT SEEN
+R156 short	-	S2.4la: TP15 G_LA
+R157 open	-	NOT SEEN
+R157 short	-	S2.4hb: TP16 G_HB
+R158 open	-	NOT SEEN
+R158 short	-	S2.4lb: TP48 G_LB
+R170 open	-	NOT SEEN
+R170 short	-	S2.3.r3: J12.2 coil A sink V
+R171 open	-	NOT SEEN
+R171 short	-	S2.3.r3: J12.2 coil A sink V
+R172 open	-	S2.3.r3: J12.2 coil A sink V
+R172 short	-	NOT SEEN
+R173 open	-	S2.3.r3: J12.2 coil A sink V
+R173 short	-	NOT SEEN
+R174 open	-	NOT SEEN
+R174 short	-	S2.3.r3: J12.2 coil A sink V
+R175 open	-	S2.0: J11.9 OPEN_A_N
+R175 short	-	NOT SEEN
+R177 open	-	NOT SEEN
+R177 short	-	S2.3.r3: J12.7 coil B sink V
+R178 open	-	NOT SEEN
+R178 short	-	S2.3.r3: J12.7 coil B sink V
+R179 open	-	S2.3.r3: J12.7 coil B sink V
+R179 short	-	NOT SEEN
+R180 open	-	S2.3.r3: J12.7 coil B sink V
+R180 short	-	NOT SEEN
+R181 open	-	NOT SEEN
+R181 short	-	S2.3.r3: J12.7 coil B sink V
+R182 open	-	S2.0: J11.10 OPEN_B_N
+R182 short	-	NOT SEEN
+R185 open	-	S2.3.r2: TP49 DIS_A
+R185 short	FIELD_24 18 V (DIS+K)	S2.FLD.a: TP49 DIS_A
+R186 open	FIELD_24 18 V (DIS+K)	S2.FLD.a: TP49 DIS_A
+R186 short	-	S2.3.r2: TP49 DIS_A
+R187 open	-	S2.3.r2: TP49 DIS_A
+R187 short	-	NOT SEEN
+R188 open	FIELD_24 18 V (DIS+K)	NOT SEEN
+R188 short	-	S2.3.r2: TP49 DIS_A
+R194 open	-	S2.LATP.a: J11.8 CT_ACTIVE
+R194 short	-	NOT SEEN
+R195 open	-	S2.3.r3: J11.9 OPEN_A_N
+R195 short	-	NOT SEEN
+R196 open	-	S2.3.r3: J11.10 OPEN_B_N
+R196 short	-	NOT SEEN
+R198 open	-	NOT SEEN
+R198 short	-	S2.3.r2: TP49 DIS_A
+R199 open	-	NOT SEEN
+R199 short	-	S2.3.r3: J12.2 coil A sink V
+R200 open	-	NOT SEEN
+R200 short	-	S2.3.r3: J12.2 coil A sink V
+R201 open	-	NOT SEEN
+R201 short	-	S2.3.r3: J12.7 coil B sink V
+R202 open	-	NOT SEEN
+R202 short	-	S2.3.r3: J12.7 coil B sink V
+R5.3 open	OCP 120 A in R5 (DIS+K)	S2.0: TP5 OCP_NODE - TP25
+R5 bridge 2-3	OCP 120 A in R5 (DIS+K)	S2.KEL.a: TP5 OCP_NODE - TP25
+T1.3 open	-	S3.CTG+: TP20 CT_MON
+T1 bridge 3-4	CT +90 A (DIS+K); CT -90 A (DIS+K); CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff)	S3.CTG+: TP20 CT_MON
+C27 short	OVP 300 V bus (DIS+K)	S2.OVP.a: TP49 DIS_A
+C30 short	-	S2.0: TP19 BUS_FAULT
+C31 short	OCP 120 A in R5 (DIS+K)	S2.0: R35.1 OCP_THRESH - TP25
+C33 short	-	S2.0: TP19 BUS_FAULT
+C42 short	CT +90 A (DIS+K); CT -90 A (DIS+K); CT latch +10 A (K+holdoff); CT latch -10 A (K+holdoff)	S3.CTG+: TP20 CT_MON
+C66 short	-	S2.0: TP18 BIAS_BAD
+C67 short	LS split over (DIS+K)	S2.LS_OV.a: TP49 DIS_A
+C68 short	-	S2.0: TP18 BIAS_BAD
+C69 short	LS span over (DIS+K)	S2.LS_SOV.a: TP49 DIS_A
+C76 short	-	S2.0: TP18 BIAS_BAD
+C77 short	HA split over (DIS+K)	S2.HA_OV.a: TP49 DIS_A
+C78 short	-	S2.0: TP18 BIAS_BAD
+C79 short	HA span over (DIS+K)	S2.HA_SOV.a: TP49 DIS_A
+C83 short	-	S2.0: TP18 BIAS_BAD
+C84 short	HB split over (DIS+K)	S2.HB_OV.a: TP49 DIS_A
+C85 short	-	S2.0: TP18 BIAS_BAD
+C86 short	HB span over (DIS+K)	S2.HB_SOV.a: TP49 DIS_A

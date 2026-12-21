@@ -1,0 +1,14 @@
+U41	C75	CC0603KRX7R9BB104	straight	2.81	plus	1.9	minus	3.0
+U41	C104	UMK325AB7106KM-T	straight	7.09	plus	5.0	minus	4.8
+U41	C80	CC0603KRX7R9BB104	straight	36.52	plus	46.9	minus	37.7
+U41	C135	CC0603KRX7R9BB104	straight	36.94	plus	57.1	minus	37.8
+U41	C10	CC0805KRX7R9BB104	straight	32.86	plus	34.6	minus	57.8
+U42	C82	CC0603KRX7R9BB104	straight	2.82	plus	1.9	minus	4.9
+U42	C108	UMK325AB7106KM-T	straight	8.38	plus	6.7	minus	6.2
+U42	C87	CC0603KRX7R9BB104	straight	38.27	plus	54.5	minus	39.8
+U42	C139	CC0603KRX7R9BB104	straight	38.58	plus	58.4	minus	39.5
+U42	C17	CC0805KRX7R9BB104	straight	28.42	plus	58.0	minus	33.5
+U38	p_ha	nearest	C80 13.8	C135 24.1
+U39	p_hb	nearest	C87 10.1	C139 14.0
+U26	v24_raw	nearest	C98 17.3
+U26	v15_ls	nearest	C24 27.4	C99 31.0

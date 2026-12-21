@@ -1,0 +1,24 @@
+# Placement sites whose part may change. Frame is the CPL frame (mm, Y up); angle is the KiCad footprint angle.
+# rot.rs rechecks every row against section.kicad_pcb.
+designator	group	x_mm	y_mm	kicad_deg
+U71	u71	219.500000	-168.000000	180
+U15	buffer	103.095000	-53.145000	0
+U24	buffer	8.885000	-129.745000	0
+U40	buffer	13.675000	-129.745000	0
+U59	buffer	24.000000	-173.000000	0
+U66	buffer	16.000000	-166.000000	0
+U90	buffer	92.000000	-170.000000	90
+U91	buffer	97.500000	-170.000000	90
+U92	buffer	103.000000	-170.000000	90
+U93	buffer	108.500000	-170.000000	90
+U94	buffer	114.000000	-170.000000	90
+U95	buffer	82.000000	-154.100000	0
+R10	gate	62.600000	-12.600000	90
+R12	gate	44.600000	-12.600000	90
+R18	gate	4.500000	-12.600000	90
+R20	gate	22.500000	-12.600000	90
+U41	bias	56.500000	-66.200000	270
+U42	bias	10.200000	-61.200000	270
+U1	driver	80.000000	-51.000000	90
+U2	driver	33.000000	-51.000000	90
+T1	ct	135.000000	-110.000000	0

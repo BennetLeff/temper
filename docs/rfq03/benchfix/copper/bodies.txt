@@ -1,0 +1,14 @@
+shipped
+L1 body x 214.50..259.50 y 30.50..56.50
+pin centre 237.00,43.50 body centre 237.00,43.50
+C5	body gap 2.60 mm	to 25.5 mm base 2.35 mm	courtyard gap 0.26 mm
+C1	body gap 4.90 mm	to 25.5 mm base 4.65 mm	courtyard gap 2.46 mm
+C2	body gap 1.75 mm	to 25.5 mm base 1.75 mm	courtyard gap 0.91 mm
+RV1	body gap 5.50 mm	to 25.5 mm base 5.50 mm	courtyard gap 4.41 mm
+candidate
+L1 body x 214.50..259.50 y 28.25..53.25
+pin centre 237.00,40.75 body centre 237.00,40.75
+C5	body gap 5.85 mm	to 25.5 mm base 5.60 mm	courtyard gap 5.01 mm
+C1	body gap 2.65 mm	to 25.5 mm base 2.40 mm	courtyard gap 1.71 mm
+C2	body gap 1.75 mm	to 25.5 mm base 1.75 mm	courtyard gap 0.91 mm
+RV1	body gap 5.50 mm	to 25.5 mm base 5.50 mm	courtyard gap 4.41 mm

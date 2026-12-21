@@ -1,0 +1,54 @@
+pad	net	x_mm	y_mm	side	used_by
+C136.1	bias_ha.monitor-v5	47.270	96.735	front	U38 5 V, S2.0/S2.RIP
+C140.1	bias_hb.monitor-v5	1.670	92.635	front	U39 5 V, S2.0/S2.RIP
+R100.1	bias_ha.monitor-uv	58.350	114.385	front	S2.HA_UV
+R102.1	bias_ha.monitor-ov	50.850	112.135	front	S2.HA_OV
+R104.1	bias_ha.monitor-spanuv	50.850	114.385	front	S2.HA_SUV
+R106.1	bias_ha.monitor-spanov	62.100	112.135	front	S2.HA_SOV
+R112.1	bias_hb.monitor-ref	5.550	109.535	front	S2.HB_OV,S2.HB_SOV
+R115.1	bias_hb.monitor-uv	9.600	114.635	front	S2.HB_UV
+R117.1	bias_hb.monitor-ov	13.650	109.535	front	S2.HB_OV
+R119.1	bias_hb.monitor-spanuv	1.500	114.635	front	S2.HB_SUV
+R121.1	bias_hb.monitor-spanov	9.600	112.085	front	S2.HB_SOV
+R193.2	ct_post	113.463	136.250	front	S2.LATP/S2.LATN
+R30.1	vsense_in	118.300	68.395	front	S2.OVP,S2.0/S3.BUS
+R32.1	ref25	114.150	71.045	front	S2.0
+R35.1	ocp_thresh	114.150	73.695	front	S2.0
+R37.1	ovp_thresh	101.700	73.695	front	S2.0
+R49.1	hot5_uv_sense	101.700	71.045	front	S2.HOT5,S2.0
+R79.1	monitor_ls-ref	116.100	107.435	front	S2.LS_OV,S2.LS_SOV
+R82.1	monitor_ls-uv	112.500	111.635	front	S2.LS_UV
+R84.1	monitor_ls-ov	105.300	109.535	front	S2.LS_OV
+R86.1	monitor_ls-spanuv	105.300	111.635	front	S2.LS_SUV
+R88.1	monitor_ls-spanov	116.100	109.535	front	S2.LS_SOV
+R97.1	bias_ha.monitor-ref	62.100	109.885	front	S2.HA_OV,S2.HA_SOV
+TP10.1	n_hb	4.312	115.797	back	S2.HB_UV,S2.HB_SUV,readings
+TP11.1	p_hb	14.350	114.585	back	readings
+TP12.1	v15_selv	133.968	131.732	back	readings
+TP13.1	v3v3	54.983	129.962	back	S2.LATP
+TP14.1	g_ha	78.300	105.875	back	readings
+TP15.1	g_la	79.768	60.768	back	readings
+TP16.1	g_hb	56.155	132.175	back	readings
+TP17.1	permit_safe	44.300	132.900	back	readings
+TP18.1	bias_bad	14.439	130.267	back	readings
+TP19.1	bus_fault	35.172	133.595	back	readings
+TP2.1	n_ls	113.464	82.584	back	S2.LS_UV,S2.LS_SUV,readings
+TP20.1	ct_mon	23.800	134.565	back	S2.0/S3.CTG
+TP22.1	leg_ret	113.486	84.814	back	readings
+TP25.1	ocp_kelvin_p	117.225	73.695	back	S2.OCP,S2.HOT5,hot-side meter reference
+TP28.1	sw_a	62.487	49.900	front	readings
+TP3.1	v15_ls	107.470	92.095	front	readings
+TP30.1	sw_b	2.000	112.085	back	readings
+TP33.1	selv_gnd	60.744	130.287	back	S2.LATN
+TP4.1	v24_raw	101.900	87.500	front	readings
+TP48.1	g_lb	35.025	74.500	front	readings
+TP49.1	leg_a-driver_dis	81.950	60.300	back	DIS_A
+TP5.1	ocp_node	116.750	71.045	back	S2.OCP,S2.0/S2.KEL
+TP50.1	leg_b-driver_dis	29.100	61.400	back	DIS_B
+TP54.1	ct_clean	91.500	152.000	front	readings
+TP56.1	selv_gnd	211.650	168.750	front	readings
+TP6.1	hot5	116.382	63.577	front	S2.OVP,readings
+TP7.1	bus_fault_hot	120.235	54.695	back	readings
+TP8.1	n_ha	64.800	50.000	front	S2.HA_UV,S2.HA_SUV,readings
+TP9.1	p_ha	56.107	90.932	front	readings
+U70.1	obs_15	161.000	148.000	front	orientation, stage 0

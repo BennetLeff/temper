@@ -1,0 +1,3 @@
+state	ohm	vbus_peak_max	i_max	trip_frac_nom
+cold	10	185.061	17.4275	0
+hot	0.2	300.982	143.39	0.236111

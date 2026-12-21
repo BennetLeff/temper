@@ -1,0 +1,12 @@
+# Open items on the reference board e1096a63. id<TAB>verdict, written from the findings, not generated.
+L1-py	MISFIT
+L1-drill	MISFIT
+RV1-offset	MISFIT
+Q-drill	MARGINAL
+J1-drill	MARGINAL
+J6-drill	MARGINAL
+J12-drill	MARGINAL
+U70-drill	MARGINAL
+PS1-drill	MARGINAL
+PS2-drill	MARGINAL
+PS2-extra	UNVERIFIED

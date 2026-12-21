@@ -1,0 +1,11 @@
+kind	value	reason
+mpn	R24C2T25-R	different module: 3 kVAC, total output 18-25 V, 2 W; board needs the /R reinforced part
+lcsc	C22466894	JLC record for R24C2T25-R
+lcsc	C9900245652	maker shown as JLCPCB Assembly, not traceable to RECOM
+mpn	CST3015-200ED	1:200 current transformer
+lcsc	C50132500	JLC record for CST3015-200ED (1:200)
+mpn	CST3015-300ED	1:300 current transformer
+lcsc	C9900254294	JLC record for CST3015-300ED
+mpn	CST3015-400ED	1:400 current transformer
+lcsc	C52149623	JLC record for CST3015-400ED
+lcsc	C19829662	TECH PUBLIC part with the TI buffer MPN text

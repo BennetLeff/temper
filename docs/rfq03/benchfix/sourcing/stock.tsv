@@ -1,0 +1,19 @@
+# Read 2026-12-21. Five boards. need = 5*per_board + spare; spare: chip max(10, 10%), part max(2, 10%), fuse 5.
+# confirmed = stock a distributor page showed as its own. lead = anything else; not stock.
+line	designators	mpn	class	need	confirmed	confirmed_at	status	lead_or_note
+gate (preferred)	R10 R12 R18 R20	CRCW12063R90FKEAHP	chip	30	118	JLC C2095781; LCSC 115	OK	DigiKey only 17
+gate (fallback)	R10 R12 R18 R20	ESR18EZPF3R90	chip	30	4562	JLC C6040138; LCSC 4560	OK	DigiKey marks it Not For New Designs
+gate (fallback)	R10 R12 R18 R20	CRCW12063R90JNEAHP	chip	30	5688	DigiKey search page	OK	JLC and LCSC 0
+U71 (preferred)	U71	AMC3311DWER	part	7	0	DigiKey, JLC, LCSC own all 0	SHORT	LCSC other supplier 2000, 5-7 business days (unverified seller); DigiKey 1984 expected 2027-03-15
+U71 (fallback)	U71	AMC3311QDWERQ1	part	7	0	DigiKey, JLC, LCSC own all 0	SHORT	DigiKey 933 expected 2027-01-21; LCSC other supplier 50, 14-17 business days
+buffers (preferred)	U15 U24 U40 U59 U66 U90 U91 U92 U93 U94 U95	SN74LVC1G17DBVR	part	61	0	DigiKey, JLC, LCSC own all 0	SHORT	LCSC other supplier 82450, 3-5 business days (unverified seller); DigiKey 3000 expected 2027-01-25
+buffers (fallback)	U15 U24 U40 U59 U66 U90 U91 U92 U93 U94 U95	SN74LVC1G17DBVT	part	61	75167	DigiKey 296-26599-1-ND	OK	JLC and LCSC own 0
+driver	U1 U2	UCC21550BDWKR	part	12	1668	DigiKey	OK	no JLC code in BOM: global sourcing or consignment
+bias	U41 U42	R24C2T25/R-R	part	12	1143	DigiKey	OK	no JLC code in BOM; DigiKey also shows factory stock 750
+CT	T1	CST3015-100ED	part	7	-	not shown	NOT-CHECKED	Coilcraft page refused (403); DigiKey has no result; earlier 210 figure not rechecked
+Schottky	D6 D7 D8 D9	PMEG6030EP,115	chip	30	116793	DigiKey	OK	JLC only 4
+7k68	R83 R101 R116	RT0603BRD077K68L	chip	25	5958	DigiKey	OK	JLC only 11
+opto	U36	VOL628A-3X001T	part	7	10564	DigiKey	OK	JLC 0
+73k3	R175 R182 R187	AC2010FK-073K3L	chip	25	34	JLC C230632; LCSC 20	OK	thin: order early
+J1	J1	1711725	part	7	1320	DigiKey; LCSC 4902	OK	-
+F1 cartridge	F1	KLDR015.TXP	fuse	10	1604	DigiKey F5898-ND	OK	confirm each vs pack of 10 before ordering

@@ -1,0 +1,35 @@
+group_left_out	trip_hiding_faults_then_missed	example
+S1.	0	-
+S2.0	0	-
+S2.1	0	-
+S2.2	0	-
+S2.3	0	-
+S2.4	0	-
+S2.5	0	-
+S2.6	0	-
+S2.7	0	-
+S2.OCP	4	U6.1 stuck high
+S2.OVP	4	U7.1 stuck high
+S2.HOT5	8	U8 bridge 5-6
+S2.LS_UV	4	U29.6 open
+S2.LS_OV	5	U29.4 open
+S2.LS_SUV	5	U29 bridge 8-9
+S2.LS_SOV	6	U29 bridge 10-11
+S2.HA_UV	4	U30.6 open
+S2.HA_OV	5	U30.4 open
+S2.HA_SUV	5	U30 bridge 8-9
+S2.HA_SOV	6	U30 bridge 10-11
+S2.HB_UV	4	U31.6 open
+S2.HB_OV	5	U31.4 open
+S2.HB_SUV	5	U31 bridge 8-9
+S2.HB_SOV	6	U31 bridge 10-11
+S2.CTP	9	U10 bridge 1-2
+S2.CTN	8	U11 bridge 1-2
+S2.FLD	8	U82 bridge 3-4
+S2.DIP	1	U84.6 open
+S2.KEL	1	R5 bridge 2-3
+S2.LAT	0	-
+S3.BUS	4	R26 open
+S3.CTG	0	-
+S3.LAT	0	-
+S3.	7	R26 open

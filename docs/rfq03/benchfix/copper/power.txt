@@ -1,0 +1,8 @@
+shipped
+l_filt	L1.4->J14.1	R 7.208 mohm	passage 2.8 mm	at L1 4.0 mm
+n_filt	L1.3->BR1.3	R 8.494 mohm	passage 2.8 mm	at L1 8.4 mm
+windings	smallest same-layer copper gap, {l_f,l_filt} to {ac_n_in,n_filt}, whole board: 3.200 mm
+candidate
+l_filt	L1.4->J14.1	R 6.960 mohm	passage 2.8 mm	at L1 4.0 mm
+n_filt	L1.3->BR1.3	R 8.281 mohm	passage 2.8 mm	at L1 8.4 mm
+windings	smallest same-layer copper gap, {l_f,l_filt} to {ac_n_in,n_filt}, whole board: 3.200 mm
