@@ -1,0 +1,43 @@
+U16 open after 1 ms. Ground is n_ls. Only slow bias redistribution is represented.
+.include case.inc
+Vspan v15 0 {span}
+Vset clamp 0 2.0088
+Ven enable 0 pulse(1 0 1m 1u 1u 20 40)
+S16 k clamp enable 0 closed
+.model closed SW(Ron=0.001 Roff=1e12 Vt=0.5 Vh=0.05)
+* k combines leg_ret and ocp_kelvin_p at zero bridge current.
+R72 v15 k 4990
+R75 v15 k 4990
+Rfb k 0 16200
+Ruv k 0 14420
+Rov k 0 17680
+* Both outputs disabled and held at n_ls for the entire run.
+R13 k 0 10000
+R21 k 0 10000
+R52 k a 0.70
+R56 k b 0.70
+C127 a 0 220u
+C129 b 0 220u
+* 2 x (20 uF + 2 uF + 0.4 uF) nameplate plus C25 and C48.
+Csplit k 0 44.8u
+Cin v15 k 0.2u
+Cout hot k 11.6u
+* U3 surrogate with pass resistance and limited current. No reverse conduction.
+Bpass v15 hot I={pop*max(0,min(0.1,min((5-v(hot,k))*10,v(v15,hot)/ron)))}
+* U4 high side. Piecewise load, soft transition around falling supply threshold.
+B4 hot k I={pop*max(0,min(1,(v(hot,k)-uv+0.025)/0.05))*(0.006+0.0011*max(0,min(1,(v(hot,k)-3.3)/1.7)))}
+* Other HOT5 loads grouped as 3.0 mA at 5 V or zero. No U3 ground current.
+Bother hot k I={pop*rest*max(0,v(hot,k))/5}
+Roff hot k 1G
+.nodeset v(k)=2.0088 v(a)=2.0088 v(b)=2.0088 v(hot)={2.0088+pop*4.999}
+.options method=gear reltol=1e-5 abstol=1e-10 vntol=1e-7
+.tran 10u {stop} 0 {step}
+.control
+set wr_singlescale
+set numdgt=10
+run
+let vhot=v(hot)-v(k)
+wrdata trace.dat v(k) v(a) v(b) vhot
+quit
+.endc
+.end

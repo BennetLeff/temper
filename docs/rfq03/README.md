@@ -1,10 +1,12 @@
-# Temper RFQ 03 decision log · U27–U888
+# Temper RFQ 03 decision log · U27–U894
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
 **Review started 16 December 2026 Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
+
+**21 December 2026 · [U71 sourcing and fault review](benchsource/README.md) · U889–U894.** Keep U888 unchanged and on hold. The alternate U71 has a different JLC rotation. Omitting it can falsely indicate an absent bus. The [U16 open model](benchsource/Fault.md) exceeds 16 V with sustained 19 V bias. PS2, allocation, supplier preview and protection remain unresolved.
 
 **21 December 2026 · [Bench 1 assembly candidate](benchparts/README.md) · U883–U888.** Keep all submissions, purchases and power on hold. The [220 µF, 16 V review](benchparts/Engineering.md) preserves the unit artwork and passes the modeled loop screen. Eight [sourcing exceptions](benchparts/assembly/Sourcing-8.csv), the [supplier preview](benchparts/assembly/Review.svg), PS2, J1, protection, active faults and thermal checks remain open.
 
@@ -1046,6 +1048,12 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U886 · Check the inlet reversal | [J1 position table](benchparts/assembly/J1.tsv) moves entry to Y 2.2 mm and exchanges terminals. | Trial fit only. Keep line on PCB pad 1. Resolve protection and PS2 before deciding on new copper. |
 | U887 · Reduce sourcing exceptions | [Eleven changes](benchparts/parts.patch) include the split caps, four snubbers and three mirror loads. [Eight exceptions](benchparts/assembly/Sourcing-8.csv) affect 25 placements. | Confirm pulse duty, field heating and genuine allocation. Keep one complete build. |
 | U888 · Rebuild the full candidate | [Offline replay](benchparts/README.md) checks resolved sources, raw nets, 461 placements, unchanged bare archive and ten negative controls. | [Review 22 flagged placements](benchparts/assembly/Review.svg) with the supplier when authorized. No submission or purchase. |
+| U889 · Track two U71 options | [JLC and Mouser](benchsource/evidence/Stock.tsv) showed no allocatable stock for either TI part. [Distributor forecasts](benchsource/README.md) differ. | Require traceable allocation for five plus attrition before choosing a build. |
+| U890 · Fit the alternative | [Each numbered pad](benchsource/Pins.tsv) agrees at 180° for C22441843 and 90° for C22441844. Reusing 180° for Q1 misses by up to 9.325 mm. | Keep alternate approval, source, BOM, placement and supplier verification together. |
+| U891 · Reject the U71 omission | [Observer network](benchsource/Checks.tsv) can hold J11.11 low and TP53 high with U71 absent. | Preserve the full assembly. Never infer discharge from this status alone. |
+| U892 · Check parts at risk | [C3000595](benchsource/Variants.tsv) fits the three 2010 positions. C19829662 uses another maker despite the TI part string. | Keep the resistor as a candidate. Require verified TI buffer allocation. |
+| U893 · Check the active split fault | [U16 open](benchsource/Fault.md) reaches 14.38 V at 17 V span and 16.37 V in the sustained 19 V stress model. | Bound actual span, undervoltage behavior and bias interruption before relying on the 16 V parts. |
+| U894 · Check current-path claims | [R5 and F1](benchsource/README.md) retain a 0.30 mm sense land shortfall and unresolved overload coordination. | No fuse change or powered test release. |
 
 ## Revision identities
 

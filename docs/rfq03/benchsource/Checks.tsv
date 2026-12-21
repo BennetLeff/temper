@@ -1,0 +1,15 @@
+Case	Quantity	Result	Unit
+170 V	U71 nominal divider	0.960452	V
+170 V	U71 divider +1% bottom -1% top	0.979743	V
+280 V	U71 nominal divider	1.581921	V
+280 V	U71 divider +1% bottom -1% top	1.613695	V
+U71 absent	maximum ideal U72 plus	0.595082	V
+U71 absent	ideal U72 minus	3.300000	V
+U71 absent	ideal TP53	3.300000	V
+R5.2	shortfall from Vishay e	0.300000	mm
+R5.3	shortfall from Vishay e	0.300000	mm
+R5	force land gap	1.660000	mm
+108 V, 1500 W total	line current at PF 0.95	14.619883	A RMS
+108 V, 1600 W total	line current at PF 0.95	15.594542	A RMS
+120 V, 1500 W total	line current at PF 0.95	13.157895	A RMS
+120 V, 1600 W total	line current at PF 0.95	14.035088	A RMS

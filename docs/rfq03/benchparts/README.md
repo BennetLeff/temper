@@ -1,5 +1,7 @@
 # Bench 1 · split-rail and assembly review · U883–U888
 
+**Follow-up** · [U889–U894](../benchsource/README.md) evaluates Q1 placement, the proposed U71 omission and active split fault. The U888 archive remains unchanged.
+
 **21 December 2026 · HOLD all purchases and submissions, including PS2.** This is a local candidate for the 290 × 190 mm Bench 1 board. [Read the restrictions](HOLD.md) before opening the [internal packet](Temper-Bench1-Parts-HOLD.zip). The supplier preview and mechanical checks have not taken place. No authorization for manufacture, connection or power.
 
 ## Decision
@@ -20,7 +22,7 @@ These three MPNs are proposed changes to the internal BOM. The supplier has no s
 
 | Open group | Evidence and next decision |
 |---|---|
-| U71 | [TI AMC3311DWER](https://www.ti.com/product/AMC3311/part-details/AMC3311DWER) shows out of stock. TI lists AMC3311DWER.A as identical. JLC C22441843 and Mouser show zero. Require traceable allocation for at least five. Do not rely on older [DigiKey results](https://www.digikey.com/en/products/detail/texas-instruments/AMC3311DWER/22106890) or substitute the automotive version. |
+| U71 | [TI AMC3311DWER](https://www.ti.com/product/AMC3311/part-details/AMC3311DWER) shows out of stock. TI lists AMC3311DWER.A as identical. JLC C22441843 and Mouser show zero. Require traceable allocation for at least five. Do not rely on older [DigiKey results](https://www.digikey.com/en/products/detail/texas-instruments/AMC3311DWER/22106890) or substitute Q1 without the [separate placement review](../benchsource/README.md) and approval. |
 | T1 | Confirm [Coilcraft CST3015-100ED](https://www.coilcraft.com/en-us/products/transformers/power-transformers/current-sensing/cst3015/cst3015-100e/) 1:100, packing and quantity. Reject the 1:200 listing C50132500. Check the body center at (135, −110) mm in CPL coordinates, 1.10 mm from the pad-box midpoint. |
 | U41/U42 | Mouser 919-R24C2T25/R-R showed 848. Require RECOM R24C2T25/R-R, not the unverified maker on C9900245652 or the other suffix on C22466894. |
 | U1/U2 | Mouser 595-UCC21550BDWKR showed 114. Keep the DWK package. |
