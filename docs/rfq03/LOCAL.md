@@ -1,6 +1,8 @@
-# RFQ 03 local review · through U894
+# RFQ 03 local review · through U897
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
+
+**21 December 2026 · [Supplier recheck](benchsource/Supply.md) · U895–U897.** Six of eight lines have direct leads. U71 and the buffers have third-party offers requiring traceability and assembly acceptance. Keep the full build on hold. The original BOM, placement file and copper remain unchanged.
 
 **21 December 2026 · [U71 sourcing and fault review](benchsource/README.md) · U889–U894.** Keep U888 unchanged and on hold. The alternate U71 has a different JLC rotation. Omitting it can falsely indicate an absent bus. The [U16 open model](benchsource/Fault.md) exceeds 16 V with sustained 19 V bias. PS2, allocation, supplier preview and protection remain unresolved.
 

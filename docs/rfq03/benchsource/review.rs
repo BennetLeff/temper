@@ -34,6 +34,7 @@ fn rows(path: &str) -> Vec<Vec<String>> {
 fn val(s: &str) -> f64 {
     s.trim_end_matches("mm").parse().unwrap()
 }
+mod supply;
 fn main() {
     let pads = rows("Pad-map.csv");
     let cpl = rows("Full-CPL.csv");
@@ -294,5 +295,6 @@ fn main() {
         }
     }
     fs::write("Checks.tsv", s).unwrap();
+    supply::verify(&bom, &cpl, &pads);
     println!("Checked U71 signal path, dual-source lands, R5, U16 and F1. U888 unchanged.");
 }

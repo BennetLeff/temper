@@ -1,4 +1,6 @@
-# Bench 1 · U71 sourcing and fault review · U889–U894
+# Bench 1 · U71 sourcing and fault review · U889–U897
+
+**Latest availability** · [U895–U897 live supplier recheck](Supply.md) supersedes earlier inventory and dates. It includes [eight sourcing lines](Sourcing.tsv) and [eleven buffer placement comparisons](Buffers.tsv).
 
 **21 December 2026 · Keep the complete build on hold.** Retain the [U888 assembly candidate](../benchparts/README.md) unchanged. The automotive U71 is a viable option for engineering review. It requires a different JLC rotation. Omitting U71 can report both a low bus indication and a high diagnostic line on an energized observer supply. Reject that configuration for powered bus characterization.
 
@@ -6,14 +8,9 @@ The results apply to the separate rectangular U858 PCB, SHA-256 `e1096a6371bdfbc
 
 ## U889 · U71 sourcing decision
 
-Five boards need five U71 parts before attrition. TI’s public pages and the [JLC and Mouser snapshots](evidence/Stock.tsv) showed zero available for both codes. Indexed US distributor pages showed the following inbound estimates. The DigiKey pages were one to two months old, and the Mouser pages about two weeks old. **No date represents allocation.** The live DigiKey API was unavailable.
+Five boards need five U71 parts before attrition. The original [JLC and Mouser snapshots](evidence/Stock.tsv) showed zero available for both codes. See [the later storefront observations](Supply.md) for current leads, including offers from other sellers listed separately from LCSC inventory.
 
-| Orderable TI part | JLC | Earliest indexed DigiKey receipt | Earliest indexed Mouser receipt |
-|---|---|---|---|
-| [AMC3311DWER](https://www.ti.com/product/AMC3311/part-details/AMC3311DWER) | C22441843 | [22 Mar 2027](https://www.digikey.com/en/products/detail/texas-instruments/AMC3311DWER/22106890) | [4 Feb 2027](https://www.mouser.com/en/ProductDetail/Texas-Instruments/AMC3311DWER?qs=ST9lo4GX8V0j5YSwZype2w%3D%3D) |
-| [AMC3311QDWERQ1](https://www.ti.com/product/AMC3311-Q1/part-details/AMC3311QDWERQ1) | C22441844 | [18 Jan 2027](https://www.digikey.com/en/products/detail/texas-instruments/AMC3311QDWERQ1/22106879) | [15 Feb 2027](https://www.mouser.com/en/ProductDetail/Texas-Instruments/AMC3311QDWERQ1?qs=HoCaDK9Nz5fMsJCBiktH8Q%3D%3D) |
-
-At a future release, compare dated, traceable allocations for both exact MPNs. Ask for the net quantity after existing orders, lot traceability, compatible reel or cut-tape format, attrition and arrival at the assembly line. Prefer the existing commercial part if timing is comparable. For an earlier Q1 allocation, review the electrical and isolation evidence, revise the source, BOM and CPL together, and verify the assigned supplier footprint before approving the full build. No supplier may swap parts independently. Keep the [eight exceptions](../benchparts/assembly/Sourcing-8.csv) open. A [Coilcraft CST3015-100ED catalog entry](https://www.coilcraft.com/en-us/products/transformers/power-transformers/current-sensing/cst3015/cst3015-100e/) does not establish deliverable quantity for T1.
+At a future release, compare dated, traceable allocations for both exact MPNs. Ask for the net quantity after existing orders, lot traceability, compatible reel or cut-tape format, attrition and arrival at the assembly line. Prefer the existing commercial part if timing is comparable. For an earlier Q1 allocation, review the electrical and isolation evidence, revise the source, BOM and CPL together, and verify the assigned supplier footprint before approving the full build. No supplier may swap parts independently. Keep the [eight exceptions](../benchparts/assembly/Sourcing-8.csv) open.
 
 ## U890 · Same pin functions, different rotation
 
@@ -39,7 +36,7 @@ The frozen pad map shows no direct path from U71 outputs to the enable logic. U7
 ## U892 · Thin inventory
 
 - R175/R182/R187 need 15 parts before attrition. Yageo AC2010FK-073K3L C230632 showed 34. [FOJAN FRC2010F3301TS C3000595](https://www.lcsc.com/product-detail/C3000595.html) showed 114,280 at JLC. The listed 2010 package, 3.3 kΩ ±1%, 750 mW and 200 V element limit match this screen. Both records have the same numbered land centers and sizes. Keep the original 0° at each site if approved. Check temperature derating, pulse specifications, qualification and the [field-load assumptions](../benchparts/Engineering.md) before substitution.
-- Eleven TI SN74LVC1G17DBVR per board require 55. [TI](https://www.ti.com/product/SN74LVC1G17/part-details/SN74LVC1G17DBVR) and JLC C7836 showed zero. The [LCSC catalog](https://www.lcsc.com/product-detail/C7836.html) confirms identity but yielded no reliable current quantity. Mouser showed 95 on 20 December UTC. C19829662 is TECH PUBLIC despite the same MPN text. Reject it as an exact TI match. TI DBVT and DBVRG4 also showed zero at JLC.
+- Eleven TI SN74LVC1G17DBVR per board require 55. [TI](https://www.ti.com/product/SN74LVC1G17/part-details/SN74LVC1G17DBVR) and JLC C7836 showed zero. The [later buffer review](Supply.md) supersedes the earlier 95-unit Mouser count. C19829662 is TECH PUBLIC despite the same MPN text. Reject it as an exact TI match.
 
 ## U893 · U16 open
 
@@ -55,7 +52,7 @@ Keep F1 uninstalled. A [KLDR015.TXP time-delay fuse, pp. 3–4](https://www.litt
 
 Run from this directory. The [input manifest](inputs.sha256) pins the U888 archive and the model and supplier inputs. The tests never modify the upstream packet.
 
-- `bash check.sh --tables` rebuilds [Checks.tsv](Checks.tsv), [Pins.tsv](Pins.tsv) and [Variants.tsv](Variants.tsv) and rejects eleven mutations of working copies. The fault outputs are hash checked in this mode.
+- `bash check.sh --tables` rebuilds [Checks.tsv](Checks.tsv), [Pins.tsv](Pins.tsv), [Variants.tsv](Variants.tsv), [Sourcing.tsv](Sourcing.tsv) and [Buffers.tsv](Buffers.tsv) and rejects seventeen mutations of working copies. The fault outputs are hash checked in this mode.
 - `bash check.sh --spice` also regenerates [Fault.tsv](Fault.tsv) and [Fault.svg](Fault.svg) with ngspice 45.2.
 - `bash check.sh --archive` adds the upstream U888 archive replay including the saved KiCad reports. No fresh DRC is claimed.
 

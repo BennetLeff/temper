@@ -1,10 +1,12 @@
-# Temper RFQ 03 decision log · U27–U894
+# Temper RFQ 03 decision log · U27–U897
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
 **Review started 16 December 2026 Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
+
+**21 December 2026 · [Supplier recheck](benchsource/Supply.md) · U895–U897.** Six of eight lines have direct leads. U71 and the buffers have third-party offers requiring traceability and assembly acceptance. Keep the full build on hold. The original BOM, placement file and copper remain unchanged.
 
 **21 December 2026 · [U71 sourcing and fault review](benchsource/README.md) · U889–U894.** Keep U888 unchanged and on hold. The alternate U71 has a different JLC rotation. Omitting it can falsely indicate an absent bus. The [U16 open model](benchsource/Fault.md) exceeds 16 V with sustained 19 V bias. PS2, allocation, supplier preview and protection remain unresolved.
 
@@ -1054,6 +1056,9 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U892 · Check parts at risk | [C3000595](benchsource/Variants.tsv) fits the three 2010 positions. C19829662 uses another maker despite the TI part string. | Keep the resistor as a candidate. Require verified TI buffer allocation. |
 | U893 · Check the active split fault | [U16 open](benchsource/Fault.md) reaches 14.38 V at 17 V span and 16.37 V in the sustained 19 V stress model. | Bound actual span, undervoltage behavior and bias interruption before relying on the 16 V parts. |
 | U894 · Check current-path claims | [R5 and F1](benchsource/README.md) retain a 0.30 mm sense land shortfall and unresolved overload coordination. | No fuse change or powered test release. |
+| U895 · Recheck U71 | [Live distributor pages](benchsource/Supply.md) supersede indexed dates. A third-party listing shows 2,000 commercial parts with 5–7 business days to LCSC. | Verify seller, traceability, lot format, allocation and JLC acceptance. No house stock assumed. |
+| U896 · Check all eleven buffers | Mouser showed five against 55 required. [TI DBVT](benchsource/Buffers.tsv) uses a different JLC angle at all eleven sites. | Preserve C7836 as drawn. Require a coordinated assembly change and preview for C2862344. |
+| U897 · Reconcile eight shortages | [Six direct leads](benchsource/Sourcing.tsv) cover five boards before losses. Coilcraft lists 210 units but small quantities off-reel. | Confirm handling, whole-line quantities and packaging. No inventory pooled or reserved. |
 
 ## Revision identities
 
