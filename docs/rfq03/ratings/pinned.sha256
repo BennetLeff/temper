@@ -1,0 +1,9 @@
+43b005d8da6c20c96c3ad43109ed5ab6a8cbfec8c2cba293f54ac818d5b37676  ../benchfull/Temper-Bench1-Full-HOLD.zip
+9770cb8c8779455523ad30125785d52c03f2f3326f2767987a68c07145c2d77b  ../benchfull/assembly/Full-inventory.csv
+59f420a7807ef15592fb79338f7e0b4b14306927bd9d41587592b37a31b320d7  ../benchfull/assembly/Full-CPL.csv
+bc29523dccc144d977ace7de3787e1a8253d488e592451f703d3fa7279f2e694  ../benchfull/assembly/Full-BOM.csv
+5fb18c4f2453c17f11fb52215e4f69c5965056186f666e8894a72ce6118c75d2  ../benchfull/assembly/Pad-map.csv
+ef3341678b760f3b172065bf3ac4be232d7d1aca42dad546ffaf1bed798d28aa  ../benchfull/assembly/Extras.csv
+d6a6d1065571151c9707dc34b3ac49524fde0e20164e2fc205ea6d3b4f6db664  ../benchfull/evidence/resolved.tsv
+0643c01437573164d8db82349166ae91d1421c6840f47c78bbfc5e30e45e5c42  ../benchdfm/mapping.rs
+c2e7c8ccb80d2bdc3bd9feacd89913e22f9d57d5f6a178cadc9e73d0c906122c  ../benchfull/assembly/Top-review.gtp

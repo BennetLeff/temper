@@ -1,10 +1,12 @@
-# Temper RFQ 03 decision log · U27–U876
+# Temper RFQ 03 decision log · U27–U882
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
 **Review started 16 December 2026 Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
+
+**21 December 2026 · [Bench 1 component limits](ratings/README.md) · U877–U882.** Continue the hold on orders, uploads and power. Resolve [J1 wiring, F1 protection and L1 duty](ratings/Inlet.md) for the intended 15–20 A input. C126–C129 pass the nominal DC check, but an open split regulator with sustained bias can exceed 6.3 V in the resistor model. The U876 assembly archive is unchanged.
 
 **21 December 2026 · [Bench 1 full assembly correction](benchfull/README.md) · U871–U876.** Hold all submissions and purchases, including PS2. The old regulator selection and placement files are withdrawn. Review only the [full assembly packet](benchfull/Temper-Bench1-Full-HOLD.zip). All 461 SMT references are included. Four MIC5233s replace the overvolted enable inputs and 78 rotations change. Eleven lines need sourcing, 22 angles lack a numbered-pad fit, and U3 needs thermal qualification. The [controller, UI and firmware review](benchfull/System.md) records a separate 5% pan-detection failure. No board connection or power release.
 
@@ -1030,6 +1032,12 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U874 · Keep fabrication files fixed | [Assembly disposition](benchfull/HOLD.md) retains the same bare ZIP and full paste. | Include tooling rails and require qualified THT and through-hole reflow. |
 | U875 · Preserve companion order files | [Three-job quotation](benchfull/companion/Temper-RFQ03-QUOTE-ONLY.zip) and [contact checks](benchfull/Ports.tsv) are archived. | Hold controller U21, process review and physical interfaces. Never attach stage15b. |
 | U876 · Separate normal and fault shutdown | [Host experiment](benchfull/System.md) catches absent estimator evidence at the application's 5% request, pending demand across reset and gate-first shutdown. | Retain the existing fault path. No target change or power release. |
+| U877 · Check inlet recognition | [J1 approval and demand](ratings/Inlet.md) give 15 A cULus B against 15.79 A at 1,800 W input, 120 V, PF 0.95. | Establish the applicable rating or revise the inlet. No 20 A substitution accepted. |
+| U878 · Check access beside RV1 | [Plan view](ratings/Entry.svg) leaves 3.70 mm from the model entry to a centered maximum MOV projection. | Check production leads, insertion and the actual wire bend before assembly. |
+| U879 · Coordinate fuse and choke | [KLDR025 and both clips](ratings/Inlet.md) do not enforce the 20 A L1 rating. | Resolve holder qualification, let-through, overload and actual choke temperature. |
+| U880 · Review signal and gate parts | [U36 and D6–D9](ratings/README.md) have plausible nominal drive. [Paste readback](ratings/Apertures.tsv) flags diode volume for review. | Verify detection timing, repeated pulse stress and joint geometry. |
+| U881 · Check split failure | [C126–C129 calculations](ratings/Stress.tsv) give 2.009 V nominal and 6.94 or 8.64 V with an open regulator in the sustained-bias resistor model. | Establish fault containment and branch ripple before release. |
+| U882 · Check shunt and terminations | [R5 derating](ratings/README.md) leaves 8.16 mW in the assumed 28 A, 90 °C case before drift. [Eight stud sites](ratings/Studs.tsv) match the nominal pattern. | Confirm actual waveform, Kelvin contacts, lug fit, board thickness and reflow. Keep all orders on hold. |
 
 ## Revision identities
 

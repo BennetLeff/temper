@@ -1,0 +1,83 @@
+Case	Quantity	Value	Unit
+line 108 Vrms	U36 IF peak upper, -1% resistors, zero Vf	2.33754	mA
+line 108 Vrms	U36 IF peak example, +1% resistors, 1.5 V drop	2.26875	mA
+line 108 Vrms	R67-70 worst individual, 4 remaining	45.07324	mW
+line 108 Vrms	R67-70 worst individual, 3 remaining	79.86244	mW
+line 108 Vrms	R67-70 total upper at nominal line case	0.17851	W
+line 108 Vrms	1800 W input, PF 1	16.66667	Arms
+line 108 Vrms	input at 15 A, PF 1	1620.00000	W
+line 108 Vrms	1800 W input, PF 0.95	17.54386	Arms
+line 108 Vrms	input at 15 A, PF 0.95	1539.00000	W
+line 108 Vrms	1800 W input, PF 0.9	18.51852	Arms
+line 108 Vrms	input at 15 A, PF 0.9	1458.00000	W
+line 120 Vrms	U36 IF peak upper, -1% resistors, zero Vf	2.59727	mA
+line 120 Vrms	U36 IF peak example, +1% resistors, 1.5 V drop	2.52334	mA
+line 120 Vrms	R67-70 worst individual, 4 remaining	55.64598	mW
+line 120 Vrms	R67-70 worst individual, 3 remaining	98.59560	mW
+line 120 Vrms	R67-70 total upper at nominal line case	0.22039	W
+line 120 Vrms	1800 W input, PF 1	15.00000	Arms
+line 120 Vrms	input at 15 A, PF 1	1800.00000	W
+line 120 Vrms	1800 W input, PF 0.95	15.78947	Arms
+line 120 Vrms	input at 15 A, PF 0.95	1710.00000	W
+line 120 Vrms	1800 W input, PF 0.9	16.66667	Arms
+line 120 Vrms	input at 15 A, PF 0.9	1620.00000	W
+line 132 Vrms	U36 IF peak upper, -1% resistors, zero Vf	2.85700	mA
+line 132 Vrms	U36 IF peak example, +1% resistors, 1.5 V drop	2.77792	mA
+line 132 Vrms	R67-70 worst individual, 4 remaining	67.33163	mW
+line 132 Vrms	R67-70 worst individual, 3 remaining	119.30068	mW
+line 132 Vrms	R67-70 total upper at nominal line case	0.26667	W
+line 132 Vrms	1800 W input, PF 1	13.63636	Arms
+line 132 Vrms	input at 15 A, PF 1	1980.00000	W
+line 132 Vrms	1800 W input, PF 0.95	14.35407	Arms
+line 132 Vrms	input at 15 A, PF 0.95	1881.00000	W
+line 132 Vrms	1800 W input, PF 0.9	15.15152	Arms
+line 132 Vrms	input at 15 A, PF 0.9	1782.00000	W
+U36	R125 sink at 3.3 V, -1%, VCE=0	101.01010	uA
+gate	Qg at 10 V x 60 kHz, typical example	14.04000	mA
+gate	extra 1 nF x 10 V x 60 kHz	0.60000	mA
+split	U41/U42 programmed span	16.90909	V
+split	U26 programmed span	17.00000	V
+split	nominal without Iref	2.00880	V
+split	ideal high side positive gate swing	14.90029	V
+split	ideal low side positive gate swing	14.99120	V
+U18 or U20 open	resistor-only split, outputs held low	6.94330	V
+U18 or U20 open	rail where resistor-only split reaches 6.3 V	15.34246	V
+U18 or U20 open	additional sink needed at 6.3 V split	0.31395	mA
+U16 open	resistor-only split, outputs held low	8.64192	V
+U16 open	rail where resistor-only split reaches 6.3 V	12.39308	V
+U16 open	additional sink needed at 6.3 V split	1.84646	mA
+damping	current at 250 mW, R +1%	0.60333	Arms
+damping	resistor loss at capacitor catalog ripple, nominal R	3.66003	W
+L1	both windings at 15 Arms, 20 C typical DCR only	2.02500	W
+L1	both windings at 20 Arms, 20 C typical DCR only	3.60000	W
+L1	both windings at 25 Arms, 20 C typical DCR only	5.62500	W
+R5 17.5 Arms	nominal I squared R	0.30625	W
+R5 17.5 Arms	high initial tolerance, no drift	0.30931	W
+R5 17.5 Arms	ambient at P curve crossover, high initial R only	139.06875	degC
+R5 20 Arms	nominal I squared R	0.40000	W
+R5 20 Arms	high initial tolerance, no drift	0.40400	W
+R5 20 Arms	ambient at P curve crossover, high initial R only	129.60000	degC
+R5 24 Arms	nominal I squared R	0.57600	W
+R5 24 Arms	high initial tolerance, no drift	0.58176	W
+R5 24 Arms	ambient at P curve crossover, high initial R only	111.82400	degC
+R5 28 Arms	nominal I squared R	0.78400	W
+R5 28 Arms	high initial tolerance, no drift	0.79184	W
+R5 28 Arms	ambient at P curve crossover, high initial R only	90.81600	degC
+R5 70 C ambient	Vishay P curve	1.00000	W
+R5 70 C ambient	margin at 28 Arms high initial tolerance, no drift	208.16000	mW
+R5 85 C ambient	Vishay P curve	0.85000	W
+R5 85 C ambient	margin at 28 Arms high initial tolerance, no drift	58.16000	mW
+R5 90 C ambient	Vishay P curve	0.80000	W
+R5 90 C ambient	margin at 28 Arms high initial tolerance, no drift	8.16000	mW
+R5 95 C ambient	Vishay P curve	0.75000	W
+R5 95 C ambient	margin at 28 Arms high initial tolerance, no drift	-41.84000	mW
+R5 100 C ambient	Vishay P curve	0.70000	W
+R5 100 C ambient	margin at 28 Arms high initial tolerance, no drift	-91.84000	mW
+R5 110 C ambient	Vishay P curve	0.60000	W
+R5 110 C ambient	margin at 28 Arms high initial tolerance, no drift	-191.84000	mW
+F1	135 percent	33.75000	Arms
+F1	200 percent	50.00000	Arms
+J1	nominal square pin diagonal	1.27279	mm
+J1	nominal diameter less square diagonal	0.02721	mm
+J1	example diameter at -80 um less square diagonal	-0.05279	mm
+RV1	diametral play at nominal drill and maximum lead	0.34000	mm

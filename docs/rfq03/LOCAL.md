@@ -1,6 +1,8 @@
-# RFQ 03 local review · through U876
+# RFQ 03 local review · through U882
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
+
+**21 December 2026 · [Bench 1 component limits](ratings/README.md) · U877–U882.** Continue the hold on orders, uploads and power. Resolve [J1 wiring, F1 protection and L1 duty](ratings/Inlet.md) for the intended 15–20 A input. C126–C129 pass the nominal DC check, but an open split regulator with sustained bias can exceed 6.3 V in the resistor model. The U876 assembly archive is unchanged.
 
 **21 December 2026 · [Bench 1 full assembly correction](benchfull/README.md) · U871–U876.** Hold all submissions and purchases, including PS2. The old regulator selection and placement files are withdrawn. Review only the [full assembly packet](benchfull/Temper-Bench1-Full-HOLD.zip). All 461 SMT references are included. Four MIC5233s replace the overvolted enable inputs and 78 rotations change. Eleven lines need sourcing, 22 angles lack a numbered-pad fit, and U3 needs thermal qualification. The [controller, UI and firmware review](benchfull/System.md) records a separate 5% pan-detection failure. No board connection or power release.
 

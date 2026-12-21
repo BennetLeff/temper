@@ -1,0 +1,9 @@
+Ref	Net	Nearest	Pitch_mm	To_board_edge_mm
+J2	coil_feed	J5	15.000	85.500
+J5	res_a	J2	15.000	70.500
+J7	rect_p	J8	13.000	24.750
+J8	bus_p	J7	13.000	24.750
+J9	rect_n	J10	13.000	6.500
+J10	hv_ret	J9	13.000	6.500
+J13	bridge_feed	J14	14.718	13.250
+J14	l_filt	J13	14.718	20.150

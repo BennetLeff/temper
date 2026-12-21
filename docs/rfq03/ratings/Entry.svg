@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="690" viewBox="0 0 1050 690">
+<rect width="1050" height="690" fill="#f7f8f6"/>
+<g font-family="Helvetica,Arial,sans-serif" fill="#192f3b">
+<text x="40" y="39" font-size="14" font-weight="700" fill="#346b69" letter-spacing="2">TEMPER     /     BENCH 1     •     U858     /     ASSEMBLY REVIEW</text>
+<text x="39" y="79" font-size="32" font-weight="700">J1 wire access beside RV1</text>
+<rect x="40" y="110" width="300" height="516" fill="#e4eceb"/>
+<path d="M40 110H340V626" fill="none" stroke="#34505b" stroke-width="2"/>
+<g font-size="13" fill="#48626a"><text x="50" y="133">Top edge</text>
+<text x="359" y="218" transform="rotate(90 359 218)">Right edge</text></g>
+<rect x="200.97999999999956" y="129.2" width="121.92" height="134.4" rx="3" stroke="#254e59" fill="#32656d"/>
+<g font-size="16" fill="white" text-anchor="middle"><text x="231.4599999999998" y="159">L</text><text x="292.4200000000003" y="159">N</text><text x="122" y="197" fill="#214551" font-size="19" font-weight="700">J1</text></g>
+<g fill="#eff5f4" stroke="#173e4e" stroke-width="3"><circle cx="231.4599999999998" cy="200" r="8"/><circle cx="292.4200000000003" cy="200" r="8"/></g>
+<rect x="124" y="308.012" width="108" height="276" rx="2" fill="#ffebc7" stroke="#a9690a" stroke-width="1.5"/>
+<g fill="white" stroke="#a9690a" stroke-width="2"><circle cx="178" cy="401.012" r="7.2"/><circle cx="178" cy="491.012" r="7.2"/></g>
+<g font-size="15" fill="#875408" text-anchor="middle"><text x="178" y="348" font-weight="700">RV1</text><text x="178" y="546">9 × 23 mm</text></g>
+<rect x="213.4599999999998" y="263.6" width="36" height="314.4" fill="#5998bd" opacity=".26"/>
+<rect x="213.4599999999998" y="308.012" width="18.54000000000019" height="269.988" fill="#c34e32" opacity=".86"/>
+<path d="M231.4599999999998 263.6V578 M292.4200000000003 263.6V578" stroke="#244a60" stroke-width="1.5" stroke-dasharray="5 5"/>
+<path d="M122 263.6H270 M122 308.012H124 M130 263.6V308.012" stroke="#43535a" fill="none"/>
+<text x="50" y="293" font-size="15">3.70 mm</text>
+<path d="M50 595h60m-60 -4v8m60 -8v8" stroke="#172d35" stroke-width="2"/>
+<text x="51" y="616" font-size="13">5 mm</text>
+<g font-size="18">
+<text x="401" y="138" font-size="15" font-weight="700" fill="#526872" letter-spacing="1.7">01    /    BOARD GEOMETRY</text>
+<text x="401" y="172">J1.1 lies 4.455 mm to the right of the RV1 pin axis.</text>
+<text x="401" y="201">The line wire exits toward the board interior in the</text>
+<text x="401" y="228">KiCad model. The housing leaves 1.425 mm at the right edge.</text>
+<line x1="401" x2="1007" y1="252" y2="252" stroke="#cad3d2"/>
+<text x="401" y="288" font-size="15" font-weight="700" fill="#a43e28" letter-spacing="1.7">02    /    POSSIBLE INTERFERENCE</text>
+<text x="401" y="322">The maximum centered MOV envelope reaches 0.045 mm</text>
+<text x="401" y="350">past the line axis. The red strip shows the overlap with a</text>
+<text x="401" y="378">straight 3 mm example wire. Actual wire size is open.</text>
+<text x="401" y="418">Only 3.70 mm separates the entry face and the envelope.</text>
+<line x1="401" x2="1007" y1="446" y2="446" stroke="#cad3d2"/>
+<text x="401" y="482" font-size="15" font-weight="700" fill="#346b69" letter-spacing="1.7">03    /    CHECK BEFORE ASSEMBLY</text>
+<text x="401" y="518">Fit the actual formed MOV, terminal and insulated lead.</text>
+<text x="401" y="546">Check insertion, bend radius, strain relief and tool access.</text>
+<text x="401" y="574">Resolve the terminal current rating independently.</text>
+</g>
+<text x="40" y="665" font-size="14" fill="#4b6069">Component side   •   Dimensions in mm   •   Other parts omitted   •   Projection only. Lead forming and height can change the result.</text>
+</g></svg>
