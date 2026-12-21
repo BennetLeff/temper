@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U870
+# Temper RFQ 03 decision log · U27–U876
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -6,7 +6,9 @@
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
 
-**20 December 2026 · [Bench 1 supplier DFM](benchdfm/README.md) · U865–U870.** Conditional-Go for quotation. [Five bare boards](benchdfm/Quote.md) priced at $244.50 with 2 oz on all four layers and capped vias. Accept J11 as drawn or review a J11-only CAM increase to 1.530 mm. The [DFM packet](benchdfm/Temper-Bench1-DFM.zip) separates 425 placements from [36 external placements](benchdfm/External.csv) and includes a [one-page dummy fixture](benchdfm/Fixture.svg). Recommend one PS2 fit sample and [one exact parts set](benchdfm/Sourcing.md). No upload, order or powered release.
+**21 December 2026 · [Bench 1 full assembly correction](benchfull/README.md) · U871–U876.** Hold all submissions and purchases, including PS2. The old regulator selection and placement files are withdrawn. Review only the [full assembly packet](benchfull/Temper-Bench1-Full-HOLD.zip). All 461 SMT references are included. Four MIC5233s replace the overvolted enable inputs and 78 rotations change. Eleven lines need sourcing, 22 angles lack a numbered-pad fit, and U3 needs thermal qualification. The [controller, UI and firmware review](benchfull/System.md) records a separate 5% pan-detection failure. No board connection or power release.
+
+**20 December 2026 · [Bench 1 supplier DFM](benchdfm/README.md) · U865–U870.** Historical quotation, superseded for assembly. [Five bare boards](benchdfm/Quote.md) priced at $244.50 with 2 oz on all four layers and capped vias. Accept J11 as drawn or review a J11-only CAM increase to 1.530 mm. The [DFM packet](benchdfm/Temper-Bench1-DFM.zip) separates 425 placements from [36 external placements](benchdfm/External.csv) and includes a [one-page dummy fixture](benchdfm/Fixture.svg). Recommend one PS2 fit sample and [one exact parts set](benchdfm/Sourcing.md). No upload, order or powered release.
 
 **20 December 2026 · [Bench 1 fabrication review](benchcam/README.md) · U859–U864.** The [review ZIP](benchcam/Temper-Bench1-Order-Review.zip) exports the unchanged U858 board. Fit U88 and 0 Ω R204, leave C208 empty. The [Gerber sections](benchcam/sections.tsv) confirm 0.6355 mm on HV_RET and 0.6267 mm on BUS_P. [Updated DFM terms](benchdfm/README.md) supersede the initial exception request. [Power qualification](benchcam/Bench.md) remains separate.
 
@@ -1022,6 +1024,12 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U868 · Match partial assembly and stencil | [Stock-screened pair](benchdfm/JLC5-BOM.csv) covers 425 SMT placements. The [partial stencil](benchdfm/JLC5-review.gtp) has 1,145 openings. | Omit all 36 external placements and eight studs from this operation. Resolve second-operation risk or use consignment. |
 | U869 · Screen the isolated harness | [F1 schematic and tests](benchdfm/Fixture.svg) and [parts](benchdfm/Fixture-BOM.csv) cover stop, polarity and held restart. | Use dummy loads only. No board or PWM authority. Record real traces and failures. |
 | U870 · Limit the procurement recommendation | [Exact parts](benchdfm/Sourcing.md) for one build can be separated from board release. | Recommend a PS2 sample for unpowered fit plus one set of identified parts. No substitutes, payment, PCBA or powered release. |
+| U871 · Quarantine TPS709 assembly | [Rail review](benchfull/Electrical.md) verifies pin 3 tied to pin 1 at U3 and U37–39 on both boards. | Apply the MIC5233 overlay only to Bench 1. Check actual stability, startup and U3 temperature. |
+| U872 · Recalculate full CPL | [Orientation audit](benchfull/assembly/Placement-review.tsv) scores 439 placements and flags 22. | Use only the complete 461-row set. Review every angle with the exact supplier models. |
+| U873 · Hold every purchase | [Five-board demand](benchfull/assembly/Supply.tsv) identifies six coded shortages and five unassigned lines. | Keep the 36 placements in scope. No pre-order or sample purchase. |
+| U874 · Keep fabrication files fixed | [Assembly disposition](benchfull/HOLD.md) retains the same bare ZIP and full paste. | Include tooling rails and require qualified THT and through-hole reflow. |
+| U875 · Preserve companion order files | [Three-job quotation](benchfull/companion/Temper-RFQ03-QUOTE-ONLY.zip) and [contact checks](benchfull/Ports.tsv) are archived. | Hold controller U21, process review and physical interfaces. Never attach stage15b. |
+| U876 · Separate normal and fault shutdown | [Host experiment](benchfull/System.md) catches absent estimator evidence at the application's 5% request, pending demand across reset and gate-first shutdown. | Retain the existing fault path. No target change or power release. |
 
 ## Revision identities
 

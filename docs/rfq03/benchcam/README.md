@@ -1,5 +1,7 @@
 # Bench 1 fabrication and assembly review · U859–U864
 
+**Withdrawn for assembly on 21 December 2026.** The four regulator MPNs and placement angles in this historical package are obsolete. Do not use any partial assembly. See the [full correction and hold](../benchfull/README.md). Preserve these original files for replay only.
+
 20 December 2026 · **Hold purchase and power.** The stage15b PCB selected in the original checkout’s `hardware/CURRENT.tsv` remains SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94` across 69 pinned inputs. Keep it disconnected from R8-VIA. Stage15b J4.1 is a 15 V supply where the controller expects logic. The [identity table](HOLD.md) separates it from the 290 × 190 mm Bench 1 PCB at 8bc81c432, SHA-256 `e1096a6371bdfbc2eec64a367dad9796b9e3469f42f9ab0b9ce8e3aa52119780`. The product cutout and the controller RFQ are unchanged.
 
 [Review package](Temper-Bench1-Order-Review.zip) · [SHA-256](package.sha256) · [Source study](../benchio/Temper-Bench1-IO-Study.zip) · [Pin and probe locator](Connectors.svg) · [Fixture acceptance](Bench.md)

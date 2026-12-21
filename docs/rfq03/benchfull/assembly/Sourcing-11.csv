@@ -1,0 +1,12 @@
+Manufacturer,Manufacturer Part Number,LCSC Part #,Per board,Five minimum,References,Action
+Panasonic,6SVPC220M,C2162098,4,20,"C126,C127,C128,C129",Quote full quantity plus feeder allowance
+Texas Instruments,AMC3311DWER,C22441843,1,5,U71,Quote full quantity plus feeder allowance
+Coilcraft,CST3015-100ED,,1,5,T1,New exact library assignment and rotation required
+Murata,GRM31A5C3A102JW01D,,4,20,"C12,C13,C19,C20",Confirm orderable MPN before any sourcing
+Nexperia,"PMEG6030EP,115",C456127,4,20,"D6,D7,D8,D9",Quote full quantity plus feeder allowance
+RECOM,R24C2T25/R-R,,2,10,"U41,U42",Exact RECOM identity and assembly qualification required
+Yageo,RC2010FR-073K3L,,3,15,"R175,R182,R187",Confirm orderable MPN before any sourcing
+Yageo,RT0603BRD077K68L,C375517,3,15,"R101,R116,R83",Quote full quantity plus feeder allowance
+Texas Instruments,SN74LVC1G17DBVR,C7836,11,55,"U15,U24,U40,U59,U66,U90,U91,U92,U93,U94,U95",Quote full quantity plus feeder allowance
+Texas Instruments,UCC21550BDWKR,,2,10,"U1,U2",New exact library assignment and rotation required
+Vishay,VOL628A-3X001T,C17618137,1,5,U36,Quote full quantity plus feeder allowance

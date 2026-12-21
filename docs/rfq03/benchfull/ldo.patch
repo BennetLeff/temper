@@ -1,0 +1,7 @@
+--- a/elec/src/f6_parts.ato
++++ b/elec/src/f6_parts.ato
+@@ -295,2 +295,2 @@
+-    mpn = "TPS70950DBVR"
+-    manufacturer = "Texas Instruments"
++    mpn = "MIC5233-5.0YM5-TR"
++    manufacturer = "Microchip Technology"

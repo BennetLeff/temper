@@ -1,0 +1,25 @@
+Process,Manufacturer,MPN,Value,Designator,Count per circuit,Fit on PCB,Footprint
+CARTRIDGE,Littelfuse,KLDR025.TXP,-,F1,1,1,temper:Fuseholder_Clip-10.3x38mm_Littelfuse_125_Inline_P41.76x10.80mm_Slot1.2x2.5mm_Horizontal
+DNP,YAGEO,CC0603KRX7R9BB104,100nF,C208,1,0,Capacitor_SMD:C_0603_1608Metric
+EXTERNAL,Schneider Electric,LC1D18BL,-,"K1,K2",2,0,Harness:External_1L1_2T1_A1_A2_21_22
+THR,Wuerth Elektronik,74650074,-,"J10,J13,J14,J2,J5,J7,J8,J9",8,8,TerminalBlock_Wuerth:Wuerth_REDCUBE-THR_WP-THRBU_74650074_THR
+THT,Molex,0430451212,-,J11,1,1,Connector_Molex:Molex_Micro-Fit_3.0_43045-1212_2x06_P3.00mm_Vertical
+THT,Molex,0430451612,-,J4,1,1,Connector_Molex:Molex_Micro-Fit_3.0_43045-1612_2x08_P3.00mm_Vertical
+THT,Phoenix Contact,1704004,-,J6,1,1,temper:Phoenix_KDS3_1704004_1Pos_2Pin_ReviewOnly
+THT,Phoenix Contact,1711725,-,J1,1,1,TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal
+THT,Good-Ark Semiconductor,30KPA150CA,-,"D17,D3",2,2,temper:P600_Axial_P12.70mm_ReviewOnly
+THT,JST,B2P3-VH(LF)(SN),-,J3,1,1,Connector_JST:JST_VH_B2P3-VH_1x02_P7.92mm_Vertical
+THT,TDK,B32652A0104K000,-,"C38,C39,C40,C41",4,4,temper:TDK_B32652A0104K000_P15.00_ReviewOnly
+THT,TDK,B32654A1104K000,-,"C151,C152,C21,C22,C23",5,5,temper:TDK_B32654_P27.5_W14.0_L31.5_Radial
+THT,TDK,B32676G1905K000,-,"C5,C6",2,2,temper:TDK_B32656G0275J000_4Pin_P37.50_P20.30_ReviewOnly
+THT,TDK,B82726S2203A020,-,L1,1,1,temper:B82726S2_ReviewOnly
+THT,JST,B8B-XH-A(LF)(SN),-,J12,1,1,Connector_JST:JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical
+THT,Murata,DE1E3RA222MA4BP01F,-,"C3,C4",2,2,temper:Murata_DE1E3RA222MA4BP01F_P10.0_Pad1.5_ReviewOnly
+THT,Diodes Incorporated,GBJ2510-F,-,BR1,1,1,temper:Diode_Bridge_GBJ2510
+THT,Infineon,IPW65R018CFD7,-,"Q2,Q3,Q5,Q6",4,4,Package_TO_SOT_THT:TO-247-3_Vertical
+THT,MEAN WELL,MPM-20-15,-,PS1,1,1,Converter_ACDC:Converter_ACDC_MeanWell_IRM-20-xx_THT
+THT,Mean Well,MPM-30-24,-,PS2,1,1,Converter_ACDC:MPM30_ReviewOnly
+THT,Murata,OKI-78SR-3.3/1.5-W36-C,-,U70,1,1,Converter_DCDC:Converter_DCDC_Murata_OKI-78SR_Vertical
+THT,KEMET,R463N410050N1K,-,"C1,C2",2,2,temper:KEMET_R463N410000N1M_P22.50_ReviewOnly
+THT,Littelfuse,TMOV20RP175E,-,RV1,1,1,temper:TMOV20RP_ReviewOnly
+THT,Vishay,VO617A-3,-,"U77,U78,U79,U80,U82",5,5,Package_DIP:DIP-4_W7.62mm
