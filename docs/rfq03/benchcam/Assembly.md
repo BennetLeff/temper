@@ -7,7 +7,7 @@
 | File | Scope |
 | --- | --- |
 | Inventory.csv | All 511 schematic designators grouped by process, exact manufacturer, MPN, value and footprint. Use Fit on PCB to count 508 fitted circuit items. C208 is DNP. Two LC1D18BL contactors are external. |
-| SMT-BOM.csv and SMT-CPL.csv | Same 461 fitted surface-mount designators. Use as a pair for contract review. LCSC cells are deliberately blank pending exact manufacturer and feeder-library mapping. Preserve leading zeroes, suffixes, commas and case as text. |
+| SMT-BOM.csv and SMT-CPL.csv | Same 461 fitted surface-mount designators. Use as a pair for contract review. These are the unassigned KiCad source lists. Use the separate DFM mapping and paired JLC5 files for a partial Standard assembly quote. Reconcile excluded references and paste before assembly. Preserve leading zeroes, suffixes, commas and case as text. |
 | All-anchors.csv | KiCad native positions for all 508 fitted items. Includes pin-based origins on THT parts and a cartridge location. Never submit this as the machine file. |
 | Locator.csv and Pad-map.csv | Search by reference for position, side, local land dimensions, pin, net and rotation, including the 47 probes, seven mounting holes and three fiducials. Origin is the top-left corner viewed from above, X right and **Y down positive** even for bottom points. Use pad positions for orientation. |
 | Top-review.gtp | Separate top stencil proposal, 1,392 flashes over 461 SMT and eight THR items. Only the two C208 flashes were removed. No bottom stencil. Check cap flatness, THR volume, fine pitch and process before ordering a stencil. |

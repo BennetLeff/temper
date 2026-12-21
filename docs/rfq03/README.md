@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U864
+# Temper RFQ 03 decision log · U27–U870
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -6,7 +6,9 @@
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
 
-**20 December 2026 · [Bench 1 fabrication review](benchcam/README.md) · U859–U864.** The [review ZIP](benchcam/Temper-Bench1-Order-Review.zip) exports the unchanged U858 board. Fit U88 and 0 Ω R204, leave C208 empty. The [Gerber sections](benchcam/sections.tsv) confirm 0.6355 mm on HV_RET and 0.6267 mm on BUS_P. Hold purchase for the PS2 answer, [2 oz fabrication exceptions](benchcam/Fabrication.md) including J11, and [assembler review](benchcam/Land-review.md). [Power qualification](benchcam/Bench.md) remains separate.
+**20 December 2026 · [Bench 1 supplier DFM](benchdfm/README.md) · U865–U870.** Conditional-Go for quotation. [Five bare boards](benchdfm/Quote.md) priced at $244.50 with 2 oz on all four layers and capped vias. Accept J11 as drawn or review a J11-only CAM increase to 1.530 mm. The [DFM packet](benchdfm/Temper-Bench1-DFM.zip) separates 425 placements from [36 external placements](benchdfm/External.csv) and includes a [one-page dummy fixture](benchdfm/Fixture.svg). Recommend one PS2 fit sample and [one exact parts set](benchdfm/Sourcing.md). No upload, order or powered release.
+
+**20 December 2026 · [Bench 1 fabrication review](benchcam/README.md) · U859–U864.** The [review ZIP](benchcam/Temper-Bench1-Order-Review.zip) exports the unchanged U858 board. Fit U88 and 0 Ω R204, leave C208 empty. The [Gerber sections](benchcam/sections.tsv) confirm 0.6355 mm on HV_RET and 0.6267 mm on BUS_P. [Updated DFM terms](benchdfm/README.md) supersede the initial exception request. [Power qualification](benchcam/Bench.md) remains separate.
 
 **20 December 2026 · [Bench 1 command inputs and access](benchio/README.md) · U851–U858.** The [bench I/O study](benchio/Temper-Bench1-IO-Study.zip) adds five Schmitt receivers, [ten scope pads](benchio/probes.svg) and a parallel timing branch. U88 remains direct and unblanked. The 19 power paths reproduce U850. [External stop tests](benchio/box.md) show that WINDOW alone can leave both coil requests set. Hold purchasing, assembly and power pending independent interruption, restart control, physical verification and the PS2 pin answer.
 
@@ -1014,6 +1016,12 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U862 · Freeze the assembly option | [Assembly split](benchcam/Assembly.md) covers 461 SMT, eight THR studs, 38 other THT parts, one cartridge and two separate clips. [Custom lands](benchcam/Land-review.md) need assembler review. | Fit U88 and a 0 Ω R204. Omit C208 and its paste. Keep the trip direct. Confirm the PS2 reservation, formed leads, stock and orientation. |
 | U863 · Exercise exported files | [Independent negative controls](benchcam/README.md#replay) change a saved U88.6 pad, PS2 drill, U88 placement and In1 boundary in private copies. | Require the intended diagnoses and a 0.100 mm change at X78. Preserve original hashes. |
 | U864 · Separate power from procurement | [Fixture criteria](benchcam/Bench.md) identify the reverse field path, misleading low indications, retained requests, live upstream loads and residual energy. | No new host model gates the order. Require independent physical stop, restart, isolation, protection and measurement evidence for powered work. |
+| U865 · Limit the J11 CAM option | [Four-layer check](benchdfm/J11.tsv) finds 0.185499 mm minimum to other nets at 1.530 mm land size. | Keep all drill targets, masks and other artwork unchanged. Compare 21 local gaps below 0.20 mm on returned plots. |
+| U866 · Quote the actual stack | [JLC configuration](benchdfm/Quote.md) permits epoxy cap and four 2 oz layers at $244.50 for five. Tighter holes add $46.75. | Quote standard tolerances. Measure stud sites and connector holes before assembly. Disable automatic proof approval. |
+| U867 · Account for SMT availability | [89-line mapping](benchdfm/Mapping.tsv) assigns 84 codes. Four have no exact result and RECOM identity remains open. | Recheck actual inventory, suffixes, stock for feeder losses and external supply. |
+| U868 · Match partial assembly and stencil | [Stock-screened pair](benchdfm/JLC5-BOM.csv) covers 425 SMT placements. The [partial stencil](benchdfm/JLC5-review.gtp) has 1,145 openings. | Omit all 36 external placements and eight studs from this operation. Resolve second-operation risk or use consignment. |
+| U869 · Screen the isolated harness | [F1 schematic and tests](benchdfm/Fixture.svg) and [parts](benchdfm/Fixture-BOM.csv) cover stop, polarity and held restart. | Use dummy loads only. No board or PWM authority. Record real traces and failures. |
+| U870 · Limit the procurement recommendation | [Exact parts](benchdfm/Sourcing.md) for one build can be separated from board release. | Recommend a PS2 sample for unpowered fit plus one set of identified parts. No substitutes, payment, PCBA or powered release. |
 
 ## Revision identities
 

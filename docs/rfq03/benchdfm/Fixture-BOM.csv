@@ -1,0 +1,18 @@
+Ref,Quantity,Manufacturer,Part or specification,Use and qualification,Reference
+S0,1,Schneider Electric,XB5AS8444,Two NC poles mechanically latched twist release. Check low-current operation on dummy loads.,https://www.se.com/mx/es/product/XB5AS8444/
+S1-S6,6,NKK,MB2061SS1G01,DPDT ON-(ON) momentary gold contacts. Check DC coil switching and low-level continuity. Use separate poles.,https://www.nkkswitches.com/pdf/pushbuttons.pdf
+K3-K5,3,Omron,G6A-274P-ST-US DC24,Single-stable DPDT 24 V DC. Match actual coil polarity and bottom-view terminal diagram before wiring.,https://components.omron.com/eu-en/sites/components.omron.com.eu/files/datasheet_pdf/K020-E1.pdf
+D1,1,Vishay,SB560A,Series at J12 plug after final reversible joint. Cathode toward cavity 4. Insulate and strain relieve.,https://www.vishay.com/docs/88903/sb520a.pdf
+D2-D4,3,Generic,1N4007,One antiparallel per relay coil. Cathode to positive. Confirm release time with suppression.,
+RS1-RS5,5,Generic,1.00 kOhm 1% 0.25 W,Logic series at switch outputs.,
+RP1-RP5,5,Generic,10.0 kOhm 1% 0.25 W,At substitute J11 header only. One per command to logic return.,
+RL,1,Generic,2.40 kOhm 1% 1 W,At substitute J12 header only. 0.24 W nominal upper estimate at 24 V.,
+P11,1,Molex,43025-1200,12 circuit Micro-Fit mating housing. Verify latch and cavity marks.,https://www.molex.com/en-us/products/part-detail/430251200
+P11 terminals,12,Molex,43030-0007,Check crimp tooling and insulation diameter for selected stranded wire.,https://www.molex.com/en-us/products/part-detail/430300007
+X11,1,Molex,43045-1212,Substitute header on isolated breakout. Leave status pins open or observe with high impedance only.,https://www.molex.com/en-us/products/part-detail/430451212
+P12,1,JST,XHP-8,Keyed XH housing. Populate cavities 4 and 5 for F1 only.,https://www.jst-mfg.com/product/pdf/eng/eXH.pdf
+P12 terminals,2,JST,SXH-001T-P0.6,Crimp to selected wire using specified tooling. Verify mating face.,https://www.jst-mfg.com/product/pdf/eng/eXH.pdf
+X12,1,JST,B8B-XH-A,Substitute header with dummy load across pins 4 and 5 only.,https://www.jst-mfg.com/product/pdf/eng/eXH.pdf
+Build kit,1,Lab,Insulated enclosure and two separated breakout strips,Stranded 24 AWG within terminal insulation range. Include labels and strain relief and guarded measurement points.,
+Supply pair,1,Lab,Two independent isolated current-limited DC outputs,24.0 V at 100 mA limit and 3.30 V at 10 mA limit. No common returns.,
+Measurement,1,Lab,Isolated meter and time recorder,High impedance. Isolated channels spanning both domains. Capture S0 and six outputs at 10 kS/s per channel or faster.,

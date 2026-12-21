@@ -1,8 +1,10 @@
-# RFQ 03 local review · through U864
+# RFQ 03 local review · through U870
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
 
-**20 December 2026 · [Bench 1 fabrication review](benchcam/README.md) · U859–U864.** The [review ZIP](benchcam/Temper-Bench1-Order-Review.zip) exports the unchanged U858 board. Fit U88 and 0 Ω R204, leave C208 empty. The [Gerber sections](benchcam/sections.tsv) confirm 0.6355 mm on HV_RET and 0.6267 mm on BUS_P. Hold purchase for the PS2 answer, [2 oz fabrication exceptions](benchcam/Fabrication.md) including J11, and [assembler review](benchcam/Land-review.md). [Power qualification](benchcam/Bench.md) remains separate.
+**20 December 2026 · [Bench 1 supplier DFM](benchdfm/README.md) · U865–U870.** Conditional-Go for quotation. [Five bare boards](benchdfm/Quote.md) priced at $244.50 with 2 oz on all four layers and capped vias. Accept J11 as drawn or review a J11-only CAM increase to 1.530 mm. The [DFM packet](benchdfm/Temper-Bench1-DFM.zip) separates 425 placements from [36 external placements](benchdfm/External.csv) and includes a [one-page dummy fixture](benchdfm/Fixture.svg). Recommend one PS2 fit sample and [one exact parts set](benchdfm/Sourcing.md). No upload, order or powered release.
+
+**20 December 2026 · [Bench 1 fabrication review](benchcam/README.md) · U859–U864.** The [review ZIP](benchcam/Temper-Bench1-Order-Review.zip) exports the unchanged U858 board. Fit U88 and 0 Ω R204, leave C208 empty. The [Gerber sections](benchcam/sections.tsv) confirm 0.6355 mm on HV_RET and 0.6267 mm on BUS_P. [Updated DFM terms](benchdfm/README.md) supersede the initial exception request. [Power qualification](benchcam/Bench.md) remains separate.
 
 **20 December 2026 · [Bench 1 command inputs and access](benchio/README.md) · U851–U858.** The [bench I/O study](benchio/Temper-Bench1-IO-Study.zip) adds five Schmitt receivers, [ten scope pads](benchio/probes.svg) and a parallel timing branch. U88 remains direct and unblanked. The 19 power paths reproduce U850. [External stop tests](benchio/box.md) show that WINDOW alone can leave both coil requests set. Hold purchasing, assembly and power pending independent interruption, restart control, physical verification and the PS2 pin answer.
 

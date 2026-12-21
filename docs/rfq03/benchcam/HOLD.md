@@ -14,7 +14,7 @@ Keep stage15b and R8-VIA disconnected. J4.1 on stage15b supplies 15 V into a log
 ## What closes this review
 
 - Manufacturer confirmation for the unnumbered PS2 feature must agree with its unplated reservation and isolation. Any required bond or incompatible envelope reopens the design.
-- Fabricator must accept the unchanged J11 rings, finished holes, stack, copper minima, mask webs and filled via treatment in writing. Review returned CAM, coupons and tolerances against Fabrication.md before authorizing any bare order.
+- Proceed to quotation using the standard thickness and drilled-hole options. Review the returned process, stack, via fill, mask and production artwork including either unchanged J11 or the bounded J11 CAM alternate in Fabrication.md. Require a preassembly measurement plan. A signed custom thickness band and a special ring waiver are unnecessary when using the compliant options.
 - Assembler must reconcile drawings, clips, terminations, lead forming, cap/stencil process, exact order codes, stock and machine preview against assembly/Assembly.md and assembly/Land-review.md. U88 is fitted. C208 alone is DNP. Obtain engineering sign-off and separate purchase approval.
 
-The production decision is separate from powered validation. A passed file check cannot establish current capacity, interruption, safe discharge or restart behaviour. Preserve the warning legend, all net assignments and all copper.
+The production decision is separate from powered validation. A passed file check cannot establish current capacity, interruption, safe discharge or restart behaviour. Preserve the warning legend and net assignments. Only the bounded J11 option may differ in proposed supplier CAM.

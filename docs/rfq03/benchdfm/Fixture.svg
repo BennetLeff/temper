@@ -1,0 +1,224 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1188" viewBox="0 0 1680 1188">
+<title>Temper Bench 1 / isolated dummy harness test, U869</title>
+<rect x="0" y="0" width="1680" height="1188" rx="0" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="0" y="0" width="1680" height="130" rx="0" fill="#142d43" stroke="none" stroke-width="2"/>
+<text x="42" y="40" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#96ddd1" text-anchor="start">TEMPER     /     BENCH 1       +       FIXTURE F1                                     U869     ·     20 DEC 2026</text>
+<text x="42" y="94" font-family="Helvetica,Arial,sans-serif" font-size="42" font-weight="bold" fill="#ffffff" text-anchor="start">Command and field harness test</text>
+<text x="1636" y="50" font-family="Helvetica,Arial,sans-serif" font-size="25" font-weight="bold" fill="#ffc5a0" text-anchor="end">DUMMY PLUGS ONLY</text>
+<text x="1636" y="88" font-family="Helvetica,Arial,sans-serif" font-size="21" font-weight="normal" fill="#ffffff" text-anchor="end">No PCB, K1/K2, PWM, mains or bridge connection</text>
+<rect x="34" y="155" width="936" height="55" rx="5" fill="#edf2f6" stroke="none" stroke-width="2"/>
+<rect x="993" y="155" width="653" height="55" rx="5" fill="#e8f3f2" stroke="none" stroke-width="2"/>
+<text x="51" y="190" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="bold" fill="#142d43" text-anchor="start">01    FLOATING FIELD     /     24.0 V DC     ·     100 mA limit</text>
+<text x="1010" y="190" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="bold" fill="#006c68" text-anchor="start">02    LOGIC     /     3.30 V DC     ·     10 mA limit</text>
+<text x="66" y="267" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="bold" fill="#a3401d" text-anchor="start">+24</text>
+<text x="944" y="267" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="bold" fill="#142d43" text-anchor="end">0F</text>
+<path d="M115 260H259V645M892 260H738V719" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<rect x="162" y="256" width="36" height="8" rx="0" fill="#ffffff" stroke="none" stroke-width="2"/>
+<path d="M162 260v-22m36 0v44m-36 0v-22" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M155 282l50 -44" fill="none" stroke="#006c68" stroke-width="3" stroke-linejoin="round"/>
+<text x="180" y="228" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#142d43" text-anchor="middle">S0a</text>
+<rect x="800" y="256" width="36" height="8" rx="0" fill="#ffffff" stroke="none" stroke-width="2"/>
+<path d="M800 260v-22m36 0v44m-36 0v-22" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M793 282l50 -44" fill="none" stroke="#006c68" stroke-width="3" stroke-linejoin="round"/>
+<text x="818" y="228" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#142d43" text-anchor="middle">S0b</text>
+<text x="498" y="251" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="bold" fill="#a3401d" text-anchor="middle">S0   /   Latching STOP, two NC poles</text>
+<text x="498" y="279" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="normal" fill="#51687a" text-anchor="middle">Both supplies isolated. No 0F to 0L bond.</text>
+<text x="272" y="289" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#a3401d" text-anchor="start">F+</text>
+<text x="710" y="289" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#142d43" text-anchor="start">F−</text>
+<path d="M259 351H738M558 351V424H656V351" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="259" cy="351" r="4.4" fill="#27465b" stroke="#27465b" stroke-width="2"/>
+<circle cx="558" cy="351" r="4.4" fill="#27465b" stroke="#27465b" stroke-width="2"/>
+<circle cx="656" cy="351" r="4.4" fill="#27465b" stroke="#27465b" stroke-width="2"/>
+<circle cx="738" cy="351" r="4.4" fill="#27465b" stroke="#27465b" stroke-width="2"/>
+<rect x="281" y="347" width="36" height="8" rx="0" fill="#ffffff" stroke="none" stroke-width="2"/>
+<path d="M281 351v-22m36 0v44m-36 0v-22" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M274 373l50 -44" fill="none" stroke="#006c68" stroke-width="3" stroke-linejoin="round"/>
+<text x="299" y="319" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#142d43" text-anchor="middle">S2a</text>
+<rect x="337" y="347" width="36" height="8" rx="0" fill="#ffffff" stroke="none" stroke-width="2"/>
+<path d="M337 351v-22m36 0v44m-36 0v-22" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M330 373l50 -44" fill="none" stroke="#006c68" stroke-width="3" stroke-linejoin="round"/>
+<text x="355" y="319" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#142d43" text-anchor="middle">S3a</text>
+<rect x="393" y="347" width="36" height="8" rx="0" fill="#ffffff" stroke="none" stroke-width="2"/>
+<path d="M393 351v-22m36 0v44m-36 0v-22" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M386 373l50 -44" fill="none" stroke="#006c68" stroke-width="3" stroke-linejoin="round"/>
+<text x="411" y="319" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#142d43" text-anchor="middle">S4a</text>
+<rect x="449" y="347" width="36" height="8" rx="0" fill="#ffffff" stroke="none" stroke-width="2"/>
+<path d="M449 351v-22m36 0v44m-36 0v-22" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M442 373l50 -44" fill="none" stroke="#006c68" stroke-width="3" stroke-linejoin="round"/>
+<text x="467" y="319" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#142d43" text-anchor="middle">S5a</text>
+<rect x="505" y="347" width="36" height="8" rx="0" fill="#ffffff" stroke="none" stroke-width="2"/>
+<path d="M505 351v-22m36 0v44m-36 0v-22" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M498 373l50 -44" fill="none" stroke="#006c68" stroke-width="3" stroke-linejoin="round"/>
+<text x="523" y="319" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#142d43" text-anchor="middle">S6a</text>
+<rect x="589" y="347" width="36" height="8" rx="0" fill="#ffffff" stroke="none" stroke-width="2"/>
+<path d="M589 351v-22m36 0v44m-36 0v-22" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M582 373l50 -44" fill="none" stroke="#006c68" stroke-width="3" stroke-linejoin="round"/>
+<text x="607" y="319" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#142d43" text-anchor="middle">S1a</text>
+<rect x="589" y="420" width="36" height="8" rx="0" fill="#ffffff" stroke="none" stroke-width="2"/>
+<path d="M589 424v-22m36 0v44m-36 0v-22" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<text x="607" y="392" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#142d43" text-anchor="middle">K3a</text>
+<rect x="657" y="331" width="76" height="40" rx="6" fill="#edf2f6" stroke="#27465b" stroke-width="2"/>
+<text x="695" y="358" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="bold" fill="#142d43" text-anchor="middle">K3</text>
+<text x="639" y="344" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="bold" fill="#a3401d" text-anchor="start">+</text>
+<text x="53" y="343" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#006c68" text-anchor="start">PRE-ARM</text>
+<text x="53" y="370" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="normal" fill="#51687a" text-anchor="start">Release START</text>
+<text x="53" y="393" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="normal" fill="#51687a" text-anchor="start">and all commands.</text>
+<path d="M259 503H738M315 503V575H556V503" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="259" cy="503" r="4.4" fill="#27465b" stroke="#27465b" stroke-width="2"/>
+<circle cx="315" cy="503" r="4.4" fill="#27465b" stroke="#27465b" stroke-width="2"/>
+<circle cx="556" cy="503" r="4.4" fill="#27465b" stroke="#27465b" stroke-width="2"/>
+<circle cx="738" cy="503" r="4.4" fill="#27465b" stroke="#27465b" stroke-width="2"/>
+<rect x="357" y="499" width="36" height="8" rx="0" fill="#ffffff" stroke="none" stroke-width="2"/>
+<path d="M357 503v-22m36 0v44m-36 0v-22" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<text x="375" y="471" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#142d43" text-anchor="middle">K3b</text>
+<rect x="474" y="499" width="36" height="8" rx="0" fill="#ffffff" stroke="none" stroke-width="2"/>
+<path d="M474 503v-22m36 0v44m-36 0v-22" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<text x="492" y="471" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#142d43" text-anchor="middle">S1b</text>
+<rect x="416" y="571" width="36" height="8" rx="0" fill="#ffffff" stroke="none" stroke-width="2"/>
+<path d="M416 575v-22m36 0v44m-36 0v-22" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<text x="434" y="543" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#142d43" text-anchor="middle">K4a</text>
+<rect x="602" y="483" width="76" height="40" rx="6" fill="#edf2f6" stroke="#27465b" stroke-width="2"/>
+<text x="640" y="510" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="bold" fill="#142d43" text-anchor="middle">K4</text>
+<text x="584" y="496" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="bold" fill="#a3401d" text-anchor="start">+</text>
+<text x="53" y="495" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#006c68" text-anchor="start">START</text>
+<text x="53" y="522" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="normal" fill="#51687a" text-anchor="start">S1 momentary.</text>
+<text x="53" y="545" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="normal" fill="#51687a" text-anchor="start">K4a seals K4.</text>
+<path d="M259 645H738M412 645V719H738" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="259" cy="645" r="4.4" fill="#27465b" stroke="#27465b" stroke-width="2"/>
+<circle cx="738" cy="645" r="4.4" fill="#27465b" stroke="#27465b" stroke-width="2"/>
+<circle cx="412" cy="645" r="4.4" fill="#27465b" stroke="#27465b" stroke-width="2"/>
+<rect x="315" y="641" width="36" height="8" rx="0" fill="#ffffff" stroke="none" stroke-width="2"/>
+<path d="M315 645v-22m36 0v44m-36 0v-22" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<text x="333" y="613" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#142d43" text-anchor="middle">K4b</text>
+<rect x="602" y="625" width="76" height="40" rx="6" fill="#edf2f6" stroke="#27465b" stroke-width="2"/>
+<text x="640" y="652" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="bold" fill="#142d43" text-anchor="middle">K5</text>
+<text x="584" y="638" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="bold" fill="#a3401d" text-anchor="start">+</text>
+<text x="53" y="637" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#006c68" text-anchor="start">ENABLE</text>
+<text x="53" y="664" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="normal" fill="#51687a" text-anchor="start">K5a switches</text>
+<text x="53" y="687" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="normal" fill="#51687a" text-anchor="start">logic separately.</text>
+<path d="M452 705L476 719L452 733Z" fill="#27465b" stroke="#27465b" stroke-width="2" stroke-linejoin="round"/>
+<path d="M477 702V736" fill="none" stroke="#27465b" stroke-width="3" stroke-linejoin="round"/>
+<text x="465" y="695" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="bold" fill="#142d43" text-anchor="middle">D1</text>
+<circle cx="530" cy="719" r="6" fill="#ffffff" stroke="#006c68" stroke-width="2"/>
+<circle cx="688" cy="719" r="6" fill="#ffffff" stroke="#006c68" stroke-width="2"/>
+<text x="530" y="751" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#006c68" text-anchor="middle">J12.4 +</text>
+<text x="688" y="751" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#006c68" text-anchor="middle">J12.5 −</text>
+<rect x="579" y="709" width="62" height="20" rx="0" fill="#ffffff" stroke="#27465b" stroke-width="2"/>
+<text x="610" y="725" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="bold" fill="#142d43" text-anchor="middle">2k4</text>
+<text x="758" y="340" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="normal" fill="#51687a" text-anchor="start">K3–K5</text>
+<text x="758" y="363" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="normal" fill="#51687a" text-anchor="start">24 V coils, each</text>
+<text x="758" y="386" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="normal" fill="#51687a" text-anchor="start">with a 1N4007</text>
+<text x="758" y="409" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="normal" fill="#51687a" text-anchor="start">across the coil.</text>
+<text x="758" y="432" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="normal" fill="#51687a" text-anchor="start">Stripe to +.</text>
+<text x="758" y="516" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="normal" fill="#51687a" text-anchor="start">Contacts shown</text>
+<text x="758" y="539" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="normal" fill="#51687a" text-anchor="start">at rest. Slashed</text>
+<text x="758" y="562" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="normal" fill="#51687a" text-anchor="start">contacts are NC.</text>
+<text x="758" y="585" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="normal" fill="#51687a" text-anchor="start">Letters identify</text>
+<text x="758" y="608" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="normal" fill="#51687a" text-anchor="start">separate poles.</text>
+<text x="758" y="668" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="normal" fill="#51687a" text-anchor="start">D1 at the plug.</text>
+<text x="758" y="691" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="normal" fill="#51687a" text-anchor="start">Band to pin 4.</text>
+<text x="758" y="714" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="normal" fill="#51687a" text-anchor="start">RL = 2.4 kΩ, 1 W</text>
+<text x="758" y="737" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="normal" fill="#51687a" text-anchor="start">on dummy only.</text>
+<text x="52" y="794" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="bold" fill="#142d43" text-anchor="start">J12.1–3 and .6–8 open. Check D1 polarity at the plug after the last reversible joint.</text>
+<path d="M1030 260H1215V655M1555 260V655" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<text x="1030" y="248" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#006c68" text-anchor="start">+3V3</text>
+<rect x="1112" y="256" width="36" height="8" rx="0" fill="#ffffff" stroke="none" stroke-width="2"/>
+<path d="M1112 260v-22m36 0v44m-36 0v-22" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<text x="1130" y="228" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#142d43" text-anchor="middle">K5a</text>
+<text x="1572" y="267" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#006c68" text-anchor="start">0L</text>
+<text x="1385" y="261" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#51687a" text-anchor="middle">Dummy returns</text>
+<text x="1385" y="286" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="normal" fill="#51687a" text-anchor="middle">J11.2 / .7 / .12 to 0L</text>
+<path d="M1215 351H1555" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="1215" cy="351" r="4.4" fill="#27465b" stroke="#27465b" stroke-width="2"/>
+<circle cx="1555" cy="351" r="4.4" fill="#27465b" stroke="#27465b" stroke-width="2"/>
+<rect x="1251" y="347" width="36" height="8" rx="0" fill="#ffffff" stroke="none" stroke-width="2"/>
+<path d="M1251 351v-22m36 0v44m-36 0v-22" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<text x="1269" y="319" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#142d43" text-anchor="middle">S2b</text>
+<rect x="1321" y="341" width="62" height="20" rx="0" fill="#ffffff" stroke="#27465b" stroke-width="2"/>
+<text x="1352" y="357" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="bold" fill="#142d43" text-anchor="middle">1k</text>
+<circle cx="1422" cy="351" r="6" fill="#ffffff" stroke="#006c68" stroke-width="2"/>
+<rect x="1464" y="341" width="62" height="20" rx="0" fill="#ffffff" stroke="#27465b" stroke-width="2"/>
+<text x="1495" y="357" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="bold" fill="#142d43" text-anchor="middle">10k</text>
+<text x="1422" y="329" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#006c68" text-anchor="middle">J11.1</text>
+<text x="1015" y="358" font-family="Helvetica,Arial,sans-serif" font-size="21" font-weight="bold" fill="#142d43" text-anchor="start">WINDOW</text>
+<path d="M1215 427H1555" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="1215" cy="427" r="4.4" fill="#27465b" stroke="#27465b" stroke-width="2"/>
+<circle cx="1555" cy="427" r="4.4" fill="#27465b" stroke="#27465b" stroke-width="2"/>
+<rect x="1251" y="423" width="36" height="8" rx="0" fill="#ffffff" stroke="none" stroke-width="2"/>
+<path d="M1251 427v-22m36 0v44m-36 0v-22" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<text x="1269" y="395" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#142d43" text-anchor="middle">S3b</text>
+<rect x="1321" y="417" width="62" height="20" rx="0" fill="#ffffff" stroke="#27465b" stroke-width="2"/>
+<text x="1352" y="433" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="bold" fill="#142d43" text-anchor="middle">1k</text>
+<circle cx="1422" cy="427" r="6" fill="#ffffff" stroke="#006c68" stroke-width="2"/>
+<rect x="1464" y="417" width="62" height="20" rx="0" fill="#ffffff" stroke="#27465b" stroke-width="2"/>
+<text x="1495" y="433" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="bold" fill="#142d43" text-anchor="middle">10k</text>
+<text x="1422" y="405" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#006c68" text-anchor="middle">J11.3</text>
+<text x="1015" y="434" font-family="Helvetica,Arial,sans-serif" font-size="21" font-weight="bold" fill="#142d43" text-anchor="start">HOLD_A</text>
+<path d="M1215 503H1555" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="1215" cy="503" r="4.4" fill="#27465b" stroke="#27465b" stroke-width="2"/>
+<circle cx="1555" cy="503" r="4.4" fill="#27465b" stroke="#27465b" stroke-width="2"/>
+<rect x="1251" y="499" width="36" height="8" rx="0" fill="#ffffff" stroke="none" stroke-width="2"/>
+<path d="M1251 503v-22m36 0v44m-36 0v-22" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<text x="1269" y="471" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#142d43" text-anchor="middle">S4b</text>
+<rect x="1321" y="493" width="62" height="20" rx="0" fill="#ffffff" stroke="#27465b" stroke-width="2"/>
+<text x="1352" y="509" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="bold" fill="#142d43" text-anchor="middle">1k</text>
+<circle cx="1422" cy="503" r="6" fill="#ffffff" stroke="#006c68" stroke-width="2"/>
+<rect x="1464" y="493" width="62" height="20" rx="0" fill="#ffffff" stroke="#27465b" stroke-width="2"/>
+<text x="1495" y="509" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="bold" fill="#142d43" text-anchor="middle">10k</text>
+<text x="1422" y="481" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#006c68" text-anchor="middle">J11.4</text>
+<text x="1015" y="510" font-family="Helvetica,Arial,sans-serif" font-size="21" font-weight="bold" fill="#142d43" text-anchor="start">FIRE_A</text>
+<path d="M1215 579H1555" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="1215" cy="579" r="4.4" fill="#27465b" stroke="#27465b" stroke-width="2"/>
+<circle cx="1555" cy="579" r="4.4" fill="#27465b" stroke="#27465b" stroke-width="2"/>
+<rect x="1251" y="575" width="36" height="8" rx="0" fill="#ffffff" stroke="none" stroke-width="2"/>
+<path d="M1251 579v-22m36 0v44m-36 0v-22" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<text x="1269" y="547" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#142d43" text-anchor="middle">S5b</text>
+<rect x="1321" y="569" width="62" height="20" rx="0" fill="#ffffff" stroke="#27465b" stroke-width="2"/>
+<text x="1352" y="585" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="bold" fill="#142d43" text-anchor="middle">1k</text>
+<circle cx="1422" cy="579" r="6" fill="#ffffff" stroke="#006c68" stroke-width="2"/>
+<rect x="1464" y="569" width="62" height="20" rx="0" fill="#ffffff" stroke="#27465b" stroke-width="2"/>
+<text x="1495" y="585" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="bold" fill="#142d43" text-anchor="middle">10k</text>
+<text x="1422" y="557" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#006c68" text-anchor="middle">J11.5</text>
+<text x="1015" y="586" font-family="Helvetica,Arial,sans-serif" font-size="21" font-weight="bold" fill="#142d43" text-anchor="start">HOLD_B</text>
+<path d="M1215 655H1555" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="1215" cy="655" r="4.4" fill="#27465b" stroke="#27465b" stroke-width="2"/>
+<circle cx="1555" cy="655" r="4.4" fill="#27465b" stroke="#27465b" stroke-width="2"/>
+<rect x="1251" y="651" width="36" height="8" rx="0" fill="#ffffff" stroke="none" stroke-width="2"/>
+<path d="M1251 655v-22m36 0v44m-36 0v-22" fill="none" stroke="#27465b" stroke-width="2.6" stroke-linejoin="round"/>
+<text x="1269" y="623" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#142d43" text-anchor="middle">S6b</text>
+<rect x="1321" y="645" width="62" height="20" rx="0" fill="#ffffff" stroke="#27465b" stroke-width="2"/>
+<text x="1352" y="661" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="bold" fill="#142d43" text-anchor="middle">1k</text>
+<circle cx="1422" cy="655" r="6" fill="#ffffff" stroke="#006c68" stroke-width="2"/>
+<rect x="1464" y="645" width="62" height="20" rx="0" fill="#ffffff" stroke="#27465b" stroke-width="2"/>
+<text x="1495" y="661" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="bold" fill="#142d43" text-anchor="middle">10k</text>
+<text x="1422" y="633" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="bold" fill="#006c68" text-anchor="middle">J11.6</text>
+<text x="1015" y="662" font-family="Helvetica,Arial,sans-serif" font-size="21" font-weight="bold" fill="#142d43" text-anchor="start">FIRE_B</text>
+<text x="1015" y="706" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="normal" fill="#27465b" text-anchor="start">S2–S6 are momentary DPDT. No common between poles.</text>
+<text x="1015" y="735" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="normal" fill="#27465b" text-anchor="start">Each 10 kΩ load is in the dummy. Use isolated meters.</text>
+<text x="1015" y="764" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="normal" fill="#27465b" text-anchor="start">J11.8–11 are sense only. Leave open for these tests.</text>
+<text x="1015" y="793" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="normal" fill="#27465b" text-anchor="start">No direct LEDs or cross-domain probe grounds.</text>
+<rect x="35" y="837" width="1610" height="278" rx="10" fill="#edf2f6" stroke="none" stroke-width="2"/>
+<text x="56" y="884" font-family="Helvetica,Arial,sans-serif" font-size="21" font-weight="bold" fill="#006c68" text-anchor="start">1    Continuity   /   supplies removed</text>
+<text x="56" y="924" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="normal" fill="#142d43" text-anchor="start">Null the leads. Check each wire end to end</text>
+<text x="56" y="954" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="normal" fill="#142d43" text-anchor="start">below 1 Ω. Both S0 poles must measure</text>
+<text x="56" y="984" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="normal" fill="#142d43" text-anchor="start">below 1 Ω released and above 1 MΩ latched.</text>
+<text x="56" y="1014" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="normal" fill="#142d43" text-anchor="start">Check >1 MΩ between field and logic.</text>
+<text x="56" y="1044" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="normal" fill="#142d43" text-anchor="start">Diode mode must conduct toward J12.4 only.</text>
+<text x="56" y="1074" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="normal" fill="#142d43" text-anchor="start">Verify at the unplugged final harness.</text>
+<text x="589" y="884" font-family="Helvetica,Arial,sans-serif" font-size="21" font-weight="bold" fill="#006c68" text-anchor="start">2    Voltages   /   dummy loads fitted</text>
+<text x="589" y="924" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="normal" fill="#142d43" text-anchor="start">With S0 reset and S1 untouched, require</text>
+<text x="589" y="954" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="normal" fill="#142d43" text-anchor="start">J12.4 to .5 below 1 V. Tap START. Require</text>
+<text x="589" y="984" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="normal" fill="#142d43" text-anchor="start">22.8–24.5 V and all commands below 0.3 V.</text>
+<text x="589" y="1014" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="normal" fill="#142d43" text-anchor="start">Press each command alone. Require 2.8–3.2 V</text>
+<text x="589" y="1044" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="normal" fill="#142d43" text-anchor="start">on its pin and &lt;0.3 V on each other pin.</text>
+<text x="589" y="1074" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="normal" fill="#142d43" text-anchor="start">Release it and confirm all five are low.</text>
+<text x="1122" y="884" font-family="Helvetica,Arial,sans-serif" font-size="21" font-weight="bold" fill="#006c68" text-anchor="start">3    Stop and restart   /   10 cycles each</text>
+<text x="1122" y="924" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="normal" fill="#142d43" text-anchor="start">Hold commands high. Latch STOP. Within</text>
+<text x="1122" y="954" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="normal" fill="#142d43" text-anchor="start">100 ms require field &lt;1 V and all five &lt;0.3 V.</text>
+<text x="1122" y="984" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="normal" fill="#142d43" text-anchor="start">Release commands. Hold START through reset.</text>
+<text x="1122" y="1014" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="normal" fill="#142d43" text-anchor="start">Repeat on 24 V return. No pickup for 5 s.</text>
+<text x="1122" y="1044" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="normal" fill="#142d43" text-anchor="start">Only a fresh START after releasing all buttons</text>
+<text x="1122" y="1074" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="normal" fill="#142d43" text-anchor="start">may restore field. Fail on any early pickup.</text>
+<text x="40" y="1157" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="bold" fill="#a3401d" text-anchor="start">Fixture screening targets only. Stop on any failure. No safety rating, debounce, logic brownout lockout or PWM inhibit is implied.</text>
+<text x="1632" y="1157" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="bold" fill="#51687a" text-anchor="end">F1    /    1 of 1</text>
+</svg>
