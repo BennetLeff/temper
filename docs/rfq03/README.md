@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U934
+# Temper RFQ 03 decision log · U27–U936
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -6,7 +6,7 @@
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
 
-**21 December 2026 · [Bench 1 audit corrections](benchfix/README.md) · U898–U934.** Do not build PCB `e1096a63…`: L1 has 25.0 mm between pin rows and the part has 19.5 mm. The [corrected board](benchfix/copper/README.md), PCB `523c889b…`, also moves four regulator capacitors and enlarges tight holes. Limit input to 10 A RMS. Keep orders and power on hold for PS2, U71, the placement preview, the unbuilt [precharge](benchfix/precharge/README.md) and [command box](benchfix/box/README.md), and a qualified safety review.
+**21 December 2026 · [Bench 1 audit corrections](benchfix/README.md) · U898–U936.** Do not build PCB `e1096a63…`: L1 has 25.0 mm between pin rows and the part has 19.5 mm. The [corrected board](benchfix/copper/README.md), PCB `523c889b…`, also moves four regulator capacitors and enlarges tight holes. Limit input to 10 A RMS. Keep orders and power on hold for PS2, U71, the placement preview, the unbuilt [precharge](benchfix/precharge/README.md) and [command box](benchfix/box/README.md), and a qualified safety review.
 
 **21 December 2026 · [Supplier recheck](benchsource/Supply.md) · U895–U897.** Six of eight lines have direct leads. U71 and the buffers have third-party offers requiring traceability and assembly acceptance. Keep the full build on hold. The original BOM, placement file and copper remain unchanged.
 
@@ -1098,6 +1098,8 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U932 · Rewrite the box's bench test | Several steps failed on a good board. One passed with a relay contact that never closes. The command pins could not be reached with the plugs in. | The sheet has links to open for each fault, probe points, pin maps, recorded trip voltages, timed trips and a 24 V test of the mains path. |
 | U933 · Walk the sheet in simulation | The sheet had been written by hand and never tried. My first version of the walk also missed the dead contact. | `check.sh` walks the sheet on one good board from start to finish, by connector pin, and it must fail ten bad boards. It does not cover meter readings, step 2a, currents, wiring or a real Pico. |
 | U934 · Write down how to order | Nothing said which files, options or loose parts to buy. JLCPCB has 4 of K1 and 2 of P8, and an order cannot be cancelled once boards are being made. | `box/ORDER.md`: use Review Before Payment and confirm the placement. Buy an original Pico, not a Pico 2. A fresh reviewer checked these fixes twice; the second time it found them sound and asked for three small edits, which are in. Not ordered. |
+| U935 · Preview Bench 1's placement | [451 of 461 parts](benchfix/placement/README.md) agree with JLCPCB's footprint records. Every chip its preview draws has pin 1 on our mark. It does not draw parts it lacks: U71, the 11 buffers, U36 and three resistors. The buffers share a record with parts that are drawn correctly. | No change to the placement file. AMC3311DWER and U36 rest on calculation. T1, U1, U2, U41 and U42 have no JLCPCB record: check them in its placement confirmation. The board stays on HOLD. |
+| U936 · Turn on placement confirmation for the box | The box's uploaded draft has it off. JLCPCB also approves by itself after 72 hours unless a second box is ticked. | `box/ORDER.md` now says where both settings are. |
 
 ## Revision identities
 

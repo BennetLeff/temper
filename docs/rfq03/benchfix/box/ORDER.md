@@ -4,7 +4,9 @@
 
 1. Make the files from a clean commit: `sh check.sh`, then `sh layout/package.sh OUT`. Upload `gerbers.zip`, then `bom-jlcpcb.csv` and `cpl-jlcpcb.csv`.
 2. Options as quoted on 22 December 2026 ($292.81 before shipping): 180 × 120 mm, 4 layers, 1.6 mm, 1 oz outer and 0.5 oz inner copper, HASL with lead, vias plugged, 5 boards; Economic PCBA, top side, 2 assembled.
-3. Say **Yes to Confirm Parts Placement**, and to Confirm Production File, wherever the form offers them. The quote page has a "Confirm Parts Placement" step; exactly how it holds the order is not confirmed.
+3. **Turn on Confirm Parts Placement. The uploaded draft has it off** (no charge for it on the quote, 22 December 2026). Go to the PCB tab, "Change PCB specifications", then the PCB Assembly section, and choose Yes.
+   In the box that opens, also tick **"Do not confirm automatically"**. Without the tick JLCPCB approves the placement itself after 72 hours. Choose Yes for Confirm Production File too, under the board options.
+   This was seen on a Standard PCBA order. If the Economic form does not offer it, ask JLCPCB before paying.
    **An order cannot be cancelled once board production starts**, and JLCPCB builds from the files as given.
 4. At checkout choose **Review Before Payment**. JLCPCB says it holds the parts for up to 7 days. It is not confirmed for Economic PCBA.
    It matters because relay K1 had 4 in stock and P8 had 2 on 22 December 2026, and two boards need 2 of each.
