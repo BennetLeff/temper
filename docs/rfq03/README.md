@@ -1,10 +1,12 @@
-# Temper RFQ 03 decision log · U27–U897
+# Temper RFQ 03 decision log · U27–U906
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
 **Review started 16 December 2026 Mexico City · Low-voltage feasibility only.** The original root `hardware/CURRENT.tsv` selects native-21 stage15b, PCB SHA-256 `9a9c43c63f63d383c89b9dc1d4d03a34d4390cfa1c26bbe802d71e169c6ddf94`. Both identity checks passed against all 69 inputs. The 120 V candidate and historical s57 work are outside this quote. No conclusion transfers between them.
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
+
+**21 December 2026 · [Bench 1 audit corrections](benchfix/README.md) · U898–U906.** Do not build PCB `e1096a63…`: L1 has 25.0 mm between pin rows and the part has 19.5 mm. The [corrected board](benchfix/copper/README.md), PCB `523c889b…`, also moves four regulator capacitors and enlarges tight holes. Limit input to 10 A RMS. Keep orders and power on hold for PS2, U71, the placement preview, the unbuilt [precharge](benchfix/precharge/README.md) and fault latch, and a qualified safety review.
 
 **21 December 2026 · [Supplier recheck](benchsource/Supply.md) · U895–U897.** Six of eight lines have direct leads. U71 and the buffers have third-party offers requiring traceability and assembly acceptance. Keep the full build on hold. The original BOM, placement file and copper remain unchanged.
 
@@ -1059,6 +1061,15 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U895 · Recheck U71 | [Live distributor pages](benchsource/Supply.md) supersede indexed dates. A third-party listing shows 2,000 commercial parts with 5–7 business days to LCSC. | Verify seller, traceability, lot format, allocation and JLC acceptance. No house stock assumed. |
 | U896 · Check all eleven buffers | Mouser showed five against 55 required. [TI DBVT](benchsource/Buffers.tsv) uses a different JLC angle at all eleven sites. | Preserve C7836 as drawn. Require a coordinated assembly change and preview for C2862344. |
 | U897 · Reconcile eight shortages | [Six direct leads](benchsource/Sourcing.tsv) cover five boards before losses. Coilcraft lists 210 units but small quantities off-reel. | Confirm handling, whole-line quantities and packaging. No inventory pooled or reserved. |
+| U898 · Withdraw PCB `e1096a63…` | [TDK's drawing](benchfix/copper/README.md) puts L1's pin rows 19.5 mm apart. The board has 25.0 mm, so the part cannot be fitted. The audit's first verdict missed this. | Do not build it or its archives. L1's rows and holes are corrected in PCB `523c889b…`. |
+| U899 · Move regulator capacitors | C75 and C104 at U41, and C82 and C108 at U42, were too far from the output pins. | Moved to the pins. U39 loses a nearby input capacitor: check its 5 V rail at first power. |
+| U900 · Audit lead fit | [Every footprint](benchfix/lands/README.md) was compared with its drawing: 520 of 523 rows match on the corrected board. | Enlarge Q2/Q3/Q5/Q6, J1, J6, J12, U70 and PS1. Hand-form RV1. Keep PS2 at 1.6 mm, ring 0.235 mm at the largest hole as before, until a sample fit or Mean Well answer. |
+| U901 · Raise gate resistor rating | R10, R12, R18 and R20 used a 0.25 W part. | Use CRCW12063R90FKEAHP, 0.75 W, in source, board and BOM. |
+| U902 · Limit current | [J1 and F1](benchfix/sourcing/README.md): J1 is rated 15 A in UL group B and 10 A in group D. [Thermal estimates](benchfix/margins/README.md) do not support 28 A in the tank. | Input 10 A RMS, F1 KLDR015. Tank 15 A RMS at about 1 m/s of air, 19 A at 3–5 m/s. This supersedes the 15–20 A input intent. |
+| U903 · Add external precharge | A direct start can reach 322 V in simulation and the overvoltage trip starts at 273.5 V. [680 Ω with a bypass contactor](benchfix/precharge/README.md) gives 212 V, or 218 V at the shortest accepted delay. | Require it, a 5 mA GFCI and a lockable two-pole disconnect before mains. Start only from 110 V RMS or more. Not built. |
+| U904 · Correct the trip tests | [255 of 846 modeled single faults](benchfix/bringup/README.md) hide at least one trip. Powered steps find 243 and unpowered checks find 12. | Use the staged procedure. Never short TP5 to TP25. The GFCI may trip under PWM: stop, do not bypass it. |
+| U905 · Contain the 3.3 V latch erase | A 3.3 V dip can clear the board's current-trip latch. No board change fixes it. | Require an external fault latch, not yet designed. Until then use a single-shot scope trigger on J4.3. |
+| U906 · Check the corrected package | Full DRC reports 0 violations, opens and parity issues. The nine replotted Gerber layers match. All six folder checks pass from a clean export, with the copper check's DRC run separately. | HOLD candidate only. Barriers, bonding and insulation tests need qualified review. Nothing was built, powered, ordered or sent. |
 
 ## Revision identities
 
