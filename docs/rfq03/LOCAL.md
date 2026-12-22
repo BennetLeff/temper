@@ -1,8 +1,8 @@
-# RFQ 03 local review · through U921
+# RFQ 03 local review · through U923
 
 **Keep the quote unchanged and the boards disconnected.** Stage15b is the selected power board. Its J4 pin 1 supplies 15 V. R8-VIA expects BIAS_GOOD logic there. A straight cable is incompatible and opening that wire removes required feedback. The matching s57/U61 pin table belongs to a different power revision. The [decision log](README.md) records the distinction.
 
-**21 December 2026 · [Bench 1 audit corrections](benchfix/README.md) · U898–U921.** Do not build PCB `e1096a63…`: L1 has 25.0 mm between pin rows and the part has 19.5 mm. The [corrected board](benchfix/copper/README.md), PCB `523c889b…`, also moves four regulator capacitors and enlarges tight holes. Limit input to 10 A RMS. Keep orders and power on hold for PS2, U71, the placement preview, the unbuilt [precharge](benchfix/precharge/README.md) and [command box](benchfix/box/README.md), and a qualified safety review.
+**21 December 2026 · [Bench 1 audit corrections](benchfix/README.md) · U898–U923.** Do not build PCB `e1096a63…`: L1 has 25.0 mm between pin rows and the part has 19.5 mm. The [corrected board](benchfix/copper/README.md), PCB `523c889b…`, also moves four regulator capacitors and enlarges tight holes. Limit input to 10 A RMS. Keep orders and power on hold for PS2, U71, the placement preview, the unbuilt [precharge](benchfix/precharge/README.md) and [command box](benchfix/box/README.md), and a qualified safety review.
 
 **21 December 2026 · [Supplier recheck](benchsource/Supply.md) · U895–U897.** Six of eight lines have direct leads. U71 and the buffers have third-party offers requiring traceability and assembly acceptance. Keep the full build on hold. The original BOM, placement file and copper remain unchanged.
 
