@@ -111,7 +111,8 @@ The precharge wait is tested by the K4 fault rows of `../precharge/INTERFACE.md`
 | Simulated start, stop and 18 trip causes, three tolerance corners | pass |
 | 9,600 random operator and fault actions | no rule broken |
 | Single faults | 977 tried: 436 prevent a start, 410 leave every trip working, 131 hide at least one. **None defeats the E-stop** |
-| Three deliberately broken copies | all caught |
+| The bench test sheet, walked on a good board | every row as the sheet says, three tolerance corners |
+| Three broken copies through the simulation, ten through the test sheet | all caught |
 
 The independent review found no wrong command, restart without RESET, or pin error. Its fixes are in: bus voltage
 and status on P6, K3 must be open at RESET, FIELD_24 fuse and clamp, connector pins reordered so one stray strand
@@ -136,8 +137,8 @@ Its check of both new parts found that Q1 could turn on from about 0.7 V, where 
 390 Ω, so the latch output must reach about 1.2 V to pull the relay in. The gates before the latch are rated from 1.65 V, so bench test step 2a still looks.
 
 Left as they are: one 100 nF on the 2.048 V reference, 28 mm from it; the relay transistor's pull-down 26 mm from its gate; 24 V sense
-lines through the logic area; no test points or fiducials; 14 via holes 0.10 mm from
-their own solder pads, so inspect those joints on arrival; no `+` mark at P8, whose pins are named FIELD_IN and FIELD−. The box's bench test covers the trip points these could affect.
+lines through the logic area; no test points or fiducials; 16 via holes 0.10 mm from
+their own solder pads, so inspect those joints on arrival ([list](ORDER.md)); no `+` mark at P8, whose pins are named FIELD_IN and FIELD−. The box's bench test covers the trip points these could affect.
 
 ## Limits
 
@@ -151,4 +152,7 @@ their own solder pads, so inspect those joints on arrival; no `+` mark at P8, wh
 - PS1 is YLPTEC's version of the R-78E3.3-0.5, rated 4.75 to 36 V in; RECOM's own is out of stock at JLCPCB. P1 has no surge clamp: connect it with its supply off.
 - [stock.tsv](stock.tsv), 22 December 2026: every part in stock, about $44 of parts a board. Tightest: relay K1 (4 left) and P8 (2 left).
 
-**Next:** order, then the [bench test of the box alone](BENCH-TEST.md) before it meets Bench 1.
+A pre-mortem of the order and the bench test found nothing to change on the board. The test sheet was wrong: some steps failed on a good board and one passed with a dead relay contact. It is rewritten. A fresh review of that rewrite found a link never closed again, no test of the mains path, no recorded trip voltages, and gaps in the ordering steps. All are fixed.
+`sim.rs bench` walks the sheet by connector pin and must fail ten bad boards. The reviewer then found the final version sound.
+
+**Next:** [order](ORDER.md), then the [bench test of the box alone](BENCH-TEST.md) before it meets Bench 1.

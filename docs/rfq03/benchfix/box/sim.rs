@@ -1,4 +1,4 @@
-// Event simulation of the command box from KiCad's exported netlist. argv: netlist.xml nominal|early|late|random|faults [faults.tsv]
+// Event simulation of the command box from KiCad's exported netlist. argv: netlist.xml nominal|early|late|random|bench|faults [faults.tsv]
 // Passive networks are solved for voltage; each capacitor to ground is a first-order state; gates,
 // flip-flops, comparators, optocouplers, TL431s, the relay and the E-stop act on those voltages.
 use std::collections::{BTreeMap, HashMap};
@@ -15,7 +15,7 @@ enum Dev {
     Por(N),
 }
 #[derive(Clone, Default)]
-struct Net {
+struct Net { bench: bool, pins: BTreeMap<String, BTreeMap<String, N>>,
     names: Vec<String>,
     res: Vec<(N, N, f64, String)>,
     caps: Vec<(N, f64, String)>,
@@ -27,6 +27,7 @@ struct Net {
     fet: (N, N, N),
 }
 
+impl Net { fn pin(&self, p: &str) -> N { let (r, k) = p.split_once('.').unwrap(); self.pins[r][k] } }
 fn attr<'a>(s: &'a str, k: &str) -> &'a str {
     let key = format!(" {k}=\"");
     s.find(&key).map(|i| { let r = &s[i + key.len()..]; &r[..r.find('"').unwrap()] }).unwrap_or("")
@@ -103,6 +104,7 @@ fn load(path: &str) -> Net {
         }
         let _ = &mpn;
     }
+    net.pins = pins;
     net
 }
 
@@ -126,11 +128,19 @@ struct Sim<'a> {
     sch: Vec<bool>, relay: bool, relay_at: Option<(f64, bool)>, power: bool, on_at: f64,
     // board model
     armed: bool, qa: bool, qb: bool, pa: f64, pb: f64, ka: bool, kb: bool, k3: bool, k3_t: f64, last: [bool; 3],
-    board: bool, mains: bool, sense: [Option<bool>; 6], log: Vec<(f64, u32)>, races: usize, unsettled: usize,
+    board: bool, mains: bool, sense: [Option<bool>; 6], log: Vec<(f64, u32)>, races: usize, unsettled: usize, lamp: [bool; 8],
 }
 // outputs watched, in this bit order
 const OUT: [&str; 10] = ["PWM_HA_C", "PWM_LA_C", "PWM_HB_C", "PWM_LB_C", "PERMIT_C", "WINDOW_C", "HOLD_A_C", "FIRE_A_C", "HOLD_B_C", "FIRE_B_C"];
 const TOG: [&str; 7] = ["WINDOW", "HOLD_A", "FIRE_A", "HOLD_B", "FIRE_B", "PERMIT", "PWM"];
+const LAMPS: [&str; 8] = ["ESTOP", "BF", "V3", "MIR", "BIAS", "CT", "FLD", "MODE"];
+const HARNESS: [(&str, &str, &str); 12] = [("L1", "P2.1", "P2.3"), ("L2", "P2.10", "P2.2"), ("L3", "P3.8", "P3.2"), ("L4", "P3.9", "P3.4"), ("L5", "P3.10", "P3.6"), ("L6", "P3.11", "P3.7"),
+    ("VN", "P2.12", "P2.4"), ("VP", "P2.11", "P2.4"), ("VP3", "P2.11", "P2.3"), ("P4A", "P4.2", "P4.5"), ("P4B", "P4.7", "P4.5"), ("LOOP", "P10.6", "P10.2")];
+const COILS: [(&str, &str); 2] = [("P9.1", "P9.2"), ("P9.3", "P9.4")];
+/// Pins the sheet names, and what must be on them.
+const SHEET_PINS: [(&str, &str); 34] = [("P2.5", "PWM_HA_C"), ("P5.1", "BOARD_3V3"), ("P5.3", "BOARD_3V3"), ("P5.2", "GND"), ("P5.4", "GND"), ("P7.1", "RAW_HA"), ("P7.2", "RAW_LA"), ("P7.3", "RAW_HB"), ("P7.4", "RAW_LB"), ("P7.5", "GND"), ("P7.6", "3V3"),
+    ("P8.1", "FIELD_IN"), ("P8.2", "FIELD-"), ("P10.1", "FIELD+"), ("P10.3", "BENCH_PLUG"), ("P10.4", "TEST_PLUG"), ("P11.1", "3V3"), ("P11.2", "SW_WINDOW"), ("P11.3", "SW_HOLD_A"), ("P11.4", "SW_FIRE_A"), ("P11.5", "SW_HOLD_B"),
+    ("P11.6", "SW_FIRE_B"), ("P11.7", "SW_PERMIT"), ("P11.8", "SW_PWM"), ("P11.9", "SW_RESET"), ("P11.10", "SW_STOP_NC"), ("P12.1", "RLY+"), ("P12.2", "GND"), ("P12.3", "24V"), ("P12.5", "ESTOP_NC"), ("P6.12", "GND"), ("P6.13", "GND"), ("P6.14", "GND"), ("P1.2", "GND")];
 const PWM: u32 = 15; const PERMIT: u32 = 16; const HOLDS: u32 = 64 | 256; const RELAY: u32 = 1 << 10;
 
 impl<'a> Sim<'a> {
@@ -141,10 +151,11 @@ impl<'a> Sim<'a> {
         let mut s = Sim { n, p: p.into(), id: id.into(), c, f, keys: vec![vec![9]; g], ckeys: vec![vec![9]; g], th: vec![(0.0, 1.0); n.caps.len()], watch, t: 0.0, v: vec![0.0; k], lvl: vec![false; k], vc: vec![0.0; n.caps.len()], src: HashMap::new(), sw: BTreeMap::new(),
             clk: vec![false; n.devs.len()], clr: vec![false; n.devs.len()], q: vec![false; n.devs.len()], od: vec![false; n.optos.len()], rd: vec![false; n.refs.len()], dd: vec![false; n.diodes.len()],
             sch: vec![false; n.devs.len()], relay: false, relay_at: None, power: true, on_at: 0.0, armed: false, qa: false, qb: false, pa: 0.0, pb: 0.0, ka: false, kb: false, k3: false, k3_t: 0.0,
-            last: [false; 3], board: true, mains: false, sense: [None; 6], log: vec![], races: 0, unsettled: 0 };
+            last: [false; 3], board: true, mains: false, sense: [None; 6], log: vec![], races: 0, unsettled: 0, lamp: [false; 8] };
         for (net, volt, r) in [("GND", 0.0, 0.01), ("24V", 23.3, 0.1), ("FIELD-", 0.0, 0.01), ("FIELD+", 24.0, 0.1), ("BOARD_3V3", 3.3, 0.1), ("VBUS_P", 1.44, 1.0), ("VBUS_N", 1.44, 1.0)] { s.set(net, volt, r); }
         for x in ["RAW_HA", "RAW_LA", "RAW_HB", "RAW_LB"] { s.set(x, 3.3, 10.0); } // source stuck on: the gates alone must stop it
         for x in ["ESTOP1", "ESTOP2", "STOP_NC"] { s.sw.insert(x.into(), true); }
+        if n.bench { for x in ["VBUS_P", "VBUS_N"] { let i = s.i(x); s.src.remove(&i); } }
         s
     }
     fn i(&self, n: &str) -> N { self.id[n] }
@@ -168,6 +179,10 @@ impl<'a> Sim<'a> {
         for t in TOG { e.push((i("3V3"), i(&format!("SW_{t}")), 0.05, 0.0, On::Sw(t.into()))); }
         for (k, a, b) in [("RESET", "3V3", "SW_RESET"), ("STOP_NC", "3V3", "SW_STOP_NC"), ("ESTOP1", "24V", "RLY+"), ("ESTOP2", "24V", "ESTOP_NC"), ("BENCH", "FIELD+", "BENCH_PLUG"), ("TEST", "FIELD+", "TEST_PLUG")] { e.push((i(a), i(b), 0.05, 0.0, On::Sw(k.into()))); }
         e.push((i("FIELD+"), i("K3_ON"), 0.05, 0.0, On::K3));
+        if n.bench { // BENCH-TEST.md's dummy harness, by connector pin; dummy relays at the highest coil resistance the sheet allows
+            for (k, a, b) in HARNESS { e.push((n.pin(a), n.pin(b), 0.05, 0.0, On::Sw(k.into()))); }
+            for (a, b) in COILS { e.push((n.pin(a), n.pin(b), 3000.0, 0.0, On::Always)); }
+        }
         let m = n.names.len();
         let stiff: Vec<bool> = (0..m).map(|x| ["GND", "3V3", "24V", "VREF", "FIELD+", "FIELD-", "BOARD_3V3"].contains(&n.names[x].as_str())).collect();
         let mut comp: Vec<usize> = (0..m).collect();
@@ -272,6 +287,9 @@ impl<'a> Sim<'a> {
             }
             if let Some((o, s)) = self.f.out { next[o] = s; }
             if !self.power { next.iter_mut().for_each(|x| *x = false); self.q.iter_mut().for_each(|x| *x = false); }
+            if net.bench && self.power && self.v[net.pin("U10.11")] > 1.5 { for (k, c) in LAMPS.iter().enumerate() { // through the lamp chip: D pin is 21 - Q pin
+                let q = net.pins["U10"].iter().find(|p| net.names[*p.1] == format!("L_{c}")).unwrap().0.parse::<usize>().unwrap();
+                self.lamp[k] = self.v[net.pin(&format!("U10.{}", 21 - q))] < 1.5; } }
             if next != self.lvl { self.lvl = next; change = true; }
             // relay coil
             let coil = self.v[self.n.relay["1"]] - self.v[self.n.relay["2"]] > 14.0;
@@ -283,6 +301,7 @@ impl<'a> Sim<'a> {
     fn outputs(&self) -> u32 { self.watch.iter().enumerate().map(|(k, n)| ((self.v[*n] > 1.5) as u32) << k).sum::<u32>() | if self.relay { RELAY } else { 0 } }
     /// Bench 1 as the box sees it: arm latch, coil latches, contactors, mirrors, bias report.
     fn board_step(&mut self) {
+        if self.n.bench { return; }
         let o = self.outputs();
         let now = [o & PERMIT != 0, o & 128 != 0, o & 512 != 0];
         let ok = self.board && self.sense[0] != Some(true);
@@ -395,12 +414,86 @@ fn after(s: &mut Sim, d: &str, dur: f64) {
 /// Safe: no PWM, and the coils lose power by the commands or by the relay.
 fn safe(s: &Sim) -> bool { let o = s.outputs(); o & PWM == 0 && (o & HOLDS == 0 || o & RELAY == 0) }
 
+/// BENCH-TEST.md, step by step, on one good board from start to finish. A row that a good board fails is a mistake in the sheet.
+fn bench(n: &Net, cn: &str, c: Corner) -> Vec<(bool, String)> {
+    let mut out = vec![];
+    let mut row = |ok: bool, what: &str| out.push((ok, format!("{cn}: sheet {what}")));
+    let pico = |s: &mut Sim, on: bool| for x in ["RAW_HA", "RAW_LA", "RAW_HB", "RAW_LB"] { s.set(x, if on { 3.3 } else { 0.0 }, 10.0); };
+    let lit = |s: &Sim| -> String { LAMPS.iter().zip(s.lamp).filter(|x| x.1).map(|x| *x.0).collect::<Vec<_>>().join("+") };
+    let ok = |s: &Sim| s.hi("OK1") && s.hi("OK2");
+    let dark = |s: &Sim| !s.hi("OK1") && !s.hi("OK2");
+    let coils = |s: &Sim| COILS.map(|(a, b)| s.v[n.pin(a)] - s.v[n.pin(b)]);
+    let both_in = |s: &Sim| coils(s).iter().all(|v| *v > 19.0); let both_out = |s: &Sim| coils(s).iter().all(|v| *v < 1.0);
+    let k3 = |s: &Sim| s.v[n.pin("P10.6")] - s.v[n.pin("P8.2")];
+    let off = |s: &mut Sim| { for t in TOG { s.sw(t, false); } s.run(0.3); };
+    let reset = |s: &mut Sim| { off(s); s.sw("RESET", true); s.run(0.3); s.sw("RESET", false); s.run(0.3); };
+    let on = |s: &mut Sim, l: &[&str]| for t in l { s.sw(t, true); s.run(0.3); };
+    let arm = |s: &mut Sim| { reset(s); on(s, &["WINDOW", "HOLD_A", "HOLD_B", "FIRE_A", "FIRE_B", "PERMIT"]); s.run(0.7); on(s, &["PWM"]); s.outputs() == 0x7ff && ok(s) && both_in(s) && lit(s).is_empty() };
+    let tripped = |s: &Sim, lamp: &str| dark(s) && s.outputs() == 0 && both_out(s) && lit(s) == lamp;
+    let estop = |s: &mut Sim, up: bool| { s.sw("ESTOP1", up); s.sw("ESTOP2", up); };
+    let supplies = |s: &mut Sim, up: bool| { s.set("24V", if up { 23.3 } else { 0.0 }, 0.1); s.set("FIELD+", if up { 24.0 } else { 0.0 }, 0.1); s.set("BOARD_3V3", if up { 3.3 } else { 0.0 }, 0.1); s.power = up; s.on_at = s.t; s.run(0.5); };
+    // milliseconds from output `a` first high to output `b` next low, since the log was cleared
+    let high = |s: &Sim, b: u32| { let t0 = s.log.iter().find(|l| l.1 & b == b).map_or(9e9, |l| l.0); s.log.iter().find(|l| l.0 >= t0 && l.1 & b == 0).map_or(9e9, |l| (l.0 - t0) * 1e3) };
+    let fall = |s: &Sim, b: u32| s.log.iter().find(|l| l.1 & b == 0).map_or(9e9, |l| l.0 * 1e3);
+    row(SHEET_PINS.iter().all(|(p, net)| n.pin(p) == n.names.iter().position(|x| x == net).unwrap()), "pins named are the right ones");
+
+    let mut s = Sim::new(n, c, Fault::default()); pico(&mut s, false); estop(&mut s, false); s.sw("STOP_NC", false);
+    s.set("FIELD+", 0.0, 0.1); s.set("BOARD_3V3", 0.0, 0.1); s.run(0.5);
+    row(dark(&s) && s.outputs() == 0, "1: P1 alone, OK lamps dark");
+    supplies(&mut s, false); estop(&mut s, true); s.sw("STOP_NC", true); s.mode("TEST"); for k in ["L1", "L2", "L3", "L4", "L5", "L6", "VN", "VP", "P4A", "P4B"] { s.sw(k, true); } supplies(&mut s, true);
+    row(dark(&s) && s.outputs() == 0 && both_out(&s) && !s.hi("BUS_LIVE"), "2: everything on, tripped, BUS_LIVE dark, dummy relays out, under 1 V on each");
+    s.sw("RESET", true); s.run(0.3); let held = lit(&s); s.sw("RESET", false); s.run(0.3);
+    row(held.is_empty() && ok(&s) && both_in(&s) && k3(&s) > 23.0, "3: lamps dark while RESET is held; on release OK1, OK2, both dummy relays, and 24 V on P10.6");
+    let mut each = true;
+    for (t, b) in [("WINDOW", 32), ("HOLD_A", 64), ("FIRE_A", 128), ("HOLD_B", 256), ("FIRE_B", 512), ("PERMIT", 16u32)] { on(&mut s, &[t]); each &= s.outputs() == b | RELAY; s.sw(t, false); s.run(0.3); each &= s.outputs() == RELAY; }
+    row(each && ok(&s), "4: each toggle moves only its own command");
+    s.set("BOARD_3V3", 3.03, 0.1); s.run(0.3); let a = ok(&s) && lit(&s) == "V3"; s.set("BOARD_3V3", 3.3, 0.1); s.run(0.3); row(a && ok(&s) && lit(&s).is_empty(), "4a: TEST plug shows a 3.3 V fault without tripping");
+    on(&mut s, &["WINDOW"]); estop(&mut s, false); s.run(0.3); let a = tripped(&s, "ESTOP") && k3(&s) < 1.0; estop(&mut s, true); s.run(0.3); let b = tripped(&s, "ESTOP");
+    s.sw("RESET", true); s.run(0.3); s.sw("RESET", false); s.run(0.3); row(a && b && dark(&s), "5: E-stop trips and holds, P10.6 dead; RESET refused with WINDOW on");
+    reset(&mut s); on(&mut s, &["WINDOW"]); pico(&mut s, true); s.run(0.1); row(ok(&s) && s.outputs() & PWM == 0, "6: PWM toggle off, no PWM");
+    on(&mut s, &["PWM"]); row(s.outputs() & PWM == PWM, "7: PWM toggle on, all four pass");
+    s.log.clear(); s.sw("STOP_NC", false); s.run(0.05); s.sw("STOP_NC", true); s.run(0.3);
+    let gap = fall(&s, 32) - fall(&s, PWM); row(dark(&s) && (1.3..3.1).contains(&gap), "8: STOP ends PWM, then WINDOW 1.3 to 3.1 ms later");
+    reset(&mut s); on(&mut s, &["PWM"]); let a = s.outputs() & PWM == PWM; estop(&mut s, false); s.run(0.3); row(a && s.outputs() == 0, "9: RESET, PWM on again; E-stop ends it"); estop(&mut s, true);
+    reset(&mut s); on(&mut s, &["PWM"]); let a = s.outputs() & PWM == PWM; pico(&mut s, false); s.run(0.1); row(a && s.outputs() & PWM == 0, "10: Pico unplugged, no PWM");
+
+    off(&mut s); supplies(&mut s, false); s.mode("BENCH"); supplies(&mut s, true); pico(&mut s, true);
+    // each supply is turned until it trips: still running just inside the band, tripped just outside it
+    for (net, back, run, trip, lamp) in [("BOARD_3V3", 3.3, 3.12, 3.06, "V3"), ("BOARD_3V3", 3.3, 3.45, 3.52, "V3"), ("FIELD+", 24.0, 22.7, 20.7, "FLD"), ("FIELD+", 24.0, 25.7, 26.8, "FLD")] {
+        let a = arm(&mut s); s.set(net, run, 0.1); s.run(0.3); let b = s.outputs() == 0x7ff; s.set(net, trip, 0.1); s.run(0.3); let c = tripped(&s, lamp); s.set(net, back, 0.1); s.run(0.3);
+        row(a && b && c && tripped(&s, lamp), &format!("trip: {net} runs at {run} V, trips by {trip} V, lamp {lamp}"));
+    }
+    for (what, link, lamp) in [("open L2", "L2", "BF"), ("open L1", "L1", "BIAS"), ("open L4", "L4", "MIR"), ("open L5", "L5", "MIR"), ("PWM off, open L3", "L3", "CT"), ("pull the mode plug", "BENCH", "MODE"), ("STOP", "STOP_NC", ""), ("E-stop", "", "ESTOP")] {
+        let a = arm(&mut s); if link == "L3" { s.sw("PWM", false); s.run(0.3); }
+        if link.is_empty() { estop(&mut s, false) } else { s.sw(link, false) } s.run(0.3); let b = tripped(&s, lamp);
+        if link.is_empty() { estop(&mut s, true) } else { s.sw(link, true) } s.run(0.3);
+        row(a && b && tripped(&s, lamp), &format!("trip: {what}, lamp {}", if lamp.is_empty() { "none" } else { lamp }));
+    }
+    s.sw("L1", false); reset(&mut s); on(&mut s, &["WINDOW", "HOLD_A", "HOLD_B", "FIRE_A", "FIRE_B"]); s.log.clear(); on(&mut s, &["PERMIT"]); let d = high(&s, PERMIT);
+    row(tripped(&s, "BIAS") && (60.0..150.0).contains(&d), "time: L1 open first, BIAS 0.06 to 0.15 s after PERMIT"); s.sw("L1", true);
+    s.sw("L4", false); reset(&mut s); on(&mut s, &["WINDOW", "HOLD_A"]); s.log.clear(); s.sw("FIRE_A", true); s.run(0.7); let d = high(&s, 128);
+    row(tripped(&s, "MIR") && (200.0..470.0).contains(&d), "time: L4 open first, MIR 0.20 to 0.47 s after FIRE_A"); s.sw("L4", true);
+    let a = arm(&mut s); s.sw("L3", false); s.run(0.3); let b = s.outputs() == 0x7ff; s.log.clear(); s.sw("PWM", false); s.run(0.3); let gap = fall(&s, 32) - fall(&s, PWM);
+    row(a && b && tripped(&s, "CT") && (0.20..0.47).contains(&gap), "time: L3 open while PWM runs is ignored; PWM off, then WINDOW 0.20 to 0.47 ms later, lamp CT");
+    reset(&mut s); row(dark(&s), "refusal: RESET with L3 open"); s.sw("L3", true);
+    reset(&mut s); on(&mut s, &["WINDOW", "HOLD_A", "HOLD_B", "PWM"]); let a = ok(&s) && s.outputs() & PWM == 0; on(&mut s, &["PERMIT"]); let b = s.outputs() & (PWM | PERMIT) == PERMIT;
+    s.sw("PWM", false); s.run(0.3); on(&mut s, &["PWM"]); row(a && b && s.outputs() & PWM == PWM, "refusal: PWM before PERMIT waits for a new PWM edge");
+    off(&mut s); supplies(&mut s, false); s.mode("TEST"); supplies(&mut s, true); reset(&mut s); let a = ok(&s); s.sw("L6", false); s.run(0.3); row(a && tripped(&s, "MODE"), "refusal: TEST plug, open L6, lamp MODE");
+    // the mains path: K3 seen through its loop, bus sensors live
+    off(&mut s); supplies(&mut s, false); s.mode("none"); s.sw("LOOP", true); s.sw("VP", false); s.sw("VP3", true); supplies(&mut s, true); reset(&mut s);
+    let a = ok(&s) && s.hi("BUS_LIVE") && !s.hi("PERMIT_D"); on(&mut s, &["WINDOW", "HOLD_A", "HOLD_B", "PERMIT"]); let b = s.outputs() & PERMIT == 0; s.sw("PERMIT", false); s.run(0.3);
+    on(&mut s, &["FIRE_A"]); s.sw("FIRE_B", true); let t0 = s.t; while !s.hi("PERMIT_D") && s.t < t0 + 3.0 { s.run(0.01); } let d = s.t - t0;
+    row(a && b && ok(&s) && (0.61..1.45).contains(&d), "mains path: early PERMIT refused; amber lamp 0.6 to 1.45 s after FIRE_B");
+    on(&mut s, &["PERMIT"]); let a = s.outputs() & PERMIT != 0; s.sw("LOOP", false); s.run(0.3); row(a && tripped(&s, "MODE"), "mains path: PERMIT accepted; plug pulled, lamp MODE");
+    out
+}
+
 struct Rng(u64);
 impl Rng { fn next(&mut self, n: u64) -> u64 { self.0 ^= self.0 << 13; self.0 ^= self.0 >> 7; self.0 ^= self.0 << 17; self.0 % n } }
 
 fn main() {
     let args: Vec<String> = env::args().collect();
-    let n = load(&args[1]);
+    let mut n = load(&args[1]); n.bench = args[2] == "bench"; let n = n;
     let mut bad = 0;
     let mut check = |ok: bool, what: String| { if !ok { bad += 1; } if !ok || !what.starts_with('.') { println!("{} {}", if ok { "PASS" } else { "FAIL" }, what.trim_start_matches('.')); } };
     // every non-Schmitt logic input must be driven by an output or a rail, or be the PWM source
@@ -481,6 +574,10 @@ fn main() {
         check(shut && held && !s.hi("LAMP_LE") && r.hi("LAMP_LE"), format!("{cn}: cause lamps freeze at a trip and go live while RESET is held"));
     }
 
+    if part == "bench" {
+        let nr = &n; let got: Vec<_> = std::thread::scope(|sc| { let h: Vec<_> = corners.iter().map(|(cn, c)| sc.spawn(move || bench(nr, cn, *c))).collect(); h.into_iter().flat_map(|h| h.join().unwrap()).collect() });
+        for (ok, what) in got { check(ok, what); }
+    }
     if part == "random" {
     // random operation, checked against rules written independently of the gates
     let nr = &n; let cr = &corners;

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Rebuilds the schematic from gen.py, requires the committed files to match, then runs KiCad's ERC, the worst-case
-# limits, the pin match against Bench 1's netlist, the event simulation and the single-fault sweep, then KiCad's DRC with
+# limits, the pin match against Bench 1's netlist, the event simulation, the bench test sheet walked in simulation and the single-fault sweep, then KiCad's DRC with
 # schematic match on the committed board, JLC's own lands against every footprint, and the assembly files. About a minute.
 # Needs KiCad 10's kicad-cli, rustc, python3 and unzip. Writes nothing here unless given --write.
 set -eu
@@ -18,14 +18,14 @@ python3 -I "$here/limits.py" "$tmp/box.xml" || { bad "limits"; echo "command box
 unzip -q "$rfq/$IO_ZIP" "$NET_MEMBER" -d "$tmp/io"
 python3 -I "$here/pins.py" "$tmp/box.xml" "$tmp/io/$NET_MEMBER" || bad "connector pins"
 wait "$build"
-for p in nominal early late random; do "$tmp/sim" "$tmp/box.xml" $p > "$tmp/$p.log" 2>&1 & eval "p_$p=$!"; done
+for p in nominal early late random bench; do "$tmp/sim" "$tmp/box.xml" $p > "$tmp/$p.log" 2>&1 & eval "p_$p=$!"; done
 "$tmp/sim" "$tmp/box.xml" faults "$tmp/faults.tsv" > "$tmp/faults.log" 2>&1 & p_faults=$!
 # broken copies must be caught: a latch clear tied high, and STOP removed from the PWM gate
 python3 -I - "$tmp" <<'P'
 import re, sys
 t = open(sys.argv[1] + "/box.xml").read()
 def rename(text, net, dev):  # move every input pin on `net` belonging to `dev` types onto 3V3
-    m = re.search(r'<net [^>]*name="/%s".*?</net>' % net, text, re.S); block = m[0]
+    m = re.search(r'<net [^>]*name="/%s".*?</net>' % re.escape(net), text, re.S); block = m[0]
     out = [n for n in re.findall(r'<node .*?(?:/>|</node>)', block, re.S) if dev(n)]
     assert out, net
     new = block
@@ -36,9 +36,22 @@ inp = lambda n: 'pintype="input"' in n
 open(sys.argv[1] + "/bad1.xml", "w").write(rename(rename(t, "CLR1_n", inp), "CLR2_n", inp))
 open(sys.argv[1] + "/bad2.xml", "w").write(rename(t, "STOP_n", inp))
 open(sys.argv[1] + "/bad3.xml", "w").write(rename(t, "MAINS_OK", inp))
+# boards the bench test sheet must fail
+def value(text, ref, old, new):
+    out, k = re.subn(r'(<comp ref="%s">\s*<value>)%s(</value>)' % (ref, re.escape(old)), r"\g<1>%s\2" % new, text); assert k == 1, ref; return out
+def swap(text, a, b):  # exchange two pins
+    f = lambda p: re.search(r'<node ref="%s" pin="%s"' % tuple(p.split(".")), text)[0]
+    x, y = f(a), f(b); return text.replace(x, "@@").replace(y, x).replace("@@", y)
+off = lambda net, ref: rename(t, net, lambda n: 'ref="%s"' % ref in n)
+for name, x in {"relay contact to coil A dead": off("COIL_A+", "K1"), "relay contact to K3 dead": off("K3_CHAIN", "K1"), "K3 loop pin dead": off("K3_ON", "P10"), "P9.1 joint open": off("COIL_A+", "P9"),
+                "bus sensor stuck live": rename(t, "BUS1", inp), "two lamps swapped": swap(t, "U10.3", "U10.4"), "3.3 V low trip at 3.19 V": value(t, "R65", "19.6k", "18k"), "FIELD low trip at 22.95 V": value(t, "R22", "76.8k", "82k"),
+                "mirror timer ten times short": value(t, "C33", "330n", "33n"), "CT timer hundred times long": value(t, "C31", "3n3", "330n")}.items():
+    open(sys.argv[1] + "/sheet " + name + ".xml", "w").write(x)
 P
-for k in 1 2 3; do if "$tmp/sim" "$tmp/bad$k.xml" nominal >/dev/null 2>&1; then bad "broken copy $k passed"; else echo "PASS broken copy $k is caught"; fi; done
-for p in nominal early late random faults; do eval "wait \$p_$p" || bad "simulation $p"; grep -v -E 'share a net|plain logic' "$tmp/$p.log" || true; done
+caught() { "$tmp/sim" "$1" "$2" >"$1.log" 2>&1 && r=0 || r=$?; [ $r = 1 ] && grep -q '^FAIL' "$1.log"; }  # a crash does not count
+for k in 1 2 3; do if caught "$tmp/bad$k.xml" nominal; then echo "PASS broken copy $k is caught"; else bad "broken copy $k passed"; fi; done
+for x in "$tmp"/sheet\ *.xml; do k=$(basename "$x" .xml); if caught "$x" bench; then echo "PASS the test sheet catches: ${k#sheet }"; else bad "the test sheet passes a board with: ${k#sheet }"; fi; done
+for p in nominal early late random bench faults; do eval "wait \$p_$p" || bad "simulation $p"; grep -v -E 'share a net|plain logic' "$tmp/$p.log" || true; done
 if [ "${1:-}" = --write ] && [ $fail = 0 ]; then
     for f in $files; do cp "$tmp/box/$f" "$here/$f"; done; cp "$tmp/faults.tsv" "$here/faults.tsv"
 else

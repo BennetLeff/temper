@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U930
+# Temper RFQ 03 decision log · U27–U934
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -6,7 +6,7 @@
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
 
-**21 December 2026 · [Bench 1 audit corrections](benchfix/README.md) · U898–U930.** Do not build PCB `e1096a63…`: L1 has 25.0 mm between pin rows and the part has 19.5 mm. The [corrected board](benchfix/copper/README.md), PCB `523c889b…`, also moves four regulator capacitors and enlarges tight holes. Limit input to 10 A RMS. Keep orders and power on hold for PS2, U71, the placement preview, the unbuilt [precharge](benchfix/precharge/README.md) and [command box](benchfix/box/README.md), and a qualified safety review.
+**21 December 2026 · [Bench 1 audit corrections](benchfix/README.md) · U898–U934.** Do not build PCB `e1096a63…`: L1 has 25.0 mm between pin rows and the part has 19.5 mm. The [corrected board](benchfix/copper/README.md), PCB `523c889b…`, also moves four regulator capacitors and enlarges tight holes. Limit input to 10 A RMS. Keep orders and power on hold for PS2, U71, the placement preview, the unbuilt [precharge](benchfix/precharge/README.md) and [command box](benchfix/box/README.md), and a qualified safety review.
 
 **21 December 2026 · [Supplier recheck](benchsource/Supply.md) · U895–U897.** Six of eight lines have direct leads. U71 and the buffers have third-party offers requiring traceability and assembly acceptance. Keep the full build on hold. The original BOM, placement file and copper remain unchanged.
 
@@ -1094,6 +1094,10 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U928 · Accept both part swaps | The same reviewer checked MMBT5551 and 74LVC74APW and found nothing that blocks the order. MMBT5551 can turn on from about 0.6 V, below the voltage where the logic is specified. A relay click while 3.3 V rises or falls is unlikely but not excluded on paper. | Keep the resistors. Bench test step 2a now looks for it with a scope. If it is seen, fit 470 Ω for R10 and R11. |
 | U929 · Raise the relay's turn-on point | U928 left it to a bench check. It can be fixed in the parts list. | R10 is 330 Ω and R11 390 Ω. The latch output must reach about 1.2 V, not 0.7 V, to pull the relay in. The transistor is driven slightly harder and the latch output carries 12.6 mA at most, of 18. `limits.py` checks both. This replaces U928's 470 Ω. Step 2a stays. |
 | U930 · Turn P1 round in the placement file | JLCPCB's placement preview showed P1, the 24 V input, half a turn wrong: its pegs missed their holes. JLCPCB numbers its two pins from the other end, and `lands.py` compared pad numbers but ignored pegs. | P1's rotation is 90°, not 270°; nothing else in the order files changed. `lands.py` now requires every peg to meet its hole, and fails without the correction. The new file was uploaded and P1 sits right. Two assembled and three bare boards are quoted at $292.81 before shipping. Not ordered. |
+| U931 · Leave the box as it is after the pre-mortem | A fresh reviewer assumed the order had gone wrong and looked for why. It found no needed change to copper, parts or placement. The BIAS and MODE lamps may now and then stay dark after a correct trip: their cause clears within nanoseconds. | Accepted. The trip itself is not affected, and a small capacitor can be added by hand. PS1 fitted backwards would destroy the board, so it is checked in JLCPCB's pictures, on arrival, and by raising the first supply by hand. |
+| U932 · Rewrite the box's bench test | Several steps failed on a good board. One passed with a relay contact that never closes. The command pins could not be reached with the plugs in. | The sheet has links to open for each fault, probe points, pin maps, recorded trip voltages, timed trips and a 24 V test of the mains path. |
+| U933 · Walk the sheet in simulation | The sheet had been written by hand and never tried. My first version of the walk also missed the dead contact. | `check.sh` walks the sheet on one good board from start to finish, by connector pin, and it must fail ten bad boards. It does not cover meter readings, step 2a, currents, wiring or a real Pico. |
+| U934 · Write down how to order | Nothing said which files, options or loose parts to buy. JLCPCB has 4 of K1 and 2 of P8, and an order cannot be cancelled once boards are being made. | `box/ORDER.md`: use Review Before Payment and confirm the placement. Buy an original Pico, not a Pico 2. A fresh reviewer checked these fixes twice; the second time it found them sound and asked for three small edits, which are in. Not ordered. |
 
 ## Revision identities
 
