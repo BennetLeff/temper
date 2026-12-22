@@ -9,5 +9,5 @@ for v in b.GetTracks():
     for q, n in pads:
         dx, dy = max(q.GetLeft() - x, 0, x - q.GetRight()), max(q.GetTop() - y, 0, y - q.GetBottom())
         if dx < mm and dy < mm: low = min(low, ((math.hypot(dx, dy) - r) / mm, n))
-ok = bool(pads) and low[0] >= 0.06  # the mask opening reaches 0.05 mm past the pad
+ok = bool(pads) and low[0] >= 0.06  # allows for 0.05 mm of solder mask shift
 print("PASS" if ok else "FAIL", f"via holes: nearest to a solder pad is {low[0]:.3f} mm, at {low[1]}"); sys.exit(not ok)

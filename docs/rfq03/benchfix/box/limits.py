@@ -75,6 +75,9 @@ limit("bus called live", bus, 6, 40, "V", "above sensor offset 0.05 V x 120, bel
 vmax = {"MMBT5551": 160, "DMN10H220LQ-7": 100, "BSS138LT1G": 50, "BSS123LT1G": 100}  # datasheet VCEO or VDS
 q = next(m for r, (_, m) in val.items() if r == "Q1")
 assert any(m == "SMBJ36CA" and set(ends[r]) == {"RLY+", "RLY-"} for r, (_, m) in val.items())
+pin = {p.get("pin"): n.get("name").lstrip("/") for n in root.iter("net") for p in n.findall("node") if p.get("ref") == "Q1"}
+rows.append(pin == {"1": "RLY_G", "2": "GND", "3": "RLY-"})
+print("PASS" if rows[-1] else "FAIL", "relay transistor pins: base or gate 1, emitter or source 2, collector or drain 3")
 limit("relay transistor voltage at turn-off", (24 + 40.0, 25.2 + 44.2), 0, 0.8 * vmax[q], "V", f"80 % of {q}'s {vmax[q]} V rating")
 # Q1 fully on: coil current over base current, against the gain guaranteed at a higher current. A MOSFET has no entry here,
 # so it fails: none tried has an on-resistance specified at 3.1 V.

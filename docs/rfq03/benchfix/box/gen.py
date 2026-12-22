@@ -120,7 +120,7 @@ def pack():
             for pin, name, t, net in zip(p.split(), ("D", "CLK", "~{CLR}", "Q", "~{Q}", "~{PRE}"),
                                          ("input", "input", "input", "output", "output", "input"), (d, clk, clr, q, qn, V)):
                 pins.append((pin, f"{n}{name}", t, net))
-        add("U", "SN74LVC74APWR", "SN74LVC74APWR", ts14, pins + [("7", "GND", "power_in", GND), ("14", "VCC", "power_in", V)])
+        add("U", "74LVC74APW", "74LVC74APW", ts14, pins + [("7", "GND", "power_in", GND), ("14", "VCC", "power_in", V)])
         cap(V, GND, "100n")
     todo = list(gates["cmp"])
     while todo:

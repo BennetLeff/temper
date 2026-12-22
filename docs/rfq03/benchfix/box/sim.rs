@@ -85,7 +85,7 @@ fn load(path: &str) -> Net {
                         "SN74LVC14APWR" => for (a, y) in [("1", "2"), ("3", "4"), ("5", "6"), ("9", "8"), ("11", "10"), ("13", "12")] {
                             if let Some(y) = named(y) { net.devs.push((Dev::Gate(G::Inv, vec![g(a)], y), r.clone())); }
                         },
-                        "SN74LVC74APWR" => for x in [["2", "3", "1", "4", "5", "6"], ["12", "11", "13", "10", "9", "8"]] {
+                        "74LVC74APW" => for x in [["2", "3", "1", "4", "5", "6"], ["12", "11", "13", "10", "9", "8"]] {
                             net.devs.push((Dev::Ff { d: g(x[0]), clk: g(x[1]), clr: g(x[2]), pre: g(x[3]), q: named(x[4]), qn: named(x[5]) }, r.clone()));
                         },
                         "TLV3202AIDGKR" => for (o, m, q) in [("1", "2", "3"), ("7", "6", "5")] {
@@ -187,7 +187,7 @@ impl<'a> Sim<'a> {
         let p = self.p.clone();
         let vdd = if self.power { 3.3 } else { 0.0 };
         for (x, st) in p.stiff.iter().enumerate() { if *st { self.v[x] = match self.n.names[x].as_str() { "3V3" => vdd, "VREF" => if self.power { 2.048 } else { 0.0 }, _ => self.src.get(&x).map_or(0.0, |s| s.0) }; } }
-        let k3 = *self.sw.get("K3PLUG").unwrap_or(&false) && self.k3; let fet = self.v[self.n.fet.0] > 1.8;
+        let k3 = *self.sw.get("K3PLUG").unwrap_or(&false) && self.k3; let fet = self.v[self.n.fet.0] > 0.6; // Q1, an NPN: on from the lowest base voltage
         for (gi, part) in p.parts.iter().enumerate() {
             let on: Vec<bool> = part.edges.iter().map(|k| match &p.e[*k].4 { On::Always => true, On::Diode(k) => self.dd[*k], On::Opto(k) => self.od[*k], On::Ref(k) => self.rd[*k], On::Fet => fet, On::Relay(x) => self.relay == *x, On::K3 => k3, On::Sw(s) => *self.sw.get(s).unwrap_or(&false) }).collect();
             let fix = |x: N| -> Option<(f64, f64)> { if let Some(s) = self.src.get(&x) { return Some(*s); } if self.power && p.out[x].is_some() { return Some((if self.lvl[x] { vdd } else { 0.0 }, 10.0)); } None };

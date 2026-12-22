@@ -1666,7 +1666,7 @@
 				)
 			)
 		)
-		(property "Value" "SN74LVC74APWR"
+		(property "Value" "74LVC74APW"
 			(at 0 3.45 0)
 			(layer "F.Fab")
 			(uuid "dbbb961d-568f-41d0-b56f-d9d57f4afe99")
@@ -1711,7 +1711,7 @@
 				)
 			)
 		)
-		(property "MPN" "SN74LVC74APWR"
+		(property "MPN" "74LVC74APW"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -19057,7 +19057,7 @@
 				)
 			)
 		)
-		(property "Value" "SN74LVC74APWR"
+		(property "Value" "74LVC74APW"
 			(at 0 3.45 270)
 			(layer "F.Fab")
 			(uuid "97e61a3f-ba87-4d0a-b152-e0bfd3209c7d")
@@ -19102,7 +19102,7 @@
 				)
 			)
 		)
-		(property "MPN" "SN74LVC74APWR"
+		(property "MPN" "74LVC74APW"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -44787,7 +44787,7 @@
 				)
 			)
 		)
-		(property "Value" "SN74LVC74APWR"
+		(property "Value" "74LVC74APW"
 			(at 0 3.45 180)
 			(layer "F.Fab")
 			(uuid "f80befec-7c78-41ca-8f42-9ee309526116")
@@ -44832,7 +44832,7 @@
 				)
 			)
 		)
-		(property "MPN" "SN74LVC74APWR"
+		(property "MPN" "74LVC74APW"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)

@@ -32,7 +32,7 @@ the 36 V limit of PS1.
 |---|---|---|
 | 1 | Only P1: 24 V, limit 0.1 A | under 60 mA; P7.6 reads 3.2 to 3.4 V; OK1 and OK2 dark |
 | 2 | Off. Fit E-stop, switches (all off), dummy harness, TEST plug. P5 at 3.30 V limit 0.1 A, P8 at 24.0 V limit 0.4 A, then P1 | OK1 and OK2 dark; every command pin on P2 and P3 below 0.1 V |
-| 3 | Press and hold RESET, then let go | while held: all cause lamps dark. On release OK1 and OK2 light; relay clicks; P9.1 to P8.2 reads 24 V |
+| 3 | Press and hold RESET, then let go | while held: all cause lamps dark. On release OK1 and OK2 light; relay clicks; P9.1 to P8.2 reads 24 V; K1 pin 2 to P1.2 below 0.3 V: Q1 is fully on |
 | 4 | Each toggle alone, on then off | only its own pin goes to 3.3 V: P3.1 WINDOW, P3.3 HOLD_A, P3.4 FIRE_A, P3.5 HOLD_B, P3.6 FIRE_B, P2.9 PERMIT |
 | 5 | Press E-stop with WINDOW on | OK lamps out, relay opens, P3.1 low, E-STOP lamp. Release: stays off. RESET with WINDOW on: refused |
 
