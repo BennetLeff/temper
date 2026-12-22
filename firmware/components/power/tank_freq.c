@@ -32,6 +32,7 @@ tank_freq_cfg_t tank_freq_default(void)
         /* No-pan stop: config.yaml TANK_NO_PAN_* (test_tank_freq.c pins the two together). */
         .no_pan_stop = true, .no_pan_lag_deg = 84.0f, .no_pan_r_max_ohm = 0.5f,
         .no_pan_min_rms_a = 2.5f, .no_pan_halves = 240u, /* 2 s */
+        .pan_seen_halves = 24u, /* 0.2 s */
     };
 }
 
@@ -60,7 +61,8 @@ bool tank_freq_config_ok(const tank_freq_cfg_t *c)
            isfinite(c->no_pan_r_max_ohm) && c->no_pan_r_max_ohm > 0 && c->no_pan_r_max_ohm <= c->pan_r_min_ohm &&
            isfinite(c->no_pan_min_rms_a) && c->no_pan_min_rms_a >= 1.0f &&
            c->no_pan_min_rms_a < TANK_CEILING_DEFAULT_A &&
-           c->no_pan_halves >= 1u && c->no_pan_halves <= 3000u;
+           c->no_pan_halves >= 1u && c->no_pan_halves <= 3000u &&
+           c->pan_seen_halves >= 6u && c->pan_seen_halves <= 120u;
 }
 
 void tank_freq_reset(tank_freq_t *t, const tank_freq_cfg_t *c)
@@ -150,10 +152,9 @@ static void estimate(tank_freq_t *t, const tank_freq_cfg_t *c, float f, float tn
     t->q = sqrtf(w0sq) * t->l_over_r_s;
 }
 
-tank_freq_reason_t tank_freq_step(tank_freq_t *t, const tank_freq_cfg_t *c, const tank_freq_limits_t *lim,
-                                  const tank_freq_obs_t *o)
+static tank_freq_reason_t loop_step(tank_freq_t *t, const tank_freq_cfg_t *c, const tank_freq_limits_t *lim,
+                                    const tank_freq_obs_t *o)
 {
-    if (!t || !c) return TF_UP_INVALID;
     if (t->no_pan_stopped) {
         t->f_hz = c->f_max_hz;
         return t->reason = TF_STOP_NO_PAN;
@@ -238,4 +239,36 @@ tank_freq_reason_t tank_freq_step(tank_freq_t *t, const tank_freq_cfg_t *c, cons
     if (next >= f) return t->reason = floor <= c->f_min_hz ? TF_HOLD_FLOOR_MIN : TF_HOLD_FLOOR_ZVS;
     t->f_hz = next;
     return t->reason = TF_DOWN;
+}
+
+/* Header "Pan seen". An unmeasured or invalid half is no information either way. */
+static void pan_seen_step(tank_freq_t *t, const tank_freq_cfg_t *c, const tank_freq_obs_t *o,
+                          tank_freq_reason_t why)
+{
+    if (why == TF_STOP_NO_PAN || why == TF_FAULT_OVERRUN) {
+        t->pan_seen = false;
+        t->seen_count = 0;
+        return;
+    }
+    if (why == TF_UP_INVALID || !o || !o->phase_valid || !isfinite(o->r_lag_ohm)) return;
+    t->r_ohm = o->r_lag_ohm;
+    if (o->r_lag_ohm >= c->pan_r_min_ohm && o->tank_rms_a >= c->no_pan_min_rms_a) {
+        t->unseen_count = 0;
+        if (why == TF_DOWN) return; /* not settled */
+        if (t->seen_count < c->pan_seen_halves) t->seen_count++;
+        if (t->seen_count >= c->pan_seen_halves) t->pan_seen = true;
+    } else {
+        t->seen_count = 0;
+        if (t->unseen_count < c->pan_seen_halves) t->unseen_count++;
+        if (t->unseen_count >= c->pan_seen_halves) t->pan_seen = false;
+    }
+}
+
+tank_freq_reason_t tank_freq_step(tank_freq_t *t, const tank_freq_cfg_t *c, const tank_freq_limits_t *lim,
+                                  const tank_freq_obs_t *o)
+{
+    if (!t || !c) return TF_UP_INVALID;
+    tank_freq_reason_t why = loop_step(t, c, lim, o);
+    pan_seen_step(t, c, o, why);
+    return why;
 }

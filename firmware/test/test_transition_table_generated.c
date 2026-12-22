@@ -51,6 +51,7 @@ static const transition_row_t transition_table[] = {
     { STATE_IDLE, "BIAS_GOOD_STUCK", STATE_FAULT, FAULT_BIAS_GOOD_STUCK, true },
     { STATE_PAN_DET, "PAN_DETECTED", STATE_PREHEAT, FAULT_NONE, false },
     { STATE_PAN_DET, "PAN_TIMEOUT", STATE_IDLE, FAULT_NONE, false },
+    { STATE_PAN_DET, "PAN_REFUSED", STATE_IDLE, FAULT_NONE, false },
     { STATE_PAN_DET, "BIAS_GOOD_LOW_AT_START", STATE_IDLE, FAULT_NONE, false },
     { STATE_PAN_DET, "BIAS_GOOD_LOST", STATE_FAULT, FAULT_BIAS_GOOD_LOST, true },
     { STATE_PAN_DET, "BIAS_GOOD_STUCK", STATE_FAULT, FAULT_BIAS_GOOD_STUCK, true },
@@ -127,6 +128,10 @@ static void apply_event_stubs(const char *event) {
         mock_sm_advance_time(6000);
         return;
     }
+    if (strcmp(event, "PAN_REFUSED") == 0) {
+        mock_sm_set_pan_refused(true);
+        return;
+    }
     if (strcmp(event, "BIAS_GOOD_LOW_AT_START") == 0) {
         mock_sm_set_bias_start_refused(true);
         return;
@@ -172,10 +177,6 @@ static void apply_event_stubs(const char *event) {
         mock_sm_set_pan_temperature(60.0f);
         state_machine_reset_temp_baseline();
         state_machine_report_pan_contact_lost();
-        return;
-    }
-    if (strcmp(event, "PAN_REFUSED") == 0) {
-        mock_sm_set_pan_refused(true);
         return;
     }
     if (strcmp(event, "STOP_BUTTON") == 0) {

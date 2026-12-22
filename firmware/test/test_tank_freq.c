@@ -206,6 +206,35 @@ static void test_stop_rms(void)
     tests++;
 }
 
+/* pan_seen counts settled halves only, clears on measured low R, and holds through unmeasured ones. */
+static void test_pan_seen(void)
+{
+    tank_t k = {.L = 46e-6, .C = 0.5e-6, .R = 4.3, .v1 = 108};
+    tank_freq_limits_t lim = limits(24);
+    tank_freq_reset(&T, &C);
+    unsigned settled = 0;
+    for (unsigned i = 0; i < 400 && !T.pan_seen; i++) {
+        tank_freq_obs_t o = observe(&k, T.f_hz);
+        assert(o.r_lag_ohm >= C.pan_r_min_ohm);
+        if (tank_freq_step(&T, &C, &lim, &o) != TF_DOWN) settled++;
+    }
+    assert(T.pan_seen && settled == C.pan_seen_halves);
+    tank_freq_obs_t o = observe(&k, T.f_hz);
+    o.phase_valid = false;
+    for (unsigned i = 0; i < 100; i++) (void)tank_freq_step(&T, &C, &lim, &o);
+    assert(T.pan_seen);
+    o = observe(&k, T.f_hz);
+    o.r_lag_ohm = 0.3f;
+    for (unsigned i = 1; i <= C.pan_seen_halves; i++) {
+        assert(T.pan_seen);
+        (void)tank_freq_step(&T, &C, &lim, &o);
+    }
+    assert(!T.pan_seen);
+    tank_freq_reset(&T, &C);
+    assert(!T.pan_seen && T.r_ohm == 0);
+    tests++;
+}
+
 static void test_stop_inlet(void)
 {
     /* High-R pan (3.5 ohm): 1238 W of stage power at ~18.8 A (lag ~52 deg), so the 13.5 A inlet
@@ -961,6 +990,7 @@ static void test_reset(void)
 int main(void)
 {
     C = tank_freq_default();
+    test_pan_seen();
     test_trip_derivation();
     test_config_caps();
     test_fit();

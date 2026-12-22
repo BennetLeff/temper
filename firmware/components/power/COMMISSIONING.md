@@ -119,6 +119,7 @@ Tank ceiling ladder (firmware `tank_freq.h`; floor = round-6 envelope peak + 3 A
 ## Ground rules
 
 - **Default is off.** `CONFIG_TEMPER_POWER_HW_BINDING=n` leaves the power service unbound. With the binding on, the default mode is `INHIBITED`: PWM pads are held low and acquisition runs for telemetry only. Nothing in this document changes a default in the repository. Bench settings live in a local `sdkconfig`, never in `sdkconfig.defaults`.
+- **Arming a COMMISSIONED build.** The latch powers up tripped, so POST waits at "PRESS BACK TO ARM" (`power_arm_state()`). One new BACK press (the button must be seen released first) requests one reset; POST then runs. It never starts heating: START is a separate press. A latched binding fault still needs a power cycle. A normal STOP drops RUN_EN and leaves the latch armed, so the next START needs no arming.
 - **Firmware never asserts PERMIT.** PERMIT (J4.9) comes only from the interlock latch. Firmware can only request a reset edge on IL_RESET_N (GPIO17), through `n21_request_interlock_reset(…, operator_confirmed=true)`.
   - That call is refused while PWM is live, while any interlock source reads faulted, or within 1 s of the previous request.
   - It is never called from a fault, sample or tick path.
@@ -285,7 +286,7 @@ Setup:
 4. **Phase calibration:**
    - `TEMPER_POWER_VSW_DELAY_NS`: time from the PWM_LA command fall at the pad to the 50 % point of the switch-node A rise. **Provisional:** 100 ns.
    - `TEMPER_POWER_CT_ZC_DELAY_NS` and `TEMPER_POWER_CT_ZC_INVERTED`: time from the true tank-current zero (calibrated current probe, rising) to the CT_ZC edge. If CT_ZC rises on the falling current, set INVERTED.
-   - Check: telemetry `phi_rad` against the scope-measured voltage-to-current phase, to within 3° at 3 frequencies.
+   - Check: telemetry `phi_rad` against the scope-measured voltage-to-current phase, to within 2° at 3 frequencies, one of them near 35 kHz. (2°, not 3°: with CT_ZC reading 3° early the empty-coil stop never fires in the host model, `test_pan_seen_at_start_level`.) Then, with no pan and a 5 % request, the binding must stop with the no-pan refusal within 4 s.
 
 ## Step 4b: fit BR1 (owner)
 

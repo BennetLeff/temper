@@ -688,6 +688,16 @@ bool n21_request_interlock_reset(n21_binding_t *b, bool confirmed)
     return b->ops.interlock_reset_pulse(b->ops.ctx);
 }
 
+n21_arm_t n21_arm_state(n21_binding_t *b)
+{
+    if (!b || !b->initialized || b->mode != N21_MODE_COMMISSIONED) return N21_ARM_NOT_USED;
+    if (b->fault != N21_FAULT_NONE) return N21_ARM_BLOCKED;
+    if (b->armed_line) return N21_ARM_ARMED;
+    n21_status_rb_t s;
+    if (!status(b, &s) || s.bus_fault || !s.rail_ok || !s.sup_run_ok) return N21_ARM_SOURCE_BAD;
+    return s.latch_ok ? N21_ARM_SETTLING : N21_ARM_NEEDS_RESET;
+}
+
 void n21_telemetry(n21_binding_t *b, n21_telemetry_t *t)
 {
     if (!b || !t) return;
@@ -709,6 +719,10 @@ void n21_telemetry(n21_binding_t *b, n21_telemetry_t *t)
     t->q = b->tf.q;
     t->ceiling_eff_a = b->tf.ceiling_eff_a;
     t->pan_present = b->tf.pan_present;
+    uint64_t now = now_us(b), end = b->tm.last_half.end_us;
+    t->pan_seen = b->tf.pan_seen && loop_active(b) && !b->invalid && b->tm.have_half && now >= end &&
+                  now - end <= LINE_FRESH_US;
+    t->pan_r_ohm = b->tf.r_ohm;
     t->freq_reason = b->tf.reason;
     unlock(b);
 }

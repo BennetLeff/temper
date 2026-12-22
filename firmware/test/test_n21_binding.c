@@ -25,6 +25,7 @@ typedef struct {
     /* Optional first-harmonic series-RLC tank: when model_L > 0, the tank current and the lag
      * follow the programmed frequency (sample current = 0.9003 x bus / |Z|). */
     double model_L, model_C, model_R;
+    float lag_error_deg; /* CT_ZC reading error, model only */
     uint64_t next_zero, ct_zc_age;
     /* CT_MON that follows the tank (default off: CT_MON idle). ct_scale: crest of the carrier
      * relative to sqrt2 x the envelope reading; ct_lock: every sample at the carrier crest (worst
@@ -206,7 +207,7 @@ static bool f_ct_zc(void *c, uint32_t *zc, uint64_t *t)
     (void)c;
     uint32_t p = F.programmed.period;
     double lag = F.lag_deg;
-    if (F.model_L > 0) (void)model_z(&lag);
+    if (F.model_L > 0) { (void)model_z(&lag); lag += F.lag_error_deg; }
     int32_t ticks = (int32_t)lround(lag / 360.0 * (double)p) + 8; /* + vsw delay 100 ns */
     *zc = (uint32_t)((ticks % (int32_t)p + (int32_t)p) % (int32_t)p);
     F.observed_until = f_now(NULL) + F.ct_us;
@@ -382,8 +383,10 @@ static void test_cos_phi(void)
     /* 30 degrees of lag = 133.3 ticks after the switch-node transition */
     assert(n21_cos_phi(&c, 133 + 12, &cp, &phi) && NEAR(cp, cosf(133.0f / 1600 * 6.2831853f), 1e-5));
     assert(NEAR(phi * 57.29578f, 29.925, 0.01));
-    assert(n21_cos_phi(&c, 400 + 12, &cp, &phi) && NEAR(cp, 0, 1e-5));     /* 90 deg */
-    assert(n21_cos_phi(&c, 600 + 12, &cp, &phi) && cp < 0);                /* regenerating */
+    assert(n21_cos_phi(&c, 400 + 12, &cp, &phi) && cp == N21_COS_PHI_MIN);  /* 90 deg */
+    assert(n21_cos_phi(&c, 413 + 12, &cp, &phi) && cp == N21_COS_PHI_MIN && phi > 1.62f); /* 93 deg: delay error */
+    assert(!n21_cos_phi(&c, 423 + 12, &cp, &phi) && phi > N21_MAX_LAG_RAD); /* 95.2 deg: not a tank */
+    assert(!n21_cos_phi(&c, 600 + 12, &cp, &phi) && phi > 2.3f);            /* 135 deg */
     assert(!n21_cos_phi(&c, 12, &cp, &phi) && NEAR(phi, 0, 1e-6));         /* 0 lag < 5 deg min */
     assert(!n21_cos_phi(&c, 1600 - 50 + 12 - 1600 + 1600, &cp, &phi) && phi < 0); /* current leads */
     assert(!n21_cos_phi(&c, 1600, &cp, &phi));                              /* out of range */
@@ -1738,6 +1741,168 @@ static void test_permit_rb_follows_gate(void)
     tests++;
 }
 
+/* ---- application-level start, pan and stop ---- */
+/* Power-up with the latch tripped: nothing arms until one operator request, then captures appear. */
+static void test_arm_from_power_up(void)
+{
+    fake_reset(true);
+    F.permit = false;
+    assert(bind_commissioned(commissioned_cfg()));
+    F.rail_ok = false;
+    run_ms(300);
+    assert(n21_arm_state(&B) == N21_ARM_SOURCE_BAD && !n21_request_interlock_reset(&B, true));
+    F.rail_ok = true;
+    run_ms(2000);
+    assert(n21_arm_state(&B) == N21_ARM_NEEDS_RESET && inhibited() && !test_pwm_generation());
+    power_set_level(50);                      /* demand cannot arm it */
+    run_ms(200);
+    assert(inhibited() && F.resets == 0);
+    power_set_level(0);
+    assert(n21_request_interlock_reset(&B, true) && F.resets == 1);
+    run_ms(300);
+    assert(n21_arm_state(&B) == N21_ARM_ARMED && test_pwm_generation() && !F.gate && !power_service_tripped());
+    power_set_level(50);
+    run_ms(200);
+    assert(F.gate);
+    F.bus_fault = true;                       /* a trip while running needs a power cycle */
+    run_ms(20);
+    assert(inhibited() && power_service_tripped());
+    /* Not used outside COMMISSIONED. */
+    n21_config_t c = n21_config_default();
+    n21_hw_ops_t o = ops();
+    power_binding_t pb;
+    assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_INHIBITED && n21_arm_state(&B) == N21_ARM_NOT_USED);
+    tests++;
+}
+
+/* ms from the 5 % request until pan_seen, 0 = never within the application's 5 s window. */
+static unsigned seen_after(double L, double R, float lag_error_deg, float *max_rms)
+{
+    fake_reset(true);
+    F.model_L = L; F.model_C = 0.5e-6; F.model_R = R;
+    F.lag_error_deg = lag_error_deg;
+    assert(bind_commissioned(loop_cfg(TANK_CEILING_DEFAULT_A)));
+    run_ms(100);
+    power_set_level(5);
+    *max_rms = 0;
+    for (unsigned ms = 1; ms <= 5000; ms++) {
+        run_ms(1);
+        n21_telemetry_t t;
+        n21_telemetry(&B, &t);
+        assert(t.fault == N21_FAULT_NONE);
+        if (t.last_half.est.tank_rms_a > *max_rms) *max_rms = t.last_half.est.tank_rms_a;
+        if (t.pan_seen) return ms;
+    }
+    return 0;
+}
+
+static void test_pan_seen_at_start_level(void)
+{
+    float a;
+    n21_telemetry_t t;
+    static const float err[] = {-1.5f, 0, 1.5f};
+    for (unsigned k = 0; k < 3; k++) {
+        unsigned p = seen_after(55e-6, 1.4, err[k], &a);
+        printf("pan_seen: 55 uH / 1.4 ohm, lag error %+.1f deg: %u ms, %.1f A\n", (double)err[k], p, (double)a);
+        /* A late-reading CT_ZC hides a weak pan (refused, the safe side). */
+        assert(err[k] > 0 || (p > 0 && p < 3000));
+        p = seen_after(46e-6, 4.3, err[k], &a);
+        printf("pan_seen: 46 uH / 4.3 ohm, lag error %+.1f deg: %u ms, %.1f A\n", (double)err[k], p, (double)a);
+        assert(p > 0 && p < 3000);
+        assert(!seen_after(77e-6, 0.13, err[k], &a));  /* empty coil */
+        t = tele();
+        printf("empty coil, lag error %+.1f deg: refusal %d gate %d tripped %d bad halves %u\n", (double)err[k],
+               (int)t.pan_refusal, (int)F.gate, (int)power_service_tripped(), (unsigned)t.halves_bad);
+        assert(tele().pan_refusal == N21_PAN_NO_PAN_STOP && !F.gate);
+        assert(!seen_after(40e-6, 0.28, err[k], &a));  /* aluminium, L assumed */
+    }
+    /* COMMISSIONING.md step 4 accepts 2 deg of phase error: the empty coil must still be stopped, once,
+     * with no restarts, at the detection request and at full request. (-3 deg never stops, at any
+     * request; at 1 and 2 % the stop is already lost at -1.5 deg, with 18 to 36 W requested.) */
+    static const float bench[] = {-2, 2};
+    static const uint8_t level[] = {5, 100};
+    for (unsigned e = 0; e < 2; e++)
+        for (unsigned l = 0; l < 2; l++) {
+            fake_reset(true);
+            model_no_pan();
+            F.lag_error_deg = bench[e];
+            assert(bind_commissioned(loop_cfg(TANK_CEILING_DEFAULT_A)));
+            run_ms(100);
+            power_set_level(level[l]);
+            unsigned gone = 0;
+            for (unsigned ms = 1; ms <= 30000 && !gone; ms++) {
+                run_ms(1);
+                if (tele().pan_refusal != N21_PAN_OK && !F.gate) gone = ms;
+            }
+            printf("empty coil, %+.0f deg, level %u: gone %u rises %u fault %d phi %.1f\n", (double)bench[e], level[l], gone, tele().gate_rises, tele().fault, (double)tele().phi_rad * 57.3);
+            assert(!tele().pan_seen);
+            assert(gone && gone < 3500 && tele().gate_rises == 1 && tele().fault == N21_FAULT_NONE);
+        }
+    /* Past 95 deg is not a tank: a phase fault, not a silent zero. */
+    fake_reset(true);
+    F.lag_deg = 100;
+    assert(bind_commissioned(commissioned_cfg()));
+    run_ms(100);
+    power_set_level(50);
+    run_ms(100);
+    assert(B.fault == N21_FAULT_PHASE && inhibited());
+    /* Off, seen goes at once. A lifted pan is not seen again. */
+    assert(seen_after(46e-6, 4.3, 0, &a));
+    power_set_level(0);
+    assert(!tele().pan_seen);                 /* before the next control tick */
+    run_ms(20);
+    n21_telemetry(&B, &t);
+    assert(!t.pan_seen && !F.gate);
+    assert(seen_after(46e-6, 4.3, 0, &a));
+    power_set_level(50);
+    run_ms(3000);
+    assert(tele().pan_seen);
+    model_no_pan();
+    run_ms(2100);
+    assert(!tele().pan_seen && tele().pan_refusal == N21_PAN_NO_PAN_STOP && !F.gate);
+    tests++;
+}
+
+/* Normal STOP is power_set_level(0) then pwm_set_duty_cycle(0) (state_cooldown_entry). */
+static void app_stop(void) { power_set_level(0); pwm_set_duty_cycle(0); }
+
+static void test_normal_stop(void)
+{
+    fake_reset(true);
+    model_cast_iron();
+    assert(bind_commissioned(loop_cfg(TANK_CEILING_DEFAULT_A)));
+    run_ms(100);
+    for (unsigned k = 0; k < 3; k++) {        /* stop and start again, no reset needed */
+        power_set_level(50);
+        run_ms(1000);
+        assert(F.gate && running());
+        app_stop();
+        assert(!F.gate);                      /* RUN_EN is low before the call returns */
+        run_ms(500);
+        assert(!F.gate && !power_service_tripped() && F.resets == 0);
+    }
+    /* RUN_EN cannot remove PERMIT (U37 stuck): the pads go low at the next control tick. */
+    power_set_level(50);
+    run_ms(1000);
+    F.permit_stuck_high = true;
+    app_stop();
+    unsigned ms = 0;
+    while (F.pads_live && ms < 100) { run_ms(1); ms++; }
+    assert(ms <= 10 && inhibited() && B.fault == N21_FAULT_HW && power_service_tripped());
+    /* Why STOP does not use pwm_disable_all(): with the pads low the idle capture check fails, so
+     * every normal stop would end in a trip that needs a power cycle. */
+    fake_reset(true);
+    model_cast_iron();
+    assert(bind_commissioned(loop_cfg(TANK_CEILING_DEFAULT_A)));
+    run_ms(100);
+    power_set_level(50);
+    run_ms(1000);
+    pwm_disable_all();
+    run_ms(50);
+    assert(inhibited() && power_service_tripped());
+    tests++;
+}
+
 /* A latch trip inside the start wait: PERMIT_RB does not come up, the start fails (a fault, not a
  * refusal). */
 static void test_latch_trip_during_start(void)
@@ -1903,6 +2068,9 @@ int main(void)
     test_any_fault_inhibits();
     test_pre_arm_and_permit();
     test_reset_rate_limit();
+    test_arm_from_power_up();
+    test_pan_seen_at_start_level();
+    test_normal_stop();
     test_thermal_frame_ranges();
     test_ct_unread_frames();
     test_ct_stale_frames();

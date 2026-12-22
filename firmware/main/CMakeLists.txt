@@ -1,11 +1,11 @@
 # Main component CMakeLists.txt
 # Lists source files for the main application component
 
-# Leave the legacy frequency loop out of native-21 images. Any future live
+# Leave the legacy frequency loop and ring-down pan detector out of native-21 images. Any future live
 # dependency on its symbols must fail to link instead of silently running both.
 set(legacy_pll)
 if(NOT CONFIG_TEMPER_POWER_HW_BINDING)
-    set(legacy_pll "../components/control/pll_control.c")
+    set(legacy_pll "../components/control/pll_control.c" "../components/control/pan_detect.c")
 endif()
 
 idf_component_register(
@@ -25,7 +25,6 @@ idf_component_register(
         "../components/control/thermal_mgmt.c"
         "../components/control/cascade_pid.c"
         "../components/control/low_temp_control.c"
-        "../components/control/pan_detect.c"
         "../components/control/pid_control.c"
         ${legacy_pll}
         "../components/control/profiles.c"

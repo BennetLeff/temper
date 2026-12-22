@@ -102,6 +102,7 @@ void pwm_disable_all(void){
         bridge.tripped = true;
     burst.on = false;
 }
+bool power_service_tripped(void) { return bridge.tripped; }
 bool test_pwm_generation(void)
 {
     /* Initialization/readback alone is not measured PWM qualification. */

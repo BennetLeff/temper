@@ -122,6 +122,8 @@ typedef struct {
     float min_lag_rad;
 } n21_phase_cfg_t;
 /* zc_ticks: CT_ZC rising edge, ticks after PWM timer zero (capture timer phase-locked to TEZ). */
+#define N21_MAX_LAG_RAD 1.6580628f /* 95 deg: beyond it the reading is not a tank (polarity or delay) */
+#define N21_COS_PHI_MIN 0.001f
 bool n21_cos_phi(const n21_phase_cfg_t *, uint32_t zc_ticks, float *cos_phi, float *phi_rad);
 
 /* ---- Half-line-cycle assembly ------------------------------------------------------------------

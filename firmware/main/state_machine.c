@@ -74,6 +74,7 @@ extern void button_set_enabled(button_id_t button, bool enabled);
 extern void pwm_set_duty_cycle(uint8_t duty);
 extern void pwm_disable_all(void);
 extern void power_set_level(uint8_t level);
+#include "power_arm.h"
 extern void power_enable(void);
 extern void fan_set_speed(fan_speed_t speed);
 extern void fan_set_auto_mode(bool enabled);
@@ -119,7 +120,7 @@ extern void delay_ms(uint32_t ms);
 extern void eeprom_log_fault(fault_code_t code, uint32_t timestamp);
 
 /* Pan detection stubs */
-typedef enum { PAN_ABSENT, PAN_PRESENT } pan_status_t;
+typedef enum { PAN_ABSENT, PAN_PRESENT, PAN_UNKNOWN } pan_status_t;
 extern pan_status_t detect_pan_presence(void);
 extern float get_pan_impedance(void);
 
@@ -710,6 +711,9 @@ bool fault_cleared(void) {
             return rtd_reset_verified();
 
         case FAULT_SELF_TEST_FAILED:
+            /* POST cannot pass with the interlock latch tripped. INIT asks for the reset, then runs
+             * the whole POST before IDLE. */
+            if (power_arm_state() == POWER_ARM_NEEDS_RESET) return true;
             return run_self_test();
 
         case FAULT_RUNAWAY_BOUNDARY:

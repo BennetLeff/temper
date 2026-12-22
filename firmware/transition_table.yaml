@@ -29,6 +29,8 @@ transitions:
   # PAN_DET
   - { from: STATE_PAN_DET, event: EVENT_PAN_DETECTED,     to: STATE_PREHEAT }
   - { from: STATE_PAN_DET, event: EVENT_PAN_TIMEOUT,      to: STATE_IDLE }
+  # The binding stopped on an empty coil during detection: "NO PAN", start again.
+  - { from: STATE_PAN_DET, event: EVENT_PAN_REFUSED,      to: STATE_IDLE }
   # B13 H2 check 2: the binding raised RUN_EN with the pads forced low and BIAS_GOOD was not high
   # BIAS_GOOD_PERMIT_RISE_MS later -> RUN_EN dropped, the start is refused (no fault: the bias may
   # still be coming up, or the TCO loop is open).

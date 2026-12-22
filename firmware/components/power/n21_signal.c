@@ -194,8 +194,11 @@ bool n21_cos_phi(const n21_phase_cfg_t *c, uint32_t zc, float *cos_phi, float *p
     if (lag > p / 2) lag -= p;               /* (-p/2, p/2]: negative = current leads */
     float phi = 6.28318530718f * (float)lag / (float)p;
     if (phi_out) *phi_out = phi;
-    if (phi < c->min_lag_rad) return false;
-    *cos_phi = cosf(phi);
+    if (phi < c->min_lag_rad || phi > N21_MAX_LAG_RAD) return false;
+    /* A passive tank lags by less than 90 deg. An empty coil sits at 89 deg or more, so a small CT_ZC
+     * delay error reads past 90. Taken as is, that gives zero power, a zero power ceiling, and a bridge
+     * that drops out and restarts for as long as power is requested, resetting the no-pan stop. */
+    *cos_phi = fmaxf(cosf(phi), N21_COS_PHI_MIN);
     return true;
 }
 

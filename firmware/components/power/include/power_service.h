@@ -32,5 +32,6 @@ void power_set_level(uint8_t percent);
 void power_enable(void);
 void pwm_set_duty_cycle(uint8_t percent);
 void pwm_disable_all(void);
+bool power_service_tripped(void); /* latched until MCU reset */
 bool test_pwm_generation(void);
 #endif

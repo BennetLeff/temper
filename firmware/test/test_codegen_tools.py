@@ -137,7 +137,7 @@ class TestGenTransitionTable:
     #  49 declared transitions in the YAML
     STATE_COUNT = 9
     EVENT_COUNT = 28
-    TRANSITION_COUNT = 49
+    TRANSITION_COUNT = 50
 
     def test_runs_without_error(self):
         """gen_transition_table.py exits 0 and produces output file."""

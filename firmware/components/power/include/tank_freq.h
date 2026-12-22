@@ -87,6 +87,16 @@
  * 35 kHz; aluminium 0.24-0.28 ohm, lag >= 85.5 deg; heatable pans >= 0.9 ohm (priors offset / small
  * pan; the model's ferrous pans >= 2.1 ohm, lag <= 76 deg at 60 kHz). At 35 kHz the empty coil's
  * p_inv / I^2 stays under 0.5 ohm for lag errors up to 2.8 deg (|Z| 7.84 ohm).
+ *
+ * Pan seen (application start check; telemetry pan_seen). pan_present above needs an f_res fit: two lags
+ * <= 80 deg at least 2 kHz apart. A low request settles before that (5 %: the 55 uH pan holds near 84 deg,
+ * cast iron holds at f_max), so it never comes true there. pan_seen uses the series R from one lag instead:
+ * r_lag_ohm >= pan_r_min_ohm at >= no_pan_min_rms_a, for pan_seen_halves halves in which the loop had
+ * settled. While the loop still steps down a half does not count: at 60 kHz the empty coil's |Z| is
+ * ~24 ohm and a 1.6 deg lag error would read 0.8 ohm; settled at its 35 kHz floor it takes ~5 deg.
+ * Use it at the 5 % detection request only: at 1 to 2 % the loop settles higher and a -2 deg error is enough.
+ * It clears after pan_seen_halves measured halves below pan_r_min_ohm and on tank_freq_reset(). It never
+ * raises a limit: the ceiling and the no-pan stop use only the evidence above.
  */
 #include <stdbool.h>
 #include <stdint.h>
@@ -156,6 +166,7 @@ typedef struct {
     float no_pan_r_max_ohm;       /* evidence: p_inv / I^2 below this, (0, pan_r_min_ohm] */
     float no_pan_min_rms_a;       /* evidence: half RMS at least this */
     uint32_t no_pan_halves;       /* consecutive evidence halves to stop, <= 3000 (25 s) */
+    uint32_t pan_seen_halves;     /* header "Pan seen", 6..120 */
 } tank_freq_cfg_t;
 
 typedef struct {
@@ -208,6 +219,9 @@ typedef struct {
     uint32_t block_hz, block_left; /* no step down to <= block_hz while block_left > 0 */
     float last_request_w;
     uint32_t no_pan_count;    /* consecutive no-pan evidence halves */
+    uint32_t seen_count, unseen_count;
+    bool pan_seen;            /* header "Pan seen" */
+    float r_ohm;              /* last measured series R, 0 = none */
     bool no_pan_stopped;      /* TF_STOP_NO_PAN returned; held until tank_freq_reset() */
     tank_freq_reason_t reason;
 } tank_freq_t;

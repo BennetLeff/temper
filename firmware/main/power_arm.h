@@ -1,0 +1,15 @@
+#ifndef TEMPER_POWER_ARM_H
+#define TEMPER_POWER_ARM_H
+#include <stdbool.h>
+/* Start-up state of the power stage's interlock latch (n21_binding.h n21_arm_state()).
+ * platform_esp32.c on target, state_machine_stubs.c on the host. */
+typedef enum {
+    POWER_ARM_READY = 0,   /* armed with PWM captures, or this build has nothing to arm */
+    POWER_ARM_BLOCKED,     /* latched fault: power cycle */
+    POWER_ARM_WAITING,     /* an interlock source is not healthy yet, or line records are settling */
+    POWER_ARM_NEEDS_RESET  /* healthy: an operator press may clear the latch */
+} power_arm_t;
+power_arm_t power_arm_state(void);
+/* One reset request, for a deliberate operator press only. Never starts heating. */
+bool power_arm_request(void);
+#endif

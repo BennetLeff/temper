@@ -191,6 +191,8 @@ typedef struct {
     uint32_t freq_hz, freq_target_hz, floor_hz;
     float f_res_hz, q, ceiling_eff_a;
     bool pan_present;
+    bool pan_seen;             /* running, with fresh halves, and a pan's series R (tank_freq.h "Pan seen") */
+    float pan_r_ohm;           /* last measured series R, 0 = none */
     tank_freq_reason_t freq_reason;
     float aux_a;               /* auxiliary allowance in force (inlet_bound_a includes it) */
     /* Bench shadow RMS from raw CT_MON (rms_shadow.h), next to the AD8436 reading in last_half.est:
@@ -258,6 +260,17 @@ bool n21_set_aux_allowance(n21_binding_t *, float aux_a);
 /* Record plausibility only. Cannot prove that the physical assembly was measured. */
 bool n21_vbus_qualified(const n21_config_t *);
 bool n21_request_interlock_reset(n21_binding_t *, bool operator_confirmed);
+/* Start-up of a COMMISSIONED binding (state_init_update). The interlock latch powers up tripped
+ * (controller DECISIONS C6) and only an operator may clear it, so POST's PWM check cannot pass until
+ * then. NOT_USED: another mode, nothing to wait for. BLOCKED: a latched binding fault. */
+typedef enum {
+    N21_ARM_NOT_USED = 0, N21_ARM_BLOCKED,
+    N21_ARM_SOURCE_BAD,   /* latch tripped and a source is still unhealthy: a reset would be refused */
+    N21_ARM_NEEDS_RESET,  /* latch tripped, every source healthy: ask the operator */
+    N21_ARM_SETTLING,     /* latch granted, waiting for line records */
+    N21_ARM_ARMED
+} n21_arm_t;
+n21_arm_t n21_arm_state(n21_binding_t *);
 void n21_telemetry(n21_binding_t *, n21_telemetry_t *);
 /* Bench sessions (N21_MODE_BENCH only, adapter not bound): bounded live PWM with every fault
  * check of the acquisition path plus capture timing checked against the programmed cycle. */

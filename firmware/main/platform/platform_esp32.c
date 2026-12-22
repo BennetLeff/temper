@@ -26,6 +26,7 @@
 #include "max31865.h"
 #include "platform_esp32.h"
 #include "platform_logic.h"
+#include "power_arm.h"
 #include "rtd_convert.h"
 #include "rtd_service.h"
 #include "state_machine.h"
@@ -210,6 +211,55 @@ bool power_pan_refused(void)
     return false;
 #endif
 }
+
+power_arm_t power_arm_state(void)
+{
+#if CONFIG_TEMPER_POWER_HW_BINDING
+    n21_binding_t *b = n21_hw_binding();
+    if (b == NULL) return POWER_ARM_READY; /* POST decides */
+    n21_arm_t a = n21_arm_state(b);
+    if (a == N21_ARM_NOT_USED) return POWER_ARM_READY;
+    if (a == N21_ARM_BLOCKED || power_service_tripped()) return POWER_ARM_BLOCKED;
+    if (a == N21_ARM_NEEDS_RESET) return POWER_ARM_NEEDS_RESET;
+    if (a == N21_ARM_ARMED && test_pwm_generation()) return POWER_ARM_READY;
+    return POWER_ARM_WAITING;
+#else
+    return POWER_ARM_READY;
+#endif
+}
+
+bool power_arm_request(void)
+{
+#if CONFIG_TEMPER_POWER_HW_BINDING
+    n21_binding_t *b = n21_hw_binding();
+    return b != NULL && n21_request_interlock_reset(b, true);
+#else
+    return false;
+#endif
+}
+
+#if CONFIG_TEMPER_POWER_HW_BINDING
+/* Pan detection on native-21: read from the running loop, no pulse and no extra power (tank_freq.h
+ * "Pan seen"). Replaces components/control/pan_detect.c in these images. Order matches state_handlers.c. */
+typedef enum { PAN_ABSENT, PAN_PRESENT, PAN_UNKNOWN } pan_status_t;
+pan_status_t detect_pan_presence(void)
+{
+    n21_binding_t *b = n21_hw_binding();
+    if (b == NULL) return PAN_UNKNOWN;
+    n21_telemetry_t t;
+    n21_telemetry(b, &t);
+    return t.pan_seen ? PAN_PRESENT : PAN_UNKNOWN;
+}
+
+float get_pan_impedance(void)
+{
+    n21_binding_t *b = n21_hw_binding();
+    if (b == NULL) return 0.0f;
+    n21_telemetry_t t;
+    n21_telemetry(b, &t);
+    return t.pan_r_ohm;
+}
+#endif
 
 bool power_bias_start_refused(void)
 {

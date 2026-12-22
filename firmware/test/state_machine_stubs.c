@@ -22,7 +22,8 @@
 #include "../components/sensors/include/rtd_convert.h"
 
 /* Pan detection result type (matches state_machine.c local typedef) */
-typedef enum { PAN_ABSENT, PAN_PRESENT } pan_status_t;
+#include "../main/power_arm.h"
+typedef enum { PAN_ABSENT, PAN_PRESENT, PAN_UNKNOWN } pan_status_t;
 
 /* ============================================================================
  * Mock State (controllable from tests)
@@ -165,6 +166,8 @@ void mock_soak_nvs_erase(void);
 #endif
 
 void mock_sm_reset(void) {
+    extern void mock_sm_set_arm(int state, bool grants);
+    mock_sm_set_arm(POWER_ARM_READY, false);
 #ifdef TEMPER_PAN_CONTROL_C1
     mock_sm_set_heatsink_ntc_state(-1);
     mock_soak_nvs_erase();   /* a fresh unit; a power cycle is state_machine_init() alone */
@@ -596,6 +599,19 @@ void power_bias_step(bool *stuck, bool *lost) {
     mock_sm_state.bias_step_calls++;
     *stuck = mock_sm_state.bias_stuck;
     *lost = mock_sm_get_permit() && !mock_sm_state.bias_good;
+}
+
+/* Interlock latch at start-up (main/power_arm.h). Ready unless a test says otherwise. */
+static power_arm_t mock_arm;
+static bool mock_arm_grants;
+static unsigned mock_arm_requests;
+void mock_sm_set_arm(int state, bool grants) { mock_arm = (power_arm_t)state; mock_arm_grants = grants; }
+unsigned mock_sm_get_arm_requests(void) { return mock_arm_requests; }
+power_arm_t power_arm_state(void) { return mock_arm; }
+bool power_arm_request(void) {
+    mock_arm_requests++;
+    if (mock_arm_grants) mock_arm = POWER_ARM_WAITING;
+    return mock_arm_grants;
 }
 
 bool power_pan_refused(void) {

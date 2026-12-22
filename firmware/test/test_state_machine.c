@@ -2417,7 +2417,105 @@ void test_sm_runaway_latch_blocks_transition(void) {
  * Test Runner
  * ============================================================================ */
 
+/* ============================================================================
+ * Start-up arming (main/power_arm.h)
+ * ============================================================================ */
+#include "../main/power_arm.h"
+extern void mock_sm_set_arm(int state, bool grants);
+extern unsigned mock_sm_get_arm_requests(void);
+extern void mock_sm_set_pan_refused(bool refused);
+
+static void arm_tick(int n) {
+    while (n-- > 0) { mock_sm_advance_time(10); state_machine_update(); }
+}
+
+/* A held button never arms. Each request is one new press. Arming alone never starts heating. */
+void test_sm_arm_needs_fresh_press(void) {
+    setup_test();
+    mock_sm_set_arm(POWER_ARM_NEEDS_RESET, false);
+    unsigned base = mock_sm_get_arm_requests();
+    mock_sm_press_button(BUTTON_BACK);           /* held since power-up */
+    mock_sm_press_button(BUTTON_START);
+    arm_tick(1000);
+    TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_arm_requests() - base);
+    TEST_ASSERT_EQUAL(STATE_INIT, state_machine_get_state());
+    TEST_ASSERT_EQUAL_STRING("PRESS BACK TO ARM", mock_sm_get_last_display_message());
+    mock_sm_release_button(BUTTON_START);
+    mock_sm_release_button(BUTTON_BACK);
+    arm_tick(5);
+    mock_sm_press_button(BUTTON_BACK);
+    arm_tick(50);                                /* refused, and still held: one request */
+    TEST_ASSERT_EQUAL_UINT32(1, mock_sm_get_arm_requests() - base);
+    TEST_ASSERT_EQUAL(STATE_INIT, state_machine_get_state());
+    mock_sm_release_button(BUTTON_BACK);
+    arm_tick(5);
+    mock_sm_set_arm(POWER_ARM_NEEDS_RESET, true);
+    mock_sm_press_button(BUTTON_BACK);
+    arm_tick(5);
+    TEST_ASSERT_EQUAL_UINT32(2, mock_sm_get_arm_requests() - base);
+    TEST_ASSERT_EQUAL(STATE_INIT, state_machine_get_state());
+    mock_sm_set_arm(POWER_ARM_READY, false);
+    arm_tick(200);
+    TEST_ASSERT_EQUAL(STATE_IDLE, state_machine_get_state());
+    TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
+}
+
+/* A source that never comes good ends in a fault. Once it does, BACK leads to INIT and a new press. */
+void test_sm_arm_source_bad_then_recovers(void) {
+    setup_test();
+    mock_sm_set_arm(POWER_ARM_WAITING, false);
+    mock_sm_fail_selftest_pwm();
+    arm_tick(499);
+    TEST_ASSERT_EQUAL(STATE_INIT, state_machine_get_state());
+    arm_tick(5);
+    TEST_ASSERT_EQUAL(STATE_FAULT, state_machine_get_state());
+    TEST_ASSERT_EQUAL(FAULT_SELF_TEST_FAILED, state_machine_get_fault());
+    unsigned base = mock_sm_get_arm_requests();
+    mock_sm_press_button(BUTTON_BACK);
+    arm_tick(5);
+    TEST_ASSERT_EQUAL(STATE_FAULT, state_machine_get_state());   /* still bad */
+    mock_sm_set_arm(POWER_ARM_NEEDS_RESET, true);
+    arm_tick(100);                               /* the same held press gets to INIT but does not arm */
+    TEST_ASSERT_EQUAL(STATE_INIT, state_machine_get_state());
+    TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_arm_requests() - base);
+}
+
+/* A latched fault goes straight to POST, which fails. */
+void test_sm_arm_blocked_faults(void) {
+    setup_test();
+    mock_sm_set_arm(POWER_ARM_BLOCKED, false);
+    mock_sm_fail_selftest_pwm();
+    arm_tick(1);
+    TEST_ASSERT_EQUAL(STATE_FAULT, state_machine_get_state());
+}
+
+/* Native-21 reports PAN_UNKNOWN with the bridge off: never a start, never a removal. */
+void test_sm_pan_unknown(void) {
+    setup_test();
+    state_machine_update();
+    state_machine_force_state(STATE_PAN_DET);
+    mock_sm_set_pan_status(2);
+    arm_tick(400);
+    TEST_ASSERT_EQUAL(STATE_PAN_DET, state_machine_get_state());
+    mock_sm_set_pan_refused(true);               /* the binding stopped on an empty coil */
+    arm_tick(1);
+    TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
+    TEST_ASSERT_EQUAL_STRING("NO PAN", mock_sm_get_last_display_message());
+    arm_tick(400);
+    TEST_ASSERT_EQUAL(STATE_IDLE, state_machine_get_state());
+    state_machine_set_target_temp(100.0f);
+    state_machine_force_state(STATE_HEATING);
+    mock_sm_set_pan_status(2);
+    arm_tick(30);                                /* under the 50-tick stuck-sensor check */
+    TEST_ASSERT_EQUAL(FAULT_NONE, state_machine_get_fault());
+    TEST_ASSERT_EQUAL(STATE_HEATING, state_machine_get_state());
+}
+
 void run_state_machine_tests(void) {
+    RUN_TEST(test_sm_arm_needs_fresh_press);
+    RUN_TEST(test_sm_arm_source_bad_then_recovers);
+    RUN_TEST(test_sm_arm_blocked_faults);
+    RUN_TEST(test_sm_pan_unknown);
     /* Initialization tests */
     RUN_TEST(test_sm_init_starts_in_init_state);
     RUN_TEST(test_sm_init_no_fault);

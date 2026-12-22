@@ -41,6 +41,7 @@ extern void button_set_enabled(button_id_t button, bool enabled);
 extern void pwm_set_duty_cycle(uint8_t duty);
 extern void pwm_disable_all(void);
 extern void power_set_level(uint8_t level);
+#include "power_arm.h"
 extern void power_enable(void);
 extern void fan_set_speed(fan_speed_t speed);
 extern void fan_set_auto_mode(bool enabled);
@@ -134,7 +135,9 @@ uint8_t state_handlers_apply_thermal_caps(uint8_t requested, float pan_temp_c)
 }
 
 /* Pan detection stubs */
-typedef enum { PAN_ABSENT, PAN_PRESENT } pan_status_t;
+/* PAN_UNKNOWN: not measurable now (native-21 with the bridge off). Never a reason to start or to stop:
+ * on native-21 a lifted pan is reported by power_pan_refused(). */
+typedef enum { PAN_ABSENT, PAN_PRESENT, PAN_UNKNOWN } pan_status_t;
 extern pan_status_t detect_pan_presence(void);
 extern float get_pan_impedance(void);
 
@@ -212,7 +215,42 @@ static bool pan_control_exit(pan_control_status_t pc) {
  * STATE_INIT Implementation
  * ============================================================================ */
 
+/* The interlock latch powers up tripped and needs an operator. Each request takes a new press: BACK must be
+ * seen released first, so a button held through power-up or from the fault screen does nothing. */
+#define POWER_ARM_TIMEOUT_MS 5000u
+static bool s_arm_back_released;
+static bool s_arm_waiting;
+static uint32_t s_arm_wait_since_ms;
+static power_arm_t s_arm_shown;
+
+/* true: carry on to POST (armed, not used on this build, or it cannot arm: POST then fails). */
+static bool power_arm_ready(void) {
+    power_arm_t a = power_arm_state();
+    if (a == POWER_ARM_READY || a == POWER_ARM_BLOCKED) return true;
+    if (a != s_arm_shown) {
+        s_arm_shown = a;
+        display_show_message(a == POWER_ARM_NEEDS_RESET ? "PRESS BACK TO ARM" : "SELF TEST");
+    }
+    bool back = button_is_pressed(BUTTON_BACK);
+    bool fresh = back && s_arm_back_released;
+    s_arm_back_released = !back;
+    if (a == POWER_ARM_NEEDS_RESET) {
+        s_arm_waiting = false;
+        if (fresh) (void)power_arm_request();
+        return false;
+    }
+    uint32_t now = get_time_ms();
+    if (!s_arm_waiting) {
+        s_arm_waiting = true;
+        s_arm_wait_since_ms = now;
+    }
+    return (uint32_t)(now - s_arm_wait_since_ms) > POWER_ARM_TIMEOUT_MS;
+}
+
 void state_init_entry(void) {
+    s_arm_back_released = false;
+    s_arm_waiting = false;
+    s_arm_shown = POWER_ARM_READY;
     /* Initialize all peripherals */
     peripherals_init();
 
@@ -233,6 +271,10 @@ void state_init_update(void) {
     /* BENCH is not bound to power_service. No pulses before explicit pad qualification. */
     if (!bench_pwm_qualified()) return;
 #endif
+    if (!power_arm_ready()) {
+        watchdog_feed();
+        return;
+    }
     /* Run power-on self-test */
     bool post_passed = run_self_test();
 
@@ -363,6 +405,15 @@ void state_pan_det_update(void) {
 
     /* B13 H2 check 2: the start was refused (BIAS_GOOD not high after RUN_EN) -> back to IDLE. */
     if (bias_start_refused_exit(STATE_IDLE)) return;
+
+    /* The binding found an empty coil and stopped: a pan placed now cannot be seen, so say so and let the
+     * user start again. */
+    if (power_pan_refused()) {
+        power_set_level(0);
+        show_message_then_transition("NO PAN", STATE_IDLE);
+        watchdog_feed();
+        return;
+    }
 
     /* Run pan detection */
     pan_status_t result = detect_pan_presence();
