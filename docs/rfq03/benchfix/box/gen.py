@@ -189,8 +189,8 @@ add("K", "SFS3-DC24V", "SFS3-DC24V", "temper_box:Relay_Panasonic_SFS_4pole",
      ("5", "NO2", "passive", FP), ("6", "NO2", "passive", "COIL_A+"), ("7", "NO3", "passive", FP), ("8", "NO3", "passive", "COIL_B+"),
      ("9", "NO4", "passive", FP), ("10", "NO4", "passive", "K3_CHAIN")])
 tvs("RLY+", "RLY-"); tvs("COIL_A+", "SINK_A"); tvs("COIL_B+", "SINK_B"); tvs("K3_CHAIN", FM)
-add("Q", "DMN10H220LQ-7", "DMN10H220LQ", "Package_TO_SOT_SMD:SOT-23",
-    [("1", "G", "input", "RLY_G"), ("2", "S", "passive", GND), ("3", "D", "passive", "RLY-")])
+add("Q", "MMBT5551", "MMBT5551", "Package_TO_SOT_SMD:SOT-23",
+    [("1", "B", "input", "RLY_G"), ("2", "E", "passive", GND), ("3", "C", "passive", "RLY-")])
 res("OK2", "RLY_G", "1k"); res("RLY_G", GND, "100k")
 R1206 = "Resistor_SMD:R_1206_3216Metric"
 res(FP, "COIL_A+", "100k", R1206); res(FP, "COIL_B+", "100k", R1206)  # defined coil-pin level with the relay out

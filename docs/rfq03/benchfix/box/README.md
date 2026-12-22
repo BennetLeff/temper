@@ -62,7 +62,7 @@ released. Nothing switches on by itself: each command then needs its own toggle 
 | P5 | Bench 3.3 V supply; passes through to J4.3. **Set its overvoltage limit to 3.6 V**: the box sees a high supply but cannot block it |
 | P6 | Meter and logic analyser. Pins 1-8 through 1 kΩ: VBUS_P, VBUS_N, BIAS_GOOD, BUS_FAULT, CT_ACTIVE, mirror A, mirror B, BUS_PRESENT. 9 CT_ZC, 10 CT_MON, 11 LINE_ZC, 12-14 ground |
 | P7 | [PWM source](../pwm): HA, LA, HB, LB, ground, 3.3 V (leave open). The source must make its own dead time |
-| P8 | FIELD_24: floating, **current limited to 0.6 A or less**. A reversed supply is then clamped by D2 |
+| P8 | FIELD_24: floating, **current limited to 0.6 A or less**. A reversed supply is then clamped by D2. Three contactor coils and lamp H1 take about 0.34 A |
 | P9 | 1 K1 coil +, 2 K1 coil −, 3 K2 coil +, 4 K2 coil −, 5 mirror A, 6 and 7 mirror feed, 8 mirror B |
 | P10 | Mode plug, above. 5 is FIELD_24 return |
 | P11 | Toggles WINDOW, HOLD_A, FIRE_A, HOLD_B, FIRE_B, PERMIT, PWM; RESET (NO); STOP (NC); all fed from pin 1 |
@@ -123,9 +123,12 @@ been placed backwards, copper too close to the mounting holes, thin coil and 3.3
 now go live while RESET is held, and a stronger input diode.
 
 A review of the rerouted board found one part to change: the relay transistor, swapped to a 50 V type in the round before,
-sees up to 69 V when the relay lets go. It is now DMN10H220LQ-7, 100 V, as on Bench 1, and `limits.py` checks it. Its on-resistance
-is specified at 4.5 V. At 3.3 V it has 0.7 V or more above its highest threshold, for a 15 mA coil. Also fixed: via holes in solder
-pads, single vias on the field supply, and connector titles that could be read against the wrong connector.
+sees up to 69 V when the relay lets go. Also fixed: via holes in solder pads,
+single vias on the field supply, and connector titles that could be read against the wrong connector.
+
+A fourth review found that its 100 V replacement, DMN10H220LQ-7, might not turn on fully. Its highest threshold, 2.5 V, is for 0.25 mA;
+the coil needs 15 mA, and the gate gets as little as 3.1 V. Q1 is now an MMBT5551: 160 V, same pads and pin order, no copper change.
+It needs a gain of 13 at worst and is guaranteed 50. `limits.py` checks its voltage and drive.
 
 Left as they are: one 100 nF on the 2.048 V reference, 28 mm from it; the relay transistor's pull-down 26 mm from its gate; 24 V sense
 lines through the logic area; no test points or fiducials. The box's bench test covers the trip points these could affect.
@@ -138,7 +141,7 @@ lines through the logic area; no test points or fiducials. The box's bench test 
 - The TEST plug's live-bus guard needs BUS_PRESENT or the bus sensor to work. U71 left out defeats one of them.
 - A trip drops everything at once, as the procedure asks, so the board's CT latch may set too.
 - The E-stop's logic contact stuck closed is not in the fault list. The other contact still drops the relay; the per-session E-stop row finds it.
-- PS1 is YLPTEC's version of the R-78E3.3-0.5. RECOM's own is out of stock at JLCPCB.
+- PS1 is YLPTEC's version of the R-78E3.3-0.5, rated 4.75 to 36 V in; RECOM's own is out of stock at JLCPCB. P1 has no surge clamp: connect it with its supply off.
 - [stock.tsv](stock.tsv), 22 December 2026: every part in stock, about $44 of parts a board. Tightest: relay K1 (4 left) and P8 (2 left).
 
 **Next:** JLCPCB placement preview, order, then the [bench test of the box alone](BENCH-TEST.md) before it meets Bench 1.

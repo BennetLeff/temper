@@ -3,7 +3,7 @@
 Do this before the box meets Bench 1. Nothing here is above 30 V. **Any wrong result: power off, find the cause, start again from step 1.**
 
 **Need:** two 24 V supplies with current limits, one 3.3 V supply, multimeter, scope (two channels at least), the panel switches, E-stop, the TEST and
-BENCH plugs, two 24 V relays or lamps (under 0.3 A each) in place of the contactor coils, the Pico with its [firmware](../pwm).
+BENCH plugs, two 24 V relays or lamps (under 0.15 A each) in place of the contactor coils, the Pico with its [firmware](../pwm).
 
 **Dummy harness in place of Bench 1.** Make it once:
 
@@ -24,6 +24,9 @@ BENCH plugs, two 24 V relays or lamps (under 0.3 A each) in place of the contact
 | P10.6 to P8.1 | over 100 kΩ |
 
 ## First power
+
+**Plug and unplug P1 and P8 only with their supplies off.** P1 has no surge clamp: plugged in live on long leads, 24 V can ring above
+the 36 V limit of PS1.
 
 | Step | Do | Expect |
 |---|---|---|
