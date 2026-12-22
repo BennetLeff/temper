@@ -25,7 +25,7 @@ BENCH plugs, two 24 V relays (under 0.15 A each; not filament lamps, whose inrus
 
 ## First power
 
-**Plug and unplug P1 and P8 only with their supplies off.** P1 has no surge clamp: plugged in live on long leads, 24 V can ring above
+**Before P1's first use, meter its plug against the board's `+` and GND marks.** Plug and unplug P1 and P8 only with their supplies off. P1 has no surge clamp: plugged in live on long leads, 24 V can ring above
 the 36 V limit of PS1.
 
 | Step | Do | Expect |

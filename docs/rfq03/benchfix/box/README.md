@@ -57,7 +57,7 @@ released. Nothing switches on by itself: each command then needs its own toggle 
 
 | Plug | To |
 |---|---|
-| P1 | 24 V regulated supply for the box, 0.3 A, separate from FIELD_24 |
+| P1 | 24 V regulated supply for the box, 0.3 A, separate from FIELD_24. Wire the plug by the board's `+` and GND marks: KiCad and JLCPCB number its two pins in opposite order |
 | P2, P3, P4 | Bench 1 J4, J11, J12, pin for pin. Keep them short |
 | P5 | Bench 3.3 V supply; passes through to J4.3. **Set its overvoltage limit to 3.6 V**: the box sees a high supply but cannot block it |
 | P6 | Meter and logic analyser. Pins 1-8 through 1 kΩ: VBUS_P, VBUS_N, BIAS_GOOD, BUS_FAULT, CT_ACTIVE, mirror A, mirror B, BUS_PRESENT. 9 CT_ZC, 10 CT_MON, 11 LINE_ZC, 12-14 ground |
@@ -147,7 +147,8 @@ their own solder pads, so inspect those joints on arrival; no `+` mark at P8, wh
 - The TEST plug's live-bus guard needs BUS_PRESENT or the bus sensor to work. U71 left out defeats one of them.
 - A trip drops everything at once, as the procedure asks, so the board's CT latch may set too.
 - The E-stop's logic contact stuck closed is not in the fault list. The other contact still drops the relay; the per-session E-stop row finds it.
+- JLCPCB's placement preview was checked on 22 December 2026. P1 was half a turn wrong and is corrected; `lands.py` now also checks locating pegs. The preview has no model for U40 to U44 and R27, so those rest on the pad comparison. Look at JLCPCB's own placement check after ordering.
 - PS1 is YLPTEC's version of the R-78E3.3-0.5, rated 4.75 to 36 V in; RECOM's own is out of stock at JLCPCB. P1 has no surge clamp: connect it with its supply off.
 - [stock.tsv](stock.tsv), 22 December 2026: every part in stock, about $44 of parts a board. Tightest: relay K1 (4 left) and P8 (2 left).
 
-**Next:** JLCPCB placement preview, order, then the [bench test of the box alone](BENCH-TEST.md) before it meets Bench 1.
+**Next:** order, then the [bench test of the box alone](BENCH-TEST.md) before it meets Bench 1.
