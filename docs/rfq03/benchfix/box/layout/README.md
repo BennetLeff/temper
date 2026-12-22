@@ -10,6 +10,9 @@
 | 6. Adds the routes, planes and names | `board.py finish`, result `../box.kicad_pcb` |
 | 7. Fabrication and assembly files | `package.sh OUTDIR` |
 
+`routes.txt` also has three hand edits made after step 5: a SINK_A via moved clear of COIL_B+, BOARD_3V3 moved off P2's pads
+so it is 0.8 mm all the way, and two T_MIRB tracks joined. Running step 5 again loses them.
+
 After a wiring change, repeat from step 1. After moving a part, from step 3. Steps 3 and 6 use KiCad's own Python.
 
 Layers: signals; ground; 3.3 V; signals. The 24 V field side (top right) has its own FIELD− and FIELD+ planes and is at

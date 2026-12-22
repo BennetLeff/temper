@@ -100,9 +100,10 @@ fn main() {
         }
         let mut push = vec![[0.0f64; 3]; pos.len()]; left = 0; worst = 0.0;
         let mut add = |i: usize, w: f64, v: P, d: f64| if w > 0.02 && !fixed[i] { push[i][0] += v[0] * d * w; push[i][1] += v[1] * d * w; push[i][2] += w };
+        let mut thin = vec![];
         for &(k, m) in &pairs { let (e, f) = (items[k], items[m]);
             let (d, v, s, t) = near(pos[e.0], pos[e.1], pos[f.0], pos[f.1]); let need = if e.4 == f.4 { 0.57 } else { e.3 + f.3 + gap };
-            if d < need - 1e-4 { left += 1; worst = f64::max(worst, need - d); let l = v[0].hypot(v[1]).max(1e-9); let v = [v[0] / l, v[1] / l]; let h = (need - d) * 0.55;
+            if d < need - 1e-4 { left += 1; worst = f64::max(worst, need - d); thin.push(k); thin.push(m); let l = v[0].hypot(v[1]).max(1e-9); let v = [v[0] / l, v[1] / l]; let h = (need - d) * 0.55;
                 add(e.0, 1.0 - s, v, h); if e.0 != e.1 { add(e.1, s, v, h) } add(f.0, 1.0 - t, [-v[0], -v[1]], h); if f.0 != f.1 { add(f.1, t, [-v[0], -v[1]], h) } }
         }
         for &(k, n) in &obst { let (e, o) = (items[k], &obs[n]); let (p, q) = (pos[e.0], pos[e.1]);
@@ -111,6 +112,8 @@ fn main() {
         }
         if it % 200 == 0 || left == 0 { println!("{it} {left} too close, worst {worst:.3}") }
         if left == 0 { break }
+        // Still stuck late on: a wide track gives way where it is squeezed.
+        if it > 1800 && it % 20 == 0 { for k in thin { if items[k].0 != items[k].1 && items[k].3 > 0.15 { items[k].3 = (items[k].3 * 0.9).max(0.15) } } }
         for &i in &live { if push[i][2] > 0.0 { let k = push[i][2].max(1.0); pos[i][0] += push[i][0] / k; pos[i][1] += push[i][1] / k }
             else if it < 1500 && !fixed[i] && !via[i] && nb[i].len() == 2 { let m = [(pos[nb[i][0]][0] + pos[nb[i][1]][0]) / 2.0, (pos[nb[i][0]][1] + pos[nb[i][1]][1]) / 2.0]; pos[i][0] += (m[0] - pos[i][0]) * 0.05; pos[i][1] += (m[1] - pos[i][1]) * 0.05 } }
     }
@@ -133,7 +136,7 @@ fn main() {
         println!("straightened {round}: {n}"); if n == 0 { break }
     }
     // Supply and coil nets become as wide as the room beside them allows.
-    const WIDE: [&str; 15] = ["24V", "24V_IN", "24V_F", "RLY+", "RLY-", "BOARD_3V3", "FIELD_IN", "COIL_A+", "COIL_B+", "SINK_A", "SINK_B", "K3", "K3_CHAIN", "BENCH_K3", "NC_A"];
+    const WIDE: [&str; 13] = ["24V", "24V_IN", "24V_F", "RLY+", "RLY-", "BOARD_3V3", "FIELD_IN", "COIL_A+", "COIL_B+", "SINK_A", "SINK_B", "K3_CHAIN", "NC_A"];
     for k in 0..items.len() { let e = items[k]; if dead[k] || e.0 == e.1 || !WIDE.contains(&names[&e.4].trim_start_matches('/')) { continue }
         for w in [1.0, 0.8, 0.6, 0.5, 0.4, 0.3] { if w / 2.0 > e.3 && clear(pos[e.0], pos[e.1], e.2, w + 0.1, e.4, &pos, &items) { items[k].3 = w / 2.0; break } } }
     let edges: Vec<Edge> = items.iter().enumerate().filter(|(k, e)| !dead[*k] && e.0 != e.1 && (pos[e.0][0] - pos[e.1][0]).hypot(pos[e.0][1] - pos[e.1][1]) > 1e-4).map(|(_, e)| Edge { a: e.0, b: e.1, l: e.2, w: e.3 * 2.0, n: e.4 }).collect();

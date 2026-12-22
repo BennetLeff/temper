@@ -12,12 +12,13 @@
 | [margins](margins/README.md) | Thermal and stress limits. Written for the original board; the changed areas do not touch its hot spots |
 | [precharge](precharge/README.md) | External 680 ohm precharge with bypass contactor. Not built |
 | [bringup](bringup/README.md) | Staged procedure and trip tests for the corrected board. Not run |
-| [box](box/README.md) | Command box and external fault latch: schematic, BOM and simulation. No board layout, not built |
+| [box](box/README.md) | Command box and external fault latch: schematic, simulation and laid-out board. Not ordered or built |
+| [pwm](pwm/README.md) | PWM source: Raspberry Pi Pico firmware, tested in an emulator. Not yet run on a Pico |
 
 Limits: input 10 A RMS measured, tank 15 A RMS with about 1 m/s of air (19 A with 3-5 m/s).
 
 Open before ordering: Mean Well on PS2 (fifth position and pin tolerance), traceable U71, JLC placement preview.
-Open before power: precharge built and reviewed; command box laid out, built and tested; a PWM source; qualified review of the mains
+Open before power: precharge built and reviewed; command box and PWM source built and tested; qualified review of the mains
 barriers, bonding and test voltages. A 3.3 V dip still clears U89, the latch that records
 tank current seen after shutdown.
 

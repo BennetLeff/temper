@@ -46,6 +46,8 @@ mod pico {
         p.PIO0.ctrl().write(|w| unsafe { w.bits(0) });
         p.DMA.chan_abort().write(|w| unsafe { w.bits(1) });
         while p.DMA.chan_abort().read().bits() != 0 {}
+        // Erratum RP2040-E13: the abort bit can clear with a transfer still in flight.
+        while p.DMA.ch(0).ch_ctrl_trig().read().busy().bit_is_set() {}
     }
 
     fn start(cycle: [u32; 2], count: u32) {
@@ -61,7 +63,7 @@ mod pico {
         sm.sm_clkdiv().write(|w| unsafe { w.int().bits(1).frac().bits(0) });
         sm.sm_execctrl().write(|w| unsafe { w.wrap_bottom().bits(0).wrap_top().bits(5) });
         // Turning FIFO join on and off empties the queue; the pulls below do too, so nothing old can play again.
-        sm.sm_shiftctrl().write(|w| unsafe { w.fjoin_rx().set_bit().bits(0) });
+        sm.sm_shiftctrl().write(|w| unsafe { w.bits(1 << 31) }); // FJOIN_RX
         sm.sm_shiftctrl().write(|w| unsafe { w.bits(0) });
         for _ in 0..8 {
             sm.sm_instr().write(|w| unsafe { w.bits(0x8080) }); // pull noblock
@@ -174,6 +176,7 @@ mod pico {
         let mut src = Source::default();
         let mut line = [0u8; 40];
         let mut n = 0;
+        let mut after_cr = false;
         let mut text = Text([0; 512], 0);
         // From here a hang resets the chip within 50 ms, which floats the pins; their pull-downs and the box hold them low.
         watchdog.start(hal::fugit::ExtU32::millis(50));
@@ -198,8 +201,8 @@ mod pico {
                     b'\r' | b'\n' => {
                         // Too long, or not text, counts as unknown: it stops.
                         let s = if n <= line.len() { core::str::from_utf8(&line[..n]).unwrap_or("?") } else { "?" };
-                        let blank_after_cr = b == b'\n' && n == 0;
-                        if !blank_after_cr {
+                        // The LF of a CR LF pair is not a second, empty line.
+                        if !(b == b'\n' && after_cr) {
                             match src.command(s, &mut text) {
                                 Action::None => {}
                                 Action::Stop => outputs_low(),
@@ -222,6 +225,7 @@ mod pico {
                         n = (n + 1).min(line.len() + 1);
                     }
                 }
+                after_cr = b == b'\r';
             }
             if text.1 > 0 {
                 if let Ok(k) = serial.write(&text.0[..text.1]) {

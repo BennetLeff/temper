@@ -72,7 +72,7 @@ fn load(path: &str) -> Net {
                 let (a, b) = (g("1"), g("2"));
                 if net.names[b] == "GND" && net.names[a] != "3V3" && net.names[a] != "24V" && net.names[a] != "VREF" { net.caps.push((a, value(v), r.clone())); }
             }
-            'D' if v == "1N4148W" => net.diodes.push((g("2"), g("1"), r.clone())),
+            'D' if v == "1N4148W" || v == "1N5819HW-7-F" => net.diodes.push((g("2"), g("1"), r.clone())),
             'K' => net.relay = p.clone(),
             'Q' => net.fet = (g("1"), g("2"), g("3")),
             'U' => {
@@ -475,6 +475,10 @@ fn main() {
         }
         let mut s = Sim::new(&n, c, Fault::default()); s.mode("BENCH"); s.sense[2] = Some(true); s.run(0.3); s.reset();
         check(s.outputs() == 0, format!("{cn}: reset refused with a contactor reported closed"));
+        // the lamp latch: shut when tripped, open while RESET is held even if RESET is refused, open when running
+        let shut = !s.hi("LAMP_LE"); s.sw("RESET", true); s.run(0.05); let held = s.hi("LAMP_LE"); s.sw("RESET", false); s.run(0.06);
+        let mut r = Sim::new(&n, c, Fault::default()); r.start("BENCH");
+        check(shut && held && !s.hi("LAMP_LE") && r.hi("LAMP_LE"), format!("{cn}: cause lamps freeze at a trip and go live while RESET is held"));
     }
 
     if part == "random" {

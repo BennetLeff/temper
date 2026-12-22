@@ -39,7 +39,7 @@ The coil and tank swing with the mains. The pan is separated from the coil only 
 
 Do the insulation tests with everything dead and discharged, before the first connection of the day and again after any change to coil, barrier or insulators. **Never put the insulation tester across the board** (only joined terminals to earth). Any reading below the limit: do not power.
 
-## Command box and PWM source (box designed in `../box`, not built)
+## Command box and PWM source (designed in `../box` and `../pwm`, not built)
 
 {{box_pins}}
 

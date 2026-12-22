@@ -47,8 +47,8 @@ def cap(a, b, value):
     return add("C", CAPS[value], value, fp, [("1", "1", "passive", a), ("2", "2", "passive", b)])
 
 
-def diode(a, k):
-    return add("D", "1N4148W", "1N4148W", "Diode_SMD:D_SOD-123", [("1", "K", "passive", k), ("2", "A", "passive", a)])
+def diode(a, k, mpn="1N4148W"):
+    return add("D", mpn, mpn, "Diode_SMD:D_SOD-123", [("1", "K", "passive", k), ("2", "A", "passive", a)])
 
 
 def tvs(a, b):
@@ -149,7 +149,7 @@ MF = "temper_box:Molex_Micro-Fit_3.0_43045-{}_Vertical"
 block = "Power and reference"
 conn("24 V box supply", "0430450212", MF.format("0212_2x01_P3.00mm"), ["24V_IN", GND])
 add("F", "MF-MSMF030-2", "300 mA PTC", "Fuse:Fuse_1812_4532Metric", [("1", "1", "passive", "24V_IN"), ("2", "2", "passive", "24V_F")])
-diode("24V_F", P24); cap(P24, GND, "4u7"); cap(P24, GND, "4u7")  # 50 V parts on the 24 V rail
+diode("24V_F", P24, "1N5819HW-7-F"); cap(P24, GND, "4u7"); cap(P24, GND, "4u7")  # 50 V parts on the 24 V rail
 add("PS", "R-78E3.3-0.5", "R-78E3.3-0.5", "Converter_DCDC:Converter_DCDC_RECOM_R-78E-0.5_THT",
     [("1", "+VIN", "power_in", P24), ("2", "GND", "power_in", GND), ("3", "+VOUT", "power_out", V)])
 cap(V, GND, "10u"); cap(V, GND, "100n")
@@ -189,7 +189,7 @@ add("K", "SFS3-DC24V", "SFS3-DC24V", "temper_box:Relay_Panasonic_SFS_4pole",
      ("5", "NO2", "passive", FP), ("6", "NO2", "passive", "COIL_A+"), ("7", "NO3", "passive", FP), ("8", "NO3", "passive", "COIL_B+"),
      ("9", "NO4", "passive", FP), ("10", "NO4", "passive", "K3_CHAIN")])
 tvs("RLY+", "RLY-"); tvs("COIL_A+", "SINK_A"); tvs("COIL_B+", "SINK_B"); tvs("K3_CHAIN", FM)
-add("Q", "BSS123-7-F", "BSS123", "Package_TO_SOT_SMD:SOT-23",
+add("Q", "BSS138LT1G", "BSS138", "Package_TO_SOT_SMD:SOT-23",
     [("1", "G", "input", "RLY_G"), ("2", "S", "passive", GND), ("3", "D", "passive", "RLY-")])
 res("OK2", "RLY_G", "1k"); res("RLY_G", GND, "100k")
 R1206 = "Resistor_SMD:R_1206_3216Metric"
@@ -281,9 +281,11 @@ for t in TOG[:5]:
     g2("08", f"{t}_T", "OK", f"{t}_G")
 for t in TOG[:6]:
     res(f"{t}_G", f"{t}_C", "33R")
+# Frozen at the trip, but live while RESET is held: shows what still blocks it, and clears the random power-up pattern.
+g2("00", "RST_CLK", "RST_CLK", "RST_HELD"); g2("32", "OK", "RST_HELD", "LAMP_LE")
 causes = ["ESTOP_n", "BF_n", "V3_n", "MIR_n", "BIAS_n", "CT_n", "FLD_n", "MODE_n"]
 add("U", "SN74LVC573APWR", "SN74LVC573APWR", "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm",
-    [("1", "~{OE}", "input", GND), ("11", "LE", "input", "OK"), ("10", "GND", "power_in", GND), ("20", "VCC", "power_in", V)]
+    [("1", "~{OE}", "input", GND), ("11", "LE", "input", "LAMP_LE"), ("10", "GND", "power_in", GND), ("20", "VCC", "power_in", V)]
     + [(str(i + 2), f"D{i + 1}", "input", c) for i, c in enumerate(causes)]
     + [(str(19 - i), f"Q{i + 1}", "output", f"L_{c[:-2]}") for i, c in enumerate(causes)])
 cap(V, GND, "100n")

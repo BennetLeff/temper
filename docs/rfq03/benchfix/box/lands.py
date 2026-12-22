@@ -6,7 +6,6 @@ import csv, json, math, os, re, sys
 here = os.path.dirname(os.path.abspath(sys.argv[1]))
 rec = json.load(open(sys.argv[2]))
 STOCK = sys.argv[3]
-ALIAS = {"LED": {"1": "2", "2": "1"}}  # JLC numbers these LEDs anode first; ours is cathode first
 
 
 def pads(fp):
@@ -31,8 +30,7 @@ for r in csv.DictReader(open(sys.argv[1])):
     for num, x, y, w, h, hole, _ in rec[m]["pads"]:
         if num:
             j.setdefault(num, []).append((x, y, hole))
-    alias = ALIAS.get(r["References"].rstrip("0123456789").split(" ")[0].rstrip("0123456789"), {})
-    k = [(alias.get(n, n), x, y, d) for n, x, y, d in pads(r["Footprint"])]
+    k = [(n, x, y, d) for n, x, y, d in pads(r["Footprint"])]
     miss = [n for n, *_ in k if n not in j]
     if miss or len({n for n, *_ in k}) != len(j):
         bad += 1; print("FAIL pad numbers", m, "ours", sorted({n for n, *_ in k}), "JLC", sorted(j)); continue

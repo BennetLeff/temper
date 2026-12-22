@@ -74,6 +74,11 @@ ok(s.every((x, i) => !x[0] || !s[i + 2] || s[i + 2][0] !== x[0]), "diagonals alw
 const half = u.since(u.log.length - 9).slice(0, 8); ok(half[2][1] + half[3][1] === 1041, `60 kHz half cycle is ${(half[2][1] + half[3][1]) * 8} ns`)
 u.out = ""; for (const b of Buffer.from("stop\n")) u.cdc.sendSerialByte(b)
 const t0 = u.t; u.run(300); ok(u.log.at(-1)[1] === 0, `stop: low ${((u.log.at(-1)[0] - t0) / 125).toFixed(1)} us after the command arrives`)
+for (const [how, end] of [["LF", ""], ["CR", "\r"], ["CR LF", "\r\n"]]) {
+  u.say("run"); u.out = ""; for (const b of Buffer.from(end || "\n")) u.cdc.sendSerialByte(b); u.run(400)
+  ok(u.log.at(-1)[1] === 0, `an empty line ending in ${how} stops`)
+}
+u.out = ""; for (const b of Buffer.from("run\r\n")) u.cdc.sendSerialByte(b); u.run(400); ok(u.log.slice(-8).some((e) => e[1]), "run ending in CR LF keeps running"); u.say("stop")
 ok(/refused/.test(u.say("f 59000")) && /refused/.test(u.say("static HA")), "too low a frequency and stage 2 tests are refused")
 
 for (const c of ["run", "burst 500"]) { u.say(c, 137); u.say("stop"); k = u.log.length; u.say("burst 1", 300); const g = u.since(k).filter((x) => x[0]); ok(g.length === 2 && g[0][0] === (HA | LB), `after stopping "${c}" part way, burst 1 gives exactly one cycle, nothing left over`) }

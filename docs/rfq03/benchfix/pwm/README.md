@@ -49,6 +49,7 @@ Any serial terminal that opens the port with DTR (`screen /dev/cu.usbmodem*` doe
 It powers up with everything low, 60 kHz and 600 ns. The green light means running. A command that starts something is refused while something runs: `stop` first.
 
 It stops by itself when the terminal closes, USB resets, sleeps or is unplugged, or the program crashes.
+**It does not stop if the computer freezes with the port open.** Use the box's STOP button.
 **The frequency floor is only as good as the f0 you type.** Take the pan off and f0 changes: go back to `f0 none` first.
 
 ## Results
@@ -59,8 +60,8 @@ It stops by itself when the terminal closes, USB resets, sleeps or is unplugged,
 | 300,000 random commands | frequency and dead time never leave their limits |
 | Real image in the emulator | low through start-up; exact bursts of 1 to 100; live frequency changes keep dead time; low 65 µs after `stop`; no left-over pulse after a stop; stops on port close and USB reset; no pulse while the port is not open |
 
-The emulator found two faults, both fixed: a 20 µs run of pulses when the port was not open, and the reliance on one subtle
-register trick to clear old pulses.
+Testing and review found four faults, all fixed: a 20 µs run of pulses when the port was not open, old pulses left queued after
+a stop, an empty line ending in LF that did not stop, and a DMA stop that did not wait for its last transfer.
 
-**Not covered:** real pin edges, real USB timing, the watchdog, and the DMA abort delay, which the emulator lacks.
+**Not covered:** real pin edges, real USB timing, the watchdog, and the delay of a DMA stop, which the emulator lacks.
 At a live frequency change one half cycle may be longer than the other, once.

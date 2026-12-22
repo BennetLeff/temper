@@ -6,7 +6,8 @@ mm = pcbnew.FromMM
 V = lambda x, y: pcbnew.VECTOR2I(mm(x), mm(y))
 W, H = 180, 120
 EDGE = [(42.6, 0), (42.6, 28), (55, 28), (55, 37.1), (73, 37.1), (73, 46), (88, 46), (88, 41), (180, 41)]  # centre of the gap between box and field side
-PADDING = 0.08  # the router is told copper is this much wider than it is, which buys spacing
+HOLES = ((4, 20), (176, 4), (4, 96), (176, 116), (97, 9), (91, 111))
+PADDING = 0.05  # the router is told copper is this much wider than it is, which buys spacing
 GAP = 1.0  # each side of that line
 FCu, BCu, G, P = pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu
 PLANE = {"GND", "3V3", "FIELD+", "FIELD-"}
@@ -36,7 +37,7 @@ def build(xml, boxdir, stock, placed, out, srj):
         for p in fp.Pads():
             if (ref, p.GetNumber()) in netof: p.SetNet(netof[ref, p.GetNumber()])
         b.Add(fp)
-    for i, (x, y) in enumerate(((4, 20), (176, 4), (4, 96), (176, 116))):
+    for i, (x, y) in enumerate(HOLES):
         fp = pcbnew.FootprintLoad(stock + "/MountingHole.pretty", "MountingHole_3.2mm_M3"); fp.SetReference(f"H{i + 1}"); fp.SetPosition(V(x, y))
         fp.SetAttributes(pcbnew.FP_BOARD_ONLY | pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES); fp.Reference().SetVisible(False); b.Add(fp)
     r = pcbnew.PCB_SHAPE(b); r.SetShape(pcbnew.SHAPE_T_RECT); r.SetStart(V(0, 0)); r.SetEnd(V(W, H)); r.SetLayer(pcbnew.Edge_Cuts); r.SetWidth(mm(0.1)); b.Add(r)
@@ -86,7 +87,7 @@ def build(xml, boxdir, stock, placed, out, srj):
         for i in range(n + 1): ob.append(dict(type="rect", layers=["top"], center=dict(x=ax + (bx - ax) * i / n, y=ay + (by - ay) * i / n), width=0.3, height=0.3, connectedTo=[nm]))
     for f in b.GetFootprints():
         if f.GetReference()[0] == "H":
-            c = f.GetPosition(); ob.append(dict(type="rect", layers=LN[True], center=dict(x=c.x / 1e6, y=c.y / 1e6), width=6.6, height=6.6, connectedTo=[]))
+            c = f.GetPosition(); ob.append(dict(type="rect", layers=LN[True], center=dict(x=c.x / 1e6, y=c.y / 1e6), width=7.4, height=7.4, connectedTo=[]))
     for (ax, ay), (bx, by) in zip(EDGE, EDGE[1:]):
         ob.append(dict(type="rect", layers=LN[True], center=dict(x=(ax + bx) / 2, y=(ay + by) / 2), width=abs(bx - ax) + 1.2, height=abs(by - ay) + 1.2, connectedTo=[]))
     for (p, q) in pads:
@@ -98,7 +99,7 @@ def build(xml, boxdir, stock, placed, out, srj):
             con.setdefault(nm, []).append(pt)
     json.dump(dict(layerCount=2, minTraceWidth=0.2 + PADDING, nominalTraceWidth=0.2 + PADDING, minViaDiameter=0.6 + PADDING, minViaPadDiameter=0.6 + PADDING, minViaHoleDiameter=0.3, defaultObstacleMargin=0.17, minBoardEdgeClearance=0.5, minTraceToPadEdgeClearance=0.15, minViaEdgeToPadEdgeClearance=0.15, minViaHoleEdgeToViaHoleEdgeClearance=0.26,
                    bounds=dict(minX=0.5, maxX=W - 0.5, minY=0.5, maxY=H - 0.5), obstacles=ob,
-                   connections=[dict(name=k, nominalTraceWidth=(0.4 if k.lstrip("/") in WIDE else 0.2) + PADDING, pointsToConnect=v) for k, v in con.items() if len(v) > 1]), open(srj, "w"))
+                   connections=[dict(name=k, nominalTraceWidth=(0.8 if k.lstrip("/") in WIDE else 0.2) + PADDING, pointsToConnect=v) for k, v in con.items() if len(v) > 1]), open(srj, "w"))
     print(len(con), "signal nets,", sum(len(v) - 1 for v in con.values()), "links")
 
 
@@ -111,21 +112,27 @@ def silk(b):
             if g.GetLayer() == pcbnew.F_SilkS and f.GetReference()[0] != "H":
                 q = bb(g.GetBoundingBox()); big = f.GetReference()[0] in "PK" and q[2] - q[0] > 1 and q[3] - q[1] > 1
                 taken += [(q[0], q[1], q[2], q[1] + .1), (q[0], q[3] - .1, q[2], q[3]), (q[0], q[1], q[0] + .1, q[3]), (q[2] - .1, q[1], q[2], q[3])] if big else [q]
-    taken += [(x - 3.3, y - 3.3, x + 3.3, y + 3.3) for x, y in ((4, 20), (176, 4), (4, 96), (176, 116))]
+    taken += [(x - 3.6, y - 3.6, x + 3.6, y + 3.6) for x, y in HOLES]
     free = lambda q, m=0.16: q[0] > 0.6 and q[1] > 0.6 and q[2] < W - 0.6 and q[3] < H - 0.6 and not any(q[0] < t[2] + m and t[0] < q[2] + m and q[1] < t[3] + m and t[1] < q[3] + m for t in taken)
     def text(s, spots, h=1.0, w=0.15, wide=1.0):
         for x, y, a in spots:
             t = pcbnew.PCB_TEXT(b); t.SetText(s); t.SetTextSize(V(h * wide, h)); t.SetTextThickness(mm(w)); t.SetLayer(pcbnew.F_SilkS); t.SetPosition(V(x, y)); t.SetTextAngleDegrees(a)
             if free(bb(t.GetBoundingBox())): taken.append(bb(t.GetBoundingBox())); b.Add(t); return True
         return False
-    miss = []
+    for (ax, ay), (bx, by) in zip(EDGE, EDGE[1:]):
+        n = max(1, round(math.hypot(bx - ax, by - ay) / 1.5))
+        for i in range(n):  # dashed line along the gap between the box side and the field side
+            p, q = ax + (bx - ax) * i / n, ay + (by - ay) * i / n; e, g = ax + (bx - ax) * (i + .55) / n, ay + (by - ay) * (i + .55) / n
+            if free((min(p, e) - .1, min(q, g) - .1, max(p, e) + .1, max(q, g) + .1), .1):
+                l = pcbnew.PCB_SHAPE(b); l.SetShape(pcbnew.SHAPE_T_SEGMENT); l.SetStart(V(p, q)); l.SetEnd(V(e, g)); l.SetWidth(mm(0.2)); l.SetLayer(pcbnew.F_SilkS); b.Add(l); taken.append((min(p, e) - .1, min(q, g) - .1, max(p, e) + .1, max(q, g) + .1))
+    miss, titles = [], []
     for f in sorted(b.GetFootprints(), key=lambda f: ("PLUK".find(f.GetReference()[0]) < 0, f.GetReference())):
         r = f.GetReference()
         if r[0] == "H": continue
         q = bb(f.GetBoundingBox(False)); cx, cy = (q[0] + q[2]) / 2, (q[1] + q[3]) / 2; up = cy < 60
         if r[0] == "P" and r[1] != "S":
             pads = [p for p in f.Pads() if p.GetNumber()]; ys = {round(p.GetPosition().y / 1e6, 2) for p in pads}
-            name = "%s %s" % (r, f.GetValue()); spots = [(cx + dx, q[3] + d if up else q[1] - d, 0) for d in [1.2 + .5 * i for i in range(32)] for dx in (0, 2, -2, 4, -4, 6, -6, 8, -8, 10, -10)]
+            name = "P8 FIELD 24" if r == "P8" else "%s %s" % (r, f.GetValue()); spots = [(cx + dx, q[3] + d if up else q[1] - d, 0) for d in [1.2 + .5 * i for i in range(32)] for dx in (0, 2, -2, 4, -4, 6, -6, 8, -8, 10, -10, 13, -13, 16, -16, 20, -20)]
             if len(ys) == 1:
                 for p in pads:
                     x = p.GetPosition().x / 1e6; s = p.GetNetname().lstrip("/") if p.GetNetname() and "unconnected" not in p.GetNetname() else "-"; n = len(s) * 0.45 + 0.6
@@ -133,8 +140,10 @@ def silk(b):
             else:
                 p = min(pads, key=lambda p: int(p.GetNumber())); x, y = p.GetPosition().x / 1e6, p.GetPosition().y / 1e6
                 text("1", [(x + dx, y + dy, 0) for dy in (-3.4, -2.6, -4.2, 3) for dx in (0, -1, 1)] + [(q[0] - 1, y, 0)])
+            titles.append((name, spots)); f.Reference().SetVisible(False); continue
+        while titles:  # after every pin name has its place
+            name, spots = titles.pop(0)
             if not text(name, spots, 1.2, 0.2): miss.append(name)
-            f.Reference().SetVisible(False); continue
         if r.startswith("LED"):
             s = next(p.GetNetname() for p in f.Pads() if p.GetNetname().startswith("/L_") or p.GetNetname().startswith("/LG_") or p.GetNetname().startswith("/LA_")).split("_", 1)[1]
             if not text(s, [(cx + dx, cy + dy, 0) for dy in (0, 1.9, -1.9) for dx in (3.2, 3.6, 4, 4.4, 0)] + [(cx - 8 - k, cy + 1.6, 0) for k in range(5)]): miss.append(r)
@@ -145,12 +154,6 @@ def silk(b):
                 if free(bb(t.GetBoundingBox())): ok = True; break
             if ok: taken.append(bb(t.GetBoundingBox())); break
         if not ok: t.SetVisible(False); miss.append(r)
-    for (ax, ay), (bx, by) in zip(EDGE, EDGE[1:]):
-        n = max(1, round(math.hypot(bx - ax, by - ay) / 1.5))
-        for i in range(n):  # dashed line along the gap between the box side and the field side
-            p, q = ax + (bx - ax) * i / n, ay + (by - ay) * i / n; e, g = ax + (bx - ax) * (i + .55) / n, ay + (by - ay) * (i + .55) / n
-            if free((min(p, e) - .1, min(q, g) - .1, max(p, e) + .1, max(q, g) + .1), .1):
-                l = pcbnew.PCB_SHAPE(b); l.SetShape(pcbnew.SHAPE_T_SEGMENT); l.SetStart(V(p, q)); l.SetEnd(V(e, g)); l.SetWidth(mm(0.2)); l.SetLayer(pcbnew.F_SilkS); b.Add(l)
     for s, xs, ys in (("FIELD SIDE", range(75, 165, 3), range(14, 38)), ("BOX SIDE", range(20, 60, 4), range(44, 60, 2)), ("BENCH 1 COMMAND BOX  REV A", range(20, 60, 4), range(60, 100, 2))):
         if not text(s, [(x, y, 0) for y in ys for x in xs], 1.6, 0.25): miss.append(s)
     print("names that found no room:", len(miss), " ".join(miss))
@@ -176,10 +179,13 @@ def finish(src, routes, out):
     def zone(net, layer, pts, prio=0):
         z = pcbnew.ZONE(b); z.SetLayer(layer); z.SetNet(by["/" + net]); o = z.Outline(); o.NewOutline()
         for x, y in pts: o.Append(mm(min(max(x, 0.5), W - 0.5)), mm(min(max(y, 0.5), H - 0.5)))
-        z.SetLocalClearance(mm(0.2)); z.SetMinThickness(mm(0.25)); z.SetThermalReliefGap(mm(0.25)); z.SetThermalReliefSpokeWidth(mm(0.4)); z.SetAssignedPriority(prio)
+        z.SetLocalClearance(mm(0.2)); z.SetMinThickness(mm(0.3)); z.SetThermalReliefGap(mm(0.25)); z.SetThermalReliefSpokeWidth(mm(0.4)); z.SetAssignedPriority(prio)
         z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS); b.Add(z)
     for l in (G, FCu, BCu): zone("GND", l, boxside)
     zone("3V3", P, boxside); zone("FIELD-", G, field); zone("FIELD+", P, field)
+    for x, y in HOLES:  # no copper under a screw head or washer
+        z = pcbnew.ZONE(b); z.SetIsRuleArea(True); z.SetLayerSet(pcbnew.LSET.AllCuMask(4)); z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(True); z.SetDoNotAllowZoneFills(True); z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False)
+        o = z.Outline(); o.NewOutline(); [o.Append(mm(x + 3.6 * math.cos(math.pi * k / 24)), mm(y + 3.6 * math.sin(math.pi * k / 24))) for k in range(48)]; b.Add(z)
     silk(b)
     pcbnew.ZONE_FILLER(b).Fill(b.Zones()); b.Save(out); print(n, "tracks and vias")
 

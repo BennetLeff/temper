@@ -10,8 +10,8 @@ for n in root.iter("net"):
         for p in n.findall("node"):
             nets[p.get("ref"), p.get("pin")] = nm
 fixed = {  # x, y, KiCad rotation
-    "P1": (9, 10, 0), "P12": (30, 9, 0), "K1": (48, 32, 0), "P8": (50, 9, 0), "P9": (77, 9, 0), "P4": (112, 9, 0), "P10": (144, 9, 0),
-    "P5": (13, 109, 0), "P2": (40, 109, 0), "P3": (74, 109, 0), "P7": (99, 111, 90), "P6": (121, 110, 90), "P11": (146, 110, 90)}
+    "P1": (9, 10, 0), "P12": (30, 9, 0), "K1": (48, 32, 0), "P8": (50, 9, 0), "P9": (77, 9, 0), "P4": (113.5, 9, 0), "P10": (144, 9, 0),
+    "P5": (13, 109, 0), "P2": (40, 109, 0), "P3": (74, 109, 0), "P7": (104, 111, 90), "P6": (124.5, 110, 90), "P11": (149, 110, 90)}
 for i, o in enumerate(("U3", "U4", "U5", "U7", "U9")):
     fixed[o] = (94 + 15 * i, 41, 270)
 for i in range(12):
@@ -33,6 +33,10 @@ child = {}
 for u, c in zip(ics, caps[-len(ics):]):  # one bypass above each package, 3V3 end toward the supply pin
     b = P[u]["box"]; child[c] = (u, 0.6, b[1] - 0.85, 180)
 f = open(out, "w")
+for i, (x, y) in enumerate(((4, 20), (176, 4), (4, 96), (176, 116), (97, 9), (91, 111))):  # mounting posts
+    f.write(f"X H{i + 1} -3.6 -3.6 3.6 3.6 {x} {y} 0\n")
+import re
+SHORT = re.compile(r"(.*_IN|RC_.*|T_.*|V3_[UO]V|BUS_[PN])$")  # filter nodes: capacitor, resistor and gate belong together
 for r in sorted(P, key=lambda r: (r.rstrip("0123456789"), num(r))):
     if r in child: continue
     mem = [(r, 0, 0, 0)] + [(c, *v[1:]) for c, v in child.items() if v[0] == r]
@@ -47,6 +51,7 @@ for r in sorted(P, key=lambda r: (r.rstrip("0123456789"), num(r))):
             if w == "24V" and m in ("PS1", "C1", "C2"): pins += [("24V@PS1", dx + s * x, dy + s * y)] * 1
             if w == "3V3" and m in ("PS1", "C3", "C4", "U1"): pins.append(("3V3@PS1", dx + s * x, dy + s * y))
     ns = {w for w, _, _ in pins}
+    pins += [(f"{w}#{k}", x, y) for w, x, y in pins if SHORT.match(w) and r[0] != "P" for k in (2, 3)]
     region = "F" if ns & FIELD else "B"
     if r in fixed:
         x, y, rot = fixed[r]

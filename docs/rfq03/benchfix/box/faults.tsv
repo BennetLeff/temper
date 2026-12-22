@@ -379,6 +379,12 @@ U27 input TEST open, reads 0	all stops work
 U27 input TEST open, reads 1	all stops work
 U27 input RUN_OK open, reads 0	WILL NOT START
 U27 input RUN_OK open, reads 1	all stops work
+U27 output LAMP_LE stuck 0	all stops work
+U27 output LAMP_LE stuck 1	all stops work
+U27 input OK open, reads 0	all stops work
+U27 input OK open, reads 1	all stops work
+U27 input RST_HELD open, reads 0	all stops work
+U27 input RST_HELD open, reads 1	all stops work
 U27 output BUS_LIVE stuck 0	all stops work
 U27 output BUS_LIVE stuck 1	all stops work
 U27 input BUS1 open, reads 0	all stops work
@@ -421,6 +427,12 @@ U29 input BENCH open, reads 0	all stops work
 U29 input BENCH open, reads 1	all stops work
 U29 input K3 open, reads 0	all stops work
 U29 input K3 open, reads 1	all stops work
+U29 output RST_HELD stuck 0	all stops work
+U29 output RST_HELD stuck 1	all stops work
+U29 input RST_CLK open, reads 0	all stops work
+U29 input RST_CLK open, reads 1	all stops work
+U29 input RST_CLK open, reads 0	all stops work
+U29 input RST_CLK open, reads 1	all stops work
 U30 output WINDOW_n stuck 0	WILL NOT START
 U30 output WINDOW_n stuck 1	WILL NOT START
 U30 input RC_WINDOW open, reads 0	WILL NOT START

@@ -31,11 +31,12 @@ are set. Any trip clears them, and only the RESET button sets them again. There 
 | CT | CT_ACTIVE high 0.20 to 0.47 ms after PWM stops, or later | shown, no trip |
 | FIELD | FIELD_24 below 20.8 to 22.6 V or above 25.8 to 26.7 V | shown, no trip |
 
-The lamp freezes on the first cause. A trip forces all ten commands low and opens a force-guided relay in the
+The lamps freeze on the first cause. **Hold RESET to see what is wrong now.** If RESET is refused and no lamp stays lit, a
+toggle is on, the relay or a contactor is not seen open, or CT is high. At power-up the lamps mean nothing until RESET is held. A trip forces all ten commands low and opens a force-guided relay in the
 K1, K2 and K3 coil feeds. The box powers up tripped.
 
-**RESET works only with** all seven toggles off, K1, K2 and K3 open, the relay seen open and CT quiet. Nothing switches
-on at RESET: each command then needs its own toggle turned on.
+**RESET works only with** all seven toggles off, K1, K2 and K3 open, the relay seen open and CT quiet. RESET acts when
+released. Nothing switches on by itself: each command then needs its own toggle turned on.
 
 ## Mode plug (P10)
 
@@ -60,12 +61,18 @@ on at RESET: each command then needs its own toggle turned on.
 | P2, P3, P4 | Bench 1 J4, J11, J12, pin for pin. Keep them short |
 | P5 | Bench 3.3 V supply; passes through to J4.3. **Set its overvoltage limit to 3.6 V**: the box sees a high supply but cannot block it |
 | P6 | Meter and logic analyser. Pins 1-8 through 1 kΩ: VBUS_P, VBUS_N, BIAS_GOOD, BUS_FAULT, CT_ACTIVE, mirror A, mirror B, BUS_PRESENT. 9 CT_ZC, 10 CT_MON, 11 LINE_ZC, 12-14 ground |
-| P7 | PWM source: HA, LA, HB, LB, ground, 3.3 V. The source must make its own dead time |
+| P7 | [PWM source](../pwm): HA, LA, HB, LB, ground, 3.3 V (leave open). The source must make its own dead time |
 | P8 | FIELD_24: floating, **current limited to 0.6 A or less**. A reversed supply is then clamped by D2 |
 | P9 | 1 K1 coil +, 2 K1 coil −, 3 K2 coil +, 4 K2 coil −, 5 mirror A, 6 and 7 mirror feed, 8 mirror B |
 | P10 | Mode plug, above. 5 is FIELD_24 return |
 | P11 | Toggles WINDOW, HOLD_A, FIRE_A, HOLD_B, FIRE_B, PERMIT, PWM; RESET (NO); STOP (NC); all fed from pin 1 |
 | P12 | E-stop, two NC contacts sharing pin 3: to pin 1 (relay coil) and pin 5 (logic) |
+
+P6, P7 and P11 are plain pin headers and fit either way round. Mark pin 1 on their plugs. P7 reversed puts 3.3 V on a Pico output.
+
+**Before stage 1, measure P6.8 to ground: below 0.6 V.** With J1 unplugged, Bench 1's U72 has no supply, and only a diode
+inside it is expected to hold this line low. Above 0.6 V the box sees a live bus and refuses RESET with the TEST plug. Then
+add 47 kΩ from `obs_bus_present` to ground on Bench 1.
 
 Not in the BOM: enclosure, switches, E-stop, mating plugs, supplies.
 
@@ -103,13 +110,17 @@ The precharge wait is tested by the K4 fault rows of `../precharge/INTERFACE.md`
 | Worst-case limits | 11 of 11 inside their limits |
 | Simulated start, stop and 18 trip causes, three tolerance corners | pass |
 | 9,600 random operator and fault actions | no rule broken |
-| Single faults | 965 tried: 436 prevent a start, 398 leave every trip working, 131 hide at least one. **None defeats the E-stop** |
+| Single faults | 977 tried: 436 prevent a start, 410 leave every trip working, 131 hide at least one. **None defeats the E-stop** |
 | Three deliberately broken copies | all caught |
 
 The independent review found no wrong command, restart without RESET, or pin error. Its fixes are in: bus voltage
 and status on P6, K3 must be open at RESET, FIELD_24 fuse and clamp, connector pins reordered so one stray strand
 cannot bypass the relay or an E-stop contact, PWM stops with WINDOW or HOLD, a CT filter, a weaker BUS_PRESENT pull-up,
 defined coil-pin levels and a K3 coil clamp.
+
+Two more reviews, of the board and of the first power-up, found no wrong command either. Fixed from them: LEDs that would have
+been placed backwards, copper too close to the mounting holes, thin coil and 3.3 V tracks, two more mounting holes, lamps that
+now go live while RESET is held, a stronger input diode, and a relay transistor rated for 3.3 V drive.
 
 ## Limits
 
@@ -118,6 +129,8 @@ defined coil-pin levels and a K3 coil clamp.
 - The simulator does not model gate delays, noise, ground bounce or contact bounce. Contactor times, relay times and the board's responses in it are assumed.
 - The TEST plug's live-bus guard needs BUS_PRESENT or the bus sensor to work. U71 left out defeats one of them.
 - A trip drops everything at once, as the procedure asks, so the board's CT latch may set too.
-- Stock and prices are not checked.
+- The E-stop's logic contact stuck closed is not in the fault list. The other contact still drops the relay; the per-session E-stop row finds it.
+- PS1 is YLPTEC's version of the R-78E3.3-0.5. RECOM's own is out of stock at JLCPCB.
+- [stock.tsv](stock.tsv), 21 December 2026: every part in stock, about $44 of parts a board. Tightest: relay K1 (4 left) and P8 (2 left).
 
-**Next:** board layout, PWM source firmware, then a bench test of the box alone before it meets Bench 1.
+**Next:** JLCPCB placement preview, order, then the [bench test of the box alone](BENCH-TEST.md) before it meets Bench 1.

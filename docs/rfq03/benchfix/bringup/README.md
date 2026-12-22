@@ -170,7 +170,7 @@ Fit dead, on moulded bodies or insulated surfaces, with polyimide tape. Many spo
 ## Open gaps
 
 - The board is a HOLD candidate. L1 now fits its holes; PS2 pin play is below the maker's drawing tolerance and several open items are listed in `../copper/README.md`.
-- Command box, PWM source and box latch are requirements, not designs.
+- The command box and PWM source (`../box`, `../pwm`) are designed but not built.
 - Stages 4-5 wait on the precharge being built and reviewed. Its `INTERFACE.md` is read by `doc.rs`, so a change there fails `check.sh` until `--write`. This model has no K3/K4.
 - With mains on the bus the contactors must close **before** PERMIT. The board allows this order (S2.7); it does not enforce it, and nothing on the board checks that K3 closed.
 - GFCI behaviour at switching frequencies is unknown. If it trips at stages 4-5, the choice between it and a transformer goes back to the precharge design.

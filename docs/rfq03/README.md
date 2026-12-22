@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U914
+# Temper RFQ 03 decision log · U27–U919
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -6,7 +6,7 @@
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
 
-**21 December 2026 · [Bench 1 audit corrections](benchfix/README.md) · U898–U914.** Do not build PCB `e1096a63…`: L1 has 25.0 mm between pin rows and the part has 19.5 mm. The [corrected board](benchfix/copper/README.md), PCB `523c889b…`, also moves four regulator capacitors and enlarges tight holes. Limit input to 10 A RMS. Keep orders and power on hold for PS2, U71, the placement preview, the unbuilt [precharge](benchfix/precharge/README.md) and [command box](benchfix/box/README.md), and a qualified safety review.
+**21 December 2026 · [Bench 1 audit corrections](benchfix/README.md) · U898–U919.** Do not build PCB `e1096a63…`: L1 has 25.0 mm between pin rows and the part has 19.5 mm. The [corrected board](benchfix/copper/README.md), PCB `523c889b…`, also moves four regulator capacitors and enlarges tight holes. Limit input to 10 A RMS. Keep orders and power on hold for PS2, U71, the placement preview, the unbuilt [precharge](benchfix/precharge/README.md) and [command box](benchfix/box/README.md), and a qualified safety review.
 
 **21 December 2026 · [Supplier recheck](benchsource/Supply.md) · U895–U897.** Six of eight lines have direct leads. U71 and the buffers have third-party offers requiring traceability and assembly acceptance. Keep the full build on hold. The original BOM, placement file and copper remain unchanged.
 
@@ -1078,6 +1078,11 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U912 · Select the stage by plug | Stage 2 needs toggles held through trips; mains needs the precharge wait. TEST, BENCH and the K3 harness select these. | A BENCH plug on mains is not detected. Keep the plugs away from stage 4. |
 | U913 · Accept the schematic for layout | ERC has 0 violations, 36 of 36 pins match Bench 1, and 965 single faults leave the E-stop working. 131 hide another trip. An independent review found 9 gaps; 8 are fixed in the circuit. | Run the box's trip test before stages 3, 4 and 5. Set the 3.3 V supply's overvoltage limit to 3.6 V. |
 | U914 · Keep the hold | The box has no board layout, no PWM source and no hardware test. | Lay it out, write the PWM source and test the box alone before connecting Bench 1. |
+| U915 · Lay out the box | The [board](benchfix/box/README.md) is 180 × 120 mm, four layers, 262 parts on one side. KiCad's rule check and schematic match are clean. The Gerbers rebuild the schematic on every pad. It was routed with tscircuit's router and `relax.rs`, not Freerouting. | Use `box/layout/package.sh` for the fabrication files. They are marked HOLD. |
+| U916 · Make the PWM on a Raspberry Pi Pico | The [firmware](benchfix/pwm/README.md) makes bursts, runs and the stage 2 waveforms. Dead time is 500 ns or more. The frequency floor is 60 kHz until a resonance is entered, then 1.15 times it. The real image passes in an emulator. | Scope it on a real Pico before it meets the box. It has no part in safety. |
+| U917 · Accept two outside reviews | The layout review found LEDs placed backwards, copper near the mounting holes, thin supply tracks and too few posts. The power-up review found frozen lamps, a weak input diode and two firmware slips. | All fixed. The relay transistor is now BSS138LT1G, rated at 2.75 V gate drive; BSS123 is rated at 10 V. |
+| U918 · Accept one substitute | JLCPCB's stocked R-78E3.3-0.5 is made by YLPTEC. RECOM's is out of stock. | Take it for this bench box. Every other part has stock for two boards. |
+| U919 · Keep the hold | Nothing is ordered, built or powered. | Check JLCPCB's placement preview before ordering. Then run [the box's own bench test](benchfix/box/BENCH-TEST.md). Measure P6.8 below 0.6 V before stage 1. |
 
 ## Revision identities
 

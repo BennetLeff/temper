@@ -784,7 +784,7 @@ impl Ctx<'_> {
              | {} CT_ACTIVE | high more than {} µs after PWM stopped |\n\
              | {} (3.3 V) | below the box's own supervisor, threshold above **{} V** (for example a {} V part, {} V minimum) |\n\
              | FIELD_24, mains | lost or out of range |\n\n\
-             `../box/README.md` is a schematic of that box with its trip points, wiring and trip test. Mode plug: TEST in stages 1-2, BENCH in stage 3, the K3 harness in stages 4-5. Run its trip test before each stage from 3 on. After any box trip: toggles off, RESET, then ARM.\n\n\
+             `../box/README.md` describes that box: trip points, wiring and trip test. Before stage 1, box P6.8 must read below 0.6 V (reason there). Mode plug: TEST in stages 1-2, BENCH in stage 3, the K3 harness in stages 4-5. Run its trip test before each stage from 3 on. After any box trip: toggles off, RESET, then ARM.\n\n\
              **Until that box is built and tested:** scope on {} in single-shot, falling **{} V**, every powered session. If it fired and you did not cycle the supply, treat the CT latch as set.\n",
             g(LATCH_OFF_S),
             n(2.93, 2),
