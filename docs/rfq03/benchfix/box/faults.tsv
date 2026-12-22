@@ -1,0 +1,966 @@
+fault	result
+U1 output POR_n stuck 0	WILL NOT START
+U1 output POR_n stuck 1	all stops work
+U11 output MAINS_IN_1 stuck 0	all stops work
+U11 output MAINS_IN_1 stuck 1	all stops work
+U11 input A_IN open, reads 0	all stops work
+U11 input A_IN open, reads 1	all stops work
+U11 input B_IN open, reads 0	all stops work
+U11 input B_IN open, reads 1	all stops work
+U11 output MAINS_IN_2 stuck 0	all stops work
+U11 output MAINS_IN_2 stuck 1	all stops work
+U11 input MAINS_IN_1 open, reads 0	all stops work
+U11 input MAINS_IN_1 open, reads 1	all stops work
+U11 input K3 open, reads 0	all stops work
+U11 input K3 open, reads 1	all stops work
+U11 output MAINS_IN_3 stuck 0	all stops work
+U11 output MAINS_IN_3 stuck 1	all stops work
+U11 input MAINS_IN_2 open, reads 0	all stops work
+U11 input MAINS_IN_2 open, reads 1	all stops work
+U11 input BUS2 open, reads 0	all stops work
+U11 input BUS2 open, reads 1	all stops work
+U11 output MAINS_IN stuck 0	all stops work
+U11 output MAINS_IN stuck 1	all stops work
+U11 input MAINS_IN_3 open, reads 0	all stops work
+U11 input MAINS_IN_3 open, reads 1	all stops work
+U11 input BUS1 open, reads 0	all stops work
+U11 input BUS1 open, reads 1	all stops work
+U12 output MIR_n stuck 0	WILL NOT START
+U12 output MIR_n stuck 1	contactor A drops, contactor B drops, J11 cable pulled
+U12 input MIRA_n open, reads 0	WILL NOT START
+U12 input MIRA_n open, reads 1	contactor A drops
+U12 input MIRB_n open, reads 0	WILL NOT START
+U12 input MIRB_n open, reads 1	contactor B drops
+U12 output BIAS_ARM_1 stuck 0	BIAS_GOOD falls
+U12 output BIAS_ARM_1 stuck 1	WILL NOT START
+U12 input ARMED open, reads 0	BIAS_GOOD falls
+U12 input ARMED open, reads 1	WILL NOT START
+U12 input PERMIT_G open, reads 0	BIAS_GOOD falls
+U12 input PERMIT_G open, reads 1	all stops work
+U12 output BIAS_ARM stuck 0	BIAS_GOOD falls
+U12 output BIAS_ARM stuck 1	WILL NOT START
+U12 input BIAS_ARM_1 open, reads 0	BIAS_GOOD falls
+U12 input BIAS_ARM_1 open, reads 1	WILL NOT START
+U12 input WINDOW_G open, reads 0	BIAS_GOOD falls
+U12 input WINDOW_G open, reads 1	all stops work
+U12 output V3_n stuck 0	WILL NOT START
+U12 output V3_n stuck 1	3.3 V low, 3.3 V high
+U12 input V3_UV_OK open, reads 0	WILL NOT START
+U12 input V3_UV_OK open, reads 1	3.3 V low
+U12 input V3_OV_OK open, reads 0	WILL NOT START
+U12 input V3_OV_OK open, reads 1	3.3 V high
+U13 output FLD_n stuck 0	WILL NOT START
+U13 output FLD_n stuck 1	FIELD low, FIELD high
+U13 input UV_OK open, reads 0	WILL NOT START
+U13 input UV_OK open, reads 1	FIELD low
+U13 input OV_OK open, reads 0	WILL NOT START
+U13 input OV_OK open, reads 1	FIELD high
+U13 output MODE_n_1 stuck 0	WILL NOT START
+U13 output MODE_n_1 stuck 1	all stops work
+U13 input M1_n open, reads 0	WILL NOT START
+U13 input M1_n open, reads 1	all stops work
+U13 input M2_n open, reads 0	WILL NOT START
+U13 input M2_n open, reads 1	all stops work
+U13 output MODE_n stuck 0	WILL NOT START
+U13 output MODE_n stuck 1	mode plug pulled, K3 drops
+U13 input MODE_n_1 open, reads 0	WILL NOT START
+U13 input MODE_n_1 open, reads 1	all stops work
+U13 input M3_n open, reads 0	WILL NOT START
+U13 input M3_n open, reads 1	mode plug pulled, K3 drops
+U13 output SOFT_n_1 stuck 0	WILL NOT START
+U13 output SOFT_n_1 stuck 1	3.3 V low, 3.3 V high
+U13 input BF_n open, reads 0	WILL NOT START
+U13 input BF_n open, reads 1	all stops work
+U13 input V3_n open, reads 0	WILL NOT START
+U13 input V3_n open, reads 1	3.3 V low, 3.3 V high
+U14 output SOFT_n_2 stuck 0	WILL NOT START
+U14 output SOFT_n_2 stuck 1	3.3 V low, 3.3 V high, contactor A drops, contactor B drops, J11 cable pulled
+U14 input SOFT_n_1 open, reads 0	WILL NOT START
+U14 input SOFT_n_1 open, reads 1	3.3 V low, 3.3 V high
+U14 input MIR_n open, reads 0	WILL NOT START
+U14 input MIR_n open, reads 1	contactor A drops, contactor B drops, J11 cable pulled
+U14 output SOFT_n_3 stuck 0	WILL NOT START
+U14 output SOFT_n_3 stuck 1	BUS_FAULT pulse, 3.3 V low, 3.3 V high, 3.3 V lost, contactor A drops, contactor B drops, BIAS_GOOD falls, J4 cable pulled, J11 cable pulled
+U14 input SOFT_n_2 open, reads 0	WILL NOT START
+U14 input SOFT_n_2 open, reads 1	3.3 V low, 3.3 V high, contactor A drops, contactor B drops, J11 cable pulled
+U14 input BIAS_n open, reads 0	WILL NOT START
+U14 input BIAS_n open, reads 1	BIAS_GOOD falls
+U14 output SOFT_n_4 stuck 0	WILL NOT START
+U14 output SOFT_n_4 stuck 1	BUS_FAULT pulse, 3.3 V low, 3.3 V high, 3.3 V lost, contactor A drops, contactor B drops, BIAS_GOOD falls, CT after stop, J4 cable pulled, J11 cable pulled
+U14 input SOFT_n_3 open, reads 0	WILL NOT START
+U14 input SOFT_n_3 open, reads 1	BUS_FAULT pulse, 3.3 V low, 3.3 V high, 3.3 V lost, contactor A drops, contactor B drops, BIAS_GOOD falls, J4 cable pulled, J11 cable pulled
+U14 input CT_n open, reads 0	WILL NOT START
+U14 input CT_n open, reads 1	CT after stop
+U14 output SOFT_n stuck 0	WILL NOT START
+U14 output SOFT_n stuck 1	BUS_FAULT pulse, 3.3 V low, 3.3 V high, 3.3 V lost, contactor A drops, contactor B drops, BIAS_GOOD falls, CT after stop, FIELD low, FIELD high, J4 cable pulled, J11 cable pulled
+U14 input SOFT_n_4 open, reads 0	WILL NOT START
+U14 input SOFT_n_4 open, reads 1	BUS_FAULT pulse, 3.3 V low, 3.3 V high, 3.3 V lost, contactor A drops, contactor B drops, BIAS_GOOD falls, CT after stop, J4 cable pulled, J11 cable pulled
+U14 input FLD_n open, reads 0	WILL NOT START
+U14 input FLD_n open, reads 1	FIELD low, FIELD high
+U15 output HARD_n_1 stuck 0	WILL NOT START
+U15 output HARD_n_1 stuck 1	all stops work
+U15 input ESTOP_n open, reads 0	WILL NOT START
+U15 input ESTOP_n open, reads 1	all stops work
+U15 input POR_n open, reads 0	WILL NOT START
+U15 input POR_n open, reads 1	all stops work
+U15 output HARD_n_2 stuck 0	WILL NOT START
+U15 output HARD_n_2 stuck 1	STOP
+U15 input HARD_n_1 open, reads 0	WILL NOT START
+U15 input HARD_n_1 open, reads 1	all stops work
+U15 input STOPD_n open, reads 0	WILL NOT START
+U15 input STOPD_n open, reads 1	STOP
+U15 output HARD_n stuck 0	WILL NOT START
+U15 output HARD_n stuck 1	STOP, mode plug pulled, K3 drops
+U15 input HARD_n_2 open, reads 0	WILL NOT START
+U15 input HARD_n_2 open, reads 1	STOP
+U15 input MODE_n open, reads 0	WILL NOT START
+U15 input MODE_n open, reads 1	mode plug pulled, K3 drops
+U15 output CLR1_n stuck 0	WILL NOT START
+U15 output CLR1_n stuck 1	all stops work
+U15 input HARD_n open, reads 0	WILL NOT START
+U15 input HARD_n open, reads 1	all stops work
+U15 input SOFTM_n open, reads 0	WILL NOT START
+U15 input SOFTM_n open, reads 1	all stops work
+U16 output READY_D_1 stuck 0	WILL NOT START
+U16 output READY_D_1 stuck 1	all stops work
+U16 input WINDOW_n open, reads 0	WILL NOT START
+U16 input WINDOW_n open, reads 1	all stops work
+U16 input HOLD_A_n open, reads 0	WILL NOT START
+U16 input HOLD_A_n open, reads 1	all stops work
+U16 output READY_D_2 stuck 0	WILL NOT START
+U16 output READY_D_2 stuck 1	all stops work
+U16 input READY_D_1 open, reads 0	WILL NOT START
+U16 input READY_D_1 open, reads 1	all stops work
+U16 input FIRE_A_n open, reads 0	WILL NOT START
+U16 input FIRE_A_n open, reads 1	all stops work
+U16 output READY_D_3 stuck 0	WILL NOT START
+U16 output READY_D_3 stuck 1	all stops work
+U16 input READY_D_2 open, reads 0	WILL NOT START
+U16 input READY_D_2 open, reads 1	all stops work
+U16 input HOLD_B_n open, reads 0	WILL NOT START
+U16 input HOLD_B_n open, reads 1	all stops work
+U16 output READY_D_4 stuck 0	WILL NOT START
+U16 output READY_D_4 stuck 1	all stops work
+U16 input READY_D_3 open, reads 0	WILL NOT START
+U16 input READY_D_3 open, reads 1	all stops work
+U16 input FIRE_B_n open, reads 0	WILL NOT START
+U16 input FIRE_B_n open, reads 1	all stops work
+U17 output READY_D_5 stuck 0	WILL NOT START
+U17 output READY_D_5 stuck 1	all stops work
+U17 input READY_D_4 open, reads 0	WILL NOT START
+U17 input READY_D_4 open, reads 1	all stops work
+U17 input PERMIT_n open, reads 0	WILL NOT START
+U17 input PERMIT_n open, reads 1	all stops work
+U17 output READY_D_6 stuck 0	WILL NOT START
+U17 output READY_D_6 stuck 1	all stops work
+U17 input READY_D_5 open, reads 0	WILL NOT START
+U17 input READY_D_5 open, reads 1	all stops work
+U17 input PWM_n open, reads 0	WILL NOT START
+U17 input PWM_n open, reads 1	all stops work
+U17 output READY_D_7 stuck 0	WILL NOT START
+U17 output READY_D_7 stuck 1	all stops work
+U17 input READY_D_6 open, reads 0	WILL NOT START
+U17 input READY_D_6 open, reads 1	all stops work
+U17 input A_OPEN open, reads 0	WILL NOT START
+U17 input A_OPEN open, reads 1	all stops work
+U17 output READY_D_8 stuck 0	WILL NOT START
+U17 output READY_D_8 stuck 1	all stops work
+U17 input READY_D_7 open, reads 0	WILL NOT START
+U17 input READY_D_7 open, reads 1	all stops work
+U17 input B_OPEN open, reads 0	WILL NOT START
+U17 input B_OPEN open, reads 1	all stops work
+U18 output READY_D_9 stuck 0	WILL NOT START
+U18 output READY_D_9 stuck 1	all stops work
+U18 input READY_D_8 open, reads 0	WILL NOT START
+U18 input READY_D_8 open, reads 1	all stops work
+U18 input RLY_OFF open, reads 0	WILL NOT START
+U18 input RLY_OFF open, reads 1	all stops work
+U18 output READY_D_10 stuck 0	WILL NOT START
+U18 output READY_D_10 stuck 1	all stops work
+U18 input READY_D_9 open, reads 0	WILL NOT START
+U18 input READY_D_9 open, reads 1	all stops work
+U18 input CT_LOW open, reads 0	WILL NOT START
+U18 input CT_LOW open, reads 1	all stops work
+U18 output READY_D stuck 0	WILL NOT START
+U18 output READY_D stuck 1	all stops work
+U18 input READY_D_10 open, reads 0	WILL NOT START
+U18 input READY_D_10 open, reads 1	all stops work
+U18 input K3_n open, reads 0	WILL NOT START
+U18 input K3_n open, reads 1	all stops work
+U18 output OK stuck 0	WILL NOT START
+U18 output OK stuck 1	all stops work
+U18 input OK1 open, reads 0	WILL NOT START
+U18 input OK1 open, reads 1	all stops work
+U18 input OK2 open, reads 0	WILL NOT START
+U18 input OK2 open, reads 1	all stops work
+U19 output PERMIT_CLR_n stuck 0	WILL NOT START
+U19 output PERMIT_CLR_n stuck 1	all stops work
+U19 input OK open, reads 0	WILL NOT START
+U19 input OK open, reads 1	all stops work
+U19 input PERMIT_T open, reads 0	WILL NOT START
+U19 input PERMIT_T open, reads 1	all stops work
+U19 output RUN_OK_1 stuck 0	WILL NOT START
+U19 output RUN_OK_1 stuck 1	all stops work
+U19 input PERMIT_Q open, reads 0	WILL NOT START
+U19 input PERMIT_Q open, reads 1	all stops work
+U19 input WINDOW_T open, reads 0	WILL NOT START
+U19 input WINDOW_T open, reads 1	all stops work
+U19 output RUN_OK_2 stuck 0	WILL NOT START
+U19 output RUN_OK_2 stuck 1	all stops work
+U19 input RUN_OK_1 open, reads 0	WILL NOT START
+U19 input RUN_OK_1 open, reads 1	all stops work
+U19 input HOLD_A_T open, reads 0	WILL NOT START
+U19 input HOLD_A_T open, reads 1	all stops work
+U19 output RUN_OK stuck 0	WILL NOT START
+U19 output RUN_OK stuck 1	all stops work
+U19 input RUN_OK_2 open, reads 0	WILL NOT START
+U19 input RUN_OK_2 open, reads 1	all stops work
+U19 input HOLD_B_T open, reads 0	WILL NOT START
+U19 input HOLD_B_T open, reads 1	all stops work
+U20 output PWM_CLR_n_1 stuck 0	WILL NOT START
+U20 output PWM_CLR_n_1 stuck 1	CT after stop
+U20 input OK open, reads 0	WILL NOT START
+U20 input OK open, reads 1	all stops work
+U20 input PWM_T open, reads 0	WILL NOT START
+U20 input PWM_T open, reads 1	CT after stop
+U20 output PWM_CLR_n_2 stuck 0	WILL NOT START
+U20 output PWM_CLR_n_2 stuck 1	CT after stop
+U20 input PWM_CLR_n_1 open, reads 0	WILL NOT START
+U20 input PWM_CLR_n_1 open, reads 1	CT after stop
+U20 input STOP_n open, reads 0	WILL NOT START
+U20 input STOP_n open, reads 1	all stops work
+U20 output PWM_CLR_n stuck 0	WILL NOT START
+U20 output PWM_CLR_n stuck 1	CT after stop
+U20 input PWM_CLR_n_2 open, reads 0	WILL NOT START
+U20 input PWM_CLR_n_2 open, reads 1	CT after stop
+U20 input PWM_AUTH open, reads 0	WILL NOT START
+U20 input PWM_AUTH open, reads 1	all stops work
+U20 output PWM_EN_1 stuck 0	WILL NOT START
+U20 output PWM_EN_1 stuck 1	WILL NOT START
+U20 input PWM_Q open, reads 0	WILL NOT START
+U20 input PWM_Q open, reads 1	WILL NOT START
+U20 input OK1 open, reads 0	WILL NOT START
+U20 input OK1 open, reads 1	all stops work
+U21 output PWM_EN_2 stuck 0	WILL NOT START
+U21 output PWM_EN_2 stuck 1	WILL NOT START
+U21 input PWM_EN_1 open, reads 0	WILL NOT START
+U21 input PWM_EN_1 open, reads 1	WILL NOT START
+U21 input OK2 open, reads 0	WILL NOT START
+U21 input OK2 open, reads 1	all stops work
+U21 output PWM_EN_3 stuck 0	WILL NOT START
+U21 output PWM_EN_3 stuck 1	WILL NOT START
+U21 input PWM_EN_2 open, reads 0	WILL NOT START
+U21 input PWM_EN_2 open, reads 1	WILL NOT START
+U21 input STOP_n open, reads 0	WILL NOT START
+U21 input STOP_n open, reads 1	all stops work
+U21 output PWM_EN stuck 0	WILL NOT START
+U21 output PWM_EN stuck 1	WILL NOT START
+U21 input PWM_EN_3 open, reads 0	WILL NOT START
+U21 input PWM_EN_3 open, reads 1	WILL NOT START
+U21 input ESTOP_n open, reads 0	WILL NOT START
+U21 input ESTOP_n open, reads 1	all stops work
+U21 output PWM_HA_G stuck 0	WILL NOT START
+U21 output PWM_HA_G stuck 1	WILL NOT START
+U21 input RAW_HA open, reads 0	WILL NOT START
+U21 input RAW_HA open, reads 1	all stops work
+U21 input PWM_EN open, reads 0	WILL NOT START
+U21 input PWM_EN open, reads 1	WILL NOT START
+U22 output PWM_LA_G stuck 0	WILL NOT START
+U22 output PWM_LA_G stuck 1	WILL NOT START
+U22 input RAW_LA open, reads 0	WILL NOT START
+U22 input RAW_LA open, reads 1	all stops work
+U22 input PWM_EN open, reads 0	WILL NOT START
+U22 input PWM_EN open, reads 1	WILL NOT START
+U22 output PWM_HB_G stuck 0	WILL NOT START
+U22 output PWM_HB_G stuck 1	WILL NOT START
+U22 input RAW_HB open, reads 0	WILL NOT START
+U22 input RAW_HB open, reads 1	all stops work
+U22 input PWM_EN open, reads 0	WILL NOT START
+U22 input PWM_EN open, reads 1	WILL NOT START
+U22 output PWM_LB_G stuck 0	WILL NOT START
+U22 output PWM_LB_G stuck 1	WILL NOT START
+U22 input RAW_LB open, reads 0	WILL NOT START
+U22 input RAW_LB open, reads 1	all stops work
+U22 input PWM_EN open, reads 0	WILL NOT START
+U22 input PWM_EN open, reads 1	WILL NOT START
+U22 output PERMIT_G stuck 0	WILL NOT START
+U22 output PERMIT_G stuck 1	WILL NOT START
+U22 input PERMIT_Q open, reads 0	WILL NOT START
+U22 input PERMIT_Q open, reads 1	WILL NOT START
+U22 input OK open, reads 0	WILL NOT START
+U22 input OK open, reads 1	all stops work
+U23 output WINDOW_G stuck 0	WILL NOT START
+U23 output WINDOW_G stuck 1	all stops work
+U23 input WINDOW_T open, reads 0	WILL NOT START
+U23 input WINDOW_T open, reads 1	all stops work
+U23 input OK open, reads 0	WILL NOT START
+U23 input OK open, reads 1	all stops work
+U23 output HOLD_A_G stuck 0	WILL NOT START
+U23 output HOLD_A_G stuck 1	all stops work
+U23 input HOLD_A_T open, reads 0	WILL NOT START
+U23 input HOLD_A_T open, reads 1	all stops work
+U23 input OK open, reads 0	WILL NOT START
+U23 input OK open, reads 1	all stops work
+U23 output FIRE_A_G stuck 0	WILL NOT START
+U23 output FIRE_A_G stuck 1	WILL NOT START
+U23 input FIRE_A_T open, reads 0	WILL NOT START
+U23 input FIRE_A_T open, reads 1	WILL NOT START
+U23 input OK open, reads 0	WILL NOT START
+U23 input OK open, reads 1	all stops work
+U23 output HOLD_B_G stuck 0	WILL NOT START
+U23 output HOLD_B_G stuck 1	all stops work
+U23 input HOLD_B_T open, reads 0	WILL NOT START
+U23 input HOLD_B_T open, reads 1	all stops work
+U23 input OK open, reads 0	WILL NOT START
+U23 input OK open, reads 1	all stops work
+U24 output FIRE_B_G stuck 0	WILL NOT START
+U24 output FIRE_B_G stuck 1	WILL NOT START
+U24 input FIRE_B_T open, reads 0	WILL NOT START
+U24 input FIRE_B_T open, reads 1	WILL NOT START
+U24 input OK open, reads 0	WILL NOT START
+U24 input OK open, reads 1	all stops work
+U24 output CLR2_n stuck 0	WILL NOT START
+U24 output CLR2_n stuck 1	all stops work
+U24 input SOFTM_n open, reads 0	WILL NOT START
+U24 input SOFTM_n open, reads 1	all stops work
+U24 input HARD_n open, reads 0	WILL NOT START
+U24 input HARD_n open, reads 1	all stops work
+U25 output BENCH_K3 stuck 0	WILL NOT START
+U25 output BENCH_K3 stuck 1	mode plug pulled, K3 drops
+U25 input BENCH open, reads 0	all stops work
+U25 input BENCH open, reads 1	mode plug pulled, K3 drops
+U25 input K3 open, reads 0	all stops work
+U25 input K3 open, reads 1	mode plug pulled, K3 drops
+U25 output NOT_TEST stuck 0	all stops work
+U25 output NOT_TEST stuck 1	all stops work
+U25 input BENCH_K3 open, reads 0	all stops work
+U25 input BENCH_K3 open, reads 1	all stops work
+U25 input BUS2 open, reads 0	all stops work
+U25 input BUS2 open, reads 1	all stops work
+U25 output ANY_MODE stuck 0	WILL NOT START
+U25 output ANY_MODE stuck 1	mode plug pulled, K3 drops
+U25 input BENCH_K3 open, reads 0	WILL NOT START
+U25 input BENCH_K3 open, reads 1	mode plug pulled, K3 drops
+U25 input TEST open, reads 0	all stops work
+U25 input TEST open, reads 1	mode plug pulled, K3 drops
+U25 output M3_n stuck 0	WILL NOT START
+U25 output M3_n stuck 1	mode plug pulled, K3 drops
+U25 input ANY_MODE open, reads 0	WILL NOT START
+U25 input ANY_MODE open, reads 1	mode plug pulled, K3 drops
+U25 input PERMIT_Qn open, reads 0	all stops work
+U25 input PERMIT_Qn open, reads 1	mode plug pulled, K3 drops
+U26 output SOFTM_n stuck 0	WILL NOT START
+U26 output SOFTM_n stuck 1	BUS_FAULT pulse, 3.3 V low, 3.3 V high, 3.3 V lost, contactor A drops, contactor B drops, BIAS_GOOD falls, CT after stop, FIELD low, FIELD high, J4 cable pulled, J11 cable pulled
+U26 input SOFT_n open, reads 0	WILL NOT START
+U26 input SOFT_n open, reads 1	BUS_FAULT pulse, 3.3 V low, 3.3 V high, 3.3 V lost, contactor A drops, contactor B drops, BIAS_GOOD falls, CT after stop, FIELD low, FIELD high, J4 cable pulled, J11 cable pulled
+U26 input TEST open, reads 0	all stops work
+U26 input TEST open, reads 1	BUS_FAULT pulse, 3.3 V low, 3.3 V high, 3.3 V lost, contactor A drops, contactor B drops, BIAS_GOOD falls, CT after stop, FIELD low, FIELD high, J4 cable pulled, J11 cable pulled
+U26 output TB stuck 0	all stops work
+U26 output TB stuck 1	all stops work
+U26 input TEST open, reads 0	all stops work
+U26 input TEST open, reads 1	all stops work
+U26 input BENCH open, reads 0	all stops work
+U26 input BENCH open, reads 1	all stops work
+U26 output PERMIT_D stuck 0	WILL NOT START
+U26 output PERMIT_D stuck 1	all stops work
+U26 input TB open, reads 0	all stops work
+U26 input TB open, reads 1	all stops work
+U26 input MAINS_OK open, reads 0	all stops work
+U26 input MAINS_OK open, reads 1	all stops work
+U26 output PWM_D stuck 0	WILL NOT START
+U26 output PWM_D stuck 1	all stops work
+U26 input TEST open, reads 0	all stops work
+U26 input TEST open, reads 1	all stops work
+U26 input ARMED open, reads 0	WILL NOT START
+U26 input ARMED open, reads 1	all stops work
+U27 output PWM_AUTH stuck 0	WILL NOT START
+U27 output PWM_AUTH stuck 1	all stops work
+U27 input TEST open, reads 0	all stops work
+U27 input TEST open, reads 1	all stops work
+U27 input RUN_OK open, reads 0	WILL NOT START
+U27 input RUN_OK open, reads 1	all stops work
+U27 output BUS_LIVE stuck 0	all stops work
+U27 output BUS_LIVE stuck 1	all stops work
+U27 input BUS1 open, reads 0	all stops work
+U27 input BUS1 open, reads 1	all stops work
+U27 input BUS2 open, reads 0	all stops work
+U27 input BUS2 open, reads 1	all stops work
+U28 output MIRA_n stuck 0	WILL NOT START
+U28 output MIRA_n stuck 1	contactor A drops
+U28 input A_LATE open, reads 0	contactor A drops
+U28 input A_LATE open, reads 1	WILL NOT START
+U28 input A_OPEN open, reads 0	contactor A drops
+U28 input A_OPEN open, reads 1	WILL NOT START
+U28 output MIRB_n stuck 0	WILL NOT START
+U28 output MIRB_n stuck 1	contactor B drops
+U28 input B_LATE open, reads 0	contactor B drops
+U28 input B_LATE open, reads 1	WILL NOT START
+U28 input B_OPEN open, reads 0	contactor B drops
+U28 input B_OPEN open, reads 1	WILL NOT START
+U28 output BIAS_n stuck 0	WILL NOT START
+U28 output BIAS_n stuck 1	BIAS_GOOD falls
+U28 input BIAS_ARM open, reads 0	BIAS_GOOD falls
+U28 input BIAS_ARM open, reads 1	WILL NOT START
+U28 input BG_LOW open, reads 0	BIAS_GOOD falls
+U28 input BG_LOW open, reads 1	WILL NOT START
+U28 output CT_n stuck 0	WILL NOT START
+U28 output CT_n stuck 1	CT after stop
+U28 input QUIET open, reads 0	CT after stop
+U28 input QUIET open, reads 1	all stops work
+U28 input CT_HI open, reads 0	CT after stop
+U28 input CT_HI open, reads 1	WILL NOT START
+U29 output M1_n stuck 0	WILL NOT START
+U29 output M1_n stuck 1	all stops work
+U29 input TEST open, reads 0	all stops work
+U29 input TEST open, reads 1	WILL NOT START
+U29 input NOT_TEST open, reads 0	all stops work
+U29 input NOT_TEST open, reads 1	all stops work
+U29 output M2_n stuck 0	WILL NOT START
+U29 output M2_n stuck 1	all stops work
+U29 input BENCH open, reads 0	all stops work
+U29 input BENCH open, reads 1	all stops work
+U29 input K3 open, reads 0	all stops work
+U29 input K3 open, reads 1	all stops work
+U30 output WINDOW_n stuck 0	WILL NOT START
+U30 output WINDOW_n stuck 1	WILL NOT START
+U30 input RC_WINDOW open, reads 0	WILL NOT START
+U30 input RC_WINDOW open, reads 1	WILL NOT START
+U30 output HOLD_A_n stuck 0	WILL NOT START
+U30 output HOLD_A_n stuck 1	WILL NOT START
+U30 input RC_HOLD_A open, reads 0	WILL NOT START
+U30 input RC_HOLD_A open, reads 1	WILL NOT START
+U30 output FIRE_A_n stuck 0	WILL NOT START
+U30 output FIRE_A_n stuck 1	WILL NOT START
+U30 input RC_FIRE_A open, reads 0	WILL NOT START
+U30 input RC_FIRE_A open, reads 1	WILL NOT START
+U30 output HOLD_B_n stuck 0	WILL NOT START
+U30 output HOLD_B_n stuck 1	WILL NOT START
+U30 input RC_HOLD_B open, reads 0	WILL NOT START
+U30 input RC_HOLD_B open, reads 1	WILL NOT START
+U30 output FIRE_B_n stuck 0	WILL NOT START
+U30 output FIRE_B_n stuck 1	WILL NOT START
+U30 input RC_FIRE_B open, reads 0	WILL NOT START
+U30 input RC_FIRE_B open, reads 1	WILL NOT START
+U30 output PERMIT_n stuck 0	WILL NOT START
+U30 output PERMIT_n stuck 1	WILL NOT START
+U30 input RC_PERMIT open, reads 0	WILL NOT START
+U30 input RC_PERMIT open, reads 1	WILL NOT START
+U31 output PWM_n stuck 0	WILL NOT START
+U31 output PWM_n stuck 1	WILL NOT START
+U31 input RC_PWM open, reads 0	WILL NOT START
+U31 input RC_PWM open, reads 1	WILL NOT START
+U31 output RST_CLK stuck 0	WILL NOT START
+U31 output RST_CLK stuck 1	WILL NOT START
+U31 input RC_RESET open, reads 0	WILL NOT START
+U31 input RC_RESET open, reads 1	WILL NOT START
+U31 output STOP stuck 0	STOP
+U31 output STOP stuck 1	WILL NOT START
+U31 input RC_STOP_NC open, reads 0	WILL NOT START
+U31 input RC_STOP_NC open, reads 1	STOP
+U31 output WINDOW_T stuck 0	WILL NOT START
+U31 output WINDOW_T stuck 1	all stops work
+U31 input WINDOW_n open, reads 0	all stops work
+U31 input WINDOW_n open, reads 1	WILL NOT START
+U31 output HOLD_A_T stuck 0	WILL NOT START
+U31 output HOLD_A_T stuck 1	all stops work
+U31 input HOLD_A_n open, reads 0	all stops work
+U31 input HOLD_A_n open, reads 1	WILL NOT START
+U31 output FIRE_A_T stuck 0	WILL NOT START
+U31 output FIRE_A_T stuck 1	WILL NOT START
+U31 input FIRE_A_n open, reads 0	WILL NOT START
+U31 input FIRE_A_n open, reads 1	WILL NOT START
+U32 output HOLD_B_T stuck 0	WILL NOT START
+U32 output HOLD_B_T stuck 1	all stops work
+U32 input HOLD_B_n open, reads 0	all stops work
+U32 input HOLD_B_n open, reads 1	WILL NOT START
+U32 output FIRE_B_T stuck 0	WILL NOT START
+U32 output FIRE_B_T stuck 1	WILL NOT START
+U32 input FIRE_B_n open, reads 0	WILL NOT START
+U32 input FIRE_B_n open, reads 1	WILL NOT START
+U32 output PERMIT_T stuck 0	WILL NOT START
+U32 output PERMIT_T stuck 1	WILL NOT START
+U32 input PERMIT_n open, reads 0	WILL NOT START
+U32 input PERMIT_n open, reads 1	WILL NOT START
+U32 output PWM_T stuck 0	WILL NOT START
+U32 output PWM_T stuck 1	WILL NOT START
+U32 input PWM_n open, reads 0	WILL NOT START
+U32 input PWM_n open, reads 1	WILL NOT START
+U32 output STOP_n stuck 0	WILL NOT START
+U32 output STOP_n stuck 1	all stops work
+U32 input STOP open, reads 0	all stops work
+U32 input STOP open, reads 1	WILL NOT START
+U32 output ESTOP_P stuck 0	all stops work
+U32 output ESTOP_P stuck 1	WILL NOT START
+U32 input ESTOP_IN open, reads 0	WILL NOT START
+U32 input ESTOP_IN open, reads 1	all stops work
+U33 output ESTOP_n stuck 0	WILL NOT START
+U33 output ESTOP_n stuck 1	all stops work
+U33 input ESTOP_P open, reads 0	all stops work
+U33 input ESTOP_P open, reads 1	WILL NOT START
+U33 output RLY_CLOSED stuck 0	all stops work
+U33 output RLY_CLOSED stuck 1	WILL NOT START
+U33 input RLY_IN open, reads 0	WILL NOT START
+U33 input RLY_IN open, reads 1	all stops work
+U33 output RLY_OFF stuck 0	WILL NOT START
+U33 output RLY_OFF stuck 1	all stops work
+U33 input RLY_CLOSED open, reads 0	all stops work
+U33 input RLY_CLOSED open, reads 1	WILL NOT START
+U33 output BF_n stuck 0	WILL NOT START
+U33 output BF_n stuck 1	all stops work
+U33 input BF_IN open, reads 0	all stops work
+U33 input BF_IN open, reads 1	WILL NOT START
+U33 output CT_LOW stuck 0	WILL NOT START
+U33 output CT_LOW stuck 1	CT after stop
+U33 input CT_IN open, reads 0	CT after stop
+U33 input CT_IN open, reads 1	WILL NOT START
+U33 output CT_HI stuck 0	CT after stop
+U33 output CT_HI stuck 1	WILL NOT START
+U33 input CT_LOW open, reads 0	WILL NOT START
+U33 input CT_LOW open, reads 1	CT after stop
+U34 output BUS2_n stuck 0	all stops work
+U34 output BUS2_n stuck 1	all stops work
+U34 input BUS_IN open, reads 0	all stops work
+U34 input BUS_IN open, reads 1	all stops work
+U34 output BUS2 stuck 0	all stops work
+U34 output BUS2 stuck 1	all stops work
+U34 input BUS2_n open, reads 0	all stops work
+U34 input BUS2_n open, reads 1	all stops work
+U34 output A_OPEN stuck 0	WILL NOT START
+U34 output A_OPEN stuck 1	WILL NOT START
+U34 input SA_IN open, reads 0	WILL NOT START
+U34 input SA_IN open, reads 1	WILL NOT START
+U34 output A_IN stuck 0	all stops work
+U34 output A_IN stuck 1	all stops work
+U34 input A_OPEN open, reads 0	all stops work
+U34 input A_OPEN open, reads 1	all stops work
+U34 output B_OPEN stuck 0	WILL NOT START
+U34 output B_OPEN stuck 1	WILL NOT START
+U34 input SB_IN open, reads 0	WILL NOT START
+U34 input SB_IN open, reads 1	WILL NOT START
+U34 output B_IN stuck 0	all stops work
+U34 output B_IN stuck 1	all stops work
+U34 input B_OPEN open, reads 0	all stops work
+U34 input B_OPEN open, reads 1	all stops work
+U35 output BG_LOW stuck 0	BIAS_GOOD falls
+U35 output BG_LOW stuck 1	WILL NOT START
+U35 input BG_IN open, reads 0	WILL NOT START
+U35 input BG_IN open, reads 1	BIAS_GOOD falls
+U35 output K3 stuck 0	all stops work
+U35 output K3 stuck 1	WILL NOT START
+U35 input K3_OPT open, reads 0	WILL NOT START
+U35 input K3_OPT open, reads 1	all stops work
+U35 output K3_n stuck 0	WILL NOT START
+U35 output K3_n stuck 1	all stops work
+U35 input K3 open, reads 0	all stops work
+U35 input K3 open, reads 1	WILL NOT START
+U35 output BENCH stuck 0	all stops work
+U35 output BENCH stuck 1	mode plug pulled
+U35 input BENCH_OPT open, reads 0	mode plug pulled
+U35 input BENCH_OPT open, reads 1	all stops work
+U35 output TEST stuck 0	all stops work
+U35 output TEST stuck 1	WILL NOT START
+U35 input TEST_OPT open, reads 0	WILL NOT START
+U35 input TEST_OPT open, reads 1	all stops work
+U35 output UV_OK stuck 0	WILL NOT START
+U35 output UV_OK stuck 1	FIELD low
+U35 input UV_OPT open, reads 0	FIELD low
+U35 input UV_OPT open, reads 1	WILL NOT START
+U36 output OV_BAD stuck 0	FIELD high
+U36 output OV_BAD stuck 1	WILL NOT START
+U36 input OV_OPT open, reads 0	WILL NOT START
+U36 input OV_OPT open, reads 1	FIELD high
+U36 output OV_OK stuck 0	WILL NOT START
+U36 output OV_OK stuck 1	FIELD high
+U36 input OV_BAD open, reads 0	FIELD high
+U36 input OV_BAD open, reads 1	WILL NOT START
+U36 output PERMIT_D_n stuck 0	WILL NOT START
+U36 output PERMIT_D_n stuck 1	WILL NOT START
+U36 input RC_PERMIT2 open, reads 0	WILL NOT START
+U36 input RC_PERMIT2 open, reads 1	WILL NOT START
+U36 output PERMIT_CLK stuck 0	WILL NOT START
+U36 output PERMIT_CLK stuck 1	WILL NOT START
+U36 input PERMIT_D_n open, reads 0	WILL NOT START
+U36 input PERMIT_D_n open, reads 1	WILL NOT START
+U36 output PWM_D_n stuck 0	WILL NOT START
+U36 output PWM_D_n stuck 1	WILL NOT START
+U36 input RC_PWM2 open, reads 0	WILL NOT START
+U36 input RC_PWM2 open, reads 1	WILL NOT START
+U36 output PWM_CLK stuck 0	WILL NOT START
+U36 output PWM_CLK stuck 1	WILL NOT START
+U36 input PWM_D_n open, reads 0	WILL NOT START
+U36 input PWM_D_n open, reads 1	WILL NOT START
+U37 output OK1 stuck 0	WILL NOT START
+U37 output OK1 stuck 1	all stops work
+U37 input READY_D open, reads 0	WILL NOT START
+U37 input READY_D open, reads 1	all stops work
+U37 input RST_CLK open, reads 0	WILL NOT START
+U37 input RST_CLK open, reads 1	WILL NOT START
+U37 input CLR1_n open, reads 0	WILL NOT START
+U37 input CLR1_n open, reads 1	all stops work
+U37 input 3V3 open, reads 0	all stops work
+U37 input 3V3 open, reads 1	all stops work
+U37 output PERMIT_Q stuck 0	WILL NOT START
+U37 output PERMIT_Q stuck 1	WILL NOT START
+U37 output PERMIT_Qn stuck 0	all stops work
+U37 output PERMIT_Qn stuck 1	mode plug pulled, K3 drops
+U37 input PERMIT_D open, reads 0	WILL NOT START
+U37 input PERMIT_D open, reads 1	all stops work
+U37 input PERMIT_CLK open, reads 0	WILL NOT START
+U37 input PERMIT_CLK open, reads 1	WILL NOT START
+U37 input PERMIT_CLR_n open, reads 0	WILL NOT START
+U37 input PERMIT_CLR_n open, reads 1	all stops work
+U37 input 3V3 open, reads 0	WILL NOT START
+U37 input 3V3 open, reads 1	all stops work
+U38 output OK2 stuck 0	WILL NOT START
+U38 output OK2 stuck 1	WILL NOT START
+U38 input READY_D open, reads 0	WILL NOT START
+U38 input READY_D open, reads 1	all stops work
+U38 input RST_CLK open, reads 0	WILL NOT START
+U38 input RST_CLK open, reads 1	WILL NOT START
+U38 input CLR2_n open, reads 0	WILL NOT START
+U38 input CLR2_n open, reads 1	all stops work
+U38 input 3V3 open, reads 0	WILL NOT START
+U38 input 3V3 open, reads 1	all stops work
+U38 output PWM_Q stuck 0	WILL NOT START
+U38 output PWM_Q stuck 1	WILL NOT START
+U38 output PWM_Qn stuck 0	CT after stop
+U38 output PWM_Qn stuck 1	all stops work
+U38 input PWM_D open, reads 0	WILL NOT START
+U38 input PWM_D open, reads 1	all stops work
+U38 input PWM_CLK open, reads 0	WILL NOT START
+U38 input PWM_CLK open, reads 1	WILL NOT START
+U38 input PWM_CLR_n open, reads 0	WILL NOT START
+U38 input PWM_CLR_n open, reads 1	CT after stop
+U38 input 3V3 open, reads 0	WILL NOT START
+U38 input 3V3 open, reads 1	all stops work
+U39 output FIRED_A stuck 0	contactor A drops
+U39 output FIRED_A stuck 1	WILL NOT START
+U39 input 3V3 open, reads 0	contactor A drops
+U39 input 3V3 open, reads 1	all stops work
+U39 input FIRE_A_G open, reads 0	contactor A drops
+U39 input FIRE_A_G open, reads 1	contactor A drops
+U39 input HOLD_A_G open, reads 0	contactor A drops
+U39 input HOLD_A_G open, reads 1	all stops work
+U39 input 3V3 open, reads 0	WILL NOT START
+U39 input 3V3 open, reads 1	all stops work
+U39 output FIRED_B stuck 0	contactor B drops
+U39 output FIRED_B stuck 1	WILL NOT START
+U39 input 3V3 open, reads 0	contactor B drops
+U39 input 3V3 open, reads 1	all stops work
+U39 input FIRE_B_G open, reads 0	contactor B drops
+U39 input FIRE_B_G open, reads 1	contactor B drops
+U39 input HOLD_B_G open, reads 0	contactor B drops
+U39 input HOLD_B_G open, reads 1	all stops work
+U39 input 3V3 open, reads 0	WILL NOT START
+U39 input 3V3 open, reads 1	all stops work
+U40 output V3_UV_OK stuck 0	WILL NOT START
+U40 output V3_UV_OK stuck 1	3.3 V low
+U40 output V3_OV_OK stuck 0	WILL NOT START
+U40 output V3_OV_OK stuck 1	3.3 V high
+U41 output BUS1 stuck 0	all stops work
+U41 output BUS1 stuck 1	all stops work
+U41 output QUIET stuck 0	CT after stop
+U41 output QUIET stuck 1	all stops work
+U42 output STOPD_n stuck 0	WILL NOT START
+U42 output STOPD_n stuck 1	STOP
+U42 output A_LATE stuck 0	contactor A drops
+U42 output A_LATE stuck 1	WILL NOT START
+U43 output B_LATE stuck 0	contactor B drops
+U43 output B_LATE stuck 1	WILL NOT START
+U43 output MAINS_OK stuck 0	all stops work
+U43 output MAINS_OK stuck 1	all stops work
+U44 output ARMED stuck 0	WILL NOT START
+U44 output ARMED stuck 1	WILL NOT START
+R1 open	all stops work
+R10 open	WILL NOT START
+R100 open	all stops work
+R101 open	all stops work
+R102 open	all stops work
+R103 open	all stops work
+R104 open	all stops work
+R11 open	all stops work
+R12 open	all stops work
+R13 open	all stops work
+R14 open	all stops work
+R15 open	WILL NOT START
+R16 open	all stops work
+R17 open	mode plug pulled
+R18 open	all stops work
+R19 open	WILL NOT START
+R2 open	all stops work
+R20 open	WILL NOT START
+R21 open	FIELD low
+R22 open	WILL NOT START
+R23 open	FIELD low
+R24 open	FIELD low
+R25 open	FIELD high
+R26 open	WILL NOT START
+R27 open	FIELD high
+R28 open	WILL NOT START
+R29 open	WILL NOT START
+R3 open	all stops work
+R30 open	all stops work
+R31 open	WILL NOT START
+R32 open	all stops work
+R33 open	WILL NOT START
+R34 open	all stops work
+R35 open	WILL NOT START
+R36 open	all stops work
+R37 open	WILL NOT START
+R38 open	all stops work
+R39 open	WILL NOT START
+R4 open	all stops work
+R40 open	all stops work
+R41 open	WILL NOT START
+R42 open	CT after stop
+R43 open	WILL NOT START
+R44 open	WILL NOT START
+R45 open	WILL NOT START
+R46 open	STOP
+R47 open	WILL NOT START
+R48 open	WILL NOT START
+R49 open	all stops work
+R5 open	all stops work
+R50 open	WILL NOT START
+R51 open	all stops work
+R52 open	WILL NOT START
+R53 open	all stops work
+R54 open	WILL NOT START
+R55 open	all stops work
+R56 open	all stops work
+R57 open	all stops work
+R58 open	WILL NOT START
+R59 open	all stops work
+R6 open	all stops work
+R60 open	WILL NOT START
+R61 open	all stops work
+R62 open	WILL NOT START
+R63 open	all stops work
+R64 open	WILL NOT START
+R65 open	3.3 V low
+R66 open	3.3 V high
+R67 open	WILL NOT START
+R68 open	all stops work
+R69 open	all stops work
+R7 open	all stops work
+R70 open	all stops work
+R71 open	CT after stop
+R72 open	STOP
+R73 open	contactor A drops
+R74 open	contactor B drops
+R75 open	all stops work
+R76 open	WILL NOT START
+R77 open	WILL NOT START
+R78 open	WILL NOT START
+R79 open	all stops work
+R8 open	all stops work
+R80 open	WILL NOT START
+R81 open	all stops work
+R82 open	WILL NOT START
+R83 open	all stops work
+R84 open	WILL NOT START
+R85 open	all stops work
+R86 open	WILL NOT START
+R87 open	WILL NOT START
+R88 open	WILL NOT START
+R89 open	WILL NOT START
+R9 open	all stops work
+R90 open	WILL NOT START
+R91 open	WILL NOT START
+R92 open	WILL NOT START
+R93 open	all stops work
+R94 open	all stops work
+R95 open	all stops work
+R96 open	all stops work
+R97 open	all stops work
+R98 open	all stops work
+R99 open	all stops work
+C10 open	all stops work
+C11 open	all stops work
+C12 open	all stops work
+C13 open	all stops work
+C14 open	all stops work
+C15 open	all stops work
+C16 open	all stops work
+C17 open	all stops work
+C18 open	all stops work
+C19 open	all stops work
+C20 open	all stops work
+C21 open	all stops work
+C22 open	all stops work
+C23 open	all stops work
+C24 open	all stops work
+C25 open	all stops work
+C26 open	all stops work
+C27 open	all stops work
+C28 open	all stops work
+C29 open	all stops work
+C31 open	all stops work
+C32 open	all stops work
+C33 open	WILL NOT START
+C34 open	WILL NOT START
+C35 open	all stops work
+C36 open	WILL NOT START
+C37 open	all stops work
+C38 open	WILL NOT START
+C6 open	all stops work
+C7 open	all stops work
+C8 open	all stops work
+C9 open	all stops work
+D1 open	all stops work
+D10 open	all stops work
+D11 open	all stops work
+D12 open	all stops work
+D7 open	all stops work
+D8 open	all stops work
+D9 open	all stops work
+U3 open	all stops work
+U4 open	all stops work
+U5 open	all stops work
+U7 open	WILL NOT START
+U9 open	FIELD high
+U6 open	WILL NOT START
+U8 open	FIELD high
+R1 short	all stops work
+R10 short	all stops work
+R100 short	all stops work
+R101 short	all stops work
+R102 short	all stops work
+R103 short	all stops work
+R104 short	all stops work
+R11 short	WILL NOT START
+R12 short	all stops work
+R13 short	all stops work
+R14 short	all stops work
+R15 short	all stops work
+R16 short	all stops work
+R17 short	all stops work
+R18 short	all stops work
+R19 short	all stops work
+R2 short	all stops work
+R20 short	all stops work
+R21 short	WILL NOT START
+R22 short	FIELD low
+R23 short	WILL NOT START
+R24 short	WILL NOT START
+R25 short	all stops work
+R26 short	FIELD high
+R27 short	WILL NOT START
+R28 short	FIELD high
+R29 short	FIELD high
+R3 short	all stops work
+R30 short	all stops work
+R31 short	all stops work
+R32 short	all stops work
+R33 short	all stops work
+R34 short	all stops work
+R35 short	all stops work
+R36 short	all stops work
+R37 short	all stops work
+R38 short	all stops work
+R39 short	all stops work
+R4 short	all stops work
+R40 short	all stops work
+R41 short	all stops work
+R42 short	all stops work
+R43 short	all stops work
+R44 short	all stops work
+R45 short	all stops work
+R46 short	all stops work
+R47 short	all stops work
+R48 short	all stops work
+R49 short	WILL NOT START
+R5 short	all stops work
+R50 short	all stops work
+R51 short	WILL NOT START
+R52 short	all stops work
+R53 short	WILL NOT START
+R54 short	all stops work
+R55 short	WILL NOT START
+R56 short	all stops work
+R57 short	all stops work
+R58 short	all stops work
+R59 short	WILL NOT START
+R6 short	all stops work
+R60 short	all stops work
+R61 short	WILL NOT START
+R62 short	all stops work
+R63 short	WILL NOT START
+R64 short	3.3 V low
+R65 short	WILL NOT START
+R66 short	WILL NOT START
+R67 short	3.3 V high
+R68 short	all stops work
+R69 short	all stops work
+R7 short	all stops work
+R70 short	all stops work
+R71 short	all stops work
+R72 short	all stops work
+R73 short	WILL NOT START
+R74 short	WILL NOT START
+R75 short	all stops work
+R76 short	WILL NOT START
+R77 short	all stops work
+R78 short	WILL NOT START
+R79 short	WILL NOT START
+R8 short	all stops work
+R80 short	all stops work
+R81 short	WILL NOT START
+R82 short	all stops work
+R83 short	WILL NOT START
+R84 short	all stops work
+R85 short	WILL NOT START
+R86 short	all stops work
+R87 short	all stops work
+R88 short	all stops work
+R89 short	all stops work
+R9 short	all stops work
+R90 short	all stops work
+R91 short	all stops work
+R92 short	all stops work
+R93 short	all stops work
+R94 short	all stops work
+R95 short	all stops work
+R96 short	all stops work
+R97 short	all stops work
+R98 short	all stops work
+R99 short	all stops work
+C10 short	WILL NOT START
+C11 short	WILL NOT START
+C12 short	WILL NOT START
+C13 short	WILL NOT START
+C14 short	WILL NOT START
+C15 short	WILL NOT START
+C16 short	WILL NOT START
+C17 short	WILL NOT START
+C18 short	WILL NOT START
+C19 short	WILL NOT START
+C20 short	WILL NOT START
+C21 short	WILL NOT START
+C22 short	all stops work
+C23 short	CT after stop
+C24 short	all stops work
+C25 short	WILL NOT START
+C26 short	WILL NOT START
+C27 short	WILL NOT START
+C28 short	WILL NOT START
+C29 short	3.3 V high
+C31 short	CT after stop
+C32 short	STOP
+C33 short	contactor A drops
+C34 short	contactor B drops
+C35 short	all stops work
+C36 short	WILL NOT START
+C37 short	WILL NOT START
+C38 short	WILL NOT START
+C6 short	WILL NOT START
+C7 short	mode plug pulled
+C8 short	WILL NOT START
+C9 short	FIELD low
+D1 short	all stops work
+D10 short	WILL NOT START
+D11 short	all stops work
+D12 short	WILL NOT START
+D7 short	all stops work
+D8 short	all stops work
+D9 short	WILL NOT START

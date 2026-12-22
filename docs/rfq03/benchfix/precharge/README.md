@@ -200,6 +200,9 @@ runs apart.
 | C8, C9, C10 | FIELD + → K3 13; K3 14 → H1; H1 → FIELD - | | 1.0 mm² |
 | PE | plate, R1 case | protective earth | 2.5 mm², green/yellow |
 
+With the [command box](../box/README.md): C1 starts at its P10.6, C7 ends at P9.5, C8 starts at P10.1 and K3 14 also goes to P10.2.
+K1 and K2 coils and mirrors go to P9.
+
 The field supply now also feeds K3 and H1: about 8.3 W at 24 V and up to 11.2 W at 25.2 V with low coil
 resistance, against the 12 W screen in `benchio/box.md`. That leaves 0.8 W, so use a floating supply of at
 least 24 W, 1 A instead of the 15 W unit screened there. A larger supply can hold up longer after its input

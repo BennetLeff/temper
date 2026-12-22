@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U910
+# Temper RFQ 03 decision log · U27–U914
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -6,7 +6,7 @@
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
 
-**21 December 2026 · [Bench 1 audit corrections](benchfix/README.md) · U898–U910.** Do not build PCB `e1096a63…`: L1 has 25.0 mm between pin rows and the part has 19.5 mm. The [corrected board](benchfix/copper/README.md), PCB `523c889b…`, also moves four regulator capacitors and enlarges tight holes. Limit input to 10 A RMS. Keep orders and power on hold for PS2, U71, the placement preview, the unbuilt [precharge](benchfix/precharge/README.md) and fault latch, and a qualified safety review.
+**21 December 2026 · [Bench 1 audit corrections](benchfix/README.md) · U898–U914.** Do not build PCB `e1096a63…`: L1 has 25.0 mm between pin rows and the part has 19.5 mm. The [corrected board](benchfix/copper/README.md), PCB `523c889b…`, also moves four regulator capacitors and enlarges tight holes. Limit input to 10 A RMS. Keep orders and power on hold for PS2, U71, the placement preview, the unbuilt [precharge](benchfix/precharge/README.md) and [command box](benchfix/box/README.md), and a qualified safety review.
 
 **21 December 2026 · [Supplier recheck](benchsource/Supply.md) · U895–U897.** Six of eight lines have direct leads. U71 and the buffers have third-party offers requiring traceability and assembly acceptance. Keep the full build on hold. The original BOM, placement file and copper remain unchanged.
 
@@ -1074,6 +1074,10 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U908 · Correct the field supply limit | [K3 and its lamp](benchfix/precharge/INTERFACE.md) raise FIELD_24 to about 0.35 A, 0.44 A at most. The only stated stop was stage 2's 0.3 A, so a healthy stage 4 start would have failed. | Use a floating supply of at least 24 W, 1 A. For stages 4–5 limit at 0.6 A and stop above 0.5 A. Repeat the release timing with that supply. Allow mirror A 100 ms, not the host model's 50 ms. |
 | U909 · Track the PS2 area together | A mated J3 plug clears PS2 by about 0.2 mm nominal. PS2's ring is 0.235 mm at the largest hole, below the 0.254 mm floor. | Try the plug before soldering. If Mean Well's answer changes copper at PS2, fix the ring and J3 spacing in the same revision. |
 | U910 · Carry L1 forward | Stage15b, PCB `9a9c43c6…`, has the same 25.0 mm L1 rows. | Leave it untouched. Use 19.5 mm rows in every later board. Order buffers as DBVT, after the U71 and buffer pin 1 preview, by rerunning `copper/package.sh`. |
+| U911 · Design the command box in hardware logic | The [command box](benchfix/box/README.md) is a 262-part schematic with two latches, a force-guided relay and no software. It powers up tripped and needs RESET after any trip. | Use it for every powered stage once built. It holds everything off after a 3.3 V dip but does not repair U89. |
+| U912 · Select the stage by plug | Stage 2 needs toggles held through trips; mains needs the precharge wait. TEST, BENCH and the K3 harness select these. | A BENCH plug on mains is not detected. Keep the plugs away from stage 4. |
+| U913 · Accept the schematic for layout | ERC has 0 violations, 36 of 36 pins match Bench 1, and 965 single faults leave the E-stop working. 131 hide another trip. An independent review found 9 gaps; 8 are fixed in the circuit. | Run the box's trip test before stages 3, 4 and 5. Set the 3.3 V supply's overvoltage limit to 3.6 V. |
+| U914 · Keep the hold | The box has no board layout, no PWM source and no hardware test. | Lay it out, write the PWM source and test the box alone before connecting Bench 1. |
 
 ## Revision identities
 

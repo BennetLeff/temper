@@ -62,7 +62,7 @@ The coil and tank swing with the mains. The pan is separated from the coil only 
 
 Do the insulation tests with everything dead and discharged, before the first connection of the day and again after any change to coil, barrier or insulators. **Never put the insulation tester across the board** (only joined terminals to earth). Any reading below the limit: do not power.
 
-## Command box and PWM source (not supplied)
+## Command box and PWM source (box designed in `../box`, not built)
 
 | Signal | Pins | Box part |
 |---|---|---|
@@ -103,7 +103,9 @@ The external box latches these itself (own power, powers up tripped, manual rese
 | J4.3 (3.3 V) | below the box's own supervisor, threshold above **2.989 V** (for example a 3.08 V part, 3.02 V minimum) |
 | FIELD_24, mains | lost or out of range |
 
-**Until that box exists:** scope on J4.3 in single-shot, falling **3.05 V**, every powered session. If it fired and you did not cycle the supply, treat the CT latch as set.
+`../box/README.md` is a schematic of that box with its trip points, wiring and trip test. Mode plug: TEST in stages 1-2, BENCH in stage 3, the K3 harness in stages 4-5. Run its trip test before each stage from 3 on. After any box trip: toggles off, RESET, then ARM.
+
+**Until that box is built and tested:** scope on J4.3 in single-shot, falling **3.05 V**, every powered session. If it fired and you did not cycle the supply, treat the CT latch as set.
 
 ## Stage 0: unpowered
 
