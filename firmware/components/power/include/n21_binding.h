@@ -21,7 +21,7 @@
  *     RMS channel, CT_ZC phase, tank RMS over the envelope, LINE_ZC loss) or a stale sample makes
  *     sample() return false, which power_service turns into a latched inhibit.
  *   - Tank ceiling (tank_freq.h): one commissioned value, limits.tank_limit_a (17.5 A default,
- *     <= 28 A), set with n21_config_set_tank_ceiling(), which derives the RMS trip (1.05 x, on the
+ *     <= 24 A for the s57 H bank), set with n21_config_set_tank_ceiling(), which derives the RMS trip (1.05 x, on the
  *     half-cycle RMS), the per-sample crest guard (1.5 x) and the peak trip (min(2.17 x + 3, 62)).
  *   - The half-cycle RMS is time weighted (n21_half_close); a stuck-low AD8436 channel (RMS below
  *     max|CT_MON| / (1.20 x 2.17) for 6 halves while the bridge runs) latches N21_FAULT_RMS_CHANNEL
@@ -72,6 +72,7 @@
 #include "n21_pins.h"
 #include "n21_signal.h"
 #include "tank_freq.h"
+#include <stdatomic.h>
 
 typedef enum { N21_MODE_INHIBITED = 0, N21_MODE_BENCH = 1, N21_MODE_COMMISSIONED = 2 } n21_mode_t;
 
@@ -84,6 +85,8 @@ typedef struct {
     float max_power_w, inlet_target_a, auxiliary_reserve_w;
     input_limits_cfg_t limits; /* input_limits_native21(); est_error from the bench */
     n21_analog_cal_t analog;
+    uint32_t vbus_error_bound_uv; /* measured 12 dB residual at ADC input, 0 = unknown */
+    bool vbus_trips_verified;    /* independent raw thresholds and loaded accuracy */
     int32_t vsw_delay_ns, ct_zc_delay_ns;
     bool ct_zc_inverted;
     float min_lag_deg;
@@ -122,6 +125,11 @@ typedef struct {
      * (<= step_up_hz). Required for COMMISSIONED. */
     bool (*pwm_update)(void *, const bridge_cycle_t *);
     bool (*pwm_outputs)(void *, bool live);
+    /* BENCH only. Install an asynchronous cutoff before releasing pads. Zero cancels. */
+    bool (*bench_guard)(void *, uint32_t ms);
+    /* Required for BENCH reset and gate sessions. Recheck application and
+     * cooling proof after waits, without holding the acquisition lock. */
+    bool (*bench_permit)(void);
     bool (*pwm_capture)(void *, n21_pwm_capture_t *);
     /* Firmware driver enable ANDed into PERMIT. NULL on the controller as captured (gap H1). */
     bool (*run_gate)(void *, bool on);
@@ -202,7 +210,7 @@ typedef struct {
     n21_half_t half;
     n21_line_agg_t agg;
     n21_telemetry_t tm;
-    n21_fault_t fault;          /* latched until reset */
+    atomic_uint fault; /* first fault wins across acquisition and control */
     tank_freq_t tf;             /* loop state (acquisition context, under lock) */
     uint32_t cycle_hz;          /* frequency of the programmed cycle */
     uint32_t freq_cmd_hz;       /* frequency last handed to the adapter */
@@ -217,12 +225,16 @@ typedef struct {
     uint64_t aux_set_us;
     bool have_aux;
     float aux_now_a;            /* allowance in force, ramped per half */
-    bool initialized, programmed, pads_live, gate_on, armed_line, invalid, have_sample;
-    bool have_reset, bench_active;
-    bool bias_refused;          /* start sequence refused this request (set_request(false) clears) */
+    bool initialized, programmed, armed_line, invalid, have_sample;
+    /* Control writes these even when outside the acquisition mutex. */
+    atomic_bool pads_live, gate_on;
+    bool invalid_pending; /* hand off a transient invalid ADC sample to the control tick */
+    bool have_reset;
+    atomic_bool bench_active;
+    atomic_bool bias_refused;          /* start sequence refused this request (set_request(false) clears) */
     n21_pan_refusal_t pan_refusal; /* held until the request is withdrawn (header "Pan refusals") */
     uint64_t gate_edge_us;      /* last RUN_EN change */
-    uint32_t gate_rises;
+    atomic_uint_least32_t gate_rises;
     bool half_live;             /* pads live at every sample of the open half */
     uint32_t rms_implaus_n;     /* consecutive stuck-low halves (tank_rms_implausible) */
 } n21_binding_t;
@@ -238,15 +250,20 @@ bool n21_set_pan_model(n21_binding_t *, float watts);
 /* Thermal clamp on the tank RMS ceiling (controller L3: a latched coil-sensor fault derates the
  * tank to <= 17.5 A, thermal_mgmt.h COIL_SENSOR_FAULT_TANK_MAX_A). The frequency loop holds
  * min(commissioned ceiling, clamp); the derived trips stay those of the commissioned ceiling.
- * limited=true needs a finite a >= TANK_CEILING_MIN_A (else false, nothing changes); false clears. */
+ * limited=true requires tank_ceiling_ok(a) (else false, nothing changes); false clears. */
 bool n21_set_thermal_tank_limit(n21_binding_t *, bool limited, float a);
 /* Auxiliary inlet allowance scheduled from the blower drive (blower_aux_step(), every blower
  * tick). Out of range or NaN is stored as is and read as the worst case. False only for NULL. */
 bool n21_set_aux_allowance(n21_binding_t *, float aux_a);
+/* Record plausibility only. Cannot prove that the physical assembly was measured. */
+bool n21_vbus_qualified(const n21_config_t *);
 bool n21_request_interlock_reset(n21_binding_t *, bool operator_confirmed);
 void n21_telemetry(n21_binding_t *, n21_telemetry_t *);
 /* Bench sessions (N21_MODE_BENCH only, adapter not bound): bounded live PWM with every fault
  * check of the acquisition path plus capture timing checked against the programmed cycle. */
+bool n21_bench_qualify(n21_binding_t *, bool operator_confirmed);
+/* The asynchronous timer path must never write binding state, owned by the control task. */
+bool n21_bench_cutoff(const n21_hw_ops_t *ops);
 bool n21_bench_start(n21_binding_t *, uint32_t duration_ms, bool operator_confirmed);
 bool n21_bench_poll(n21_binding_t *);  /* false once stopped (time-out or fault) */
 void n21_bench_stop(n21_binding_t *);

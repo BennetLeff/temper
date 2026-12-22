@@ -73,8 +73,14 @@ def test_render_reproduces_the_records(rendered):
     assert "C6.1 (bus_p) and C6.3 (hv_ret)" in block
 
 
-def test_reports_the_ceiling_range_finding(rendered):
-    assert any("TEMPER_POWER_TANK_CEILING_DA range allows 28 A" in f for f in rendered[1])
+def test_h_bank_ceiling_enforced(rendered, monkeypatch):
+    kc = cbt.kconfig()
+    assert kc["TEMPER_POWER_TANK_CEILING_DA.range"].split() == ["100", "240"]
+    assert kc["TEMPER_POWER_TANK_CEILING_DA"] == "175"
+    assert not any("TEMPER_POWER_TANK_CEILING_DA range allows" in f for f in rendered[1])
+    kc["TEMPER_POWER_TANK_CEILING_DA.range"] = "100 280"
+    monkeypatch.setattr(cbt, "kconfig", lambda: kc)
+    assert any("TEMPER_POWER_TANK_CEILING_DA range allows 28 A" in f for f in cbt.render()[1])
 
 
 def test_stale_table_value_fails(rendered, ctx):

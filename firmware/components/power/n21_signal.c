@@ -4,19 +4,136 @@
 
 static float trim(float t) { return t == 0.0f ? 1.0f : t; }
 
+static n21_sig_t vbus_raw_status(float mv)
+{
+    if (!isfinite(mv) || mv < N21_VBUS_INVALID_MV) return N21_SIG_INVALID;
+    return mv >= N21_VBUS_OVERRANGE_MV ? N21_SIG_OVERRANGE : N21_SIG_OK;
+}
+
+void n21_vbus_add(n21_vbus_frame_t *f, float mv)
+{
+    n21_sig_t fault = vbus_raw_status(mv);
+    if (fault == N21_SIG_OK) {
+        f->sum_mv += mv;
+        ++f->count;
+    } else if (fault == N21_SIG_OVERRANGE || f->fault == N21_SIG_OK) {
+        f->fault = fault;
+        f->excursion_mv = mv;
+    }
+}
+
+void n21_vbus_publish(n21_vbus_snapshot_t *s, const n21_vbus_frame_t *f)
+{
+    /* Never replace an unread trip with an invalid or clean frame. */
+    if (s->pending != N21_SIG_OK && f->fault != N21_SIG_OVERRANGE) return;
+    if (f->fault != N21_SIG_OK) {
+        s->pending = f->fault;
+        s->mv = f->excursion_mv;
+    } else {
+        s->pending = f->count ? N21_SIG_OK : N21_SIG_INVALID;
+        s->mv = f->count ? f->sum_mv / (float)f->count : NAN;
+    }
+}
+
+float n21_vbus_take(n21_vbus_snapshot_t *s)
+{
+    s->pending = N21_SIG_OK;
+    return s->mv;
+}
+
 n21_sig_t n21_vbus_from_mv(const n21_analog_cal_t *c, float mv, float *v)
 {
     if (!c || !v || !isfinite(mv) || !isfinite(c->vbus_offset_mv) || !isfinite(c->vbus_gain_trim))
         return N21_SIG_INVALID;
     /* D-11 thresholds apply to the raw calibrated ADC reading, before any trim. */
-    if (mv < N21_VBUS_INVALID_MV) return N21_SIG_INVALID;
-    if (mv >= N21_VBUS_OVERRANGE_MV) return N21_SIG_OVERRANGE;
+    n21_sig_t raw = vbus_raw_status(mv);
+    if (raw != N21_SIG_OK) return raw;
     float bus = ((mv - c->vbus_offset_mv) * 1e-3f - N21_VBUS_BIAS_V) / N21_VBUS_V_PER_V;
     bus *= trim(c->vbus_gain_trim);
     /* D-11 zero accuracy is +/-5 V: tolerate that below zero, reject anything further. */
-    if (bus < -10.0f) return N21_SIG_INVALID;
+    if (!isfinite(bus) || bus < -N21_VBUS_ZERO_ERROR_V) return N21_SIG_INVALID;
     *v = fmaxf(bus, 0.0f);
     return N21_SIG_OK;
+}
+
+void n21_thermal_add(n21_thermal_frame_t *f, uint16_t raw, int mv, float limit_mv)
+{
+    const bool high = mv >= limit_mv;
+    /* A clipped 12-bit code cannot prove an in-range input, even if calibration
+     * returns an apparently usable voltage. A failed conversion is passed as 0. */
+    if (!raw || mv <= 0 || raw > 4095u || (raw == 4095u && !high) ||
+        (f->count && f->high != high)) {
+        f->invalid = true;
+        return;
+    }
+    f->high = high;
+    f->sum_mv += mv;
+    ++f->count;
+}
+
+float n21_thermal_mean(const n21_thermal_frame_t *f)
+{
+    return f->invalid || !f->count ? NAN : (float)f->sum_mv / (float)f->count;
+}
+
+static float ct_zero(float trim_mv)
+{
+    return trim_mv == 0.0f ? N21_CT_MON_BIAS_V * 1e3f : trim_mv;
+}
+
+void n21_ct_add(n21_ct_frame_t *f, float mv)
+{
+    if (!isfinite(mv)) { f->invalid = true; return; }
+    if (!f->present || mv < f->low_mv) f->low_mv = mv;
+    if (!f->present || mv > f->high_mv) f->high_mv = mv;
+    f->present = true;
+}
+
+#define ADC_SNAPSHOT_MAX_AGE_US 2000u
+
+void n21_ct_invalidate(n21_ct_snapshot_t *s)
+{
+    s->fresh = false;
+    s->gap = true;
+}
+
+void n21_ct_publish(n21_ct_snapshot_t *s, const n21_ct_frame_t *f, uint64_t at_us)
+{
+    if (s->fresh && (at_us < s->at_us || at_us - s->at_us > ADC_SNAPSHOT_MAX_AGE_US))
+        s->gap = true;
+    s->at_us = at_us;
+    s->fresh = true;
+    s->latest = *f;
+    s->unread.invalid |= f->invalid || !f->present;
+    if (f->present) {
+        n21_ct_add(&s->unread, f->low_mv);
+        n21_ct_add(&s->unread, f->high_mv);
+    }
+}
+
+bool n21_ct_take(n21_ct_snapshot_t *s, uint64_t now_us, float zero_mv, float *mv)
+{
+    if (!s->fresh || now_us < s->at_us || now_us - s->at_us > ADC_SNAPSHOT_MAX_AGE_US) {
+        s->fresh = false;
+        s->gap = false; /* the consumer has seen this interruption */
+        return false;
+    }
+    if (s->gap) {
+        s->gap = false;
+        return false; /* a restart between reads must still reach the binding */
+    }
+    /* Acquisition can run faster than DMA. A repeated read uses only the
+     * latest frame, never an already consumed peak from an older frame. */
+    n21_ct_frame_t f = s->unread.present || s->unread.invalid ? s->unread : s->latest;
+    s->unread = (n21_ct_frame_t){0};
+    float zero = ct_zero(zero_mv);
+    /* Absolute rail faults outrank ordinary deviations in either polarity.
+     * Return the actual offending voltage for n21_ct_mon_from_mv(). */
+    if (f.present && f.high_mv > N21_CT_MON_MAX_MV) *mv = f.high_mv;
+    else if (f.invalid || !f.present || !isfinite(zero)) *mv = NAN;
+    else if (f.low_mv < N21_CT_MON_MIN_MV || zero - f.low_mv > f.high_mv - zero) *mv = f.low_mv;
+    else *mv = f.high_mv;
+    return true;
 }
 
 n21_sig_t n21_ct_mon_from_mv(const n21_analog_cal_t *c, float mv, float *a)
@@ -24,7 +141,7 @@ n21_sig_t n21_ct_mon_from_mv(const n21_analog_cal_t *c, float mv, float *a)
     if (!c || !a || !isfinite(mv) || !isfinite(c->ct_mon_zero_mv)) return N21_SIG_INVALID;
     if (mv < N21_CT_MON_MIN_MV) return N21_SIG_INVALID;
     if (mv > N21_CT_MON_MAX_MV) return N21_SIG_OVERRANGE;
-    float zero = c->ct_mon_zero_mv == 0.0f ? N21_CT_MON_BIAS_V * 1e3f : c->ct_mon_zero_mv;
+    float zero = ct_zero(c->ct_mon_zero_mv);
     *a = (mv - zero) * 1e-3f / N21_CT_MON_V_PER_A;
     return N21_SIG_OK;
 }
@@ -178,6 +295,17 @@ bool n21_line_report(const n21_line_agg_t *a, float pan_w, float startup_w,
     float ceiling = isfinite(a->tank_ceiling_w) ? a->tank_ceiling_w : startup_w;
     *budget_w = fminf(pan_w, ceiling);
     return true;
+}
+
+uint32_t n21_capture_phase(uint32_t t, uint32_t ref, uint32_t ref_phase, uint32_t period, uint32_t cap_hz)
+{
+    if (!period || !cap_hz) return UINT32_MAX;
+    uint32_t delta = t - ref;
+    bool earlier = delta > INT32_MAX;
+    uint32_t magnitude = earlier ? ref - t : delta;
+    int64_t ticks = (int64_t)(((uint64_t)magnitude * 80000000u + cap_hz / 2) / cap_hz);
+    int64_t phase = ((int64_t)ref_phase + (earlier ? -ticks : ticks)) % period;
+    return (uint32_t)(phase < 0 ? phase + period : phase);
 }
 
 void n21_feedback_from_capture(const n21_pwm_capture_t *c, const n21_status_rb_t *s,

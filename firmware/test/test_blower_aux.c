@@ -303,7 +303,7 @@ static loop_result_t run_step(float drive, bool urgent, bool gate)
     tank_freq_cfg_t fc = tank_freq_default();
     tank_freq_t tf;
     tank_freq_reset(&tf, &fc);
-    tank_freq_limits_t lim = {.ceiling_a = 28, .inlet_max_a = 13.5f, .peak_trip_a = tank_peak_trip_for(28),
+    tank_freq_limits_t lim = {.ceiling_a = 24, .inlet_max_a = 13.5f, .peak_trip_a = tank_peak_trip_for(24),
                               .request_w = 1e6f};
     blower_aux_t s;
     blower_aux_init(&s, &C);

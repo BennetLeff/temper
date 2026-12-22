@@ -49,8 +49,8 @@ static const char *TAG = "safety";
 #define CURRENT_HYSTERESIS      2.0f    /* A - hysteresis band */
 
 /* Hardware Watchdog GPIO Configuration
- * TPS3823-33 WDI input - must toggle to prevent timeout
- * Timeout: 1.6 seconds
+ * TPS3823A-33 WDI input - must toggle to prevent timeout
+ * Falling-edge timeout 0.9 to 2.5 s (1.6 s typical)
  * GPIO assignments in safety.h
  */
 
@@ -144,7 +144,10 @@ void safety_wdt_init(void) {
         .idle_core_mask = (1 << 0) | (1 << 1), /* Watch both cores' Idle tasks */
         .trigger_panic = true,                  /* Panic (Reboot) on timeout */
     };
-    ESP_ERROR_CHECK(esp_task_wdt_init(&config));
+    /* ESP-IDF normally starts TWDT before app_main. A second init aborts every boot. */
+    esp_err_t status = esp_task_wdt_status(NULL);
+    ESP_ERROR_CHECK(status == ESP_ERR_INVALID_STATE ? esp_task_wdt_init(&config)
+                                                    : esp_task_wdt_reconfigure(&config));
     ESP_LOGI(TAG, "Task WDT Initialized with %d ms timeout", WDT_TIMEOUT_MS);
 #endif
 }
@@ -157,14 +160,14 @@ void watchdog_set_timeout(uint32_t timeout_ms) {
         .idle_core_mask = (1 << 0) | (1 << 1),
         .trigger_panic = true,
     };
-    esp_task_wdt_reconfigure(&config);
+    ESP_ERROR_CHECK(esp_task_wdt_reconfigure(&config));
     ESP_LOGD(TAG, "WDT timeout set to %lu ms", timeout_ms);
 #endif
 }
 
 void watchdog_feed(void) {
 #ifdef ESP_PLATFORM
-    esp_task_wdt_reset();
+    ESP_ERROR_CHECK(esp_task_wdt_reset());
 #else
     sim_state.wdt_feed_count++;
 #endif
@@ -176,7 +179,7 @@ void secure_wdt_reset(void) {
     
     if (safety_ok && sensor_ok) {
 #ifdef ESP_PLATFORM
-        esp_task_wdt_reset();
+        ESP_ERROR_CHECK(esp_task_wdt_reset());
 #else
         sim_state.wdt_feed_count++;
 #endif
@@ -203,17 +206,11 @@ void check_boot_reason(void) {
         enter_safe_mode();
     }
     
-    /* Check external hardware watchdog (TPS3823-33) via GPIO6
-     * RESET_N is active-low. If it triggered the last reset, it might
-     * still be low during early boot, or we can check the latch state.
-     * Note: This requires the reset signal to also be tied to ESP32 EN pin
-     * or for the MCU to read it immediately on startup.
-     * On the controller it is TCA9555 P14: take a fresh snapshot first (app_main, before the
-     * control task owns the I2C polling), so a slow boot cannot read as a watchdog reset.
-     */
+    /* SUP_RUN_OK is TCA9555 P14. A low or unavailable status requires safe mode.
+     * It does not distinguish a watchdog expiry from reset delay or a failed read. */
     (void)ctrl_board_poll_expander();
     if (!safety_sup_run_ok()) {
-        ESP_LOGE(TAG, "Rebooted due to EXTERNAL Hardware Watchdog! Entering SAFE MODE.");
+        ESP_LOGE(TAG, "SUP_RUN_OK low or unavailable at boot. Entering SAFE MODE.");
         enter_safe_mode();
     }
 #endif
@@ -221,6 +218,9 @@ void check_boot_reason(void) {
 
 void enter_safe_mode(void) {
     safe_mode_active = true;
+#ifdef ESP_PLATFORM
+    (void)ctrl_board_run_en_kill();
+#endif
     
     /* Disable all power outputs */
     pwm_disable_all();
@@ -449,19 +449,18 @@ void trigger_hardware_shutdown(void) {
     pwm_disable_all();
     power_set_level(0);
     safe_mode_active = true;
+#ifdef ESP_PLATFORM
+    (void)ctrl_board_run_en_kill();
+#endif
 }
 
 /* ============================================================================
- * External Hardware Watchdog (TPS3823-33)
+ * External Hardware Watchdog (TPS3823A-33)
  * ============================================================================
  * 
- * The external hardware watchdog provides MCU lockup protection independent
- * of software. If the ESP32 hard-locks (ESD, silicon bug, power glitch), the
- * TPS3823-33 will timeout after 1.6s and assert RESET, which is integrated
- * into the fault OR gate to disable the power stage.
- * 
- * See SAFETY_INTERLOCK_DESIGN.md Section 7 for circuit details.
- * See sim_21_hardware_watchdog.cir for SPICE verification.
+ * The C53 pilot uses TPS3823A-33DBVR at U21. Measure timeout from the last
+ * WDI falling edge (0.9 to 2.5 s). SUP_RUN_OK at P14 reports RESET_N.
+ * Check the complete hardware response separately on a qualified fixture.
  */
 
 #ifdef ESP_PLATFORM
@@ -501,7 +500,7 @@ void watchdog_hardware_init(void) {
 }
 
 void watchdog_hardware_feed(void) {
-    /* Toggle WDI state to generate edge for TPS3823-33 */
+    /* Each second successful toggle generates a falling edge for TPS3823A-33 */
     wdi_state = !wdi_state;
     
 #ifdef ESP_PLATFORM

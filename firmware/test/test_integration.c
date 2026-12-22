@@ -679,20 +679,22 @@ void test_fault_thermal_runaway(void) {
 }
 
 /**
- * @test Verify watchdog monitoring (hardware watchdog fed on every update)
+ * @test Verify hardware watchdog needs both task completions and a healthy RTD
  */
 void test_fault_watchdog_timeout(void) {
     setup_test();
     
     uint32_t initial_count = mock_sm_get_watchdog_hw_feed_count();
     
-    /* Run several update cycles */
     for (int i = 0; i < 10; i++) {
         state_machine_update();
+        state_machine_control_complete(false, true);
+        state_machine_control_complete(true, false);
+        TEST_ASSERT_EQUAL(initial_count + i, mock_sm_get_watchdog_hw_feed_count());
+        state_machine_control_complete(true, true);
         mock_sm_advance_time(100);
     }
-    
-    /* Verify watchdog was fed on each update */
+
     TEST_ASSERT_EQUAL(initial_count + 10, mock_sm_get_watchdog_hw_feed_count());
 }
 

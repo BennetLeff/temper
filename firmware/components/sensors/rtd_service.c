@@ -48,6 +48,15 @@ static bool s_drdy_armed;             /* DRDY seen high (released) since the las
 static uint16_t s_rtd_word;
 static bool s_rtd_word_valid;
 static uint8_t s_rtd_word_age_ticks;
+static hal_time_us_t s_word_at_us;
+
+static bool word_fresh(void)
+{
+    if (!s_ready || !s_rtd_word_valid || s_rtd_word_age_ticks > RTD_DRDY_TIMEOUT_CONTROL_TICKS)
+        return false;
+    hal_time_us_t now = hal_timer->get_time_us();
+    return now >= s_word_at_us && now - s_word_at_us <= RTD_WORD_MAX_AGE_US;
+}
 
 /* Converted sample and the reset verification (sensor-r3 D-RESET). */
 typedef enum {
@@ -391,6 +400,7 @@ static void tick_converting(void)
         completed = true;
         s_rtd_word_valid = read_word_and_rearm(&word);
         s_rtd_word = word;
+        s_word_at_us = hal_timer->get_time_us();
         s_rtd_word_age_ticks = 0u;
         s_wait_ticks = 0u;
         if (!s_rtd_word_valid) {
@@ -461,8 +471,7 @@ bool rtd_service_converting(void)
 
 bool rtd_service_latest_word(uint16_t *rtd_word, uint8_t *age_ticks)
 {
-    if (!s_ready || !s_rtd_word_valid ||
-        s_rtd_word_age_ticks > RTD_DRDY_TIMEOUT_CONTROL_TICKS) {
+    if (!word_fresh()) {
         return false;
     }
     if (rtd_word != NULL) {
@@ -476,8 +485,7 @@ bool rtd_service_latest_word(uint16_t *rtd_word, uint8_t *age_ticks)
 
 bool rtd_service_latest_sample(rtd_sample_t *out)
 {
-    if (out == NULL || !s_ready || !s_have_sample ||
-        s_rtd_word_age_ticks > RTD_DRDY_TIMEOUT_CONTROL_TICKS) {
+    if (out == NULL || !s_have_sample || !word_fresh()) {
         return false;
     }
     *out = s_sample;

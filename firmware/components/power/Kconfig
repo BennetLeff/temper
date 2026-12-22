@@ -4,28 +4,26 @@ config TEMPER_POWER_HW_BINDING
     bool "Build the native-21 hardware binding (integrated SELV controller)"
     default n
     help
-        Compiles n21_hw_esp32.c and starts it from app_main. Off by default: the source has not been run on
-        hardware, and compiled clean against ESP-IDF only before the J13 edits of 2026-10-18 (see
-        build-evidence/esp-idf/README.md) (see COMMISSIONING.md). With this off the
-        power service stays unbound and inhibited, as before.
+        Compiles n21_hw_esp32.c and starts it from app_main. Off by default.
+        See COMMISSIONING-S57.md for the C53 controller-only limits. Hardware
+        qualification is still outstanding.
 
 choice TEMPER_POWER_MODE
     prompt "Power-stage authorisation"
     depends on TEMPER_POWER_HW_BINDING
     default TEMPER_POWER_MODE_INHIBITED
     help
-        INHIBITED: PWM pads held low, acquisition runs for telemetry only. BENCH: bounded,
-        operator-confirmed bench PWM sessions (COMMISSIONING.md steps 3-9); the adapter is never
-        bound. COMMISSIONED: binds the fullbridge adapter with commissioned=true. It is refused at
-        run time unless TEMPER_POWER_CALIBRATED is set AND the hardware has a firmware run gate
-        (open hardware question H1; the controller as captured has none).
+        INHIBITED holds PWM pads low while diagnostics run. BENCH permits
+        operator requests on a qualified fixture. Its adapter is never bound.
+        COMMISSIONED requires calibration and the hardware RUN_EN interlock.
+        Energized operation remains on hold for s57.
 
 config TEMPER_POWER_MODE_INHIBITED
     bool "Inhibited (default)"
 config TEMPER_POWER_MODE_BENCH
     bool "Bench bring-up (never ship)"
 config TEMPER_POWER_MODE_COMMISSIONED
-    bool "Commissioned (COMMISSIONING.md step 10 sign-off only)"
+    bool "Commissioned (held pending board-specific sign-off)"
 endchoice
 
 config TEMPER_POWER_CALIBRATED
@@ -34,26 +32,16 @@ config TEMPER_POWER_CALIBRATED
     default n
 
 config TEMPER_POWER_TANK_CEILING_DA
-    int "Commissioned tank RMS ceiling, 0.1 A (175 = 17.5 A ships; raise only per COMMISSIONING.md)"
+    int "Tank RMS ceiling, 0.1 A (175 = 17.5 A default)"
     depends on TEMPER_POWER_HW_BINDING
-    range 100 280
+    range 100 240
     default 175
     help
-        The one tank-current parameter. The firmware ships at 17.5 A. The release basis is the
-        hot-copper B3 thermal model (power-stage OPEN-ITEMS S17: copper loss evaluated at the
-        copper's solved temperature). On board s45 in still air at the worst bay air (61 C) its
-        binding row, R10's 2512 terminal derating, keeps +1.0 K at 17.5 A and fails by 0.7 K at
-        the earlier 18.0 A release (DECISIONS 55 / 56, which used 20 C copper). Evidence:
-        zapote/power-stage-120v/validation-results/04-board-current-thermal/round5-native21/
-        b3-ratings/hot-copper-2026-10-15/. The hardware (stage 15) is sized for 28 A, but only
-        with board-face airflow. Raising this above 175 needs, first, a hot-copper B3 thermal
-        basis that passes at the higher ceiling: board-face airflow per
-        zapote/power-stage-120v/validation-results/04-board-current-thermal/round5-native21/
-        b3-ratings/ENCLOSURE-REQUEST.md, or a measured bay air below 61 C; then each step's bench
-        gates (COMMISSIONING.md "Raising the commissioned tank ceiling"). Derived from it:
-        half-cycle RMS trip 1.05 x, per-sample crest guard 1.5 x, peak trip min(2.17 x + 3, 62) A.
-        With no pan established the loop holds the tank at or below 17.5 A
-        (TANK_CEILING_DEFAULT_A) whatever this is set to.
+        The s57 H bank limits the configuration to 24 A. Keep 17.5 A until
+        board-specific thermal and electrical qualification. The maximum is
+        not a release rating. See COMMISSIONING-S57.md. With no pan the
+        loop always clamps at or below 17.5 A. The RMS trip, crest guard
+        and peak trip derive from this setting.
 
 config TEMPER_POWER_F_MAX_HZ
     int "Frequency loop start / maximum, Hz (bench sessions run here)"
@@ -111,6 +99,25 @@ config TEMPER_POWER_CT_ZC_INVERTED
     depends on TEMPER_POWER_HW_BINDING
     default n
 
+config TEMPER_POWER_VBUS_ERROR_BOUND_UV
+    int "Measured 12 dB VBUS residual bound at ADC input, uV (0 = unqualified)"
+    depends on TEMPER_POWER_HW_BINDING
+    range 0 50000
+    default 0
+    help
+        Per assembly, worst absolute residual after calibration, including
+        drift and reference uncertainty. Use ADC input units before gain trim.
+        Reset and RUN_EN require this bound to map to at most 5 V on the bus
+        and the independent raw threshold checks below. See COMMISSIONING-S57.md.
+
+config TEMPER_POWER_VBUS_TRIPS_VERIFIED
+    bool "Recorded 12 dB VBUS raw threshold and loaded accuracy checks passed"
+    depends on TEMPER_POWER_HW_BINDING
+    default n
+    help
+        For the fitted controller and its recorded trims only. The raw
+        invalid and overrange tests precede any digital correction.
+
 config TEMPER_POWER_VBUS_OFFSET_UV
     int "VBUS reading at 0 V bus minus 247.77 mV, uV (bench step 2)"
     depends on TEMPER_POWER_HW_BINDING
@@ -122,6 +129,9 @@ config TEMPER_POWER_VBUS_GAIN_PPM
     depends on TEMPER_POWER_HW_BINDING
     range 0 1100000
     default 0
+    help
+        0 selects unity. A nonzero trim outside 900000 to 1100000 is
+        implausible and blocks reset and RUN_EN.
 
 config TEMPER_POWER_CT_MON_ZERO_MV
     int "CT_MON idle level, mV (0 = nominal 1650; bench step 2)"

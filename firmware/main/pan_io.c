@@ -8,6 +8,7 @@
  * then assume 3.300 V and the cold soak uses its wider threshold (pan_cold_soak.h).
  * Without CONFIG_TEMPER_POWER_HW_BINDING nothing is readable and every check fails closed.
  */
+#include <math.h>
 #include "sdkconfig.h"
 #include "pan_control.h"
 #include "../components/control/thermal_mgmt.h"
@@ -45,7 +46,7 @@ static bool read_mv(unsigned idx, const ntc_channel_t *ch, float *mv)
 {
     float all[N21_THERMAL_COUNT];
     if (!ntc_input_settled(ch, (uint32_t)(esp_timer_get_time() / 1000)) ||
-        !n21_hw_thermal_mv(all, PAN_IO_MAX_AGE_US)) return false;
+        !n21_hw_thermal_mv(all, PAN_IO_MAX_AGE_US) || !isfinite(all[idx])) return false;
     *mv = all[idx];
     return true;
 }

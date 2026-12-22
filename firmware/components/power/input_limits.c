@@ -21,7 +21,7 @@ bool input_limits_config_ok(const input_limits_cfg_t *c)
            isfinite(c->aux_min_a) && c->aux_min_a >= 0 &&
            isfinite(c->aux_max_a) && c->aux_max_a >= c->aux_min_a && c->aux_max_a < 5.0f &&
            isfinite(c->tank_limit_a) && c->tank_limit_a > 0 &&
-           c->tank_limit_a <= 28.0f; /* stage-15 hardware sizing basis (DECISIONS 10) */
+           c->tank_limit_a <= TANK_CEILING_MAX_A;
 }
 float input_limits_aux(const input_limits_cfg_t *c, float aux_a)
 {

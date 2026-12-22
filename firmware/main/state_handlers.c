@@ -17,8 +17,10 @@
 #ifdef ESP_PLATFORM
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "esp_log.h"
-static const char *TAG = "state_handlers";
+#include "sdkconfig.h"
+#if CONFIG_TEMPER_POWER_MODE_BENCH
+#include "diag_console.h"
+#endif
 #endif
 
 /* External function stubs - implement in peripherals module */
@@ -57,7 +59,7 @@ extern void eeprom_log_fault(fault_code_t code, uint32_t timestamp);
 /* R36 rim NTC (GPIO9, ADC1_CH8): false while no valid reading (open, short, stale, or below the
  * ADC's range). cold_or_open: the node is above the ADC's range (cold, < ~70 C) or open. */
 extern bool read_rim_temperature_status(float *temp_c, bool *cold_or_open);
-extern float read_coil_temperature(void);
+extern float read_coil_temperature_status(bool *cold_or_open);
 /* L3 sensor-plausibility faults to the thermal glue: coil -> tank clamp <= 17.5 A, blower full. */
 extern void thermal_set_sensor_faults(bool rim_fault, bool coil_fault);
 /* L3 thermal power cap (DECISIONS C28, C32), 0..100: min(coil derate 150-160 C, blower stall
@@ -120,8 +122,10 @@ uint8_t state_handlers_apply_thermal_caps(uint8_t requested, float pan_temp_c)
 
     /* Plausibility of the rim and coil NTCs (cold and open read alike at the ADC's top). */
     bool rim_was = s_plaus.rim_fault, coil_was = s_plaus.coil_fault;
+    bool coil_cold_or_open = false;
+    float coil_c = read_coil_temperature_status(&coil_cold_or_open);
     thermal_plaus_update(&s_plaus, get_time_ms(), rim_cold_or_open, pan_temp_c, isfinite(pan_temp_c),
-                         read_coil_temperature(), out);
+                         coil_c, coil_cold_or_open, out);
     if (s_plaus.rim_fault != rim_was || s_plaus.coil_fault != coil_was) {
         thermal_set_sensor_faults(s_plaus.rim_fault, s_plaus.coil_fault);
         display_show_message(s_plaus.coil_fault && !coil_was ? "COIL SENSOR FAULT" : "RIM SENSOR FAULT");
@@ -139,10 +143,13 @@ extern void pid_set_tuning(float kp, float ki, float kd);
 extern void pid_reset_integral(void);
 extern float pid_update(float setpoint, float measurement);
 
-/* PLL stubs */
+/* Native-21 owns frequency and phase supervision in the binding. Its
+ * MCPWM and capture channels must never be shared with the legacy PLL. */
+#if !CONFIG_TEMPER_POWER_HW_BINDING
 extern void pll_enable(void);
 extern void pll_disable(void);
 extern void pll_update(void);
+#endif
 
 /* Safety stubs */
 extern void watchdog_set_timeout(uint32_t timeout_ms);
@@ -222,6 +229,10 @@ void state_init_entry(void) {
 }
 
 void state_init_update(void) {
+#if CONFIG_TEMPER_POWER_MODE_BENCH
+    /* BENCH is not bound to power_service. No pulses before explicit pad qualification. */
+    if (!bench_pwm_qualified()) return;
+#endif
     /* Run power-on self-test */
     bool post_passed = run_self_test();
 
@@ -261,6 +272,9 @@ void state_idle_entry(void) {
 }
 
 void state_idle_update(void) {
+#if CONFIG_TEMPER_POWER_MODE_BENCH
+    return; /* Physical cooking controls cannot transition the diagnostic image. */
+#endif
     /* Check for start button */
     if (button_is_pressed(BUTTON_START) && sm_get_context()->target_temperature > 0) {
         /* No cooling without PS3: refuse the start and say why (C33). */
@@ -356,7 +370,7 @@ void state_pan_det_update(void) {
     /* Update thermal mass estimation */
     float current_temp = read_pan_temperature();
     uint32_t current_time = get_time_ms();
-    bool estimation_complete = thermal_mass_update(&sm_get_context()->thermal_mass, current_temp, current_time);
+    (void)thermal_mass_update(&sm_get_context()->thermal_mass, current_temp, current_time);
 
     if (result == PAN_PRESENT) {
         sm_get_context()->pan_detect_confidence++;
@@ -411,8 +425,9 @@ void state_preheat_entry(void) {
     pid_set_tuning(2.0f, 0.1f, 0.5f);
 #endif
 
-    /* Enable ZVS tracking */
+#if !CONFIG_TEMPER_POWER_HW_BINDING
     pll_enable();
+#endif
 
     /* Visual feedback */
     display_show_message("PREHEATING");
@@ -592,8 +607,9 @@ void state_heating_update(void) {
     }
 #endif
 
-    /* Update PLL for ZVS tracking */
+#if !CONFIG_TEMPER_POWER_HW_BINDING
     pll_update();
+#endif
 
     /* Safety checks */
     if (check_safety_interlocks()) {
@@ -739,8 +755,9 @@ void state_cooldown_entry(void) {
     power_set_level(0);
     pwm_set_duty_cycle(0);
 
-    /* Disable PLL */
+#if !CONFIG_TEMPER_POWER_HW_BINDING
     pll_disable();
+#endif
 
     /* Maximum fan speed */
     fan_set_speed(FAN_SPEED_MAX);
@@ -813,7 +830,9 @@ void state_fault_entry(void) {
     /* EMERGENCY SHUTDOWN */
     power_set_level(0);
     pwm_disable_all();
+#if !CONFIG_TEMPER_POWER_HW_BINDING
     pll_disable();
+#endif
 
     /* Maximum cooling */
     fan_set_speed(FAN_SPEED_MAX);
@@ -877,7 +896,9 @@ void state_runaway_fault_entry(void) {
     /* EMERGENCY SHUTDOWN */
     power_set_level(0);
     pwm_disable_all();
+#if !CONFIG_TEMPER_POWER_HW_BINDING
     pll_disable();
+#endif
 
     /* Maximum cooling */
     fan_set_speed(FAN_SPEED_MAX);

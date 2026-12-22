@@ -461,7 +461,7 @@ void test_rtd_startup_silent_converter_is_bounded(void)
     TEST_ASSERT_FALSE(rtd_service_startup(boot_step, NULL));
     TEST_ASSERT_EQUAL(FAULT_PROBE_OPEN, state_machine_get_fault());
     TEST_ASSERT_TRUE(boot.steps <= RTD_STARTUP_MAX_TICKS);
-    TEST_ASSERT_TRUE(RTD_STARTUP_MAX_TICKS * 10u < 1000u); /* inside the TPS3823's 1.6 s */
+    TEST_ASSERT_TRUE(RTD_STARTUP_MAX_TICKS * 10u < 900u); /* RTD step budget alone vs TPS3823A minimum */
 }
 
 void test_rtd_startup_failed_bootstrap_reports(void)
@@ -492,6 +492,17 @@ void test_rtd_service_conversion_reads_word_and_releases_drdy(void)
     TEST_ASSERT_EQUAL_UINT8(0u, age);
     TEST_ASSERT_FALSE(drdy.low); /* the data read released DRDY */
     TEST_ASSERT_EQUAL(STATE_INIT, state_machine_get_state());
+}
+
+void test_rtd_service_real_time_age(void)
+{
+    bootstrap_to_converting();
+    conversion(0x2A3Cu);
+    rtd_sample_t sample;
+    TEST_ASSERT_TRUE(rtd_service_latest_sample(&sample));
+    mock_timer_advance(RTD_WORD_MAX_AGE_US + 1u);
+    TEST_ASSERT_FALSE(rtd_service_latest_sample(&sample));
+    TEST_ASSERT_FALSE(rtd_service_latest_word(NULL, NULL));
 }
 
 /* Staleness: conversions stop. The word stays usable for RTD_DRDY_TIMEOUT_CONTROL_TICKS - 1 more
@@ -1173,6 +1184,7 @@ void run_max31865_tests(void)
     RUN_TEST(test_rtd_startup_silent_converter_is_bounded);
     RUN_TEST(test_rtd_startup_failed_bootstrap_reports);
     RUN_TEST(test_rtd_service_conversion_reads_word_and_releases_drdy);
+    RUN_TEST(test_rtd_service_real_time_age);
     RUN_TEST(test_rtd_service_word_ages_out_when_conversions_stop);
     RUN_TEST(test_rtd_service_fault_mid_conversion_reports_and_keeps_converting);
     RUN_TEST(test_rtd_service_input_low_bits_are_short);

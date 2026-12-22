@@ -82,6 +82,8 @@ void rtd_cal_console_poll(void)
             char ch = buf[i];
             if (ch == '\n' || ch == '\r') {
                 if (s_len > 0 || s_overflow) line_done();
+            } else if (ch == '\0') {
+                s_overflow = true; /* never accept a valid prefix of a binary line */
             } else if (s_len + 1 < sizeof s_line) {
                 s_line[s_len++] = ch;
             } else {

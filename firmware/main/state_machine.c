@@ -19,6 +19,10 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_log.h"
+#include "sdkconfig.h"
+#if CONFIG_TEMPER_POWER_MODE_BENCH
+#include "diag_console.h"
+#endif
 #include "controller_board.h"
 static const char *TAG = "state_machine";
 #endif
@@ -27,7 +31,6 @@ static const char *TAG = "state_machine";
 /* These will resolve when building with ESP-IDF */
 /* #include "pan_detect.h" */
 /* #include "pid_control.h" */
-/* #include "pll_control.h" */
 /* #include "safety.h" */
 /* #include "low_temp_control.h" */
 #include "../components/control/thermal_mass.h"
@@ -78,6 +81,8 @@ extern float read_pan_temperature(void);
 extern float read_heatsink_temperature(void);
 /* Coil NTC, deg C; NaN when the reading is invalid (open, short, stale, not yet settled). */
 extern float read_coil_temperature(void);
+extern float read_coil_temperature_status(bool *cold_or_open);
+extern float read_heatsink_temperature_status(bool *cold_or_open);
 /* Over-current sources on native-21 (design lead decision 2026-10-12; DC bus current is not
  * measured on this hardware, so the legacy 40 / 50 A read_dc_bus_current() checks are retired):
  *  - power_bus_fault_tripped(): BUS_FAULT read-back high (shunt OCP, bus OVP, tank-CT comparators,
@@ -123,15 +128,9 @@ extern void pid_set_tuning(float kp, float ki, float kd);
 extern void pid_reset_integral(void);
 extern float pid_update(float setpoint, float measurement);
 
-/* PLL stubs */
-extern void pll_enable(void);
-extern void pll_disable(void);
-extern void pll_update(void);
-
 /* Safety stubs */
 extern void watchdog_set_timeout(uint32_t timeout_ms);
 extern void watchdog_feed(void);
-extern void watchdog_hardware_feed(void);
 extern void trigger_hardware_shutdown(void);
 
 /* Route software-detected safety faults into the hardware permission path.
@@ -283,24 +282,24 @@ void state_machine_init(void) {
 }
 
 void state_machine_start_profile(const cooking_profile_t *profile) {
+#if CONFIG_TEMPER_POWER_MODE_BENCH
+    return; /* Only the explicit bench console may request a pulse. */
+#endif
     if (sm_ctx.current_state != STATE_IDLE) return;
     
     profile_start(&sm_ctx.profile, profile, get_time_ms());
     transition_to(STATE_PAN_DET);
 }
 
+extern void watchdog_hardware_feed(void);
+void state_machine_control_complete(bool monitor_progress, bool rtd_fresh) {
+    if (monitor_progress && rtd_fresh) watchdog_hardware_feed();
+}
+
 void state_machine_update(void) {
     /* Update state duration */
     uint32_t now = get_time_ms();
     sm_ctx.state_duration = now - sm_ctx.state_entry_time;
-    
-    /* Feed external hardware watchdog (TPS3823-33) at the TOP of the loop.
-     * This ensures the watchdog is fed even if state processing hangs.
-     * The WDI toggle provides a heartbeat to the hardware watchdog IC.
-     * If this function stops being called (MCU lockup), the watchdog
-     * will timeout after 1.6s and disable the power stage.
-     * See SAFETY_INTERLOCK_DESIGN.md Section 7. */
-    watchdog_hardware_feed();
     
 #ifdef TEMPER_PAN_CONTROL_C1
     /* Cold-soak history (D-SOAK), in every state. */
@@ -417,7 +416,11 @@ bool run_self_test(void) {
 
     passed &= test_adc_calibration();
     if (!passed) return false;
+#if CONFIG_TEMPER_POWER_MODE_BENCH
+    passed &= bench_pwm_qualified(); /* measured pad captures with RUN_EN low */
+#else
     passed &= test_pwm_generation();
+#endif
     if (!passed) return false;
     passed &= test_fan_operation();
     if (!passed) return false;
@@ -485,13 +488,16 @@ void transition_to(system_state_t new_state) {
 }
 
 bool check_safety_interlocks(void) {
-    /* Over-temperature, L3 trip ladder (DECISIONS C32): heatsink above OVER_TEMP_THRESHOLD
-     * (config.yaml, 95 C) or coil at or above COIL_FW_TRIP_C (165 C), both below the hardware
-     * comparators. Written as !(t <= limit) so an invalid (NaN) reading trips: it must never pass
-     * as "cool". */
+    /* Keep the original 95/165 C limits. They are nominal and do not
+     * guarantee trip order over ADC error. BENCH has an earlier stop too. */
     float hs_c = read_heatsink_temperature();
     float coil_c = read_coil_temperature();
-    if (!(hs_c <= OVER_TEMP_THRESHOLD) || !(coil_c < COIL_FW_TRIP_C)) {
+    bool stop = !isfinite(hs_c) || !isfinite(coil_c) ||
+                hs_c > OVER_TEMP_THRESHOLD || coil_c >= COIL_FW_TRIP_C;
+#if CONFIG_TEMPER_POWER_MODE_BENCH
+    stop |= thermal_pilot_stop_required(hs_c, coil_c);
+#endif
+    if (stop) {
         enter_hardware_latched_fault(FAULT_OVER_TEMP);
         return true;
     }
@@ -673,10 +679,15 @@ bool fault_cleared(void) {
 #endif
 
     switch (sm_ctx.fault_code) {
-        case FAULT_OVER_TEMP:
-            /* Both below the hardware release bands (sink 83.0-88.2 C, coil 147.4-157.7 C). */
-            return (read_heatsink_temperature() < 70.0f) &&
-                   (read_coil_temperature() < COIL_FW_RECOVER_C);
+        case FAULT_OVER_TEMP: {
+            /* A clipped reading is not evidence of recovery, even when the
+             * numerical floor is well below both recovery thresholds. */
+            bool hs_low = true, coil_low = true;
+            float hs = read_heatsink_temperature_status(&hs_low);
+            float coil = read_coil_temperature_status(&coil_low);
+            return !hs_low && !coil_low && isfinite(hs) && isfinite(coil) &&
+                   hs < SINK_FW_RECOVER_C && coil < COIL_FW_RECOVER_C;
+        }
 
         case FAULT_FAN_FAILURE:
             return is_fan_running();

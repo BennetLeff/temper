@@ -30,6 +30,7 @@
  *   (the state handlers refuse to start heating). The derate is the stall path's either way.
  */
 #include <math.h>
+#include <stdatomic.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -44,6 +45,7 @@
 #include "platform_logic.h"
 #include "platform/platform_esp32.h"
 #include "diag_console.h"
+#include "diag_cmd.h"
 #if CONFIG_TEMPER_POWER_HW_BINDING
 #include "n21_hw.h"
 #endif
@@ -57,9 +59,8 @@ static const char *TAG = "thermal_io";
 static uint32_t ms_since_boot(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
 
 /* NTC_OK and (for HS / COIL) NTC_BELOW_RANGE give a temperature; the latter is the ADC range
- * floor (sink ~18 C, coil ~15 C), an upper bound for a healthy sensor, so the over-temperature interlocks stay
- * correct in a cold kitchen. An open HS / COIL NTC reads the same; the thermal-sense OPEN_REF
- * comparator latches it in hardware, and the blower tick runs full speed on it. */
+ * floor (sink ~18 C, coil ~32 C). It cannot establish cooling or continuity.
+ * Preserve the flag for the blower, plausibility check, recovery and BENCH interlocks. */
 static bool read_ntc(unsigned idx, const ntc_channel_t *ch, bool below_range_ok, float *temp_c,
                      bool *below_range)
 {
@@ -110,14 +111,14 @@ bool read_rim_temperature(float *temp_c)
     return read_rim_temperature_status(temp_c, NULL);
 }
 
-static float read_sink(bool *below_range)
+float read_heatsink_temperature_status(bool *below_range)
 {
     float t;
     (void)read_ntc(IDX_HS, &THERMAL_NTC_SINK, true, &t, below_range);
     return t;
 }
 
-static float read_coil(bool *below_range)
+float read_coil_temperature_status(bool *below_range)
 {
     float t;
     (void)read_ntc(IDX_COIL, &THERMAL_NTC_COIL, true, &t, below_range);
@@ -131,8 +132,8 @@ bool read_bay_temperature(float *temp_c)
     return read_ntc(IDX_BAY, &THERMAL_NTC_BAY, false, temp_c, NULL);
 }
 
-float read_heatsink_temperature(void) { return read_sink(NULL); }
-float read_coil_temperature(void) { return read_coil(NULL); }
+float read_heatsink_temperature(void) { return read_heatsink_temperature_status(NULL); }
+float read_coil_temperature(void) { return read_coil_temperature_status(NULL); }
 
 /* ---------------------------------------------------------------- blower */
 static blower_ctrl_t s_blower;
@@ -140,17 +141,16 @@ static bool s_blower_init;
 static blower_aux_cfg_t s_aux_cfg;
 static blower_aux_t s_aux;
 static bool s_blower_write_ok; /* last LEDC / FAN_OFF write took effect; false until the first */
-/* Written by the monitor task, read by the control task: single bytes, so the accesses are
- * atomic. Until the first tick the cap is 0 (no tank power on an unknown thermal state). */
-static volatile uint8_t s_power_cap_pct;
-static volatile bool s_blower_failed;
+/* Cross-core handoff. Until the first tick the cap is zero. */
+static _Atomic uint8_t s_power_cap_pct;
+static atomic_bool s_blower_failed;
 /* Stage 16 (C33): BLW_PG diagnosis and the heating start interlock. Single words, as above. Until
  * the first tick BLW_PG is UNKNOWN, which does not block a start (the 0 % cap above holds the tank
  * off until then anyway). */
-static volatile blower_diag_t s_blower_diag = BLOWER_DIAG_OK;
-static volatile bool s_start_permitted = true;
+static _Atomic blower_diag_t s_blower_diag = BLOWER_DIAG_OK;
+static atomic_bool s_start_permitted = true;
 /* Latched by the state handlers' plausibility check (control task). */
-static volatile bool s_rim_sensor_fault, s_coil_sensor_fault;
+static atomic_bool s_rim_sensor_fault, s_coil_sensor_fault;
 static diag_blower_snap_t s_snap; /* bench console (diag status), monitor task only */
 
 void thermal_set_sensor_faults(bool rim_fault, bool coil_fault)
@@ -158,6 +158,23 @@ void thermal_set_sensor_faults(bool rim_fault, bool coil_fault)
     s_rim_sensor_fault = rim_fault;
     s_coil_sensor_fault = coil_fault;
 }
+
+#if CONFIG_TEMPER_POWER_MODE_BENCH
+/* Cross-core proof expires after two monitor periods, including a stuck monitor. */
+static atomic_uint s_cooling_ms;
+bool thermal_bench_cooling_proven(void)
+{
+    /* The last blower proof cannot qualify a later bad ADC frame. The
+     * legacy temperature getter alone maps a cold/open input to a finite floor. */
+    bool sink_low, coil_low;
+    float sink = read_heatsink_temperature_status(&sink_low);
+    float coil = read_coil_temperature_status(&coil_low);
+    uint32_t at = atomic_load(&s_cooling_ms);
+    return at && ms_since_boot() - at <= BENCH_COOLING_MAX_AGE_MS &&
+           !s_rim_sensor_fault && !s_coil_sensor_fault && !sink_low && !coil_low &&
+           !thermal_pilot_stop_required(sink, coil);
+}
+#endif
 
 void thermal_blower_tick(void)
 {
@@ -169,10 +186,10 @@ void thermal_blower_tick(void)
         s_blower_init = true;
     }
     bool sink_low = false, coil_low = false;
-    float sink_c = read_sink(&sink_low), coil_c = read_coil(&coil_low);
+    float sink_c = read_heatsink_temperature_status(&sink_low), coil_c = read_coil_temperature_status(&coil_low);
     /* Any hardware thermal trip, the interlock latch, a stale expander snapshot, or a sink / coil
-     * node above the ADC's range (sink colder than ~18 C, coil ~15 C, or an open NTC: indistinguishable): full
-     * speed. In a cold kitchen that is a short burst of noise until the sink warms past ~18 C. */
+     * reading above the usable range requests full speed. A room-temperature coil
+     * can exceed 2.9 V. Reject it for BENCH cooling proof until resolved. */
     ctrl_exp_cache_t c;
     bool exp_ok = ctrl_board_expander(&c) && ctrl_exp_fresh(&c, (uint64_t)esp_timer_get_time(),
                                                             CTRL_EXP_MAX_AGE_US);
@@ -183,7 +200,7 @@ void thermal_blower_tick(void)
 #if CONFIG_TEMPER_POWER_HW_BINDING
     /* Coil-sensor fault: the tank RMS ceiling is clamped to <= 17.5 A (n21 frequency loop). */
     n21_binding_t *b = n21_hw_binding();
-    if (b && b->thermal_limited != coil_sensor_fault &&
+    if (b &&
         !n21_set_thermal_tank_limit(b, coil_sensor_fault, COIL_SENSOR_FAULT_TANK_MAX_A))
         ESP_LOGE(TAG, "coil-sensor tank clamp not applied");
 #endif
@@ -195,13 +212,16 @@ void thermal_blower_tick(void)
     /* State-machine request (fan_set_speed(FAN_SPEED_MAX), platform/platform_esp32.c): a full-speed
      * floor under the fan law's command, before the inlet schedule below; it never lowers it. */
     bool floor_req = platform_fan_full_speed_requested();
+#if CONFIG_TEMPER_POWER_MODE_BENCH
+    floor_req |= bench_pwm_qualified();
+#endif
     platform_blower_apply_floor(floor_req, &cmd.on, &cmd.duty);
-    /* Bench console override (diag_console.h): only with RUN_EN provably low in IDLE / FAULT /
-     * RUNAWAY_FAULT (re-checked here, at the point of use), at most 60 s. It replaces the fan law and the
-     * floor above, then goes through the inlet schedule and the stall detector like any command. */
+    /* A live fan-law request (including hot IDLE), the state-machine floor, invalid
+     * data or any fault permanently releases both diagnostic overrides. */
     bool ovr_on = true;
     float ovr_duty = 0.0f;
-    bool ovr = diag_console_blower_override(&ovr_on, &ovr_duty);
+    bool ovr = diag_console_blower_override(&ovr_on, &ovr_duty, floor_req || cmd.on,
+                    fault || !tach_ok || s_blower.stall.stalled || !s_blower_write_ok, sink_c, coil_c);
     if (ovr) {
         cmd.on = ovr_on;
         cmd.duty = ovr_duty;
@@ -209,7 +229,7 @@ void thermal_blower_tick(void)
     /* Inlet allowance first, then the blower (blower_aux.h). The fan law's fault path (any fault
      * or an invalid sink / coil reading) is urgent: full speed at once. */
     blower_aux_in_t ai = {.on = cmd.on, .duty = cmd.duty,
-                          .urgent = fault || !isfinite(sink_c) || !isfinite(coil_c),
+                          .urgent = floor_req || fault || !isfinite(sink_c) || !isfinite(coil_c),
                           .known = s_blower_write_ok && !s_blower.stall.stalled,
                           .tach_rpm = s_blower.tach.rpm};
     blower_aux_out_t ao = blower_aux_step(&s_aux, &s_aux_cfg, &ai, now_ms);
@@ -237,6 +257,20 @@ void thermal_blower_tick(void)
                                             "blower failed (PS3 present)"};
         if (cmd.diag != BLOWER_DIAG_OK) ESP_LOGW(TAG, "blower: %s", names[cmd.diag]);
     }
+#if CONFIG_TEMPER_POWER_MODE_BENCH
+    /* The startup latch itself requests cooling. Its intentional low state must
+     * not block the fan proof needed before a manual reset. */
+    static bench_cooling_t proof;
+    bool healthy = bench_pwm_qualified() && floor_req && !ovr && ao.on && ledc_counts == 0 &&
+                   s_blower_write_ok && exp_ok && !in.hs_fault && !in.coil_fault && !in.rtd_fault &&
+                   !sink_low && !coil_low && !coil_sensor_fault && !s_rim_sensor_fault &&
+                   !thermal_pilot_stop_required(sink_c, coil_c) && tach_ok && !s_blower.stall.stalled &&
+                   supply == BLOWER_SUPPLY_PRESENT && !cmd.blw_pg_sense_fault &&
+                   cmd.diag == BLOWER_DIAG_OK;
+    bool proven = bench_cooling_update(&proof, now_ms, s_blower.tach.window_start_ms,
+                                       healthy, s_blower.tach.rpm >= BLOWER_STALL_RPM);
+    atomic_store(&s_cooling_ms, proven ? now_ms : 0);
+#endif
     s_power_cap_pct = cmd.power_cap_pct;
     s_blower_failed = cmd.blower_failed;
     s_blower_diag = cmd.diag;

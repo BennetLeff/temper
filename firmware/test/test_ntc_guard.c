@@ -118,8 +118,8 @@ void test_cross_check_pass(void) {
  *  - heatsink, Vishay R-T table (doc 29049 p. 12): 100 C 5.835 k, 140 C 1.854 k, 150 C 1.434 k;
  *  - coil, Semitec 104GT-2 table (GT-2 data sheet 2023-08-01): 100 C 5.556 k, 140 C 1.758 k,
  *    150 C 1.360 k, 170 C 0.8414 k.
- * 25 C (100 k on both) sits above the ADC's 3.1 V range on a 10 k pull-up (3.004 V is inside;
- * it is checked too). The tolerance covers the 12-bit count rounding. */
+ * Both sensors are 100 k at 25 C. Only HS has the divider to keep the ADC pin
+ * within the calibrated 2.9 V range there. Tolerance covers count rounding. */
 void test_conversion_points_fitted_part(void) {
     static const struct { const ntc_channel_t *part; float t_c, r_ohm, tol_k; } pts[] = {
         {&THERMAL_NTC_SINK, 25.0f, 100000.0f, 0.15f}, {&THERMAL_NTC_SINK, 100.0f, 5835.0f, 0.1f},
@@ -131,6 +131,10 @@ void test_conversion_points_fitted_part(void) {
         ntc_guard_t g;
         ntc_guard_init_part(&g, 0, pts[i].part);
         float t = -999.0f;
+        if (pts[i].part == &THERMAL_NTC_COIL && pts[i].t_c == 25.0f) {
+            TEST_ASSERT_EQUAL(NTC_GUARD_ERR_RANGE, ntc_guard_convert(&g, counts_for_part(pts[i].part, pts[i].r_ohm), &t));
+            continue;
+        }
         TEST_ASSERT_EQUAL(NTC_GUARD_OK, ntc_guard_convert(&g, counts_for_part(pts[i].part, pts[i].r_ohm), &t));
         TEST_ASSERT_FLOAT_WITHIN(pts[i].tol_k, pts[i].t_c, t);
         /* Same answer as the fan law's converter: one model for every consumer. */

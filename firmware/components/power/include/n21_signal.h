@@ -17,11 +17,12 @@
 /* ---- VBUS: controller_calcs.d11_receiver -------------------------------------------------
  * V_adc = bias + 0.5 * k * V_bus, bias = 2.5 * 10 / (90.9 + 10) = 0.24777 V (LM4040A25 over the
  * fitted 90.9k/10.0k, DECISIONS C10), k = 15.8k / (4 x 470k + 15.8k) (D-11 divider), 0.5 = the
- * OPA2388 half-gain difference stage. 0/170/198 V -> 0.2478/0.9562/1.0729 V. ATTEN2 (0-1600 mV).
+ * OPA2388 half-gain difference stage. 0/170/198 V -> 0.2478/0.9562/1.0729 V. ADC1 shares ATTEN3 with CT_MON.
  * D-11 / D-20 O13: < 100 mV invalid (receiver or J4 lost), >= 1210 mV over-range latch (231 V). */
 #define N21_VBUS_BIAS_V      0.2477700693756194f
 #define N21_VBUS_K           (15.8e3f / (4.0f * 470e3f + 15.8e3f))
 #define N21_VBUS_V_PER_V     (0.5f * N21_VBUS_K)
+#define N21_VBUS_ZERO_ERROR_V 5.0f  /* D-11 */
 #define N21_VBUS_INVALID_MV  100.0f
 #define N21_VBUS_OVERRANGE_MV 1210.0f
 /* ---- CT_MON raw: controller_calcs.ct_mon --------------------------------------------------
@@ -41,6 +42,48 @@
 #define N21_V3V3_MAX_V       3.465f
 
 typedef enum { N21_SIG_OK = 0, N21_SIG_INVALID, N21_SIG_OVERRANGE } n21_sig_t;
+
+/* Zero-initialize each DMA frame. Keep a raw excursion across subsequent
+ * frames until acquisition reads it. Serialize publish/take at the caller. */
+typedef struct {
+    float sum_mv, excursion_mv;
+    unsigned count;
+    n21_sig_t fault;
+} n21_vbus_frame_t;
+typedef struct {
+    float mv;
+    n21_sig_t pending;
+} n21_vbus_snapshot_t;
+void n21_vbus_add(n21_vbus_frame_t *, float mv);
+void n21_vbus_publish(n21_vbus_snapshot_t *, const n21_vbus_frame_t *);
+float n21_vbus_take(n21_vbus_snapshot_t *);
+
+/* One S3 thermal input per DMA frame. Only homogeneous ranges have a usable mean.
+ * A uniformly high frame still reaches the cold/open diagnostic. */
+typedef struct {
+    int64_t sum_mv;
+    uint32_t count;
+    bool high, invalid;
+} n21_thermal_frame_t;
+void n21_thermal_add(n21_thermal_frame_t *, uint16_t raw, int mv, float limit_mv);
+float n21_thermal_mean(const n21_thermal_frame_t *);
+
+/* CT_MON: reduce each DMA frame to both raw extremes before applying the
+ * configured zero. Under the ADC lock, publish merges unread frames and
+ * take consumes only a fresh snapshot. A failed read never discards a peak. */
+typedef struct {
+    float low_mv, high_mv;
+    bool present, invalid;
+} n21_ct_frame_t;
+typedef struct {
+    n21_ct_frame_t latest, unread;
+    uint64_t at_us;
+    bool fresh, gap;
+} n21_ct_snapshot_t;
+void n21_ct_add(n21_ct_frame_t *, float mv);
+void n21_ct_publish(n21_ct_snapshot_t *, const n21_ct_frame_t *, uint64_t at_us);
+void n21_ct_invalidate(n21_ct_snapshot_t *);
+bool n21_ct_take(n21_ct_snapshot_t *, uint64_t now_us, float zero_mv, float *mv);
 
 /* Factory/bench trims; zero-initialised = nominal scaling (gain trim 0 means 1.0). */
 typedef struct {
@@ -137,6 +180,17 @@ void n21_line_agg_add(n21_line_agg_t *, const n21_half_result_t *);
  * the startup budget stands in, so the adapter never sees a non-finite budget. */
 bool n21_line_report(const n21_line_agg_t *, float pan_model_w, float startup_budget_w,
                      float *line_v, float *inlet_a, float *pan_budget_w);
+
+/* The first edge in a snapshot can precede the reference. The signed distance is bounded by
+ * the short capture window (< 2^31 ticks), even when the 32-bit counter rolls mid-window. */
+/* 80 MHz MCPWM. Round the window up to whole microseconds before adding margin.
+ * Promote before multiplying, including at the 35 kHz low end. */
+static inline uint32_t n21_capture_window_us(uint32_t period, uint32_t cycles)
+{
+    return (uint32_t)(((uint64_t)period * cycles + 79u) / 80u) + 2u;
+}
+
+uint32_t n21_capture_phase(uint32_t t, uint32_t ref, uint32_t ref_phase, uint32_t period, uint32_t cap_hz);
 
 /* ---- PWM capture -> bridge_feedback_t ----------------------------------------------------------
  * Per output (A_H, A_L, B_H, B_L): first rising edge after a PWM timer zero (ticks), its high

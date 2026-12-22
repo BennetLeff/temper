@@ -30,6 +30,20 @@
 extern "C" {
 #endif
 
+/* Separate, exact commands. Only the BENCH image connects them to the power path. */
+typedef enum { BENCH_NONE, BENCH_QUALIFY, BENCH_RESET, BENCH_STOP, BENCH_200MS, BENCH_2S } bench_cmd_t;
+bench_cmd_t bench_parse(const char *line, bool overflow);
+
+/* The fan tach can report its previous window for several monitor ticks.
+ * Require a new full-drive window after every fault or monitoring gap. */
+#define BENCH_COOLING_MAX_AGE_MS 200u
+typedef struct {
+    uint32_t since, last_tick, window;
+    bool tracking, proven;
+} bench_cooling_t;
+bool bench_cooling_update(bench_cooling_t *, uint32_t now_ms, uint32_t window_start_ms,
+                          bool drive_healthy, bool speed_ok);
+
 #define DIAG_BOARD_REV      "C53"
 #define DIAG_PCT_MAX        100u
 #define DIAG_OVR_TIMEOUT_MS 60000u /* bench timeout of a fan override */
@@ -91,6 +105,9 @@ typedef enum {
     DIAG_OVR_END_TIMEOUT, /* ended now: limit_ms ran out */
 } diag_ovr_status_t;
 
+/* A cooling demand permanently cancels a pending request, even in IDLE. */
+bool diag_cooling_allowed(diag_ovr_t *o, system_state_t state, bool demand, bool fault,
+                          float sink_c, float coil_c);
 void diag_ovr_init(diag_ovr_t *o);
 /* Gate first; on DIAG_GATE_OK the override starts (or restarts, with a fresh limit) at now_ms. A refused
  * start leaves an existing override as it was. pct above DIAG_PCT_MAX is clamped. */

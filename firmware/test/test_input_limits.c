@@ -21,11 +21,11 @@ static void test_config(void)
     bad = c; bad.est_error = NAN; assert(!input_limits_config_ok(&bad));
     bad = c; bad.tank_limit_a = 0; assert(!input_limits_config_ok(&bad));
     /* The ceiling ships at 17.5 A (power-stage OPEN-ITEMS S17: hot-copper B3 basis on s45 at bay
-     * 61 C, R10 +1.0 K at 17.5 A, -0.7 K at 18 A) and may be commissioned up to the 28 A stage-15
-     * hardware basis. */
+     * 61 C, R10 +1.0 K at 17.5 A, -0.7 K at 18 A) and must stay within the s57 H-bank limit. */
     assert(c.tank_limit_a == 17.5f && c.tank_limit_a == TANK_CEILING_DEFAULT_A);
-    input_limits_cfg_t ok = c; ok.tank_limit_a = 28.0f; assert(input_limits_config_ok(&ok));
-    bad = c; bad.tank_limit_a = 28.01f; assert(!input_limits_config_ok(&bad));
+    input_limits_cfg_t ok = c; ok.tank_limit_a = 24.0f; assert(input_limits_config_ok(&ok));
+    bad = c; bad.tank_limit_a = 24.01f; assert(!input_limits_config_ok(&bad));
+    bad = c; bad.tank_limit_a = 28.0f; assert(!input_limits_config_ok(&bad));
     bad = c; bad.tank_limit_a = 44.0f; assert(!input_limits_config_ok(&bad));   /* was accepted */
     bad = c; bad.tank_limit_a = NAN; assert(!input_limits_config_ok(&bad));
     assert(!input_limits_config_ok(NULL));
@@ -63,11 +63,11 @@ static void test_tank_ceiling(void)
     assert(input_limits_half_cycle(&c, s, N, 120.0f, &e) && e.tank_ceiling_w > e.p_inv_w); /* below: room */
     for (int j = 0; j < N; j++) s[j].tank_rms_a = 0;
     assert(input_limits_half_cycle(&c, s, N, 120.0f, &e) && isinf(e.tank_ceiling_w) && e.p_inv_w == 0);
-    /* At a 28 A ceiling the same 25 A half has room: the ceiling power scales with (28/25)^2. */
-    input_limits_cfg_t c28 = c; c28.tank_limit_a = 28.0f;
-    for (int j = 0; j < N; j++) s[j].tank_rms_a = 25.0f;
-    assert(input_limits_half_cycle(&c28, s, N, 120.0f, &e) && e.tank_ceiling_w > e.p_inv_w);
-    assert(fabsf(e.tank_ceiling_w - e.p_inv_w * (28.0f / 25.0f) * (28.0f / 25.0f)) < 0.01f * e.p_inv_w);
+    /* At a 24 A ceiling a 23 A half has room: ceiling power scales with (24/23)^2. */
+    input_limits_cfg_t c24 = c; c24.tank_limit_a = 24.0f;
+    for (int j = 0; j < N; j++) s[j].tank_rms_a = 23.0f;
+    assert(input_limits_half_cycle(&c24, s, N, 120.0f, &e) && e.tank_ceiling_w > e.p_inv_w);
+    assert(fabsf(e.tank_ceiling_w - e.p_inv_w * (24.0f / 23.0f) * (24.0f / 23.0f)) < 0.01f * e.p_inv_w);
     /* The half-cycle RMS is the quantity the binding trips on (1.05 x ceiling, not per sample):
      * an envelope with a 25.5 A crest (above the 18.375 A trip) is an 18.0 A half (below it). */
     half_cycle(s, 170.0f, 25.5f, 0.5f);

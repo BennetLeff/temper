@@ -13,16 +13,16 @@ static unsigned tests;
 #define HALF_S (0.5 / 60.0)
 
 /* The half-cycle RMS the shadow would compute (true value 22/sqrt2 A): a 22 A (envelope peak) carrier at f_hz under the
- * unsmoothed |sin| line envelope, CT_MON sampled in slots 1 and 3 of the 9-slot pattern at fs_hz,
+ * unsmoothed |sin| line envelope, CT_MON sampled in slots 1, 4 and 7 of the 10-slot pattern at fs_hz,
  * pattern phase `off` seconds into the window, carrier phase `phi`. Returns percent error. */
 static double shadow_error_pct(double f_hz, uint32_t fs_hz, double off, double phi)
 {
-    const double A = 22.0, tp = 9.0 / fs_hz, fs = fs_hz;
+    const double A = 22.0, tp = 10.0 / fs_hz, fs = fs_hz;
     rms_shadow_t s;
     rms_shadow_reset(&s);
     for (int p = -2; p < (int)(HALF_S / tp) + 3; p++)
-        for (int q = 0; q < 2; q++) {
-            double t = off + tp * p + (q ? 3.0 : 1.0) / fs;
+        for (int q = 0; q < 3; q++) {
+            double t = off + tp * p + (1.0 + q * 3.0) / fs;
             if (t < 0 || t >= HALF_S) continue;
             double a = A * 1.4142135623731 * fabs(sin(M_PI * t / HALF_S)) * sin(TWO_PI * f_hz * t + phi);
             rms_shadow_add_mv(&s, (float)(1650.0 + a * 15.0), 0.0f);
@@ -37,7 +37,7 @@ static void worst_over_phase(double f_hz, uint32_t fs_hz, double *lo, double *hi
     *lo = 1e9; *hi = -1e9;
     for (int i = 0; i < 12; i++)
         for (int j = 0; j < 8; j++) {
-            double e = shadow_error_pct(f_hz, fs_hz, i * 9.0 / fs_hz / 12.0, j * TWO_PI / 8.0);
+            double e = shadow_error_pct(f_hz, fs_hz, i * 10.0 / fs_hz / 12.0, j * TWO_PI / 8.0);
             assert(isfinite(e));
             if (e < *lo) *lo = e;
             if (e > *hi) *hi = e;
@@ -46,10 +46,10 @@ static void worst_over_phase(double f_hz, uint32_t fs_hz, double *lo, double *hi
 
 static void test_clock_table(void)
 {
-    /* 64 candidates 80.000 .. 72.125 kS/s; VBUS (3 of 9 slots) stays above its 20 kS/s need. */
+    /* 64 candidates 80.000 .. 72.125 kS/s; VBUS (3 of 10 slots) stays above its 20 kS/s need. */
     assert(RMS_SHADOW_FS_NOMINAL_HZ - RMS_SHADOW_FS_STEP_HZ * (RMS_SHADOW_FS_COUNT - 1) == 72125u);
-    assert(3.0 * 72125.0 / 9.0 >= 24000.0);
-    for (float f = 31000.0f; f <= 55000.0f; f += 1000.0f) {
+    assert(3.0 * 72125.0 / 10.0 >= 20000.0);
+    for (float f = 31000.0f; f <= 60000.0f; f += 1000.0f) {
         uint32_t fs = rms_shadow_select_fs(f, NULL);
         assert(fs <= 80000u && fs >= 72125u && (80000u - fs) % 125u == 0);
     }
@@ -59,9 +59,9 @@ static void test_clock_table(void)
 
 static void test_lock_case(void)
 {
-    /* 40 kHz and the multiples of 8.889 kHz (the 112.5 us pattern repeat): the as-built clock is
+    /* Harmonics of the 125 us pattern repeat: the as-built clock is
      * phase locked there; the selected clock is not. */
-    static const double lock_f[] = {40000.0, 35555.6, 44444.4, 53333.3, 26666.7};
+    static const double lock_f[] = {40000.0, 52000.0, 56000.0, 60000.0, 32000.0};
     double worst_fixed = 0, worst_sel = 0;
     for (unsigned k = 0; k < sizeof lock_f / sizeof lock_f[0]; k++) {
         float f = (float)lock_f[k];
@@ -85,11 +85,11 @@ static void test_lock_case(void)
 
 static void test_scan(void)
 {
-    /* 31-55 kHz in 50 Hz steps: with the selected clock the worst bin stays small. */
+    /* 31-60 kHz in 50 Hz steps: with the selected clock the worst bin stays small. */
     double worst = 0, worst_f = 0;
     float worst_m = 0;
     unsigned over2 = 0, n = 0;
-    for (float f = 31000.0f; f <= 55000.0f; f += 50.0f) {
+    for (float f = 31000.0f; f <= 60000.0f; f += 50.0f) {
         float m;
         uint32_t fs = rms_shadow_select_fs(f, &m);
         if (m > worst_m) worst_m = m;
@@ -100,7 +100,7 @@ static void test_scan(void)
         if (e > 2.0) over2++;
         n++;
     }
-    printf("scan 31-55 kHz, 50 Hz bins (%u): worst error %.2f %% at %.0f Hz, bins over 2 %%: %u, worst metric %.4f\n",
+    printf("scan 31-60 kHz, 50 Hz bins (%u): worst error %.2f %% at %.0f Hz, bins over 2 %%: %u, worst metric %.4f\n",
            n, worst, worst_f, over2, worst_m);
     assert(over2 == 0 && worst <= 2.0 && worst_m < 0.1f);
     /* hold: the clock in use is kept while its figure is within RMS_SHADOW_LOCK_HOLD */

@@ -53,8 +53,8 @@ static adc_atten_t map_atten(hal_adc_atten_t atten)
         case HAL_ADC_ATTEN_0dB:     return ADC_ATTEN_DB_0;
         case HAL_ADC_ATTEN_2_5dB:   return ADC_ATTEN_DB_2_5;
         case HAL_ADC_ATTEN_6dB:     return ADC_ATTEN_DB_6;
-        case HAL_ADC_ATTEN_11dB:    
-        default:                    return ADC_ATTEN_DB_11;
+        case HAL_ADC_ATTEN_11dB:    /* Historical HAL name, IDF 5.3 uses 12 dB. */
+        default:                    return ADC_ATTEN_DB_12;
     }
 }
 

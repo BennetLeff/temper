@@ -1,7 +1,7 @@
 /*
  * ESP32-S3 implementation of n21_hw_ops_t for the integrated SELV controller (zapote/controller)
- * driving native-21 through J4. Target: ESP-IDF v5.2.x (the version the round-5 bench image built
- * with). NOT YET COMPILED against ESP-IDF or run on hardware: it is opt-in through
+ * driving native-21 through J4. Target: ESP-IDF v5.3.6. Hardware qualification pending.
+ * Opt in with
  * CONFIG_TEMPER_POWER_HW_BINDING (default n). Every item marked HIL must be confirmed on the bench
  * (COMMISSIONING.md). All decisions about *whether* to run live in n21_binding.c (host-tested);
  * this file only moves bits.
@@ -11,7 +11,7 @@
  * two generators of a leg carry identical actions, the high one through rising-edge delay (RED),
  * the low one through falling-edge delay plus inversion (FED+inv), so HA = RED(raw) and
  * LA = NOT FED(raw): complementary with the 200 ns input non-overlap (16 ticks) on both edges. The
- * UCC21550 DT pin (R9/R17 49.9 k: 396.6-488 ns) then dominates by the driver's longer-of rule.
+ * s57 2EDR8259X output timing still requires a separate measurement.
  * Leg B's raw waveform is leg A's inverted (TEZ->low, half->high): the fixed 180 degree bridge of
  * bridge_plan_cycle. "Pads off" forces raw HA/HB low and raw LA/LB high, i.e. all four outputs
  * low after the dead-time stage; any API failure falls back to the D-25 GPIO-low teardown.
@@ -41,6 +41,7 @@
 #include "rms_shadow.h"
 #include "controller_board.h"
 #include "config.h" /* BIAS_GOOD_PERMIT_RISE_MS (firmware/config.yaml) */
+#include "components/control/thermal_mgmt.h" /* C53 sensor-specific upper limits */
 #include "driver/gpio.h"
 #include "driver/mcpwm_prelude.h"
 #include "driver/spi_master.h"
@@ -61,7 +62,6 @@ static const char *TAG = "n21_hw";
 
 enum { HA, LA, HB, LB };
 static const int PWM_PIN[4] = {N21_GPIO_PWM_HA, N21_GPIO_PWM_LA, N21_GPIO_PWM_HB, N21_GPIO_PWM_LB};
-#define N21_ADC_PATTERN_LEN 9
 static const int THERMAL_CH[N21_THERMAL_COUNT] = {N21_ADC1_CH_HS, N21_ADC1_CH_COIL, N21_ADC1_CH_BAY,
                                                    N21_ADC1_CH_RIM};
 
@@ -82,6 +82,7 @@ typedef struct {
     mcpwm_gen_handle_t gen[4];
     bridge_cycle_t cycle;
     bool timer_running;
+    bool low_side_inverted[2];
     /* captures */
     mcpwm_cap_timer_handle_t cap_timer[2];
     mcpwm_cap_channel_handle_t cap[CAP_COUNT];
@@ -90,11 +91,10 @@ typedef struct {
     SemaphoreHandle_t cap_mutex;
     /* ADC1 continuous */
     adc_continuous_handle_t adc;
-    adc_cali_handle_t cali_vbus, cali_atten3;
+    adc_cali_handle_t cali_atten3;
     portMUX_TYPE adc_mux;
-    float vbus_mv, ct_mv;
-    uint64_t adc_t_us;
-    bool adc_fresh;
+    n21_vbus_snapshot_t vbus;
+    n21_ct_snapshot_t ct;
     /* Bench shadow RMS (CONFIG_TEMPER_POWER_SHADOW_RMS): ADC task accumulates, acquisition closes. */
     rms_shadow_t shadow;
     uint32_t shadow_fs_cur, shadow_fs_req;
@@ -112,7 +112,7 @@ typedef struct {
     /* shared binding */
     SemaphoreHandle_t mutex;
     TaskHandle_t acq_task, adc_task;
-    esp_timer_handle_t acq_timer;
+    esp_timer_handle_t acq_timer, bench_timer;
 } hw_t;
 
 static hw_t hw = {.adc_mux = portMUX_INITIALIZER_UNLOCKED, .zc_mux = portMUX_INITIALIZER_UNLOCKED};
@@ -120,19 +120,20 @@ static n21_binding_t binding;
 static bool started;
 
 /* ------------------------------------------------------------------ PWM */
-/* D-25: last step of every failure path. gpio_reset_pin() enables the weak pull-up, so re-assert a
- * pulled-down push-pull low output afterwards. Attempts every pad even if one call fails. */
+/* D-25: gpio_reset_pin enables a pull-up. Use gpio_config output mode to reconnect
+ * the GPIO matrix directly to the preloaded low latch without that transient. */
 static bool pads_gpio_low(void)
 {
     bool ok = true;
     for (unsigned i = 0; i < 4; i++) {
         int p = PWM_PIN[i];
         if (gpio_set_level(p, 0) != ESP_OK) ok = false;
-        if (gpio_reset_pin(p) != ESP_OK) ok = false;
-        if (gpio_set_level(p, 0) != ESP_OK) ok = false;
-        if (gpio_pullup_dis(p) != ESP_OK) ok = false;
-        if (gpio_pulldown_en(p) != ESP_OK) ok = false;
-        if (gpio_set_direction(p, GPIO_MODE_OUTPUT) != ESP_OK) ok = false;
+        const gpio_config_t low = {
+            .pin_bit_mask = 1ULL << p, .mode = GPIO_MODE_OUTPUT,
+            .pull_up_en = GPIO_PULLUP_DISABLE, .pull_down_en = GPIO_PULLDOWN_ENABLE,
+            .intr_type = GPIO_INTR_DISABLE,
+        };
+        if (gpio_config(&low) != ESP_OK) ok = false;
     }
     return ok;
 }
@@ -143,10 +144,41 @@ static bool force_off(void)
     for (unsigned i = 0; i < 4; i++) {
         if (!hw.gen[i]) { ok = false; continue; }
         /* Raw low for the high-side paths, raw high for the inverted low-side paths. */
-        int level = (i == HA || i == HB) ? 0 : 1;
+        int level = (i == LA || i == LB) && hw.low_side_inverted[i / 2];
         if (mcpwm_generator_set_force_level(hw.gen[i], level, true) != ESP_OK) ok = false;
     }
     return ok;
+}
+
+/* The timer task cuts the physical gate independently of the control task, even if a
+ * capture or the console blocks. Only the owner task updates the binding and cancels. */
+static portMUX_TYPE bench_mux = portMUX_INITIALIZER_UNLOCKED;
+static bool bench_armed;
+static void bench_expire(void *unused)
+{
+    (void)unused;
+    portENTER_CRITICAL(&bench_mux);
+    bench_armed = false;
+    portEXIT_CRITICAL(&bench_mux);
+    if (!n21_bench_cutoff(&binding.ops)) (void)ctrl_board_run_en_kill();
+}
+
+static bool hw_bench_guard(void *ctx, uint32_t ms)
+{
+    (void)ctx;
+    if (!hw.bench_timer) return false;
+    portENTER_CRITICAL(&bench_mux);
+    bench_armed = ms != 0;
+    portEXIT_CRITICAL(&bench_mux);
+    if (ms) {
+        if (esp_timer_start_once(hw.bench_timer, (uint64_t)ms * 1000u) == ESP_OK) return true;
+        portENTER_CRITICAL(&bench_mux);
+        bench_armed = false;
+        portEXIT_CRITICAL(&bench_mux);
+        return false;
+    }
+    esp_err_t err = esp_timer_stop(hw.bench_timer);
+    return err == ESP_OK || err == ESP_ERR_INVALID_STATE; /* already expired */
 }
 
 static bool hw_pwm_outputs(void *ctx, bool live)
@@ -162,8 +194,16 @@ static bool hw_pwm_outputs(void *ctx, bool live)
      * first period after release is a truncated but dead-time-correct pulse. */
     bool ok = true;
     const unsigned order[4] = {HA, HB, LA, LB};
-    for (unsigned k = 0; k < 4; k++)
+    /* Expiry revokes permission under this same mux before forcing the
+     * outputs low. A suspended release must not undo the timer cutoff.
+     * Keep GPIO fallback and all blocking work outside the critical section. */
+    if (hw.bench_timer) {
+        portENTER_CRITICAL(&bench_mux);
+        ok = bench_armed && esp_timer_is_active(hw.bench_timer);
+    }
+    for (unsigned k = 0; ok && k < 4; k++)
         if (mcpwm_generator_set_force_level(hw.gen[order[k]], -1, true) != ESP_OK) ok = false;
+    if (hw.bench_timer) portEXIT_CRITICAL(&bench_mux);
     if (!ok) { (void)force_off(); (void)pads_gpio_low(); }
     return ok;
 }
@@ -186,7 +226,7 @@ static bool pwm_create(void)
             mcpwm_generator_config_t gc = {.gen_gpio_num = PWM_PIN[i]};
             if (mcpwm_new_generator(hw.op[leg], &gc, &hw.gen[i]) != ESP_OK) return false;
             /* Force before anything else happens on the new generator. */
-            if (mcpwm_generator_set_force_level(hw.gen[i], j ? 1 : 0, true) != ESP_OK) return false;
+            if (mcpwm_generator_set_force_level(hw.gen[i], 0, true) != ESP_OK) return false;
             /* Leg A raw: high at TEZ, low at half. Leg B raw: inverse (180 degrees). */
             int at_zero = leg ? MCPWM_GEN_ACTION_LOW : MCPWM_GEN_ACTION_HIGH;
             int at_half = leg ? MCPWM_GEN_ACTION_HIGH : MCPWM_GEN_ACTION_LOW;
@@ -217,6 +257,8 @@ static bool hw_pwm_program(void *ctx, const bridge_cycle_t *c)
         if (mcpwm_generator_set_dead_time(hw.gen[2 * leg], hw.gen[2 * leg], &red) != ESP_OK ||
             mcpwm_generator_set_dead_time(hw.gen[2 * leg + 1], hw.gen[2 * leg + 1], &fed) != ESP_OK)
             return false;
+        hw.low_side_inverted[leg] = true;
+        if (!force_off()) return false;
     }
     if (mcpwm_timer_start_stop(hw.timer, MCPWM_TIMER_START_NO_STOP) != ESP_OK) return false;
     hw.timer_running = true;
@@ -316,8 +358,7 @@ static bool edges(const cap_log_t *l, uint32_t *r0, uint32_t *high, uint32_t *pe
 
 static uint32_t phase_from(uint32_t t, uint32_t t_ref, uint32_t ref_phase, uint32_t period)
 {
-    uint32_t d = to_pwm_ticks(t - t_ref) % period;
-    return (d + ref_phase) % period;
+    return n21_capture_phase(t, t_ref, ref_phase, period, hw.cap_hz);
 }
 
 static bool hw_pwm_capture(void *ctx, n21_pwm_capture_t *cap)
@@ -327,7 +368,7 @@ static bool hw_pwm_capture(void *ctx, n21_pwm_capture_t *cap)
     uint32_t P = hw.cycle.period, dead = hw.cycle.dead_ticks;
     if (!P || xSemaphoreTake(hw.cap_mutex, pdMS_TO_TICKS(2)) != pdTRUE) return false;
     static const unsigned list[] = {C0_HA, C0_LA, C1_HA, C1_HB, C1_LB};
-    uint32_t window = 3u * P * 1000000u / 80000000u + 2u;  /* three bridge periods */
+    uint32_t window = n21_capture_window_us(P, 3);  /* three bridge periods */
     cap_window(list, 5, window);
     cap->t_us = (uint64_t)esp_timer_get_time();
     uint32_t a0, a0h, a0p, l0, l0h, l0p, a1, a1h, a1p, b, bh, bp, c, ch, cp;
@@ -351,7 +392,7 @@ static bool hw_read_ct_zc(void *ctx, uint32_t *zc, uint64_t *t)
     uint32_t P = hw.cycle.period, dead = hw.cycle.dead_ticks;
     if (!P || xSemaphoreTake(hw.cap_mutex, pdMS_TO_TICKS(1)) != pdTRUE) return false;
     static const unsigned list[] = {C0_HA, C0_CTZC};
-    cap_window(list, 2, 2u * P * 1000000u / 80000000u + 2u);
+    cap_window(list, 2, n21_capture_window_us(P, 2));
     *t = (uint64_t)esp_timer_get_time();
     const cap_log_t *ha = &hw.log[C0_HA], *z = &hw.log[C0_CTZC];
     bool ok = false;
@@ -365,13 +406,14 @@ static bool hw_read_ct_zc(void *ctx, uint32_t *zc, uint64_t *t)
 }
 
 /* ------------------------------------------------------------------ ADC1 continuous (C12) */
+_Static_assert(SOC_ADC_DIGI_MAX_BITWIDTH == 12, "review thermal saturation detection");
 #define ADC_FRAME 256
 static bool adc_configure(uint32_t fs_hz);
 #if CONFIG_TEMPER_POWER_SHADOW_RMS
 /* Bench shadow RMS: move the ADC1 sample clock to the one the acquisition context asked for
  * (rms_shadow_hold_fs). adc_continuous_config() needs the stream stopped, so this costs a restart;
  * the half that straddles it is discarded. If the new clock cannot be set, the as-built 80 kS/s is
- * restored; if the stream cannot restart, adc_fresh stays false and the binding fails safe. */
+ * restored; if the stream cannot restart, the ADC snapshot stays invalid and the binding fails safe. */
 static void shadow_apply_clock(void)
 {
     uint32_t req;
@@ -387,7 +429,8 @@ static void shadow_apply_clock(void)
     }
     if (adc_continuous_start(hw.adc) != ESP_OK) {
         portENTER_CRITICAL(&hw.adc_mux);
-        hw.adc_fresh = false;
+        n21_ct_invalidate(&hw.ct);
+        hw.thermal_fresh = false;
         portEXIT_CRITICAL(&hw.adc_mux);
     }
     portENTER_CRITICAL(&hw.adc_mux);
@@ -404,7 +447,8 @@ static void adc_task(void *arg)
         uint32_t got = 0;
         if (adc_continuous_read(hw.adc, buf, sizeof buf, &got, 10) != ESP_OK) {
             portENTER_CRITICAL(&hw.adc_mux);
-            hw.adc_fresh = false;
+            n21_ct_invalidate(&hw.ct);
+            hw.thermal_fresh = false;
             portEXIT_CRITICAL(&hw.adc_mux);
             continue;
         }
@@ -412,51 +456,44 @@ static void adc_task(void *arg)
         double sh_sumsq = 0;
         uint32_t sh_n = 0;
 #endif
-        int64_t vsum = 0, tsum[N21_THERMAL_COUNT] = {0};
-        int vn = 0, ct_worst = -1, ct_dev = -1, tn[N21_THERMAL_COUNT] = {0};
+        n21_vbus_frame_t vbus = {0};
+        n21_thermal_frame_t thermal[N21_THERMAL_COUNT] = {0};
+        n21_ct_frame_t ct = {0};
         for (uint32_t i = 0; i + SOC_ADC_DIGI_RESULT_BYTES <= got; i += SOC_ADC_DIGI_RESULT_BYTES) {
             const adc_digi_output_data_t *d = (const adc_digi_output_data_t *)&buf[i];
             int mv = 0;
-            if (d->type2.channel == N21_ADC1_CH_VBUS &&
-                adc_cali_raw_to_voltage(hw.cali_vbus, d->type2.data, &mv) == ESP_OK) {
-                vsum += mv; vn++;
-            } else if (d->type2.channel == N21_ADC1_CH_CT_MON &&
-                       adc_cali_raw_to_voltage(hw.cali_atten3, d->type2.data, &mv) == ESP_OK) {
+            bool valid = adc_cali_raw_to_voltage(hw.cali_atten3, d->type2.data, &mv) == ESP_OK;
+            if (d->type2.channel == N21_ADC1_CH_VBUS) {
+                n21_vbus_add(&vbus, valid ? (float)mv : NAN);
+            } else if (d->type2.channel == N21_ADC1_CH_CT_MON) {
+                n21_ct_add(&ct, valid ? (float)mv : NAN);
 #if CONFIG_TEMPER_POWER_SHADOW_RMS
-                {
+                if (valid) {
                     float zero = CONFIG_TEMPER_POWER_CT_MON_ZERO_MV ? (float)CONFIG_TEMPER_POWER_CT_MON_ZERO_MV : 1650.0f;
                     float a = ((float)mv - zero) * (1e-3f / N21_CT_MON_V_PER_A);
                     sh_sumsq += (double)a * a;
                     sh_n++;
                 }
 #endif
-                int dev = mv > 1650 ? mv - 1650 : 1650 - mv;  /* keep the extreme: peak check */
-                if (dev > ct_dev) { ct_dev = dev; ct_worst = mv; }
             } else {
                 for (unsigned k = 0; k < N21_THERMAL_COUNT; k++)
-                    if (d->type2.channel == THERMAL_CH[k] &&
-                        adc_cali_raw_to_voltage(hw.cali_atten3, d->type2.data, &mv) == ESP_OK) {
-                        tsum[k] += mv; tn[k]++;
+                    if (d->type2.channel == THERMAL_CH[k]) {
+                        float limit = k == N21_THERMAL_HS ? HS_ADC_OPEN_PIN_MV : THERMAL_ADC_MEAS_MAX_MV;
+                        n21_thermal_add(&thermal[k], d->type2.data, valid ? mv : 0, limit);
                     }
             }
         }
         portENTER_CRITICAL(&hw.adc_mux);
-        hw.adc_fresh = vn > 0 && ct_worst >= 0;
-        if (hw.adc_fresh) {
-            hw.vbus_mv = (float)vsum / (float)vn;
-            hw.ct_mv = (float)ct_worst;
-            hw.adc_t_us = (uint64_t)esp_timer_get_time();
-        }
+        n21_vbus_publish(&hw.vbus, &vbus);
+        uint64_t now = (uint64_t)esp_timer_get_time();
+        n21_ct_publish(&hw.ct, &ct, now);
 #if CONFIG_TEMPER_POWER_SHADOW_RMS
         rms_shadow_add_sum(&hw.shadow, sh_sumsq, sh_n);
 #endif
-        bool all = true;
-        for (unsigned k = 0; k < N21_THERMAL_COUNT; k++) all = all && tn[k] > 0;
-        if (all) { /* else keep the last means; their age makes them stale */
-            for (unsigned k = 0; k < N21_THERMAL_COUNT; k++) hw.thermal_mv[k] = (float)tsum[k] / (float)tn[k];
-            hw.thermal_t_us = (uint64_t)esp_timer_get_time();
-            hw.thermal_fresh = true;
-        }
+        for (unsigned k = 0; k < N21_THERMAL_COUNT; k++)
+            hw.thermal_mv[k] = n21_thermal_mean(&thermal[k]);
+        hw.thermal_t_us = now;
+        hw.thermal_fresh = true;
         portEXIT_CRITICAL(&hw.adc_mux);
 #if CONFIG_TEMPER_POWER_SHADOW_RMS
         shadow_apply_clock();
@@ -466,18 +503,18 @@ static void adc_task(void *arg)
 
 static bool adc_configure(uint32_t fs_hz)
 {
-    static const struct { int ch, atten; } pat[N21_ADC_PATTERN_LEN] = {
-        {N21_ADC1_CH_VBUS, ADC_ATTEN_DB_6}, {N21_ADC1_CH_CT_MON, ADC_ATTEN_DB_12},
-        {N21_ADC1_CH_VBUS, ADC_ATTEN_DB_6}, {N21_ADC1_CH_CT_MON, ADC_ATTEN_DB_12},
-        {N21_ADC1_CH_VBUS, ADC_ATTEN_DB_6}, {N21_ADC1_CH_HS, ADC_ATTEN_DB_12},
-        {N21_ADC1_CH_COIL, ADC_ATTEN_DB_12}, {N21_ADC1_CH_BAY, ADC_ATTEN_DB_12},
-        {N21_ADC1_CH_RIM, ADC_ATTEN_DB_12},
+    /* IDF 5.3.6 requires a single attenuation per continuous ADC unit. The previous 6/12 dB
+     * combination fails during configuration. Requalify VBUS gain, noise and trips on ADC1. */
+    static const uint8_t pat[RMS_SHADOW_PATTERN_LEN] = {
+        N21_ADC1_CH_VBUS, [RMS_SHADOW_CT_SLOT_A] = N21_ADC1_CH_CT_MON, N21_ADC1_CH_HS,
+        N21_ADC1_CH_VBUS, [RMS_SHADOW_CT_SLOT_B] = N21_ADC1_CH_CT_MON, N21_ADC1_CH_COIL,
+        N21_ADC1_CH_VBUS, [RMS_SHADOW_CT_SLOT_C] = N21_ADC1_CH_CT_MON, N21_ADC1_CH_BAY, N21_ADC1_CH_RIM,
     };
-    adc_digi_pattern_config_t p[N21_ADC_PATTERN_LEN];
-    for (unsigned i = 0; i < N21_ADC_PATTERN_LEN; i++)
-        p[i] = (adc_digi_pattern_config_t){.atten = pat[i].atten, .channel = pat[i].ch,
+    adc_digi_pattern_config_t p[RMS_SHADOW_PATTERN_LEN];
+    for (unsigned i = 0; i < RMS_SHADOW_PATTERN_LEN; i++)
+        p[i] = (adc_digi_pattern_config_t){.atten = ADC_ATTEN_DB_12, .channel = pat[i],
                                            .unit = ADC_UNIT_1, .bit_width = SOC_ADC_DIGI_MAX_BITWIDTH};
-    adc_continuous_config_t cfg = {.pattern_num = N21_ADC_PATTERN_LEN, .adc_pattern = p, .sample_freq_hz = fs_hz,
+    adc_continuous_config_t cfg = {.pattern_num = RMS_SHADOW_PATTERN_LEN, .adc_pattern = p, .sample_freq_hz = fs_hz,
                                    .conv_mode = ADC_CONV_SINGLE_UNIT_1,
                                    .format = ADC_DIGI_OUTPUT_FORMAT_TYPE2};
     return adc_continuous_config(hw.adc, &cfg) == ESP_OK;
@@ -487,14 +524,11 @@ static bool adc_create(void)
 {
     adc_continuous_handle_cfg_t hc = {.max_store_buf_size = 4 * ADC_FRAME, .conv_frame_size = ADC_FRAME};
     if (adc_continuous_new_handle(&hc, &hw.adc) != ESP_OK) return false;
-    /* DECISIONS C12 pattern at 80 kS/s, with R36's rim NTC as the ninth slot (C27): VBUS, CT_MON,
-     * VBUS, CT_MON, VBUS, HS, COIL, BAY, RIM (VBUS 26.7 kS/s). HS/COIL/BAY/RIM belong to the thermal
-     * owner (n21_hw_thermal_mv). HIL (C12 flag): repeated channels in one pattern on this IDF. */
-    adc_cali_curve_fitting_config_t c6 = {.unit_id = ADC_UNIT_1, .atten = ADC_ATTEN_DB_6, .bitwidth = ADC_BITWIDTH_DEFAULT};
+    /* At 80 kS/s VBUS and CT_MON each get 24 kS/s, with at most 50 us between slots.
+     * The old nine-slot plan only delivered 17.8 kS/s to CT_MON (20 kS/s required). */
     adc_cali_curve_fitting_config_t c12 = {.unit_id = ADC_UNIT_1, .atten = ADC_ATTEN_DB_12, .bitwidth = ADC_BITWIDTH_DEFAULT};
     hw.shadow_fs_cur = hw.shadow_fs_req = RMS_SHADOW_FS_NOMINAL_HZ;
     if (!adc_configure(RMS_SHADOW_FS_NOMINAL_HZ) ||
-        adc_cali_create_scheme_curve_fitting(&c6, &hw.cali_vbus) != ESP_OK ||
         adc_cali_create_scheme_curve_fitting(&c12, &hw.cali_atten3) != ESP_OK ||
         adc_continuous_start(hw.adc) != ESP_OK)
         return false;
@@ -504,11 +538,10 @@ static bool adc_create(void)
 static bool hw_read_adc1(void *ctx, float *vbus_mv, float *ct_mv)
 {
     (void)ctx;
-    uint64_t now = (uint64_t)esp_timer_get_time();
     portENTER_CRITICAL(&hw.adc_mux);
-    bool ok = hw.adc_fresh && now - hw.adc_t_us <= 2000;
-    *vbus_mv = hw.vbus_mv;
-    *ct_mv = hw.ct_mv;
+    uint64_t now = (uint64_t)esp_timer_get_time();
+    bool ok = n21_ct_take(&hw.ct, now, CONFIG_TEMPER_POWER_CT_MON_ZERO_MV, ct_mv);
+    if (ok) *vbus_mv = n21_vbus_take(&hw.vbus);
     portEXIT_CRITICAL(&hw.adc_mux);
     return ok;
 }
@@ -535,8 +568,8 @@ static bool hw_shadow_half(void *ctx, uint32_t next_f_hz, float *rms_a, uint32_t
 
 bool n21_hw_thermal_mv(float mv[N21_THERMAL_COUNT], uint32_t max_age_us)
 {
-    uint64_t now = (uint64_t)esp_timer_get_time();
     portENTER_CRITICAL(&hw.adc_mux);
+    uint64_t now = (uint64_t)esp_timer_get_time();
     bool ok = hw.thermal_fresh && now - hw.thermal_t_us <= max_age_us;
     for (unsigned k = 0; k < N21_THERMAL_COUNT; k++) mv[k] = hw.thermal_mv[k];
     portEXIT_CRITICAL(&hw.adc_mux);
@@ -650,7 +683,13 @@ static bool hw_read_bias_good(void *ctx, bool *high)
 static bool hw_run_gate(void *ctx, bool on)
 {
     (void)ctx;
-    return ctrl_board_set_run_en(on);
+    if (!on || !hw.bench_timer) return ctrl_board_set_run_en(on);
+    /* Serialize the physical rise with the cutoff. A preempted start must never
+     * reassert RUN_EN after the timer callback already removed permission. */
+    portENTER_CRITICAL(&bench_mux);
+    bool ok = bench_armed && esp_timer_is_active(hw.bench_timer) && ctrl_board_set_run_en(true);
+    portEXIT_CRITICAL(&bench_mux);
+    return ok;
 }
 
 static bool hw_interlock_reset_pulse(void *ctx)
@@ -712,6 +751,9 @@ static void acq_task(void *arg)
     }
 }
 
+_Static_assert(CONFIG_TEMPER_POWER_TANK_CEILING_DA <= TANK_CEILING_MAX_DA,
+               "s57 H bank exceeds 24 A configuration limit");
+
 static n21_config_t config_from_kconfig(void)
 {
     n21_config_t c = n21_config_default();
@@ -739,7 +781,11 @@ static n21_config_t config_from_kconfig(void)
 #if CONFIG_TEMPER_POWER_CT_ZC_INVERTED
     c.ct_zc_inverted = true;
 #endif
-    c.analog.vbus_offset_mv = CONFIG_TEMPER_POWER_VBUS_OFFSET_UV * 1e-3f;
+    c.vbus_error_bound_uv = CONFIG_TEMPER_POWER_VBUS_ERROR_BOUND_UV;
+#if CONFIG_TEMPER_POWER_VBUS_TRIPS_VERIFIED
+    c.vbus_trips_verified = true;
+#endif
+    c.analog.vbus_offset_mv = CONFIG_TEMPER_POWER_VBUS_OFFSET_UV / 1000.0f;
     c.analog.vbus_gain_trim = CONFIG_TEMPER_POWER_VBUS_GAIN_PPM * 1e-6f;
     c.analog.ct_mon_zero_mv = (float)CONFIG_TEMPER_POWER_CT_MON_ZERO_MV;
     c.analog.rms_gain_trim = CONFIG_TEMPER_POWER_RMS_GAIN_PPM * 1e-6f;
@@ -749,12 +795,15 @@ static n21_config_t config_from_kconfig(void)
 
 n21_binding_t *n21_hw_binding(void) { return started ? &binding : NULL; }
 
-n21_init_t n21_hw_start(void)
+n21_init_t n21_hw_start(bool (*bench_permit)(void))
 {
     if (started) return N21_INIT_ERROR;
     /* Pads low before any peripheral exists (D-25); RUN_EN low (it already is from ctrl_board_init). */
-    (void)pads_gpio_low();
-    (void)ctrl_board_set_run_en(false);
+    if (!ctrl_board_set_run_en(false) || !pads_gpio_low()) return N21_INIT_ERROR;
+    /* Hold the physical low levels across both the GPIO matrix switch and FED inversion.
+     * A setup failure leaves these holds asserted until reset. */
+    for (unsigned i = 0; i < 4; ++i)
+        if (gpio_hold_en(PWM_PIN[i]) != ESP_OK) return N21_INIT_ERROR;
     hw.mutex = xSemaphoreCreateMutex();
     hw.cap_mutex = xSemaphoreCreateMutex();
     if (!hw.mutex || !hw.cap_mutex || !gpio_create() || !pwm_create() || !cap_create() ||
@@ -767,7 +816,7 @@ n21_init_t n21_hw_start(void)
     const n21_hw_ops_t ops = {
         .now_us = hw_now, .lock = hw_lock, .unlock = hw_unlock,
         .pwm_program = hw_pwm_program, .pwm_update = hw_pwm_update, .pwm_outputs = hw_pwm_outputs,
-        .pwm_capture = hw_pwm_capture,
+        .pwm_capture = hw_pwm_capture, .bench_guard = hw_bench_guard, .bench_permit = bench_permit,
         .run_gate = hw_run_gate, /* RUN_EN, GPIO14 (L2, C23; closes the hardware side of H1) */
         .delay_us = hw_delay_us,
 #ifdef CTRL_GPIO_BIAS_GOOD_RB
@@ -782,10 +831,22 @@ n21_init_t n21_hw_start(void)
         .ctx = &hw,
     };
     const n21_config_t cfg = config_from_kconfig();
+    if (!n21_vbus_qualified(&cfg))
+        ESP_LOGW(TAG, "12 dB VBUS unqualified. Interlock reset and RUN_EN blocked.");
     power_binding_t pb;
     n21_init_t r = n21_binding_init(&binding, &cfg, &ops, &pb);
-    started = r != N21_INIT_ERROR;
-    if (started) {
+    if (r == N21_INIT_ERROR || r == N21_INIT_NOT_CALIBRATED || r == N21_INIT_NO_RUN_GATE)
+        return r;
+    if (r == N21_INIT_BENCH) {
+        const esp_timer_create_args_t guard = {.callback = bench_expire, .name = "bench_off"};
+        if (esp_timer_create(&guard, &hw.bench_timer) != ESP_OK) return N21_INIT_ERROR;
+    }
+    if (r != N21_INIT_INHIBITED) {
+        if (!force_off()) return N21_INIT_ERROR;
+        for (unsigned i = 0; i < 4; ++i)
+            if (gpio_hold_dis(PWM_PIN[i]) != ESP_OK) return N21_INIT_ERROR;
+    }
+    {
         const esp_timer_create_args_t ta = {.callback = acq_tick, .name = "n21_acq"};
         if (xTaskCreatePinnedToCore(acq_task, "n21_acq", 4096, NULL, 19, &hw.acq_task, 1) != pdPASS ||
             esp_timer_create(&ta, &hw.acq_timer) != ESP_OK ||
@@ -800,6 +861,7 @@ n21_init_t n21_hw_start(void)
         (void)hw_pwm_outputs(&hw, false);
         return N21_INIT_ERROR;
     }
+    started = true;
     ESP_LOGW(TAG, "native-21 binding: init result %d (1 inhibited, 2 bench, 3 bound, 4 no run gate, "
                   "5 not calibrated)", (int)r);
     return r;

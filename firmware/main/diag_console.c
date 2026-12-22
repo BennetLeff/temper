@@ -6,7 +6,8 @@
  * host-tested by test/test_diag_cmd.c; this file moves values. Lines arrive from rtd_cal_console.c's reader
  * (the only STDIN_FILENO reader). Task ownership: diag_console.h.
  *
- * Safety: nothing here changes a state, asserts RUN_EN or touches an interlock. The actuator overrides and
+ * Only BENCH builds accept the separate "bench" grammar. The control task owns
+ * the interlock and pulse sequence. The "diag" commands cannot assert RUN_EN. The actuator overrides and
  * the I2C probes are refused unless RUN_EN provably reads low (ctrl_board_run_en_low()) and the state is
  * IDLE / FAULT / RUNAWAY_FAULT; an override is re-checked every monitor tick and at its point of use, and
  * ends at the first failed check or after DIAG_OVR_TIMEOUT_MS (diag_ovr_check()).
@@ -14,6 +15,7 @@
 #include "diag_console.h"
 
 #include <math.h>
+#include <stdatomic.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -36,11 +38,15 @@
 #include "ui_board_map.h"
 #if CONFIG_TEMPER_POWER_HW_BINDING
 #include "n21_hw.h"
+#include "state_handlers.h"
+#include "../components/safety/safety.h"
 #endif
 
 extern void buzzer_beep(uint32_t duration_ms);                          /* ui_esp32.c */
 extern float read_heatsink_temperature(void);                           /* thermal_io.c */
 extern float read_coil_temperature(void);                               /* thermal_io.c */
+extern float read_heatsink_temperature_status(bool *cold_or_open);
+extern float read_coil_temperature_status(bool *cold_or_open);
 extern bool read_rim_temperature_status(float *temp_c, bool *cold_or_open); /* thermal_io.c */
 extern bool read_bay_temperature(float *temp_c);                        /* thermal_io.c */
 
@@ -93,8 +99,11 @@ static void refused(const char *what, diag_gate_t g)
 }
 
 /* ---------------------------------------------------------------- overrides (points of use) */
-bool diag_console_blower_override(bool *on, float *duty)
+static bool cooling_required = true;
+bool diag_console_blower_override(bool *on, float *duty, bool demand, bool fault, float sink, float coil)
 {
+    cooling_required = !diag_cooling_allowed(&s_blower, state_machine_get_state(), demand, fault, sink, coil);
+    if (cooling_required) return false;
     if (check(&s_blower, "blower") != DIAG_OVR_HELD) return false;
     float drive = 1.0f;
     diag_blower_cmd(s_blower.pct, on, &drive);
@@ -108,8 +117,126 @@ uint8_t diag_console_facefan_drive(bool *changed)
     if (r >= DIAG_OVR_END_RUN_EN) s_fan_changed = true;
     if (changed) *changed = s_fan_changed;
     s_fan_changed = false;
+    bool eligible = diag_cooling_allowed(&s_fan, state_machine_get_state(),
+                     cooling_required || platform_fan_full_speed_requested(), false,
+                     read_heatsink_temperature(), read_coil_temperature());
+    if (r == DIAG_OVR_HELD && !eligible) {
+        diag_ovr_release(&s_fan);
+        if (changed) *changed = true;
+        return EMC2301_DRIVE_FULL;
+    }
     return r == DIAG_OVR_HELD ? diag_facefan_drive(s_fan.pct) : EMC2301_DRIVE_FULL;
 }
+
+/* BENCH requests cross cores through a single slot. Never queue a future start, retry a
+ * refused request, or let a second command overwrite a stop. Only the control task owns PWM. */
+#if CONFIG_TEMPER_POWER_MODE_BENCH
+static portMUX_TYPE s_cmd_mux = portMUX_INITIALIZER_UNLOCKED;
+static bench_cmd_t s_cmd;
+static uint32_t s_cmd_at;
+static bool s_inflight;
+static atomic_bool s_qualified;
+extern bool thermal_bench_cooling_proven(void);
+extern bool test_hardware_comparators(void);
+extern bool test_rtd_sensor(void);
+extern bool test_fan_operation(void);
+extern bool thermal_blower_start_permitted(void);
+
+static void submit_bench(bench_cmd_t cmd)
+{
+    if (cmd == BENCH_NONE) return;
+    if (cmd != BENCH_STOP && (s_blower.active || s_fan.active || s_scan.active || s_screen.active ||
+                            !ctrl_board_run_en_low())) {
+        ESP_LOGW(TAG, "bench refused (busy or gate not low)");
+        return;
+    }
+    uint32_t t = now_ms();
+    portENTER_CRITICAL(&s_cmd_mux);
+    bool accepted = cmd == BENCH_STOP || (!s_inflight && s_cmd == BENCH_NONE);
+    if (accepted) { s_cmd = cmd; s_cmd_at = t; }
+    portEXIT_CRITICAL(&s_cmd_mux);
+    if (!accepted) ESP_LOGW(TAG, "bench busy, request dropped");
+}
+
+bool bench_pwm_qualified(void) { return s_qualified; }
+
+static bool bench_reserved(void)
+{
+    portENTER_CRITICAL(&s_cmd_mux);
+    bool busy = s_inflight || s_cmd != BENCH_NONE || s_qualified;
+    portEXIT_CRITICAL(&s_cmd_mux);
+    return busy;
+}
+
+/* The application proof can change while the start sequence yields with
+ * RUN_EN high. In particular a queued stop must prevent pad release. */
+bool bench_application_permit(void)
+{
+    portENTER_CRITICAL(&s_cmd_mux);
+    bool stop = s_cmd == BENCH_STOP;
+    portEXIT_CRITICAL(&s_cmd_mux);
+    return !stop && s_qualified && state_machine_get_state() == STATE_IDLE &&
+           !ctrl_board_run_en_killed() && !is_safe_mode_active() && !rtd_service_cal_busy() &&
+           state_machine_get_fault() == FAULT_NONE && thermal_bench_cooling_proven() &&
+           thermal_blower_start_permitted() && test_fan_operation() &&
+           test_hardware_comparators() && test_rtd_sensor();
+}
+
+static void bench_process(bench_cmd_t cmd, uint32_t issued)
+{
+    n21_binding_t *b = n21_hw_binding();
+    if (!b || b->mode != N21_MODE_BENCH) { s_qualified = false; return; }
+    if (cmd == BENCH_STOP) { s_qualified = false; n21_bench_stop(b); return; }
+    system_state_t st = state_machine_get_state();
+    if (!b->bench_active && cmd == BENCH_NONE && !s_qualified) return;
+    bool ok = (st == STATE_INIT || st == STATE_IDLE) && !ctrl_board_run_en_killed() &&
+              !is_safe_mode_active() && !rtd_service_cal_busy() && !b->fault &&
+              state_machine_get_fault() == FAULT_NONE && test_hardware_comparators() && test_rtd_sensor();
+    if (b->bench_active) {
+        /* Expiry lowers PERMIT independently. Retire the session before the generic
+         * bus check can interpret that expected falling edge as a trip. */
+        if (!ok || st != STATE_IDLE || !thermal_bench_cooling_proven() ||
+            !thermal_blower_start_permitted() || !test_fan_operation() ||
+            !n21_bench_poll(b) || check_safety_interlocks()) {
+            s_qualified = false;
+            if (b->bench_active) n21_bench_stop(b);
+        }
+        return;
+    }
+    if (cmd == BENCH_NONE) {
+        if (!ok || !ctrl_board_run_en_low()) s_qualified = false;
+        return;
+    }
+    ok = ok && now_ms() - issued <= 100u && ctrl_board_run_en_low();
+    if (cmd == BENCH_QUALIFY) {
+        ok = ok && n21_bench_qualify(b, true);
+        s_qualified = ok;
+    } else {
+        ok = ok && s_qualified && st == STATE_IDLE && thermal_blower_start_permitted() &&
+             thermal_bench_cooling_proven() && test_fan_operation() && !check_safety_interlocks();
+        if (cmd == BENCH_RESET) ok = ok && n21_request_interlock_reset(b, true);
+        else if (cmd == BENCH_200MS || cmd == BENCH_2S)
+            ok = ok && n21_bench_start(b, cmd == BENCH_200MS ? 200u : 2000u, true);
+        else ok = false;
+    }
+    if (!ok) s_qualified = false;
+    ESP_LOGI(TAG, "bench request %d %s", (int)cmd, ok ? "accepted" : "refused");
+}
+
+void bench_control_tick(void)
+{
+    portENTER_CRITICAL(&s_cmd_mux);
+    bench_cmd_t cmd = s_cmd;
+    uint32_t issued = s_cmd_at;
+    s_cmd = BENCH_NONE;
+    s_inflight = cmd != BENCH_NONE;
+    portEXIT_CRITICAL(&s_cmd_mux);
+    bench_process(cmd, issued);
+    portENTER_CRITICAL(&s_cmd_mux);
+    s_inflight = false;
+    portEXIT_CRITICAL(&s_cmd_mux);
+}
+#endif
 
 /* ---------------------------------------------------------------- control task */
 void diag_console_control_tick(void)
@@ -123,8 +250,9 @@ void diag_console_control_tick(void)
     s_rtd_ready = ready;
     s_rtd_converting = conv;
     if (ok) {
+        /* A new control tick is not a new conversion. */
+        if (s.seq != s_rtd.seq) s_rtd_ms = t;
         s_rtd = s;
-        s_rtd_ms = t;
     }
     portEXIT_CRITICAL(&s_rtd_mux);
 }
@@ -252,9 +380,14 @@ static void status_dump(void)
     uint32_t now = now_ms();
     system_state_t st = state_machine_get_state();
     fault_code_t f = state_machine_get_fault();
-    ESP_LOGI(TAG, "state %s, fault %s (%d) | RUN_EN low %d, killed %d | monitor stack min free %u B",
+#if CONFIG_TEMPER_POWER_HW_BINDING && CONFIG_TEMPER_POWER_MODE_INHIBITED
+    const char *mode = "INHIBITED";
+#else
+    const char *mode = "OTHER";
+#endif
+    ESP_LOGI(TAG, "state %s, fault %s (%d) | RUN_EN low %d, killed %d | monitor stack min free %u B | mode %s",
              state_machine_get_state_string(st), state_machine_get_fault_string(f), (int)f, ctrl_board_run_en_low(),
-             ctrl_board_run_en_killed(), (unsigned)uxTaskGetStackHighWaterMark(NULL));
+             ctrl_board_run_en_killed(), (unsigned)uxTaskGetStackHighWaterMark(NULL), mode);
 
     /* TCA9555 U8 (0x20): the control task's cached input snapshot, decoded; F5 keeper counters. */
     ctrl_exp_cache_t c;
@@ -301,9 +434,14 @@ static void status_dump(void)
     bool bay_ok = read_bay_temperature(&bay_c);
     float fascia_c = NAN;
     bool fascia_ok = platform_ui_fascia_temperature(&fascia_c);
-    ESP_LOGI(TAG, "food probe J9: %s %.2f C | sink %.1f C, coil %.1f C, rim %s %.1f C, bay %s %.1f C | fascia TMP122 "
+    bool sink_low = false, coil_low = false;
+    float sink_c = read_heatsink_temperature_status(&sink_low);
+    float coil_c = read_coil_temperature_status(&coil_low);
+    ESP_LOGI(TAG, "food probe J9: %s %.2f C | sink %s %.1f C, coil %s %.1f C, rim %s %.1f C, bay %s %.1f C | fascia TMP122 "
                   "%s %.2f C",
-             food_name(food), (double)food_c, (double)read_heatsink_temperature(), (double)read_coil_temperature(),
+             food_name(food), (double)food_c,
+             sink_low ? "cold/open" : (isfinite(sink_c) ? "ok" : "invalid"), (double)sink_c,
+             coil_low ? "cold/open" : (isfinite(coil_c) ? "ok" : "invalid"), (double)coil_c,
              rim_ok ? "ok" : (rim_cold_or_open ? "cold/open" : "no reading"), (double)rim_c,
              bay_ok ? "ok" : "no reading", (double)bay_c, fascia_ok ? "ok" : "no reading", (double)fascia_c);
 #if CONFIG_TEMPER_POWER_HW_BINDING
@@ -378,6 +516,11 @@ static void set_override(diag_ovr_t *o, const diag_cmd_t *c, const char *what)
     bool run_en_low;
     system_state_t st;
     (void)gate_now(&run_en_low, &st);
+    if (st != STATE_IDLE || cooling_required || platform_fan_full_speed_requested()) {
+        diag_ovr_release(o);
+        ESP_LOGW(TAG, "%s override refused, automatic cooling required", what);
+        return;
+    }
     diag_gate_t g = diag_ovr_start(o, c->pct, DIAG_OVR_TIMEOUT_MS, now, run_en_low, st);
     if (g != DIAG_GATE_OK) {
         refused(what, g);
@@ -390,10 +533,22 @@ static void set_override(diag_ovr_t *o, const diag_cmd_t *c, const char *what)
 
 bool diag_console_line(const char *line, bool overflow)
 {
+#if CONFIG_TEMPER_POWER_MODE_BENCH
+    if (strncmp(line, "bench ", 6) == 0) {
+        submit_bench(bench_parse(line, overflow));
+        return true;
+    }
+#endif
     diag_cmd_t c;
     diag_cmd_kind_t k = diag_cmd_parse(line, &c);
     if (k == DIAG_CMD_NONE) return false;
     if (overflow) k = DIAG_CMD_INVALID; /* a truncated line never runs */
+#if CONFIG_TEMPER_POWER_MODE_BENCH
+    if (diag_cmd_gated(&c) && bench_reserved()) {
+        ESP_LOGW(TAG, "diagnostic drive refused while BENCH is pending or qualified");
+        return true;
+    }
+#endif
     bool run_en_low;
     system_state_t st;
     diag_gate_t g;

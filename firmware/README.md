@@ -1,5 +1,7 @@
 # Temper Induction Cooktop Firmware
 
+**s57 / C53 commissioning is on hold.** See [controller-only checks and limits](components/power/COMMISSIONING-S57.md) before using any bench image.
+
 ESP32-S3 based firmware for the Temper induction cooktop, implementing a state machine-driven control system with comprehensive safety features.
 
 ## Architecture
@@ -50,7 +52,7 @@ used (GPIO35 is the J4.1 BIAS_GOOD input on the J13-merge controller; see "BIAS_
   becomes an output. Firmware can only remove permission with it; the
   safety cut (`ctrl_board_run_en_kill()`) latches it low until MCU reset.
   There is no RUNAWAY_CUT output on this board (GPIO15 is PWM_HB).
-- **IL_WDI = GPIO18** (TPS3823 heartbeat). SUP_RUN_OK and RTD_DRDY are
+- **IL_WDI = GPIO18** (TPS3823A-33DBVR heartbeat). SUP_RUN_OK and RTD_DRDY are
   TCA9555 P14 and P07, polled over I2C every control tick.
 - **TCA9555 (U8) bits**: P07 RTD_DRDY (low = ready), P10 LATCHED_FAULT_RB,
   P11 RTD_FAULT_RB, P12 HS_FAULT_RB, P13 COIL_FAULT_RB, P14 SUP_RUN_OK_RB,
@@ -64,7 +66,7 @@ used (GPIO35 is the J4.1 BIAS_GOOD input on the J13-merge controller; see "BIAS_
   (`sdkconfig.defaults`). GPIO45 is the VDD_SPI strap: never an internal
   pull-up. The sounder is a self-oscillating buzzer on a UI-board expander
   output; there is no sounder PWM.
-- **Rim NTC = GPIO9 / ADC1_CH8** (R36, C27, C31), ninth slot of the ADC1 pattern;
+- **Rim NTC = GPIO9 / ADC1_CH8** (R36, C27, C31), tenth slot of the ADC1 pattern;
   Semitec 104GT-2 on a 1.00 k pull-up (0.489 V, 7.0 mV/K at 250 °C). It feeds
   the 250 °C pan cap with the pan RTD (`components/control/thermal_mgmt.h`).
 - **Blower (J10, L3, C28)**: 3-wire (V, GND, FG). Speed: GPIO46 LEDC, 20 kHz,
@@ -195,6 +197,11 @@ state. Coverage of the H2 chain rows: 36.9 % (c50 §3, `fmea-s47-2026-10-15` §4
 
 ## Thermal trip ladder (L3, DECISIONS C32)
 
+The table records historical design points. On C53, sensor and ADC errors can
+reverse the nominal trip order. Native-21 BENCH uses earlier software stops at
+80 °C sink and 150 °C coil. It rejects clipped or invalid sensor evidence.
+Physical margins and cold startup remain unqualified.
+
 | | Fan law | Firmware derate | Firmware trip | Hardware trip (band) |
 |---|---|---|---|---|
 | Heatsink (Vishay NTCALUG01A104GA) | 88.6 °C | — | 95 °C (`OVER_TEMP_THRESHOLD`) | 101.4 °C (98.3–104.6) |
@@ -205,18 +212,19 @@ the IGBT-era 80 °C trip of `2026-08-15-thermal-threshold-decision.md`.
 `test/test_thermal_mgmt.c` fails if any rung is reordered. Every NTC input has
 a 10 k / 100 nF filter (C29): readings are used only after it has settled
 (`ntc_input_settled()`, ≤ 28 ms from power-up), and its ≤ 3.3 ms lag is
-negligible next to the 100 ms thermal ticks. The ESP32-S3 ADC reads only up
-to ~3.1 V, so on a 10 k pull-up a 100 k NTC colder than ~15 °C (or open)
-reads as the range floor: the interlocks treat it as cool, the blower runs
-full speed, and the thermal-sense OPEN_REF comparator latches a real open.
-The rim (1.00 k pull-up) resolves only above ~70 °C; below that, or open, it
-gives no rim cap and the pan RTD still caps at 250 °C.
+negligible next to the 100 ms thermal ticks. The calibrated 12 dB ADC range ends at 2.9 V.
+The coil channel can exceed it at room temperature and reports a nominal
+floor of 32.2 °C. The heatsink channel has its own divider and cold/open
+limit near 18 °C. Either condition requests full blower speed and prevents
+BENCH cooling proof. The rim has no usable reading below about 92 °C and
+the bay below about 1 °C at nominal supply. See the
+[isolated fixture checks](components/power/COMMISSIONING-S57.md).
 
 Because cold and open read alike, a plausibility check (`thermal_plaus_t`,
 run on every heating tick) latches a **rim-sensor fault** when the rim stays
 below range for > 30 s while the pan RTD reads > 150 °C (rim dropped from the
-cap; the pan RTD alone caps), and a **coil-sensor fault** when the coil reads
-< 25 °C after > 5 min at > 50 % power (tank clamped to 17.5 A, blower full
+cap; the pan RTD alone caps), and a **coil-sensor fault** when the coil is
+flagged cold/open or reads below 25 °C for over five cumulative minutes above 50 % power (tank clamped to 17.5 A, blower full
 speed). Both are shown on the display and held until MCU reset; the
 constants are bench-tunable (`components/power/COMMISSIONING.md` step 8b).
 
@@ -353,10 +361,10 @@ void test_fault_over_current(void) {
 
 The firmware implements multiple layers of safety:
 
-1. **Hardware Watchdog (TPS3823-33)**: External WDT fed every update cycle, 1.6s timeout
+1. **Hardware watchdog (TPS3823A-33DBVR at U21)** requires a WDI falling edge before the 0.9–2.5 s timeout. Every two eligible control passes produce one falling edge. Monitor progress and a fresh healthy RTD reading are required.
 2. **Software Watchdog**: State-specific timeouts (1-10s depending on state)
 3. **Over-Current Protection**: DC bus current >40A triggers immediate shutdown
-4. **Over-Temperature Protection**: Heatsink >80°C triggers fault
+4. **Over-temperature protection** uses the 95 °C heatsink threshold and the thermal trip ladder above.
 5. **Fan Failure Detection**: Tachometer monitoring during operation
 6. **RTD Probe Monitoring**: Open circuit (>10kΩ) and short circuit (<10Ω) detection
 7. **Thermal Runaway Detection**: Pan temp exceeding target by >10°C

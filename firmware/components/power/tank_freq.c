@@ -161,7 +161,7 @@ tank_freq_reason_t tank_freq_step(tank_freq_t *t, const tank_freq_cfg_t *c, cons
     bool ok = lim && o && o->valid && o->f_hz >= c->f_min_hz && o->f_hz <= c->f_max_hz &&
               isfinite(o->tank_rms_a) && o->tank_rms_a >= 0 && isfinite(o->inlet_a) &&
               isfinite(o->peak_a) && isfinite(o->p_inv_w) && isfinite(o->p_in_w) && isfinite(lim->request_w) &&
-              isfinite(lim->ceiling_a) && lim->ceiling_a > 0 && isfinite(lim->inlet_max_a) &&
+              tank_ceiling_ok(lim->ceiling_a) && isfinite(lim->inlet_max_a) &&
               isfinite(lim->peak_trip_a) && (!o->phase_valid || isfinite(o->phi_rad)) &&
               (!o->fit_ok || (isfinite(o->f_fit_hz) && o->f_fit_hz > 0));
     if (!ok) {

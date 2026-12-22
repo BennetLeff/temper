@@ -63,6 +63,7 @@ static struct {
     bool rim_sensor_fault, coil_sensor_fault; /* last thermal_set_sensor_faults() */
     uint8_t thermal_cap_pct;    /* L3 coil derate + blower stall cap */
     bool blower_start_permitted; /* stage 16 (C33): false = PS3 absent */
+    bool coil_cold_or_open, sink_cold_or_open;
     float coil_temperature;     /* L3 coil NTC (Semitec 104GT-2) */
     
     /* Pan detection */
@@ -191,6 +192,7 @@ void mock_sm_reset(void) {
     mock_sm_state.blower_start_permitted = true;
     mock_sm_state.bias_good = true;
     mock_sm_state.coil_temperature = 25.0f;
+    mock_sm_state.coil_cold_or_open = mock_sm_state.sink_cold_or_open = false;
 }
 
 void mock_sm_set_bias_good(bool high) { mock_sm_state.bias_good = high; }
@@ -227,6 +229,7 @@ void mock_sm_set_thermal_cap(uint8_t pct) {
 
 void mock_sm_set_coil_temperature(float temp_c) {
     mock_sm_state.coil_temperature = temp_c;
+    mock_sm_state.coil_cold_or_open = false;
 }
 
 void mock_sm_advance_time(uint32_t ms) {
@@ -255,6 +258,7 @@ void mock_sm_set_pan_temperature(float temp_c) {
 
 void mock_sm_set_heatsink_temperature(float temp_c) {
     mock_sm_state.heatsink_temperature = temp_c;
+    mock_sm_state.sink_cold_or_open = false;
 }
 
 void mock_sm_set_dc_bus_current(float amps) {
@@ -619,6 +623,21 @@ bool read_rim_temperature_status(float *temp_c, bool *cold_or_open) {
 void thermal_set_sensor_faults(bool rim_fault, bool coil_fault) {
     mock_sm_state.rim_sensor_fault = rim_fault;
     mock_sm_state.coil_sensor_fault = coil_fault;
+}
+
+void mock_sm_set_ntc_range_flags(bool sink, bool coil) {
+    mock_sm_state.sink_cold_or_open = sink;
+    mock_sm_state.coil_cold_or_open = coil;
+}
+
+float read_coil_temperature_status(bool *low) {
+    if (low) *low = mock_sm_state.coil_cold_or_open;
+    return mock_sm_state.coil_temperature;
+}
+
+float read_heatsink_temperature_status(bool *low) {
+    if (low) *low = mock_sm_state.sink_cold_or_open;
+    return mock_sm_state.heatsink_temperature;
 }
 
 float read_coil_temperature(void) {

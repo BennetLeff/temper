@@ -7,17 +7,19 @@
  * Features:
  * - State machine for cooking operations
  * - PID temperature control
- * - PLL for ZVS frequency tracking
+ * - Native-21 tank frequency control in the power binding
  * - Pan detection
  * - Safety monitoring with watchdog
  */
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdatomic.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_log.h"
 #include "esp_system.h"
+#include "esp_task_wdt.h"
 #include "nvs_flash.h"
 
 #include "state_machine.h"
@@ -32,16 +34,19 @@
 #include "platform_esp32.h" /* UI board: fascia temperature, knob state */
 #include "power_service.h"
 #include "sdkconfig.h"
+#include "config.h"
 #if CONFIG_TEMPER_POWER_HW_BINDING
 #include "n21_hw.h"
 #endif
 /* These will be included when components are built */
 /* #include "pan_detect.h" */
 /* #include "pid_control.h" */
-/* #include "pll_control.h" */
 #include "../components/safety/safety.h"
 
 static const char *TAG = "main";
+/* One edge per completed monitor pass, consumed after the control pass and only
+ * while the pan RTD service has a recent, healthy conversion. */
+static atomic_bool monitor_progress;
 
 /* MAX31865 DRDY is TCA9555 P07 on the controller (layout L2, DECISIONS C23). The control task
  * refreshes the expander snapshot first thing every tick; only a snapshot from this tick counts.
@@ -108,9 +113,9 @@ static void rtd_startup_step(void *context)
  * Runs at 100Hz, handles:
  * - State machine updates
  * - PID temperature control
- * - PLL frequency tracking
  */
 static void control_task(void *arg) {
+    ESP_ERROR_CHECK(esp_task_wdt_add(NULL));
     ESP_LOGI(TAG, "Control task started");
     
     TickType_t xLastWakeTime = xTaskGetTickCount();
@@ -127,9 +132,20 @@ static void control_task(void *arg) {
         rtd_cal_console_control_tick(); /* CR-2 bench calibration commands, in rtd_service's task */
         diag_console_control_tick();    /* bench console: publishes the pan RTD sample for "diag status" */
 
-        /* Update state machine (handles PID, PLL internally) */
+        /* Update the state machine and temperature requests. */
+#if CONFIG_TEMPER_POWER_MODE_BENCH
+        /* Process expiry before evaluating a PERMIT change due to the independent timer. */
+        bench_control_tick();
+#endif
         state_machine_update();
         power_service_tick();
+        rtd_sample_t pan;
+        bool fresh = rtd_service_latest_sample(&pan) && pan.spi_ok && !pan.fault_status &&
+                     isfinite(pan.t_c) && pan.r_ohm > RTD_SHORT_FAULT_OHM &&
+                     pan.r_ohm < RTD_OPEN_FAULT_OHM;
+        state_machine_control_complete(atomic_exchange(&monitor_progress, false), fresh);
+        /* Report progress even when a latched fault returns early from the state machine. */
+        ESP_ERROR_CHECK(esp_task_wdt_reset());
         
         /* Wait for next period */
         vTaskDelayUntil(&xLastWakeTime, xFrequency);
@@ -173,6 +189,7 @@ extern void thermal_blower_tick(void); /* thermal_io.c */
 extern bool read_bay_temperature(float *temp_c); /* thermal_io.c */
 
 static void monitor_task(void *arg) {
+    ESP_ERROR_CHECK(esp_task_wdt_add(NULL));
     ESP_LOGI(TAG, "Monitor task started");
     
     TickType_t xLastWakeTime = xTaskGetTickCount();
@@ -233,8 +250,8 @@ static void monitor_task(void *arg) {
             }
         }
 
-        /* Run safety checks */
-        /* safety_monitor_update(); */
+        atomic_store(&monitor_progress, true);
+        ESP_ERROR_CHECK(esp_task_wdt_reset());
         
         /* Wait for next period */
         vTaskDelayUntil(&xLastWakeTime, xFrequency);
@@ -263,6 +280,7 @@ static void init_peripherals(void) {
      * (strap GPIO45) preset low, I2C to the TCA9555 on SDA 37 / SCL 0, UI SPI3 bus. The console is
      * USB-Serial-JTAG: GPIO44 (U0RXD) is UI MISO (DECISIONS C26). */
     if (!ctrl_board_init()) {
+        (void)ctrl_board_run_en_kill();
         ESP_LOGE(TAG, "controller board init incomplete; RUN_EN stays low");
     }
     (void)ctrl_board_poll_expander();
@@ -296,7 +314,14 @@ static void init_peripherals(void) {
     /* Native-21 binding (components/power/COMMISSIONING.md). Default mode INHIBITED: pads low,
      * acquisition for telemetry only. It binds the power service only in the COMMISSIONED mode;
      * power_service_tick() stays in the control task as the adapter's sole owner. */
-    (void)n21_hw_start();
+    bool (*permit)(void) = NULL;
+#if CONFIG_TEMPER_POWER_MODE_BENCH
+    permit = bench_application_permit;
+#endif
+    if (n21_hw_start(permit) == N21_INIT_ERROR) {
+        (void)ctrl_board_run_en_kill();
+        ESP_LOGE(TAG, "power acquisition unavailable; diagnostics only");
+    }
 #endif
 
     ESP_LOGI(TAG, "Peripherals initialized");
@@ -317,17 +342,19 @@ void app_main(void) {
     /* Initialize peripherals */
     init_peripherals();
     
+    /* state_init_entry sets the POST timeout, so initialize/reconfigure TWDT first. */
+    safety_wdt_init();
+
     /* Initialize state machine */
     state_machine_init();
     
-    /* Initialize external hardware watchdog (TPS3823-33)
+    /* Initialize external hardware watchdog (TPS3823A-33)
      * CRITICAL: Must be called before control task starts!
-     * This configures the WDI GPIO that state_machine_update() toggles.
+     * This configures the WDI GPIO that the control task toggles.
      * See SAFETY_INTERLOCK_DESIGN.md Section 7. */
     watchdog_hardware_init();
     
-    /* Initialize software safety watchdog */
-    safety_wdt_init();
+
     
     /* Check boot reason (watchdog reset handling) */
     check_boot_reason();
@@ -339,7 +366,7 @@ void app_main(void) {
     }
 
     /* Create control task (highest priority) */
-    xTaskCreatePinnedToCore(
+    ESP_ERROR_CHECK(xTaskCreatePinnedToCore(
         control_task,
         "control",
         CONTROL_TASK_STACK_SIZE,
@@ -347,10 +374,10 @@ void app_main(void) {
         CONTROL_TASK_PRIORITY,
         NULL,
         1  /* Pin to Core 1 */
-    );
+    ) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
     
     /* Create UI task */
-    xTaskCreatePinnedToCore(
+    ESP_ERROR_CHECK(xTaskCreatePinnedToCore(
         ui_task,
         "ui",
         UI_TASK_STACK_SIZE,
@@ -358,10 +385,10 @@ void app_main(void) {
         UI_TASK_PRIORITY,
         NULL,
         0  /* Pin to Core 0 */
-    );
+    ) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
     
     /* Create safety monitor task */
-    xTaskCreatePinnedToCore(
+    ESP_ERROR_CHECK(xTaskCreatePinnedToCore(
         monitor_task,
         "monitor",
         MONITOR_TASK_STACK_SIZE,
@@ -369,7 +396,7 @@ void app_main(void) {
         MONITOR_TASK_PRIORITY,
         NULL,
         0  /* Pin to Core 0 */
-    );
+    ) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
     
     ESP_LOGI(TAG, "All tasks started successfully");
     

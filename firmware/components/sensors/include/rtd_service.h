@@ -41,6 +41,7 @@ extern "C" {
  * cycle is sub-millisecond; continuous conversions at the 60 Hz notch are 16.7 ms apart, and the
  * first after a restart takes about the single-conversion time (~52 ms at 60 Hz; bench item). */
 #define RTD_DRDY_TIMEOUT_CONTROL_TICKS 10u
+#define RTD_WORD_MAX_AGE_US 100000u /* 100 ms even when a control tick was delayed */
 
 /* Manual-cycle waits (sensor-r3 fault_cycle.py / fault-cycle.json, 1536 corners of the CR-1 input
  * network: tau_max 1009.9 us, worst 15-bit settle 5.533 ms). STEP >= 5 tau_max before each step;

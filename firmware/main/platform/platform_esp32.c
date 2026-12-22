@@ -353,9 +353,8 @@ void peripherals_enter_low_power(void) {}
 void peripherals_exit_low_power(void) {}
 
 /* ---------------------------------------------------------------- POST self-tests */
-/* ADC1 is the n21 continuous pattern (DECISIONS C12); a thermal mean exists only for samples that
- * adc_cali_raw_to_voltage() converted (n21_hw_esp32.c), so a fresh, in-range frame shows the ADC
- * and its calibration working. Without the n21 hardware binding there is no ADC owner: fail. */
+/* POST checks acquisition and the two shutdown channels. Rim and bay use their own
+ * runtime guards. A plausible frame does not verify calibration accuracy. */
 bool test_adc_calibration(void)
 {
 #if CONFIG_TEMPER_POWER_HW_BINDING
@@ -369,6 +368,12 @@ bool test_adc_calibration(void)
             ESP_LOGE(TAG, "POST adc: thermal channel %u = %.1f mV out of range", k, (double)mv[k]);
             return false;
         }
+    }
+    float t;
+    if (ntc_channel_temp_c(&THERMAL_NTC_SINK, mv[N21_THERMAL_HS], &t) != NTC_OK ||
+        ntc_channel_temp_c(&THERMAL_NTC_COIL, mv[N21_THERMAL_COIL], &t) != NTC_OK) {
+        ESP_LOGE(TAG, "POST adc: sink or coil outside measurement range");
+        return false;
     }
     return true;
 #else
@@ -417,7 +422,11 @@ bool test_rtd_sensor(void)
         return false;
     }
     rtd_sample_t s;
-    if (rtd_service_latest_sample(&s) && !(s.r_ohm > RTD_SHORT_FAULT_OHM && s.r_ohm < RTD_OPEN_FAULT_OHM)) {
+    if (!rtd_service_latest_sample(&s) || !s.spi_ok || s.fault_status || !isfinite(s.t_c)) {
+        ESP_LOGE(TAG, "POST rtd: no fresh healthy conversion");
+        return false;
+    }
+    if (!(s.r_ohm > RTD_SHORT_FAULT_OHM && s.r_ohm < RTD_OPEN_FAULT_OHM)) {
         ESP_LOGE(TAG, "POST rtd: %.2f ohm outside the guard window", (double)s.r_ohm);
         return false;
     }

@@ -46,7 +46,11 @@ static void test_bay_ntc_matches_the_controller(void)
         float mv = ntc_channel_mv_at(&THERMAL_NTC_BAY, oracle[i].t_c), back = -999.0f;
         printf("  bay %5.1f C: %.1f mV (controller %.1f)\n", oracle[i].t_c, mv, oracle[i].mv);
         assert(NEAR(mv, oracle[i].mv, oracle[i].tol));
-        assert(ntc_channel_temp_c(&THERMAL_NTC_BAY, mv, &back) == NTC_OK && NEAR(back, oracle[i].t_c, 0.05));
+        if (oracle[i].t_c == 0) { /* 2916.5 mV exceeds calibrated ATTEN3 range */
+            assert(ntc_channel_temp_c(&THERMAL_NTC_BAY, mv, &back) == NTC_BELOW_RANGE);
+        } else {
+            assert(ntc_channel_temp_c(&THERMAL_NTC_BAY, mv, &back) == NTC_OK && NEAR(back, oracle[i].t_c, 0.05));
+        }
     }
     /* An open lead pulls the node to v3v3 (3.30 V): never a temperature. */
     float t = 0.0f;
@@ -118,7 +122,12 @@ static void test_semitec_104gt2_conversion(void)
         printf("  coil node %6.1f C = %7.1f mV (tolerance +/- %.2f K)\n", coil[i].t, mv,
                ntc_channel_tol_k(&THERMAL_NTC_COIL, coil[i].t));
         assert(NEAR(mv, coil[i].mv, 0.2));
-        assert(ntc_channel_temp_c(&THERMAL_NTC_COIL, mv, &t) == NTC_OK && NEAR(t, coil[i].t, 0.01));
+        if (coil[i].t == 25.0f) {
+            assert(ntc_channel_temp_c(&THERMAL_NTC_COIL, mv, &t) == NTC_BELOW_RANGE);
+            assert(NEAR(t, 32.17, 0.02));
+        } else {
+            assert(ntc_channel_temp_c(&THERMAL_NTC_COIL, mv, &t) == NTC_OK && NEAR(t, coil[i].t, 0.01));
+        }
     }
     /* Rim (C31): 0.489 V and 7.0 mV/K at 250 C; 200 C 1.008 V; 280 C 0.322 V. */
     float r250 = ntc_channel_mv_at(&THERMAL_NTC_RIM, 250.0f);
@@ -177,6 +186,24 @@ static void test_sink_cr8_divider(void)
     assert(THERMAL_NTC_COIL.adc_gain == 1.0f && THERMAL_NTC_RIM.adc_gain == 1.0f);
 }
 
+static void test_c53_fixture_loads(void)
+{
+    /* Independent divider values at nominal 3.304 V. Fixture levels are not
+     * readings from a fitted assembly. The 10 k loads simulate warm sensors. */
+    const ntc_channel_t *all[] = {&THERMAL_NTC_COIL, &THERMAL_NTC_RIM, &THERMAL_NTC_BAY};
+    float t;
+    for (unsigned i = 0; i < 3; ++i) {
+        assert(ntc_channel_temp_c(all[i], 2899, &t) == NTC_OK);
+        assert(ntc_channel_temp_c(all[i], 2900, &t) == NTC_BELOW_RANGE);
+        assert(ntc_channel_temp_c(all[i], 3004, &t) == NTC_BELOW_RANGE);
+    }
+    assert(ntc_channel_temp_c(&THERMAL_NTC_COIL, 1652, &t) == NTC_OK && NEAR(t, 82.17, 0.02));
+    assert(ntc_channel_temp_c(&THERMAL_NTC_SINK, 1652 * HS_PIN_GAIN, &t) == NTC_OK && NEAR(t, 83.47, 0.02));
+    float mv = 3304.0f * 33 / 43;
+    assert(ntc_channel_temp_c(&THERMAL_NTC_COIL, mv, &t) == NTC_OK && NEAR(t, 50.11, 0.02));
+    assert(ntc_channel_temp_c(&THERMAL_NTC_SINK, mv * HS_PIN_GAIN, &t) == NTC_OK && NEAR(t, 50.97, 0.02));
+}
+
 static void test_coil_sink_open_short_fail_safe(void)
 {
     const ntc_channel_t *ch[] = {&THERMAL_NTC_COIL, &THERMAL_NTC_SINK};
@@ -184,9 +211,11 @@ static void test_coil_sink_open_short_fail_safe(void)
         float t;
         assert(ntc_channel_temp_c(ch[i], 3304.0f, &t) == NTC_OPEN);
         assert(ntc_channel_temp_c(ch[i], ntc_channel_mv_at(ch[i], -20.5f), &t) == NTC_OPEN);
-        /* Colder than the ADC resolves (~15 C): the range floor, never an error or "hot". */
+        /* The attenuated sink and the undivided coil have different usable floors. */
         assert(ntc_channel_temp_c(ch[i], ntc_channel_mv_at(ch[i], -19.0f), &t) == NTC_BELOW_RANGE);
-        assert(t > 10.0f && t < 20.0f && NEAR(t, ntc_channel_range_min_c(ch[i]), 1e-3));
+        assert(NEAR(t, ntc_channel_range_min_c(ch[i]), 1e-3));
+        if (ch[i] == &THERMAL_NTC_COIL) assert(t > 30 && t < 35);
+        else assert(t > 10 && t < 20);
         assert(ntc_channel_temp_c(ch[i], 0.0f, &t) == NTC_SHORT);
         assert(ntc_channel_temp_c(ch[i], ntc_channel_mv_at(ch[i], 201.0f), &t) == NTC_SHORT);
         assert(ntc_channel_temp_c(ch[i], ntc_channel_mv_at(ch[i], 190.0f), &t) == NTC_OK);
@@ -226,11 +255,11 @@ static void test_rim_open_short_and_hot_end(void)
     assert(ntc_channel_temp_c(&THERMAL_NTC_RIM, 1.0f, &t) == NTC_SHORT);
     assert(ntc_channel_temp_c(&THERMAL_NTC_RIM, NAN, &t) == NTC_BAD_ARG);
     /* With 1.00 k on a 100 k part the node is within 3 mV of v3v3 at -20 C, far above the ADC's
-     * 3.1 V: an unplugged J12 reads like a rim below ~73 C. Both are "no rim reading" (thermal_io:
+     * 2.9 V: an unplugged J12 reads like a rim below ~92 C. Both are "no rim reading" (thermal_io:
      * no rim cap; the pan RTD still caps). The rim channel exists for the hot end. */
     float floor_c = ntc_channel_range_min_c(&THERMAL_NTC_RIM);
     printf("  rim resolves from %.1f C up\n", floor_c);
-    assert(floor_c > 65.0f && floor_c < 80.0f);
+    assert(floor_c > 87.0f && floor_c < 97.0f);
     assert(ntc_channel_temp_c(&THERMAL_NTC_RIM, 3290.0f, &t) == NTC_BELOW_RANGE);
     assert(ntc_channel_temp_c(&THERMAL_NTC_RIM, ntc_channel_mv_at(&THERMAL_NTC_RIM, 25.0f), &t) == NTC_BELOW_RANGE);
     /* 240..300 C is well inside the range and away from the short class. */
@@ -770,27 +799,27 @@ static void test_rim_plausibility(void)
     thermal_plaus_init(&p);
     uint32_t t = 0;
     /* Rim cold/open, pan 160 C: 30 s is not enough, > 30 s latches. */
-    for (; t <= RIM_PLAUS_TIME_MS; t += 100) thermal_plaus_update(&p, t, true, 160.0f, true, 60.0f, 80);
+    for (; t <= RIM_PLAUS_TIME_MS; t += 100) thermal_plaus_update(&p, t, true, 160.0f, true, 60.0f, false, 80);
     assert(!p.rim_fault && p.rim_ms == RIM_PLAUS_TIME_MS);
-    thermal_plaus_update(&p, t, true, 160.0f, true, 60.0f, 80);
+    thermal_plaus_update(&p, t, true, 160.0f, true, 60.0f, false, 80);
     assert(p.rim_fault && !p.coil_fault);
     /* Latched: a good rim later does not clear it. */
-    thermal_plaus_update(&p, t + 100, false, 160.0f, true, 60.0f, 80);
+    thermal_plaus_update(&p, t + 100, false, 160.0f, true, 60.0f, false, 80);
     assert(p.rim_fault);
     /* Interruptions restart the 30 s: pan at 150 C (not above), RTD invalid, rim reading. */
     const struct { bool rim; float pan; bool rtd; } brk[] = {{true, 150.0f, true}, {true, 200.0f, false},
                                                             {false, 200.0f, true}};
     for (unsigned k = 0; k < 3; k++) {
         thermal_plaus_init(&p);
-        for (t = 0; t < 20000; t += 100) thermal_plaus_update(&p, t, true, 200.0f, true, 60.0f, 80);
-        thermal_plaus_update(&p, t, brk[k].rim, brk[k].pan, brk[k].rtd, 60.0f, 80);
-        for (t += 100; t < 45000; t += 100) thermal_plaus_update(&p, t, true, 200.0f, true, 60.0f, 80);
+        for (t = 0; t < 20000; t += 100) thermal_plaus_update(&p, t, true, 200.0f, true, 60.0f, false, 80);
+        thermal_plaus_update(&p, t, brk[k].rim, brk[k].pan, brk[k].rtd, 60.0f, false, 80);
+        for (t += 100; t < 45000; t += 100) thermal_plaus_update(&p, t, true, 200.0f, true, 60.0f, false, 80);
         assert(!p.rim_fault);
     }
     /* A long gap between calls (not heating) counts at most THERMAL_PLAUS_MAX_STEP_MS. */
     thermal_plaus_init(&p);
-    thermal_plaus_update(&p, 0, true, 200.0f, true, 60.0f, 80);
-    thermal_plaus_update(&p, 60000, true, 200.0f, true, 60.0f, 80);
+    thermal_plaus_update(&p, 0, true, 200.0f, true, 60.0f, false, 80);
+    thermal_plaus_update(&p, 60000, true, 200.0f, true, 60.0f, false, 80);
     assert(!p.rim_fault && p.rim_ms == THERMAL_PLAUS_MAX_STEP_MS);
 }
 
@@ -799,38 +828,70 @@ static void test_coil_plausibility(void)
     thermal_plaus_t p;
     thermal_plaus_init(&p);
     uint32_t t = 0;
-    /* Coil at 15 C (the ADC floor: cold or open) at 80 % power: > 5 min latches. */
-    for (; t <= COIL_PLAUS_TIME_MS; t += 100) thermal_plaus_update(&p, t, false, 100.0f, true, 15.0f, 80);
+    /* Coil at 15 C (synthetic in-range control) at 80 % power: > 5 min latches. */
+    for (; t <= COIL_PLAUS_TIME_MS; t += 100) thermal_plaus_update(&p, t, false, 100.0f, true, 15.0f, false, 80);
     assert(!p.coil_fault);
-    thermal_plaus_update(&p, t, false, 100.0f, true, 15.0f, 80);
+    thermal_plaus_update(&p, t, false, 100.0f, true, 15.0f, false, 80);
     assert(p.coil_fault && !p.rim_fault);
-    thermal_plaus_update(&p, t + 100, false, 100.0f, true, 90.0f, 80);
+    thermal_plaus_update(&p, t + 100, false, 100.0f, true, 90.0f, false, 80);
     assert(p.coil_fault); /* latched */
     /* Time at <= 50 % power does not count, but does not clear either (cumulative). */
     thermal_plaus_init(&p);
-    for (t = 0; t < 200000; t += 100) thermal_plaus_update(&p, t, false, 100.0f, true, 15.0f, 80);
-    for (; t < 800000; t += 100) thermal_plaus_update(&p, t, false, 100.0f, true, 15.0f, COIL_PLAUS_POWER_PCT);
+    for (t = 0; t < 200000; t += 100) thermal_plaus_update(&p, t, false, 100.0f, true, 15.0f, false, 80);
+    for (; t < 800000; t += 100) thermal_plaus_update(&p, t, false, 100.0f, true, 15.0f, false, COIL_PLAUS_POWER_PCT);
     assert(!p.coil_fault && p.coil_ms == 199900u); /* first call primes (dt 0) */
-    for (; t < 902000; t += 100) thermal_plaus_update(&p, t, false, 100.0f, true, 15.0f, 51);
+    for (; t < 902000; t += 100) thermal_plaus_update(&p, t, false, 100.0f, true, 15.0f, false, 51);
     assert(p.coil_fault);
     /* A reading at or above 25 C restarts it; NaN (the interlock's case) is ignored. */
     thermal_plaus_init(&p);
-    for (t = 0; t < 250000; t += 100) thermal_plaus_update(&p, t, false, 100.0f, true, 20.0f, 100);
-    thermal_plaus_update(&p, t, false, 100.0f, true, COIL_PLAUS_COLD_C, 100);
+    for (t = 0; t < 250000; t += 100) thermal_plaus_update(&p, t, false, 100.0f, true, 20.0f, false, 100);
+    thermal_plaus_update(&p, t, false, 100.0f, true, COIL_PLAUS_COLD_C, false, 100);
     assert(p.coil_ms == 0u);
-    for (t += 100; t < 500000; t += 100) thermal_plaus_update(&p, t, false, 100.0f, true, NAN, 100);
+    for (t += 100; t < 500000; t += 100) thermal_plaus_update(&p, t, false, 100.0f, true, NAN, false, 100);
     assert(!p.coil_fault && p.coil_ms == 0u);
     /* The clamp the fault applies is never above the shipping commissioned ceiling. */
     assert(COIL_SENSOR_FAULT_TANK_MAX_A <= TANK_CEILING_DEFAULT_A);
 }
 
+static void test_clipped_coil_at_ambient(void)
+{
+    thermal_plaus_t p;
+    thermal_plaus_init(&p);
+    const ntc_channel_t *ch = &THERMAL_NTC_COIL;
+    float mv = ntc_channel_mv_at(ch, 25.0f);
+    float t = NAN;
+    ntc_status_t status = ntc_channel_temp_c(ch, mv, &t);
+    assert(status == NTC_BELOW_RANGE && t > COIL_PLAUS_COLD_C);
+    uint32_t now = UINT32_MAX - 100u;
+    for (uint32_t i = 0; i <= COIL_PLAUS_TIME_MS; i += 100u, now += 100u)
+        thermal_plaus_update(&p, now, false, 100, true, t, status == NTC_BELOW_RANGE, 80);
+    assert(!p.coil_fault && p.coil_ms == COIL_PLAUS_TIME_MS);
+    thermal_plaus_update(&p, now, false, 100, true, NAN, false, 80);
+    assert(!p.coil_fault && p.coil_ms == COIL_PLAUS_TIME_MS);
+    thermal_plaus_update(&p, now + 100u, false, 100, true, t, true, 80);
+    assert(p.coil_fault);
+}
+
+static void test_pilot_early_stop(void)
+{
+    assert(PILOT_SINK_STOP_C < OVER_TEMP_THRESHOLD && PILOT_COIL_STOP_C < COIL_FW_TRIP_C);
+    assert(!thermal_pilot_stop_required(79.9f, 149.9f));
+    assert(thermal_pilot_stop_required(80.0f, 50.0f));
+    assert(thermal_pilot_stop_required(50.0f, 150.0f));
+    assert(thermal_pilot_stop_required(NAN, 50.0f));
+    assert(thermal_pilot_stop_required(50.0f, -INFINITY));
+}
+
 int main(void)
 {
+    TEST(test_clipped_coil_at_ambient);
+    TEST(test_pilot_early_stop);
     TEST(test_ntc_round_trip);
     TEST(test_bay_ntc_matches_the_controller);
     TEST(test_vishay_curve_against_rt_table);
     TEST(test_semitec_104gt2_conversion);
     TEST(test_sink_cr8_divider);
+    TEST(test_c53_fixture_loads);
     TEST(test_coil_sink_open_short_fail_safe);
     TEST(test_rim_parameterised);
     TEST(test_rim_open_short_and_hot_end);

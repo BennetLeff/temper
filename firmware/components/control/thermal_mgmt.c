@@ -239,7 +239,8 @@ pan_cap_t pan_cap_evaluate(float pan_rtd_c, bool rtd_valid, float rim_c, bool ri
 void thermal_plaus_init(thermal_plaus_t *p) { memset(p, 0, sizeof *p); }
 
 void thermal_plaus_update(thermal_plaus_t *p, uint32_t now_ms, bool rim_cold_or_open,
-                          float pan_rtd_c, bool rtd_valid, float coil_c, uint8_t power_pct)
+                          float pan_rtd_c, bool rtd_valid, float coil_c, bool coil_cold_or_open,
+                          uint8_t power_pct)
 {
     uint32_t dt = 0;
     if (p->primed) {
@@ -253,14 +254,22 @@ void thermal_plaus_update(thermal_plaus_t *p, uint32_t now_ms, bool rim_cold_or_
     p->rim_ms = rim_cond ? p->rim_ms + dt : 0u;
     if (p->rim_ms > RIM_PLAUS_TIME_MS) p->rim_fault = true;
 
-    if (isfinite(coil_c)) {
-        if (coil_c >= COIL_PLAUS_COLD_C) p->coil_ms = 0u; /* the sensor shows warming */
-        else if (power_pct > COIL_PLAUS_POWER_PCT) p->coil_ms += dt;
+    if (coil_cold_or_open || (isfinite(coil_c) && coil_c < COIL_PLAUS_COLD_C)) {
+        if (power_pct > COIL_PLAUS_POWER_PCT && p->coil_ms <= COIL_PLAUS_TIME_MS)
+            p->coil_ms += dt;
+    } else if (isfinite(coil_c)) {
+        p->coil_ms = 0u; /* only an in-range, warm reading can restart the timer */
     }
     if (p->coil_ms > COIL_PLAUS_TIME_MS) p->coil_fault = true;
 }
 
 /* ---------------------------------------------------------------- fan law */
+bool thermal_pilot_stop_required(float sink_c, float coil_c)
+{
+    return !isfinite(sink_c) || !isfinite(coil_c) ||
+           sink_c >= PILOT_SINK_STOP_C || coil_c >= PILOT_COIL_STOP_C;
+}
+
 void fan_law_init(fan_law_t *f)
 {
     memset(f, 0, sizeof *f);

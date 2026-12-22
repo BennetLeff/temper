@@ -43,7 +43,7 @@ extern "C" {
 
 /* Watchdog */
 #ifndef WATCHDOG_TIMEOUT_MS
-#define WATCHDOG_TIMEOUT_MS     1600    /* TPS3823-33 timeout */
+#define WATCHDOG_TIMEOUT_MS     1600    /* TPS3823A-33 nominal timeout */
 #endif
 
 /* Temperature sensing */

@@ -58,7 +58,7 @@ static tank_freq_reason_t run(const tank_t *k, const tank_freq_cfg_t *c, const t
 /* ------------------------------------------------------------------ trips and caps */
 static void test_trip_derivation(void)
 {
-    /* PLAN section 4: min(2.17 c + 3, 62); 1.05 c on the half RMS; 1.5 c per sample. */
+    /* Includes out-of-range 26/28 A arithmetic cases only. PLAN section 4: min(2.17 c + 3, 62); 1.05 c on the half RMS; 1.5 c per sample. */
     static const struct { float c, peak, rms, crest; } k[] = {
         {17.5f, 40.975f, 18.375f, 26.25f}, {18, 42.06f, 18.9f, 27.0f}, {20, 46.4f, 21.0f, 30.0f},
         {22, 50.74f, 23.1f, 33.0f}, {24, 55.08f, 25.2f, 36.0f}, {26, 59.42f, 27.3f, 39.0f},
@@ -78,7 +78,7 @@ static void test_trip_derivation(void)
         if (k[i].c <= 26) assert(tank_peak_trip_for(k[i].c) - 3.0f >= TANK_PEAK_PER_RMS * k[i].c - 1e-3f);
     }
     /* ... and the 62 A cap binds at 28 A: the loop's peak limit (62 - 3 A) holds the line RMS to
-     * 59 / 2.17 = 27.19 A while the peak estimate is 2.17 x RMS (see test_stop_peak). */
+     * 59 / 2.17 = 27.19 A while the peak estimate is 2.17 x RMS. */
     assert(tank_peak_trip_for(28) - 3.0f < TANK_PEAK_PER_RMS * 28);
     assert(NEAR(tank_peak_trip_for(27.0f), 61.59, 1e-3) && tank_peak_trip_for(30) == 62.0f);
     tests++;
@@ -86,10 +86,11 @@ static void test_trip_derivation(void)
 
 static void test_config_caps(void)
 {
-    assert(tank_ceiling_ok(TANK_CEILING_DEFAULT_A) && tank_ceiling_ok(22) && tank_ceiling_ok(28) && tank_ceiling_ok(10));
-    /* Shipping ceiling 17.5 A (power-stage OPEN-ITEMS S17, hot-copper B3 basis), inside the 10..28 A
+    assert(tank_ceiling_ok(TANK_CEILING_DEFAULT_A) && tank_ceiling_ok(22) && tank_ceiling_ok(24) && tank_ceiling_ok(10));
+    /* Shipping ceiling 17.5 A (power-stage OPEN-ITEMS S17, hot-copper B3 basis), inside the 10..24 A
      * commissioning range; not a whole number of amps. */
     assert(TANK_CEILING_DEFAULT_A == 17.5f && TANK_CEILING_DEFAULT_A < TANK_CEILING_MAX_A);
+    assert(!tank_ceiling_ok(24.01f) && !tank_ceiling_ok(26) && !tank_ceiling_ok(28));
     assert(!tank_ceiling_ok(28.01f) && !tank_ceiling_ok(9.9f) && !tank_ceiling_ok(NAN) && !tank_ceiling_ok(44));
     tank_freq_cfg_t d = tank_freq_default(), c;
     assert(tank_freq_config_ok(&d) && d.f_min_hz == 35000 && d.f_max_hz == 60000 && d.f_res_margin == 1.05f);
@@ -176,7 +177,7 @@ static void test_stop_zvs(void)
     assert(T.f_hz >= 1.05 * f_res(&q20) && T.f_hz <= 1.05 * f_res(&q20) + 30 && T.floor_hz == T.f_hz);
     assert(NEAR(T.f_res_hz, f_res(&q20), 30) && observe(&q20, T.f_hz).tank_rms_a < 22 * 0.98f);
     /* Never below the floor with a generous ceiling either. */
-    lim.ceiling_a = 28;
+    lim.ceiling_a = 24;
     assert(run(&q20, &C, &lim, &T, 100, NULL) == TF_HOLD_FLOOR_ZVS && T.f_hz >= 1.05 * f_res(&q20));
     tests++;
 }
@@ -185,9 +186,9 @@ static void test_stop_rms(void)
 {
     /* Pan R 1.4 ohm: the ceiling binds well above the floor. At the 17.5 A shipping ceiling the
      * no-pan clamp equals the ceiling, so that is the plain RMS stop; above it (commissioned
-     * raises 18 .. 26 A) the pan must be established to reach the ceiling. */
+     * raises 18 .. 24 A) the pan must be established to reach the ceiling. */
     tank_t k = {.L = 55e-6, .C = 0.5e-6, .R = 1.4, .v1 = 108};
-    static const float ceilings[] = {TANK_CEILING_DEFAULT_A, 18, 20, 22, 24, 26};
+    static const float ceilings[] = {TANK_CEILING_DEFAULT_A, 18, 20, 22, 24};
     for (unsigned i = 0; i < sizeof ceilings / sizeof ceilings[0]; i++) {
         const float ceiling = ceilings[i];
         tank_freq_limits_t lim = limits(ceiling);
@@ -210,7 +211,7 @@ static void test_stop_inlet(void)
     /* High-R pan (3.5 ohm): 1238 W of stage power at ~18.8 A (lag ~52 deg), so the 13.5 A inlet
      * hold binds first. */
     tank_t k = {.L = 55e-6, .C = 0.5e-6, .R = 3.5, .v1 = 108};
-    tank_freq_limits_t lim = limits(28);
+    tank_freq_limits_t lim = limits(24);
     tank_freq_reset(&T, &C);
     tank_freq_obs_t o;
     (void)run(&k, &C, &lim, &T, 400, &o);
@@ -222,16 +223,16 @@ static void test_stop_inlet(void)
 
 static void test_stop_peak(void)
 {
-    /* Ceiling 28 A, low-R pan: the peak limit (62 - 3 A) binds at 2.17 x I = 59 A, i.e. 27.2 A
-     * line RMS, before the 28 A RMS limit. A bench-lowered peak trip binds earlier still. */
+    /* A synthetic reduced peak trip must bind before the 24 A ceiling. */
     tank_t k = {.L = 55e-6, .C = 0.5e-6, .R = 1.4, .v1 = 108};
-    tank_freq_limits_t lim = limits(28);
+    tank_freq_limits_t lim = limits(24);
+    lim.peak_trip_a = 52;
     tank_freq_reset(&T, &C);
     tank_freq_obs_t o;
     (void)run(&k, &C, &lim, &T, 400, &o);
     o = observe(&k, T.f_hz);
-    assert(T.pan_present && o.peak_a <= 59.0f * 1.001f && o.peak_a >= 59.0f * 0.93f);
-    assert(o.tank_rms_a < 27.2f && o.tank_rms_a > 25);
+    assert(T.pan_present && o.peak_a <= 49.0f * 1.001f && o.peak_a >= 49.0f * 0.93f);
+    assert(o.tank_rms_a < 22.6f && o.tank_rms_a > 20);
     lim.peak_trip_a = 45;
     tank_freq_reset(&T, &C);
     (void)run(&k, &C, &lim, &T, 400, &o);
@@ -278,11 +279,16 @@ static void test_up_on_violation(void)
 static void test_fault_inputs(void)
 {
     tank_t k = {.L = 55e-6, .C = 0.5e-6, .R = 1.4, .v1 = 108};
-    tank_freq_limits_t lim = limits(26);
+    tank_freq_limits_t lim = limits(24);
     tank_freq_reset(&T, &C);
     (void)run(&k, &C, &lim, &T, 400, NULL);
     assert(T.pan_present && T.f_hz < 45000);
     uint32_t f = T.f_hz;
+    tank_freq_t stale = T;
+    tank_freq_limits_t old = limits(28);
+    tank_freq_obs_t observed = observe(&k, f);
+    assert(tank_freq_step(&stale, &C, &old, &observed) == TF_UP_INVALID);
+    assert(!stale.pan_present && stale.ceiling_eff_a == TANK_CEILING_DEFAULT_A);
     /* Missing CT_ZC: no lag over the half. Steps up, drops the pan (clamp to the 17.5 A default). */
     tank_freq_obs_t o = observe(&k, f);
     o.phase_valid = false;
@@ -340,14 +346,14 @@ static void test_fault_inputs(void)
 /* ------------------------------------------------------------------ no-pan clamp */
 static void test_no_pan_clamp(void)
 {
-    /* Empty coil: R 0.2 ohm, 66.5 uH, Q ~ 55. Configured ceiling 28 A, but no pan is ever
+    /* Empty coil: R 0.2 ohm, 66.5 uH, Q ~ 55. Configured ceiling 24 A, but no pan is ever
      * established, so the loop holds the tank at or below the 17.5 A no-pan clamp. This is the
      * layer under the no-pan stop (test_no_pan_stop): it runs here with the stop off so the clamp
      * is seen on its own over 400 halves (the stop would end the run at half 240). */
     const tank_freq_cfg_t C_on = C;
     C.no_pan_stop = false;
     tank_t empty = {.L = 66.5e-6, .C = 0.5e-6, .R = 0.2, .v1 = 150};
-    tank_freq_limits_t lim = limits(28);
+    tank_freq_limits_t lim = limits(24);
     tank_freq_reset(&T, &C);
     tank_freq_obs_t o;
     for (unsigned n = 0; n < 400; n++) {
@@ -367,7 +373,7 @@ static void test_no_pan_clamp(void)
     tank_t pan = {.L = 55e-6, .C = 0.5e-6, .R = 1.4, .v1 = 108};
     tank_freq_reset(&T, &C);
     (void)run(&pan, &C, &lim, &T, 400, &o);
-    assert(T.pan_present && T.ceiling_eff_a == 28.0f && observe(&pan, T.f_hz).tank_rms_a > 25);
+    assert(T.pan_present && T.ceiling_eff_a == 24.0f && observe(&pan, T.f_hz).tank_rms_a > 22);
     uint32_t f_pan = T.f_hz;
     /* Pan lifted at that frequency: the evidence fails at once, the clamp returns to 17.5 A and the
      * loop retreats; holding above 1.05 x 17.5 A for more than overrun_halves latches. */
@@ -667,7 +673,7 @@ static bool empty_coil_stops(const tank_freq_cfg_t *c)
             for (unsigned e = 0; e < sizeof LAG_ERR_DEG / sizeof LAG_ERR_DEG[0]; e++)
                 for (unsigned ci = 0; ci < 2; ci++) {
                     tank_t np = plant(&NO_PAN, LINES_V[li], BANK_F[k]);
-                    tank_freq_limits_t lim = limits(ci ? 28.0f : TANK_CEILING_DEFAULT_A);
+                    tank_freq_limits_t lim = limits(ci ? 24.0f : TANK_CEILING_DEFAULT_A);
                     tank_freq_reset(&T, c);
                     unsigned n = halves_to_stop(&np, c, &lim, UL858_47_8_HALVES, LAG_ERR_DEG[e]);
                     if (n == 0) return false;
@@ -944,7 +950,7 @@ static void test_start_transient_evidence(void)
 static void test_reset(void)
 {
     tank_t k = {.L = 55e-6, .C = 0.5e-6, .R = 1.4, .v1 = 108};
-    tank_freq_limits_t lim = limits(26);
+    tank_freq_limits_t lim = limits(24);
     tank_freq_reset(&T, &C);
     (void)run(&k, &C, &lim, &T, 400, NULL);
     tank_freq_reset(&T, &C);

@@ -2,10 +2,44 @@
 #include "diag_cmd.h"
 
 #include <stddef.h>
+#include <math.h>
 #include <string.h>
 
 #define DIAG_TOK_MAX   5u  /* "diag" + at most 2 more; a 4th or 5th token makes the line invalid */
 #define DIAG_TOK_CHARS 12u /* longest valid token is "facefan" (7) */
+
+bench_cmd_t bench_parse(const char *line, bool overflow)
+{
+    if (!line || overflow) return BENCH_NONE;
+    if (!strcmp(line, "bench stop")) return BENCH_STOP;
+    if (!strcmp(line, "bench qualify CONFIRM")) return BENCH_QUALIFY;
+    if (!strcmp(line, "bench reset CONFIRM")) return BENCH_RESET;
+    if (!strcmp(line, "bench start 200 CONFIRM")) return BENCH_200MS;
+    if (!strcmp(line, "bench start 2000 CONFIRM")) return BENCH_2S;
+    return BENCH_NONE;
+}
+
+bool bench_cooling_update(bench_cooling_t *s, uint32_t now, uint32_t window,
+                          bool drive_healthy, bool speed_ok)
+{
+    if (!drive_healthy) {
+        *s = (bench_cooling_t){0};
+        return false;
+    }
+    if (!s->tracking || now - s->last_tick > BENCH_COOLING_MAX_AGE_MS) {
+        *s = (bench_cooling_t){.tracking = true, .since = now, .last_tick = now, .window = window};
+        return false;
+    }
+    if (window != s->window) {
+        /* The last start must be on or after the first healthy command.
+         * Subtract from now so a millisecond counter rollover is harmless. */
+        s->proven = window == now && now - s->window <= now - s->since && speed_ok;
+        s->window = window;
+    }
+    s->last_tick = now;
+    if (!speed_ok) s->proven = false;
+    return s->proven;
+}
 
 static bool is_space(char c) { return c == ' ' || c == '\t'; }
 
@@ -135,6 +169,14 @@ const char *diag_gate_name(diag_gate_t g)
 }
 
 /* ---------------------------------------------------------------- override */
+bool diag_cooling_allowed(diag_ovr_t *o, system_state_t state, bool demand, bool fault,
+                          float sink_c, float coil_c)
+{
+    if (state == STATE_IDLE && !demand && !fault && isfinite(sink_c) && isfinite(coil_c)) return true;
+    diag_ovr_release(o);
+    return false;
+}
+
 void diag_ovr_init(diag_ovr_t *o)
 {
     memset(o, 0, sizeof *o);

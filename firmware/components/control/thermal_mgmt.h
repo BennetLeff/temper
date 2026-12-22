@@ -59,9 +59,9 @@ typedef struct {
  * 30..85..100 C gap is interpolated; its error is <= 0.5 K and no trip sits in it. */
 extern const ntc_table_t NTC_TABLE_SEMITEC_104GT2;
 
-/* ESP32-S3 ADC1 at 12 dB attenuation measures 0..~3100 mV (ESP-IDF v5.2 ADC guide, ESP32-S3
- * "ADC_ATTEN_DB_12 ... 0 mV ~ 3100 mV"). A node above this reads as the top of the range. */
-#define THERMAL_ADC_MEAS_MAX_MV 3100.0f
+/* ESP32-S3 datasheet Table 5-6: calibrated ATTEN3 range ends at 2900 mV.
+ * Larger readings cannot establish a temperature, even if ADC codes still change. */
+#define THERMAL_ADC_MEAS_MAX_MV 2900.0f
 
 /* Heatsink channel only (controller C45, CR-8): after the follower the node reaches GPIO6 through
  * 1.00 k / 5.90 k (0.1 %), so the pin is 0.855072 x node (0.854421-0.855722 over tolerance and
@@ -200,10 +200,10 @@ pan_cap_t pan_cap_evaluate(float pan_rtd_c, bool rtd_valid, float rim_c, bool ri
 /* The ESP32-S3 ADC cannot see the node near v3v3, so a cold NTC and an open one read alike
  * (NTC_BELOW_RANGE). Coordinator decision 2026-10-12: resolve it in firmware by plausibility,
  * latched until MCU reset; no hardware change. All values PROVISIONAL (bench-tunable).
- *  - Rim: below its range (cold, < ~70 C, or open) while the pan RTD reads > 150 C for > 30 s ->
+ *  - Rim: below its range (cold, < ~92 C, or open) while the pan RTD reads > 150 C for > 30 s ->
  *    rim-sensor fault: the rim is dropped from the 250 C cap (pan-RTD-only cap) and the user is
  *    told.
- *  - Coil: below 25 C after > 5 min (cumulative) of heating at > 50 % power -> coil-sensor fault:
+ *  - Coil: cold/open or below 25 C after > 5 min cumulative at > 50 % power -> coil-sensor fault:
  *    the tank is clamped to COIL_SENSOR_FAULT_TANK_MAX_A and the blower runs full speed. A true
  *    open is still latched in hardware by the thermal-sense OPEN_REF comparator. */
 #define RIM_PLAUS_PAN_HOT_C          150.0f
@@ -226,10 +226,12 @@ typedef struct {
 
 void thermal_plaus_init(thermal_plaus_t *p);
 /* Call every control tick while heating. rim_cold_or_open: the rim node is NTC_BELOW_RANGE or
- * NTC_OPEN. coil_c: the coil reading (the range floor when below range; NaN is handled by the
- * over-temperature interlock and ignored here). power_pct: the tank power level applied. */
+ * NTC_OPEN. Carry coil_cold_or_open from the same conversion as coil_c. A clipped
+ * reading at the nominal 32 C floor does not prove warming. A missing frame
+ * neither accumulates nor clears coil time. power_pct is the capped request. */
 void thermal_plaus_update(thermal_plaus_t *p, uint32_t now_ms, bool rim_cold_or_open,
-                          float pan_rtd_c, bool rtd_valid, float coil_c, uint8_t power_pct);
+                          float pan_rtd_c, bool rtd_valid, float coil_c, bool coil_cold_or_open,
+                          uint8_t power_pct);
 
 /* ---------------------------------------------------------------- fan law */
 #define FAN_SINK_SETPOINT_C     88.6f
@@ -248,6 +250,14 @@ void thermal_plaus_update(thermal_plaus_t *p, uint32_t now_ms, bool rim_cold_or_
 #define COIL_FW_TRIP_MARGIN_K    5.0f
 #define COIL_FW_TRIP_C          (FAN_COIL_LIMIT_C + FAN_COIL_LIMIT_BAND_K + COIL_FW_TRIP_MARGIN_K)
 #define COIL_FW_RECOVER_C       FAN_COIL_SETPOINT_C
+#define SINK_FW_RECOVER_C       70.0f
+
+/* C53 BENCH only. Stop before the normal hard trips, at the start of the
+ * coil derate band and 10 K above sink recovery. No increase in permissions.
+ * Callers must also check sensor status, sample age and cooling feedback. */
+#define PILOT_SINK_STOP_C      (SINK_FW_RECOVER_C + 10.0f)
+#define PILOT_COIL_STOP_C      FAN_COIL_LIMIT_C
+bool thermal_pilot_stop_required(float sink_c, float coil_c);
 
 typedef struct {
     float setpoint_c;

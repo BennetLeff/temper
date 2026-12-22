@@ -190,6 +190,8 @@ void state_machine_init(void);
  * @brief Update state machine (call periodically)
  */
 void state_machine_update(void);
+/* After the control and power-service pass. One monitor completion grants one edge. */
+void state_machine_control_complete(bool monitor_progress, bool rtd_fresh);
 
 /**
  * @brief Start a cooking profile

@@ -27,10 +27,12 @@ bool diag_console_line(const char *line, bool overflow);
 void diag_console_tick(void);
 /* Control task, after rtd_service_control_tick(). */
 void diag_console_control_tick(void);
+bool bench_pwm_qualified(void);
+bool bench_application_permit(void);
+void bench_control_tick(void);
 
-/* thermal_blower_tick(): true while a blower override holds (gate re-checked here); *on / *duty are then
- * the bench command, which replaces the fan law and the state machine's full-speed floor. */
-bool diag_console_blower_override(bool *on, float *duty);
+/* At the point of use, cancel both fan overrides on any mandatory cooling request. */
+bool diag_console_blower_override(bool *on, float *duty, bool demand, bool fault, float sink, float coil);
 /* Face fan drive for ctrl_board_face_fan_service(): the override's, else EMC2301_DRIVE_FULL. *changed is
  * set (and the flag consumed) when an override started or ended since the last call, so the caller can
  * apply it now instead of at the next 1 s service. */

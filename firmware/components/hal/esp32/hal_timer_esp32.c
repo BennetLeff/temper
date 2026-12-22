@@ -31,15 +31,6 @@ typedef struct {
 
 static timer_instance_t s_timers[MAX_TIMERS];
 
-/* Capture callback storage */
-typedef struct {
-    hal_capture_callback_t callback;
-    void *arg;
-    hal_timer_t timer;
-} capture_context_t;
-
-static capture_context_t s_capture_contexts[MAX_TIMERS];
-
 /* ============================================================================
  * Internal Callback Handler
  * ============================================================================ */

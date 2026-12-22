@@ -1,4 +1,9 @@
-# Native-21 power stage: bench bring-up and commissioning
+# Historical native-21 stage 55 commissioning record
+
+> **HOLD for s57 / C53.** Use [COMMISSIONING-S57.md](COMMISSIONING-S57.md) for
+> the isolated controller. No step or limit below releases the assembled hardware.
+> This archived procedure predates the current firmware and interlock checks.
+> The generated table remains pinned to its original stage 55 inputs.
 
 This procedure takes the integrated SELV controller (`zapote/controller`) and native-21
 (`zapote/power-stage-120v`) from first power to the point where firmware may set
@@ -19,7 +24,7 @@ The firmware pieces are:
 - `n21_hw_esp32.c`: the ESP32-S3 peripheral code.
 - `Kconfig`: the switches and calibration fields.
 
-## Board table (stage 53)
+## Board table (stage 55)
 
 Regenerate with `python3 firmware/tools/commissioning_board_table.py --write` after any change to the board of record or
 its sources, review the diff, and fix every step it affects. Never edit the block by hand.
@@ -120,7 +125,7 @@ Tank ceiling ladder (firmware `tank_freq.h`; floor = round-6 envelope peak + 3 A
 - **Faults latch until MCU reset.** Any input fault, or a stale sample, makes `sample()` return false. `power_service` then forces the pads low and trips; it does not rebind. Hardware trips latch PERMIT independently and need the operator reset.
 - **Isolation.** Every measurement on the HOT side uses isolated or differential probes. Use the isolation transformer for every AC step, and the power analyser in the inlet path. On the home bench a GFCI sits ahead of the isolation transformer, and step 5 adds a dim-bulb tester (`zapote/power-stage-120v/validation-results/08-manufacturing-package/native-21/BRING-UP.md`, the home-lab overview).
 - **Never weaken a check to make a step pass.** If a step needs a lower trip to demonstrate it, lower it in the bench `sdkconfig` only, and restore it before the next step.
-- **Board revision.** Everything here is for stage 53 (board table). Before a board is powered, confirm its fitted parts against B1, B2, B9, B13 and B14 (the bank part and its fit mark) and enter them in the record. A board of any other stage needs its own table, rendered from that board's sources; nothing here transfers. Two known traps on earlier boards: before s50 BIAS_GOOD is high at idle (no option P), so step 2 item 6's check 1 latches `BIAS GOOD STUCK`; before s49 the OCP divider and band differ from B2–B5.
+- **Board revision.** Everything here is for stage 55 (board table). Before a board is powered, confirm its fitted parts against B1, B2, B9, B13 and B14 (the bank part and its fit mark) and enter them in the record. A board of any other stage needs its own table, rendered from that board's sources; nothing here transfers. Two known traps on earlier boards: before s50 BIAS_GOOD is high at idle (no option P), so step 2 item 6's check 1 latches `BIAS GOOD STUCK`; before s49 the OCP divider and band differ from B2–B5.
 - **Bring-up power plan: BR1 out until step 4 passes** (owner decision 2026-10-18). PS2's output + is wired straight to V24_RAW, with no series diode (B18), and back-feeding an unpowered MEAN WELL output is unqualified. BR1 is the only part joining mains (l_filt / n_filt) to the bus (bus_p / hv_ret; B18). So the bring-up boards leave BR1 unfitted (the JLC order deselects it, as RV1), PS2 runs from its own input in steps 2–4, and the owner fits BR1 in step 4b.
   - **Mains is on the HOT input side from step 2:** the inlet, l_filt / n_filt, F2 / J11, the J3 loop and PS2's input. Use isolated or differential probes only, everywhere, and keep the hand-operable mains cut in reach.
   - **Reference:** with BR1 out, the bus and the HOT domain have no galvanic path to mains; in steps 3–4 they float on the isolated DC supply. Tie them to PE at one point, a single labelled lead from hv_ret (the B19 hv_ret lead, which is also the DC supply's negative) to the bench PE stud, in steps 2–4, so the HOT domain sits at PE instead of floating on PS2's and the supply's leakage. Make no other HOT-to-PE or HOT-to-scope-ground connection. **Remove the tie before BR1 is fitted** (step 4b): with BR1 in, hv_ret is at mains potential and the tie is a line-to-earth short.
@@ -161,19 +166,19 @@ The three conditions for `commissioned=true`:
 
 ## Step 1: controller alone (no native-21)
 
-Setup: a bench 15 V, current-limited to 1 A, into the controller's J13 (`V15_BLW`; D9 feeds the logic rail from it), with the blower (J10) unplugged. J4 goes to the breakout with 10 kΩ loads on the PWM lines and J4.1 open.
+Setup: a bench 15 V, initially limited to 0.3 A (the historical 1 A functional setup needs separate qualification), into the controller's J13 (`V15_BLW`; D9 feeds the logic rail from it), with the blower (J10) unplugged. J4 goes to the breakout with 10 kΩ loads on the PWM lines and J4.1 open.
 **Controller revision.** The C49 controller only (ground rules). The bench 15 V goes into J13 and **J4.1 must never see 15 V**: it is GPIO35's input (controller R124 10 k series, controller R123 1 MΩ and C97 1 nF to ground). Confirm before power that the board carries D9 next to J13 and the three parts beside U4 (C49 layout addendum).
 
 1. **Rails:**
    - v3v3 is 3.242–3.367 V.
    - RAIL_OK reads high: TCA9555 P02 (`CTRL_EXP_RAIL_OK_RB`), read from the expander snapshot.
    - BIAS_GOOD_RB (GPIO35, `CTRL_GPIO_BIAS_GOOD_RB`) reads low with J4.1 open (the 1 MΩ pull-down; C49 `bias_good`: open reads low).
-   - SUP_RUN_OK (TCA9555 P14 since R36, DECISIONS C27; read from the expander snapshot) reads high while the WDI (GPIO18) heartbeat runs. It drops within 0.9–1.6 s when the heartbeat stops (halt the control task).
+   - SUP_RUN_OK (TCA9555 P14 since R36, DECISIONS C27; read from the expander snapshot) reads high while the WDI (GPIO18) heartbeat runs. It drops within 0.9–2.5 s when the heartbeat stops (halt the control task).
 2. **Pads low at every boot phase.** Scope all four PWM lines through reset, boot ROM, app start and `n21_hw_start`. Expected: low throughout, with no pulse over 0.8 V (D-25, controller misc checks). Repeat with the MCU held in reset and with it unpowered (10 kΩ pull-downs).
 3. **Interlock with J4.10 open:**
    - BUS_FAULT_RB reads high (10 kΩ pull-up) and PERMIT_RB stays low.
    - `n21_request_interlock_reset(true)` is refused (bus_fault), and the IL_RESET_N scope shows no edge.
-   - Tie J4.10 low on the breakout and request again: one falling edge, and PERMIT_RB goes high.
+   - Tie J4.10 low on the breakout and request again: a successful latch reset clears P10. PERMIT_RB stays low while RUN_EN is low.
    - Lift the tie: PERMIT drops with no firmware action.
 4. **Analog front ends.** These set the VBUS and CT_MON trims (enter them in the record):
    - **VBUS:** drive J4.11–J4.12 differentially with a calibrated source at `k·V`, with k from B11 (D-11). Use 0 V, k × 170 V and k × 198 V (1.417 V and 1.650 V at B11's k).
@@ -343,16 +348,16 @@ At 120 V and the highest power inside the envelope, run 10 min sessions with hea
 Firmware: `components/control/thermal_mgmt.{c,h}` (host-tested by `test/test_thermal_mgmt.c`), glue in `main/thermal_io.c` and `components/hal/esp32/controller_board_esp32.c`. Decisions recorded here (coordinator, 2026-10-12):
 - **Blower duty cap 85 % (firmware side of C28).** Duty 0 = full speed (11.96–12.40 V). 100 % duty gives 5.03–5.78 V, below the Delta blower's 5.5 V floor at a corner, so the firmware never commands more than `BLOWER_PWM_DUTY_MAX` = 0.85 (≥ 6.07 V at every VFB / resistor / v3v3 corner).
 - **Reset / brown-out speed accepted as fail-safe.** GPIO46 floats on its 100 kΩ strap pull-down: 11.0–11.4 V, near full speed.
-- **Rim / coil plausibility (ADC top ~3.1 V: a cold NTC and an open one read alike).** Latched until MCU reset, shown on the display, all PROVISIONAL:
-  - rim below its range (< ~70 °C, or open) while the pan RTD reads > 150 °C for > 30 s → rim-sensor fault; the 250 °C cap runs on the pan RTD alone;
-  - coil below 25 °C after > 5 min (cumulative) at > 50 % power → coil-sensor fault; the tank ceiling is clamped to 17.5 A (`COIL_SENSOR_FAULT_TANK_MAX_A`, never above the shipping ceiling; `n21_set_thermal_tank_limit()`) and the blower runs full speed. A true open coil NTC is still latched by the thermal-sense OPEN_REF comparator.
+- **Rim / coil plausibility (2.9 V calibrated limit, cold and open readings can coincide).** Latched until MCU reset, shown on the display, all PROVISIONAL:
+  - rim below its range (about 92 °C at nominal supply, or open) while the pan RTD reads > 150 °C for > 30 s → rim-sensor fault; the 250 °C cap runs on the pan RTD alone;
+  - coil flagged cold/open or below 25 °C after > 5 min (cumulative) at > 50 % power → coil-sensor fault; the tank ceiling is clamped to 17.5 A (`COIL_SENSOR_FAULT_TANK_MAX_A`, never above the shipping ceiling; `n21_set_thermal_tank_limit()`) and the blower runs full speed. A true open coil NTC is still latched by the thermal-sense OPEN_REF comparator.
 
 Bench (record below):
 1. FG pulses per revolution (`BLOWER_TACH_PULSES_PER_REV`, `config.yaml`): FG frequency against an optical rpm at fixed V_BLOWER.
 2. V_BLOWER at duty 0, at 85 % and with the MCU held in reset; blower start at 85 % from standstill at the PS3 low corner.
 3. Stall: lock the rotor, then unplug J10 and then open FG alone, each while driven: `power_cap_pct` falls to 10 % after > 1 s, then 0 if the sink or coil keeps rising (`BLOWER_STALL_RPM`, `BLOWER_STALL_POWER_CAP_PCT`, `BLOWER_STALL_RISE_K`).
-4. ADC top: the calibrated reading of HS / COIL / RIM with the NTC open and with a 100 kΩ resistor in its place; confirm the ~3.1 V `THERMAL_ADC_MEAS_MAX_MV`.
-5. Plausibility: unplug J12 with the pan above 150 °C (rim fault after 30 s); unplug the coil NTC (hardware OPEN_REF latch) and, separately, replace it with a 100 kΩ resistor (coil fault after 5 min at > 50 %). Tune the four constants from logged cold starts.
+4. Use the isolated controller checks in [the s57 supplement](COMMISSIONING-S57.md). The calibrated ADC ceiling is 2.9 V. Keep the lower heatsink open threshold separate.
+5. Replay the rim and coil plausibility cases with the host thermal management tests. Never substitute an input resistor on an operating power stage.
 
 ## Step 8c: blower supply PS3 inlet current against blower drive (replaces the model constants)
 
@@ -403,7 +408,7 @@ The loop (`tank_freq.h`) starts at F_MAX (60 kHz), steps down 250 Hz per closed 
 
 ## Raising the commissioned tank ceiling (17.5 → 18 → 20 → 22 → 24 A; 26 → 28 A on a B board only)
 
-The stage 53 protection parts are sized for 28 A (stage 15, DECISIONS 10), but the prototype bank stops the ladder at **24 A** (B14), and every step above 17.5 A needs board-face airflow or a cooler bay (gate 0). The firmware ships at **17.5 A** (`TEMPER_POWER_TANK_CEILING_DA=175`). The release basis is the hot-copper B3 thermal model (power-stage OPEN-ITEMS S17: copper loss evaluated at the copper's solved temperature). On board s45 in still air at the worst bay air (61 °C) its binding row, R10's 2512 terminal derating, keeps +1.0 K at 17.5 A and fails by 0.7 K at 18.0 A, so the earlier 18.0 A release (DECISIONS 55 / 56, on 20 °C copper) no longer holds. Evidence: `zapote/power-stage-120v/validation-results/04-board-current-thermal/round5-native21/b3-ratings/hot-copper-2026-10-15/`. On stage 53 the release case (17.5 A) keeps +1.3 K on the same R10 row (`scorecard-native21s53.json` `b3_release_margin_K`); 18 A has not been re-solved on it. The ceiling is one parameter; the RMS trip (1.05 ×), crest guard (1.5 ×) and peak trip (min(2.17 × + 3, 62) A) derive from it and cannot be set above their derived values (`config_ok`); the board table's ceiling ladder lists them per step, with the low-trip floor and the bank stop. With no pan established the loop holds the tank at or below 17.5 A (`TANK_CEILING_DEFAULT_A`) whatever the ceiling.
+The stage 55 protection parts are sized for 28 A (stage 15, DECISIONS 10), but the prototype bank stops the ladder at **24 A** (B14), and every step above 17.5 A needs board-face airflow or a cooler bay (gate 0). The firmware ships at **17.5 A** (`TEMPER_POWER_TANK_CEILING_DA=175`). The release basis is the hot-copper B3 thermal model (power-stage OPEN-ITEMS S17: copper loss evaluated at the copper's solved temperature). On board s45 in still air at the worst bay air (61 °C) its binding row, R10's 2512 terminal derating, keeps +1.0 K at 17.5 A and fails by 0.7 K at 18.0 A, so the earlier 18.0 A release (DECISIONS 55 / 56, on 20 °C copper) no longer holds. Evidence: `zapote/power-stage-120v/validation-results/04-board-current-thermal/round5-native21/b3-ratings/hot-copper-2026-10-15/`. On stage 55 the release case (17.5 A) keeps +1.3 K on the same R10 row (`scorecard-native21s53.json` `b3_release_margin_K`); 18 A has not been re-solved on it. The ceiling is one parameter; the RMS trip (1.05 ×), crest guard (1.5 ×) and peak trip (min(2.17 × + 3, 62) A) derive from it and cannot be set above their derived values (`config_ok`); the board table's ceiling ladder lists them per step, with the low-trip floor and the bank stop. With no pan established the loop holds the tank at or below 17.5 A (`TANK_CEILING_DEFAULT_A`) whatever the ceiling.
 
 At 28 A (a B board only, B14) the 62 A cap binds: with the peak estimate at 2.17 × RMS, the loop's peak limit (59 A) holds the line RMS to **27.2 A** until the bench calibrates the peak ratio (gate 5 below).
 
@@ -412,7 +417,7 @@ At 28 A (a B board only, B14) the 62 A cap binds: with the peak estimate at 2.17
 - Steps 0–9a above passed at 17.5 A, with the record filed.
 - The bench R_on gate-row reading (DECISIONS 55 open item: the R_on power basis, 0.217 W charge split against ~0.17 W simulated), filed.
 - **Fitted bank part, per board** (power-stage DECISIONS 74; OPEN-ITEMS S28; B14). Read the bank-variant fit mark on F.SilkS beside the bank column (C21–C23 / C151 / C152) and the parts' own marking, and enter the fitted part in the record:
-  - **H** = TDK B32643H8104J000 (the stage 53 prototype bank): the ladder **stops at 24 A** (B14).
+  - **H** = TDK B32643H8104J000 (the stage 55 prototype bank): the ladder **stops at 24 A** (B14).
   - **A board marked H, or with no mark ticked, is never commissioned above 24 A**, whatever its other gates show.
   - **B** = TDK B32643B8104J000 (the 28 A part, same 22.5 mm hole): 26 and 28 A stay **bench-gated** like every step (gates 0–7, gate 1 on this part); the mark alone raises nothing, and the firmware ceiling for a B board is set only by the per-step record.
   - A board with the in-stock fallback KNSCHA MMK104J3DF1KN208G2 (27.5 mm hole, stage 51; no tick box) stops at **22 A** (24 A only with the bench gap-flow credit, S25).
@@ -426,7 +431,7 @@ At 28 A (a B board only, B14) the 62 A cap binds: with the peak estimate at 2.17
 1. **Bank hot-spot:** 10 min at N A, a thermocouple on the hottest face of C22 (the hottest interior bank part in B3 on this layout) plus an unpowered same-type dummy (OPEN-ITEMS S25 method). **Pass** on the H bank: ΔT ≤ 20 K × F_T(T_A)² and T_A + ΔT ≤ 125 °C (B14). On a B or KNSCHA board use that part's S25 / S28 criterion.
 2. **Coil:** R_ac ≤ 0.23 Ω at 40 kHz / 100 °C on the fitted coil (DECISIONS 10/12; 0.25 Ω is the acceptance limit but holds only 27.2 A), and winding temperature at N A, full blower, within the enclosure's coil limit; the coil-NTC derating loop stays enabled.
 3. **Switching loss** at 45–50 kHz at N A (basis A vs B): FET Tj ≤ 125 °C with the fitted sink (basis A needs R_SA ≤ 0.233 °C/W at 28 A).
-4. **Measured trip points:** the step 3 CT trip (both polarities) and shunt OCP measurements on this board; the derived firmware peak trip at N (ceiling ladder) must be below the measured CT low trip, and the measured CT and shunt low trips must clear the ladder's floor at N (round-6 envelope peak + 3 A pickup + 2 A, stage-15 PLAN §1 basis A). The 3 A is DECISIONS 9's pickup stack; the stage 53 model of the OCP Kelvin pickup is 4.17 A at 60 kHz (`scorecard-native21s53.json` `ocp_pickup_stack_pan60_A`), so the shunt's measured low trip must also clear the floor + 1.17 A, until gate 5's measured pickup replaces both.
+4. **Measured trip points:** the step 3 CT trip (both polarities) and shunt OCP measurements on this board; the derived firmware peak trip at N (ceiling ladder) must be below the measured CT low trip, and the measured CT and shunt low trips must clear the ladder's floor at N (round-6 envelope peak + 3 A pickup + 2 A, stage-15 PLAN §1 basis A). The 3 A is DECISIONS 9's pickup stack; the stage 55 model of the OCP Kelvin pickup is 4.17 A at 60 kHz (`scorecard-native21s53.json` `ocp_pickup_stack_pan60_A`), so the shunt's measured low trip must also clear the floor + 1.17 A, until gate 5's measured pickup replaces both.
 5. **Coil pickup at U6 INP−INN at 45–55 kHz** at N A (PICKUP.md; closes basis C of stage-15 PLAN §1), and the measured tank peak / half-cycle RMS ratio over the pan set (CT_MON raw max against the current probe). If the measured ratio is below 2.17 the `TANK_PEAK_PER_RMS` constant may be lowered in a reviewed change.
 6. **Hot-copper B3 basis at N** (gate 0) still current for this board revision and enclosure airflow.
 7. **Loop at N:** 50 × 10 min sessions across the pan set: half RMS settles ≤ N, no `N21_FAULT_*` latch, `freq_reason` and peak estimate logged.
@@ -458,7 +463,7 @@ Then one reviewed change sets `CONFIG_TEMPER_POWER_CALIBRATED=y`, enters the mea
 
 | Field | Kconfig | Provisional | Measured | Step |
 |---|---|---|---|---|
-| Board identity: stage, silk board ID, B1 / B2 / B9 / B13 parts | — | stage 53 | | ceiling precondition |
+| Board identity: stage, silk board ID, B1 / B2 / B9 / B13 parts | — | stage 55 | | ceiling precondition |
 | Fitted bank part (bank-fit mark H / B, or none; parts' marking) | — | B14 | | ceiling precondition |
 | VBUS zero offset | `VBUS_OFFSET_UV` | 0 | | 1 |
 | VBUS gain | `VBUS_GAIN_PPM` | 0 (1.0) | | 1, 5 |

@@ -41,7 +41,10 @@ typedef struct {
     /* Power board BIAS_GOOD on J4.1, option P: bias_ok AND PERMIT, reaching VIH at GPIO35
      * bias_rise_us after RUN_EN rises (0.53 ms worst case, c50). */
     bool bias_fitted, bias_ok, bias_stuck_high, bias_read_fail, bias_read_since_rise;
-    bool bench; /* bench sessions wait but never read BIAS_GOOD (PERMIT may be low on purpose) */
+    bool guard_fail;
+    uint64_t cutoff, observed_until;
+    bool expire_on_guard, expire_on_outputs;
+    unsigned capture_us, ct_us;
     uint32_t bias_rise_us;
     uint64_t gate_rise_us;
     unsigned bias_reads, delays;
@@ -53,7 +56,18 @@ static n21_binding_t B;
  * up before the start check (start_check_us after the rise, and BIAS_GOOD read if fitted). */
 static unsigned c39_gate_rise_with_pads_live, c39_pads_released_early;
 
-static uint64_t f_now(void *c) { (void)c; return F.now; }
+static uint64_t f_now(void *c) {
+    (void)c;
+    return F.observed_until > F.now ? F.observed_until : F.now;
+}
+static bool f_guard(void *ctx, uint32_t ms)
+{
+    (void)ctx;
+    if (F.guard_fail && ms) return false;
+    F.cutoff = ms ? F.now + ms * 1000u : 0;
+    if (ms && F.expire_on_guard) F.now = F.cutoff;
+    return true;
+}
 static bool f_program(void *c, const bridge_cycle_t *k) { (void)c; F.programs++; F.programmed = *k; return !F.program_fail; }
 static bool f_update(void *c, const bridge_cycle_t *k)
 {
@@ -79,8 +93,9 @@ static bool f_outputs(void *c, bool live)
 {
     (void)c;
     if (live && !F.pads_live && F.gate &&
-        (F.now - F.gate_rise_us < BIAS_GOOD_PERMIT_RISE_MS * 1000u || (F.bias_fitted && !F.bench && !F.bias_read_since_rise)))
+        (F.now - F.gate_rise_us < BIAS_GOOD_PERMIT_RISE_MS * 1000u || (F.bias_fitted && !F.bias_read_since_rise)))
         c39_pads_released_early++;
+    if (live && F.expire_on_outputs) F.now = F.cutoff;
     if (live) { F.outputs_on++; if (F.outputs_fail) return false; F.pads_live = true; }
     else { F.outputs_off++; F.pads_live = false; } /* low even if reporting failure */
     return !F.outputs_fail;
@@ -116,7 +131,7 @@ static void f_delay(void *c, uint32_t us);
 static bool f_capture(void *c, n21_pwm_capture_t *cap)
 {
     (void)c;
-    cap->t_us = F.now;
+    cap->t_us = F.observed_until = f_now(NULL) + F.capture_us;
     for (unsigned n = 0; n < 4; n++) {
         cap->out[n] = (n21_edge_t){F.programmed.pulse[n].rise, F.programmed.pulse[n].width,
                                    F.programmed.period, F.pads_live};
@@ -194,7 +209,8 @@ static bool f_ct_zc(void *c, uint32_t *zc, uint64_t *t)
     if (F.model_L > 0) (void)model_z(&lag);
     int32_t ticks = (int32_t)lround(lag / 360.0 * (double)p) + 8; /* + vsw delay 100 ns */
     *zc = (uint32_t)((ticks % (int32_t)p + (int32_t)p) % (int32_t)p);
-    *t = F.now - F.ct_zc_age;
+    F.observed_until = f_now(NULL) + F.ct_us;
+    *t = F.observed_until - F.ct_zc_age;
     return !F.ct_zc_fail;
 }
 static size_t f_edges(void *c, uint64_t *t, bool *lv, size_t max)
@@ -213,8 +229,11 @@ static size_t f_edges(void *c, uint64_t *t, bool *lv, size_t max)
     if (!F.line_present) while (F.next_zero + 1000 <= F.now) F.next_zero += 8333;
     return n;
 }
+static bool proof_refused, expire_after_rise;
+static bool f_permit(void) { return !proof_refused && !(expire_after_rise && F.gate); }
 static const n21_hw_ops_t OPS = {
-    .now_us = f_now, .pwm_program = f_program, .pwm_update = f_update, .pwm_outputs = f_outputs,
+    .bench_permit = f_permit,
+    .now_us = f_now, .bench_guard = f_guard, .pwm_program = f_program, .pwm_update = f_update, .pwm_outputs = f_outputs,
     .pwm_capture = f_capture, .run_gate = f_gate, .read_status = f_status, .interlock_reset_pulse = f_reset,
     .read_adc1 = f_adc1, .read_ext_adc = f_ext, .read_ct_zc = f_ct_zc, .line_zc_edges = f_edges,
     .delay_us = f_delay, .read_bias_good = f_bias,
@@ -226,6 +245,7 @@ static const n21_hw_ops_t OPS = {
 static float G_aux;
 static void fake_reset(bool with_gate)
 {
+    proof_refused = expire_after_rise = false;
     G_aux = 0.31f;
     memset(&F, 0, sizeof F);
     F.now = 1000000;
@@ -255,6 +275,8 @@ static n21_config_t commissioned_cfg(void)
     n21_config_t c = n21_config_default();
     c.mode = N21_MODE_COMMISSIONED;
     c.calibrated = true;
+    c.vbus_error_bound_uv = 10000; /* synthetic passing fixture, not a board measurement */
+    c.vbus_trips_verified = true;
     c.freq.f_max_hz = 50000; /* loop start; the fixed 30 deg fake lag (< 45 deg) holds it there */
     return c;
 }
@@ -302,6 +324,8 @@ static void test_scaling(void)
     assert(n21_vbus_from_mv(&cal, 956.178f, &v) == N21_SIG_OK && NEAR(v, 170, 0.05));
     assert(n21_vbus_from_mv(&cal, 1072.857f, &v) == N21_SIG_OK && NEAR(v, 198, 0.05));
     assert(NEAR(1.0 / N21_VBUS_V_PER_V, 239.97, 0.05));   /* 240 V per ADC volt */
+    assert(n21_vbus_from_mv(&cal, 227.0f, &v) == N21_SIG_OK && v == 0);
+    assert(n21_vbus_from_mv(&cal, 226.9f, &v) == N21_SIG_INVALID); /* below -5 V */
     assert(n21_vbus_from_mv(&cal, 99.0f, &v) == N21_SIG_INVALID);      /* D-11 < 100 mV */
     assert(n21_vbus_from_mv(&cal, 1210.0f, &v) == N21_SIG_OVERRANGE);  /* 231 V latch */
     assert(n21_vbus_from_mv(&cal, NAN, &v) == N21_SIG_INVALID);
@@ -603,6 +627,31 @@ static void inj_line_lost(void) { F.line_present = false; }
 static void inj_acq_stop(void) { F.acquiring = false; }
 static void inj_skew(void) { F.capture_skew = true; }
 
+/* The acquisition and control paths can both trip in the same tick. Keep
+ * the first observed reason even when the later trip also forces shutdown. */
+static void test_first_fault_wins(void)
+{
+    for (int adc_first = 0; adc_first <= 1; ++adc_first) {
+        fake_reset(true);
+        n21_config_t c = commissioned_cfg();
+        c.mode = N21_MODE_BENCH;
+        n21_hw_ops_t o = ops();
+        assert(n21_binding_init(&B, &c, &o, NULL) == N21_INIT_BENCH);
+        F.now += 625;
+        if (adc_first) { inj_vbus_over(); n21_acquire_step(&B); }
+        F.permit_stuck_high = true;
+        assert(!n21_bench_start(&B, 50, true));
+        inj_ct_peak();
+        F.now += 625;
+        n21_acquire_step(&B);
+        n21_telemetry_t snapshot;
+        n21_telemetry(&B, &snapshot);
+        assert(snapshot.fault == (adc_first ? N21_FAULT_VBUS_OVERRANGE : N21_FAULT_HW));
+        assert(inhibited());
+    }
+    tests++;
+}
+
 static void test_any_fault_inhibits(void)
 {
     /* want: the binding's latched reason, or NONE where the read-back/stale path (sample() false,
@@ -686,6 +735,16 @@ static void test_reset_rate_limit(void)
     n21_config_t c = n21_config_default();
     n21_hw_ops_t o = ops();
     assert(n21_binding_init(&B, &c, &o, NULL) == N21_INIT_INHIBITED);
+    assert(!n21_request_interlock_reset(&B, true) && !F.resets);
+    c = commissioned_cfg();
+    c.mode = N21_MODE_INHIBITED;
+    assert(n21_binding_init(&B, &c, &o, NULL) == N21_INIT_INHIBITED);
+    F.now += 625; n21_acquire_step(&B);
+    assert(!n21_request_interlock_reset(&B, true) && !F.resets); /* even with qualified VBUS */
+    c.mode = N21_MODE_BENCH;
+    assert(n21_binding_init(&B, &c, &o, NULL) == N21_INIT_BENCH);
+    assert(!n21_request_interlock_reset(&B, true) && !F.resets); /* no acquisition */
+    F.now += 625; n21_acquire_step(&B);
     F.rail_ok = false;                              /* the latch refuses: PERMIT stays low */
     assert(!n21_request_interlock_reset(&B, true) && F.resets == 0);
     F.rail_ok = true;
@@ -694,17 +753,230 @@ static void test_reset_rate_limit(void)
     F.sup_run_ok = true;
     assert(n21_request_interlock_reset(&B, true) && F.resets == 1);
     F.permit = false;
-    F.now += 500000;
+    F.now += 500000; n21_acquire_step(&B);
     assert(!n21_request_interlock_reset(&B, true) && F.resets == 1);   /* < 1 s */
     F.now += 600000;
+    assert(!n21_request_interlock_reset(&B, true) && F.resets == 1); /* stale ADC */
+    n21_acquire_step(&B);
     assert(n21_request_interlock_reset(&B, true) && F.resets == 2);
+    tests++;
+}
+
+/* Use the same publish/take boundary as the ADC task and acquisition callback. */
+static n21_ct_snapshot_t ct_stream;
+
+static bool f_ct_stream(void *ctx, float *vbus, float *ct)
+{
+    return f_adc1(ctx, vbus, ct) && n21_ct_take(&ct_stream, F.now, B.cfg.analog.ct_mon_zero_mv, ct);
+}
+
+static void test_thermal_frame_ranges(void)
+{
+    n21_thermal_frame_t f = {0};
+    assert(isnan(n21_thermal_mean(&f)));
+    n21_thermal_add(&f, 3200, 2535, 2900);
+    n21_thermal_add(&f, 3201, 2536, 2900);
+    assert(n21_thermal_mean(&f) == 2535.5f);
+    /* A 3004 mV sample hidden in two ordinary ones used to read 2691.7 mV. */
+    n21_thermal_add(&f, 3870, 3004, 2900);
+    assert(isnan(n21_thermal_mean(&f)));
+    f = (n21_thermal_frame_t){0};
+    n21_thermal_add(&f, 4095, 3100, 2900);
+    n21_thermal_add(&f, 3730, 2900, 2900);
+    assert(n21_thermal_mean(&f) == 3000);
+    n21_thermal_add(&f, 3729, 2899, 2900);
+    assert(isnan(n21_thermal_mean(&f)));
+    static const struct { uint16_t raw; int mv; } bad[] = {
+        {0, 5}, {4095, 2870}, {3200, 0}, {4096, 3000}, {3310, 2640},
+    };
+    for (unsigned i = 0; i < sizeof bad / sizeof *bad; ++i) {
+        f = (n21_thermal_frame_t){0};
+        float limit = i == 1 ? 2900 : 2638;
+        n21_thermal_add(&f, 2700, 2168, limit);
+        n21_thermal_add(&f, bad[i].raw, bad[i].mv, limit);
+        n21_thermal_add(&f, 2700, 2168, limit);
+        assert(isnan(n21_thermal_mean(&f)));
+    }
+    tests++;
+}
+
+static void test_ct_unread_frames(void)
+{
+    /* At non-nominal zero each competing pair selects opposite polarities
+     * if evaluated around 1650 mV. Only the correct peak exceeds 40.975 A. */
+    static const struct { float zero, peak, later; n21_fault_t fault; } cases[] = {
+        {0, 2350, 1150, N21_FAULT_TANK_PEAK},
+        {0, 950, 2150, N21_FAULT_TANK_PEAK},
+        {1770, 1110, 2290, N21_FAULT_TANK_PEAK},
+        {1480, 2140, 920, N21_FAULT_TANK_PEAK},
+        {2000, 2851, 200, N21_FAULT_TANK_PEAK}, /* absolute high rail wins */
+        {1200, 49, 2400, N21_FAULT_CT_MON},      /* absolute low rail wins */
+        {1650, NAN, 1650, N21_FAULT_CT_MON},
+    };
+    for (unsigned i = 0; i < sizeof cases / sizeof cases[0]; ++i) {
+        fake_reset(true);
+        n21_config_t c = commissioned_cfg();
+        c.mode = N21_MODE_BENCH;
+        c.analog.ct_mon_zero_mv = cases[i].zero;
+        n21_hw_ops_t o = ops();
+        o.read_adc1 = f_ct_stream;
+        assert(n21_binding_init(&B, &c, &o, NULL) == N21_INIT_BENCH);
+        n21_ct_frame_t first = {0}, later = {0};
+        ct_stream = (n21_ct_snapshot_t){0};
+        for (unsigned j = 0; j < 19; j++) n21_ct_add(&first, j == 4 ? cases[i].peak : cases[i].later);
+        n21_ct_add(&later, cases[i].later);
+        n21_ct_publish(&ct_stream, &first, F.now);
+        F.now += 800;
+        n21_ct_publish(&ct_stream, &later, F.now);
+        n21_ct_snapshot_t copy = ct_stream;
+        float mv = 0;
+        assert(n21_ct_take(&copy, F.now, cases[i].zero, &mv));
+        assert(isnan(cases[i].peak) ? isnan(mv) : mv == cases[i].peak);
+        n21_acquire_step(&B);
+        assert(B.fault == cases[i].fault && inhibited());
+        /* A second acquisition before DMA advances uses only the latest frame. */
+        assert(n21_ct_take(&ct_stream, F.now + 625, cases[i].zero, &mv) && mv == cases[i].later);
+    }
+    tests++;
+}
+
+static void test_ct_stale_frames(void)
+{
+    n21_ct_snapshot_t s = {0};
+    n21_ct_frame_t empty = {0}, low = {0}, high = {0}, idle = {0};
+    n21_ct_add(&low, 50);
+    n21_ct_add(&high, 2850);
+    n21_ct_add(&idle, 1650);
+    float mv = 0;
+    assert(!n21_ct_take(&s, 0, 0, &mv));
+    n21_ct_publish(&s, &low, 1000);
+    n21_ct_publish(&s, &high, 1800);
+    /* At either exact rail the calibrated deviation still decides. */
+    n21_ct_snapshot_t copy = s;
+    assert(n21_ct_take(&copy, 1800, 1800, &mv) && mv == 50);
+    assert(n21_ct_take(&s, 1800, 1200, &mv) && mv == 2850);
+    n21_ct_publish(&s, &empty, 2600);
+    n21_ct_publish(&s, &idle, 3400);
+    assert(n21_ct_take(&s, 3400, 0, &mv) && isnan(mv));
+    n21_ct_publish(&s, &high, 4200);
+    assert(!n21_ct_take(&s, 6201, 0, &mv)); /* stale, no drain */
+    n21_ct_publish(&s, &idle, 6300);
+    assert(n21_ct_take(&s, 6300, 0, &mv) && mv == 2850);
+    assert(n21_ct_take(&s, 8300, 0, &mv) && mv == 1650);
+    /* An interruption or unreported gap between fresh frames must be
+     * surfaced once before the original peak can be consumed. */
+    n21_ct_publish(&s, &low, 8300);
+    n21_ct_invalidate(&s);
+    n21_ct_publish(&s, &idle, 9100);
+    assert(!n21_ct_take(&s, 9100, 0, &mv));
+    assert(n21_ct_take(&s, 9200, 0, &mv) && mv == 50);
+    n21_ct_publish(&s, &high, 9900);
+    n21_ct_publish(&s, &idle, 11901);
+    assert(!n21_ct_take(&s, 11901, 0, &mv));
+    assert(n21_ct_take(&s, 11902, 0, &mv) && mv == 2850);
+    assert(!n21_ct_take(&s, 11900, 0, &mv)); /* clock regression */
+    tests++;
+}
+
+static void test_vbus_single_sample(void)
+{
+    /* A 64-result DMA frame normally has about 19 VBUS slots. Either fault
+     * below would be hidden by a frame mean. Publish a clean frame before
+     * acquisition to cover a delayed consumer, then another good acquisition
+     * before the control tick. */
+    n21_vbus_frame_t normal = {0};
+    for (int i = 0; i < 19; ++i) n21_vbus_add(&normal, 956);
+    n21_vbus_snapshot_t snap = {0};
+    n21_vbus_publish(&snap, &normal);
+    assert(n21_vbus_take(&snap) == 956);
+    n21_vbus_frame_t empty = {0};
+    n21_vbus_publish(&snap, &empty);
+    assert(isnan(n21_vbus_take(&snap)));
+    const float bad[] = {99, NAN, 1210};
+    for (unsigned j = 0; j < sizeof bad / sizeof bad[0]; ++j) {
+        fake_reset(true);
+        n21_config_t c = commissioned_cfg();
+        c.mode = N21_MODE_BENCH;
+        n21_hw_ops_t o = ops();
+        assert(n21_binding_init(&B, &c, &o, NULL) == N21_INIT_BENCH);
+        F.now += 625; n21_acquire_step(&B);
+        assert(n21_bench_start(&B, 50, true) && F.gate);
+        n21_vbus_frame_t frame = {0};
+        for (int i = 0; i < 19; ++i) n21_vbus_add(&frame, i == 3 ? bad[j] : 956);
+        n21_vbus_publish(&snap, &frame);
+        n21_vbus_publish(&snap, &normal);
+        F.vbus_force_mv = n21_vbus_take(&snap);
+        assert(isnan(bad[j]) ? isnan(F.vbus_force_mv) : F.vbus_force_mv == bad[j]);
+        F.now += 625; n21_acquire_step(&B);
+        n21_vbus_publish(&snap, &normal);
+        F.vbus_force_mv = n21_vbus_take(&snap);
+        assert(F.vbus_force_mv == 956);
+        F.now += 625; n21_acquire_step(&B);
+        assert(!B.invalid); /* latest sample is valid, previous invalid must still stop */
+        assert(!n21_bench_poll(&B) && inhibited());
+        assert(B.fault == (bad[j] == 1210 ? N21_FAULT_VBUS_OVERRANGE : N21_FAULT_HW));
+    }
+    n21_vbus_frame_t invalid = {0}, over = {0};
+    n21_vbus_add(&invalid, NAN);
+    n21_vbus_add(&over, 1210);
+    n21_vbus_add(&over, 99);
+    n21_vbus_publish(&snap, &invalid);
+    n21_vbus_publish(&snap, &over);
+    n21_vbus_publish(&snap, &invalid);
+    assert(n21_vbus_take(&snap) == 1210); /* trip takes precedence */
+    n21_vbus_frame_t clean = {0};
+    n21_vbus_add(&clean, 250);
+    n21_vbus_add(&clean, 1209);
+    n21_vbus_publish(&snap, &clean);
+    assert(n21_vbus_take(&snap) == 729.5f);
+    tests++;
+}
+
+static void test_vbus_qualification(void)
+{
+    fake_reset(true);
+    n21_hw_ops_t o = ops();
+    power_binding_t pb;
+    n21_config_t c = commissioned_cfg();
+    const n21_config_t defaults = n21_config_default();
+    assert(!n21_vbus_qualified(NULL) && !n21_vbus_qualified(&defaults));
+    assert(!defaults.vbus_trips_verified && defaults.vbus_error_bound_uv == 0);
+    c.vbus_error_bound_uv = 20835; /* floor(5 V * 0.5 * 15.8 / 1895.8 * 1e6) */
+    assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_BIND);
+    c.vbus_error_bound_uv++;
+    assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_NOT_CALIBRATED);
+    c.vbus_error_bound_uv = 20000;
+    c.analog.vbus_gain_trim = 1.1f;
+    assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_NOT_CALIBRATED);
+    c.analog.vbus_gain_trim = 0.01f;
+    assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_NOT_CALIBRATED);
+    c.analog.vbus_gain_trim = 1.0f;
+    c.analog.vbus_offset_mv = NAN;
+    assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_NOT_CALIBRATED);
+    c = commissioned_cfg();
+    c.vbus_trips_verified = false;
+    assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_NOT_CALIBRATED);
+    c.vbus_trips_verified = true;
+    const unsigned rejected[] = {0, 20836, 50000};
+    for (unsigned i = 0; i < sizeof rejected / sizeof rejected[0]; ++i) {
+        c.vbus_error_bound_uv = rejected[i];
+        c.mode = N21_MODE_COMMISSIONED;
+        assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_NOT_CALIBRATED && inhibited());
+        c.mode = N21_MODE_BENCH;
+        assert(n21_binding_init(&B, &c, &o, NULL) == N21_INIT_BENCH);
+        for (int k = 0; k < 4; k++) { F.now += 625; n21_acquire_step(&B); }
+        assert(!n21_bench_start(&B, 50, true) && !F.gate_on_calls && inhibited());
+        F.permit = false;
+        assert(!n21_request_interlock_reset(&B, true) && !F.resets);
+        F.permit = true;
+    }
     tests++;
 }
 
 static void test_bench_session(void)
 {
-    fake_reset(false);                              /* controller as captured */
-    n21_config_t c = n21_config_default();
+    fake_reset(true);                              /* C53 run gate */
+    n21_config_t c = commissioned_cfg();
     c.mode = N21_MODE_BENCH;
     c.freq.f_max_hz = 50000;
     n21_hw_ops_t o = ops();
@@ -729,7 +1001,7 @@ static void test_bench_session(void)
     assert(!n21_bench_poll(&B) && inhibited() && B.fault == N21_FAULT_PWM);
     assert(!n21_bench_start(&B, 100, true));                        /* latched */
     /* Stale acquisition stops it */
-    fake_reset(false);
+    fake_reset(true);
     o = ops();
     assert(n21_binding_init(&B, &c, &o, NULL) == N21_INIT_BENCH);
     F.now += 625; n21_acquire_step(&B);
@@ -773,8 +1045,7 @@ static void test_tank_ceiling_config(void)
     /* Each commissioning step's ceiling binds with its derived trips (PLAN section 4). */
     static const struct { float a, peak, rms; } step[] = {{17.5f, 40.975f, 18.375f}, {18, 42.06f, 18.9f},
                                                           {20, 46.4f, 21.0f},
-                                                          {22, 50.74f, 23.1f}, {24, 55.08f, 25.2f},
-                                                          {26, 59.42f, 27.3f}, {28, 62.0f, 29.4f}};
+                                                          {22, 50.74f, 23.1f}, {24, 55.08f, 25.2f}};
     for (unsigned i = 0; i < sizeof step / sizeof step[0]; i++) {
         n21_config_t c = commissioned_cfg();
         assert(n21_config_set_tank_ceiling(&c, step[i].a));
@@ -783,10 +1054,8 @@ static void test_tank_ceiling_config(void)
         assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_BIND);
     }
     n21_config_t c = commissioned_cfg();
-    assert(n21_config_set_tank_ceiling(&c, 28));
-    c.tank_peak_trip_a = 62;                        /* 28 A: 62 A accepted */
-    assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_BIND);
-    c.tank_peak_trip_a = 65;                        /* above the derived 62 A and the 62.5 A cap */
+    assert(n21_config_set_tank_ceiling(&c, 24));
+    c.tank_peak_trip_a = 62;                        /* stale 28 A trip exceeds the 24 A bound */
     assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_ERROR);
     c.tank_peak_trip_a = 45;                        /* a bench may lower a trip, never raise it */
     c.tank_rms_trip_a = 20;
@@ -802,10 +1071,12 @@ static void test_tank_ceiling_config(void)
     c.tank_crest_guard_a = 27;                      /* > 1.5 x 17.5 A = 26.25 A */
     assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_ERROR);
     c = commissioned_cfg();
-    assert(!n21_config_set_tank_ceiling(&c, 28.5f)); /* above the hardware basis: config made invalid */
+    assert(!n21_config_set_tank_ceiling(&c, 24.01f));
+    assert(!n21_config_set_tank_ceiling(&c, 26));
+    assert(!n21_config_set_tank_ceiling(&c, 28));
     assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_ERROR);
     c = commissioned_cfg();
-    c.limits.tank_limit_a = 30;                     /* bypassing the setter is refused too */
+    c.limits.tank_limit_a = 28;                     /* bypassing the setter is refused too */
     assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_ERROR);
     c = commissioned_cfg();
     c.freq.f_res_margin = 1.0f;                     /* loop config is part of config_ok */
@@ -903,8 +1174,10 @@ static void test_thermal_tank_limit_live(void)
     }
     assert(t.ceiling_eff_a == TANK_CEILING_DEFAULT_A && worst <= TANK_CEILING_DEFAULT_A * 1.005f &&
            worst > TANK_CEILING_DEFAULT_A - 3);
-    /* A clamp above the commissioned ceiling changes nothing; clearing restores 24 A. */
-    assert(n21_set_thermal_tank_limit(&B, true, 26.0f));
+    /* Reject a stale high clamp without cancelling the active derating. */
+    assert(!n21_set_thermal_tank_limit(&B, true, 26.0f));
+    assert(B.thermal_limited && B.thermal_limit_a == TANK_CEILING_DEFAULT_A);
+    assert(n21_set_thermal_tank_limit(&B, true, 24.0f));
     run_ms(200);
     n21_telemetry(&B, &t);
     assert(t.ceiling_eff_a == 24.0f);
@@ -916,13 +1189,13 @@ static void test_thermal_tank_limit_live(void)
 
 static void test_no_pan_clamp_live(void)
 {
-    /* Empty coil (R 0.2 ohm, 66.5 uH, bank at its -10 % corner 0.45 uF): with a 28 A ceiling
+    /* Empty coil (R 0.2 ohm, 66.5 uH, bank at its -10 % corner 0.45 uF): with a 24 A ceiling
      * configured the tank stays <= the 17.5 A no-pan clamp. The clamp is the layer under the
      * no-pan stop (test_no_pan_stop_live), so the stop is off here to see it for 3 s. */
     fake_reset(true);
     F.model_L = 66.5e-6; F.model_C = 0.45e-6; F.model_R = 0.2;
     F.vbus_peak = 190.0f; /* enough drive that the empty coil would pass 22 A at the floor */
-    n21_config_t c = loop_cfg(28);
+    n21_config_t c = loop_cfg(24);
     c.freq.no_pan_stop = false;
     assert(bind_commissioned(c));
     power_set_level(100);
@@ -1479,13 +1752,11 @@ static void test_latch_trip_during_start(void)
     tests++;
 }
 
-/* Bench sessions follow the same order (gate, wait, pads) with a run gate, and never read
- * BIAS_GOOD (they also run with PERMIT low on purpose). */
+/* A powered BENCH session checks bias both before and after the gate rises. */
 static void test_bench_start_order(void)
 {
     fake_reset(true);
-    F.bench = true;
-    n21_config_t c = n21_config_default();
+    n21_config_t c = commissioned_cfg();
     c.mode = N21_MODE_BENCH;
     c.freq.f_max_hz = 50000;
     n21_hw_ops_t o = ops();
@@ -1493,12 +1764,12 @@ static void test_bench_start_order(void)
     for (int k = 0; k < 4; k++) { F.now += 625; n21_acquire_step(&B); }
     uint64_t t0 = F.now;
     assert(n21_bench_start(&B, 50, true) && F.pads_live && F.gate);
-    assert(F.now - t0 >= BIAS_GOOD_PERMIT_RISE_MS * 1000u && F.bias_reads == 0);
+    /* Before and after arming, then before and after pad release. */
+    assert(F.now - t0 >= BIAS_GOOD_PERMIT_RISE_MS * 1000u && F.bias_reads == 4);
     n21_bench_stop(&B);
     assert(inhibited());
     /* PERMIT_RB high with the gate off: refused, latched. */
     fake_reset(true);
-    F.bench = true;
     o = ops();
     assert(n21_binding_init(&B, &c, &o, NULL) == N21_INIT_BENCH);
     for (int k = 0; k < 4; k++) { F.now += 625; n21_acquire_step(&B); }
@@ -1507,8 +1778,120 @@ static void test_bench_start_order(void)
     tests++;
 }
 
+static void test_hardware_capture_clock(void)
+{
+    /* Entire 16-bit timer domain, independently scaled in SI units. */
+    for (uint32_t ticks = 1; ticks <= UINT16_MAX; ticks++) {
+        for (uint32_t periods = 2; periods <= 3; periods++) {
+            uint64_t expected = (1000000ull * ticks * periods + 79999999ull) / 80000000ull;
+            assert(n21_capture_window_us(ticks, periods) == expected + 2u);
+        }
+    }
+    assert(n21_capture_window_us(1600, 3) == 62 && n21_capture_window_us(2286, 2) == 60);
+    assert(n21_capture_phase(200, 1000, 16, 1600, 80000000) == 816);
+    assert(n21_capture_phase(1800, 1000, 16, 1600, 80000000) == 816);
+    assert(n21_capture_phase(UINT32_MAX - 399, 400, 16, 1600, 80000000) == 816);
+    assert(n21_capture_phase(400, UINT32_MAX - 399, 16, 1600, 80000000) == 816);
+    fake_reset(true);
+    F.ct_us = 42; F.capture_us = 62; /* synchronous 50 kHz capture windows */
+    assert(bind_commissioned(commissioned_cfg()));
+    run_ms(100);
+    power_set_level(50);
+    run_ms(200);
+    assert(test_pwm_generation() && F.pads_live && F.gate && !B.fault);
+    F.capture_us = 2001;
+    run_ms(30);
+    assert(inhibited() && !test_pwm_generation());
+    tests++;
+}
+
+static void test_bench_proof(void)
+{
+    n21_config_t c = commissioned_cfg();
+    c.mode = N21_MODE_BENCH;
+    for (int i = 0; i < 5; i++) {
+        fake_reset(true);
+        n21_hw_ops_t o = ops();
+        if (i == 0) o.bench_permit = NULL;
+        if (i == 1) proof_refused = true;
+        if (i == 2) F.bias_stuck_high = true;
+        if (i == 3) F.permit_stuck_high = true;
+        if (i == 4) F.bias_read_fail = true;
+        F.permit = false;
+        assert(n21_binding_init(&B, &c, &o, NULL) == N21_INIT_BENCH);
+        F.now += 625; n21_acquire_step(&B);
+        assert(!n21_request_interlock_reset(&B, true) && F.resets == 0);
+        F.permit = true;
+        assert(!n21_bench_start(&B, 50, true) && !F.gate_on_calls && inhibited());
+    }
+    fake_reset(true);
+    n21_hw_ops_t o = ops();
+    assert(n21_binding_init(&B, &c, &o, NULL) == N21_INIT_BENCH);
+    F.now += 625; n21_acquire_step(&B);
+    expire_after_rise = true;
+    assert(!n21_bench_start(&B, 50, true) && F.gate_on_calls == 1 && !F.outputs_on && inhibited());
+    fake_reset(true);
+    assert(n21_binding_init(&B, &c, &o, NULL) == N21_INIT_BENCH);
+    F.now += 625; n21_acquire_step(&B);
+    assert(n21_bench_start(&B, 50, true));
+    proof_refused = true;
+    assert(!n21_bench_poll(&B) && inhibited());
+    tests++;
+}
+
+static void test_bench_guard(void)
+{
+    n21_config_t c = commissioned_cfg();
+    c.mode = N21_MODE_BENCH;
+    fake_reset(true);
+    n21_hw_ops_t o = ops();
+    assert(n21_binding_init(&B, &c, &o, NULL) == N21_INIT_BENCH);
+    assert(!n21_bench_qualify(&B, false) && !F.gate_on_calls && !F.outputs_on);
+    assert(n21_bench_qualify(&B, true) && !F.gate_on_calls && inhibited());
+    assert(!n21_bench_start(&B, 50, true)); /* no acquisition yet */
+    F.now += 625; n21_acquire_step(&B);
+    F.permit = false;
+    assert(!n21_bench_start(&B, 50, true) && inhibited());
+    F.permit = true;
+    uint64_t start = F.now;
+    assert(n21_bench_start(&B, 50, true) && F.cutoff == start + 50000);
+    /* Model a suspended control task. The asynchronous callback is independent of poll. */
+    F.now += 50000;
+    assert(F.cutoff && F.now >= F.cutoff && n21_bench_cutoff(&B.ops));
+    assert(inhibited() && !n21_bench_poll(&B) && !F.cutoff);
+    for (int i = 0; i < 3; i++) {
+        fake_reset(true);
+        o = ops();
+        assert(n21_binding_init(&B, &c, &o, NULL) == N21_INIT_BENCH);
+        F.now += 625; n21_acquire_step(&B);
+        F.expire_on_guard = i == 0;
+        F.expire_on_outputs = i == 1;
+        if (i == 2) {
+            assert(n21_bench_start(&B, 50, true));
+            F.permit = false;
+            assert(!n21_bench_poll(&B));
+        } else assert(!n21_bench_start(&B, 50, true));
+        assert(inhibited() && !F.cutoff && !B.bench_active && B.fault != N21_FAULT_NONE);
+    }
+    for (int i = 0; i < 4; ++i) {
+        fake_reset(true);
+        o = ops();
+        if (i == 0) o.bench_guard = NULL;
+        if (i == 1) F.guard_fail = true;
+        if (i == 2) F.bias_ok = false;
+        if (i == 3) F.permit_stuck_low = true;
+        assert(n21_binding_init(&B, &c, &o, NULL) == N21_INIT_BENCH);
+        F.now += 625; n21_acquire_step(&B);
+        assert(!n21_bench_start(&B, 50, true) && inhibited() && !F.outputs_on);
+    }
+    tests++;
+}
+
 int main(void)
 {
+    test_hardware_capture_clock();
+    test_bench_guard();
+    test_bench_proof();
     test_scaling();
     test_mcp3202();
     test_cos_phi();
@@ -1516,9 +1899,15 @@ int main(void)
     test_feedback();
     test_default_is_inhibited();
     test_runs_and_reports();
+    test_first_fault_wins();
     test_any_fault_inhibits();
     test_pre_arm_and_permit();
     test_reset_rate_limit();
+    test_thermal_frame_ranges();
+    test_ct_unread_frames();
+    test_ct_stale_frames();
+    test_vbus_single_sample();
+    test_vbus_qualification();
     test_bench_session();
     test_hw_failures();
     test_tank_ceiling_config();

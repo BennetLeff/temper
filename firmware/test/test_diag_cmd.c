@@ -354,8 +354,60 @@ static void test_blower_cmd(void)
     assert(on && drive == 1.0f);
 }
 
+static void test_bench_commands(void)
+{
+    assert(bench_parse("bench reset CONFIRM", false) == BENCH_RESET);
+    assert(bench_parse("bench qualify CONFIRM", false) == BENCH_QUALIFY);
+    assert(bench_parse("bench start 200 CONFIRM", false) == BENCH_200MS);
+    assert(bench_parse("bench start 2000 CONFIRM", false) == BENCH_2S);
+    assert(bench_parse("bench stop", false) == BENCH_STOP);
+    assert(bench_parse("bench start 2000 CONFIRM", true) == BENCH_NONE);
+    assert(bench_parse("bench start 2000", false) == BENCH_NONE);
+    assert(bench_parse("bench start 20000 CONFIRM", false) == BENCH_NONE);
+    assert(bench_parse("bench start 200 CONFIRM extra", false) == BENCH_NONE);
+}
+
+static void test_mandatory_cooling(void)
+{
+    for (int i = 0; i < 6; i++) {
+        diag_ovr_t o = {0};
+        assert(diag_ovr_start(&o, 0, 60000, 50, true, STATE_IDLE) == DIAG_GATE_OK);
+        assert(diag_cooling_allowed(&o, STATE_IDLE, false, false, 25, 25) && o.active);
+        system_state_t state = i == 0 ? STATE_FAULT : i == 1 ? STATE_RUNAWAY_FAULT : STATE_IDLE;
+        assert(!diag_cooling_allowed(&o, state, i == 2, i == 3, i == 4 ? NAN : 25, i == 5 ? NAN : 25));
+        assert(!o.active && diag_ovr_check(&o, 60, true, STATE_IDLE) == DIAG_OVR_IDLE);
+    }
+}
+
+static void test_bench_cooling(void)
+{
+    /* A valid cached RPM, even on the first full-speed command, proves nothing. */
+    bench_cooling_t proof = {0};
+    assert(!bench_cooling_update(&proof, 100, 0, true, true));
+    assert(!bench_cooling_update(&proof, 200, 0, true, true));
+    assert(!bench_cooling_update(&proof, 300, 300, true, true)); /* partial */
+    assert(!bench_cooling_update(&proof, 400, 300, true, true));
+    assert(bench_cooling_update(&proof, 600, 600, true, true)); /* full */
+    assert(bench_cooling_update(&proof, 700, 600, true, true));
+    assert(!bench_cooling_update(&proof, 800, 600, false, true)); /* fault */
+    assert(!bench_cooling_update(&proof, 900, 900, true, true));
+    assert(!bench_cooling_update(&proof, 1000, 900, true, true));
+    assert(bench_cooling_update(&proof, 1200, 1200, true, true));
+    assert(!bench_cooling_update(&proof, 1401, 1200, true, true)); /* missed tick */
+    assert(!bench_cooling_update(&proof, 1500, 1500, true, true));
+    assert(!bench_cooling_update(&proof, 1600, 1500, true, true));
+    assert(!bench_cooling_update(&proof, 1800, 1800, true, false)); /* stalled */
+    proof = (bench_cooling_t){0};
+    assert(!bench_cooling_update(&proof, UINT32_MAX - 149u, UINT32_MAX - 149u, true, true));
+    assert(!bench_cooling_update(&proof, 0, UINT32_MAX - 149u, true, true));
+    assert(bench_cooling_update(&proof, 150, 150, true, true));
+}
+
 int main(void)
 {
+    TEST(test_bench_cooling);
+    TEST(test_mandatory_cooling);
+    TEST(test_bench_commands);
     TEST(test_parse_valid);
     TEST(test_parse_whitespace);
     TEST(test_parse_bounds);

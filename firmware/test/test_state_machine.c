@@ -35,6 +35,8 @@ extern void mock_sm_set_pan_temperature(float temp_c);
 extern void state_machine_reset_temp_baseline(void);
 extern void mock_sm_set_heatsink_temperature(float temp_c);
 extern void mock_sm_set_coil_temperature(float temp_c);
+extern void mock_sm_set_ntc_range_flags(bool sink, bool coil);
+extern bool fault_cleared(void);
 extern void mock_sm_set_dc_bus_current(float amps);
 extern void mock_sm_set_power_bus_fault(bool tripped);
 extern void mock_sm_set_power_tank_trip(bool tripped);
@@ -765,11 +767,14 @@ void test_sm_rim_below_range_cool_pan_no_fault(void) {
     TEST_ASSERT_FALSE(mock_sm_get_rim_sensor_fault());
 }
 
-/* Coil reading below 25 C after > 5 min of heating at > 50 % power: coil-sensor fault, latched,
+/* Coil reading clipped after > 5 min of heating at > 50 % power: coil-sensor fault, latched,
  * handed to the thermal glue (tank <= 17.5 A, blower full speed) and shown. */
 void test_sm_coil_sensor_plausibility_fault(void) {
     reach_hot_pan(120.0f);
-    mock_sm_set_coil_temperature(20.0f);
+    float floor_c = ntc_channel_range_min_c(&THERMAL_NTC_COIL);
+    TEST_ASSERT_TRUE(floor_c > COIL_PLAUS_COLD_C);
+    mock_sm_set_coil_temperature(floor_c);
+    mock_sm_set_ntc_range_flags(false, true);
     TEST_ASSERT_TRUE(run_hot_pan(120.0f, 100));
     TEST_ASSERT_TRUE(mock_sm_get_power_level() > COIL_PLAUS_POWER_PCT);
     TEST_ASSERT_TRUE(run_hot_pan(120.0f, 299000));
@@ -1135,6 +1140,15 @@ void test_sm_coil_hard_trip_165(void) {
     state_machine_update();
     TEST_ASSERT_EQUAL(STATE_FAULT, state_machine_get_state());
     TEST_ASSERT_EQUAL(FAULT_OVER_TEMP, state_machine_get_fault());
+    mock_sm_set_heatsink_temperature(50.0f);
+    mock_sm_set_coil_temperature(ntc_channel_range_min_c(&THERMAL_NTC_COIL));
+    mock_sm_set_ntc_range_flags(false, true);
+    TEST_ASSERT_FALSE(fault_cleared());
+    mock_sm_set_ntc_range_flags(true, false);
+    TEST_ASSERT_FALSE(fault_cleared());
+    mock_sm_set_coil_temperature(50.0f);
+    mock_sm_set_ntc_range_flags(false, false);
+    TEST_ASSERT_TRUE(fault_cleared());
     TEST_ASSERT_TRUE(mock_sm_get_trigger_shutdown_count() >= 1);
 }
 
@@ -1953,7 +1967,7 @@ void test_sm_reset_accepted_when_fault_cleared(void) {
  * ============================================================================ */
 
 /**
- * Test: Hardware watchdog is fed on every update
+ * Test: Hardware watchdog waits for the end of a healthy control and monitor pass
  */
 void test_sm_hardware_watchdog_fed(void) {
     setup_test();
@@ -1961,6 +1975,12 @@ void test_sm_hardware_watchdog_fed(void) {
     
     state_machine_update();
     
+    TEST_ASSERT_EQUAL(initial_count, mock_sm_get_watchdog_hw_feed_count());
+    state_machine_control_complete(false, false);
+    state_machine_control_complete(false, true);
+    state_machine_control_complete(true, false);
+    TEST_ASSERT_EQUAL(initial_count, mock_sm_get_watchdog_hw_feed_count());
+    state_machine_control_complete(true, true);
     TEST_ASSERT_EQUAL(initial_count + 1, mock_sm_get_watchdog_hw_feed_count());
 }
 

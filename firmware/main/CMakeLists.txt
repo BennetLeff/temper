@@ -1,6 +1,13 @@
 # Main component CMakeLists.txt
 # Lists source files for the main application component
 
+# Leave the legacy frequency loop out of native-21 images. Any future live
+# dependency on its symbols must fail to link instead of silently running both.
+set(legacy_pll)
+if(NOT CONFIG_TEMPER_POWER_HW_BINDING)
+    set(legacy_pll "../components/control/pll_control.c")
+endif()
+
 idf_component_register(
     SRCS 
         "main.c"
@@ -20,7 +27,7 @@ idf_component_register(
         "../components/control/low_temp_control.c"
         "../components/control/pan_detect.c"
         "../components/control/pid_control.c"
-        "../components/control/pll_control.c"
+        ${legacy_pll}
         "../components/control/profiles.c"
         "../components/control/contact_check.c"
         "../components/control/contact_shift.c"

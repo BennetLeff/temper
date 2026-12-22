@@ -30,7 +30,7 @@
 #define N21_GPIO_CT_MON_ADC    CTRL_GPIO_CT_MON_ADC
 #define N21_GPIO_VBUS_ADC      CTRL_GPIO_VBUS_ADC
 #define N21_ADC1_CH_CT_MON     CTRL_ADC1_CH_CT_MON_ADC   /* ATTEN3 (0-2900 mV) */
-#define N21_ADC1_CH_VBUS       CTRL_ADC1_CH_VBUS_ADC     /* ATTEN2 (0-1600 mV) */
+#define N21_ADC1_CH_VBUS       CTRL_ADC1_CH_VBUS_ADC     /* ATTEN3 (12 dB, requalify VBUS) */
 /* Thermal channels sampled in the same ADC1 pattern (C12, C27); converted by thermal_mgmt. */
 #define N21_ADC1_CH_HS         CTRL_ADC1_CH_HS_ADC
 #define N21_ADC1_CH_COIL       CTRL_ADC1_CH_COIL_ADC

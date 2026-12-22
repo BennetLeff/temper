@@ -143,7 +143,7 @@ void trigger_hardware_shutdown(void);
 bool is_safe_mode_active(void);
 
 /**
- * @brief Initialize external hardware watchdog (TPS3823-33)
+ * @brief Initialize external hardware watchdog (TPS3823A-33)
  * 
  * Configures GPIO for WDI heartbeat output.
  * Must be called during system initialization.
@@ -153,9 +153,9 @@ void watchdog_hardware_init(void);
 /**
  * @brief Feed the external hardware watchdog
  * 
- * Toggles WDI GPIO to reset the TPS3823-33 timer.
- * Must be called at least every 800ms (1.6s timeout / 2).
- * Call from main control loop for maximum safety.
+ * Each two toggles produce one falling edge. Keep the measured falling-edge
+ * interval below the 900 ms minimum timeout. Only a completed control pass
+ * with monitor progress and a fresh, healthy RTD conversion may toggle WDI.
  */
 void watchdog_hardware_feed(void);
 

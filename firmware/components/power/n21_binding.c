@@ -51,17 +51,41 @@ static uint64_t now_us(n21_binding_t *b) { return b->ops.now_us(b->ops.ctx); }
 
 static void latch(n21_binding_t *b, n21_fault_t f)
 {
-    if (b->fault == N21_FAULT_NONE) b->fault = f;
+    unsigned expected = N21_FAULT_NONE;
+    (void)atomic_compare_exchange_strong(&b->fault, &expected, f);
+}
+
+/* ATTEN3 shares the ADC with CT_MON. A plausible reading, CALIBRATED, and
+ * the chip's calibration coefficients cannot establish the assembly error.
+ * A gain below unity must never make a poor raw error bound acceptable. */
+bool n21_vbus_qualified(const n21_config_t *c)
+{
+    if (!c) return false;
+    const float gain = c->analog.vbus_gain_trim; /* 0 means unity */
+    return c->vbus_trips_verified && c->vbus_error_bound_uv > 0 &&
+           isfinite(gain) && (gain == 0 || (gain >= 0.90f && gain <= 1.10f)) &&
+           fabsf(c->analog.vbus_offset_mv) <= 50.0f &&
+           c->vbus_error_bound_uv * fmaxf(1.0f, gain) <=
+               N21_VBUS_ZERO_ERROR_V * N21_VBUS_V_PER_V * 1e6f;
 }
 
 /* RUN_EN. Every change is timestamped (telemetry gate_edge_us): the platform's BIAS_GOOD checks
  * date PERMIT_RB's level from it. */
 static bool gate_set(n21_binding_t *b, bool on)
 {
+    if (on && !n21_vbus_qualified(&b->cfg)) return false;
     bool ok = b->ops.run_gate(b->ops.ctx, on);
     bool level = ok && on; /* a failed "on" is treated as off; a failed "off" too (the caller latches) */
-    if (level != b->gate_on) b->gate_edge_us = now_us(b);
-    b->gate_on = level;
+    if (level != b->gate_on) {
+        /* One control owner. Time the physical change before waiting for the
+         * acquisition mutex, then publish the 64-bit edge and level together
+         * to telemetry. The independent cutoff never takes this mutex. */
+        uint64_t edge = now_us(b);
+        lock(b);
+        b->gate_edge_us = edge;
+        b->gate_on = level;
+        unlock(b);
+    }
     return ok;
 }
 
@@ -294,7 +318,10 @@ void n21_acquire_step(n21_binding_t *b)
     if (isfinite(rms) && rms >= b->cfg.cos_phi_min_current_a && b->pads_live) {
         uint32_t zc = 0;
         uint64_t zt = 0;
-        if (!b->ops.read_ct_zc(b->ops.ctx, &zc, &zt) || zt > now || now - zt > b->cfg.ct_zc_max_age_us)
+        bool captured = b->ops.read_ct_zc(b->ops.ctx, &zc, &zt);
+        uint64_t observed = now_us(b);
+        if (!captured || observed < now || observed - now > b->cfg.ct_zc_max_age_us ||
+            zt > observed || observed - zt > b->cfg.ct_zc_max_age_us)
             latch(b, N21_FAULT_CT_ZC_STALE);
         else if (!n21_cos_phi(&b->phase, zc, &cos_phi, &phi))
             latch(b, N21_FAULT_PHASE);
@@ -312,6 +339,7 @@ void n21_acquire_step(n21_binding_t *b)
         b->half.broken = true;  /* a half with a bad sample never closes */
     }
     b->invalid = invalid;
+    b->invalid_pending |= invalid;
     b->samples++;
     b->last_sample_us = now;
     b->have_sample = true;
@@ -345,6 +373,15 @@ static bool sample_fresh(const n21_binding_t *b, uint64_t now)
     return b->have_sample && now >= b->last_sample_us && now - b->last_sample_us <= b->cfg.sample_max_age_us;
 }
 
+/* Under the binding lock. A good 625 us acquisition cannot erase an invalid
+ * sample before the 10 ms control tick. A still-invalid sample stays invalid. */
+static bool adc_ready(n21_binding_t *b, uint64_t now)
+{
+    bool ok = !b->invalid && !b->invalid_pending && sample_fresh(b, now);
+    b->invalid_pending = false;
+    return ok;
+}
+
 static bool report(n21_binding_t *b, uint64_t now, bool *line, float *v, float *a, float *w)
 {
     if (!n21_line_report(&b->agg, b->pan_model_w, b->cfg.startup_budget_w, v, a, w)) return false;
@@ -360,7 +397,6 @@ static bool sample(void *ctx, uint32_t *now32, bridge_feedback_t *f, bool *line,
     n21_binding_t *b = ctx;
     *line = false;
     uint64_t now = now_us(b);
-    *now32 = (uint32_t)now;
     n21_status_rb_t s;
     if (!status(b, &s)) latch(b, N21_FAULT_HW);
     /* PERMIT high with RUN_EN low: the firmware gate can no longer remove permission (U37 output
@@ -373,7 +409,7 @@ static bool sample(void *ctx, uint32_t *now32, bridge_feedback_t *f, bool *line,
     } else if (!b->armed_line) {
         /* Pre-arm: the adapter has no line record, so power_service never reaches apply and the
          * pads stay low. Readback and invalid-sample conditions only delay arming here. */
-        if (!b->invalid && sample_fresh(b, now) && interlock_healthy(b, &s) && line_ready(b, now)) {
+        if (adc_ready(b, now) && interlock_healthy(b, &s) && line_ready(b, now)) {
             if (!b->pads_live) {
                 /* With the run gate low the drivers stay disabled (hardware gap H1 otherwise,
                  * where init has already refused to bind). */
@@ -386,14 +422,18 @@ static bool sample(void *ctx, uint32_t *now32, bridge_feedback_t *f, bool *line,
             }
             if (ok && report(b, now, line, v, a, w)) b->armed_line = true;
         }
-    } else if (b->invalid || !sample_fresh(b, now) || !interlock_healthy(b, &s)) {
+    } else if (!adc_ready(b, now) || !interlock_healthy(b, &s)) {
         ok = false;
     } else if (now - b->last_report_us >= REPORT_MIN_US) {
         if (!line_ready(b, now) || !report(b, now, line, v, a, w)) ok = false; /* LINE_ZC lost */
     }
     unlock(b);
     capture(b, now, &s, f);
-    b->tm.fault = b->fault;
+    /* Timestamps come from the end of the hardware window. Compare against a later clock
+     * reading, and reject a stalled window even if its completion timestamp looks fresh. */
+    uint64_t observed = now_us(b);
+    *now32 = (uint32_t)observed;
+    if (observed < now || observed - now > b->cfg.capture_age_us) ok = false;
     return ok;
 }
 
@@ -529,6 +569,12 @@ n21_init_t n21_binding_init(n21_binding_t *b, const n21_config_t *c, const n21_h
     if (out) memset(out, 0, sizeof *out);
     if (!b) return N21_INIT_ERROR;
     memset(b, 0, sizeof *b);
+    atomic_init(&b->fault, N21_FAULT_NONE);
+    atomic_init(&b->pads_live, false);
+    atomic_init(&b->gate_on, false);
+    atomic_init(&b->bias_refused, false);
+    atomic_init(&b->bench_active, false);
+    atomic_init(&b->gate_rises, 0);
     if (!ops || !ops->pwm_outputs) return N21_INIT_ERROR;
     b->ops = *ops;
     /* Safe state first, unconditionally. */
@@ -564,7 +610,7 @@ n21_init_t n21_binding_init(n21_binding_t *b, const n21_config_t *c, const n21_h
     };
     if (c->mode == N21_MODE_COMMISSIONED) {
         if (!ops->run_gate) return N21_INIT_NO_RUN_GATE;
-        if (!c->calibrated) return N21_INIT_NOT_CALIBRATED;
+        if (!c->calibrated || !n21_vbus_qualified(c)) return N21_INIT_NOT_CALIBRATED;
         if (!ops->pwm_update) return N21_INIT_ERROR; /* the frequency loop needs live retiming */
     }
     if (!ops->pwm_program(ops->ctx, &b->cycle)) return N21_INIT_ERROR;
@@ -598,7 +644,7 @@ bool n21_set_pan_model(n21_binding_t *b, float w)
 
 bool n21_set_thermal_tank_limit(n21_binding_t *b, bool limited, float a)
 {
-    if (!b || (limited && !(isfinite(a) && a >= TANK_CEILING_MIN_A))) return false;
+    if (!b || (limited && !tank_ceiling_ok(a))) return false;
     lock(b);
     b->thermal_limited = limited;
     b->thermal_limit_a = limited ? a : 0.0f;
@@ -620,12 +666,22 @@ bool n21_set_aux_allowance(n21_binding_t *b, float a)
 
 bool n21_request_interlock_reset(n21_binding_t *b, bool confirmed)
 {
-    if (!b || !b->initialized || !confirmed || b->pads_live || b->gate_on || b->bench_active ||
-        b->fault != N21_FAULT_NONE)
+    if (!b || !b->initialized || b->mode == N21_MODE_INHIBITED || !n21_vbus_qualified(&b->cfg) ||
+        !confirmed || b->pads_live || b->gate_on || b->bench_active)
         return false;
     n21_status_rb_t s;
     if (!status(b, &s) || s.latch_ok || s.bus_fault || !s.rail_ok || !s.sup_run_ok) return false;
+    if (s.permit_rb) { latch(b, N21_FAULT_HW); return false; }
+    if (b->mode == N21_MODE_BENCH) {
+        bool bias = false;
+        if (!b->ops.read_bias_good || !b->ops.read_bias_good(b->ops.ctx, &bias) || bias ||
+            !b->ops.bench_permit || !b->ops.bench_permit()) return false;
+    }
+    lock(b);
     uint64_t now = now_us(b);
+    bool valid = b->fault == N21_FAULT_NONE && adc_ready(b, now);
+    unlock(b);
+    if (!valid) return false;
     if (b->have_reset && now - b->last_reset_us < RESET_MIN_INTERVAL_US) return false;
     b->have_reset = true;
     b->last_reset_us = now;
@@ -657,28 +713,73 @@ void n21_telemetry(n21_binding_t *b, n21_telemetry_t *t)
     unlock(b);
 }
 
+/* BENCH has no bound adapter. POST must still measure real pad timing. Only the control
+ * task calls this, and only after the operator requests the diagnostic with RUN_EN down. */
+bool n21_bench_qualify(n21_binding_t *b, bool confirmed)
+{
+    if (!b || !confirmed || !b->initialized || !b->programmed || b->mode != N21_MODE_BENCH ||
+        b->bench_active || b->gate_on || b->pads_live || b->fault || !b->ops.run_gate ||
+        !b->ops.bench_guard) return false;
+    n21_status_rb_t s;
+    if (!gate_set(b, false) || !status(b, &s) || s.permit_rb) return false;
+    uint64_t start = now_us(b);
+    if (!b->ops.bench_guard(b->ops.ctx, 10)) return false;
+    if (now_us(b) - start > b->cfg.capture_age_us) { n21_bench_stop(b); return false; }
+    b->pads_live = b->ops.pwm_outputs(b->ops.ctx, true);
+    bridge_feedback_t f;
+    capture(b, start, &s, &f);
+    pads_off(b);
+    bool ok = b->ops.bench_guard(b->ops.ctx, 0) && now_us(b) - start <= b->cfg.capture_age_us &&
+              status(b, &s) && !s.permit_rb && n21_capture_matches(&b->cycle, &f);
+    if (!ok) latch(b, N21_FAULT_PWM);
+    return ok && !b->fault;
+}
+
+static bool bench_ready(n21_binding_t *b)
+{
+    if (!b->ops.bench_permit || !b->ops.bench_permit()) return false;
+    n21_status_rb_t s;
+    if (!status(b, &s) || !interlock_healthy(b, &s)) return false;
+    bool bias = false;
+    if (!b->ops.read_bias_good || !b->ops.read_bias_good(b->ops.ctx, &bias) || bias != b->gate_on)
+        return false;
+    lock(b);
+    bool ok = !b->fault && adc_ready(b, now_us(b));
+    unlock(b);
+    return ok;
+}
+
+bool n21_bench_cutoff(const n21_hw_ops_t *ops)
+{
+    bool gate = ops->run_gate(ops->ctx, false);
+    bool pads = ops->pwm_outputs(ops->ctx, false);
+    return gate && pads;
+}
+
 bool n21_bench_start(n21_binding_t *b, uint32_t ms, bool confirmed)
 {
     if (!b || !b->initialized || b->mode != N21_MODE_BENCH || !confirmed || b->bench_active ||
+        b->gate_on || b->pads_live || !b->ops.run_gate || !b->ops.bench_guard ||
+        !n21_vbus_qualified(&b->cfg) ||
         b->fault != N21_FAULT_NONE || !b->programmed || ms == 0 || ms > b->cfg.bench_max_ms)
         return false;
     n21_status_rb_t s;
     if (!status(b, &s)) return false;
-    /* The latch granted with a faulted source means the interlock itself is suspect. */
-    if (s.latch_ok && (s.bus_fault || !s.rail_ok || !s.sup_run_ok)) return false;
-    /* PERMIT high with RUN_EN low: the gate cannot remove permission. */
-    if (!b->gate_on && s.permit_rb) { latch(b, N21_FAULT_HW); return false; }
-    /* C39 order, as in the adapter's start sequence: RUN_EN with the pads low, the wait, then the
-     * pads. No BIAS_GOOD check here: bench sessions also run with PERMIT low on purpose. */
-    if (b->ops.run_gate) {
-        if (!gate_set(b, true)) { pads_off(b); latch(b, N21_FAULT_HW); return false; }
-        if (!wait_since(b, b->gate_edge_us, b->cfg.start_check_us)) {
-            pads_off(b); latch(b, N21_FAULT_HW); return false;
-        }
-    }
-    if (!b->ops.pwm_outputs(b->ops.ctx, true)) { pads_off(b); latch(b, N21_FAULT_HW); return false; }
-    b->pads_live = true;
+    if (s.permit_rb) { latch(b, N21_FAULT_HW); return false; }
+    if (!bench_ready(b)) return false;
+    /* Guard the gate rise itself as well as the pulse. No unbounded start wait or
+     * re-dating the deadline after an interrupted start. */
     b->bench_until_us = now_us(b) + (uint64_t)ms * 1000u;
+    if (!b->ops.bench_guard(b->ops.ctx, ms) || !bench_ready(b) || now_us(b) >= b->bench_until_us ||
+        !gate_set(b, true) || !wait_since(b, b->gate_edge_us, b->cfg.start_check_us) ||
+        !bench_ready(b) || now_us(b) >= b->bench_until_us ||
+        !b->ops.pwm_outputs(b->ops.ctx, true) || !bench_ready(b) ||
+        now_us(b) >= b->bench_until_us) {
+        n21_bench_stop(b);
+        latch(b, N21_FAULT_HW);
+        return false;
+    }
+    b->pads_live = true;
     b->bench_active = true;
     return true;
 }
@@ -687,6 +788,7 @@ void n21_bench_stop(n21_binding_t *b)
 {
     if (!b) return;
     pads_off(b);
+    if (b->ops.bench_guard && !b->ops.bench_guard(b->ops.ctx, 0)) latch(b, N21_FAULT_HW);
     b->bench_active = false;
 }
 
@@ -695,13 +797,15 @@ bool n21_bench_poll(n21_binding_t *b)
     if (!b || !b->bench_active) return false;
     uint64_t now = now_us(b);
     n21_status_rb_t s;
-    bool ok = status(b, &s);
+    if (now >= b->bench_until_us) { n21_bench_stop(b); return false; }
+    bool ok = status(b, &s) && interlock_healthy(b, &s);
     bridge_feedback_t f;
     capture(b, now, &s, &f);
+    if (now_us(b) >= b->bench_until_us) { n21_bench_stop(b); return false; }
     if (!ok) latch(b, N21_FAULT_HW);
     else if (!n21_capture_matches(&b->cycle, &f)) latch(b, N21_FAULT_PWM);
-    bool fault = b->fault != N21_FAULT_NONE || (s.latch_ok && s.bus_fault) || !sample_fresh(b, now);
-    if (fault || now >= b->bench_until_us) {
+    if (now_us(b) - now > b->cfg.capture_age_us || !bench_ready(b)) {
+        latch(b, N21_FAULT_HW);
         n21_bench_stop(b);
         return false;
     }

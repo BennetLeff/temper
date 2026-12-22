@@ -9,13 +9,13 @@ float rms_shadow_lock_metric(float f_hz, uint32_t fs_hz)
     if (!isfinite(f_hz) || f_hz <= 0 || fs_hz == 0) return 1.0f;
     static const struct { double k, w; } term[3] = {{2, 1.0}, {4, 0.3}, {6, 0.1}};
     const double fs = (double)fs_hz, tp = RMS_SHADOW_PATTERN_LEN / fs;
-    const unsigned slots[2] = {RMS_SHADOW_CT_SLOT_A, RMS_SHADOW_CT_SLOT_B};
+    const unsigned slots[] = {RMS_SHADOW_CT_SLOT_A, RMS_SHADOW_CT_SLOT_B, RMS_SHADOW_CT_SLOT_C};
     double re[3] = {0}, im[3] = {0};
     double wsum = 0;
     unsigned n = 0;
     /* The stream is continuous: patterns that began before the window still put samples in it. */
     for (int p = 0; p < (int)(HALF_S / tp) + 3; p++)
-        for (unsigned q = 0; q < 2; q++) {
+        for (unsigned q = 0; q < sizeof slots / sizeof slots[0]; q++) {
             double t = -tp + tp * p + slots[q] / fs;
             if (t < 0 || t >= HALF_S) continue;
             /* The energy under the line envelope: a reading at t counts sin^2(pi t / half). */
