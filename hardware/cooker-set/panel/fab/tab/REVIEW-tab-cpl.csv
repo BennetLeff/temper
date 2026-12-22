@@ -1,0 +1,7 @@
+Designator,Mid X,Mid Y,Layer,Rotation
+C16,232.0000mm,-59.5000mm,Top,90
+J9,208.5126mm,-63.0002mm,Bottom,90
+R24,215.0000mm,-58.9750mm,Bottom,90
+R28,215.0000mm,-55.5750mm,Bottom,90
+U7,214.9500mm,-68.3625mm,Bottom,0
+U8,235.7300mm,-62.9600mm,Top,270
