@@ -3,6 +3,141 @@
   "filename": "box.kicad_pro",
   "version": 3
  },
+ "board": {
+  "design_settings": {
+   "rules": {
+    "min_clearance": 0.127,
+    "min_track_width": 0.2,
+    "min_via_diameter": 0.6,
+    "min_through_hole_diameter": 0.3,
+    "min_via_annular_width": 0.13,
+    "min_hole_clearance": 0.2,
+    "min_hole_to_hole": 0.25,
+    "min_copper_edge_clearance": 0.4,
+    "min_text_height": 1.0,
+    "min_text_thickness": 0.15,
+    "min_silk_clearance": 0.15,
+    "min_resolved_spokes": 1,
+    "solder_mask_to_copper_clearance": 0.0
+   }
+  }
+ },
+ "net_settings": {
+  "classes": [
+   {
+    "name": "Default",
+    "clearance": 0.127,
+    "track_width": 0.2,
+    "via_diameter": 0.6,
+    "via_drill": 0.3,
+    "wire_width": 6,
+    "bus_width": 12
+   },
+   {
+    "name": "Field",
+    "clearance": 0.127,
+    "track_width": 0.2,
+    "via_diameter": 0.6,
+    "via_drill": 0.3,
+    "wire_width": 6,
+    "bus_width": 12,
+    "priority": 0
+   }
+  ],
+  "netclass_patterns": [
+   {
+    "netclass": "Field",
+    "pattern": "/FIELD+"
+   },
+   {
+    "netclass": "Field",
+    "pattern": "/FIELD-"
+   },
+   {
+    "netclass": "Field",
+    "pattern": "/FIELD_IN"
+   },
+   {
+    "netclass": "Field",
+    "pattern": "/COIL_A+"
+   },
+   {
+    "netclass": "Field",
+    "pattern": "/COIL_B+"
+   },
+   {
+    "netclass": "Field",
+    "pattern": "/SINK_A"
+   },
+   {
+    "netclass": "Field",
+    "pattern": "/SINK_B"
+   },
+   {
+    "netclass": "Field",
+    "pattern": "/NC_A"
+   },
+   {
+    "netclass": "Field",
+    "pattern": "/NC_B"
+   },
+   {
+    "netclass": "Field",
+    "pattern": "/K3_ON"
+   },
+   {
+    "netclass": "Field",
+    "pattern": "/K3_CHAIN"
+   },
+   {
+    "netclass": "Field",
+    "pattern": "/K3_LED"
+   },
+   {
+    "netclass": "Field",
+    "pattern": "/BENCH_PLUG"
+   },
+   {
+    "netclass": "Field",
+    "pattern": "/BENCH_LED"
+   },
+   {
+    "netclass": "Field",
+    "pattern": "/TEST_PLUG"
+   },
+   {
+    "netclass": "Field",
+    "pattern": "/TEST_LED"
+   },
+   {
+    "netclass": "Field",
+    "pattern": "/OV_K"
+   },
+   {
+    "netclass": "Field",
+    "pattern": "/OV_LED"
+   },
+   {
+    "netclass": "Field",
+    "pattern": "/OV_REF"
+   },
+   {
+    "netclass": "Field",
+    "pattern": "/UV_K"
+   },
+   {
+    "netclass": "Field",
+    "pattern": "/UV_LED"
+   },
+   {
+    "netclass": "Field",
+    "pattern": "/UV_REF"
+   }
+  ],
+  "meta": {
+   "version": 4
+  }
+ },
  "erc": {
   "rule_severities": {
    "footprint_link_issues": "ignore",

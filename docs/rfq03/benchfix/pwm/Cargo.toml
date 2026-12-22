@@ -1,0 +1,33 @@
+[package]
+name = "bench1-pwm"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[lib]
+name = "wave"
+path = "src/lib.rs"
+
+[[bin]]
+name = "bench1-pwm"
+path = "src/main.rs"
+test = false
+doctest = false
+
+[target.'cfg(target_arch = "arm")'.dependencies]
+cortex-m = "0.7"
+cortex-m-rt = "0.7"
+embedded-hal = "1"
+rp2040-boot2 = "0.3"
+rp2040-hal = { version = "0.12", features = ["rt", "critical-section-impl", "disable-intrinsics"] }
+usb-device = "0.3"
+usbd-serial = "0.2"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+overflow-checks = true

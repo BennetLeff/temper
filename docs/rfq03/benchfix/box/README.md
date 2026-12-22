@@ -1,7 +1,7 @@
 # Command box and external fault latch for Bench 1
 
-**21 December 2026. HOLD: a schematic, not a product.** No circuit board, no PWM source firmware, nothing ordered, built
-or powered. Checked by calculation, simulation and one independent read-through. The mains side still needs a qualified review.
+**21 December 2026. HOLD: designed and laid out, not ordered, built or powered.** Checked by calculation, simulation and
+independent reviews. The mains side still needs a qualified review. The PWM source is in [../pwm](../pwm).
 
 The box sits between the operator and Bench 1's J4, J11 and J12. It passes a command only while two hardware latches
 are set. Any trip clears them, and only the RESET button sets them again. There is no software in it.
@@ -9,10 +9,13 @@ are set. Any trip clears them, and only the RESET button sets them again. There 
 | File | What it is |
 |---|---|
 | [gen.py](gen.py) | The one source of the design. Edit this, not the schematic |
-| [box.kicad_sch](box.kicad_sch), [bom.csv](bom.csv), [relay footprint](temper_box.pretty) | Generated: 262 parts, KiCad 10 |
+| [box.kicad_sch](box.kicad_sch), [bom.csv](bom.csv) | Generated: 262 parts, KiCad 10 |
+| [box.kicad_pcb](box.kicad_pcb), [temper_box.pretty](temper_box.pretty) | The board: 180 × 120 mm, 4 layers, all parts on top |
+| [layout](layout) | How the board is made, and `package.sh` for fabrication and assembly files |
+| [lands.py](lands.py), [jlc-lands.json](jlc-lands.json) | Every footprint against JLCPCB's own record |
 | [sim.rs](sim.rs), [limits.py](limits.py), [pins.py](pins.py) | Event simulation, worst-case limits, connector match, all from KiCad's exported netlist |
 | [faults.tsv](faults.tsv) | Every single fault tried and the trips it hides |
-| [check.sh](check.sh) | `sh check.sh` checks everything, about 30 s; `--write` regenerates |
+| [check.sh](check.sh) | `sh check.sh` checks everything, about 35 s; `--write` regenerates the schematic files |
 
 ## What trips it
 

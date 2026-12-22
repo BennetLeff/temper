@@ -10,6 +10,10 @@ count = {}
 block = ""
 
 
+# Every net that lives on the 24 V field side of the relay and optocouplers.
+FIELD_NETS = "FIELD+ FIELD- FIELD_IN COIL_A+ COIL_B+ SINK_A SINK_B NC_A NC_B K3_ON K3_CHAIN K3_LED BENCH_PLUG BENCH_LED TEST_PLUG TEST_LED OV_K OV_LED OV_REF UV_K UV_LED UV_REF".split()
+
+
 def ref(prefix):
     count[prefix] = count.get(prefix, 0) + 1
     return f"{prefix}{count[prefix]}"
@@ -34,7 +38,7 @@ def res(a, b, value, fp=R0603, mpn=None, tol="1%"):
 
 
 CAPS = {"100p": "GRM1885C1H101JA01D", "1n": "GRM1885C1H102JA01D", "4u7": "GRM31CR71H475KA12L", "3n3": "GRM1885C1H332JA01D", "22n": "GRM188R71H223KA01D",
-        "100n": "GRM188R71H104KA93D", "330n": "GRM188R71E334KA88D", "1u": "GRM188R71E105KA12D",
+        "100n": "GRM188R71H104KA93D", "330n": "TCC0603X7R334K500CT", "1u": "GRM188R71E105KA12D",
         "10u": "GRM21BR61E106KA73L"}
 
 
@@ -140,10 +144,10 @@ def timer(drive, node, r, c, out, invert=False):
 
 
 VREF = "VREF"
-MF = "Connector_Molex:Molex_Micro-Fit_3.0_43045-{}_Vertical"
+MF = "temper_box:Molex_Micro-Fit_3.0_43045-{}_Vertical"
 
 block = "Power and reference"
-conn("24 V box supply", "0430450200", "Connector_Molex:Molex_Micro-Fit_3.0_43045-0200_2x01_P3.00mm_Horizontal", ["24V_IN", GND])
+conn("24 V box supply", "0430450212", MF.format("0212_2x01_P3.00mm"), ["24V_IN", GND])
 add("F", "MF-MSMF030-2", "300 mA PTC", "Fuse:Fuse_1812_4532Metric", [("1", "1", "passive", "24V_IN"), ("2", "2", "passive", "24V_F")])
 diode("24V_F", P24); cap(P24, GND, "4u7"); cap(P24, GND, "4u7")  # 50 V parts on the 24 V rail
 add("PS", "R-78E3.3-0.5", "R-78E3.3-0.5", "Converter_DCDC:Converter_DCDC_RECOM_R-78E-0.5_THT",
@@ -164,19 +168,19 @@ P11 = ["WINDOW_C", GND, "HOLD_A_C", "FIRE_A_C", "HOLD_B_C", "FIRE_B_C", GND, "SE
 conn("to Bench 1 J11", "0430451212", MF.format("1212_2x06_P3.00mm"), P11)
 P12 = [FP, "SINK_A", "NC_A", FP, FM, FP, "SINK_B", "NC_B"]
 conn("to Bench 1 J12", "B8B-XH-A(LF)(SN)", "Connector_JST:JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical", P12)
-conn("Bench 3.3 V supply", "0430450400", "Connector_Molex:Molex_Micro-Fit_3.0_43045-0400_2x02_P3.00mm_Horizontal", ["BOARD_3V3", GND, "BOARD_3V3", GND])
+conn("Bench 3.3 V supply", "0430450412", MF.format("0412_2x02_P3.00mm"), ["BOARD_3V3", GND, "BOARD_3V3", GND])
 OBS = ["VBUS_P", "VBUS_N", "BIAS_GOOD_C", "BUS_FAULT_C", "SENSE_CT", "SENSE_A", "SENSE_B", "SENSE_BUS"]
 for o in OBS:
     res(o, f"OB_{o}", "1k")
-conn("Observation", "PinHeader_2x07", "Connector_PinHeader_2.54mm:PinHeader_2x07_P2.54mm_Vertical",
+conn("Observation", "PZ254V-12-14P", "Connector_PinHeader_2.54mm:PinHeader_2x07_P2.54mm_Vertical",
      [f"OB_{o}" for o in OBS] + ["CT_ZC", "CT_MON", "LINE_ZC", GND, GND, GND])
-conn("PWM source", "PinHeader_1x06", "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical", ["RAW_HA", "RAW_LA", "RAW_HB", "RAW_LB", GND, V])
+conn("PWM source", "PZ254V-11-06P", "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical", ["RAW_HA", "RAW_LA", "RAW_HB", "RAW_LB", GND, V])
 
 block = "24 V field side"
-PH = "Connector_Phoenix_MC:PhoenixContact_MCV_1,5_{0}-G-3.81_1x{0:02d}_P3.81mm_Vertical"
+PH = "temper_box:PhoenixContact_MCV_1,5_{0}-G-3.81_1x{0:02d}_P3.81mm_Vertical"
 conn("FIELD_24 supply", "1803426", PH.format(2), ["FIELD_IN", FM])
 # 1 A fuse; the diode clamps surges and makes a reversed, current-limited supply harmless
-add("F", "0466001.NR", "1 A", "Fuse:Fuse_1206_3216Metric", [("1", "1", "passive", "FIELD_IN"), ("2", "2", "passive", FP)])
+add("F", "0466001.NRHF", "1 A", "Fuse:Fuse_1206_3216Metric", [("1", "1", "passive", "FIELD_IN"), ("2", "2", "passive", FP)])
 add("D", "SMBJ28A", "SMBJ28A", "Diode_SMD:D_SMB", [("1", "K", "passive", FP), ("2", "A", "passive", FM)])
 conn("Contactors K1 K2", "1803484", PH.format(8), ["COIL_A+", "SINK_A", "COIL_B+", "SINK_B", "NC_A", FP, FP, "NC_B"])
 conn("Mode plug", "1803468", PH.format(6), [FP, "K3_ON", "BENCH_PLUG", "TEST_PLUG", FM, "K3_CHAIN"])
@@ -193,7 +197,7 @@ res(FP, "COIL_A+", "100k", R1206); res(FP, "COIL_B+", "100k", R1206)  # defined 
 
 
 def opto(a, k, out):
-    add("U", "VO617A-3", "VO617A-3", "Package_DIP:DIP-4_W7.62mm",
+    add("U", "VO617A-3X017T", "VO617A-3", "Package_DIP:SMDIP-4_W9.53mm",
         [("1", "A", "passive", a), ("2", "K", "passive", k), ("3", "E", "passive", GND), ("4", "C", "passive", out)])
     res(V, out, "10k"); cap(out, GND, "100n")
 
@@ -209,7 +213,7 @@ for tag, top in (("UV", "76.8k"), ("OV", "95.3k")):
 
 block = "Panel"
 TOG = ["WINDOW", "HOLD_A", "FIRE_A", "HOLD_B", "FIRE_B", "PERMIT", "PWM"]
-conn("Panel switches", "PinHeader_2x06", "Connector_PinHeader_2.54mm:PinHeader_2x06_P2.54mm_Vertical",
+conn("Panel switches", "PZ254V-12-12P", "Connector_PinHeader_2.54mm:PinHeader_2x06_P2.54mm_Vertical",
      [V] + [f"SW_{t}" for t in TOG] + ["SW_RESET", "SW_STOP_NC", GND, GND])
 conn("E-stop, two NC contacts", "1803455", PH.format(5), ["RLY+", GND, P24, GND, "ESTOP_NC"])
 for t in TOG + ["RESET", "STOP_NC"]:
@@ -391,7 +395,11 @@ def main(out):
     (out / "box.kicad_sch").write_text(sch)
     (out / "box.kicad_sym").write_text('(kicad_symbol_lib (version 20241209) (generator "kicad_symbol_editor") (generator_version "9.0")\n' + "\n".join(libs.values()) + "\n)\n")
     (out / "sym-lib-table").write_text('(sym_lib_table (version 7) (lib (name "box")(type "KiCad")(uri "${KIPRJMOD}/box.kicad_sym")(options "")(descr "")))\n')
-    (out / "box.kicad_pro").write_text(json.dumps({"meta": {"filename": "box.kicad_pro", "version": 3}, "erc": {"rule_severities": {"footprint_link_issues": "ignore", "lib_symbol_mismatch": "ignore"}}}, indent=1) + "\n")
+    rules = {"min_clearance": 0.127, "min_track_width": 0.2, "min_via_diameter": 0.6, "min_through_hole_diameter": 0.3, "min_via_annular_width": 0.13,
+             "min_hole_clearance": 0.2, "min_hole_to_hole": 0.25, "min_copper_edge_clearance": 0.4, "min_text_height": 1.0, "min_text_thickness": 0.15, "min_silk_clearance": 0.15, "min_resolved_spokes": 1, "solder_mask_to_copper_clearance": 0.0}
+    (out / "box.kicad_dru").write_text('(version 1)\n(rule "field side to box side" (constraint clearance (min 1.5mm)) (condition "A.hasNetclass(\'Field\') && !B.hasNetclass(\'Field\') && B.NetName != \'\'"))\n')
+    klass = {"name": "Default", "clearance": 0.127, "track_width": 0.2, "via_diameter": 0.6, "via_drill": 0.3, "wire_width": 6, "bus_width": 12}
+    (out / "box.kicad_pro").write_text(json.dumps({"meta": {"filename": "box.kicad_pro", "version": 3}, "board": {"design_settings": {"rules": rules}}, "net_settings": {"classes": [klass, {**klass, "name": "Field", "priority": 0}], "netclass_patterns": [{"netclass": "Field", "pattern": "/" + n} for n in FIELD_NETS], "meta": {"version": 4}}, "erc": {"rule_severities": {"footprint_link_issues": "ignore", "lib_symbol_mismatch": "ignore"}}}, indent=1) + "\n")
     # Relay land from Panasonic ASCTB119E p. 2, 4-pole: 10 holes of 1.4 mm, drawn there from below, mirrored here
     xs = (0, 13.97, 19.05, 30.48, 35.56)
     land = {"1": (0, 1), "2": (0, 0), "3": (1, 1), "4": (2, 1), "5": (1, 0), "6": (2, 0), "7": (3, 1), "8": (4, 1), "9": (3, 0), "10": (4, 0)}
@@ -405,7 +413,9 @@ def main(out):
         + box("F.Fab", 0, 0.1) + "\n" + box("F.SilkS", 0.12, 0.12) + "\n" + box("F.CrtYd", 0.5, 0.05) + "\n"
         + "\n".join(f'(pad "{n}" thru_hole {"rect" if n == "1" else "circle"} (at {xs[c]} {row * 10.16:.2f}) (size 2.6 2.6) (drill 1.4) (layers "*.Cu" "*.Mask"))' for n, (c, row) in land.items())
         + "\n)\n")
-    (out / "fp-lib-table").write_text('(fp_lib_table (version 7) (lib (name "temper_box")(type "KiCad")(uri "${KIPRJMOD}/temper_box.pretty")(options "")(descr "")))\n')
+    libs_used = sorted({p[3].split(":")[0] for p in parts} - {"temper_box"})
+    (out / "fp-lib-table").write_text('(fp_lib_table (version 7) (lib (name "temper_box")(type "KiCad")(uri "${KIPRJMOD}/temper_box.pretty")(options "")(descr ""))'
+        + "".join(f'\n(lib (name "{n}")(type "KiCad")(uri "${{KICAD10_FOOTPRINT_DIR}}/{n}.pretty")(options "")(descr ""))' for n in libs_used) + ")\n")
     rows = {}
     for r, mpn, value, fp, *_ in parts:
         rows.setdefault((mpn, value, fp), []).append(r)
