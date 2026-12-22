@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U928
+# Temper RFQ 03 decision log · U27–U929
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -6,7 +6,7 @@
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
 
-**21 December 2026 · [Bench 1 audit corrections](benchfix/README.md) · U898–U928.** Do not build PCB `e1096a63…`: L1 has 25.0 mm between pin rows and the part has 19.5 mm. The [corrected board](benchfix/copper/README.md), PCB `523c889b…`, also moves four regulator capacitors and enlarges tight holes. Limit input to 10 A RMS. Keep orders and power on hold for PS2, U71, the placement preview, the unbuilt [precharge](benchfix/precharge/README.md) and [command box](benchfix/box/README.md), and a qualified safety review.
+**21 December 2026 · [Bench 1 audit corrections](benchfix/README.md) · U898–U929.** Do not build PCB `e1096a63…`: L1 has 25.0 mm between pin rows and the part has 19.5 mm. The [corrected board](benchfix/copper/README.md), PCB `523c889b…`, also moves four regulator capacitors and enlarges tight holes. Limit input to 10 A RMS. Keep orders and power on hold for PS2, U71, the placement preview, the unbuilt [precharge](benchfix/precharge/README.md) and [command box](benchfix/box/README.md), and a qualified safety review.
 
 **21 December 2026 · [Supplier recheck](benchsource/Supply.md) · U895–U897.** Six of eight lines have direct leads. U71 and the buffers have third-party offers requiring traceability and assembly acceptance. Keep the full build on hold. The original BOM, placement file and copper remain unchanged.
 
@@ -1092,6 +1092,7 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U926 · Change the latch chips | A fifth, independent review found no other design error. JLCPCB's stock of SN74LVC74APWR fell from 41 to 3 on 22 December. Two boards need 6. | Use Nexperia 74LVC74APW, C6100, 3,978 in stock. Same pins, drive and supply range; no copper change. Read all stock again when ordering. |
 | U927 · Close gaps in the box's checks | The same review showed that swapped relay transistor pins passed `limits.py`. | It now checks the pins. The bench test measures that Q1 is fully on. Via holes 0.10 mm from pads and no `+` at P8 are accepted. |
 | U928 · Accept both part swaps | The same reviewer checked MMBT5551 and 74LVC74APW and found nothing that blocks the order. MMBT5551 can turn on from about 0.6 V, below the voltage where the logic is specified. A relay click while 3.3 V rises or falls is unlikely but not excluded on paper. | Keep the resistors. Bench test step 2a now looks for it with a scope. If it is seen, fit 470 Ω for R10 and R11. |
+| U929 · Raise the relay's turn-on point | U928 left it to a bench check. It can be fixed in the parts list. | R10 is 330 Ω and R11 390 Ω. The latch output must reach about 1.2 V, not 0.7 V, to pull the relay in. The transistor is driven slightly harder and the latch output carries 12.6 mA at most, of 18. `limits.py` checks both. This replaces U928's 470 Ω. Step 2a stays. |
 
 ## Revision identities
 

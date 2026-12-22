@@ -13,7 +13,7 @@ files="box.kicad_sch box.kicad_sym box.kicad_pro sym-lib-table fp-lib-table box.
 kicad-cli sch erc --severity-all --exit-code-violations -o "$tmp/erc.rpt" "$tmp/box/box.kicad_sch" >/dev/null 2>&1 || { cat "$tmp/erc.rpt"; bad "KiCad ERC"; }
 kicad-cli sch export netlist --format kicadxml -o "$tmp/box.xml" "$tmp/box/box.kicad_sch" >/dev/null 2>&1
 kicad-cli fp export svg -o "$tmp" "$here/temper_box.pretty" >/dev/null 2>&1 || bad "a local footprint does not load"
-python3 -I "$here/limits.py" "$tmp/box.xml" || { bad "limits"; exit 1; }  # a miswired relay driver makes the simulation crawl
+python3 -I "$here/limits.py" "$tmp/box.xml" || { bad "limits"; echo "command box checks FAILED"; exit 1; }  # a miswired relay driver makes the simulation crawl
 . "$rfq/benchfix/bringup/board.conf"
 unzip -q "$rfq/$IO_ZIP" "$NET_MEMBER" -d "$tmp/io"
 python3 -I "$here/pins.py" "$tmp/box.xml" "$tmp/io/$NET_MEMBER" || bad "connector pins"

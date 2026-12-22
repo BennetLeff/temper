@@ -4380,7 +4380,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "330R"
 			(at 0 1.43 180)
 			(layer "F.Fab")
 			(uuid "0a8edb68-e384-415a-8fcf-2acf86bd03c6")
@@ -4425,7 +4425,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-071KL"
+		(property "MPN" "RC0603FR-07330RL"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -17526,7 +17526,7 @@
 				)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "390R"
 			(at 0 1.43 0)
 			(layer "F.Fab")
 			(uuid "87d19edd-4cd0-465f-be78-8e41aeac0c1c")
@@ -17571,7 +17571,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-07100KL"
+		(property "MPN" "RC0603FR-07390RL"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)

@@ -83,6 +83,13 @@ limit("relay transistor voltage at turn-off", (24 + 40.0, 25.2 + 44.2), 0, 0.8 *
 # so it fails: none tried has an on-resistance specified at 3.1 V.
 gain = {"MMBT5551": 50}  # hFE minimum at 50 mA, 5 V
 ib = span(lambda r, p, voh, vbe: (voh - vbe) / r - vbe / p, part("R", "OK2", "RLY_G"), part("R", "RLY_G", "GND"), (2.4, 3.465), (0.6, 1.0))
-limit("relay coil over base current", (13.5e-3 / ib[1], 17.3e-3 / ib[0]), 0, gain.get(q, 0) / 2, "", f"half of {q}'s lowest gain")
+coil = (22.8 / (1600 * 1.1), 25.2 / (1600 * 0.9))  # Panasonic SFS, 24 V: 1600 ohm, 10 %
+limit("relay coil over base current", (coil[0] / ib[1], coil[1] / ib[0]), 0, gain.get(q, 0) / 2, "", f"half of {q}'s lowest gain")
+leds = [r for r, e in ends.items() if r[0] == "R" and "OK2" in e and "RLY_G" not in e]
+assert len(leds) == 1, leds
+load = span(lambda r, p, l, voh, vbe: (voh - vbe) / r + (voh - 1.7) / l, part("R", "OK2", "RLY_G"), part("R", "RLY_G", "GND"), part("R", *ends[leds[0]]), (2.4, 3.465), (0.6, 1.0))
+limit("latch output load", [1e3 * x for x in load], 0, 18, "mA", "2.4 V is guaranteed up to 18 mA")
+on = span(lambda r, p, vbe, b: vbe + r * (vbe / p + b), part("R", "OK2", "RLY_G"), part("R", "RLY_G", "GND"), (0.65, 0.72), (11e-3 / 300, 11e-3 / 100))
+limit("latch output that pulls the relay in", on, 1.15, 2.4, "V", "near the 1.2 V where 74LVC74A is specified; coil needs 11 mA, 25 C")
 print(f"{rows.count(False)} limit(s) failed")
 sys.exit(not all(rows))

@@ -107,7 +107,7 @@ The precharge wait is tested by the K4 fault rows of `../precharge/INTERFACE.md`
 |---|---|
 | KiCad ERC | 0 violations |
 | Pins against Bench 1's netlist | 36 of 36 |
-| Worst-case limits | 14 of 14 pass |
+| Worst-case limits | 16 of 16 pass |
 | Simulated start, stop and 18 trip causes, three tolerance corners | pass |
 | 9,600 random operator and fault actions | no rule broken |
 | Single faults | 977 tried: 436 prevent a start, 410 leave every trip working, 131 hide at least one. **None defeats the E-stop** |
@@ -128,10 +128,12 @@ single vias on the field supply, and connector titles that could be read against
 
 A fourth review found that its 100 V replacement, DMN10H220LQ-7, might not turn on fully. Its highest threshold, 2.5 V, is for 0.25 mA;
 the coil needs 15 mA, and the gate gets as little as 3.1 V. Q1 is now an MMBT5551: 160 V, same pads and pin order, no copper change.
-It needs a gain of 13 at worst and is guaranteed 50. `limits.py` checks its voltage, drive and pins.
+It needs a gain of 11 at worst and is guaranteed 50. `limits.py` checks its voltage, drive and pins.
 
 A fifth review, of the whole changed board, found the same transistor problem and no other design error. JLCPCB was down to 3 of the TI
 latch chip SN74LVC74APWR, and two boards need 6. U37 to U39 are now Nexperia 74LVC74APW: same pins and drive, 3,978 in stock.
+Its check of both new parts found that Q1 could turn on from about 0.7 V, where no logic chip is specified. R10 and R11 are now 330 Ω and
+390 Ω, so the latch output must reach about 1.2 V to pull the relay in. The gates before the latch are rated from 1.65 V, so bench test step 2a still looks.
 
 Left as they are: one 100 nF on the 2.048 V reference, 28 mm from it; the relay transistor's pull-down 26 mm from its gate; 24 V sense
 lines through the logic area; no test points or fiducials; 14 via holes 0.10 mm from

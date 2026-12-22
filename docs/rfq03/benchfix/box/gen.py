@@ -191,7 +191,7 @@ add("K", "SFS3-DC24V", "SFS3-DC24V", "temper_box:Relay_Panasonic_SFS_4pole",
 tvs("RLY+", "RLY-"); tvs("COIL_A+", "SINK_A"); tvs("COIL_B+", "SINK_B"); tvs("K3_CHAIN", FM)
 add("Q", "MMBT5551", "MMBT5551", "Package_TO_SOT_SMD:SOT-23",
     [("1", "B", "input", "RLY_G"), ("2", "E", "passive", GND), ("3", "C", "passive", "RLY-")])
-res("OK2", "RLY_G", "1k"); res("RLY_G", GND, "100k")
+res("OK2", "RLY_G", "330R", mpn="RC0603FR-07330RL"); res("RLY_G", GND, "390R", mpn="RC0603FR-07390RL")  # Q1 stays off until OK2 passes about 1.2 V
 R1206 = "Resistor_SMD:R_1206_3216Metric"
 res(FP, "COIL_A+", "100k", R1206); res(FP, "COIL_B+", "100k", R1206)  # defined coil-pin level with the relay out
 
