@@ -56,7 +56,7 @@ def tvs(a, b):
 
 
 def led(net_a, net_k, color):
-    m = {"red": "LTST-C190KRKT", "green": "LTST-C190KGKT", "amber": "LTST-C190KSKT"}[color]
+    m = {"red": "LTST-C190KRKT", "green": "LTST-C191KGKT", "amber": "LTST-C190KSKT"}[color]
     return add("LED", m, color, "LED_SMD:LED_0603_1608Metric", [("1", "K", "passive", net_k), ("2", "A", "passive", net_a)])
 
 
@@ -147,7 +147,7 @@ VREF = "VREF"
 MF = "temper_box:Molex_Micro-Fit_3.0_43045-{}_Vertical"
 
 block = "Power and reference"
-conn("24 V box supply", "0430450212", MF.format("0212_2x01_P3.00mm"), ["24V_IN", GND])
+conn("24 V IN", "0430450212", MF.format("0212_2x01_P3.00mm"), ["24V_IN", GND])
 add("F", "MF-MSMF030-2", "300 mA PTC", "Fuse:Fuse_1812_4532Metric", [("1", "1", "passive", "24V_IN"), ("2", "2", "passive", "24V_F")])
 diode("24V_F", P24, "1N5819HW-7-F"); cap(P24, GND, "4u7"); cap(P24, GND, "4u7")  # 50 V parts on the 24 V rail
 add("PS", "R-78E3.3-0.5", "R-78E3.3-0.5", "Converter_DCDC:Converter_DCDC_RECOM_R-78E-0.5_THT",
@@ -182,14 +182,14 @@ conn("FIELD_24 supply", "1803426", PH.format(2), ["FIELD_IN", FM])
 # 1 A fuse; the diode clamps surges and makes a reversed, current-limited supply harmless
 add("F", "0466001.NRHF", "1 A", "Fuse:Fuse_1206_3216Metric", [("1", "1", "passive", "FIELD_IN"), ("2", "2", "passive", FP)])
 add("D", "SMBJ28A", "SMBJ28A", "Diode_SMD:D_SMB", [("1", "K", "passive", FP), ("2", "A", "passive", FM)])
-conn("Contactors K1 K2", "1803484", PH.format(8), ["COIL_A+", "SINK_A", "COIL_B+", "SINK_B", "NC_A", FP, FP, "NC_B"])
+conn("Bench 1 K1 K2", "1803484", PH.format(8), ["COIL_A+", "SINK_A", "COIL_B+", "SINK_B", "NC_A", FP, FP, "NC_B"])
 conn("Mode plug", "1803468", PH.format(6), [FP, "K3_ON", "BENCH_PLUG", "TEST_PLUG", FM, "K3_CHAIN"])
 add("K", "SFS3-DC24V", "SFS3-DC24V", "temper_box:Relay_Panasonic_SFS_4pole",
     [("1", "COIL+", "passive", "RLY+"), ("2", "COIL-", "passive", "RLY-"), ("3", "NC1", "passive", P24), ("4", "NC1", "passive", "RLY_NC"),
      ("5", "NO2", "passive", FP), ("6", "NO2", "passive", "COIL_A+"), ("7", "NO3", "passive", FP), ("8", "NO3", "passive", "COIL_B+"),
      ("9", "NO4", "passive", FP), ("10", "NO4", "passive", "K3_CHAIN")])
 tvs("RLY+", "RLY-"); tvs("COIL_A+", "SINK_A"); tvs("COIL_B+", "SINK_B"); tvs("K3_CHAIN", FM)
-add("Q", "BSS138LT1G", "BSS138", "Package_TO_SOT_SMD:SOT-23",
+add("Q", "DMN10H220LQ-7", "DMN10H220LQ", "Package_TO_SOT_SMD:SOT-23",
     [("1", "G", "input", "RLY_G"), ("2", "S", "passive", GND), ("3", "D", "passive", "RLY-")])
 res("OK2", "RLY_G", "1k"); res("RLY_G", GND, "100k")
 R1206 = "Resistor_SMD:R_1206_3216Metric"
@@ -215,7 +215,7 @@ block = "Panel"
 TOG = ["WINDOW", "HOLD_A", "FIRE_A", "HOLD_B", "FIRE_B", "PERMIT", "PWM"]
 conn("Panel switches", "PZ254V-12-12P", "Connector_PinHeader_2.54mm:PinHeader_2x06_P2.54mm_Vertical",
      [V] + [f"SW_{t}" for t in TOG] + ["SW_RESET", "SW_STOP_NC", GND, GND])
-conn("E-stop, two NC contacts", "1803455", PH.format(5), ["RLY+", GND, P24, GND, "ESTOP_NC"])
+conn("E-STOP, 2 NC", "1803455", PH.format(5), ["RLY+", GND, P24, GND, "ESTOP_NC"])
 for t in TOG + ["RESET", "STOP_NC"]:
     res(f"SW_{t}", GND, "10k"); res(f"SW_{t}", f"RC_{t}", "10k"); cap(f"RC_{t}", GND, "1u" if t in TOG else "100n")
     inv(f"RC_{t}", {"RESET": "RST_CLK", "STOP_NC": "STOP"}.get(t, f"{t}_n"))

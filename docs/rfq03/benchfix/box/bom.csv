@@ -17,11 +17,11 @@ MF-MSMF030-2,300 mA PTC,1,F1,Fuse:Fuse_1812_4532Metric
 SFS3-DC24V,SFS3-DC24V,1,K1,temper_box:Relay_Panasonic_SFS_4pole
 LTST-C190KRKT,red,9,LED1 LED2 LED3 LED4 LED5 LED6 LED7 LED8 LED12,LED_SMD:LED_0603_1608Metric
 LTST-C190KSKT,amber,1,LED11,LED_SMD:LED_0603_1608Metric
-LTST-C190KGKT,green,2,LED9 LED10,LED_SMD:LED_0603_1608Metric
-0430450212,24 V box supply,1,P1,temper_box:Molex_Micro-Fit_3.0_43045-0212_2x01_P3.00mm_Vertical
+LTST-C191KGKT,green,2,LED9 LED10,LED_SMD:LED_0603_1608Metric
+0430450212,24 V IN,1,P1,temper_box:Molex_Micro-Fit_3.0_43045-0212_2x01_P3.00mm_Vertical
 1803468,Mode plug,1,P10,"temper_box:PhoenixContact_MCV_1,5_6-G-3.81_1x06_P3.81mm_Vertical"
 PZ254V-12-12P,Panel switches,1,P11,Connector_PinHeader_2.54mm:PinHeader_2x06_P2.54mm_Vertical
-1803455,"E-stop, two NC contacts",1,P12,"temper_box:PhoenixContact_MCV_1,5_5-G-3.81_1x05_P3.81mm_Vertical"
+1803455,"E-STOP, 2 NC",1,P12,"temper_box:PhoenixContact_MCV_1,5_5-G-3.81_1x05_P3.81mm_Vertical"
 0430451612,to Bench 1 J4,1,P2,temper_box:Molex_Micro-Fit_3.0_43045-1612_2x08_P3.00mm_Vertical
 0430451212,to Bench 1 J11,1,P3,temper_box:Molex_Micro-Fit_3.0_43045-1212_2x06_P3.00mm_Vertical
 B8B-XH-A(LF)(SN),to Bench 1 J12,1,P4,Connector_JST:JST_XH_B8B-XH-A_1x08_P2.50mm_Vertical
@@ -29,9 +29,9 @@ B8B-XH-A(LF)(SN),to Bench 1 J12,1,P4,Connector_JST:JST_XH_B8B-XH-A_1x08_P2.50mm_
 PZ254V-12-14P,Observation,1,P6,Connector_PinHeader_2.54mm:PinHeader_2x07_P2.54mm_Vertical
 PZ254V-11-06P,PWM source,1,P7,Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical
 1803426,FIELD_24 supply,1,P8,"temper_box:PhoenixContact_MCV_1,5_2-G-3.81_1x02_P3.81mm_Vertical"
-1803484,Contactors K1 K2,1,P9,"temper_box:PhoenixContact_MCV_1,5_8-G-3.81_1x08_P3.81mm_Vertical"
+1803484,Bench 1 K1 K2,1,P9,"temper_box:PhoenixContact_MCV_1,5_8-G-3.81_1x08_P3.81mm_Vertical"
 R-78E3.3-0.5,R-78E3.3-0.5,1,PS1,Converter_DCDC:Converter_DCDC_RECOM_R-78E-0.5_THT
-BSS138LT1G,BSS138,1,Q1,Package_TO_SOT_SMD:SOT-23
+DMN10H220LQ-7,DMN10H220LQ,1,Q1,Package_TO_SOT_SMD:SOT-23
 RC0603FR-071KL,1k,18,R1 R2 R3 R4 R5 R6 R7 R8 R9 R10 R21 R26 R52 R54 R56 R58 R60 R62,Resistor_SMD:R_0603_1608Metric
 RC0603FR-07100KL,100k,8,R11 R53 R55 R59 R61 R63 R71 R72,Resistor_SMD:R_0603_1608Metric
 RC1206FR-07100KL,100k,2,R12 R13,Resistor_SMD:R_1206_3216Metric

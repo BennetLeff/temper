@@ -120,7 +120,15 @@ defined coil-pin levels and a K3 coil clamp.
 
 Two more reviews, of the board and of the first power-up, found no wrong command either. Fixed from them: LEDs that would have
 been placed backwards, copper too close to the mounting holes, thin coil and 3.3 V tracks, two more mounting holes, lamps that
-now go live while RESET is held, a stronger input diode, and a relay transistor rated for 3.3 V drive.
+now go live while RESET is held, and a stronger input diode.
+
+A review of the rerouted board found one part to change: the relay transistor, swapped to a 50 V type in the round before,
+sees up to 69 V when the relay lets go. It is now DMN10H220LQ-7, 100 V, as on Bench 1, and `limits.py` checks it. Its on-resistance
+is specified at 4.5 V. At 3.3 V it has 0.7 V or more above its highest threshold, for a 15 mA coil. Also fixed: via holes in solder
+pads, single vias on the field supply, and connector titles that could be read against the wrong connector.
+
+Left as they are: one 100 nF on the 2.048 V reference, 28 mm from it; the relay transistor's pull-down 26 mm from its gate; 24 V sense
+lines through the logic area; no test points or fiducials. The box's bench test covers the trip points these could affect.
 
 ## Limits
 
@@ -131,6 +139,6 @@ now go live while RESET is held, a stronger input diode, and a relay transistor 
 - A trip drops everything at once, as the procedure asks, so the board's CT latch may set too.
 - The E-stop's logic contact stuck closed is not in the fault list. The other contact still drops the relay; the per-session E-stop row finds it.
 - PS1 is YLPTEC's version of the R-78E3.3-0.5. RECOM's own is out of stock at JLCPCB.
-- [stock.tsv](stock.tsv), 21 December 2026: every part in stock, about $44 of parts a board. Tightest: relay K1 (4 left) and P8 (2 left).
+- [stock.tsv](stock.tsv), 22 December 2026: every part in stock, about $44 of parts a board. Tightest: relay K1 (4 left) and P8 (2 left).
 
 **Next:** JLCPCB placement preview, order, then the [bench test of the box alone](BENCH-TEST.md) before it meets Bench 1.

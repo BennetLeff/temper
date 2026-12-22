@@ -55,6 +55,7 @@ P
 drc() { kicad-cli pcb drc --severity-all --schematic-parity --exit-code-violations --format json -o "$1/drc.json" "$1/box.kicad_pcb" >/dev/null 2>&1; }
 drc "$tmp/pcb2" & d2=$!
 if drc "$tmp/pcb"; then echo "PASS board: KiCad DRC, connections and schematic match, no findings"; else bad "board DRC"; fi
+"${KICAD_APP:-/Applications/KiCad/KiCad.app/Contents}/Frameworks/Python.framework/Versions/Current/bin/python3" "$here/layout/holes.py" "$here/box.kicad_pcb" 2>/dev/null || bad "via holes in solder pads"
 if wait $d2; then bad "a moved track passed DRC"; else echo "PASS a moved track is caught"; fi
 sh "$here/layout/package.sh" "$tmp/fab" || bad "lands or assembly files"
 [ $fail = 0 ] && echo "command box checks passed" || { echo "command box checks FAILED"; exit 1; }

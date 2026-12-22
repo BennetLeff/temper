@@ -10,8 +10,11 @@
 | 6. Adds the routes, planes and names | `board.py finish`, result `../box.kicad_pcb` |
 | 7. Fabrication and assembly files | `package.sh OUTDIR` |
 
-`routes.txt` also has three hand edits made after step 5: a SINK_A via moved clear of COIL_B+, BOARD_3V3 moved off P2's pads
-so it is 0.8 mm all the way, and two T_MIRB tracks joined. Running step 5 again loses them.
+`routes.txt` also has changes made after step 5, which running step 5 again loses:
+
+- By hand: a SINK_A via moved clear of COIL_B+, BOARD_3V3 moved off P2's pads so it is 0.8 mm all the way, two T_MIRB tracks joined.
+- `vias.py` moved 14 via holes out of solder pads. `holes.py`, part of `../check.sh`, keeps them out.
+- By hand, after `vias.py`: wide tracks and extra vias at F2, D2 and D6 (the FIELD+ and FIELD− lines at the end).
 
 After a wiring change, repeat from step 1. After moving a part, from step 3. Steps 3 and 6 use KiCad's own Python.
 

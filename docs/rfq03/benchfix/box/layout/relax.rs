@@ -1,5 +1,5 @@
 //! Pushes routed copper apart until every gap is wide enough, without changing which way anything goes.
-//! relax in.txt out.txt [gap mm]    in: O x0 y0 x1 y1 layers net | T x y x y layer width net | V x y net | N id name
+//! relax in.txt out.txt [gap mm] [rounds: repair only, no smoothing]    in: O x0 y0 x1 y1 layers net | T x y x y layer width net | V x y net | N id name
 use std::collections::HashMap;
 type P = [f64; 2];
 struct Edge { a: usize, b: usize, l: u8, w: f64, n: usize }
@@ -88,14 +88,14 @@ fn main() {
     for &i in &live { if via[i] { items.push((i, i, 3, VR, net[i])) } }
     let nb: Vec<Vec<usize>> = { let mut v = vec![vec![]; pos.len()]; for e in &edges { v[e.a].push(e.b); v[e.b].push(e.a) } v };
     let (mut left, mut worst, mut pairs, mut obst) = (0, 0.0, vec![], vec![]);
-    for it in 0..4000 {
+    for it in 0..a.get(4).map_or(4000, |s| s.parse().unwrap()) {
         if it % 50 == 0 { // neighbours within reach until the next refresh
             let bb: Vec<[f64; 4]> = items.iter().map(|e| { let (p, q) = (pos[e.0], pos[e.1]); [p[0].min(q[0]) - 0.7, p[1].min(q[1]) - 0.7, p[0].max(q[0]) + 0.7, p[1].max(q[1]) + 0.7] }).collect();
             let hit = |a: &[f64; 4], b: &[f64; 4]| a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
             let mut ord: Vec<usize> = (0..items.len()).collect(); ord.sort_by(|a, b| bb[*a][0].total_cmp(&bb[*b][0])); pairs.clear(); obst.clear();
             for (s, &k) in ord.iter().enumerate() {
                 for &m in &ord[s + 1..] { if bb[m][0] > bb[k][2] { break } let holes = items[k].0 == items[k].1 && items[m].0 == items[m].1; if (items[k].4 != items[m].4 || holes) && items[k].2 & items[m].2 != 0 && hit(&bb[k], &bb[m]) { pairs.push((k, m)) } }
-                for (n, o) in obs.iter().enumerate() { if o.2 != items[k].4 && o.1 & items[k].2 != 0 && hit(&bb[k], &o.0) { obst.push((k, n)) } }
+                for (n, o) in obs.iter().enumerate() { if (o.2 != items[k].4 || o.1 == 1 && items[k].0 == items[k].1 && !fixed[items[k].0]) && o.1 & items[k].2 != 0 && hit(&bb[k], &o.0) { obst.push((k, n)) } }
             }
         }
         let mut push = vec![[0.0f64; 3]; pos.len()]; left = 0; worst = 0.0;
@@ -107,7 +107,7 @@ fn main() {
                 add(e.0, 1.0 - s, v, h); if e.0 != e.1 { add(e.1, s, v, h) } add(f.0, 1.0 - t, [-v[0], -v[1]], h); if f.0 != f.1 { add(f.1, t, [-v[0], -v[1]], h) } }
         }
         for &(k, n) in &obst { let (e, o) = (items[k], &obs[n]); let (p, q) = (pos[e.0], pos[e.1]);
-            let (d, v, t) = boxed(p, q, &o.0); let need = e.3 + gap;
+            let (d, v, t) = boxed(p, q, &o.0); let need = if o.2 == e.4 { 0.25 } else { e.3 + gap }; // a via also stays out of its own net's solder pads
             if d < need - 1e-4 { left += 1; worst = f64::max(worst, need - d); add(e.0, 1.0 - t, v, (need - d) * 1.05); if e.0 != e.1 { add(e.1, t, v, (need - d) * 1.05) } }
         }
         if it % 200 == 0 || left == 0 { println!("{it} {left} too close, worst {worst:.3}") }
@@ -115,7 +115,7 @@ fn main() {
         // Still stuck late on: a wide track gives way where it is squeezed.
         if it > 1800 && it % 20 == 0 { for k in thin { if items[k].0 != items[k].1 && items[k].3 > 0.15 { items[k].3 = (items[k].3 * 0.9).max(0.15) } } }
         for &i in &live { if push[i][2] > 0.0 { let k = push[i][2].max(1.0); pos[i][0] += push[i][0] / k; pos[i][1] += push[i][1] / k }
-            else if it < 1500 && !fixed[i] && !via[i] && nb[i].len() == 2 { let m = [(pos[nb[i][0]][0] + pos[nb[i][1]][0]) / 2.0, (pos[nb[i][0]][1] + pos[nb[i][1]][1]) / 2.0]; pos[i][0] += (m[0] - pos[i][0]) * 0.05; pos[i][1] += (m[1] - pos[i][1]) * 0.05 } }
+            else if a.len() < 5 && it < 1500 && !fixed[i] && !via[i] && nb[i].len() == 2 { let m = [(pos[nb[i][0]][0] + pos[nb[i][1]][0]) / 2.0, (pos[nb[i][0]][1] + pos[nb[i][1]][1]) / 2.0]; pos[i][0] += (m[0] - pos[i][0]) * 0.05; pos[i][1] += (m[1] - pos[i][1]) * 0.05 } }
     }
     // Pull the string tight: drop a bend wherever the straight line is still clear of everything.
     let clear = |a: P, b: P, l: u8, w: f64, n: usize, pos: &Vec<P>, items: &Vec<(usize, usize, u8, f64, usize)>| {

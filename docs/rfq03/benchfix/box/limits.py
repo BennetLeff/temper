@@ -71,5 +71,10 @@ limit("PERMIT to PWM", delay("PERMIT_Q", "T_ARM", 1e3), 50, 200, "ms", "bias set
 r, p = part("R", "VBUS_N", "BUS_N"), part("R", "BUS_N", "3V3")
 bus = span(lambda r, p, v, cm, o: 120 * ((v - cm) * r / (r + p) / (1 - r / (2 * (r + p))) + o), r, p, VCC, (1.39, 1.49), OFF)
 limit("bus called live", bus, 6, 40, "V", "above sensor offset 0.05 V x 120, below the 48 V bench supply")
+# Q1 lets go of the relay coil: its drain rises to the box supply plus the clamp across the coil.
+vds = {"DMN10H220LQ-7": 100, "BSS138LT1G": 50, "BSS123LT1G": 100}  # datasheet drain ratings
+q = next(m for r, (_, m) in val.items() if r == "Q1")
+assert any(m == "SMBJ36CA" and set(ends[r]) == {"RLY+", "RLY-"} for r, (_, m) in val.items())
+limit("relay FET drain at turn-off", (24 + 40.0, 25.2 + 44.2), 0, 0.8 * vds[q], "V", f"80 % of {q}'s {vds[q]} V rating")
 print(f"{rows.count(False)} limit(s) failed")
 sys.exit(not all(rows))

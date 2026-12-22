@@ -140,6 +140,11 @@ def silk(b):
             else:
                 p = min(pads, key=lambda p: int(p.GetNumber())); x, y = p.GetPosition().x / 1e6, p.GetPosition().y / 1e6
                 text("1", [(x + dx, y + dy, 0) for dy in (-3.4, -2.6, -4.2, 3) for dx in (0, -1, 1)] + [(q[0] - 1, y, 0)])
+            if r in ("P1", "P5"):  # supplies: polarity at the pins
+                for p in pads:
+                    if r == "P5" and p.GetPosition().y / 1e6 < 108.5: continue
+                    x, y = p.GetPosition().x / 1e6, p.GetPosition().y / 1e6; s = "GND" if p.GetNetname() == "/GND" else "+"
+                    if not text(s, [(q[2] + d, y, 0) for d in (.8, 1.2, 1.6, 2, 2.4)] if r == "P1" else [(x, q[3] + d, 0) for d in (.9, 1.2, 1.6)]): miss.append(r + "." + p.GetNumber())
             titles.append((name, spots)); f.Reference().SetVisible(False); continue
         while titles:  # after every pin name has its place
             name, spots = titles.pop(0)
