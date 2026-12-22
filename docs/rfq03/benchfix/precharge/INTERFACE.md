@@ -28,6 +28,8 @@ F1 is KLDR015.TXP (15 A); running input is limited to 10 A RMS.
 | Lowest line voltage at which K3 is sure to close | 106 V RMS |
 | Bus peak during a start, limit | 1.41 x line RMS + 35 V; any BUS_FAULT fails |
 | Peak line current at K3 make (spike, microseconds), limit | 60 A |
+| FIELD_24 current with K1, K2, K3 and H1 on | about **0.35 A**, at most 0.44 A |
+| FIELD_24 supply rating | at least **24 W, 1 A**, floating output |
 
 ## Start sequence
 
@@ -56,7 +58,8 @@ OVP trips at 273.5 to 286.5 V. Without the resistor the same closing can reach 3
 ## Stop and restart
 
 K1/K2 open 20 to 30 ms after coil removal. K3 follows, about 40 to 60 ms after the command (assumed).
-**Mirror A now means "K1 open and K3 open"**; allow 100 ms for J11.9. The unloaded bus decays with a 4.7 s
+**Mirror A now means "K1 open and K3 open"**; allow 100 ms for J11.9 (the
+`benchproof/sequencer.md` host model allows 50 ms: raise it before using that sequencer with K3). The unloaded bus decays with a 4.7 s
 time constant; wait for your discharge check. No extra delay is needed for the resistor. For service, open
 and lock the two-pole disconnect, then verify the bus is discharged.
 

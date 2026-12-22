@@ -25,6 +25,9 @@ const KEL_ON_S: f64 = 20.0;
 const LIM_3V3_A: f64 = 0.2;
 const LIM_FIELD_A: f64 = 0.5;
 const FIELD_STOP_A: f64 = 0.3;
+// Stages 4-5 add K3 and lamp H1 to the field supply.
+const LIM_FIELD4_A: f64 = 0.6;
+const FIELD4_STOP_A: f64 = 0.5;
 const LIM_J414_A: f64 = 0.005;
 const BUS_LIM_DC_A: f64 = 0.1;
 const LOW_V: f64 = 12.0;
@@ -132,6 +135,8 @@ struct Other {
     permit_s: f64,
     min_line_v: f64,
     mirror_ms: f64,
+    field_a: (f64, f64),
+    field_rating: (f64, f64),
     bus: Vec<[f64; 6]>, // line, make at minimum K3 time, make later, after, peak at minimum, peak later
     peak: (f64, f64),   // x line, plus V
     tol: (f64, f64),    // bus after start: minus, plus
@@ -147,7 +152,15 @@ struct Other {
 // the RV1 lead pitch the assembly notes ask for
 fn rv1_pitch(notes: &str, failures: &mut Vec<String>) -> f64 {
     let flat = notes.split_whitespace().collect::<Vec<_>>().join(" ");
-    for phrase in ["U70 also fits reversed", "without stressing the disc seal", "J1 wire entry"] {
+    for phrase in [
+        "U70 also fits reversed",
+        "without stressing the disc seal",
+        "J1 wire entry",
+        "nylon standoffs only",
+        "at least 4 mm clear of the board",
+        "0.47 mm behind the FET tab plane",
+        "separate insulator and shoulder bush on each",
+    ] {
         if !flat.contains(phrase) {
             failures.push(format!("assembly notes no longer state: {phrase}"));
         }
@@ -239,6 +252,8 @@ fn read_other(dir: &str, failures: &mut Vec<String>) -> Other {
             row
         })
         .collect();
+    let field_a = grab(&pre, "| FIELD_24 current with K1, K2, K3 and H1 on", Some(2), 2);
+    let field_rating = grab(&pre, "| FIELD_24 supply rating", Some(2), 2);
     let mirror_ms = grab(&pre, "; allow ", None, 1)[0];
     let flat = squash(&pre);
     let ovp = nums(flat.split("OVP trips at ").nth(1).and_then(|t| t.split(" V").next()).unwrap_or(""));
@@ -258,6 +273,8 @@ fn read_other(dir: &str, failures: &mut Vec<String>) -> Other {
         permit_s,
         min_line_v,
         mirror_ms,
+        field_a: (field_a[0], field_a[1]),
+        field_rating: (field_rating[0], field_rating[1]),
         bus,
         peak: (peak[0], peak[1]),
         tol: (tol[1], tol[2]),
@@ -806,7 +823,10 @@ impl Ctx<'_> {
              | {} to {}; {} to {}, links open | > 10 MΩ |\n\
              | TP25 to TP22; TP25 to {} | < 1 Ω (R5 sense pads soldered) |\n\
              | Each FET tab and BR1 face to the sink | > 10 MΩ; then the sink test above |\n\
-             | Nylon screws, washers (7 mm or smaller), standoffs | at H2-H7 (live copper is 0.5 mm outside a 7 mm washer at H6, under mask only) |\n",
+             | Nylon screws, washers (7 mm or smaller), standoffs | at H2-H7 (live copper is 0.5 mm outside a 7 mm washer at H6, under mask only) |\n\
+             | Heatsink gap to the board edge | 4 mm or more, or insulating film between (live copper is 0.6 mm from the top edge) |\n\
+             | FET and BR1 mounting | separate insulator and shoulder bush on every FET tab; BR1 shimmed (its face is 0.47 mm behind the tabs) or on its own sink |\n\
+             | L1 support; J3 plug beside PS2 | choke held mechanically, solder filled on 4 pins; plug seats without touching PS2 |\n",
             self.mpns["R10"],
             n(u70.0, 1),
             n(u70.1, 1),
@@ -1247,6 +1267,16 @@ impl Ctx<'_> {
                 band(after)
             ));
         }
+        s.push_str(&format!(
+            "\nFIELD_24 for stages 4-5: a floating supply rated at least {} W, {} A, current limit **{} A**. K3 and H1 are now on it: about {} A with everything pulled in, at most {} A. Stop above {} A. The {} A stop of stage 2 does not apply here.\n",
+            g(o.field_rating.0),
+            g(o.field_rating.1),
+            g(LIM_FIELD4_A),
+            g(o.field_a.0),
+            g(o.field_a.1),
+            g(FIELD4_STOP_A),
+            g(FIELD_STOP_A)
+        ));
         s.push_str("\nLeave with STOP, D&L. **If F1 ever blows, treat BR1 as destroyed** (fuse I²t 2,248 A²s against BR1's 510 A²s): replace it and find the short first.\n");
         s
     }
@@ -1358,6 +1388,10 @@ impl Ctx<'_> {
         must((self.stim("S2.KEL.a").drive["ocp_kelvin_n"].0 / 0.001 - KEL_A).abs() < 1e-6, "model simulates the printed sense current");
         must(LIM_3V3_A <= 0.2, "3.3 V limit");
         must((1.5 * 0.227..=0.5).contains(&LIM_FIELD_A) && (1.2 * 0.227..=LIM_FIELD_A).contains(&FIELD_STOP_A), "FIELD limits against the coil load");
+        must(
+            o.field_a.0 < o.field_a.1 && o.field_a.1 < FIELD4_STOP_A && FIELD4_STOP_A < LIM_FIELD4_A && LIM_FIELD4_A <= o.field_rating.1,
+            "stage 4 FIELD limits against the load with K3 and H1",
+        );
         must(LIM_J414_A >= 2.0 * (4.0 - 1.65) / (self.r("R47") + self.r("R42")) && LIM_J414_A <= 0.01, "J4.14 limit");
         let bus_v = self.bus_v();
         must(bus_v <= 48.0, "first DC bus voltage");

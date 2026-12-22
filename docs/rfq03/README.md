@@ -1,4 +1,4 @@
-# Temper RFQ 03 decision log · U27–U906
+# Temper RFQ 03 decision log · U27–U910
 
 [Open the local review and replay instructions](LOCAL.md) for the coverage summary, measured limits and items requiring a decision.
 
@@ -6,7 +6,7 @@
 
 **Keep stage15b and R8-VIA disconnected.** J4 pin 1 is a 15 V supply on stage15b and a BIAS_GOOD logic input on R8-VIA. A straight-through cable is incompatible. Leaving the contact open loses the required feedback. The [J4 comparison](interface/README.md) is a separate cross-board check. RFQ 03 includes only the controller, UI and tab.
 
-**21 December 2026 · [Bench 1 audit corrections](benchfix/README.md) · U898–U906.** Do not build PCB `e1096a63…`: L1 has 25.0 mm between pin rows and the part has 19.5 mm. The [corrected board](benchfix/copper/README.md), PCB `523c889b…`, also moves four regulator capacitors and enlarges tight holes. Limit input to 10 A RMS. Keep orders and power on hold for PS2, U71, the placement preview, the unbuilt [precharge](benchfix/precharge/README.md) and fault latch, and a qualified safety review.
+**21 December 2026 · [Bench 1 audit corrections](benchfix/README.md) · U898–U910.** Do not build PCB `e1096a63…`: L1 has 25.0 mm between pin rows and the part has 19.5 mm. The [corrected board](benchfix/copper/README.md), PCB `523c889b…`, also moves four regulator capacitors and enlarges tight holes. Limit input to 10 A RMS. Keep orders and power on hold for PS2, U71, the placement preview, the unbuilt [precharge](benchfix/precharge/README.md) and fault latch, and a qualified safety review.
 
 **21 December 2026 · [Supplier recheck](benchsource/Supply.md) · U895–U897.** Six of eight lines have direct leads. U71 and the buffers have third-party offers requiring traceability and assembly acceptance. Keep the full build on hold. The original BOM, placement file and copper remain unchanged.
 
@@ -1068,8 +1068,12 @@ The [right-wall layout](trunk/route.svg) supersedes the U81 breakout for this fi
 | U902 · Limit current | [J1 and F1](benchfix/sourcing/README.md): J1 is rated 15 A in UL group B and 10 A in group D. [Thermal estimates](benchfix/margins/README.md) do not support 28 A in the tank. | Input 10 A RMS, F1 KLDR015. Tank 15 A RMS at about 1 m/s of air, 19 A at 3–5 m/s. This supersedes the 15–20 A input intent. |
 | U903 · Add external precharge | A direct start can reach 322 V in simulation and the overvoltage trip starts at 273.5 V. [680 Ω with a bypass contactor](benchfix/precharge/README.md) gives 212 V, or 218 V at the shortest accepted delay. | Require it, a 5 mA GFCI and a lockable two-pole disconnect before mains. Start only from 110 V RMS or more. Not built. |
 | U904 · Correct the trip tests | [255 of 846 modeled single faults](benchfix/bringup/README.md) hide at least one trip. Powered steps find 243 and unpowered checks find 12. | Use the staged procedure. Never short TP5 to TP25. The GFCI may trip under PWM: stop, do not bypass it. |
-| U905 · Contain the 3.3 V latch erase | A 3.3 V dip can clear the board's current-trip latch. No board change fixes it. | Require an external fault latch, not yet designed. Until then use a single-shot scope trigger on J4.3. |
+| U905 · Contain the 3.3 V latch erase | A 3.3 V dip makes U57 clock U89 and clear it. U89 latches tank current that the CT sees after shutdown; the R5 overcurrent trip does not use it. No board change fixes this. | Require an external fault latch, not yet designed. Until then use a single-shot scope trigger on J4.3. |
 | U906 · Check the corrected package | Full DRC reports 0 violations, opens and parity issues. The nine replotted Gerber layers match. All six folder checks pass from a clean export, with the copper check's DRC run separately. | HOLD candidate only. Barriers, bonding and insulation tests need qualified review. Nothing was built, powered, ordered or sent. |
+| U907 · Complete the assembly notes | The [package notes](benchfix/copper/README.md) omitted limits already in [margins](benchfix/margins/README.md): live copper beside H2–H7 and the top edge, live FET tabs, and BR1's 0.47 mm offset. | Notes now require nylon hardware at H2–H7, a 4 mm heatsink gap or film, one insulator and bush per tab, a BR1 shim or own sink, and L1 support. Bring-up stage 0 checks them. PCB `523c889b…` is unchanged. |
+| U908 · Correct the field supply limit | [K3 and its lamp](benchfix/precharge/INTERFACE.md) raise FIELD_24 to about 0.35 A, 0.44 A at most. The only stated stop was stage 2's 0.3 A, so a healthy stage 4 start would have failed. | Use a floating supply of at least 24 W, 1 A. For stages 4–5 limit at 0.6 A and stop above 0.5 A. Repeat the release timing with that supply. Allow mirror A 100 ms, not the host model's 50 ms. |
+| U909 · Track the PS2 area together | A mated J3 plug clears PS2 by about 0.2 mm nominal. PS2's ring is 0.235 mm at the largest hole, below the 0.254 mm floor. | Try the plug before soldering. If Mean Well's answer changes copper at PS2, fix the ring and J3 spacing in the same revision. |
+| U910 · Carry L1 forward | Stage15b, PCB `9a9c43c6…`, has the same 25.0 mm L1 rows. | Leave it untouched. Use 19.5 mm rows in every later board. Order buffers as DBVT, after the U71 and buffer pin 1 preview, by rerunning `copper/package.sh`. |
 
 ## Revision identities
 

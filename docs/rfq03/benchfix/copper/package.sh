@@ -57,6 +57,18 @@ cat >"$a/Assembly-notes.md" <<'NOTE'
   wire entry.
 - U70 and PS2: pin 1 is marked on the silk. U70 also fits reversed; check the mark before soldering.
 - PS1 and PS2: test-fit a sample. The maker's drawing tolerance is larger than the play in the holes.
+- H2 to H7: nylon screws, nylon washers (7 mm or smaller) and nylon standoffs only. Live copper is
+  0.5 mm outside a 7 mm washer at H6, under solder mask only, and 1.2 to 1.9 mm from the H4 and H6
+  hole walls on the inner layers.
+- Heatsink: live copper reaches 0.6 mm from the top board edge. Keep the sink at least 4 mm clear of
+  the board, or fit an insulating film. Every FET tab is live: use a separate insulator and shoulder
+  bush on each.
+- BR1: its face sits 0.47 mm behind the FET tab plane. Shim it or give it its own sink. Do not pull it
+  forward with the screw; torque 5 in-lb at most.
+- L1: the holes are 3.0 mm for 2.0 mm leads. Support the 90 g choke mechanically before soldering, and
+  inspect the solder fill on all four pins.
+- J3 and PS2: a mated J3 plug clears the PS2 body by only about 0.2 mm nominal. Try the plug with PS2 in
+  place before soldering either.
 NOTE
 
 cat >"$out/review/HOLD.md" <<NOTE
@@ -70,6 +82,10 @@ Not released. No supplier placement preview, no built board.
 assembly/Candidate-BOM.csv and Candidate-CPL.csv are the base pair with the four moved placements,
 after sourcing/override.rs with: $CHOOSE. Other u71/buffer variants change CPL angles: rerun
 package.sh with CHOOSE, never edit a CSV by hand. Hand fitting: see assembly/Assembly-notes.md.
+
+Before ordering: the default buffer (SN74LVC1G17DBVR) had no confirmed stock on 21 December 2026. For the
+stocked small reel use CHOOSE="u71=... buffer=dbvt gate=crcw1". Check pin 1 of U71 and all 11 buffers in
+the supplier preview: the library drawings of the variants differ by 90 degrees.
 NOTE
 
 pack() { # dir zip

@@ -127,6 +127,9 @@ Nothing connected.
 | TP25 to TP22; TP25 to J10 | < 1 Ω (R5 sense pads soldered) |
 | Each FET tab and BR1 face to the sink | > 10 MΩ; then the sink test above |
 | Nylon screws, washers (7 mm or smaller), standoffs | at H2-H7 (live copper is 0.5 mm outside a 7 mm washer at H6, under mask only) |
+| Heatsink gap to the board edge | 4 mm or more, or insulating film between (live copper is 0.6 mm from the top edge) |
+| FET and BR1 mounting | separate insulator and shoulder bush on every FET tab; BR1 shimmed (its face is 0.47 mm behind the tabs) or on its own sink |
+| L1 support; J3 plug beside PS2 | choke held mechanically, solder filled on 4 pins; plug seats without touching PS2 |
 
 These single faults change no powered reading (`undetected.tsv`). Probe the pin **lead**, not the pad:
 
@@ -351,6 +354,8 @@ Start only with **at least 110 V RMS measured** at J1: K3 is sure to close only 
 | 110 V | not simulated | not simulated | 155 V | **1.25 to 1.31 V** |
 | 120 V | 124 / 133 V | 198 / 192 V | 168 V | **1.36 to 1.42 V** |
 | 132 V | 137 / 146 V | 218 / 212 V | 185 V | **1.50 to 1.56 V** |
+
+FIELD_24 for stages 4-5: a floating supply rated at least 24 W, 1 A, current limit **0.6 A**. K3 and H1 are now on it: about 0.35 A with everything pulled in, at most 0.44 A. Stop above 0.5 A. The 0.3 A stop of stage 2 does not apply here.
 
 Leave with STOP, D&L. **If F1 ever blows, treat BR1 as destroyed** (fuse I²t 2,248 A²s against BR1's 510 A²s): replace it and find the short first.
 
