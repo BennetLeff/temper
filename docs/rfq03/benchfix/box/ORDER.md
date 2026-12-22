@@ -25,7 +25,7 @@ Without these the boards cannot be tested. Quantities cover one box, its dummy h
 | P2: dummy, and both ends of the Bench 1 cable | Molex 43025-1600 | 3 |
 | P3: the same | Molex 43025-1200 | 3 |
 | Micro-Fit contacts, 20 to 24 AWG | Molex 43030-0007 | 100 |
-| Micro-Fit crimp tool | Molex 63819-0000, or buy pre-crimped leads | 1 |
+| Micro-Fit crimping | **buy pre-crimped Micro-Fit 3.0 female leads, 20 to 24 AWG**, instead of the contacts above and a tool. Molex's own tool, 63819-0000, is about $500: not worth it for one harness | about 60 |
 | P4: dummy, and both ends of the Bench 1 cable | JST XHP-8 | 3 |
 | XH contacts | JST SXH-001T-P0.6 | 40 |
 | XH crimp tool | one made for JST XH (the Molex tool does not fit), or buy pre-crimped XH leads instead of contacts and tool | 1 |
@@ -44,5 +44,5 @@ Without these the boards cannot be tested. Quantities cover one box, its dummy h
 
 ## When it arrives
 
-Before any power: count the parts against the BOM; check that PS1's body fills its printed box; check pin 1 or the band on Q1, the diodes and every chip; look for solder drawn into the via holes 0.10 mm from these 15 pads: D8.1, R9.1, R52.1, R101.2, U11.2, U11.9, U12.10, U13.11, U14.10, U14.11, U16.11, U23.8, U25.2 (two holes), U31.10, U33.11;
+Before any power: count the parts against the BOM; check that PS1's body fills its printed box; check pin 1 or the band on Q1, the diodes and every chip; look for solder drawn into the via holes 0.10 mm from these 15 pads: D8.1, R9.1, R52.1, R101.2, U11.2, U11.9, U12.10, U13.11, U14.10, U14.11, U16.11, U23.8, U25.2 (two holes), U31.10, U33.11; and C23.1, the next nearest at 0.11 mm;
 then [BENCH-TEST.md](BENCH-TEST.md), from its first table. Keep the second assembled board untouched until the first has passed.

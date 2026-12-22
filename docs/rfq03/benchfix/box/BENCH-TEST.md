@@ -66,7 +66,7 @@ Nothing plugged in.
 ## First power
 
 **Before P1's first use, meter its plug against the board's `+` and GND marks.** Plug and unplug P1 and P8 only with their supplies off. P1 has no surge clamp: plugged in live on long leads, 24 V can ring above
-the 36 V limit of PS1. Set P5 and P8 with the multimeter at the board, not by the supply's display.
+the 36 V limit of PS1 (YLPTEC's part, as ordered; RECOM's part of the same name stops at 28 V). Set P5 and P8 with the multimeter at the board, not by the supply's display.
 
 | Step | Do | Expect |
 |---|---|---|
