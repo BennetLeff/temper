@@ -3,10 +3,10 @@
 ## Place the order
 
 1. Make the files from a clean commit: `sh check.sh`, then `sh layout/package.sh OUT`. Upload `gerbers.zip`, then `bom-jlcpcb.csv` and `cpl-jlcpcb.csv`.
-2. Options as quoted on 22 December 2026 ($294.12 before shipping): 180 × 120 mm, 4 layers, 1.6 mm, 1 oz outer and 0.5 oz inner copper, HASL with lead, vias plugged, 5 boards; Economic PCBA, top side, 2 assembled.
+2. Options as quoted on 22 December 2026 ($295.17 before shipping): 180 × 120 mm, 4 layers, 1.6 mm, 1 oz outer and 0.5 oz inner copper, HASL with lead, vias plugged, 5 boards; Economic PCBA, top side, 2 assembled.
 3. **Confirm Parts Placement is on in the uploaded draft** (set 22 December 2026, $0.45 on the quote), with "Do not confirm automatically" ticked. Check the $0.45 line is still there before paying.
    To set it again on a new upload: PCB tab, "Change PCB specifications", PCB Assembly section, Yes, then tick the box. Without the tick JLCPCB approves the placement itself after 72 hours.
-   **Confirm Production File is still No in the draft.** It is a separate setting, under the board's High-spec Options. Yes lets you see JLCPCB's production files before the bare boards are made.
+   **Confirm Production File is on too** ($1.05), with its own "Do not confirm automatically" ticked; without that it approves itself after 48 hours. It is under the board's High-spec Options. JLCPCB waits for you to approve both the production files and the placement.
    **An order cannot be cancelled once board production starts**, and JLCPCB builds from the files as given.
 4. At checkout choose **Review Before Payment**. JLCPCB says it holds the parts for up to 7 days. It is not confirmed for Economic PCBA.
    It matters because relay K1 had 4 in stock and P8 had 2 on 22 December 2026, and two boards need 2 of each.
