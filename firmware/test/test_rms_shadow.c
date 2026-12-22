@@ -150,7 +150,7 @@ static bool k_prog(void *c, const bridge_cycle_t *y) { (void)c; (void)y; return 
 static bool k_out(void *c, bool live) { (void)c; K.pads = live; return true; }
 static bool k_cap(void *c, n21_pwm_capture_t *y) { (void)c; memset(y, 0, sizeof *y); return true; }
 static bool k_gate(void *c, bool on) { (void)c; K.gate = on; return true; }
-static bool k_stat(void *c, n21_status_rb_t *s) { (void)c; *s = (n21_status_rb_t){true, false, true, true, K.gate}; return true; }
+static bool k_stat(void *c, n21_status_rb_t *s) { (void)c; *s = (n21_status_rb_t){true, false, true, true, K.gate, false}; return true; }
 static void k_delay(void *c, uint32_t us) { (void)c; K.now += us; }
 static bool k_rst(void *c) { (void)c; return true; }
 static bool k_adc1(void *c, float *v, float *ct)

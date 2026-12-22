@@ -315,6 +315,18 @@ void state_machine_update(void) {
     /* BIAS_GOOD checks 1 and 3 (B13 H2): every tick, every state, keyed to PERMIT_RB. */
     if (check_bias_good()) return;
 
+#if !CONFIG_TEMPER_POWER_MODE_BENCH
+    /* A tripped bridge stays off until the MCU resets, whatever the state asks for. Say so in every
+     * state. POST covers INIT; the specific causes keep their own codes. */
+    if (power_stage_tripped() && sm_ctx.current_state != STATE_INIT && !fault_already_latched()) {
+        sm_ctx.message_pending = false;
+        enter_hardware_latched_fault(power_bus_fault_tripped()          ? FAULT_IGBT_SHORT
+                                     : power_tank_overcurrent_tripped() ? FAULT_OVER_CURRENT
+                                                                        : FAULT_POWER_STAGE);
+        return;
+    }
+#endif
+
     /* Handle non-blocking message display */
     if (sm_ctx.message_pending) {
         if ((now - sm_ctx.message_start_time) >= MESSAGE_DISPLAY_TIME_MS) {
@@ -750,6 +762,13 @@ bool fault_cleared(void) {
  * This replaces blocking delay_ms() calls.
  */
 void show_message_then_transition(const char *msg, system_state_t next_state) {
+    /* Every caller is leaving a cooking state, and no state logic (STOP button, interlocks, control
+     * loop) runs until the message ends. */
+#ifdef TEMPER_PAN_CONTROL_C1
+    pan_control_stop();
+#else
+    power_set_level(0);
+#endif
     display_show_message(msg);
     sm_ctx.message_pending = true;
     sm_ctx.message_next_state = next_state;

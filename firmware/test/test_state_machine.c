@@ -2511,7 +2511,69 @@ void test_sm_pan_unknown(void) {
     TEST_ASSERT_EQUAL(STATE_HEATING, state_machine_get_state());
 }
 
+/* A reset that does not hold runs POST, which reports it, instead of asking for ever. */
+void test_sm_arm_reset_does_not_hold(void) {
+    setup_test();
+    mock_sm_set_arm(POWER_ARM_NEEDS_RESET, true);
+    mock_sm_fail_selftest_pwm();
+    arm_tick(2);
+    mock_sm_press_button(BUTTON_BACK);
+    arm_tick(1);
+    mock_sm_release_button(BUTTON_BACK);
+    mock_sm_set_arm(POWER_ARM_NEEDS_RESET, true);
+    arm_tick(90);
+    TEST_ASSERT_EQUAL(STATE_INIT, state_machine_get_state());
+    arm_tick(20);
+    TEST_ASSERT_EQUAL(STATE_FAULT, state_machine_get_state());
+}
+
+/* A tripped power stage shows a fault in every state, also behind a message, and BACK cannot clear it. */
+extern void mock_sm_set_stage_tripped(bool t);
+void test_sm_power_stage_trip_is_shown(void) {
+    static const system_state_t from[] = {STATE_IDLE, STATE_PAN_DET, STATE_PREHEAT, STATE_HEATING,
+                                          STATE_NO_PAN, STATE_COOLDOWN};
+    for (unsigned k = 0; k < sizeof from / sizeof from[0]; k++) {
+        setup_test();
+        state_machine_update();
+        state_machine_set_target_temp(100.0f);
+        state_machine_force_state(from[k]);
+        if (from[k] == STATE_PAN_DET) {
+            mock_sm_set_pan_refused(true);
+            arm_tick(1);                     /* "NO PAN" is up */
+        }
+        mock_sm_set_stage_tripped(true);
+        arm_tick(1);
+        TEST_ASSERT_EQUAL(STATE_FAULT, state_machine_get_state());
+        TEST_ASSERT_EQUAL(FAULT_POWER_STAGE, state_machine_get_fault());
+        TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
+        mock_sm_press_button(BUTTON_BACK);
+        arm_tick(300);
+        TEST_ASSERT_EQUAL(STATE_FAULT, state_machine_get_state());
+        TEST_ASSERT_EQUAL_STRING("POWER CYCLE TO RESET", mock_sm_get_last_display_message());
+        mock_sm_release_button(BUTTON_BACK);
+    }
+}
+
+/* Power is off from the first tick of any leaving message. */
+extern void show_message_then_transition(const char *msg, system_state_t next_state);
+extern void power_set_level(uint8_t level);
+void test_sm_message_cuts_power(void) {
+    setup_test();
+    state_machine_update();
+    state_machine_set_target_temp(100.0f);
+    state_machine_force_state(STATE_HEATING);
+    power_set_level(75);
+    TEST_ASSERT_EQUAL_UINT32(75, mock_sm_get_power_level());
+    show_message_then_transition("COMPLETE", STATE_COOLDOWN);
+    TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
+    arm_tick(100);
+    TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
+}
+
 void run_state_machine_tests(void) {
+    RUN_TEST(test_sm_arm_reset_does_not_hold);
+    RUN_TEST(test_sm_power_stage_trip_is_shown);
+    RUN_TEST(test_sm_message_cuts_power);
     RUN_TEST(test_sm_arm_needs_fresh_press);
     RUN_TEST(test_sm_arm_source_bad_then_recovers);
     RUN_TEST(test_sm_arm_blocked_faults);

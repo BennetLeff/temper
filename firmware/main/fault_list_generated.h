@@ -24,6 +24,7 @@
     X(FAULT_PAN_DETECT_HW, "PAN DETECT HW") \
     X(FAULT_CURRENT_SENSE, "CURRENT SENSE") \
     X(FAULT_PROBE_LEAKAGE, "PROBE LEAKAGE") \
+    X(FAULT_POWER_STAGE, "POWER STAGE") \
     X(FAULT_ADC_STUCK, "ADC STUCK") \
     X(FAULT_BIAS_GOOD_LOST, "BIAS GOOD LOST") \
     X(FAULT_BIAS_GOOD_STUCK, "BIAS GOOD STUCK") \
@@ -39,4 +40,4 @@
     X(FAULT_THERMAL_RUNAWAY, "THERMAL RUNAWAY") 
 
 /* FAULT_COUNT is derived from the above list — see state_machine.h.
-   After regeneration:  13 manifest + 5 supplemental = 18 total entries. */
+   After regeneration:  13 manifest + 6 supplemental = 19 total entries. */

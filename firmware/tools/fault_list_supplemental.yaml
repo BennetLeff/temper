@@ -22,3 +22,7 @@ entries:
     label: "CURRENT SENSE"
   - name: FAULT_PROBE_LEAKAGE
     label: "PROBE LEAKAGE"
+  # The power service latched a trip (PWM capture, phase, CT_ZC, bus reading). It needs a real
+  # binding, which the SIL has not; test_state_machine.c covers it.
+  - name: FAULT_POWER_STAGE
+    label: "POWER STAGE"

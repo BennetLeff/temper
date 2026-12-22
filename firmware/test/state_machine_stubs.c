@@ -168,6 +168,8 @@ void mock_soak_nvs_erase(void);
 void mock_sm_reset(void) {
     extern void mock_sm_set_arm(int state, bool grants);
     mock_sm_set_arm(POWER_ARM_READY, false);
+    extern void mock_sm_set_stage_tripped(bool t);
+    mock_sm_set_stage_tripped(false);
 #ifdef TEMPER_PAN_CONTROL_C1
     mock_sm_set_heatsink_ntc_state(-1);
     mock_soak_nvs_erase();   /* a fresh unit; a power cycle is state_machine_init() alone */
@@ -608,6 +610,9 @@ static unsigned mock_arm_requests;
 void mock_sm_set_arm(int state, bool grants) { mock_arm = (power_arm_t)state; mock_arm_grants = grants; }
 unsigned mock_sm_get_arm_requests(void) { return mock_arm_requests; }
 power_arm_t power_arm_state(void) { return mock_arm; }
+static bool mock_stage_tripped;
+void mock_sm_set_stage_tripped(bool t) { mock_stage_tripped = t; }
+bool power_stage_tripped(void) { return mock_stage_tripped; }
 bool power_arm_request(void) {
     mock_arm_requests++;
     if (mock_arm_grants) mock_arm = POWER_ARM_WAITING;

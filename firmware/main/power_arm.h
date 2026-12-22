@@ -10,6 +10,8 @@ typedef enum {
     POWER_ARM_NEEDS_RESET  /* healthy: an operator press may clear the latch */
 } power_arm_t;
 power_arm_t power_arm_state(void);
+/* The power service latched a trip: no output until the MCU resets. */
+bool power_stage_tripped(void);
 /* One reset request, for a deliberate operator press only. Never starts heating. */
 bool power_arm_request(void);
 #endif

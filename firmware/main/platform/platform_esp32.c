@@ -212,6 +212,15 @@ bool power_pan_refused(void)
 #endif
 }
 
+bool power_stage_tripped(void)
+{
+#if CONFIG_TEMPER_POWER_HW_BINDING
+    return power_service_tripped();
+#else
+    return false;
+#endif
+}
+
 power_arm_t power_arm_state(void)
 {
 #if CONFIG_TEMPER_POWER_HW_BINDING

@@ -218,12 +218,16 @@ static bool pan_control_exit(pan_control_status_t pc) {
 /* The interlock latch powers up tripped and needs an operator. Each request takes a new press: BACK must be
  * seen released first, so a button held through power-up or from the fault screen does nothing. */
 #define POWER_ARM_TIMEOUT_MS 5000u
+#define POWER_ARM_RESULT_MS 1000u
 static bool s_arm_back_released;
 static bool s_arm_waiting;
+static bool s_arm_granted; /* a reset was sent; its result is due within POWER_ARM_RESULT_MS */
+static uint32_t s_arm_granted_ms;
 static uint32_t s_arm_wait_since_ms;
 static power_arm_t s_arm_shown;
 
-/* true: carry on to POST (armed, not used on this build, or it cannot arm: POST then fails). */
+/* true: carry on to POST (armed, not used on this build, or it cannot arm: POST then fails and the
+ * fault shows). */
 static bool power_arm_ready(void) {
     power_arm_t a = power_arm_state();
     if (a == POWER_ARM_READY || a == POWER_ARM_BLOCKED) return true;
@@ -231,15 +235,19 @@ static bool power_arm_ready(void) {
         s_arm_shown = a;
         display_show_message(a == POWER_ARM_NEEDS_RESET ? "PRESS BACK TO ARM" : "SELF TEST");
     }
+    uint32_t now = get_time_ms();
     bool back = button_is_pressed(BUTTON_BACK);
     bool fresh = back && s_arm_back_released;
     s_arm_back_released = !back;
     if (a == POWER_ARM_NEEDS_RESET) {
         s_arm_waiting = false;
-        if (fresh) (void)power_arm_request();
-        return false;
+        if (fresh && !s_arm_granted && power_arm_request()) {
+            s_arm_granted = true;
+            s_arm_granted_ms = now;
+        }
+        /* The reset did not hold: something the read-backs do not show keeps the latch tripped. */
+        return s_arm_granted && (uint32_t)(now - s_arm_granted_ms) > POWER_ARM_RESULT_MS;
     }
-    uint32_t now = get_time_ms();
     if (!s_arm_waiting) {
         s_arm_waiting = true;
         s_arm_wait_since_ms = now;
@@ -250,6 +258,7 @@ static bool power_arm_ready(void) {
 void state_init_entry(void) {
     s_arm_back_released = false;
     s_arm_waiting = false;
+    s_arm_granted = false;
     s_arm_shown = POWER_ARM_READY;
     /* Initialize all peripherals */
     peripherals_init();
@@ -914,7 +923,8 @@ void state_fault_update(void) {
             accept_fault_reset();
             return;
         }
-        display_show_message(is_probe_fault(sm_get_context()->fault_code) && !power_path_rearmable()
+        display_show_message(sm_get_context()->fault_code == FAULT_POWER_STAGE ||
+                             (is_probe_fault(sm_get_context()->fault_code) && !power_path_rearmable())
                                  ? "POWER CYCLE TO RESET" : "FAULT PERSISTS");
         buzzer_beep(BEEP_FAULT_PERSISTS_MS);
         s_reset_armed = true;

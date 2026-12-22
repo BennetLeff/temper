@@ -656,6 +656,7 @@ static bool hw_read_status(void *ctx, n21_status_rb_t *s)
     s->rail_ok = fresh && in.rail_ok;
     s->sup_run_ok = fresh && in.sup_run_ok;
     s->latch_ok = fresh && !in.latched_fault;
+    s->trip_input = !fresh || in.hs_fault || in.coil_fault || in.rtd_fault;
     return fresh;
 }
 

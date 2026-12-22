@@ -74,6 +74,7 @@ bool n21_vbus_qualified(const n21_config_t *c)
 static bool gate_set(n21_binding_t *b, bool on)
 {
     if (on && !n21_vbus_qualified(&b->cfg)) return false;
+    b->gate_dropping = !on;
     bool ok = b->ops.run_gate(b->ops.ctx, on);
     bool level = ok && on; /* a failed "on" is treated as off; a failed "off" too (the caller latches) */
     if (level != b->gate_on) {
@@ -87,6 +88,19 @@ static bool gate_set(n21_binding_t *b, bool on)
         unlock(b);
     }
     return ok;
+}
+
+/* Just before the pads are released into a permitted bridge. The tank then rings at its own frequency:
+ * an empty coil (2L/R ~ 1.2 ms) swings the lag over most of 0..180 deg. */
+#define PHASE_SETTLE_US 6000u
+#define LAG_HIGH_SAMPLES 3u
+static void phase_hold(n21_binding_t *b)
+{
+    uint64_t from = now_us(b) + PHASE_SETTLE_US;
+    lock(b);
+    b->phase_from_us = from;
+    b->lag_high_n = 0;
+    unlock(b);
 }
 
 /* Gate first, then pads (adapter contract: deassert request BEFORE forcing PWM low). Both are
@@ -315,18 +329,25 @@ void n21_acquire_step(n21_binding_t *b)
     /* cos(phi): CT_ZC is undefined without tank current; cos = 1 is the conservative bound. */
     float cos_phi = 1.0f, phi = 0.0f;
     bool phi_valid = false;
-    if (isfinite(rms) && rms >= b->cfg.cos_phi_min_current_a && b->pads_live) {
+    /* With RUN_EN low, or falling, the RMS reading still decays for ms after the last CT_ZC edge. */
+    if (isfinite(rms) && rms >= b->cfg.cos_phi_min_current_a && b->pads_live && b->gate_on &&
+        !b->gate_dropping && now >= b->phase_from_us) {
         uint32_t zc = 0;
         uint64_t zt = 0;
         bool captured = b->ops.read_ct_zc(b->ops.ctx, &zc, &zt);
         uint64_t observed = now_us(b);
         if (!captured || observed < now || observed - now > b->cfg.ct_zc_max_age_us ||
-            zt > observed || observed - zt > b->cfg.ct_zc_max_age_us)
-            latch(b, N21_FAULT_CT_ZC_STALE);
-        else if (!n21_cos_phi(&b->phase, zc, &cos_phi, &phi))
-            latch(b, N21_FAULT_PHASE);
-        else
+            zt > observed || observed - zt > b->cfg.ct_zc_max_age_us) {
+            if (!b->gate_dropping) latch(b, N21_FAULT_CT_ZC_STALE);
+        } else if (n21_cos_phi(&b->phase, zc, &cos_phi, &phi)) {
             phi_valid = true;
+            b->lag_high_n = 0;
+        } else if (phi > N21_MAX_LAG_RAD) {
+            /* Not capacitive: cos(phi) stays 1 (conservative) while it is confirmed. */
+            if (++b->lag_high_n >= LAG_HIGH_SAMPLES && !b->gate_dropping) latch(b, N21_FAULT_PHASE);
+        } else if (!b->gate_dropping) {
+            latch(b, N21_FAULT_PHASE);
+        }
     }
 
     b->half_live = b->half_live && b->pads_live;
@@ -519,6 +540,7 @@ static bool start_sequence(n21_binding_t *b)
         b->bias_refused = true;
     }
     /* 6. Pads released: only now (C39). */
+    phase_hold(b);
     if (!b->ops.pwm_outputs(b->ops.ctx, true)) { pads_off(b); latch(b, N21_FAULT_HW); return false; }
     b->pads_live = true;
     return true;
@@ -694,7 +716,8 @@ n21_arm_t n21_arm_state(n21_binding_t *b)
     if (b->fault != N21_FAULT_NONE) return N21_ARM_BLOCKED;
     if (b->armed_line) return N21_ARM_ARMED;
     n21_status_rb_t s;
-    if (!status(b, &s) || s.bus_fault || !s.rail_ok || !s.sup_run_ok) return N21_ARM_SOURCE_BAD;
+    if (!status(b, &s) || s.bus_fault || !s.rail_ok || !s.sup_run_ok || (!s.latch_ok && s.trip_input))
+        return N21_ARM_SOURCE_BAD;
     return s.latch_ok ? N21_ARM_SETTLING : N21_ARM_NEEDS_RESET;
 }
 
@@ -786,7 +809,7 @@ bool n21_bench_start(n21_binding_t *b, uint32_t ms, bool confirmed)
     b->bench_until_us = now_us(b) + (uint64_t)ms * 1000u;
     if (!b->ops.bench_guard(b->ops.ctx, ms) || !bench_ready(b) || now_us(b) >= b->bench_until_us ||
         !gate_set(b, true) || !wait_since(b, b->gate_edge_us, b->cfg.start_check_us) ||
-        !bench_ready(b) || now_us(b) >= b->bench_until_us ||
+        !bench_ready(b) || now_us(b) >= b->bench_until_us || (phase_hold(b), false) ||
         !b->ops.pwm_outputs(b->ops.ctx, true) || !bench_ready(b) ||
         now_us(b) >= b->bench_until_us) {
         n21_bench_stop(b);

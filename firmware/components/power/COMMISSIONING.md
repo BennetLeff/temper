@@ -119,7 +119,7 @@ Tank ceiling ladder (firmware `tank_freq.h`; floor = round-6 envelope peak + 3 A
 ## Ground rules
 
 - **Default is off.** `CONFIG_TEMPER_POWER_HW_BINDING=n` leaves the power service unbound. With the binding on, the default mode is `INHIBITED`: PWM pads are held low and acquisition runs for telemetry only. Nothing in this document changes a default in the repository. Bench settings live in a local `sdkconfig`, never in `sdkconfig.defaults`.
-- **Arming a COMMISSIONED build.** The latch powers up tripped, so POST waits at "PRESS BACK TO ARM" (`power_arm_state()`). One new BACK press (the button must be seen released first) requests one reset; POST then runs. It never starts heating: START is a separate press. A latched binding fault still needs a power cycle. A normal STOP drops RUN_EN and leaves the latch armed, so the next START needs no arming.
+- **Arming a COMMISSIONED build.** The latch powers up tripped, so POST waits at "PRESS BACK TO ARM" (`power_arm_state()`). One new BACK press (the button must be seen released first) requests one reset; POST then runs. It never starts heating: START is a separate press. If a reset does not hold, POST runs and shows the fault. A latched binding fault shows POWER STAGE and still needs a power cycle. A normal STOP drops RUN_EN and leaves the latch armed, so the next START needs no arming.
 - **Firmware never asserts PERMIT.** PERMIT (J4.9) comes only from the interlock latch. Firmware can only request a reset edge on IL_RESET_N (GPIO17), through `n21_request_interlock_reset(…, operator_confirmed=true)`.
   - That call is refused while PWM is live, while any interlock source reads faulted, or within 1 s of the previous request.
   - It is never called from a fault, sample or tick path.

@@ -230,6 +230,10 @@ typedef struct {
     bool initialized, programmed, armed_line, invalid, have_sample;
     /* Control writes these even when outside the acquisition mutex. */
     atomic_bool pads_live, gate_on;
+    /* CT_ZC is meaningful only while the bridge drives a settled tank (read_phase in n21_binding.c). */
+    atomic_bool gate_dropping;  /* set before RUN_EN falls: a read in progress may lose its edges */
+    uint64_t phase_from_us;     /* under lock: no phase before this */
+    unsigned lag_high_n;        /* consecutive samples past N21_MAX_LAG_RAD */
     bool invalid_pending; /* hand off a transient invalid ADC sample to the control tick */
     bool have_reset;
     atomic_bool bench_active;
@@ -265,7 +269,7 @@ bool n21_request_interlock_reset(n21_binding_t *, bool operator_confirmed);
  * then. NOT_USED: another mode, nothing to wait for. BLOCKED: a latched binding fault. */
 typedef enum {
     N21_ARM_NOT_USED = 0, N21_ARM_BLOCKED,
-    N21_ARM_SOURCE_BAD,   /* latch tripped and a source is still unhealthy: a reset would be refused */
+    N21_ARM_SOURCE_BAD,   /* latch tripped and a source is still unhealthy: a reset cannot hold */
     N21_ARM_NEEDS_RESET,  /* latch tripped, every source healthy: ask the operator */
     N21_ARM_SETTLING,     /* latch granted, waiting for line records */
     N21_ARM_ARMED

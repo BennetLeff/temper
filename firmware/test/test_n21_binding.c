@@ -26,6 +26,9 @@ typedef struct {
      * follow the programmed frequency (sample current = 0.9003 x bus / |Z|). */
     double model_L, model_C, model_R;
     float lag_error_deg; /* CT_ZC reading error, model only */
+    double ms;           /* AD8436 averaging state (A^2) and its time */
+    uint64_t ms_t, pads_rise_us;
+    bool trip_input;
     uint64_t next_zero, ct_zc_age;
     /* CT_MON that follows the tank (default off: CT_MON idle). ct_scale: crest of the carrier
      * relative to sqrt2 x the envelope reading; ct_lock: every sample at the carrier crest (worst
@@ -97,7 +100,12 @@ static bool f_outputs(void *c, bool live)
         (F.now - F.gate_rise_us < BIAS_GOOD_PERMIT_RISE_MS * 1000u || (F.bias_fitted && !F.bias_read_since_rise)))
         c39_pads_released_early++;
     if (live && F.expire_on_outputs) F.now = F.cutoff;
-    if (live) { F.outputs_on++; if (F.outputs_fail) return false; F.pads_live = true; }
+    if (live) {
+        F.outputs_on++;
+        if (F.outputs_fail) return false;
+        if (!F.pads_live) F.pads_rise_us = F.now;
+        F.pads_live = true;
+    }
     else { F.outputs_off++; F.pads_live = false; } /* low even if reporting failure */
     return !F.outputs_fail;
 }
@@ -143,7 +151,7 @@ static bool f_capture(void *c, n21_pwm_capture_t *cap)
 static bool f_status(void *c, n21_status_rb_t *s)
 {
     (void)c;
-    *s = (n21_status_rb_t){F.permit, F.bus_fault, F.rail_ok, F.sup_run_ok, permit_rb()};
+    *s = (n21_status_rb_t){F.permit, F.bus_fault, F.rail_ok, F.sup_run_ok, permit_rb(), F.trip_input};
     return !F.status_fail;
 }
 static bool f_reset(void *c)
@@ -151,7 +159,7 @@ static bool f_reset(void *c)
     (void)c;
     F.resets++;
     /* The latch grants PERMIT only with every source healthy. */
-    if (!F.bus_fault && F.rail_ok && F.sup_run_ok) F.permit = true;
+    if (!F.bus_fault && F.rail_ok && F.sup_run_ok && !F.trip_input) F.permit = true;
     return true;
 }
 static float bus_at(uint64_t t)
@@ -176,6 +184,35 @@ static float env_a(void)
     float on = F.model_L > 0 ? (float)(0.900316316 * F.vbus_peak / model_z(NULL)) : F.tank_rms_on;
     return running() && burst_on() ? on * fabsf(sinf(6.28318530718f * 60.0f * (float)F.now * 1e-6f)) : 0;
 }
+/* AD8436: the reading decays for ms after the current stops (0.49 ms averaging, rms_shadow notes). */
+#define RMS_TAU_US 490.0
+static float rms_read(void)
+{
+    double x = (double)env_a() * (double)env_a();
+    F.ms += (x - F.ms) * (1 - exp(-(double)(F.now - F.ms_t) / RMS_TAU_US));
+    F.ms_t = F.now;
+    return (float)sqrt(F.ms);
+}
+/* Lag of each current zero after the pads are released at 60 kHz into a tank at rest (170 V bus):
+ * time-stepped series RLC, one entry per carrier period. */
+enum { RING_N = 400 };
+static float ring_lag(unsigned k)
+{
+    static float lag[RING_N];
+    static double L, C, R;
+    if (L != F.model_L || C != F.model_C || R != F.model_R) {
+        L = F.model_L; C = F.model_C; R = F.model_R;
+        const unsigned per = 1000;
+        double dt = 1 / 60e3 / per, i = 0, q = 0;
+        for (unsigned n = 0, m = 0; n < RING_N && m < (RING_N + 100) * per; m++) {
+            double was = i, ph = (double)(m % per) / per;
+            i += ((ph < 0.5 ? 170 : -170) - q / C - R * i) / L * dt;
+            q += i * dt;
+            if (was < 0 && i >= 0) lag[n++] = (float)(ph > 0.5 ? ph * 360 - 360 : ph * 360);
+        }
+    }
+    return lag[k];
+}
 static bool f_adc1(void *c, float *vbus_mv, float *ct_mv)
 {
     (void)c;
@@ -195,7 +232,7 @@ static bool f_ext(void *c, unsigned ch, uint16_t *code)
     uint16_t ref = F.ref_code_force ? F.ref_code_force : (uint16_t)lroundf(2.5f * 4096.0f / F.ref_v3v3);
     if (ch == N21_MCP3202_CH_REF) *code = ref;
     else {
-        float rms = F.rms_stuck ? 0 : env_a() * F.rms_gain;
+        float rms = F.rms_stuck ? 0 : rms_read() * F.rms_gain;
         if (F.edge_low && F.burst_period && burst_edge()) rms *= 0.5f;
         float codes = rms * N21_RMS_V_PER_A * ref / 2.5f;
         *code = codes > 4095 ? 4095 : (uint16_t)lroundf(codes);
@@ -207,7 +244,12 @@ static bool f_ct_zc(void *c, uint32_t *zc, uint64_t *t)
     (void)c;
     uint32_t p = F.programmed.period;
     double lag = F.lag_deg;
-    if (F.model_L > 0) { (void)model_z(&lag); lag += F.lag_error_deg; }
+    if (!running()) return false; /* no tank current: no CT_ZC edge in the window */
+    if (F.model_L > 0) {
+        unsigned k = (unsigned)((F.now - F.pads_rise_us) * 60u / 1000u);
+        if (k < RING_N) lag = ring_lag(k); else (void)model_z(&lag);
+        lag += F.lag_error_deg;
+    }
     int32_t ticks = (int32_t)lround(lag / 360.0 * (double)p) + 8; /* + vsw delay 100 ns */
     *zc = (uint32_t)((ticks % (int32_t)p + (int32_t)p) % (int32_t)p);
     F.observed_until = f_now(NULL) + F.ct_us;
@@ -1753,6 +1795,9 @@ static void test_arm_from_power_up(void)
     assert(n21_arm_state(&B) == N21_ARM_SOURCE_BAD && !n21_request_interlock_reset(&B, true));
     F.rail_ok = true;
     run_ms(2000);
+    F.trip_input = true;                      /* open coil NTC: a reset could not hold */
+    assert(n21_arm_state(&B) == N21_ARM_SOURCE_BAD);
+    F.trip_input = false;
     assert(n21_arm_state(&B) == N21_ARM_NEEDS_RESET && inhibited() && !test_pwm_generation());
     power_set_level(50);                      /* demand cannot arm it */
     run_ms(200);
@@ -1860,6 +1905,48 @@ static void test_pan_seen_at_start_level(void)
     model_no_pan();
     run_ms(2100);
     assert(!tele().pan_seen && tele().pan_refusal == N21_PAN_NO_PAN_STOP && !F.gate);
+    tests++;
+}
+
+/* Starts and stops at many points of the line cycle, with the RMS reading decaying after the current
+ * stops, no CT_ZC edge without current, and the start transient's lag. No latch, and each run can start
+ * again without a reset. */
+static void test_start_stop_phases(void)
+{
+    for (unsigned pan = 0; pan < 3; pan++)
+        for (unsigned k = 0; k < 20; k++) {
+            fake_reset(true);
+            if (pan == 0) model_no_pan();
+            else if (pan == 1) model_cast_iron();
+            else { F.model_L = 40e-6; F.model_C = 0.5e-6; F.model_R = 0.28; } /* aluminium, L assumed */
+            assert(bind_commissioned(loop_cfg(TANK_CEILING_DEFAULT_A)));
+            run_ms(100 + k);
+            power_set_level(5);
+            for (unsigned ms = 0; ms < 50 && !running(); ms++) run_ms(1);
+            uint64_t rise = F.pads_rise_us;
+            while (F.now < rise + 5000) {     /* no phase is used while the tank still rings */
+                run_ms(1);
+                assert(tele().phi_rad == 0);
+            }
+            if (pan == 0) {
+                for (unsigned ms = 0; ms < 5000 && tele().pan_refusal == N21_PAN_OK; ms++) run_ms(1);
+                assert(tele().pan_refusal == N21_PAN_NO_PAN_STOP);
+            } else {
+                run_ms(500 + k);
+                assert(F.gate && running());
+            }
+            power_set_level(0);
+            run_ms(200);
+            assert(tele().fault == N21_FAULT_NONE && !power_service_tripped() && !F.gate);
+            model_cast_iron();                /* a good pan now starts */
+            power_set_level(5);
+            run_ms(1000);
+            assert(F.gate && tele().pan_seen && F.resets == 0);
+        }
+    /* Losing CT_ZC while running still latches. */
+    F.ct_zc_fail = true;
+    run_ms(20);
+    assert(B.fault == N21_FAULT_CT_ZC_STALE && inhibited());
     tests++;
 }
 
@@ -2071,6 +2158,7 @@ int main(void)
     test_arm_from_power_up();
     test_pan_seen_at_start_level();
     test_normal_stop();
+    test_start_stop_phases();
     test_thermal_frame_ranges();
     test_ct_unread_frames();
     test_ct_stale_frames();
