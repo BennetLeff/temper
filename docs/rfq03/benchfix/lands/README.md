@@ -14,7 +14,7 @@ Every footprint with a part (509 refs) was compared with a manufacturer drawing 
 |---|---|---|---|
 | RV1 forming | RV1-offset, MISFIT | Leads are offset 1.5 to 4.0 as supplied; holes are in one line | Hand-form the leads at assembly (`copper` assembly notes) |
 | PS2 pin tolerance | PS2-drill, MARGINAL | 1.04 pin, ±1 general tolerance, 1.6 hole (passes at 2.55 with bigger pads) | Accepted as open, holes kept: sample fit or Mean Well |
-| PS2 fifth position | PS2-extra, UNVERIFIED | Unlabelled circle 5.5 below AC/L; board has a 2.2 NPTH, no pad | Mean Well |
+| PS2 fifth position | PS2-extra, UNVERIFIED | Unlabelled circle 5.5 below AC/L; board has a 2.2 NPTH, no pad | Mean Well: not a physical pin (U937). Keepout unanswered; NPTH kept |
 
 MARGINAL means the nominal part fits, but the largest lead (plus printed pin tolerance, for rigid pins)
 does not fit the hole at its low limit, taken as nominal -0.08.

@@ -64,7 +64,7 @@ No 0 Ω link or optional RC was inserted in U87.4 → U88.6. A missing series li
 
 The [Mean Well mechanical drawing, page 4](https://www.meanwell.com/Upload/PDF/MPM-30/MPM-30-SPEC.PDF#page=4) still leaves an unlabeled position. The [footprint mapping](../recovery/README.md) reserves an unplated hole there. Supplier position 2 differs from KiCad pad 2, which is neutral. Retain the reservation and hold footprint approval.
 
-**Draft for Mean Well, unsent**
+**Asked on 20 December, answered on 22 December 2026:** the position is not a physical pin. Hole, land, keepout and insulation details were not given; see U937 in the [decision log](../README.md). The longer draft below was not the text sent.
 
 > For the through-hole MPM-30-24 without the ST suffix, does the unlabeled feature 5.5 mm from AC/L in your bottom view have a physical pin on current production units? Is it bonded to any input, output, shield or internal circuitry? Please confirm its operating and fault potential, required PCB land, drill, keepout and insulation distances, and provide the recommended top-view footprint and lead tolerances.
 

@@ -17,7 +17,7 @@
 
 Limits: input 10 A RMS measured, tank 15 A RMS with about 1 m/s of air (19 A with 3-5 m/s).
 
-Open before ordering: Mean Well on PS2 (fifth position and pin tolerance), traceable U71, JLC placement preview.
+Open before ordering: PS2 sample fit and pin tolerance (Mean Well says the fifth position is not a pin; keepout there unanswered, U937), traceable U71, JLC placement preview.
 Open before power: precharge built and reviewed; command box and PWM source built and tested; qualified review of the mains
 barriers, bonding and test voltages. A 3.3 V dip still clears U89, the latch that records
 tank current seen after shutdown.
