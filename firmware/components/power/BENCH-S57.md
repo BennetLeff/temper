@@ -1,0 +1,278 @@
+# s57 low-voltage test method, transistors fitted
+
+For the locked set in `hardware/cooker-set` only: s57 power board, R8-VIA controller, K3 panel. It replaces
+COMMISSIONING.md steps 1 to 4b, which need gates disconnected and a wire through T1. Neither is possible on the
+assembled board. COMMISSIONING.md steps 5 onward (mains) stay on hold until a qualified person has reviewed the
+bench cooker and signed off the results here.
+
+**No mains touches the power board in this document.** Voltages up to 295 V DC are still lethal. For C to F: a second
+person present, a hand-operable cut on every supply, and nothing on the HOT side touched while supply P or B is on. Work on
+switches and controls that are wired out beforehand. One exception: in D2 to D4, with supply B unplugged, 10 kΩ across the bus
+and P's terminals covered, an insulated knob on the TP5 resistor may be turned; that circuit is at 24 V or less.
+
+**Status:** written from the netlist and calculations. Nothing here has been run on hardware.
+
+## Why no board change is needed
+
+- **The bus can be dead with everything fitted.** PS2 is fed through its own connector pins, J3.2 and J11.2, with J1
+  and F1 empty. Nothing then drives l_filt, so the rectifier BR1 has no input whether or not it is fitted.
+- **The gates can stay connected.** With the bus discharged and 10 kΩ across it, the transistors switch no power.
+  The real gates are the load, so the old 10 nF dummy loads are not needed.
+- **The trips can be tested by injecting small signals** at R39 and TP5. See D for what that leaves untested.
+- **The hidden test pads can be wired out.** Solder leads to them before the board goes on its standoffs.
+
+## Equipment
+
+| Item | Need |
+|---|---|
+| Supply A | isolated 15 V, 4 A, adjustable current limit, for controller J13 |
+| Supply P | isolated 150 V DC, limit 0.3 A, for PS2 (its input range is 113 to 370 V DC) |
+| Supply B | isolated 0 to 295 V DC, limit settable to 50 mA and 0.5 A, for the bus |
+| Supplies P and B | both outputs must be rated to float: P's + can reach about 450 V from earth while B is at 295 V |
+| Supply C | isolated 10 A at a few volts, for the R5 check |
+| Signal source | floating output, 40 kHz, 1.6 V peak into 3 Ω (0.55 A peak): a small amplifier, not a bare function generator |
+| Scope | two or more differential or isolated probes rated for 600 V. No grounded clip on any HOT point |
+| Meters | one with 0.01 mV resolution for R5; one rated 600 V |
+| Current probe | calibrated, for the tank lead, 20 A at 40 kHz |
+| J4 breakout | inline 16-way, each line can be opened |
+| PS2 test lead | J3 and J11 are 3-way JST VH bodies with the middle pin missing, so use 3-way VH housings with **one contact each**: J3's lands on board pad J3.2 (+), J11's on J11.2 (−). In-line fuse, 1 A, rated for 250 V DC, and a DC-rated switch |
+| TP5 resistor | 47 kΩ in series with a ten-turn 100 kΩ, insulated knob, from TP5 to TP27; plus a DC-isolated switch that puts in 47 kΩ alone |
+| Breakout switches | J4.10 (opens) and the blower tach (opens), wired out so nobody reaches into the setup |
+| Bus lead | 10 kΩ 10 W resistor, two soldered tails at C6, and a shrouded connector for supply B |
+| Real parts | coil, coil sensor, heatsink and its sensor, pan sensor, rim sensor, blower, panel. **Not** resistor stand-ins: the firmware will not switch without a fresh cooling proof |
+
+## Access points
+
+SELV points are R39, R73, TP17 to TP22 and their returns TP34 and TP37 to TP40; all others are HOT. Solder the bottom-side leads first: thin twisted pairs, except 18 AWG or heavier at Q3.3 and C6.3 for the 10 A check, strain-relieved, each labelled at both ends. HOT and SELV
+leads leave on opposite sides.
+
+| Point | Net | Side | Use |
+|---|---|---|---|
+| C6.1 | bus_p | through | bus + |
+| C6.3 | hv_ret | through | bus − |
+| J3.2 | tco_l | through | PS2 input + |
+| J11.2 | n_filt | through | PS2 input − |
+| J3.1 | l_filt | through | must stay empty |
+| Q2.1 | leg_a-gate_h | through | gate, A high |
+| Q2.3 | sw_a | through | source, A high |
+| Q3.1 | leg_a-gate_l | through | gate, A low |
+| Q3.3 | leg_ret | through | source, A low; R5 supply + |
+| Q5.1 | leg_b-gate_h | through | gate, B high |
+| Q5.3 | sw_b | through | source, B high |
+| Q6.1 | leg_b-gate_l | through | gate, B low |
+| Q6.3 | leg_ret | through | source, B low |
+| R10.1 | leg_a-out_h | top | driver output, A high |
+| R12.1 | leg_a-out_l | top | driver output, A low |
+| R18.1 | leg_b-out_h | top | driver output, B high |
+| R20.1 | leg_b-out_l | top | driver output, B low |
+| R39.1 | ct_s1 | top | current-trip injection |
+| R39.2 | ct_s2 | top | injection return (sits at 1.65 V) |
+| R33.2 | ocp_kelvin_n | top | R5 sense − |
+| R73.2 | leg_a-driver_dis | top | leg A disable |
+| TP3.1 | v15_ls | top | +15 V, low side |
+| TP8.1 | n_ha | top | −2 V, A high |
+| TP9.1 | p_ha | top | +15 V, A high |
+| TP30.1 | sw_a | top | return for TP8, TP9 |
+| TP17.1 | permit | top | PERMIT |
+| TP37.1 | selv_gnd | top | return for TP17 |
+| TP2.1 | n_ls | bottom | −2 V, low side |
+| TP25.1 | leg_ret | top | return for TP3 |
+| TP24.1 | leg_ret | bottom | return for TP2 |
+| TP4.1 | v24_raw | bottom | 24 V |
+| TP26.1 | n_ls | bottom | return for TP4 |
+| TP5.1 | ocp_node | bottom | ocp_node: over-current injection |
+| TP27.1 | ocp_kelvin_p | bottom | return for TP5 |
+| TP6.1 | hot5 | bottom | 5 V protection rail |
+| TP52.1 | ref25 | bottom | 2.5 V reference |
+| TP28.1 | ocp_kelvin_p | bottom | return for TP6, TP52 |
+| TP7.1 | bus_fault_hot | bottom | fault, HOT side |
+| TP29.1 | ocp_kelvin_p | bottom | return for TP7 |
+| TP10.1 | n_hb | bottom | −2 V, B high |
+| TP11.1 | p_hb | bottom | +15 V, B high |
+| TP31.1 | sw_b | bottom | return for TP10 |
+| TP32.1 | sw_b | bottom | return for TP11 |
+| TP18.1 | leg_b-driver_dis | bottom | leg B disable |
+| TP38.1 | selv_gnd | bottom | return for TP18 |
+| TP19.1 | bias_good | bottom | BIAS_GOOD |
+| TP34.1 | selv_gnd | bottom | return for TP19 |
+| TP20.1 | bus_fault | bottom | fault, controller side |
+| TP39.1 | selv_gnd | bottom | return for TP20 |
+| TP21.1 | ct_zc | bottom | tank zero crossing |
+| TP22.1 | ct_mon | bottom | tank current signal |
+| TP40.1 | selv_gnd | bottom | return for TP21, TP22 |
+
+## Limits
+
+Nominal values from the fitted parts; bands from COMMISSIONING.md's B3, B6 and B9 rows, whose parts s57 shares.
+`hardware/cooker-set/bench.py` recomputes this table and checks every access point.
+
+| Limit | Value | Meaning |
+|---|---|---|
+| ocp rest | 1.0714 | V at TP5 with no current |
+| ocp threshold | 1.0185 | V at TP5 where the comparator trips |
+| ocp mV per A | 0.5714 | fall at TP5 per amp through R5 |
+| ocp trip A | 92.6 | nominal over-current trip |
+| ocp low mV | 39.5 | smallest acceptable fall at TP5 (69.13 A) |
+| ocp high mV | 65.5 | largest acceptable fall at TP5 (114.57 A) |
+| ct trip V | 1.098 | nominal, across R39 |
+| ct trip A | 73.2 | nominal tank current for that voltage |
+| ct low V | 1.010 | lowest acceptable (67.36 A) |
+| ct high V | 1.190 | highest acceptable (79.32 A) |
+| ovp V | 280 | nominal bus over-voltage trip; accept 271.9 to 288.3 |
+
+## Settings and readings
+
+`diag power` prints everything the steps below ask for: bus voltage and tank current (raw millivolts and scaled), PERMIT,
+BUS_FAULT, latch, BIAS_GOOD, and the first firmware fault since power-up. `diag status` prints the temperatures. A firmware fault
+clears only when the controller is power-cycled.
+
+All settings go in a local `sdkconfig`, never in the repository.
+
+| Setting | Steps B to D | Steps E and F |
+|---|---|---|
+| `TEMPER_POWER_HW_BINDING` | y (the default is off) | y |
+| Mode | INHIBITED | BENCH |
+| `TEMPER_POWER_F_MAX_HZ` | default | 50000; F1's resonance map changes it |
+| `TEMPER_POWER_RMS_GAIN_PPM` | 0 | from B4 |
+| `TEMPER_POWER_CT_MON_ZERO_MV` | 0 | from C5 |
+| `TEMPER_POWER_VBUS_OFFSET_UV`, `TEMPER_POWER_VBUS_GAIN_PPM` | 0 | from D1 |
+| `TEMPER_POWER_VBUS_ERROR_BOUND_UV`, `TEMPER_POWER_VBUS_TRIPS_VERIFIED` | 0, off | from D1, **after the qualified reviewer agrees to the numbers** |
+
+Without the last row the firmware refuses every reset and start. These entries cover E and F only: set both back to 0 and off
+when F is done.
+
+## A. Unpowered
+
+1. Photograph both sides. Confirm J1, J3, J11 and F1 are empty.
+2. Meter checks: no short from C6.1 to C6.3; about 10 kΩ from each gate to its source; no gate shorted to its drain.
+   No path at all from any HOT point to J4, to SELV ground or to PE. SELV ground to PE is meant to connect, through R38.
+3. In this order: the bottom-side leads above (heat-resistant wire, clear of the BR1 preheat area); the board on its base; the heatsink
+   with its insulation; then BR1 if it is not fitted, **against the mounted heatsink** (bench-sink README §6.2, §6.3: dry-fit, shim,
+   screw, preheat, solder); the sensors; the insulation test. Leave the thermal cutoff's plug off J3. Repeat check 2. BR1 feeds
+   nothing to the bus in this document.
+4. Solder the 10 kΩ resistor across the C6 tails. **It stays on for B and C.**
+5. PS2 test lead, plugged in and unpowered: its + reaches PS2 pin 1 and has no direct connection to J3.1
+   (well above 10 kΩ; bleed resistors are in the way). If it reaches J3.1 directly, the contact is in the wrong cavity and would charge the bus.
+
+## B. Controller alone
+
+J4 goes to the breakout only. Supply A feeds J13; J13.1 is +15 V. J4.1 must never see 15 V. With J4.14 open the firmware
+latches a `CT_MON` fault: expected here.
+
+1. First power at 0.3 A with the blower unplugged. Check 3.3 V, and that all four PWM lines and
+   RUN_EN stay low through reset, boot, a held reset, and with the controller unpowered.
+2. Power off. Plug in the panel, all sensors and the blower, raise the limit to 4 A, power on. `diag status` must show
+   the coil, heatsink, bay and pan sensors within 6 °C of a thermometer beside them. The rim sensor reads `cold/open` below about 92 °C:
+   normal. Check it by warming its tip past 100 °C with hot air, or on hot metal. **A coil or heatsink reading 20 °C or more high means the firmware
+   does not match the controller: stop.** A coil reading `cold/open` in a cool room can be the limit's tolerance: warm the coil to 30 °C
+   and look again.
+3. Unplug one sensor at a time and read `diag status`; PERMIT must stay low. Coil: `coil_fault 1`. Heatsink: `hs_fault 1`. Pan:
+   `rtd_fault 1` or no sample. Bay: `no reading`. Bay and rim raise no fault of their own, and an open rim looks like a cold one.
+4. COMMISSIONING step 1:
+   - Item 1: rails from `diag power`. The SUP_RUN_OK drop needs a debugger to halt the processor and a scope on expander pin P14.
+   - Item 3: only that BUS_FAULT is high and PERMIT low with J4.10 open. Tying J4.10 low is allowed only here, with no power board on
+     the breakout. The reset itself moves to E2.
+   - Item 4: 95 mV must read INVALID, 1215 mV must latch `bus over-range`, and the tank RMS point gives its gain setting. Its settling
+     time is not readable here.
+
+## C. Power board alive, bus dead, drivers disabled
+
+Join the boards through the breakout. Supply B stays disconnected, with 10 kΩ across the bus. **PERMIT stays low.**
+
+1. Plug the PS2 test lead into J3 and J11. Raise supply P to 150 V. If PS2 will not start against the 0.3 A limit,
+   stop and find out why; do not raise the limit past 0.5 A.
+2. The bus must read under 1 V. Anything more means something is feeding it: switch off.
+3. Check 24 V, the +15 V and −2 V supplies of all three gate domains, the 5 V rail and the 2.5 V reference.
+4. All four gates must sit at about −2 V from their sources, with both disable lines high.
+5. `diag power` must show fresh status, BUS_FAULT 0, rail_ok 1, and CT_MON near 1650 mV with no fault after a restart.
+   Each printed CT_MON value is the most extreme sample of its frame, so take the middle of ten readings as its zero setting.
+
+## D. Trips and bus calibration
+
+INHIBITED build, so PERMIT stays low throughout. Restart the controller after every firmware fault.
+
+1. **Bus voltage and over-voltage.** Remove the 10 kΩ resistor. Supply B on the C6 tails, 50 mA limit. **Never above 295 V.**
+   - At 0, 50, 100, 170 and 200 V record the meter, and the raw VBUS millivolts from `diag power`.
+     `INVALID` and `nan V` at 0 V only mean the offset is not entered yet; the raw millivolts are still good.
+   - Offset = reading at 0 V − 247.77 mV. The setting is that in µV.
+   - Gain = 4.1667 × meter volts ÷ (reading − reading at 0 V), at the 170 V point. The setting is that × 1,000,000.
+   - Corrected bus volts = (reading − 247.77 − offset) ÷ 4.1667 × gain, with everything in mV.
+   - Error bound = (largest corrected-minus-meter difference at any point, in volts, plus the meter's own error) × 4167 µV ÷ gain.
+     Round up. Above 20,835 µV, or 20,835 ÷ gain when the gain is over 1: stop, the bus reading is not good enough.
+   - Raise slowly from 200 V, repeating `diag power`. `bus over-range` must latch between 217 and 245 V. Keep raising:
+     BUS_FAULT at 271.9 to 288.3 V. If it has not tripped at 295 V, stop.
+   - Switch off, wait 60 s, confirm under 5 V with a meter. The firmware fault must still be there until the controller restarts.
+     Refit the 10 kΩ resistor and unplug supply B.
+2. **Tank-current trip.** Coil unplugged. Drive R39.1 against R39.2 from the floating source at 40 kHz through a capacitor of 10 µF
+   or more, so no DC reaches T1. Raise in steps, in bursts under 2 s because R39 is a small part, and
+   read the voltage across R39 as the difference of two ordinary probes on R39.1 and R39.2, grounded to J4's signal ground (this side is SELV). BUS_FAULT at TP20 then shows **short pulses, not a steady level**: use a
+   scope trigger. Repeat with an asymmetric waveform of each polarity. The firmware latches `tank peak` first, near 41 A
+   (0.61 V): expected. Remove the source when done.
+3. **Over-current comparator.** Record TP5 to TP27 at rest. Connect the TP5 resistor at its maximum and lower it until BUS_FAULT
+   rises, at about 82 kΩ. Record TP5 again. The fall, rest minus trip, must be between the two limits above. Disconnect it.
+4. **R5 itself.** Supply P off: pass 10.0 A from Q3.3 to C6.3 and read 10.0 mV ± 0.3 mV from TP27 to R33.2.
+   Supply P on, same current: TP5 must sit 5.7 mV ± 0.3 mV below its rest value. Remove supply C.
+
+**What D does not prove:** the response to a real 70 to 115 A current, including layout pickup, and T1's ratio. T1 is
+checked in F. The full-current test needs a pulse rig. Whether it must be done before mains is the
+qualified reviewer's decision.
+
+## E. Gates switching, bus still dead
+
+10 kΩ across the bus, supply B unplugged, coil unplugged, BENCH build with the settings above, controller freshly started.
+
+**Every session needs the same sequence.** Any refused command cancels the qualification, so start again from the first line.
+
+1. `bench qualify CONFIRM`.
+2. Repeat `diag power` until it shows `cooling proven 1`.
+3. Only if it shows `latch_ok 0`: `bench reset CONFIRM`. (A reset is refused when the latch is already good.)
+4. `bench start 200 CONFIRM` or `bench start 2000 CONFIRM`.
+
+Any trip also puts the controller in a fault state: power-cycle it before the next session.
+
+1. **Pads only.** `bench qualify` drives the pads for a few milliseconds with PERMIT low, so set the scope to single-shot. 20.00 µs
+   period, both legs complementary, at least 200 ns between any two edges of a pair. All four gates stay at −2 V.
+2. **First reset and session.** The reset must bring `latch_ok 1` with PERMIT still low until the start. In a 200 ms session probe the
+   pairs R10.1 / R12.1 and R18.1 / R20.1: driver dead time 340 to 600 ns on every edge, including the first and last. Then the
+   gates themselves, at the transistor leads: no moment with both gates of a leg above 2 V.
+3. **Stops.** One 2000 ms session each, using the wired-out switches: open J4.10; `bench stop`; reset the controller over
+   USB; open the tach; open supply P's switch. Each must drop PERMIT and all four gates. Record the delays. If a session
+   ends on its own time limit first, the case did not pass: write down that it takes longer than the session.
+4. **Trip delay.** During a session switch in the 47 kΩ from TP5 to TP27 (about 89 mV, past every limit). Scope TP5,
+   BUS_FAULT, TP18 and a gate. This is the hardware path alone; the firmware does not see that signal. Then the same with one 100 ms
+   burst of 1.5 V peak across R39.
+5. COMMISSIONING step 2 item 5's brown-out, and item 6's timing, levels, check 1 and check 3, using the gates as fitted. A 5 ms
+   BIAS_GOOD dip may stop a BENCH session, because its own check has no glitch filter; that is not a failure.
+
+## F. First power, 50 V
+
+Power everything off. **Remove the R39 source, the TP5 resistor and its switch, and the 10 kΩ resistor.** Coil and a nominal pan
+in place, supply B at 50 V and 0.5 A. Same session sequence as E.
+
+**The coil, its leads and terminals are HOT, and resonance can put several hundred volts on them** even though supply B is
+limited to 0.5 A. Supply B off and the bus under 5 V before changing a pan or touching the coil.
+
+Before the first session, `diag power` must agree with the meter at 50 V within the recorded bound. If not, a setting was entered
+wrongly.
+
+1. COMMISSIONING step 4 items 1 to 3, and item 4 except its last sentence: first edges, zero-voltage switching, resonance map,
+   phase calibration. Up to 170 V in steps, current limit unchanged. Read the phase with `diag power` about half a
+   second into a 2000 ms session. It shows how old the measurement is, and needs at least 2 A of tank current: with an empty
+   coil at 50 V that may take a lower frequency or a higher voltage.
+2. T1's ratio: compare TP22 with the calibrated probe on the coil lead at 5 A peak or more. 15.0 mV per amp, within 3 %.
+3. Discharge, wait 60 s, confirm under 5 V before touching anything. Set the two bus-record settings back to 0 and off.
+
+## Not covered here
+
+These COMMISSIONING items stay open for the reviewer: the no-pan stop (it needs a mains line signal), the firmware
+tank trip's hit rate, stopping on a stalled measurement task and on swapped PWM wires (host tests only so far), BIAS_GOOD check 2,
+the measurement sample rates, the tank RMS settling time, and the full-current trip test.
+
+## Stop here
+
+Before mains: remove the PS2 test lead, the bus tails and every flying lead on the HOT side, and inspect those joints. Then
+fit J1's cord, the J3 thermal cutoff, RV1 and the F1 fuse chosen for the bench, and repeat A2 and the insulation test.
+
+The old method tied hv_ret to PE during these tests. **Do not.** Both supplies are isolated, all probes are differential,
+and a forgotten tie becomes a line-to-earth short on the first mains connection. Check with a meter that neither supply has an
+internal link from its output to earth, and treat everything HOT as live.

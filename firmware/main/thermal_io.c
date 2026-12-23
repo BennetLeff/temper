@@ -59,7 +59,7 @@ static const char *TAG = "thermal_io";
 static uint32_t ms_since_boot(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
 
 /* NTC_OK and (for HS / COIL) NTC_BELOW_RANGE give a temperature; the latter is the ADC range
- * floor (sink ~18 C, coil ~32 C). It cannot establish cooling or continuity.
+ * floor (nominal: sink about -4 C, coil about 8 C). It cannot establish cooling or continuity.
  * Preserve the flag for the blower, plausibility check, recovery and BENCH interlocks. */
 static bool read_ntc(unsigned idx, const ntc_channel_t *ch, bool below_range_ok, float *temp_c,
                      bool *below_range)

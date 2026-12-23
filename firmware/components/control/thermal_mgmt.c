@@ -28,9 +28,7 @@ const ntc_table_t NTC_TABLE_SEMITEC_104GT2 = {
 };
 
 /* v3v3 nominal 3.304 V (DECISIONS C8). The ADC reads the buffered node in absolute mV, so a v3v3
- * error is a ratio error here; the TPS3703 window bounds it to the 3.146-3.46 V range.
- * Input RC (C29): 10 k (RC0603FR-0710KL, 1 %) into 100 nF (CC0603KRX7R9BB104, X7R) before each
- * buffer; HS / COIL also have the thermal-sense block's 100 nF (C20 / C22) at the node. */
+ * error is a ratio error here; the TPS3703 window bounds it to the 3.146-3.46 V range. R8 uses 30 k and 33 nF before both followers plus 33 nF at each sense node. */
 const ntc_channel_t THERMAL_NTC_RIM = {
     .r_pullup_ohm = RIM_NTC_R_PULLUP_OHM, .r25_ohm = RIM_NTC_R25_OHM, .beta_k = RIM_NTC_BETA_K,
     .curve = NULL, .adc_gain = 1.0f,
@@ -43,15 +41,17 @@ const ntc_channel_t THERMAL_NTC_RIM = {
     .v_meas_max_mv = THERMAL_ADC_MEAS_MAX_MV, .r25_tol = 0.03f, .beta_tol = 0.02f,
     .dissipation_mw_per_k = 0.6f, .filt_r_ohm = 10000.0f, .filt_c_f = 100e-9f, .node_c_f = 0.0f,
 };
-/* Coil and heatsink: open below -20 C (beyond the ADC's range anyway: see NTC_BELOW_RANGE),
- * short above 200 C (past the 165 C coil trip and the 182 C hardware high corner, so a real
+/* Coil and heatsink: open below the modeled -20 C endpoint. Above HS_ADC_OPEN_PIN_MV: cold or open.
+ * short above 200 C (past the 165 C coil trip and the 186 C trial high corner, so a real
  * over-temperature is never classed as a short first). */
+/* Values are the R8-VIA controller's (R33, R92 / R159, R91, C23, C68; HS: R29, R89 / R90, R88, C21, C65).
+ * hardware/cooker-set/analog.py checks them against the locked board. */
 const ntc_channel_t THERMAL_NTC_COIL = {
-    .r_pullup_ohm = 10000.0f, .r25_ohm = 100000.0f, .beta_k = 4267.0f,
-    .curve = NULL, .table = &NTC_TABLE_SEMITEC_104GT2, .adc_gain = 1.0f, .v_ref_mv = 3304.0f, .t_open_c = -20.0f,
-    .t_short_c = 200.0f, .v_meas_max_mv = THERMAL_ADC_MEAS_MAX_MV, .r25_tol = 0.03f,
-    .beta_tol = 0.02f, .dissipation_mw_per_k = 0.6f, .filt_r_ohm = 10000.0f, .filt_c_f = 100e-9f,
-    .node_c_f = 100e-9f,
+    .r_pullup_ohm = 16500.0f, .r25_ohm = 100000.0f, .beta_k = 4267.0f,
+    .curve = NULL, .table = &NTC_TABLE_SEMITEC_104GT2, .adc_gain = 5900.0f / 6900.0f, .v_ref_mv = 3304.0f, .t_open_c = -20.0f,
+    .t_short_c = 200.0f, .v_meas_max_mv = HS_ADC_OPEN_PIN_MV, .r25_tol = 0.03f,
+    .beta_tol = 0.02f, .dissipation_mw_per_k = 0.6f, .filt_r_ohm = 30000.0f, .filt_c_f = 33e-9f,
+    .node_c_f = 33e-9f,
 };
 /* Bay: short above 150 C (the bay never gets there), open below -20 C. No capacitor at the node itself. */
 const ntc_channel_t THERMAL_NTC_BAY = {
@@ -62,14 +62,14 @@ const ntc_channel_t THERMAL_NTC_BAY = {
     .node_c_f = 0.0f,
 };
 /* Vishay NTCALUG01A104GA: 100 k +/- 2 %, B 4190 K +/- 1.5 % (doc 29092 p. 2); dissipation
- * constant ~1.5 mW/K is not used for a correction (0.1 mW at most on a 10 k pull-up). */
+ * constant ~1.5 mW/K is not used for a correction (0.1 mW at most). */
 const ntc_channel_t THERMAL_NTC_SINK = {
-    .r_pullup_ohm = 10000.0f, .r25_ohm = 100000.0f, .beta_k = 4190.0f,
+    .r_pullup_ohm = 30000.0f, .r25_ohm = 100000.0f, .beta_k = 4190.0f,
     .curve = &NTC_CURVE_VISHAY_MAT_D_4190, .table = NULL, .adc_gain = HS_ADC_GAIN,
     .v_ref_mv = 3304.0f, .t_open_c = -20.0f,
     .t_short_c = 200.0f, .v_meas_max_mv = HS_ADC_OPEN_PIN_MV, .r25_tol = 0.02f,
-    .beta_tol = 0.015f, .dissipation_mw_per_k = 1.5f, .filt_r_ohm = 10000.0f, .filt_c_f = 100e-9f,
-    .node_c_f = 100e-9f,
+    .beta_tol = 0.015f, .dissipation_mw_per_k = 1.5f, .filt_r_ohm = 30000.0f, .filt_c_f = 33e-9f,
+    .node_c_f = 33e-9f,
 };
 
 static double inv_t(double t_c) { return 1.0 / (t_c + C_TO_K); }

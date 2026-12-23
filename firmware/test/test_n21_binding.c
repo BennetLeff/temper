@@ -1809,6 +1809,10 @@ static void test_arm_from_power_up(void)
     power_set_level(50);
     run_ms(200);
     assert(F.gate);
+    run_ms(200);
+    n21_telemetry_t t;
+    n21_telemetry(&B, &t);                    /* the phase is reported with its own time */
+    assert(t.phase_meas_us != 0 && F.now - t.phase_meas_us <= 1250 && fabsf(t.phase_meas_rad - t.phi_rad) < 0.02f && t.phi_rad > 0);
     F.bus_fault = true;                       /* a trip while running needs a power cycle */
     run_ms(20);
     assert(inhibited() && power_service_tripped());
@@ -1817,6 +1821,55 @@ static void test_arm_from_power_up(void)
     n21_hw_ops_t o = ops();
     power_binding_t pb;
     assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_INHIBITED && n21_arm_state(&B) == N21_ARM_NOT_USED);
+    tests++;
+}
+
+/* Plugged in near the line crest: the bus starts far above the 231 V limit and bleeds down. Nothing may
+ * latch or arm while it is high, BACK must not be offered, and a later over-range still latches. */
+static void test_plug_in_surge(void)
+{
+    for (int hw_ovp = 0; hw_ovp <= 1; hw_ovp++) {
+        fake_reset(true);
+        F.permit = false;
+        F.vbus_force_mv = 1500;
+        F.bus_fault = hw_ovp;                 /* above 280 V the board's own comparator trips too */
+        assert(bind_commissioned(commissioned_cfg()));
+        run_ms(1500);
+        F.bus_fault = false;
+        run_ms(1500);
+        assert(B.fault == N21_FAULT_NONE && !power_service_tripped() && inhibited() && F.outputs_on == 0);
+        n21_telemetry_t t;
+        n21_telemetry(&B, &t);                /* the console shows the raw reading even when it is rejected */
+        assert(t.vbus_mv == 1500 && isnan(t.bus_v) && t.sample_invalid && F.now - t.sample_us <= 625);
+        static const char *const NAME[] = {"none", "hardware", "bus over-range", "CT_MON", "tank peak", "RMS channel",
+                                           "tank RMS", "phase", "CT_ZC stale", "PWM"};
+        for (int f = N21_FAULT_NONE; f <= N21_FAULT_PWM; f++) assert(!strcmp(n21_fault_name((n21_fault_t)f), NAME[f]));
+        assert(t.phase_meas_us == 0);
+        assert(n21_arm_state(&B) == N21_ARM_SOURCE_BAD && !n21_request_interlock_reset(&B, true) && F.resets == 0);
+        for (float mv = 1500; mv > 1150; mv -= 5) { /* bleeds down through the limit with ADC noise on it */
+            F.vbus_force_mv = mv + (((int)mv / 5) & 1 ? 8.0f : -8.0f);
+            run_ms(10);
+            assert(B.fault == N21_FAULT_NONE && inhibited());
+        }
+        F.vbus_force_mv = 0;
+        run_ms(300);
+        F.now += 100000;                      /* acquisition stalled: BACK is not offered on old readings */
+        assert(n21_arm_state(&B) == N21_ARM_SOURCE_BAD && !n21_request_interlock_reset(&B, true) && F.resets == 0);
+        run_ms(300);
+        assert(n21_arm_state(&B) == N21_ARM_NEEDS_RESET && n21_request_interlock_reset(&B, true));
+        run_ms(300);
+        assert(n21_arm_state(&B) == N21_ARM_ARMED && !F.gate);
+        F.vbus_force_mv = 1215;               /* armed and idle: the latch is unchanged */
+        run_ms(20);
+        assert(B.fault == N21_FAULT_VBUS_OVERRANGE && inhibited());
+    }
+    /* Latch already good at boot (MCU reset without a power cycle), bus high: must not arm on it. */
+    fake_reset(true);
+    F.vbus_force_mv = 1500;
+    assert(bind_commissioned(commissioned_cfg()));
+    power_set_level(50);
+    run_ms(500);
+    assert(!B.armed_line && !F.gate && F.outputs_on == 0 && B.fault == N21_FAULT_NONE);
     tests++;
 }
 
@@ -2156,6 +2209,7 @@ int main(void)
     test_pre_arm_and_permit();
     test_reset_rate_limit();
     test_arm_from_power_up();
+    test_plug_in_surge();
     test_pan_seen_at_start_level();
     test_normal_stop();
     test_start_stop_phases();

@@ -24,7 +24,7 @@ extern "C" {
 /*
  * Fitted parts (integrated controller, layout L3, DECISIONS C32): heatsink Vishay NTCALUG01A104GA
  * (100 k, B25/85 4190 K) and coil Semitec 104GT-2 class (100 k, B25/85 4267 K, -50..+300 C), both
- * on a 10.0 kOhm pull-up to v3v3. The R-T models are in thermal_mgmt.h (THERMAL_NTC_SINK,
+ * on its pull-up to v3v3. The R-T models are in thermal_mgmt.h (THERMAL_NTC_SINK,
  * THERMAL_NTC_COIL), shared with the fan law and the coil guard, so every consumer converts a
  * reading the same way. ntc_guard_init() defaults to the heatsink part.
  *

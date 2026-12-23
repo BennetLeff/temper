@@ -97,6 +97,8 @@ bool read_heatsink_ntc(hs_ntc_reading_t *out)
     if (!s_init) {
         hs_ntc_params_t p;
         hs_ntc_default_params(&p);
+        p.r_pullup_ohm = THERMAL_NTC_SINK.r_pullup_ohm; /* 30 k on R8-VIA; the driver default is 10 k */
+        p.short_below_mv = 90.0f; /* the default 250 mV at 10 k is the same resistance, about 1 k (~164 C) */
         s_init = hs_ntc_init(&s_hs, &p);
     }
     hs_ntc_poll(&s_hs, &hal, get_time_ms(), out);

@@ -29,7 +29,7 @@ Read the state, active fault, RUN_EN, expander freshness, sensor readings, blowe
 
 ## Check the sensor wiring with three resistors
 
-This optional check only uses an isolated C53 after the initial inspection in
+This optional check only uses an isolated R8-VIA controller after the initial inspection in
 [the controller checklist](../../components/power/COMMISSIONING-S57.md).
 Use the new INHIBITED image. Leave the entire power board physically disconnected.
 A fault during this check can be expected. Never clear a fault to get a pass.
@@ -50,17 +50,17 @@ and capture one snapshot with the command above.
 Read the saved log offline with the same program.
 
 ```sh
-/tmp/temper-status --check-ntc C53-01.log
+/tmp/temper-status --check-ntc R8-01.log
 ```
 
-A 33 kΩ plug should show roughly 50 °C. The checks use the C53 tolerance study
-with rounded limits. They compare the raw expander bits with the decoded rail,
+A 33 kΩ plug should show roughly 50 °C. The limits are
+calculated from the R8-VIA resistors, a 3.242–3.367 V rail, 1% plugs and ±50 mV ADC error. They compare the raw expander bits with the decoded rail,
 sink and coil fields, require fresh feedback and RUN_EN reported low, and check
 that J1 returns to its original range with J2 steady. The input word may be up to
 50 ms old and the temperature and voltage lines can come from different frames.
 Test only steady inputs. Repeat an inconsistent set after inspection with a new log.
 
-Both middle readings can say `cold/open`. P13 combines open **and** hot faults.
+The 100 kΩ plug reads near 25 °C and the empty connector `cold/open`. P13 combines open **and** hot faults.
 Its change has meaning here because the plugs are known. A clipped voltage cannot
 establish the true temperature. A match covers only this pattern. It cannot identify
 a board, verify the actual fitted resistor, check the pins with an instrument, or

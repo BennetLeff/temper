@@ -197,25 +197,25 @@ state. Coverage of the H2 chain rows: 36.9 % (c50 §3, `fmea-s47-2026-10-15` §4
 
 ## Thermal trip ladder (L3, DECISIONS C32)
 
-The table records historical design points. On C53, sensor and ADC errors can
+The hardware column is for R8-VIA. Sensor and ADC errors can
 reverse the nominal trip order. Native-21 BENCH uses earlier software stops at
-80 °C sink and 150 °C coil. It rejects clipped or invalid sensor evidence.
+80 °C sink and 145 °C coil. It rejects clipped or invalid sensor evidence.
 Physical margins and cold startup remain unqualified.
 
 | | Fan law | Firmware derate | Firmware trip | Hardware trip (band) |
 |---|---|---|---|---|
-| Heatsink (Vishay NTCALUG01A104GA) | 88.6 °C | — | 95 °C (`OVER_TEMP_THRESHOLD`) | 101.4 °C (98.3–104.6) |
-| Coil (Semitec 104GT-2, 100 k / 300 °C) | 140 °C | 150–160 °C | 165 °C (`COIL_FW_TRIP_C`) | 175.7 °C (169.7–182.0) |
+| Heatsink (Vishay NTCALUG01A104GA) | 88.6 °C | — | 95 °C (`OVER_TEMP_THRESHOLD`) | 101.8 °C (97.4–104.9) |
+| Coil (Semitec 104GT-2, 100 k / 300 °C) | 140 °C | 150–160 °C | 165 °C (`COIL_FW_TRIP_C`) | 176.7 °C (165.8–185.1) |
 
 Source: `docs/evidence/2026-10-12-thermal-trip-ladder-l3.md`, which supersedes
 the IGBT-era 80 °C trip of `2026-08-15-thermal-threshold-decision.md`.
 `test/test_thermal_mgmt.c` fails if any rung is reordered. Every NTC input has
-a 10 k / 100 nF filter (C29): readings are used only after it has settled
+a 10 k / 100 nF filter (30 k / 33 nF for coil and heatsink on R8-VIA; C29): readings are used only after it has settled
 (`ntc_input_settled()`, ≤ 28 ms from power-up), and its ≤ 3.3 ms lag is
 negligible next to the 100 ms thermal ticks. The calibrated 12 dB ADC range ends at 2.9 V.
-The coil channel can exceed it at room temperature and reports a nominal
-floor of 32.2 °C. The heatsink channel has its own divider and cold/open
-limit near 18 °C. Either condition requests full blower speed and prevents
+Both the coil and heatsink channels have a divider that keeps them inside it.
+Colder than about 8 °C (coil) or −4 °C (heatsink) they read cold/open, nominal; see the
+fixture checks for the worst case. Either condition requests full blower speed and prevents
 BENCH cooling proof. The rim has no usable reading below about 92 °C and
 the bay below about 1 °C at nominal supply. See the
 [isolated fixture checks](components/power/COMMISSIONING-S57.md).

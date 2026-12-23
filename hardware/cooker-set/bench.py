@@ -1,0 +1,45 @@
+"""Access points and limits used by firmware/components/power/BENCH-S57.md, read from the s57 board.
+Run with KiCad's Python. usage: bench.py section.kicad_pcb BENCH-S57.md [--break]"""
+import re, sys
+import pcbnew
+
+board, doc = sys.argv[1:3]
+text = open(doc).read()
+if "--break" in sys.argv:
+    text = text.replace("| C6.1 | bus_p |", "| C6.1 | hv_ret |", 1)
+pads, val = {}, {}
+for f in pcbnew.LoadBoard(board).GetFootprints():
+    val[f.GetReference()] = f.GetValue()
+    for p in f.Pads():
+        if p.GetNumber():
+            side = "through" if p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH else ("bottom" if p.IsOnLayer(pcbnew.B_Cu) else "top")
+            pads[f"{f.GetReference()}.{p.GetNumber()}"] = (p.GetNetname(), side)
+rows = re.findall(r"^\| ([A-Z]+\d+\.\d+) \| ([\w.-]+) \| (top|bottom|through) \|", text, re.M)
+assert len(rows) >= 40, len(rows)
+bad = [f"{r}: document {n} {s}, board {pads.get(r)}" for r, n, s in rows if pads.get(r) != (n, s)]
+
+# With J1, F1 and the J3 loop empty, l_filt must have no source but the 66 k LINE_ZC chain and X / Y capacitors.
+on = lambda net: {k.split(".")[0] for k, (n, _) in pads.items() if n == net}
+if on("tco_l") != {"PS2", "J3"} or on("l_filt") != {"C2", "F2", "J3", "BR1", "C3", "R67", "L1"}:
+    bad.append("auxiliary feed: tco_l or l_filt has other parts on it")
+
+
+def r(ref):
+    m = re.search(r"07(\d+)([RKM])(\d*)L", val[ref])
+    return float(f"{m[1]}.{m[3] or 0}") * {"R": 1, "K": 1e3, "M": 1e6}[m[2]]
+
+
+assert val["R5"] == "CSS2H-2512R-1L00F" and val["T1"] == "CST3015-200ED" and val["U5"].startswith("LM4050AEM3-2.5")
+node, th = 2.5 * r("R33") / (r("R32") + r("R33")), 2.5 * r("R35") / (r("R34") + r("R35"))
+per_a = 1e-3 * r("R32") / (r("R32") + r("R33"))      # ocp_node volts per amp through R5
+ref = 3.3 * r("R44") / (r("R43") + r("R44")) - 1.65
+got = {"ocp rest": node, "ocp threshold": th, "ocp mV per A": per_a * 1e3, "ocp trip A": (node - th) / per_a,
+       "ocp low mV": 69.13 * per_a * 1e3, "ocp high mV": 114.57 * per_a * 1e3,
+       "ct trip V": ref, "ct trip A": ref / r("R39") * 200, "ct low V": 67.36 * r("R39") / 200, "ct high V": 79.32 * r("R39") / 200,
+       "ovp V": 2.5 * r("R37") / (r("R36") + r("R37")) * (4 * r("R26") + r("R30")) / r("R30")}
+want = dict((k, float(v)) for k, v in re.findall(r"^\| ([a-z]+ [\w ]+?) \| ([\d.]+) \|", text, re.M))
+for k, v in got.items():
+    if k not in want or abs(want[k] - v) > 0.006 * v:
+        bad.append(f"{k}: document {want.get(k)}, board {v:.4g}")
+print("\n".join(bad) or f"PASS bench method: {len(rows)} access points and {len(got)} limits match s57")
+sys.exit(bool(bad))

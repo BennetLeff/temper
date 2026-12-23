@@ -8,7 +8,7 @@
  * is not a diag line (DIAG_CMD_NONE) goes on to rtd_cal_parse() unchanged.
  *
  * Commands (one per line, tokens separated by spaces or tabs, lower case):
- *     diag help | diag status | diag i2c | diag i2c scan | diag ui | diag ui test
+ *     diag help | diag status | diag power | diag i2c | diag i2c scan | diag ui | diag ui test
  *     diag blower <0..100|auto> | diag facefan <0..100|auto>
  *
  * Bench gate (diag_gate): every command that drives an actuator or the I2C bus beyond the normal polls
@@ -58,6 +58,7 @@ typedef enum {
     DIAG_CMD_INVALID,  /* a diag line that does not parse: print the usage */
     DIAG_CMD_HELP,
     DIAG_CMD_STATUS,
+    DIAG_CMD_POWER, /* read-only: bus, tank current, interlock levels, latched binding fault */
     DIAG_CMD_I2C,
     DIAG_CMD_I2C_SCAN,
     DIAG_CMD_UI,

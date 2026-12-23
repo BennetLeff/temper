@@ -11,6 +11,7 @@
 /* CR-8 divider 5.90 k / 6.90 k (controller C45). */
 #define HS_PIN_GAIN (5900.0 / 6900.0)
 
+#define REVIEW_COIL_GAIN (5900.0f / 6900.0f)
 static unsigned tests;
 #define TEST(fn) do { fn(); tests++; printf("PASS %s\n", #fn); } while (0)
 #define NEAR(a, b, tol) (fabs((double)(a) - (double)(b)) <= (tol))
@@ -70,13 +71,13 @@ static void test_vishay_curve_against_rt_table(void)
         float r = ntc_channel_r_at(&THERMAL_NTC_SINK, tab[i].t_c) / 1000.0f;
         assert(fabs(r / tab[i].r_kohm - 1.0) < 0.002); /* table is printed to 4 digits */
         float t = -999.0f;
-        float mv = HS_PIN_GAIN * 3304.0f * tab[i].r_kohm / (tab[i].r_kohm + 10.0f);
+        float mv = HS_PIN_GAIN * 3304.0f * tab[i].r_kohm / (tab[i].r_kohm + 30.0f);
         if (mv < THERMAL_NTC_SINK.v_meas_max_mv) {
             assert(ntc_channel_temp_c(&THERMAL_NTC_SINK, mv, &t) == NTC_OK);
             assert(NEAR(t, tab[i].t_c, 0.1));
         }
     }
-    /* Divider voltages at the ladder points (10.0 k pull-up, 3.304 V). */
+    /* Divider voltages at the ladder points (30.0 k pull-up, 3.304 V). */
     const float pts[] = {25.0f, 88.6f, 95.0f, 98.3f, 101.4f};
     for (unsigned i = 0; i < 5; i++) {
         float mv = ntc_channel_mv_at(&THERMAL_NTC_SINK, pts[i]), t = 0.0f;
@@ -84,15 +85,15 @@ static void test_vishay_curve_against_rt_table(void)
         printf("  sink node %6.1f C = %7.1f mV (tolerance +/- %.2f K)\n", pts[i], mv,
                ntc_channel_tol_k(&THERMAL_NTC_SINK, pts[i]));
     }
-    /* Pinned conversion points: 25 C = 3004 mV at the node, 2568 mV at the pin (CR-8 divider). */
-    assert(NEAR(ntc_channel_mv_at(&THERMAL_NTC_SINK, 25.0f), HS_PIN_GAIN * 3304.0 * 100.0 / 110.0, 0.5));
+    /* Pinned conversion points: 25 C = 2542 mV at the node, 2173 mV at the pin (CR-8 divider). */
+    assert(NEAR(ntc_channel_mv_at(&THERMAL_NTC_SINK, 25.0f), HS_PIN_GAIN * 3304.0 * 100.0 / 130.0, 0.5));
     /* Tolerance at the 95 C trip ~2 K (C32 check: 98.3 C >= 95 C + 2 K). */
     float tol95 = ntc_channel_tol_k(&THERMAL_NTC_SINK, 95.0f);
     assert(tol95 > 1.6f && tol95 <= 2.0f);
 }
 
 /* Semitec 104GT-2 (GT-2 data sheet 2023-08-01 p. 18: 100 k +/- 3 %, B25/85 4267 K +/- 2 %,
- * -50..+300 C): the coil (10.0 k pull-up) and the rim (1.00 k pull-up). */
+ * -50..+300 C): the coil (16.5 k pull-up) and the rim (1.00 k pull-up). */
 static void test_semitec_104gt2_conversion(void)
 {
     static const struct { float t_c, r_ohm; } tab[] = {
@@ -114,20 +115,15 @@ static void test_semitec_104gt2_conversion(void)
         double dln = log(ntc_channel_r_at(&THERMAL_NTC_COIL, t) / ntc_channel_r_at(&beta, t));
         assert(fabs(dln) * (t + 273.15) * (t + 273.15) / 4267.0 < 0.6);
     }
-    /* Coil conversion points (10.0 k pull-up, 3.304 V). */
+    /* Coil conversion points (16.5 k pull-up, 3.304 V). */
     const struct { float t, mv; } coil[] = {
-        {25.0f, 3003.6f}, {140.0f, 494.0f}, {150.0f, 395.5f}, {165.0f, 285.2f}, {175.7f, 227.3f}};
+        {25.0f, 2836.05f}, {140.0f, 318.13f}, {150.0f, 251.59f}, {165.0f, 178.96f}, {175.7f, 141.62f}};
     for (unsigned i = 0; i < 5; i++) {
         float mv = ntc_channel_mv_at(&THERMAL_NTC_COIL, coil[i].t), t = 0.0f;
-        printf("  coil node %6.1f C = %7.1f mV (tolerance +/- %.2f K)\n", coil[i].t, mv,
+        printf("  coil ADC %6.1f C = %7.1f mV (tolerance +/- %.2f K)\n", coil[i].t, mv,
                ntc_channel_tol_k(&THERMAL_NTC_COIL, coil[i].t));
-        assert(NEAR(mv, coil[i].mv, 0.2));
-        if (coil[i].t == 25.0f) {
-            assert(ntc_channel_temp_c(&THERMAL_NTC_COIL, mv, &t) == NTC_BELOW_RANGE);
-            assert(NEAR(t, 32.17, 0.02));
-        } else {
-            assert(ntc_channel_temp_c(&THERMAL_NTC_COIL, mv, &t) == NTC_OK && NEAR(t, coil[i].t, 0.01));
-        }
+        assert(NEAR(mv, coil[i].mv * REVIEW_COIL_GAIN, 0.2));
+        assert(ntc_channel_temp_c(&THERMAL_NTC_COIL, mv, &t) == NTC_OK && NEAR(t, coil[i].t, 0.01));
     }
     /* Rim (C31): 0.489 V and 7.0 mV/K at 250 C; 200 C 1.008 V; 280 C 0.322 V. */
     float r250 = ntc_channel_mv_at(&THERMAL_NTC_RIM, 250.0f);
@@ -147,7 +143,7 @@ static void test_semitec_104gt2_conversion(void)
     assert(tol165 > 4.5f && tol165 < 6.0f);
     assert(tol250 > 7.0f && tol250 < 9.5f);
     /* Self-heating (documented, not corrected): rim ~1.4 mW / ~2.3 K at 250 C (reads hot: the
-     * 250 C cap comes in early, the safe side); coil ~0.08 mW at 170 C, negligible. */
+     * 250 C cap comes in early, the safe side); coil ~0.03 mW at 170 C, negligible. */
     float sh_rim = ntc_channel_self_heat_k(&THERMAL_NTC_RIM, 250.0f);
     float sh_coil = ntc_channel_self_heat_k(&THERMAL_NTC_COIL, 170.0f);
     printf("  self-heating: rim 250 C %.2f K, coil 170 C %.3f K\n", sh_rim, sh_coil);
@@ -165,13 +161,13 @@ static void test_semitec_104gt2_conversion(void)
  * are computed from the resistors, not through the code under test. */
 static void test_sink_cr8_divider(void)
 {
-    /* 95 C, 6.84 k on the R-T curve: without the gain the same pin reads ~9 K hot (a false trip). */
+    /* 95 C, 6.84 k on the R-T curve: omitting the gain reads hot (a false trip). */
     double r95 = ntc_channel_r_at(&THERMAL_NTC_SINK, 95.0f);
-    float pin95 = (float)(3304.0 * r95 / (r95 + 10000.0) * 5900.0 / 6900.0), t = 0.0f;
+    float pin95 = (float)(3304.0 * r95 / (r95 + 30000.0) * 5900.0 / 6900.0), t = 0.0f;
     assert(ntc_channel_temp_c(&THERMAL_NTC_SINK, pin95, &t) == NTC_OK && NEAR(t, 95.0, 0.05));
     ntc_channel_t no_gain = THERMAL_NTC_SINK;
     no_gain.adc_gain = 1.0f;
-    assert(ntc_channel_temp_c(&no_gain, pin95, &t) == NTC_OK && t > 102.0f && t < 106.0f);
+    assert(ntc_channel_temp_c(&no_gain, pin95, &t) == NTC_OK && t > 100.0f && t < 102.0f);
     /* An open NTC puts the node at v3v3. At the supervisor's low limit, the divider's low corner and
      * the ADC's -50 mV error it must still not read as a cool sink (the fan law would stop the
      * blower); nor anywhere above that. */
@@ -181,27 +177,29 @@ static void test_sink_cr8_divider(void)
                 ntc_status_t st = ntc_channel_temp_c(&THERMAL_NTC_SINK, v3v3 * g + err, &t);
                 assert(st == NTC_OPEN || st == NTC_BELOW_RANGE);
             }
-    /* A warm kitchen still resolves; coil and rim have no divider. */
+    /* A warm kitchen still resolves; the two dividers have equal nominal gain. */
     assert(ntc_channel_temp_c(&THERMAL_NTC_SINK, ntc_channel_mv_at(&THERMAL_NTC_SINK, 25.0f), &t) == NTC_OK);
-    assert(THERMAL_NTC_COIL.adc_gain == 1.0f && THERMAL_NTC_RIM.adc_gain == 1.0f);
+    assert(THERMAL_NTC_COIL.adc_gain == REVIEW_COIL_GAIN && THERMAL_NTC_RIM.adc_gain == 1.0f);
 }
 
 static void test_c53_fixture_loads(void)
 {
     /* Independent divider values at nominal 3.304 V. Fixture levels are not
      * readings from a fitted assembly. The 10 k loads simulate warm sensors. */
-    const ntc_channel_t *all[] = {&THERMAL_NTC_COIL, &THERMAL_NTC_RIM, &THERMAL_NTC_BAY};
+    const ntc_channel_t *all[] = {&THERMAL_NTC_RIM, &THERMAL_NTC_BAY};
     float t;
-    for (unsigned i = 0; i < 3; ++i) {
+    for (unsigned i = 0; i < 2; ++i) {
         assert(ntc_channel_temp_c(all[i], 2899, &t) == NTC_OK);
         assert(ntc_channel_temp_c(all[i], 2900, &t) == NTC_BELOW_RANGE);
         assert(ntc_channel_temp_c(all[i], 3004, &t) == NTC_BELOW_RANGE);
     }
-    assert(ntc_channel_temp_c(&THERMAL_NTC_COIL, 1652, &t) == NTC_OK && NEAR(t, 82.17, 0.02));
-    assert(ntc_channel_temp_c(&THERMAL_NTC_SINK, 1652 * HS_PIN_GAIN, &t) == NTC_OK && NEAR(t, 83.47, 0.02));
-    float mv = 3304.0f * 33 / 43;
-    assert(ntc_channel_temp_c(&THERMAL_NTC_COIL, mv, &t) == NTC_OK && NEAR(t, 50.11, 0.02));
-    assert(ntc_channel_temp_c(&THERMAL_NTC_SINK, mv * HS_PIN_GAIN, &t) == NTC_OK && NEAR(t, 50.97, 0.02));
+    assert(ntc_channel_temp_c(&THERMAL_NTC_COIL, 3304.0f * 10 / 26.5f * REVIEW_COIL_GAIN, &t) == NTC_OK && NEAR(t, 82.17, 0.02));
+    assert(ntc_channel_temp_c(&THERMAL_NTC_SINK, 826 * HS_PIN_GAIN, &t) == NTC_OK && NEAR(t, 83.47, 0.02));
+    float mv = 3304.0f * 33 / 49.5f;
+    for (int pin = 2899; pin <= 3304; ++pin)
+        assert(ntc_channel_temp_c(&THERMAL_NTC_COIL, pin, &t) == NTC_OPEN);
+    assert(ntc_channel_temp_c(&THERMAL_NTC_COIL, mv * REVIEW_COIL_GAIN, &t) == NTC_OK && NEAR(t, 50.11, 0.02));
+    assert(ntc_channel_temp_c(&THERMAL_NTC_SINK, 3304.0f * 33 / 63 * HS_PIN_GAIN, &t) == NTC_OK && NEAR(t, 50.97, 0.02));
 }
 
 static void test_coil_sink_open_short_fail_safe(void)
@@ -211,11 +209,17 @@ static void test_coil_sink_open_short_fail_safe(void)
         float t;
         assert(ntc_channel_temp_c(ch[i], 3304.0f, &t) == NTC_OPEN);
         assert(ntc_channel_temp_c(ch[i], ntc_channel_mv_at(ch[i], -20.5f), &t) == NTC_OPEN);
-        /* The attenuated sink and the undivided coil have different usable floors. */
-        assert(ntc_channel_temp_c(ch[i], ntc_channel_mv_at(ch[i], -19.0f), &t) == NTC_BELOW_RANGE);
-        assert(NEAR(t, ntc_channel_range_min_c(ch[i]), 1e-3));
-        if (ch[i] == &THERMAL_NTC_COIL) assert(t > 30 && t < 35);
-        else assert(t > 10 && t < 20);
+        if (ch[i] == &THERMAL_NTC_COIL) {
+            /* An open wire at the lowest rail and gain must not read as a cool coil. */
+            assert(ntc_channel_temp_c(ch[i], ntc_channel_mv_at(ch[i], -19.0f), &t) == NTC_BELOW_RANGE);
+            assert(ntc_channel_temp_c(ch[i], 3146.0f * HS_ADC_GAIN_LOW - 50.0f, &t) == NTC_BELOW_RANGE);
+            assert(t > 6 && t < 10);
+            assert(ntc_channel_temp_c(ch[i], ntc_channel_mv_at(ch[i], 15.0f), &t) == NTC_OK && NEAR(t, 15, 0.02));
+        } else {
+            assert(ntc_channel_temp_c(ch[i], ntc_channel_mv_at(ch[i], -19.0f), &t) == NTC_BELOW_RANGE);
+            assert(NEAR(t, ntc_channel_range_min_c(ch[i]), 1e-3));
+            assert(t > -8 && t < -4);
+        }
         assert(ntc_channel_temp_c(ch[i], 0.0f, &t) == NTC_SHORT);
         assert(ntc_channel_temp_c(ch[i], ntc_channel_mv_at(ch[i], 201.0f), &t) == NTC_SHORT);
         assert(ntc_channel_temp_c(ch[i], ntc_channel_mv_at(ch[i], 190.0f), &t) == NTC_OK);
@@ -306,7 +310,7 @@ static void hw_band(const ntc_channel_t *ch, const double v[4], const double tol
  * corner, for the heatsink and the coil. Reordering any rung fails here. */
 static void test_trip_ladder_order(void)
 {
-    /* Heatsink: fan 88.6 < firmware trip 95 (config.yaml) < hardware 98.3 (low) / 101.4 nominal. */
+    /* Heatsink: fan 88.6 < firmware trip 95 (config.yaml) < hardware 97.4 (low) / 101.76 nominal. */
     assert(FAN_SINK_SETPOINT_C < OVER_TEMP_THRESHOLD);
     assert(OVER_TEMP_THRESHOLD < THERMAL_HW_SINK_TRIP_LOW_C);
     assert(THERMAL_HW_SINK_TRIP_LOW_C < THERMAL_HW_SINK_TRIP_NOM_C &&
@@ -340,8 +344,8 @@ static void test_trip_ladder_order(void)
  * to within its model difference, and the firmware trip sits below the resistor-corner band. */
 static void test_hardware_trip_points_from_resistors(void)
 {
-    const double hs[4] = {10e3, 11.5e3, 8.06e3, 34.8e3}, hs_tol[4] = {0.01, 0.01, 0.01, 0.01};
-    const double co[4] = {10e3, 90.9e3, 7.06e3, 140e3}, co_tol[4] = {0.01, 0.001, 0.001, 0.001};
+    const double hs[4] = {30e3, 30e3, 5.9e3, 86.6e3}, hs_tol[4] = {0.002625, 0.002625, 0.002625, 0.002625};
+    const double co[4] = {16.5e3, 22.1e3, 1e3, 30e3}, co_tol[4] = {0.002625, 0.002625, 0.002625, 0.002625};
     float hs_c = hw_trip_c(&THERMAL_NTC_SINK, hs[0], hs[1], hs[2], hs[3], false);
     float hs_r = hw_trip_c(&THERMAL_NTC_SINK, hs[0], hs[1], hs[2], hs[3], true);
     float co_c = hw_trip_c(&THERMAL_NTC_COIL, co[0], co[1], co[2], co[3], false);
@@ -353,7 +357,7 @@ static void test_hardware_trip_points_from_resistors(void)
            "(resistor band %.1f-%.1f, release %.1f)\n", hs_c, hs_lo, hs_hi, hs_r, co_c, co_lo, co_hi, co_r);
     /* Vishay curve vs the validator's beta model, 104GT-2 table interpolation in 1/T vs in T. */
     assert(NEAR(hs_c, THERMAL_HW_SINK_TRIP_NOM_C, 0.8) && NEAR(co_c, THERMAL_HW_COIL_TRIP_NOM_C, 0.6));
-    assert(NEAR(hs_r, 85.6, 0.6) && NEAR(co_r, 152.4, 0.6));
+    assert(NEAR(hs_r, 90.37, 0.6) && NEAR(co_r, 151.91, 0.6));
     assert(OVER_TEMP_THRESHOLD < hs_lo && COIL_FW_TRIP_C < co_lo);
     assert(hs_lo - OVER_TEMP_THRESHOLD > 3.0f && co_lo - COIL_FW_TRIP_C > 8.0f);
 }
@@ -366,9 +370,9 @@ static void test_input_rc_allowance(void)
     uint32_t settle = ntc_input_settle_ms(&THERMAL_NTC_COIL);
     printf("  input RC: tau HS/COIL %.2f ms, RIM %.2f ms; settle %u ms (RIM %u ms)\n", tau_hs * 1e3,
            tau_rim * 1e3, (unsigned)settle, (unsigned)ntc_input_settle_ms(&THERMAL_NTC_RIM));
-    /* 10 k / 100 nF = 1.0 ms, 159 Hz (C29). */
-    assert(NEAR(1.0 / (2.0 * M_PI * THERMAL_NTC_COIL.filt_r_ohm * THERMAL_NTC_COIL.filt_c_f), 159.2, 0.5));
-    assert(tau_hs == tau_co && tau_hs > 3.0e-3f && tau_hs < 3.5e-3f);
+    /* 30 k / 33 nF = 1.0 ms, 161 Hz (C29). */
+    assert(NEAR(1.0 / (2.0 * M_PI * THERMAL_NTC_COIL.filt_r_ohm * THERMAL_NTC_COIL.filt_c_f), 160.76, 0.5));
+    assert(tau_co > 2.30e-3f && tau_co < 2.32e-3f && tau_hs > 3.0e-3f && tau_hs < 3.5e-3f);
     assert(tau_rim > 1.1e-3f && tau_rim < 1.3e-3f);
     /* Settling (12-bit) after power-up: the capacitors start at 0 V, which reads as SHORT. */
     assert(ntc_channel_temp_c(&THERMAL_NTC_COIL, 0.0f, &(float){0}) == NTC_SHORT);
@@ -383,12 +387,12 @@ static void test_input_rc_allowance(void)
     /* Fastest credible ramp: a coil with the blower lost, < 10 K/s; the sink, < 2 K/s. */
     assert(ntc_input_lag_k(&THERMAL_NTC_COIL, 10.0f) < 0.05f);
     assert(ntc_input_lag_k(&THERMAL_NTC_SINK, 2.0f) < 0.01f);
-    /* The firmware reads through the extra 10 k / 100 nF; the comparator sees the node. Their
+    /* The firmware reads through the extra 30 k / 33 nF; the comparator sees the node. Their
      * timing difference (~2 ms) is negligible next to the 3+ K between the rungs. */
     assert(ntc_input_lag_k(&THERMAL_NTC_SINK, 2.0f) < OVER_TEMP_THRESHOLD - FAN_SINK_SETPOINT_C);
     /* Anti-aliasing: each thermal channel is sampled at 80 kS/s / 9 slots (C12 + C27); the
-     * 159 Hz corner is far below that channel's Nyquist frequency. */
-    assert(159.2 < 80000.0 / 9.0 / 2.0 / 10.0);
+     * 161 Hz corner is far below that channel's Nyquist frequency. */
+    assert(160.76 < 80000.0 / 9.0 / 2.0 / 10.0);
 }
 static void test_pan_cap(void)
 {
@@ -857,7 +861,10 @@ static void test_clipped_coil_at_ambient(void)
 {
     thermal_plaus_t p;
     thermal_plaus_init(&p);
-    const ntc_channel_t *ch = &THERMAL_NTC_COIL;
+    ntc_channel_t original = THERMAL_NTC_COIL;
+    original.adc_gain = 1.0f;
+    original.r_pullup_ohm = 10000.0f; /* Original C53 used a 10 k pull-up. */
+    const ntc_channel_t *ch = &original;
     float mv = ntc_channel_mv_at(ch, 25.0f);
     float t = NAN;
     ntc_status_t status = ntc_channel_temp_c(ch, mv, &t);
@@ -875,8 +882,10 @@ static void test_clipped_coil_at_ambient(void)
 static void test_pilot_early_stop(void)
 {
     assert(PILOT_SINK_STOP_C < OVER_TEMP_THRESHOLD && PILOT_COIL_STOP_C < COIL_FW_TRIP_C);
-    assert(!thermal_pilot_stop_required(79.9f, 149.9f));
+    assert(!thermal_pilot_stop_required(79.9f, 144.9f));
     assert(thermal_pilot_stop_required(80.0f, 50.0f));
+    assert(thermal_pilot_stop_required(50.0f, 145.0f));
+    assert(PILOT_COIL_STOP_C == 145.0f && COIL_FW_RECOVER_C == 140.0f);
     assert(thermal_pilot_stop_required(50.0f, 150.0f));
     assert(thermal_pilot_stop_required(NAN, 50.0f));
     assert(thermal_pilot_stop_required(50.0f, -INFINITY));

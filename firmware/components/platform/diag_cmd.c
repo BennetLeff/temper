@@ -94,6 +94,8 @@ diag_cmd_kind_t diag_cmd_parse(const char *line, diag_cmd_t *out)
         if (n == 2u) c.kind = DIAG_CMD_HELP;
     } else if (strcmp(tok[1], "status") == 0) {
         if (n == 2u) c.kind = DIAG_CMD_STATUS;
+    } else if (strcmp(tok[1], "power") == 0) {
+        if (n == 2u) c.kind = DIAG_CMD_POWER;
     } else if (strcmp(tok[1], "i2c") == 0) {
         if (n == 2u) c.kind = DIAG_CMD_I2C;
         else if (strcmp(tok[2], "scan") == 0) c.kind = DIAG_CMD_I2C_SCAN;
@@ -117,7 +119,7 @@ done: /* release / pct are only ever set together with DIAG_CMD_BLOWER / DIAG_CM
 
 const char *diag_cmd_usage(void)
 {
-    return "diag help | status | i2c [scan] | ui [test] | blower <0..100|auto> | facefan <0..100|auto>"
+    return "diag help | status | power | i2c [scan] | ui [test] | blower <0..100|auto> | facefan <0..100|auto>"
            "  (i2c, ui test, blower, facefan: RUN_EN low and IDLE/FAULT/RUNAWAY_FAULT only; overrides end "
            "after 60 s)";
 }
@@ -135,6 +137,7 @@ bool diag_cmd_gated(const diag_cmd_t *c)
         return !c->release;
     case DIAG_CMD_HELP:
     case DIAG_CMD_STATUS:
+    case DIAG_CMD_POWER:
     case DIAG_CMD_UI:
         return false;
     case DIAG_CMD_NONE:

@@ -480,6 +480,48 @@ static void status_dump(void)
              (u.inputs & UI_BIT_BTN_STOP) == 0, (u.inputs & UI_BIT_BTN_BACK) == 0);
 }
 
+/* Bring-up readings (components/power/BENCH-S57.md). Read-only; allowed during a bench session. */
+static void power_dump(void)
+{
+#if CONFIG_TEMPER_POWER_HW_BINDING
+    n21_binding_t *b = n21_hw_binding();
+    if (b == NULL) {
+        ESP_LOGW(TAG, "power: binding not started");
+        return;
+    }
+    n21_telemetry_t t;
+    n21_telemetry(b, &t);
+    uint64_t now = (uint64_t)esp_timer_get_time();
+    n21_status_rb_t s = {0};
+    bool ok = b->ops.read_status != NULL && b->ops.read_status(b->ops.ctx, &s);
+    bool bias = false;
+    bool bias_ok = b->ops.read_bias_good != NULL && b->ops.read_bias_good(b->ops.ctx, &bias);
+    ESP_LOGI(TAG, "power: %s, fault %s, reading %s age %lu ms | VBUS %.1f mV = %.1f V | CT_MON %.1f mV = %.2f A | tank "
+                  "%.2f A rms | v3v3 %.3f V",
+             b->mode == N21_MODE_INHIBITED ? "INHIBITED" : (b->mode == N21_MODE_BENCH ? "BENCH" : "COMMISSIONED"),
+             n21_fault_name(t.fault), t.sample_us == 0 ? "NONE" : (t.sample_invalid ? "INVALID" : "ok"),
+             t.sample_us == 0 || now < t.sample_us ? 0ul : (unsigned long)((now - t.sample_us) / 1000u),
+             (double)t.vbus_mv, (double)t.bus_v, (double)t.ct_mon_mv, (double)t.ct_mon_a, (double)t.tank_rms_a,
+             (double)t.v3v3);
+    if (t.phase_meas_us == 0 || now < t.phase_meas_us)
+        ESP_LOGI(TAG, "power: phase n/a (never measured: needs a session and %.1f A rms)", (double)b->cfg.cos_phi_min_current_a);
+    else
+        ESP_LOGI(TAG, "power: phase %.1f deg, measured %lu ms ago", (double)(t.phase_meas_rad * 57.29578f),
+                 (unsigned long)((now - t.phase_meas_us) / 1000u));
+    ESP_LOGI(TAG, "power: status %s | PERMIT %d BUS_FAULT %d latch_ok %d rail_ok %d sup_run_ok %d trip_input %d BIAS_GOOD %s"
+                  " | RUN_EN %d pads %d session %d | VBUS record %s",
+             ok ? "fresh" : "STALE", s.permit_rb, s.bus_fault, s.latch_ok, s.rail_ok, s.sup_run_ok, s.trip_input,
+             bias_ok ? (bias ? "1" : "0") : "?", t.gate_on, t.pads_live, t.bench_active,
+             n21_vbus_qualified(&b->cfg) ? "entered" : "NOT ENTERED");
+#if CONFIG_TEMPER_POWER_MODE_BENCH
+    ESP_LOGI(TAG, "power: bench qualified %d, cooling proven %d, start frequency %lu Hz", bench_pwm_qualified(),
+             thermal_bench_cooling_proven(), (unsigned long)b->cfg.freq.f_max_hz);
+#endif
+#else
+    ESP_LOGI(TAG, "power: n/a (CONFIG_TEMPER_POWER_HW_BINDING off)");
+#endif
+}
+
 static void ui_dump(void)
 {
     platform_ui_diag_t u;
@@ -555,6 +597,7 @@ bool diag_console_line(const char *line, bool overflow)
     switch (k) {
     case DIAG_CMD_HELP: ESP_LOGI(TAG, "%s", diag_cmd_usage()); break;
     case DIAG_CMD_STATUS: status_dump(); break;
+    case DIAG_CMD_POWER: power_dump(); break;
     case DIAG_CMD_UI: ui_dump(); break;
     case DIAG_CMD_I2C:
     case DIAG_CMD_I2C_SCAN:

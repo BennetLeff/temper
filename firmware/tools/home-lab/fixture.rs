@@ -66,33 +66,31 @@ fn sample(lines: &[&str], step: usize) -> Check<()> {
         .ok_or("missing fresh ADC frame")?;
     let (hs, rest) = adc.split_once(", coil ").ok_or("missing coil sample")?;
     let mv = number(rest.split_once(", bay ").ok_or("incomplete ADC record")?.0)?;
-    if !(1991.0..=2342.0).contains(&number(hs)?) || !(41.5..=59.4).contains(&number(sink)?) {
+    if !(1395.0..=1565.0).contains(&number(hs)?) || !(47.9..=54.0).contains(&number(sink)?) {
         return Err("check J2 33 kΩ fixture, rail and heatsink channel");
     }
     match step {
         0 | 3
             if kind == "ok"
-                && (2339.0..=2728.0).contains(&mv)
-                && (41.4..=58.0).contains(&number(degrees)?) =>
+                && (1792.0..=1976.0).contains(&mv)
+                && (46.5..=53.7).contains(&number(degrees)?) =>
         {
             Ok(())
         }
         0 | 3 => Err("check J1 33 kΩ fixture and return to baseline"),
-        // Above calibration full scale the voltage is only an indication.
-        // The raw fault bit and the known loads distinguish these two checks.
-        1 | 2
-            if (2900.0..=3300.0).contains(&mv)
-                && kind == "cold/open"
-                && (degrees.eq_ignore_ascii_case("nan")
-                    || degrees.eq_ignore_ascii_case("-nan")
-                    || degrees == "32.2") =>
+        1 if kind == "ok"
+            && (2326.0..=2525.0).contains(&mv)
+            && (18.2..=30.8).contains(&number(degrees)?) =>
         {
             Ok(())
         }
-        1 | 2
-            if (2750.0..2900.0).contains(&mv)
-                && kind == "ok"
-                && (32.0..=42.0).contains(&number(degrees)?) =>
+        // Above the open-wire limit the voltage is only an indication.
+        // The raw fault bit and the empty connector tell it from a cold sensor.
+        2 if (2638.0..=3300.0).contains(&mv)
+            && kind == "cold/open"
+            && (degrees.eq_ignore_ascii_case("nan")
+                || degrees.eq_ignore_ascii_case("-nan")
+                || degrees == "7.9") =>
         {
             Ok(())
         }
@@ -140,9 +138,9 @@ mod tests {
         let mut text = String::new();
         for i in 1..=4 {
             let (status, mv) = match i {
-                2 => ("cold/open 32.2", "3003.6"),
-                3 => ("cold/open nan", "3300.0"),
-                _ => ("ok 50.1", "2535.6"),
+                2 => ("ok 25.0", "2424.8"),
+                3 => ("cold/open nan", "2825.0"),
+                _ => ("ok 50.1", "1883.4"),
             };
             let coil = u16::from(i == 3);
             let raw = 4 | coil << 11;
@@ -152,7 +150,7 @@ mod tests {
                 format!("TCA9555 0x20 raw 0x{raw:04X} fresh age 20 ms | rail_ok 1 sup_run_ok 0 rtd_drdy 0 latched_fault 1 rtd_fault 0 hs_fault 0 coil_fault {coil} blw_pg unknown"),
                 "TCA9555 keeper (F5): latch_ok 1".into(), "pan RTD: sample".into(),
                 format!("food probe J9: absent nan C | sink ok 51.0 C, coil {status} C, rim ok 70.0 C"),
-                format!("NTC ADC mV: hs 2168.2, coil {mv}, bay 2000.0, rim 2000.0"),
+                format!("NTC ADC mV: hs 1479.7, coil {mv}, bay 2000.0, rim 2000.0"),
                 "blower J10: idle".into(),"face fan J15: idle".into(),"UI: ABSENT".into()
             ] {snap.add(&format!("I (234) diag: {body}"));}
             text += &format!(
@@ -167,8 +165,8 @@ mod tests {
         check(&log()).unwrap();
         check(
             &log()
-                .replace("cold/open 32.2", "ok 33.5")
-                .replace("3003.6", "2840.0"),
+                .replace("ok 25.0", "ok 30.0")
+                .replace("2424.8", "2340.0"),
         )
         .unwrap();
     }
@@ -187,11 +185,13 @@ mod tests {
             ("coil_fault 0", "coil_fault 1"),
             ("hs_fault 0", "hs_fault 1"),
             ("sink ok", "sink invalid"),
-            ("2535.6", "2168.2"),
-            ("2168.2", "NaN"),
-            ("3003.6", "2535.6"),
-            ("3003.6", "4000.0"),
-            ("cold/open 32.2", "cold/open 100.0"),
+            ("1883.4", "1479.7"),
+            ("1479.7", "NaN"),
+            ("2424.8", "1883.4"),
+            ("2424.8", "4000.0"),
+            ("ok 25.0", "ok 60.0"),
+            ("ok 25.0", "cold/open 7.9"),
+            ("cold/open nan", "ok 9.0"),
             ("--- 4", "--- 2"),
             ("modem101", "modem102"),
             ("UI: ABSENT\n", ""),
@@ -202,9 +202,9 @@ mod tests {
                 "{before} -> {after}"
             );
         }
-        assert!(check(&good.replacen("2535.6", "3003.6", 2)).is_err());
+        assert!(check(&good.replacen("1883.4", "2424.8", 2)).is_err());
         assert!(check(&good.lines().take(30).collect::<Vec<_>>().join("\n")).is_err());
-        let last = good.rfind("2535.6").unwrap();
+        let last = good.rfind("1883.4").unwrap();
         assert!(check(&format!("{}0001.0{}", &good[..last], &good[last + 6..])).is_err());
     }
 }

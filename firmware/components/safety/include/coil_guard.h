@@ -36,8 +36,8 @@ extern "C" {
  *  - the firmware hard trip is 165 C (COIL_FW_TRIP_C: the top of the derate band plus 5 K). At
  *    160 C the derate already asks for zero tank power, so the trip only acts when the derate has
  *    failed or the coil keeps heating with no power (blower lost);
- *  - the hardware comparator (thermal-sense block, independent backstop) trips at 175.7 C nominal,
- *    169.7 C at its low corner, above the firmware trip.
+ *  - the hardware comparator (thermal-sense block, independent backstop) trips at 176.7 C nominal,
+ *    165.8 C at its low corner, above the firmware trip.
  * Sensor: Semitec 104GT-2 class (100 k +/- 3 %, B25/85 4267 K +/- 2 %, -50..+300 C). Its
  * tolerance is about +/- 5 K at 150-165 C (ntc_channel_tol_k()); the same NTC feeds the firmware
  * and the comparator, so that spread moves both rungs together and does not reorder the ladder.

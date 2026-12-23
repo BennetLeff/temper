@@ -305,7 +305,12 @@ void n21_acquire_step(n21_binding_t *b)
         invalid = true;
     } else {
         n21_sig_t s = n21_vbus_from_mv(&b->cfg.analog, vbus_mv, &bus);
-        if (s == N21_SIG_OVERRANGE) latch(b, N21_FAULT_VBUS_OVERRANGE); /* D-11 latch */
+        /* Plugging in near the line crest rings the bus above the limit and it bleeds down over seconds
+         * (hardware/cooker-set/inrush.py). Before arming RUN_EN cannot rise, so wait for it to clear: a
+         * latch here would only repeat at the next power cycle. BUS_FAULT still trips on its own. */
+        if (s == N21_SIG_OVERRANGE && b->mode == N21_MODE_COMMISSIONED && !b->armed_line && !b->gate_on)
+            invalid = true;
+        else if (s == N21_SIG_OVERRANGE) latch(b, N21_FAULT_VBUS_OVERRANGE); /* D-11 latch */
         else if (s != N21_SIG_OK) invalid = true;                      /* D-20 O13: re-arms */
         s = n21_ct_mon_from_mv(&b->cfg.analog, ct_mv, &ct_a);
         if (s == N21_SIG_OVERRANGE) latch(b, N21_FAULT_TANK_PEAK);
@@ -342,6 +347,8 @@ void n21_acquire_step(n21_binding_t *b)
         } else if (n21_cos_phi(&b->phase, zc, &cos_phi, &phi)) {
             phi_valid = true;
             b->lag_high_n = 0;
+            b->tm.phase_meas_rad = phi;
+            b->tm.phase_meas_us = now;
         } else if (phi > N21_MAX_LAG_RAD) {
             /* Not capacitive: cos(phi) stays 1 (conservative) while it is confirmed. */
             if (++b->lag_high_n >= LAG_HIGH_SAMPLES && !b->gate_dropping) latch(b, N21_FAULT_PHASE);
@@ -370,6 +377,9 @@ void n21_acquire_step(n21_binding_t *b)
     b->tm.cos_phi = cos_phi;
     b->tm.phi_rad = phi;
     b->tm.v3v3 = v3;
+    b->tm.vbus_mv = vbus_mv;
+    b->tm.ct_mon_mv = ct_mv;
+    b->tm.sample_us = now;
     b->tm.sample_invalid = invalid;
     unlock(b);
 }
@@ -716,9 +726,20 @@ n21_arm_t n21_arm_state(n21_binding_t *b)
     if (b->fault != N21_FAULT_NONE) return N21_ARM_BLOCKED;
     if (b->armed_line) return N21_ARM_ARMED;
     n21_status_rb_t s;
-    if (!status(b, &s) || s.bus_fault || !s.rail_ok || !s.sup_run_ok || (!s.latch_ok && s.trip_input))
+    lock(b);
+    bool readings = !b->invalid && sample_fresh(b, now_us(b)); /* a reset would be refused without them */
+    unlock(b);
+    if (!readings || !status(b, &s) || s.bus_fault || !s.rail_ok || !s.sup_run_ok ||
+        (!s.latch_ok && s.trip_input))
         return N21_ARM_SOURCE_BAD;
     return s.latch_ok ? N21_ARM_SETTLING : N21_ARM_NEEDS_RESET;
+}
+
+const char *n21_fault_name(n21_fault_t f)
+{
+    static const char *const NAME[] = {"none", "hardware", "bus over-range", "CT_MON", "tank peak", "RMS channel",
+                                       "tank RMS", "phase", "CT_ZC stale", "PWM"};
+    return (unsigned)f < sizeof NAME / sizeof NAME[0] ? NAME[f] : "?";
 }
 
 void n21_telemetry(n21_binding_t *b, n21_telemetry_t *t)

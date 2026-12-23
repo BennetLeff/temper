@@ -59,17 +59,14 @@ indications at 3.304 V with nominal resistors. No board has been measured here.
 |---|---|---|---|
 | 33.0 kΩ ±1% | 50.1 °C | 51.0 °C | Moderate fixture point for controller diagnostics |
 | 10 kΩ | 82.2 °C | 83.5 °C | Warm comparator check only. J2 exceeds the 70 °C recovery threshold |
-| 100 kΩ | Outside calibrated range | 25 °C | Check ambient model and cold-range handling |
+| 100 kΩ | 25 °C | 25 °C | Room-temperature point |
 
-Only J2 has the extra voltage divider. J1 at 100 kΩ gives about 3.004 V.
-With a 2.9 V calibrated limit, the coil channel reports its nominal floor
-of 32.2 °C as a conservative value for temperature checks. Cooling requests
-full speed and BENCH refuses cooling proof. Treat that floor as an out-of-range
-indication. In `diag status`, `cold/open` means a cold or disconnected sensor
-and `invalid` means the reading cannot be used. A normal room-temperature
-coil can produce `cold/open`. Keep the cold-start
-case on hold pending a verified sensor solution. Never use fixture loads in
-place of real sensors on a paired system.
+On R8-VIA both inputs have the same 1 kΩ / 5.9 kΩ divider, with a 16.5 kΩ pull-up at J1 and 30 kΩ at J2. The firmware
+uses those values since 2026-12-22; `hardware/cooker-set/analog.py` checks them against the board. A room-temperature coil
+now reads normally. Below about 8 °C (coil) or −4 °C (heatsink) a reading is reported as `cold/open`, because it cannot be told
+from a disconnected wire, and the self-test refuses to start. Those are nominal: with the highest rail and a +50 mV ADC error the coil limit
+rises to roughly 17 to 22 °C, so a cold kitchen could stop a worst-case unit from starting. Never use fixture loads in place of real sensors on a
+paired system.
 
 The [four-snapshot check](../../tools/home-lab/README.md#check-the-sensor-wiring-with-three-resistors)
 compares the raw and decoded comparator feedback for known loads. P13 combines
@@ -78,7 +75,7 @@ sensor continuity or recovery. A failed conversion, low rail code, full-scale
 code converted below the channel limit, or mixed in-range and high samples
 invalidates that channel for the frame. A stable high frame retains the
 cold/open indication. POST requires both J1 and J2 inside their conversion
-ranges. A normal cold coil may therefore hold POST even with P13 clear.
+ranges.
 
 ## Qualification records under hold
 
@@ -93,7 +90,9 @@ ranges. A normal cold coil may therefore hold POST even with P13 clear.
   lists ±50 mV DC error at ATTEN3. At 4.167 mV per bus volt that corresponds
   to about ±12 V before accounting for the receiver. D-11 allows ±5 V at zero.
   A raw reading in range cannot establish accuracy.
-- A qualified lab must record the worst residual after calibration across
+- The one exception is the current-limited, no-mains work in [BENCH-S57.md](BENCH-S57.md) E and F: the record comes from its
+  step D1, the qualified reviewer agrees to the numbers first, and both settings go back to 0 / off afterwards.
+- For anything else a qualified lab must record the worst residual after calibration across
   the working range, temperature, drift and reference uncertainty, expressed
   as ADC input µV before gain trim. Round the measured bound up. The largest
   accepted value at unity is 20,835 µV. Divide this limit by any gain above
@@ -115,7 +114,7 @@ The native-21 power binding owns frequency control. The legacy PLL is excluded
 from these builds. Check the two binaries with `bash tools/home-lab/verify-images.sh`
 in an ESP-IDF 5.3.6 environment. The script only builds and inspects images.
 
-BENCH stops at **80 °C heatsink or 150 °C coil**. The original 95 °C and
+BENCH stops at **80 °C heatsink or 145 °C coil**. The original 95 °C and
 165 °C limits remain in the general protection logic. The earlier limits buy
 room for static errors. They do not establish the true temperature or shutdown
 time. An expired cooling proof (over 200 ms), an old tach window, a bad sensor
@@ -141,10 +140,7 @@ latency and fault-injection tests. It cannot replace a hardware cutoff.
 
 ## Remaining holds
 
-The standard populated lot cannot use historical steps 2–3. Both gate paths
-and all four FETs are installed. A four-FET-deferred variant requires separate
-assembly approval and fixture validation. Neither population is cleared here.
-Resolve B17, including sensor fixtures, CT injection and ratio coverage, probe
-access, gate isolation, protection tests and a board-specific limits table.
+The fitted board cannot use historical steps 2–3. [BENCH-S57.md](BENCH-S57.md) is the replacement for low-voltage work. It
+has not been run on hardware.
 The COMMISSIONED path has no approved automatic reset or start. Host tests and
 target builds provide no hardware evidence.

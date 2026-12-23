@@ -51,6 +51,9 @@ static void test_parse_valid(void)
     expect("diag", DIAG_CMD_HELP);
     expect("diag help", DIAG_CMD_HELP);
     expect("diag status", DIAG_CMD_STATUS);
+    expect("diag power", DIAG_CMD_POWER);
+    expect("diag power on", DIAG_CMD_INVALID);
+    expect("diag power 1", DIAG_CMD_INVALID);
     expect("diag i2c", DIAG_CMD_I2C);
     expect("diag i2c scan", DIAG_CMD_I2C_SCAN);
     expect("diag ui", DIAG_CMD_UI);
@@ -169,6 +172,7 @@ static void test_gated_set(void)
     diag_cmd_t c;
     (void)diag_cmd_parse("diag help", &c);      assert(!diag_cmd_gated(&c));
     (void)diag_cmd_parse("diag status", &c);    assert(!diag_cmd_gated(&c));
+    (void)diag_cmd_parse("diag power", &c);     assert(c.kind == DIAG_CMD_POWER && !diag_cmd_gated(&c));
     (void)diag_cmd_parse("diag ui", &c);        assert(!diag_cmd_gated(&c));
     (void)diag_cmd_parse("diag i2c", &c);       assert(diag_cmd_gated(&c));
     (void)diag_cmd_parse("diag i2c scan", &c);  assert(diag_cmd_gated(&c));

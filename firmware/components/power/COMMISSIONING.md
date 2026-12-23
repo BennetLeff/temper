@@ -165,6 +165,9 @@ The three conditions for `commissioned=true`:
 2. Build with ESP-IDF v5.2.x, `CONFIG_TEMPER_POWER_HW_BINDING=y`, mode INHIBITED. `n21_hw_esp32.c` has so far only been syntax-checked against stub headers; this is its first real compile. Fix any API drift without changing the logic in `n21_binding.c`.
 3. **H3** is resolved for layout L2: the RTD service uses `controller_pins.h` (SCK 11, SDI 13, SDO 12, CS 10, mode 3) and samples DRDY from TCA9555 P07. Run `python3 firmware/tools/check_controller_pinmap.py` before flashing; it checks the firmware map against the controller ato.
 
+> **s57 with its transistors fitted: use [BENCH-S57.md](BENCH-S57.md) for steps 1 to 4b.** It says which items below still
+> apply. Steps 2 and 3 as written here need gates disconnected and a wire through T1, which the assembled board does not allow.
+
 ## Step 1: controller alone (no native-21)
 
 Setup: a bench 15 V, initially limited to 0.3 A (the historical 1 A functional setup needs separate qualification), into the controller's J13 (`V15_BLW`; D9 feeds the logic rail from it), with the blower (J10) unplugged. J4 goes to the breakout with 10 kΩ loads on the PWM lines and J4.1 open.
@@ -304,6 +307,9 @@ Setup: isolation transformer → variac → dim-bulb tester (a 100–200 W incan
 2. **VBUS against the line:** with the bridge idle the bus holds the line peak. Telemetry `bus_v` against a DMM must agree within ±6 %. `last_half.line_rms_v` against the analyser's line RMS must read low (conservative) by less than 3 %. Leave `rectifier_drop_v = 0` unless the record justifies more.
 3. Raise to 108 V and run 10 s bench sessions. Each half cycle must close (`halves_bad` not increasing with the bridge running).
 
+4. **Plug-in latch in bench builds.** INHIBITED and BENCH builds still latch `bus over-range` when switched on near the line crest without
+   the variac (up to about half of tries). Raise the variac from zero, or power-cycle. Only COMMISSIONED waits; step 9a measures it.
+
 ## Step 6: tank current ramp with a pan
 
 1. Raise the variac 108 → 120 → 132 V with nominal, low-R and high-R pans. Per point, record:
@@ -406,6 +412,13 @@ The loop (`tank_freq.h`) starts at F_MAX (60 kHz), steps down 250 Hz per closed 
 6. **No-pan clamp:** empty coil, ceiling set in the bench config to **17.5 A until a ladder step has passed its thermal gate** (gate 0 of the ceiling procedure), then to the highest step that has passed (never above B14's stop), with the no-pan stop off (`no_pan_stop` = false) in the bench config, 120 V and 132 V. At 17.5 A the clamp and the ceiling coincide, so this run shows only that the tank stays ≤ 17.5 A; repeat it at each new ladder step to show the clamp acting. Pass: `pan_present` stays false, `ceiling_eff_a` = 17.5 and the half RMS ≤ 17.5 A throughout; then lift a pan off mid-run at that ceiling: `pan_present` drops on the first half and the tank is back ≤ 17.5 A within 100 ms (otherwise the overrun latch `N21_FAULT_TANK_RMS` must fire). Measure the ferrite bar temperature in the no-pan case (enclosure item).
 7. **No-pan stop (UL 858 47.8: off within 30 s of vessel removal, manual reset; OPEN-ITEMS B10):** shipped config, 120 V and 132 V, levels 1 % and 100 %. Empty coil, START: the gate drops 2.0 s (240 halves, `TANK_NO_PAN_STOP_HALVES`) after RUN_EN rises, `pan_refusal` = `N21_PAN_NO_PAN_STOP`, no fault latched, and the gate stays off with the request held, also after a pan is put back; only withdrawing the request (OFF) and a new START restarts. Then per pan class, run 60 s and lift the pan off mid-cook: the gate drops ≤ 2.1 s after the lift. Record the no-pan telemetry next to step 4's: lag (> 84°), `0.9 × line RMS / half RMS × cos(lag)` (< 0.5 Ω) and half RMS (≥ 2.5 A) for the empty coil, and confirm no pan class meets all three for 240 consecutive halves. **Provisional thresholds** from the plant table (config.yaml): empty coil 0.13 Ω, lag ~89°; lowest-R pan 1.0 Ω, lag ≤ 81°.
 8. **No pre-start pan probe (coil study F3):** the loop's first half at 60 kHz is the only pan test. A small aluminium pan reaches the CT band (≈ 64.6 A) or the 41 A firmware trip within 40 µs of the first drive, before any firmware read (`test_start_transient_evidence`), so it latches a trip instead of a no-pan refusal. Keep aluminium off the coil for steps 9a.1–9a.7; the comparator latch is proven by step 3's injected-current test, so do not provoke it with an aluminium start. At 132 V capture the CT on a carbon-steel µ-low pan's first 50 µs: the model puts the start overshoot ~6–8 µs above 41 A (a possible nuisance TANK_PEAK latch).
+
+**Plug-in and contact bounce (cooker set, 2026-12-22).** COMMISSIONED build, after the checks above pass, lamp and variac out, with the
+reviewer's agreement:
+- Bridge idle: switch on at least 20 times at random phase. Record the bus peak (calculated 290 to 390 V) and the time to bleed below
+  the firmware limit (calculated up to 4.2 s). The unit must reach "PRESS BACK TO ARM" every time without a latched fault.
+- Bridge running at low power: interrupt the line for 1 to 20 ms. The same ring-up can then trip the 280 V comparator and the
+  firmware limit, and it needs a power cycle to clear. That is the designed response; record how often it happens.
 
 ## Raising the commissioned tank ceiling (17.5 → 18 → 20 → 22 → 24 A; 26 → 28 A on a B board only)
 

@@ -177,6 +177,10 @@ typedef enum {
 
 typedef struct {
     float bus_v, ct_mon_a, tank_rms_a, cos_phi, phi_rad, v3v3;
+    float vbus_mv, ct_mon_mv;  /* ADC input before range checks and trims, NaN if the read failed */
+    float phase_meas_rad;      /* last phase actually measured (needs a session and >= cos_phi_min_current_a) */
+    uint64_t phase_meas_us;    /* its time (0 = none yet) */
+    uint64_t sample_us;        /* time of these readings (0 = none yet) */
     n21_half_result_t last_half;
     uint32_t halves_ok, halves_bad;
     bool have_half, zc_locked, pads_live, gate_on, armed_line, bench_active, sample_invalid;
@@ -276,6 +280,7 @@ typedef enum {
 } n21_arm_t;
 n21_arm_t n21_arm_state(n21_binding_t *);
 void n21_telemetry(n21_binding_t *, n21_telemetry_t *);
+const char *n21_fault_name(n21_fault_t);
 /* Bench sessions (N21_MODE_BENCH only, adapter not bound): bounded live PWM with every fault
  * check of the acquisition path plus capture timing checked against the programmed cycle. */
 bool n21_bench_qualify(n21_binding_t *, bool operator_confirmed);

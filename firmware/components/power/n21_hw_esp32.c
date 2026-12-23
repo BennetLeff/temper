@@ -478,7 +478,7 @@ static void adc_task(void *arg)
             } else {
                 for (unsigned k = 0; k < N21_THERMAL_COUNT; k++)
                     if (d->type2.channel == THERMAL_CH[k]) {
-                        float limit = k == N21_THERMAL_HS ? HS_ADC_OPEN_PIN_MV : THERMAL_ADC_MEAS_MAX_MV;
+                        float limit = k == N21_THERMAL_HS || k == N21_THERMAL_COIL ? HS_ADC_OPEN_PIN_MV : THERMAL_ADC_MEAS_MAX_MV;
                         n21_thermal_add(&thermal[k], d->type2.data, valid ? mv : 0, limit);
                     }
             }

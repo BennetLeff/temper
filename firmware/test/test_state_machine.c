@@ -771,7 +771,11 @@ void test_sm_rim_below_range_cool_pan_no_fault(void) {
  * handed to the thermal glue (tank <= 17.5 A, blower full speed) and shown. */
 void test_sm_coil_sensor_plausibility_fault(void) {
     reach_hot_pan(120.0f);
-    float floor_c = ntc_channel_range_min_c(&THERMAL_NTC_COIL);
+    /* Feed the original C53 clipped floor to test the independent flag path. */
+    ntc_channel_t original = THERMAL_NTC_COIL;
+    original.adc_gain = 1.0f;
+    original.r_pullup_ohm = 10000.0f; /* Original C53 used a 10 k pull-up. */
+    float floor_c = ntc_channel_range_min_c(&original);
     TEST_ASSERT_TRUE(floor_c > COIL_PLAUS_COLD_C);
     mock_sm_set_coil_temperature(floor_c);
     mock_sm_set_ntc_range_flags(false, true);

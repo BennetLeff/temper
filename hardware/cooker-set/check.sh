@@ -20,10 +20,21 @@ ctl=controller-r8via/board/controller.kicad_pcb
 "$py" -B harness.py --s57 power-s57/board/section.kicad_pcb --c53 $ctl --ui panel/board/ui.kicad_pcb \
   --tab panel/board/tab.kicad_pcb --out "$t/harness.json" > "$t/harness" 2>&1 || { cat "$t/harness"; exit 1; }
 grep -E '^(PASS|ALL PASS)' "$t/harness"
-pins() { "$py" -B pins.py $ctl ../../firmware/components/hal/include/controller_pins.h "$app/SharedSupport/symbols" "$@" 2> "$t/pins.err"; }
+pins() { "$py" -B pins.py $ctl ../../firmware/components/hal/include/controller_pins.h "$app/SharedSupport/symbols" "$@" 2> "$t/pins.err" || { [ $# -gt 0 ] || cat "$t/pins.err" >&2; return 1; }; }
 pins
 if pins --break > "$t/broken"; then echo "pins.py missed a swapped pair"; exit 1; fi
 grep -q 'PWM_HA_MCU = 5' "$t/broken"
+s57=power-s57/board/section.kicad_pcb
+analog() { "$py" -B analog.py $ctl $s57 ../../firmware "$@" 2> "$t/analog.err" || { [ $# -gt 0 ] || cat "$t/analog.err" >&2; return 1; }; }
+analog
+if analog --break > "$t/broken"; then echo "analog.py missed the old coil input"; exit 1; fi
+grep -q 'COIL pull-up' "$t/broken"
+bench() { "$py" -B bench.py $s57 ../../firmware/components/power/BENCH-S57.md "$@" 2> "$t/bench.err" || { [ $# -gt 0 ] || cat "$t/bench.err" >&2; return 1; }; }
+bench
+if bench --break > "$t/broken"; then echo "bench.py missed a wrong net"; exit 1; fi
+grep -q 'C6.1' "$t/broken"
+python3 -I inrush.py | cmp - inrush.txt
+echo "PASS plug-in surge calculation"
 
 cp -R power-s57/board "$t/section"
 cp -R controller-r8via/board "$t/controller"

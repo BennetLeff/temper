@@ -2,9 +2,9 @@
 #define TEMPER_THERMAL_MGMT_H
 /*
  * Thermal management for the integrated controller (pure C, host-tested by
- * firmware/test/test_thermal_mgmt.c). Hardware source of truth: branch controller-layout,
+ * firmware/test/test_thermal_mgmt.c). Sensor inputs: R8-VIA controller. The following controller
  * zapote/controller DECISIONS C28 (blower), C29 (NTC input RC), C31 (rim NTC), C32 (trip ladder),
- * tools/controller_calcs.py and docs/evidence/2026-10-12-thermal-trip-ladder-l3.md.
+ * references are historical. See temperature-r8 and pilot-r8 for the revised channels.
  *
  *  - NTC divider conversion for the controller's NTC channels (heatsink, coil, rim), each with
  *    its sensor tolerance, its input RC (C29) and the ESP32-S3 ADC's measurable range.
@@ -65,13 +65,13 @@ extern const ntc_table_t NTC_TABLE_SEMITEC_104GT2;
 
 /* Heatsink channel only (controller C45, CR-8): after the follower the node reaches GPIO6 through
  * 1.00 k / 5.90 k (0.1 %), so the pin is 0.855072 x node (0.854421-0.855722 over tolerance and
- * temperature). The coil and rim channels have no divider. */
+ * temperature). The R8 coil input has the same divider. The rim and bay have none. */
 #define HS_ADC_GAIN        0.855072f
 #define HS_ADC_GAIN_LOW    0.854421f
-/* "Cold or open" limit at the HS pin. The divider brings an open NTC (node = v3v3) inside the ADC
- * range, so the ADC top no longer separates it from a cool sink: the limit is the lowest pin an open
- * sensor can give (TPS3703 low limit 3146 mV, low gain, -50 mV ADC error). ~18 C; below it the
- * reading is the floor and the fan law runs full speed, as before CR-8 (~15 C). */
+/* "Cold or open" limit, heatsink and coil. The divider brings an open sensor inside the ADC range, so the
+ * limit is the lowest pin an open one can give (TPS3703 low limit 3146 mV, low gain, -50 mV ADC error).
+ * The nominal floor is about -4 C for the sink and 8 C for the coil. The board's own open-wire comparators
+ * (OPEN_REF) trip the interlock independently. */
 #define HS_ADC_OPEN_PIN_MV (3146.0f * HS_ADC_GAIN_LOW - 50.0f)
 
 typedef struct ntc_channel {
@@ -115,10 +115,10 @@ typedef struct ntc_channel {
 #define RIM_NTC_USE_GT2_TABLE  1 /* 0: beta model from RIM_NTC_R25_OHM / RIM_NTC_BETA_K */
 #endif
 extern const ntc_channel_t THERMAL_NTC_RIM;
-/* Heatsink: Vishay NTCALUG01A104GA on a 10.0 k pull-up (thermal-sense block), unchanged at L3. */
+/* Heatsink: Vishay NTCALUG01A104GA on a 30.0 k pull-up for R8. */
 extern const ntc_channel_t THERMAL_NTC_SINK;
-/* Coil (C32): Semitec 104GT-2 class, 100 k / 300 C glass NTC, on the same 10.0 k pull-up. The lug
- * NTC's 150 C rating does not cover the coil band. Self-heating ~0.08 mW at 170 C: negligible. */
+/* Coil (C32): Semitec 104GT-2 class, 100 k / 300 C glass NTC, on the 16.5 k pull-up. The lug
+ * NTC's 150 C rating does not cover the coil band. Self-heating ~0.03 mW at 170 C: negligible. */
 extern const ntc_channel_t THERMAL_NTC_COIL;
 /* Bay (controller C51, J14, R45-BAY-NTC): Semitec 104GT-2 on a 47.0 k 0.1 % pull-up (RT0603BRD0747KL), 10 k / 100 nF
  * filter, U7B unity buffer, GPIO8. 27 mV/K at 61 C; an open lead reads v3v3, above the ADC range (never a
@@ -168,18 +168,18 @@ float ntc_input_lag_k(const ntc_channel_t *ch, float rate_k_per_s);
 /* ---------------------------------------------------------------- trip ladder (C32) */
 /* Firmware: the heatsink hard trip is OVER_TEMP_THRESHOLD (firmware/config.yaml, 95 C); the coil's
  * is COIL_FW_TRIP_C below. Hardware: the thermal-sense comparators as fitted on the controller
- * (controller-layout zapote/controller/evidence/verify.json "thermal", controller_calcs.py
- * thermal_trips(): 64 corners = sensor R25/B at their limits x each resistor at its tolerance). */
-#define THERMAL_HW_SINK_TRIP_NOM_C    101.4f
-#define THERMAL_HW_SINK_TRIP_LOW_C     98.3f
-#define THERMAL_HW_SINK_TRIP_HIGH_C   104.6f
-#define THERMAL_HW_SINK_REL_LOW_C      83.0f
-#define THERMAL_HW_SINK_REL_HIGH_C     88.2f
-#define THERMAL_HW_COIL_TRIP_NOM_C    175.7f
-#define THERMAL_HW_COIL_TRIP_LOW_C    169.7f
-#define THERMAL_HW_COIL_TRIP_HIGH_C   182.0f
-#define THERMAL_HW_COIL_REL_LOW_C     147.4f
-#define THERMAL_HW_COIL_REL_HIGH_C    157.7f
+ * R8 sensitivity cases include 65 K resistor drift, leakage and output swing.
+ * Rounded outwards. Calculated, not measured. */
+#define THERMAL_HW_SINK_TRIP_NOM_C    101.76f
+#define THERMAL_HW_SINK_TRIP_LOW_C     97.4f
+#define THERMAL_HW_SINK_TRIP_HIGH_C   104.9f
+#define THERMAL_HW_SINK_REL_LOW_C      87.7f
+#define THERMAL_HW_SINK_REL_HIGH_C     94.2f
+#define THERMAL_HW_COIL_TRIP_NOM_C    176.70f
+#define THERMAL_HW_COIL_TRIP_LOW_C    165.8f
+#define THERMAL_HW_COIL_TRIP_HIGH_C   185.1f
+#define THERMAL_HW_COIL_REL_LOW_C     145.9f
+#define THERMAL_HW_COIL_REL_HIGH_C    160.4f
 
 /* ---------------------------------------------------------------- pan cap */
 #define PAN_CAP_C        250.0f /* owner, 2026-10-09 */
@@ -227,7 +227,7 @@ typedef struct {
 void thermal_plaus_init(thermal_plaus_t *p);
 /* Call every control tick while heating. rim_cold_or_open: the rim node is NTC_BELOW_RANGE or
  * NTC_OPEN. Carry coil_cold_or_open from the same conversion as coil_c. A clipped
- * reading at the nominal 32 C floor does not prove warming. A missing frame
+ * reading at the nominal 8 C floor does not prove warming. A missing frame
  * neither accumulates nor clears coil time. power_pct is the capped request. */
 void thermal_plaus_update(thermal_plaus_t *p, uint32_t now_ms, bool rim_cold_or_open,
                           float pan_rtd_c, bool rtd_valid, float coil_c, bool coil_cold_or_open,
@@ -245,18 +245,18 @@ void thermal_plaus_update(thermal_plaus_t *p, uint32_t now_ms, bool rim_cold_or_
 #define FAN_KI_PER_K_S          0.002f /* PROVISIONAL */
 
 /* Coil firmware hard trip (C32 ladder): the top of the derate band plus 5 K = 165 C, below the
- * hardware comparator's 169.7 C low corner. Recovery after a coil over-temperature: below the
- * coil fan setpoint, which is under the hardware release band (147.4-157.7 C). */
+ * hardware comparator's 165.8 C low corner. Recovery after a coil over-temperature: below the
+ * coil fan setpoint, which is under the hardware release band (145.9-160.4 C). */
 #define COIL_FW_TRIP_MARGIN_K    5.0f
 #define COIL_FW_TRIP_C          (FAN_COIL_LIMIT_C + FAN_COIL_LIMIT_BAND_K + COIL_FW_TRIP_MARGIN_K)
 #define COIL_FW_RECOVER_C       FAN_COIL_SETPOINT_C
 #define SINK_FW_RECOVER_C       70.0f
 
-/* C53 BENCH only. Stop before the normal hard trips, at the start of the
- * coil derate band and 10 K above sink recovery. No increase in permissions.
+/* BENCH only. Stop before the normal hard trips: 5 K above coil recovery, 10 K above sink recovery.
+ * 145 C, not 150 C: with R159 open the 150 C stop led the comparator by under 2 mV (R8 review).
  * Callers must also check sensor status, sample age and cooling feedback. */
 #define PILOT_SINK_STOP_C      (SINK_FW_RECOVER_C + 10.0f)
-#define PILOT_COIL_STOP_C      FAN_COIL_LIMIT_C
+#define PILOT_COIL_STOP_C      (COIL_FW_RECOVER_C + 5.0f)
 bool thermal_pilot_stop_required(float sink_c, float coil_c);
 
 typedef struct {

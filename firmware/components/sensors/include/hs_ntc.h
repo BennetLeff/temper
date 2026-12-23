@@ -4,6 +4,9 @@
  *        on the zapote/controller thermal-sense block, read through HS_ADC =
  *        GPIO6 = ESP32-S3 ADC1_CH5.
  *
+ * R8-VIA fits a 30 k pull-up and 30 k / 33 nF filter; main/pan_io.c sets the pull-up. The rest of this
+ * header describes the earlier controller, whose values are the driver defaults.
+ *
  * Board (zapote/controller, read-only; output/temper-sensor-r3/firmware/hs_ntc.py
  * SOURCES["board"], DECISIONS.md D-HSNTC; zapote DECISIONS C45, read at
  * controller-c1-crs 467917c38):

@@ -14,13 +14,43 @@ The boards and firmware that belong together for the 120 V bench cooker. Locked 
 
 **Parts lists:** the controller, panel and tab lists come from the quotation archive `8e496ef32ef5…`, not from the board folders. The controller folder's own list still had the older R23, R24, R47 and R152. The archive has the Vishay 0.1 %, 25 ppm parts. The controller also needs every 0.300 mm hole filled and capped (POFV), see `QUOTE-ONLY.md` in the archive.
 
-**Check:** `sh check.sh` (macOS, KiCad 10.0.4, about 2.5 minutes). It checks:
+**Check:** `sh check.sh` (macOS, KiCad 10.0.4, about 3 minutes). It checks:
 
 - every file against `SHA256SUMS`;
 - all three cables pin by pin, with injected faults: J4–J4 (16-way), J7–J7 (12-way), J8–J9 (10-way);
 - the firmware's processor and expander pins against the nets on the controller's pads, and that a swapped pair is caught;
+- the firmware's sensor scaling (pull-ups, dividers, filters, bus and tank-current ratios) against the fitted resistors;
+- every probe point and trip limit in the low-voltage test method against the power board;
+- the plug-in surge calculation;
 - KiCad design rules on all four boards: no errors, no unconnected items, no schematic mismatches.
 
 It does not check the crimped cables themselves, stock, thermal behaviour, or anything on real hardware.
 
-**Still open before an order:** s57 inrush control and a low-voltage test method with its bridge transistors already fitted, the fit of R8-VIA and the display in the enclosure, out-of-stock parts, and calibration. A build starts INHIBITED (no power) until calibration.
+## Decisions, 2026-12-22
+
+**Plug-in surge: no limiter, no board change.** The bus has only 18.4 µF of film capacitor. Worst calculated case, plugged in at
+the crest of 140 V through a very stiff source: 623 A for about 20 µs, 3.9 A²s. That is 41 % of the capacitors' pulse
+rating, about 16 % of the rectifier's rating scaled to so short a pulse, 1.7 % of the 25 A fuse's melting energy, and 7 % of the
+lowest estimate for the 20 A bench fuse. Ordinary outlets give about 100 A. See `inrush.txt`.
+
+**The surge did expose a firmware fault, now fixed for plug-in.** It lifts the bus to about 290 to 390 V, which takes 2 to 4 s to bleed
+down. The firmware latched an over-voltage fault at 231 V even before start-up, so up to about half of plug-ins at high line
+would have stopped the cooker until it was unplugged, with the same odds next time. It now waits for the bus to settle.
+**While heating, the trip is unchanged:** a plug that bounces near the line crest can still stop the cooker until it is unplugged.
+COMMISSIONING step 9a now measures both.
+
+**The firmware had the wrong sensor values for this controller, now fixed.** R8-VIA changed the coil and heatsink sensor
+resistors; the firmware still had the older ones, so both sensors would have read about 23 to 35 °C high (calculated). `pins.py` compared
+connections, not values, so the first version of this set missed it. `analog.py` now covers it.
+
+**Test method: no board change.** `firmware/components/power/BENCH-S57.md` tests the assembled board with the transistors fitted, from
+isolated low-current DC supplies, with no mains on the board. It does not prove the response to a real 70 to 115 A fault.
+
+**Rectifier BR1: ask for factory fitting (recommended, not applied).** It was left off so the bus could be kept dead. Feeding PS2 through J3
+and J11 does that anyway. Factory fitting removes a soldering job that needs a 100 °C preheater. The heatsink's shim range must
+be recalculated for a factory-soldered BR1 first (step 4). The order files here still leave it off.
+
+**Still open before an order:** agreement on who reviews the bench results (BENCH-S57.md needs that person before step E), the fit of R8-VIA and the display in the enclosure, out-of-stock parts, and calibration. A build starts INHIBITED (no power) until calibration.
+
+**Known limit, not fixed:** the coil sensor cannot tell a cold coil from a broken wire below about 8 °C. With worst-case supply and
+converter errors that rises to roughly 17 to 22 °C, and the cooker would then refuse to start. Measure it on the first controllers.
