@@ -3,19 +3,22 @@
   ac_n_in    16.5 A    2.26 mohm   0.62 W
   l_filt     16.5 A    9.65 mohm   2.63 W
   n_filt     16.5 A    7.39 mohm   2.01 W
+  hv_ret     16.5 A    2.74 mohm   0.75 W
+  hv_ret     20.9 A    5.43 mohm   2.84 W
+  leg_ret    26.6 A    0.45 mohm   0.38 W
   sw_a       29.4 A    5.10 mohm   5.29 W
   bus_p      16.5 A    1.87 mohm   0.51 W
   bus_p      20.9 A    5.69 mohm   2.97 W
-  l_sw       16.5 A    0.26 mohm   0.07 W
-  l_f        16.5 A    1.40 mohm   0.38 W
+  l_sw       16.5 A    0.14 mohm   0.04 W
+  l_f        16.5 A    1.19 mohm   0.32 W
   coil_feed  29.4 A    0.58 mohm   0.60 W
   coil_out   29.4 A    0.72 mohm   0.75 W
-  coil_ret   29.4 A    0.60 mohm   0.63 W
+  coil_ret   29.4 A    0.70 mohm   0.72 W
   sw_b       29.4 A    7.98 mohm   8.27 W
-  copper heat 26.5 W
-  hot spot 1:  94.8 C at (75, 7) sw_a
-  hot spot 2:  89.2 C at (91, 19) bus_p hv_ret sw_a sw_b
-  hot spot 3:  87.4 C at (107, 31) bus_p hv_ret sw_a sw_b
-  hot spot 4:  86.5 C at (72, 27) bus_p hv_ret
-  hot spot 5:  85.4 C at (124, 41) bus_p hv_ret sw_a sw_b
+  heat 33.6 W, relay, its resistor and fuse included
+  hot spot 1: 101.3 C at (75, 7) sw_a
+  hot spot 2: 100.3 C at (232, -13) l_sw
+  hot spot 3:  98.8 C at (237, 8) l_sw
+  hot spot 4:  95.2 C at (59, 19) bus_p hv_ret sw_b
+  hot spot 5:  94.8 C at (91, 19) bus_p hv_ret sw_a sw_b
 PASS copper alone, limit 105 C

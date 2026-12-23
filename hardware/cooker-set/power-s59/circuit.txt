@@ -3,16 +3,21 @@ PASS thermal cutoffs feed only the 24 V supply
 PASS wall sensor
 PASS coil current: leg A, T1, group A, coil, group B, leg B
 PASS drain resistors across each group
+PASS line sensor filter at U24
 PASS filter capacitors to their own earth terminal
 PASS 7 and 7 capacitors fitted, one empty place each
 Soft start, 132 V line, bus 18.4 uF + 10 % and 47 uF (assumed) in the 24 V supply
 PASS plug-in: 4.8 A peak, 0.029 A2s through F3 (melts at 0.2), 1.0 J in R147, bus 184 V after 0.1 s; the 24 V comes up at about 1.5 s
 PASS relay never closes: F3 can carry 1.25 x 0.25 A for long, so R147 gets at most 3.2 W of its 5 W
 PASS shorted bus: 3.6 A, 15 times F3's rating
-PASS K1 pulls in at 21.5 V with a 70 C coil; the supply gives at least 22.8 V; 36 mA
+     a 24 V coil would need 23.7 V at 50 C air after running at 15 A; the supply may give 22.8
+PASS K1 (12 V, 155 ohm) with R152 120 ohm pulls in at 20.4 V at worst, coil at 125 C in 50 C air; the supply gives at least 22.8 V
+PASS most the coil sees, cold: 14.8 V of its 15.6 V; hot it takes 1.1 W
+PASS R152 takes at most 1.1 W of its 2 W; the two draw 87 mA cold
 Wall sensor into the controller's J14 (47 k to 3.3 V, 10 k and 100 nF)
-PASS burden 50 ohm: 46.2 mV per amp at the input after the filter (0.92 at 60 Hz)
-PASS idle 1.54 V; 16.5 A swings 0.46 to 2.62 V; it clips at 33 A peak
+PASS burden 50 ohm: 45.0 mV per amp at the input after the filter (0.90 at 60 Hz); 44.3 to 45.6 with a 10 % capacitor, which the one-point trim takes out
+PASS the firmware divides by 45.0 mV per amp
+PASS idle 1.54 V; 16.5 A swings 0.49 to 2.59 V; it clips at 34 A peak
 PASS unplugged reads 3.3 V, shorted reads 0 V: both far from idle, so firmware can stop on either
 Coil circuit at 29.4 A (28 A trip + 5 %), 35 kHz, 132 V line; levels are over the whole line cycle
 PASS coil terminals 236 V rms to the mains side's reference: 8 mm to low voltage is enough, and the board keeps 12.6

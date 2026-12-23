@@ -12,8 +12,9 @@ for r in ("F2", "R130"):
 row("J3")[1] = "J3"
 q = row("C21"); q[1] = ",".join(f"C{n}" for n in (*range(201, 208), *range(211, 218))); q[2] = "Bank_Film_P22.5_Radial"
 q[6] = "JLC (Extended), Global Sourcing; no public JLC number: select the private-library stock at the BOM step; JLC hand-solders. C208 and C218 stay empty"
-row("J6")[1] = "J6,J17"; row("D6")[1] += ",D10"; row("R134")[1] += ",R150"
-rows += [["HF105F-1/024D-1HSTF", "K1", "Relay_Hongfa_HF105F-1_1A", "C2976775", "HF105F-1/024D-1HSTF", "THT", "JLC (Extended); JLC hand-solders"],
+row("J6")[1] = "J6,J17"; row("D6")[1] += ",D10"; row("R134")[1] += ",R150"; row("C27")[1] += ",C182"
+rows += [["HF105F-1/012D-1HSTF", "K1", "Relay_Hongfa_HF105F-1_1A", "C5312067", "HF105F-1/012D-1HSTF", "THT", "JLC (Extended); 365 in stock 2026-12-23; JLC hand-solders"],
+         ["RC2512FK-7W120RL", "R152", "R_2512_6332Metric", "C7276687", "RC2512FK-7W120RL", "SMD", "JLC (Extended); the 2 W type (7W), not the 1 W one"],
          ["3403.0160.11", "F3", "Fuse_Schurter_UMT250", "C3156959", "3403.0160.11", "SMD", "JLC (Extended); 69 in stock 2026-12-23"],
          ["AC05000003309JAC00", "R147", "R_Axial_DIN0918_L18.0mm_D9.0mm_P25.40mm_Horizontal", "C511506", "AC05000003309JAC00", "THT", "JLC (Extended); leave 3 mm under the body"],
          ["AC1020", "T2", "CT_Talema_AC1020", "", "AC1020", "THT", "Global Sourcing (DigiKey); C5576130 had none on 2026-12-23. The live lead goes through its hole"],
@@ -53,8 +54,8 @@ for r in sorted(set(want) - {"F1A", "F1B"}):
         dx, dy = num(cpl[r]["Mid X"]) - g.GetPosition().x / 1e6, -num(cpl[r]["Mid Y"]) - g.GetPosition().y / 1e6
         x, y = at.x / 1e6 + dx * math.cos(d) + dy * math.sin(d), at.y / 1e6 - dx * math.sin(d) + dy * math.cos(d)
     if r in cpl: rot = float(cpl[r]["Rotation"]) + rot - was[r].GetOrientationDegrees()          # keep s58's checked offset
-    elif r in ("D10", "J17", "R150"):                                                              # and that of the part it copies
-        k = {"D10": "D6", "J17": "J6", "R150": "R134"}[r]; rot += float(cpl[k]["Rotation"]) - was[k].GetOrientationDegrees()
+    elif r in ("D10", "J17", "R150", "C182"):                                                              # and that of the part it copies
+        k = {"D10": "D6", "J17": "J6", "R150": "R134", "C182": "C27"}[r]; rot += float(cpl[k]["Rotation"]) - was[k].GetOrientationDegrees()
     lines.append([r, f"{x:.3f}mm", f"{-y:.3f}mm", "Top", f"{(rot + 180) % 360 - 180:.0f}", want[r][5]])
 lines += [["F1A", "230.870mm", "-7.250mm", "Top", "0", "THT"], ["F1B", "261.830mm", "-7.250mm", "Top", "180", "THT"]]   # each clip's two slots, centred
 lines.sort(key=lambda q: (q[0].rstrip("0123456789"), int("".join(c for c in q[0] if c.isdigit()))))

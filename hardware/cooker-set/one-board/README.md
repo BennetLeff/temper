@@ -1,6 +1,6 @@
 # One power board for 1800 W: values, circuit, layout, cooling
 
-2026-12-23. **Laid out and passing the design rules. Not yet reviewed, not ordered, nothing measured.** It replaces s58, the separate capacitor board and the wired soft start.
+2026-12-23. **Laid out, passing the design rules, reviewed once, and the review's findings fixed. Not ordered, nothing measured.** It replaces s58, the separate capacitor board and the wired soft start.
 
 ![The board from above](board.png)
 
@@ -20,22 +20,24 @@
 
 ## The board (`../power-s59`)
 
-290 x 226.5 mm, four layers, 394 placed parts. Built from s58 by `power-s59/edit.py`: every position and piece of copper is chosen by hand, no router. `sh ../boards.sh FOLDER` rebuilds it with its order files.
+290 x 226.5 mm, four layers, 396 placed parts. Built from s58 by `power-s59/edit.py`: every position and piece of copper is chosen by hand, no router. `sh ../boards.sh FOLDER` rebuilds it with its order files.
 
 | | How | Checked by |
 |---|---|---|
 | Coil capacitors | seven before the coil (C201 to C207), seven after it (C211 to C217); C208 and C218 are empty spare places | `power-s59/circuit.txt` |
-| Soft start | main fuse, then F3 (250 mA) and R147 (33 ohm, 5 W) in series, bridged by relay K1 on the board's own 24 V | `circuit.txt` |
+| Soft start | main fuse, then F3 (250 mA) and R147 (33 ohm, 5 W) in series, bridged by relay K1 on the board's own 24 V. K1 has a 12 V coil in series with R152: a 24 V coil could need 23.7 V when hot, and the supply only promises 22.8 | `circuit.txt` |
 | Wall-current sensor | T2 (Talema AC1020, 1000:1) with a 50 ohm load, on J16, cable to the controller's J14; no controller change | `circuit.txt` |
 | Line sensor | U36 beside the low-voltage area, its resistors on the mains side | design rules |
 | Earth | J6 earths the low-voltage side; J17 earths C3 and C4 at the back. Each has its own wire to the chassis stud | design rules |
-| Copper heat | hottest 95 C beside the transistors, as on s58; new copper is cooler. Part heat not included | `copper.txt` |
-| Pads | all 393 fitted parts against the makers' drawings | `../lands` |
+| Copper heat | hottest 101 C beside the transistors, limit 105. Includes K1, R152 and F1; other parts' heat is not included, and K1's 5 mohm contact is an assumption | `copper.txt` |
+| Pads | all 395 fitted parts against the makers' drawings | `../lands` |
 
 - **How it starts:** at plug-in the bus charges through R147 (4.8 A peak). The 24 V comes up after about 1.5 s and closes K1.
 - **If K1 never closes,** F3 lets R147 have at most 3.2 W, and the first START blows F3. **If the bus is shorted,** F3 sees 15 times its rating. A very short mains dip can leave K1 closed, and the full plug-in surge then comes back; `../inrush.txt` covers that case.
 - **Sensor faults:** unplugged reads 3.3 V, shorted reads 0 V, one broken load resistor reads twice too high. A broken winding reads zero current, so the firmware must also compare it with its own estimate and stop if they disagree. It does: see below.
-- **The live mains lead goes through T2's hole**, sleeved, into J1 pin 1. The neutral does not.
+- **The live mains lead goes through T2's hole**, into J1 pin 1. The neutral does not. **Both leads need their own insulating sleeve and a tie,** because they pass over the sensor's low-voltage parts.
+- **13 screws, all nylon.** H11 to H13 are new: without them the right third had no support for 118 mm.
+- **The sensor gives 45.0 mV per amp,** not the 46.2 first calculated. The firmware would have read 2.6 % low; it is corrected.
 - **Safety change for the reviewer:** the two-pole mains relay goes. The thermal cutoffs, in series on J3, instead remove the board's 24 V: the transistors stop and K1 opens, but the board stays connected to the mains.
 - **Gone:** J11, F2, R130, the capacitor board and the wired soft start. The 24 V supply's bench feed, formerly J3.2 and J11.2, becomes J3.2 and J1.2.
 - **Order notes:** T2 must be bought in; JLCPCB had none on 2026-12-23. F3 had 69 there.
@@ -59,4 +61,13 @@
 
 ## Not covered
 
-Heat from parts in their new places (`copper.txt` is copper only); the coil at 28 A in the box; stock of 14 capacitors per board; a real sensor's error.
+Heat from parts other than K1, R152 and F1; the coil at 28 A in the box; stock of 14 capacitors per board; a real sensor's error.
+
+## The independent review, 2026-12-23
+
+It found no wrong connection, pad or spacing. Fixed: K1's coil, the sensor scale, three more screws, a 1 nF filter (C182) on the line sensor's long run, inner copper at K1 and F1, the current return in `copper.py`, 8 mm at U36, and the print. A second look at these fixes is still to come.
+
+**Left for the qualified reviewer:**
+- The thermal cutoffs only remove the 24 V, and nothing notices a K1 that has welded shut.
+- T2 is the insulation between the mains lead and low voltage. Its maker gives only a 4 kV test.
+- The 24 V supply's live track has only the 25 A main fuse ahead of it.

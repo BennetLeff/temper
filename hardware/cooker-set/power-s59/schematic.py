@@ -113,6 +113,7 @@ def rules(t):
     for side in "AB":
         t = t.replace(q(side, "res_a"), q(side, "coil_out") + " || " + q(side, "coil_ret"))
         t = t.replace(" || " + q(side, "crbleed_2"), "")
+        t = t.replace(q(side, "v24_raw"), q(side, "v24_raw") + " || " + q(side, "k1_coil"))         # the 24 V supply's own circuit
         t = t.replace(q(side, "l_filt") + " || " + q(side, "ldo_nr"), q(side, "l_filt") + " || " + q(side, "l_sw") + " || " + q(side, "ss_mid") + " || " + q(side, "ldo_nr"))   # lists of every live net
         t = t.replace(q(side, "blw_l") + " || " + q(side, "blw_lr") + " || " + q(side, "bus_fault_hot"), q(side, "bus_fault_hot"))
         t = t.replace(q(side, "vbus_p"), q(side, "vbus_p") + "".join(" || " + q(side, n) for n in ("wall_s1", "wall_m", "wall_sense", "wall_gnd")))

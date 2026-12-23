@@ -5,7 +5,7 @@
 #include <stdio.h>
 #define NEAR(a, b, tol) (fabs((double)(a) - (double)(b)) <= (tol))
 #define IDLE_MV 1540.0f
-#define MV_PER_A 46.2f
+#define MV_PER_A 45.0f
 static unsigned tests;
 
 /* One half line cycle at 8 kS/s of the pin: idle + slope x (offset-free sine), clamped to the supply. */

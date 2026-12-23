@@ -2,7 +2,7 @@
 
 Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. Nothing here is released for ordering or mains.
 
-**The one power board for 1800 W is laid out: s59** (`power-s59`, described in `one-board`). It passes the design rules and its checks; the independent review, the firmware and the new box are still to come. Until those are done the bench documents below still describe s58, whose parent s57 had an L1 that did not fit. s57 must never be ordered. An independent reviewer found no copper change needed on s58 and three on the capacitor board, now made; a second look at those three and at the firmware changes is still to come.
+**The one power board for 1800 W is laid out: s59** (`power-s59`, described in `one-board`). It passes the design rules and its checks, the firmware is written, and the independent review's findings are fixed; a second look at those fixes, the pre-mortem, cooling and the new box are still to come. Until those are done the bench documents below still describe s58, whose parent s57 had an L1 that did not fit. s57 must never be ordered. An independent reviewer found no copper change needed on s58 and three on the capacitor board, now made; a second look at those three and at the firmware changes is still to come.
 
 ## The power board revision s58, and what goes with it
 
@@ -65,7 +65,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 |---|---|---|
 | T1 | Refresh stock. Last read 11-12 December: L1 and J6 out; U21 zero; U14 ten for three boards | Any order |
 | T2 | Get quotes for the controller, the panel and the knob tab. None is on record here | The total |
-| T3 | Quote s58 and the capacitor board. The old quote ($590.09 plus about $411 to $562 of parts JLC did not price) was for s57 | The total |
+| T3 | Quote s59 (290 x 226.5 mm, 877 filled vias). The old quote ($590.09 plus about $411 to $562 of parts JLC did not price) was for s57 | The total |
 | T4 | Settle the magnetic knob: magnet, size and holder that the panel tab accepts. Heating cannot start without it | First heating |
 | T5 | Transistor spacing (S34): written acceptance that the metal gap is at least 3.20 mm, or a fixture | Power board order |
 | T6 | Drain-copper and fuse (S33): bench uses the 20 A CCMR020; whether F2 opens before it is unproven | Product, not bench |
@@ -74,6 +74,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | T9 | Quote the G11 coil former; find a seller of 90 x 15 x 5 mm PC95 ferrite bars with a confirmed size | Cooking |
 | T14 | Choose the soft start's two thermostats, and confirm the 33 ohm resistor is stocked | First mains |
 | T10 | Confirm the display's pin order against panel J3, and the 10-way cable pin 1 to pin 1 | Panel power-up |
+| T15 | s59 parts JLCPCB must buy in: T2, the 14 coil capacitors, D3 and D17; BR1, RV1 and the clips as before (`power-s59/ORDER.md`) | Power board order |
 | T12 | Clips F1A and F1B: the ear goes to the outer end of each (`power-s58/ORDER.md`). Littelfuse's sheet shows the ear but not which way it faces. Confirm in the preview | Power board order |
 | T11 | Ask JLCPCB to accept BR1, RV1 and the two fuse clips from `bench-cooker/order`, and check their positions in its preview. Use the remark in `power-s58/ORDER.md`, not s57's, which says to leave them off | Power board order |
 

@@ -4,14 +4,17 @@
   python3 (numpy, scipy, matplotlib):  copper.py OUT.json
 Each power net is solved as a resistive sheet on every layer (0.5 mm grid, vias as plated barrels, soldered leads tying the
 layers), then all the heat goes into one sheet cooled from both faces. Copper at 105 C resistance.
-Left out: heat from parts except the relay, the crowding of high-frequency current (AC_FACTOR stands in for it), contact resistance."""
+Left out: heat from parts except the relay, its resistor and the fuse, the crowding of high-frequency current (AC_FACTOR stands in for it), contact resistance."""
 import json, sys
 
 WALL, COIL = 16.5, 29.4             # A rms: 15 A limit + 10 %; 28 A x 1.05 trip
 AIR, H = 50.0, 29.0                 # C, W/m2K on each face (../heat-1800, the design point)
 AC_FACTOR = 1.2                     # assumption: extra coil-frequency loss in 61 to 70 um copper (skin depth 0.3 mm), edge crowding
 LIMIT = 105.0                       # C, copper: 25 C under the 130 C laminate rating
-RELAY_W = 0.87 + 16.5 ** 2 * 0.003  # coil, and 3 mohm of contact (assumed; the maker allows 100 mohm new, at 6 V)
+COIL_W, R152_W = 1.2, 1.1           # K1's coil and its resistor (circuit.txt)
+CONTACT = 0.005                     # ohm, K1. Not printed. Its curve: 15 A warms the coil 12 K more, the coil's own 0.9 W 43 K, so 1 mohm if all the
+                                    # contact's heat reached the coil, 3 if a third did. The maker allows 50 to 100 mohm new, measured at a small load
+FUSE_W = 2.75 * (16.5 / 25) ** 2    # Littelfuse prints 2.3 W for the 20 A and 2.75 W for the 30 A KLDR at full current; 25 A is not listed
 
 
 def dump(board, out):
@@ -69,6 +72,8 @@ def solve(path):
     pad_on = lambda net, *refs: [n for n in pads if n.split(".")[0] in refs and net_of(n) == net]
     jobs = [("ac_l_in", WALL, pad_on("ac_l_in", "J1"), pad_on("ac_l_in", "F1")), ("ac_n_in", WALL, pad_on("ac_n_in", "J1"), pad_on("ac_n_in", "L1")),
             ("l_filt", WALL, pad_on("l_filt", "L1"), pad_on("l_filt", "BR1")), ("n_filt", WALL, pad_on("n_filt", "L1"), pad_on("n_filt", "BR1")),
+            ("hv_ret", WALL, pad_on("hv_ret", "BR1"), pad_on("hv_ret", "R5")), ("hv_ret", COIL * .71, pad_on("hv_ret", "C5", "C6"), pad_on("hv_ret", "R5")),
+            ("leg_ret", (WALL ** 2 + (COIL * .71) ** 2) ** .5, pad_on("leg_ret", "R5"), pad_on("leg_ret", "Q3", "Q6")),
             ("sw_a", COIL, pad_on("sw_a", "Q2", "Q3"), pad_on("sw_a", "T1")),
             ("bus_p", WALL, pad_on("bus_p", "BR1"), pad_on("bus_p", "Q2", "Q5", "Q3", "Q6")),
             ("bus_p", COIL * .71, pad_on("bus_p", "C5", "C6"), pad_on("bus_p", "Q2", "Q5", "Q3", "Q6"))]
@@ -129,10 +134,10 @@ def solve(path):
         where = np.argwhere(m); np.add.at(heat, (where[:, 1], where[:, 2]), node[:n])
         rows.append((net, amps, float(q @ v) / amps ** 2 * 1e3, float(pw.sum())))
     if not old:
-        c = cells("K1.3", 1) + cells("K1.4", 1)
-        for k, j, i in c: heat[j, i] += (RELAY_W - 0.87) / len(c)
+        for c, w in ((cells("K1.3", 1) + cells("K1.4", 1), WALL ** 2 * CONTACT), (cells("F1.1", 1) + cells("F1.2", 1), FUSE_W), (cells("R152.1", 1) + cells("R152.2", 1), R152_W)):
+            for k, j, i in c: heat[j, i] += w / len(c)
         c = [(j, i) for j in range(ny) for i in range(nx) if 226 < x0 + i * G < 253 and -34 < y0 + j * G < -3]
-        for j, i in c: heat[j, i] += 0.87 / len(c)
+        for j, i in c: heat[j, i] += COIL_W / len(c)
     kt = 390 * sum(any_cu[k] * T[k] for k in range(4)) + 0.4 * 1.5e-3
     board = np.zeros((ny, nx), bool)
     X, Y = np.meshgrid(x0 + (np.arange(nx) + .5) * G, y0 + (np.arange(ny) + .5) * G)
@@ -146,7 +151,7 @@ def solve(path):
     t = np.full((ny, nx), AIR); t[board] = AIR + spsolve(L, heat[board])
     print(f"{WALL} A from the wall, {COIL} A in the coil, {AIR:.0f} C air, {H:.0f} W/m2K on each face")
     for net, amps, r, pw in rows: print(f"  {net:<10}{amps:5.1f} A  {r:6.2f} mohm  {pw:5.2f} W")
-    print(f"  copper heat {heat.sum():.1f} W")
+    print(f"  heat {heat.sum():.1f} W, relay, its resistor and fuse included")
     done, bad = np.zeros_like(board), False
     for n in range(5):
         u = np.where(done, 0, t); j, i = np.unravel_index(u.argmax(), u.shape); done |= np.hypot(X - X[j, i], Y - Y[j, i]) < 20

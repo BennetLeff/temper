@@ -2,7 +2,7 @@
 #define TEMPER_WALL_CURRENT_H
 /*
  * Wall-current sensor of power board s59: T2 (Talema AC1020, 1000:1) into 50 ohm, on J16, by cable to the controller's
- * J14. Pure functions, no HAL. hardware/cooker-set/power-s59/circuit.txt: 46.2 mV/A at the pin at 60 Hz, idle 1.54 V.
+ * J14. Pure functions, no HAL. hardware/cooker-set/power-s59/circuit.txt: 45.0 mV/A at the pin at 60 Hz (its 47 k pull-up loads the 1 k source), idle 1.54 V.
  * The ADC task sums the pin's samples (8 kS/s); the binding closes a sum at each line zero.
  *
  * A reading covers the last two halves, one whole line cycle, so the idle level is measured and not assumed.
@@ -16,7 +16,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define WALL_MV_PER_A     46.2f
+#define WALL_MV_PER_A     45.0f
 #define WALL_IDLE_MV      1540.0f
 #define WALL_IDLE_TOL_MV  200.0f
 #define WALL_LOW_MV       50.0f    /* any sample outside these: off the scale */

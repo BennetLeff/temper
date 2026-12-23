@@ -300,7 +300,7 @@ static void wall_sample(void)
     double a = wall_true_rms();
     if (a > F.wall_max) F.wall_max = a;
     if (F.wall_none) return;
-    double mv = F.wall_idle_mv + F.wall_scale * 46.2 * a * sqrt(2) * sin(6.283185307179586 * 60e-6 * (double)(F.now - 1003000));
+    double mv = F.wall_idle_mv + F.wall_scale * 45.0 * a * sqrt(2) * sin(6.283185307179586 * 60e-6 * (double)(F.now - 1003000));
     wall_sum_add(&F.wall, (float)fmin(fmax(mv, 0), 3100));
 }
 static void f_wall(void *c, wall_sum_t *s)
