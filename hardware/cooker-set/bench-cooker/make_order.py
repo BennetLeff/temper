@@ -7,11 +7,11 @@ Run: python3 -I make_order.py FOLDER
 import csv, os, sys
 
 here = os.path.dirname(os.path.abspath(__file__))
-fab = os.path.join(here, "../power-s57/fab")
+fab = os.path.join(here, "../power-s58/fab")
 CLIP_X, F1_Y = (230.87, 261.83), -7.25          # each clip's two slots, centred; check_cooker.py compares them with the board
 ADD = [
     ("GBJ2510-F", "BR1", "Diode_Bridge_GBJ2510", "", "GBJ2510-F", "body upright; seat on the lead shoulders"),
-    ("TMOV20RP175E", "RV1", "TMOV20RP_ReviewOnly", "", "TMOV20RP175E", "form lead 2 in line with lead 1"),
+    ("TMOV20RP175E", "RV1", "TMOV20RP_ReviewOnly", "", "TMOV20RP175E", "leads fit the holes as delivered; seat upright"),
     ("Fuse clip 10 x 38 mm", "F1A,F1B", "one half of F1's land each", "C223911", "01250003H", "two clips; no fuse fitted"),
 ]
 

@@ -11,29 +11,30 @@ test "$("$cli" version)" = 10.0.4
 t=$(mktemp -d)
 trap 'kill $(jobs -p) 2>/dev/null || :; wait; rm -rf "$t"' EXIT
 shasum -a 256 --quiet -c SHA256SUMS
-find power-s57 controller-r8via panel -type f ! -name .DS_Store | sort > "$t/have"
+find power-s57 power-s58/board power-s58/fab capacitor-board/board capacitor-board/fab controller-r8via panel -type f ! -name .DS_Store | sort > "$t/have"
 awk '{print $2}' SHA256SUMS | grep '/' | sort > "$t/want"
 cmp "$t/have" "$t/want"
 echo "PASS files"
 
 # The slow design-rule runs start first and are read at the end.
-cp -R power-s57/board "$t/section"
+cp -R power-s58/board "$t/section"
 cp -R controller-r8via/board "$t/controller"
 cp -R panel/board "$t/ui"
 cp -R panel/board "$t/tab"
-for b in section controller ui tab; do
-  (cd "$t/$b" && "$cli" pcb drc --severity-all --all-track-errors --schematic-parity --format json -o "$t/$b.json" "$b.kicad_pcb" > "$t/$b.log" 2>&1) &
+cp -R capacitor-board/board "$t/capacitor"
+for b in section controller ui tab capacitor; do
+  (cd "$t/$b" && "$cli" pcb drc --severity-all --all-track-errors $([ $b = capacitor ] || echo --schematic-parity) --format json -o "$t/$b.json" "$b.kicad_pcb" > "$t/$b.log" 2>&1) &
 done
 
 ctl=controller-r8via/board/controller.kicad_pcb
-"$py" -B harness.py --s57 power-s57/board/section.kicad_pcb --c53 $ctl --ui panel/board/ui.kicad_pcb \
+"$py" -B harness.py --s57 power-s58/board/section.kicad_pcb --c53 $ctl --ui panel/board/ui.kicad_pcb \
   --tab panel/board/tab.kicad_pcb --out "$t/harness.json" > "$t/harness" 2>&1 || { cat "$t/harness"; exit 1; }
 grep -E '^(PASS|ALL PASS)' "$t/harness"
 pins() { "$py" -B pins.py $ctl ../../firmware/components/hal/include/controller_pins.h "$app/SharedSupport/symbols" "$@" 2> "$t/pins.err" || { [ $# -gt 0 ] || cat "$t/pins.err" >&2; return 1; }; }
 pins
 if pins --break > "$t/broken"; then echo "pins.py missed a swapped pair"; exit 1; fi
 grep -q 'PWM_HA_MCU = 5' "$t/broken"
-s57=power-s57/board/section.kicad_pcb
+s57=power-s58/board/section.kicad_pcb
 analog() { "$py" -B analog.py $ctl $s57 ../../firmware "$@" 2> "$t/analog.err" || { [ $# -gt 0 ] || cat "$t/analog.err" >&2; return 1; }; }
 analog
 if analog --break > "$t/broken"; then echo "analog.py missed the old coil input"; exit 1; fi
@@ -42,25 +43,30 @@ bench() { "$py" -B bench.py $s57 ../../firmware/components/power/BENCH-S57.md "$
 bench
 if bench --break > "$t/broken"; then echo "bench.py missed a wrong net"; exit 1; fi
 grep -q 'C6.1' "$t/broken"
+"$py" -B lands/check.py $s57 > "$t/lands" 2> /dev/null || test $? = 2 || { grep -vE '^UNVERIFIED' "$t/lands"; exit 1; }
+grep -vE 'J2|J5|^parts' "$t/lands" && { echo "lands: something other than J2 and J5 is unverified"; exit 1; }
+if "$py" -B lands/check.py power-s57/board/section.kicad_pcb > "$t/broken" 2> /dev/null; then echo "lands/check.py missed s57's wrong L1"; exit 1; fi
+grep -q 'MISFIT.*L1' "$t/broken"
+echo "PASS every part's pads against its maker's drawing, except J2 and J5 (drawing not opened)"
+(cd enclosure && "$py" -B layout.py > "$t/box" 2> /dev/null) || { grep FAIL "$t/box"; exit 1; }
+echo "PASS box layout"
 python3 -I inrush.py | cmp - inrush.txt
 echo "PASS plug-in surge calculation"
 cooker() { "$py" -B bench-cooker/check_cooker.py "$@" 2> "$t/cooker.err" || { [ $# -gt 0 ] || cat "$t/cooker.err" >&2; return 1; }; }
 cooker > "$t/cooker"
 cmp "$t/cooker" bench-cooker/summary.txt
-cooker --svg "$t/layout.svg" > "$t/cooker"
-cmp "$t/layout.svg" bench-cooker/layout.svg
 if cooker --break > "$t/broken"; then echo "check_cooker.py missed a reversed plug"; exit 1; fi
-for m in 'controller J13 is' 'power J11 has no row' 'controller is .* from the coil axis' 'F1A is placed'; do
+for m in 'controller J13 is' 'power J11 has no row' 'controller J4 lead .* is short' 'F1A is placed'; do
   grep -q "$m" "$t/broken" || { echo "check_cooker.py did not report: $m"; exit 1; }
 done
 python3 -I bench-cooker/factory_br1.py | cmp - bench-cooker/br1.txt
 python3 -I bench-cooker/make_order.py "$t/order"
 diff -r "$t/order" bench-cooker/order
 python3 -I test_bringup.py
-echo "PASS bench cooker wiring, layout and parts totals"
+echo "PASS bench cooker wiring and parts totals"
 
 wait
-for b in section controller ui tab; do
+for b in section controller ui tab capacitor; do
   jq -er --arg b "$b" 'if ([.violations[]|select(.severity!="warning")]|length)==0 and .unconnected_items==[] and .schematic_parity==[]
     then "PASS design rules \($b): \(.violations|length) warnings" else error("design rules \($b)") end' "$t/$b.json"
 done

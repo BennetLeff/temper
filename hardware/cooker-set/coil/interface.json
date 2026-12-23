@@ -1,0 +1,138 @@
+{
+ "status": "Calculated and drawn. No coil has been wound or measured.",
+ "frame": "mm. Coil axis at the origin, z = 0 at the underside of the bars and former, angles counter-clockwise from above. World Z of enclosure R43 = z + 93; its coil centre is at (0, 261)",
+ "outer_diameter": {
+  "winding_copper": 238.6,
+  "former_rim": 247.0,
+  "over_lugs": 268.0,
+  "note": "over_lugs is the circle through the lug ends on the diagonals; the square box is 247"
+ },
+ "height_stack_z": {
+  "bars": [
+   0,
+   5
+  ],
+  "former_roof": [
+   5,
+   6.0
+  ],
+  "winding": [
+   6.0,
+   8.4
+  ],
+  "comb_top": 8.6,
+  "rim_top": 7.4,
+  "centre_lead_top": 12.0,
+  "glass_underside": 13.0,
+  "glass_top_and_pan": 17.0
+ },
+ "tallest_point": {
+  "what": "centre lead in its sleeve (outside diameter up to 3.6) where it crosses the inner winding at -125 degrees",
+  "z": 12.0,
+  "above_winding_top": 3.6,
+  "clear_to_glass": 1.0,
+  "rule": "nothing may rest on it; the glass needs its own support at z 13 or higher"
+ },
+ "mounting_holes": {
+  "count": 4,
+  "diameter": 3.4,
+  "radius": 127.0,
+  "angles": [
+   45,
+   135,
+   225,
+   315
+  ],
+  "lug_z": [
+   0,
+   2
+  ],
+  "lug_width": 12,
+  "screw": "M3, nylon on the bench; the lug underside is flush with the bar undersides"
+ },
+ "lead_exits": {
+  "outer_lead_J2": {
+   "xy": [
+    -9.0,
+    -118.5
+   ],
+   "winding_ends_at": [
+    118.11,
+    -103.3
+   ],
+   "goes": "down just inside the rim",
+   "hole_in_support": 7
+  },
+  "centre_lead_J5": {
+   "xy": [
+    -9.0,
+    -87.5
+   ],
+   "goes": "back from -95 to -125 degrees, out over the inner winding, along the gap ring, down",
+   "hole_in_support": 7
+  },
+  "length_from_winding": {
+   "outer": 290,
+   "centre": 480,
+   "source": "../enclosure/layout.py"
+  },
+  "leave_when_winding": {
+   "outer": 400,
+   "centre": 600
+  },
+  "smallest_bend_radius": 12
+ },
+ "ferrite_bars": {
+  "count": 10,
+  "size": [
+   90,
+   15,
+   5
+  ],
+  "radius": [
+   29.5,
+   119.5
+  ],
+  "angles": [
+   -113.0,
+   -77.0,
+   -41.0,
+   -5.0,
+   31.0,
+   67.0,
+   103.0,
+   139.0,
+   175.0,
+   211.0
+  ],
+  "material": "PC95 or similar MnZn, not verified until measured"
+ },
+ "sensor_pocket": {
+  "pan_sensor_eye": {
+   "bore": 44.0,
+   "keep_from_winding": 10,
+   "note": "a sensor up to 32 mm across at z 6 or higher keeps 10 mm from the first turn"
+  },
+  "winding_sensor": {
+   "spoke": -41,
+   "bore": 1.8,
+   "wall_to_winding": 2.0,
+   "glass_bead": "104GT-2"
+  }
+ },
+ "no_metal_zone": {
+  "radius": 158,
+  "z": [
+   -82,
+   17
+  ],
+  "note": "The nearest metal the inductance study included (enclosure R43): seat ring at r 158, base at z -82. Metal closer than this is outside the calculation. Boards stay 155 or more from the axis, as in the bench layout"
+ },
+ "electrical": {
+  "live": "all of it, including the ferrite bars and both leads",
+  "coil_volts_rms_max": 393,
+  "coil_volts_peak_max": 850,
+  "winding_heat_max_W": 105,
+  "winding_limit_C": 130
+ }
+}

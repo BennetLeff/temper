@@ -1,16 +1,15 @@
 Bench cooker check. Prices are dated reads and estimates in USD, before tax and shipping.
 
-Wiring: 24 connectors, 145 contacts match the four boards.
-Layout: base 620 x 750 mm; controller 161 mm from the coil axis (limit 155).
+Wiring: 26 connectors, 147 contacts match the five boards.
 15 V adapter: worst load 14 W of 60 W, with the coil fan at 0.19 A and the other two at 0.5 A together.
 
 group          low    high  of high, estimated  no price yet
-boards        1043    1260                  45  P04 P05 P06 P08
-cooker         953    1797                1076  -
-coil-b         683    1123                 860  -
+boards        1153    1460                 245  P04 P05 P06 P08
+cooker         826    1528                 906  -
+coil           598    1010                 748  -
 tools          572    1408                1232  -
 mains         1544    7085                6310  -
 test-gear     2550   10500               10500  -
-cooker with the donor coil: boards + cooker: 1996 to 3057, plus the lines with no price
-cooker with a wound coil: add coil-b: 2679 to 4180, plus the lines with no price
-everything, wound coil, all gear bought: 7345 to 23173, plus the lines with no price
+box            521     521                 345  -
+cooker: boards + cooker + box + coil: 3098 to 4520, plus the lines with no price
+everything, all tools and test gear bought: 7764 to 23513, plus the lines with no price

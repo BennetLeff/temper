@@ -1,6 +1,6 @@
 # s57 low-voltage test method, transistors fitted
 
-For the locked set in `hardware/cooker-set` only: s57 power board, R8-VIA controller, K3 panel. It replaces
+For the locked set in `hardware/cooker-set` only: s58 power board (s57 with corrected holes; every point below is in the same place, `bench.py` checks it), R8-VIA controller, K3 panel. It replaces
 COMMISSIONING.md steps 1 to 4b, which need gates disconnected and a wire through T1. Neither is possible on the
 assembled board. COMMISSIONING.md steps 5 onward (mains) stay on hold until a qualified person has reviewed the
 bench cooker and signed off the results here.

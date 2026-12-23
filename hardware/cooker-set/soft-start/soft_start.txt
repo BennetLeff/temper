@@ -1,0 +1,16 @@
+worst over all plug-in angles, four outlets and bus 18.4 uF +/-10 %, 132 V
+R ohm  relay closes ms   bus peak V   first surge A   relay closing A   bus charged to
+  33      5              244         5.59            205          43%
+  33     10              210         5.59             81          78%
+  33     20              194         5.59             34          90%
+  33     50              188         5.59              9          97%
+  47      5              261         3.92            252          36%
+  47     10              223         3.92            121          69%
+  47     20              201         3.92             56          85%
+  47     50              190         3.92             16          95%
+ 100      5              295         1.85            354          23%
+ 100     10              256         1.85            227          48%
+ 100     20              226         1.85            135          68%
+ 100     50              200         1.85             49          89%
+
+PASS 33 ohm: under the 217 V firmware limit from 10 ms, and under the 272 V hardware trip even at 5 ms

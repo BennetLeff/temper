@@ -1,8 +1,8 @@
-# First mains and first cook, s57 with R8-VIA on the bench cooker
+# First mains and first cook, power board s58 with R8-VIA on the bench cooker
 
 **HOLD. No step here may start until every row of the first table is signed by the qualified reviewer.** Written from the design and host tests;
 nothing here has been run. It replaces COMMISSIONING.md steps 5 to 10 for one purpose: boiling 1 to 2 litres of water on the bench cooker at
-the 17.5 A ceiling. It releases nothing else. Those steps still stand for the product, higher current, other pans and 132 V.
+the 17.5 A ceiling. It releases nothing else; 1200 W needs the 24 A steps in COMMISSIONING.md afterwards. Those steps still stand for the product, higher current, other pans and 132 V.
 
 ## The reviewer signs first
 
@@ -11,8 +11,8 @@ the 17.5 A ceiling. It releases nothing else. Those steps still stand for the pr
 | 1 | BENCH-S57 A to F passed, with the readings in `hardware/cooker-set/bringup.json` | |
 | 2 | The bus error bound for mains (`mains_bound_uv`), with temperature and drift added to D1's | |
 | 3 | Whether the 70 to 115 A trip test is needed first | |
-| 4 | The rows R1 to R8 in `hardware/cooker-set/OPEN.md` | |
-| 5 | Covers, earth, fuse, stop switch, coil sensor insulation, as built | |
+| 4 | The rows R0 to R11 in `hardware/cooker-set/OPEN.md` | |
+| 5 | The soft start (`hardware/cooker-set/soft-start`), the capacitor board, covers, earth, fuse, stop switch, coil sensor insulation, as built | |
 | 6 | Which COMMISSIONING.md items may stay open for this use: the inlet estimator error (7), endurance (8), the per-pan loop (9a) and the physical fault injections (9) | |
 
 COMMISSIONING.md's rule for a commissioned image is a signed record. Here the record is `bringup.json`, `reviewer_mains` is the signature, and `bringup.py`
@@ -20,7 +20,7 @@ refuses the cook image without them.
 
 ## Mains path
 
-Outlet → GFCI → stop switch → isolation transformer → variable transformer → lamp limiter with bypass → power meter → J1. The 15 V adapter plugs in
+Outlet → GFCI → stop switch → isolation transformer → variable transformer → lamp limiter with bypass → power meter → soft start → J1. The 15 V adapter plugs in
 straight after the stop switch, ahead of the isolation transformer, so its voltage does not follow the variable transformer.
 
 A second person is present. **Before touching anything: stop switch off, wait 60 s, then read the bus monitor pair with a meter. It must be under 5 V.**
@@ -31,11 +31,13 @@ Do not rely on `diag power` for this: the controller goes off with the same swit
 1. Every test lead except the bus monitor pair, HOT and SELV, the stand-in and the 10 kΩ resistor are gone; J4.13 is closed. Insulation test and earth check repeated. Covers on. Fuse in. J3's cutoff
    connected; J11 blocked.
 2. Lamp in circuit, variable transformer at zero, pan with water on. Switch on. The panel says `SETUP IMAGE: NO HEATING`.
-3. Raise slowly to 120 V. The lamp may flash, then goes dark. If it stays lit: switch off.
+3. Raise slowly to 120 V. The soft start's two relays click in by about 75 V; below that the board gets nothing. Neither may chatter: if one does, switch off. The lamp may flash, then goes dark. If it stays lit: switch off.
 4. `diag power` within 5 V of the meter on the bus monitor pair (add 2 % for its resistors), near 170 V; BUS_FAULT 0. The meter shows only standby power.
 5. With an isolated probe, measure the line zero against the LINE_ZC pulse centre: within 250 µs. Enter nothing if it is; otherwise stop, because
    `bringup.py` does not set that offset.
-6. Switch off and time the bus down to 5 V on the meter. Over 60 s: stop, the wait above is too short.
+6. Variable transformer at 120 V, lamp bypassed: use the stop switch three times, a minute apart. With the isolated probe on the bus, the peak must stay below 217 V
+   (210 V calculated). K1 must click before K2 each time.
+7. Switch off and time the bus down to 5 V on the meter. Over 60 s: stop, the wait above is too short.
 
 ## 2. First heat: `cook` image
 

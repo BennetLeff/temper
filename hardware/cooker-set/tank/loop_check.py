@@ -8,6 +8,7 @@ import numpy as np
 import tank_design as t
 P = t.HERE.parents[2] / "firmware/components/power"
 COILS = {"R1": 77.0, "R1+1": 84.6}
+LOW = 81.0 * 84.6 / 89.9   # the kept-turn coil when it reads only 81 uH on the bench, the least coil/BUILD.md accepts
 
 
 def run(exe, d, L, C, I, lag, q, V=120.0):
@@ -28,6 +29,9 @@ if __name__ == "__main__":
     one = lambda kl, r: {"L0": np.full(9, 77.0) * np.repeat([.95, 1, 1.05], 3), "kl": np.full(9, kl), "rac": np.full(9, 0.126), "r40": np.full(9, r / 77),
                          "alpha": np.full(9, 0.6), "C": np.tile([.95, 1, 1.05], 3), "kp": 1.0, "ki": 1.0}
     jobs = [(c, n2, I, lag, q) for c in COILS for n2 in (0, 15, 10) for I in (17.5, 22, 24) for lag in (45, 35) for q in (10,)]
+
+    COILS["low"] = LOW
+    jobs += [("low", n2, I, 45, 10) for n2 in (15, 18) for I in (17.5, 22, 24)]
 
     def job(j):
         c, n2, I, lag, q = j

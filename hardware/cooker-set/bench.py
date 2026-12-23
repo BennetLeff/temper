@@ -1,4 +1,4 @@
-"""Access points and limits used by firmware/components/power/BENCH-S57.md, read from the s57 board.
+"""Access points and limits used by firmware/components/power/BENCH-S57.md, read from the power board (s58).
 Run with KiCad's Python. usage: bench.py section.kicad_pcb BENCH-S57.md [--break]"""
 import re, sys
 import pcbnew
@@ -41,5 +41,5 @@ want = dict((k, float(v)) for k, v in re.findall(r"^\| ([a-z]+ [\w ]+?) \| ([\d.
 for k, v in got.items():
     if k not in want or abs(want[k] - v) > 0.006 * v:
         bad.append(f"{k}: document {want.get(k)}, board {v:.4g}")
-print("\n".join(bad) or f"PASS bench method: {len(rows)} access points and {len(got)} limits match s57")
+print("\n".join(bad) or f"PASS bench method: {len(rows)} access points and {len(got)} limits match s58")
 sys.exit(bool(bad))
