@@ -55,7 +55,12 @@ values() { awk '$1==88 && $2=="7+7" && $4==30 {f=($9>=90 && $12>=95 && $15>=95)}
 values tank/values_1800.txt || { echo "FAIL tank/values_1800.txt: the chosen coil and capacitors"; exit 1; }
 if sed '/^  88 7+7 0.350  30/s/ 96 %/ 80 %/' tank/values_1800.txt | values; then echo "the values check missed a bad row"; exit 1; fi
 python3 -B one-board/cooling.py | cmp - one-board/cooling.txt
-echo "PASS one-board values on file, cooling estimate"
+python3 -B one-board/floor_plan.py > "$t/plan" 2> "$t/plan.err" & plan=$!
+if python3 -B one-board/floor_plan.py --break > "$t/broken" 2>&1; then echo "floor_plan.py missed the plug beside the relay"; exit 1; fi
+grep -q 'FAIL low voltage to anything live' "$t/broken"
+wait $plan
+cmp "$t/plan" one-board/floor_plan.txt
+echo "PASS one-board values on file, cooling estimate, floor plan"
 cooker() { "$py" -B bench-cooker/check_cooker.py "$@" 2> "$t/cooker.err" || { [ $# -gt 0 ] || cat "$t/cooker.err" >&2; return 1; }; }
 cooker > "$t/cooker"
 cmp "$t/cooker" bench-cooker/summary.txt

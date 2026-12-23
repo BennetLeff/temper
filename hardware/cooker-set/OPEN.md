@@ -22,8 +22,8 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | # | Step | State |
 |---|---|---|
 | P1 | Can the board take the heat? | yes on paper, with 8.7 C to spare if the air at the board is 50 C: `heat-1800` |
-| P2 | Capacitors for 28 A | **one power board** (owner, 2026-12-23): two groups of seven on a filled-in 290 x 190 mm board. Values and floor plan done in `one-board`; circuit and layout next. The separate capacitor board then goes |
-| P3 | Wall-current sensor | outside the power board: an isolating current transformer on the live wire in the soft-start area. The proposal is controller input J14, now the air sensor under the tall cover, so that sensor needs another home. Circuit, filter and failure behaviour to be designed |
+| P2 | Capacitors for 28 A | **one power board** (owner, 2026-12-23): two groups of seven, the soft start and the wall-current sensor on one 290 x 226.5 mm board. Values and floor plan done in `one-board`; circuit and layout next. The capacitor board and the wired soft start then go |
+| P3 | Wall-current sensor | a current transformer soldered at the board's inlet, wired to the controller. The proposal is controller input J14, now the air sensor under the tall cover, so that sensor needs another home. Circuit, filter and failure behaviour to be designed |
 | P4 | Firmware: 15 A limit (13.5 A is hard-coded), 28 A ceiling (24 A is the maximum), sensor input, and what happens if the sensor fails | not started. **Each raises a safety limit: the reviewer must agree** |
 | P5 | Cooling: ducted fan over and under the board, ducted heatsink, coil at 28 A | needs estimated in `one-board/cooling.txt`; fan and ducts not chosen |
 | P6 | Lag limit from 45 to 30 degrees, which H2 needs | bench proof of clean switching first. **Relaxes a safety margin** |
