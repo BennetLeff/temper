@@ -36,7 +36,7 @@ A true 1800 W is the whole of a 15 A outlet at 120 V, so it needs a 20 A inlet a
 
 | Quantity | Value |
 |---|---|
-| Coil voltage | up to 393 V rms, 1.45 times that at the line crest: about 850 V peak |
+| Coil voltage | up to 393 V rms over a line cycle; about 850 V at the peak (2.17 times the rms, round 6) |
 | Heat in the winding | up to 105 W (55 W at 17.5 A, 89 W at 22 A), against 91 to 107 W used for the enclosure's airflow |
 | Current in each power-board capacitor | 0.84 of its limit at 85 °C, so it needs moving air: about 20 and 17 W/m²K on the two faces |
 | Current in each capacitor on the second board | one third of that |
