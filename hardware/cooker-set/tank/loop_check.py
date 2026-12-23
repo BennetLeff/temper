@@ -48,9 +48,9 @@ PUB = {k: v[::5] for k, v in t.SETS["published"].items()}                # every
 TMP = tempfile.TemporaryDirectory()
 
 
-def build():
+def build(*flags):
     exe = TMP.name + "/loop"
-    subprocess.run(["cc", "-O2", "-DCONFIG_TEMPER_BENCH_COOKER=1", "-I", str(P / "include"), "-o", exe, str(t.HERE / "loop_run.c"), str(P / "tank_freq.c"), "-lm"], check=True)
+    subprocess.run(["cc", "-O2", *flags, "-DCONFIG_TEMPER_BENCH_COOKER=1", "-I", str(P / "include"), "-o", exe, str(t.HERE / "loop_run.c"), str(P / "tank_freq.c"), "-lm"], check=True)
     return exe
 
 

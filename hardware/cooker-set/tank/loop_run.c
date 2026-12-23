@@ -7,6 +7,9 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdint.h>
+#ifndef WALL_A
+#define WALL_A 13.5f
+#endif
 #define NP 128
 static double F[NP], PZ[NP], IT[NP], PE[NP], PT[NP], PK[NP];
 static uint64_t S = 88172645463325252ULL;
@@ -30,7 +33,7 @@ int main(void)
         double s = V / 120.0;
         tank_freq_cfg_t c = tank_freq_default();
         c.zvs_lag_deg = (float)lag; c.pan_q_max = (float)q; c.step_down_hz = (uint32_t)step; c.f_max_hz = (uint32_t)fstart;
-        tank_freq_limits_t lim = {.ceiling_a = (float)I, .inlet_max_a = 13.5f, .peak_trip_a = tank_peak_trip_for((float)I), .request_w = 1e6f};
+        tank_freq_limits_t lim = {.ceiling_a = (float)I, .inlet_max_a = WALL_A, .peak_trip_a = tank_peak_trip_for((float)I), .request_w = 1e6f};
         tank_freq_t t; tank_freq_reset(&t, &c);
         double imax = 0, sp = 0, sf = 0; int trip = 0, n, ns = 0; uint32_t f = 0; tank_freq_reason_t r = TF_DOWN;
         for (n = 0; n < 2400; n++) {
@@ -41,10 +44,14 @@ int main(void)
             double pe = itp(PE, npts, f) * s * s * g;
             double pt = itp(PT, npts, f) * s * s;
             double ipk = itp(PK, npts, f) * s;
+#ifdef WALL_SENSOR                          /* reads the true wall current, plus this fraction */
+            double inlet = (pt / 0.93 / V + 0.17) * (1 + WALL_SENSOR);
+#else
             double inlet = pe / 0.93 / V * 1.10 + aux;
+#endif
             if (i > imax) imax = i;
             if (i > tank_rms_trip_for((float)I) || ipk > lim.peak_trip_a) { trip = 1; break; }
-            if (inlet > 15.0) { trip = 4; break; }
+            if (inlet > WALL_A / 0.9) { trip = 4; break; }
             if (n >= 1200) { sp += pt; sf += f; ns++; }
             double pk = fmax(2.17 * i, fmax(1.41421356 * 1.05 * 1.41421356 * i, ipk));
             tank_freq_obs_t o = {.valid = true, .phase_valid = true, .fit_ok = true, .f_hz = f, .f_fit_hz = (float)f, .phi_rad = (float)phi,

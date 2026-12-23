@@ -51,6 +51,11 @@ echo "PASS every part's pads against its maker's drawing"
 echo "PASS box layout"
 python3 -I inrush.py | cmp - inrush.txt
 echo "PASS plug-in surge calculation"
+values() { awk '$1==88 && $2=="7+7" && $4==30 {f=($9>=90 && $12>=95 && $15>=95)} END {exit !f}' "$@"; }
+values tank/values_1800.txt || { echo "FAIL tank/values_1800.txt: the chosen coil and capacitors"; exit 1; }
+if sed '/^  88 7+7 0.350  30/s/ 96 %/ 80 %/' tank/values_1800.txt | values; then echo "the values check missed a bad row"; exit 1; fi
+python3 -B one-board/cooling.py | cmp - one-board/cooling.txt
+echo "PASS one-board values on file, cooling estimate"
 cooker() { "$py" -B bench-cooker/check_cooker.py "$@" 2> "$t/cooker.err" || { [ $# -gt 0 ] || cat "$t/cooker.err" >&2; return 1; }; }
 cooker > "$t/cooker"
 cmp "$t/cooker" bench-cooker/summary.txt

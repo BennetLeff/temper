@@ -1,0 +1,22 @@
+Under the board: 290 mm along the air, 190 mm across. h in W/m2K; 29 is wanted with 50 C air (../heat-1800)
+  gap  8 mm, 3 m/s:   10 CFM,   12 Pa, h  13 (laminar)
+  gap  8 mm, 4 m/s:   13 CFM,   20 Pa, h  21
+  gap  8 mm, 5 m/s:   16 CFM,   30 Pa, h  27
+  gap  8 mm, 6 m/s:   19 CFM,   43 Pa, h  32
+  gap 10 mm, 3 m/s:   12 CFM,   10 Pa, h  16
+  gap 10 mm, 4 m/s:   16 CFM,   18 Pa, h  21
+  gap 10 mm, 5 m/s:   20 CFM,   28 Pa, h  26
+  gap 10 mm, 6 m/s:   24 CFM,   39 Pa, h  31
+  gap 12 mm, 3 m/s:   14 CFM,   10 Pa, h  16
+  gap 12 mm, 4 m/s:   19 CFM,   17 Pa, h  21
+  gap 12 mm, 5 m/s:   24 CFM,   26 Pa, h  26
+  gap 12 mm, 6 m/s:   29 CFM,   37 Pa, h  30
+
+Transistors at 29.4 A, clean switching, the present pad and thickest shim (2.44 C/W, its worst case). Aim: 125 C or less
+  heatsink 55 C:   90 C, 13 W each, 80 W in all; heatsink must be 0.19 C/W or better with 40 C air
+  heatsink 65 C:  103 C, 14 W each, 84 W in all; heatsink must be 0.30 C/W or better with 40 C air
+  heatsink 75 C:  115 C, 15 W each, 88 W in all; heatsink must be 0.40 C/W or better with 40 C air
+  heatsink 80 C:  122 C, 15 W each, 90 W in all; heatsink must be 0.45 C/W or better with 40 C air
+  heatsink 85 C:  128 C, 16 W each, 92 W in all; heatsink must be 0.49 C/W or better with 40 C air
+  the heatsink's maker gives 0.9 C/W in still air and 0.12 C/W with 100 CFM in a duct
+  if switching is not clean (basis A), the transistors run away at this current: the lag limit must protect them

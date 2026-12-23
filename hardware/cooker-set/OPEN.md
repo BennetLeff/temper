@@ -21,13 +21,14 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 
 | # | Step | State |
 |---|---|---|
-| P1 | Can the board take the heat? | yes on paper, with a blower and ducts: `heat-1800` |
-| P2 | Capacitors for 28 A | proposed: all of them on the separate board, about sixteen in two groups of eight (0.4 uF, about 3.5 A each against 6.2 A), one group in each coil lead so the coil's voltage to earth does not rise; five wire links in the power board's capacitor holes. Nothing on the board measures at that point, only the bleed resistors. To be designed and checked |
-| P3 | Wall-current sensor | fits outside the power board: an isolating current transformer on the live wire in the soft-start area. No spare input on the controller; the proposal is J14, now the air sensor under the tall cover, so that sensor needs another home. No board change expected; circuit, filter and failure behaviour to be designed |
+| P1 | Can the board take the heat? | yes on paper, with 8.7 C to spare if the air at the board is 50 C: `heat-1800` |
+| P2 | Capacitors for 28 A | **one power board** (owner, 2026-12-23): two groups of seven on a filled-in 290 x 190 mm board. Values and floor plan done in `one-board`; circuit and layout next. The separate capacitor board then goes |
+| P3 | Wall-current sensor | outside the power board: an isolating current transformer on the live wire in the soft-start area. The proposal is controller input J14, now the air sensor under the tall cover, so that sensor needs another home. Circuit, filter and failure behaviour to be designed |
 | P4 | Firmware: 15 A limit (13.5 A is hard-coded), 28 A ceiling (24 A is the maximum), sensor input, and what happens if the sensor fails | not started. **Each raises a safety limit: the reviewer must agree** |
-| P5 | Cooling: blower, ducts over and under the board, heatsink and coil at 28 A (up to about 126 W in the winding against 105) | not started; the largest piece of work |
-| P6 | Lag limit from 45 to 35 degrees, which H2 needs | bench proof of clean switching first. **Relaxes a safety margin** |
-| P7 | Then: coil turns, independent review, pre-mortem, quotes | |
+| P5 | Cooling: ducted fan over and under the board, ducted heatsink, coil at 28 A | needs estimated in `one-board/cooling.txt`; fan and ducts not chosen |
+| P6 | Lag limit from 45 to 30 degrees, which H2 needs | bench proof of clean switching first. **Relaxes a safety margin** |
+| P7 | Box: the new board corner runs into the hob wall | redraw with P5 |
+| P8 | Then: independent review, pre-mortem, quotes | |
 
 ## Your decisions
 

@@ -1,0 +1,14 @@
+bodies: closest part that stays: (7.2, 'D3', 'B5')
+closer than the rule (low voltage 8.0, tank 5.0, sw_b 3.2):
+   ('hv_ret', 'In1.Cu', 'out') (1.5, 'A1')
+   ('bus_p', 'In2.Cu', 'out') (1.5, 'A1')
+   ('hv_ret', 'In1.Cu', 'feed') (1.6, 'A1')
+   ('bus_p', 'In2.Cu', 'feed') (1.6, 'A1')
+   ('l_filt', 'F.Cu track', 'ret') (2.8, 'B5')
+   ('n_filt', 'In1.Cu track', 'ret') (3.8, 'B5')
+   ('sw_a', 'F.Cu', 'feed') (4.4, 'A2')
+closest low-voltage copper that stays: ((14.8, 'A4'), ('low voltage', 'In1.Cu', 'feed'))
+sw_b corridor, mm: 14.1
+16 capacitor places: 66 cm2
+coil term. 1 nearest bodies [(1.3, 'A8'), (16.3, 'A7')] | to low-voltage strip 8.6
+coil term. 2 nearest bodies [(4.8, 'B1'), (4.8, 'B5')] | to low-voltage strip 70.8

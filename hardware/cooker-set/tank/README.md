@@ -1,6 +1,6 @@
 # Coil and capacitors for the 1200 W cooker
 
-**Superseded as a target on 2026-12-23:** 1800 W is required (`../REQUIREMENTS.md`). This page describes the 24 A design as it stands; `power_1800.txt` shows the way up.
+**Superseded as a target on 2026-12-23:** 1800 W is required (`../REQUIREMENTS.md`). This page describes the 24 A design as it stands; `power_1800.txt` shows the way up. Values for the single power board: `values_1800.txt`, explained in `../one-board`.
 
 Decided 2026-12-23. **Every figure is calculated. No coil, pan or capacitor board has been measured.**
 
