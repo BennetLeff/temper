@@ -12,15 +12,29 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | N2 | C126 to C129 from 6.3 V to 16 V parts (16SVPK220M) | done; the outside reviewer's 12 to 15 V fault case was not reproduced here |
 | N3 | Larger holes for PS2 (1.9), J1 (1.5), J6 (1.6); RV1's second hole moved 2.75 mm to where its lead is | done |
 | N4 | Soft start and mains cut-off from bought parts, off the board: `soft-start` | calculated; bus peak about 210 V instead of 290 to 390 V |
-| N5 | **1200 W at the wall as a minimum, 1800 W ideally** (owner, 2026-12-23): own-wound coil of about 85 uH and a separate capacitor board, 0.375 uF in all: `tank` | calculated: 1200 W with 60 to 80 % of pans at 24 A; about 1370 W at most. **1800 W is not reached:** it needs an inlet current measurement and a 20 A inlet and outlet |
+| N5 | Power: see [REQUIREMENTS.md](REQUIREMENTS.md). s58 as it stands was designed for 1200 W, not the required 1800 W | **not met;** plan below |
 | N6 | Every part's pads compared with its maker's drawing: `lands`, run by `check.sh` | done, all 374 fit; lead forming is not measured |
+
+## Getting to 1800 W
+
+**Hold the quotes, the costly coil wire and the box until P2 to P5 are settled.** `tank/power_1800.txt` shows what each step buys.
+
+| # | Step | State |
+|---|---|---|
+| P1 | Can the board take the heat? | yes on paper, with a blower and ducts: `heat-1800` |
+| P2 | Capacitors for 28 A | proposed: all of them on the separate board, about sixteen in two groups of eight (0.4 uF, about 3.5 A each against 6.2 A), one group in each coil lead so the coil's voltage to earth does not rise; five wire links in the power board's capacitor holes. Nothing on the board measures at that point, only the bleed resistors. To be designed and checked |
+| P3 | Wall-current sensor | fits outside the power board: an isolating current transformer on the live wire in the soft-start area. No spare input on the controller; the proposal is J14, now the air sensor under the tall cover, so that sensor needs another home. No board change expected; circuit, filter and failure behaviour to be designed |
+| P4 | Firmware: 15 A limit (13.5 A is hard-coded), 28 A ceiling (24 A is the maximum), sensor input, and what happens if the sensor fails | not started. **Each raises a safety limit: the reviewer must agree** |
+| P5 | Cooling: blower, ducts over and under the board, heatsink and coil at 28 A (up to about 126 W in the winding against 105) | not started; the largest piece of work |
+| P6 | Lag limit from 45 to 35 degrees, which H2 needs | bench proof of clean switching first. **Relaxes a safety margin** |
+| P7 | Then: coil turns, independent review, pre-mortem, quotes | |
 
 ## Your decisions
 
 | # | Decision | Recommendation | Blocks |
 |---|---|---|---|
 | D1 | Who is the qualified reviewer? | An electrical engineer with mains power-converter experience | BENCH-S57 step E, and all mains work |
-| D2 | Print the jig and wind a practice coil now? About $75 to $115 plus an LCR meter ($98 to $176) and ferrite bars | Yes: it is the longest job, needs no board, and settles the coil before the costly wire ($263) and the G11 former ($100 to $300, not quoted) are bought | Coil, then the glass height |
+| D2 | Print the jig and wind a practice coil now? About $75 to $115 plus an LCR meter ($98 to $176) and ferrite bars | Yes, jig and practice coil only; the turn count may change (N5), so hold the costly wire. It is the longest job, needs no board, and settles the coil before the costly wire ($263) and the G11 former ($100 to $300, not quoted) are bought | Coil, then the glass height |
 | D7 | Buy the glass now? Two at $50.49 | Yes: its thickness is not published, and the box is cut round it | Box |
 | D3 | Borrow, rent or buy the test gear? | Borrow or rent; bought new it can exceed $10,000 | BENCH-S57 steps B to F |
 | D4 | Order the controller and panel first, then the power board? | Yes, as in the plan, once step 5 gives the full total | Everything after |
@@ -93,7 +107,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 ## Waits for the enclosure
 
 - R43 enclosure: R8-VIA parts and the display mount overlap it.
-- J1 is a 15 A terminal. The product's inlet rating and the off-board interference filter are not settled.
+- J1 is a 30 A terminal by its UL rating (15 A was wrong). The product's inlet rating and the off-board interference filter are not settled.
 - The pan sensor through the glass: custom parts, drilled glass, and the drop test.
 
 ## Housekeeping

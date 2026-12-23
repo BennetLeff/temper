@@ -69,3 +69,6 @@ for b in section controller ui tab capacitor; do
   jq -er --arg b "$b" 'if ([.violations[]|select(.severity!="warning")]|length)==0 and .unconnected_items==[] and .schematic_parity==[]
     then "PASS design rules \($b): \(.violations|length) warnings" else error("design rules \($b)") end' "$t/$b.json"
 done
+
+grep -q "1800 W\*\* from the wall" REQUIREMENTS.md && grep -q "1200 W or more with every" REQUIREMENTS.md || { echo "FAIL REQUIREMENTS.md: H1 or H2 was changed"; exit 1; }
+echo "requirements (REQUIREMENTS.md):"; sed -n 's/^| \(H[0-9]\) | \(.*\) | .* | \(.*\) |$/  \1 \2: \3/p' REQUIREMENTS.md | tr -d '*'

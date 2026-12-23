@@ -1,5 +1,7 @@
 # Coil and capacitors for the 1200 W cooker
 
+**Superseded as a target on 2026-12-23:** 1800 W is required (`../REQUIREMENTS.md`). This page describes the 24 A design as it stands; `power_1800.txt` shows the way up.
+
 Decided 2026-12-23. **Every figure is calculated. No coil, pan or capacitor board has been measured.**
 
 | Item | Choice |
@@ -23,7 +25,7 @@ From `loop_check.txt`, which runs the firmware's own control loop on what the fi
 
 So 1200 W is reached with about 60 to 80 % of pans at 24 A. The least responsive tenth get about 0.75 to 1.1 kW.
 **The most any pan takes is about 1370 W**, because the firmware only estimates the inlet current, reads its own power a little high, and must keep the cord under 13.5 A.
-Measuring the inlet current would lift that to at most about 1.6 kW (13.5 A at 120 V). A true 1800 W is the whole of a 15 A outlet at 120 V, so it needs a 20 A inlet and circuit.
+Measuring the inlet current would lift that to at most about 1.6 kW (13.5 A at 120 V). A true 1800 W is the whole of a 15 A outlet at 120 V, so it leaves no margin on that outlet; use a 20 A circuit on the bench.
 
 *Corrected the same day.* The first version fed the loop ideal values and gave 1409 to 1432 W and a 1474 W ceiling. A pre-mortem found that, and that the firmware
 reserved inlet current for a 32 W blower this cooker does not have (`blower_aux.c`, now 0.49 A with `TEMPER_BENCH_COOKER` instead of 0.89 A).

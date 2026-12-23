@@ -1,5 +1,7 @@
 # Cooker board set
 
+**What it must do: [REQUIREMENTS.md](REQUIREMENTS.md). 1800 W is required and this set does not reach it yet.**
+
 The boards and firmware that belong together for the 120 V bench cooker. Power board changed 2026-12-23. **Not released for ordering or for mains.**
 
 | Part | Folder | Board file SHA-256 |

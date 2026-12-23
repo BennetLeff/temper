@@ -1,0 +1,26 @@
+# Requirements: fixed
+
+**Hard requirements since 2026-12-23. Only the owner changes them.** A change is a dated line under "Changes", in the owner's words.
+A design that misses one is **not finished**; nobody lowers a number here to make a design pass. Where another file disagrees, this page wins.
+
+| # | Requirement | How it is judged | Now |
+|---|---|---|---|
+| H1 | **1800 W** from the wall at 120 V | With the reference pan, held 10 minutes: at least 1710 W (1800 W less 5 %, the project's older `PWR-02`), never above 15.0 A | **Not met.** About 1370 W at most |
+| H2 | **1200 W or more with every suitable pan** | Any flat pan a magnet holds firmly, base 180 mm or more | **Not met.** 60 to 80 % of pans |
+| H3 | **Order, assemble, turn on** | Boards arrive from JLCPCB with all their parts fitted; what is left is bought parts, wiring and hand tools | Designed, not built |
+| H4 | **We wind the coil ourselves**, on our own jig | `coil` | Jig designed; the turn count waits for H1 |
+| H5 | **It has its own box and glass** | `enclosure` | Designed for 24 A; the airflow must be redone for H1 |
+
+Owner's words, 2026-12-23: H1 and H2, "minimum 1200 w to match a realistic induction cooker, ideally 1800 w", then "these are hard requirements" about the 1800 W changes.
+H3, "ordering and assembling and turning on to just go". H4 and H5, "we're going to wind our own coil and need to work on a jig for that in parallel to this as well as the enclosure and glass".
+
+**Set by Claude, not the owner; correct them if wrong:** the 5 % and the 10 minutes; the reference pan (cast iron, flat, 220 mm base); what counts as a suitable pan.
+Commercial ratings are also given for a good pan: no 15 A cooker draws 1800 W with every pan.
+
+**Always applies:** a qualified reviewer signs before mains, and no safety limit is relaxed to reach a number here without the owner being told which one.
+
+**Not requirements unless the owner adds them:** frying, sale or certification, other mains voltages.
+
+## Changes
+
+- 2026-12-23: page created. 1800 W went from "ideally" to required.

@@ -1,0 +1,3 @@
+b3 ratings gate (c28_h31 bay 61 C I_line 13.5 A): ratchet laminate margin 0.3 K, rated-part margin 4.2 K, advisory 17.7 K; ratchet worst gated: laminate: 1 mm-block copper peak -> PASS
+b3 ratings gate (c28_h31 bay 61 C I_line 16.5 A): ratchet laminate margin 0.3 K, rated-part margin 0.8 K, advisory 17.3 K; ratchet worst gated: laminate: 1 mm-block copper peak -> PASS
+b3 ratings gate (c28_h27 bay 55 C I_line 16.5 A): ratchet laminate margin 0.9 K, rated-part margin 6.9 K, advisory 22.2 K; ratchet worst gated: laminate: 1 mm-block copper peak -> PASS

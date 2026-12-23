@@ -1,0 +1,9 @@
+required: 1710 W with the reference pan, 1200 W with every pan. Coil 84.6 uH, 0.375 uF
+
+                                        | reference pan: lowest tenth, median | published: >= 1200, >= 1710 | simulated: the same | most W
+today: 24 A, 13.5 A wall, 10 % guess    |  1425,  1448 W |   77 %,   0 % |   77 %,   0 % | 1474
++ wall-current sensor (2 %)             |  1481,  1558 W |   77 %,   0 % |   77 %,   0 % | 1588
++ 15 A wall limit                       |  1481,  1713 W |   77 %,  15 % |   77 %,  26 % | 1765
++ 28 A coil                             |  1696,  1728 W |   98 %,  51 % |   77 %,  38 % | 1765
++ 35 degree lag                         |  1699,  1729 W |   98 %,  51 % |  100 %,  72 % | 1765
+28 A not used: 24 A, 35 degrees         |  1481,  1716 W |   77 %,  15 % |  100 %,  61 % | 1765
