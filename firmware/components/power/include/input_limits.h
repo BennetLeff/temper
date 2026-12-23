@@ -9,7 +9,8 @@
  * feeds the adapter (fullbridge_line_cycle):
  *   inlet_rms_a   <- est.inlet_bound_a         conservative total inlet current, AUX included
  *   pan_budget_w  <- min(pan model, est.tank_ceiling_w)
- * The board has no line-current sensor. The estimate is the inverter's fundamental power
+ * Boards to s58 have no line-current sensor; on s59 the binding replaces inlet_bound_a with the sensor's (wall_current.h)
+ * and the target is 15 A, the trip 16.5 A. The estimate is the inverter's fundamental power
  *   P_inv = mean((2*sqrt2/pi) * V_bus * I_tank,rms * cos(phi))  over the half cycle (unsmoothed bus),
  *   I_ps  = P_inv / eta_min / V_line,rms                         (PF ~ 1 on the unsmoothed bus),
  *   inlet_bound = I_ps * (1 + est_error) + I_aux.
@@ -34,7 +35,7 @@ typedef struct {
     float aux_max_a;    /* worst-case auxiliary allowance: PS2 + PS3 with the blower at full */
     float aux_min_a;    /* static part, PS2 + PS3 logic (blower off, inlet-RMS increment): the
                          * lowest allowance a schedule may set */
-    float tank_limit_a; /* commissioned tank RMS ceiling: 17.5 A default, <= 24 A (s57 H bank) */
+    float tank_limit_a; /* commissioned tank RMS ceiling: 17.5 A default, <= 24 A (s57 H bank), <= 28 A (s59) */
 } input_limits_cfg_t;
 typedef struct {
     float bus_v;      /* VBUS from the isolated AMC1311, V */

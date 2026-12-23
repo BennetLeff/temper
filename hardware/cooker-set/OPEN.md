@@ -23,8 +23,8 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 |---|---|---|
 | P1 | Can the board take the heat? | yes on paper, with 8.7 C to spare if the air at the board is 50 C: `heat-1800` |
 | P2 | Capacitors for 28 A | **done on s59:** two groups of seven, soft start and wall-current sensor on one 290 x 226.5 mm board. The capacitor board and the wired soft start go |
-| P3 | Wall-current sensor | on s59, plugged into the controller's J14 with no controller change. **Still to do:** the firmware input, and a new home for (or no) air sensor under the tall cover |
-| P4 | Firmware: 15 A limit (13.5 A is hard-coded), 28 A ceiling (24 A is the maximum), sensor input, and what happens if the sensor fails | not started. **Each raises a safety limit: the reviewer must agree** |
+| P3 | Wall-current sensor | on s59, plugged into the controller's J14 with no controller change; the firmware reads it (P4). The air sensor that used J14 is dropped: it only fed the log. **Still to do:** compare the sensor with a wall meter on the first board |
+| P4 | Firmware: 15 A limit, 28 A ceiling, sensor input, and what happens if the sensor fails | **written and tested on the computer, not on hardware:** `one-board/README.md`. **Each raises a safety limit: the reviewer must agree.** The guided images start at 17.5 A; 28 A needs the sensor checked against a wall meter first |
 | P5 | Cooling: ducted fan over and under the board, ducted heatsink, coil at 28 A | needs estimated in `one-board/cooling.txt`; fan and ducts not chosen |
 | P6 | Lag limit from 45 to 30 degrees, which H2 needs | bench proof of clean switching first. **Relaxes a safety margin** |
 | P7 | Box: the new board corner runs into the hob wall | redraw with P5 |

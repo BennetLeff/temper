@@ -45,6 +45,15 @@ bool n21_config_set_tank_ceiling(n21_config_t *c, float a)
     return true;
 }
 
+void n21_config_power_s59(n21_config_t *c)
+{
+    c->wall_sensor = true;
+    c->inlet_target_a = 15.0f;
+    c->freq.zvs_lag_deg = 30.0f;
+    c->freq.step_down_hz = 125u; /* as the study: 250 Hz can move the wall current 7 % */
+    (void)n21_config_set_tank_ceiling(c, TANK_CEILING_MAX_A);
+}
+
 static void lock(n21_binding_t *b) { if (b->ops.lock) b->ops.lock(b->ops.ctx); }
 static void unlock(n21_binding_t *b) { if (b->ops.unlock) b->ops.unlock(b->ops.ctx); }
 static uint64_t now_us(n21_binding_t *b) { return b->ops.now_us(b->ops.ctx); }
@@ -121,8 +130,11 @@ static bool config_ok(const n21_config_t *c)
     float ceiling = c->limits.tank_limit_a;
     return c->timer_hz && tank_freq_config_ok(&c->freq) && c->input_deadtime_ns &&
            tank_ceiling_ok(ceiling) &&
+           /* s59's three raised limits stand or fall with its sensor */
+           (c->wall_sensor || (ceiling <= TANK_CEILING_S57_MAX_A && c->freq.zvs_lag_deg >= 45.0f)) &&
+           isfinite(c->wall_gain_trim) && (c->wall_gain_trim == 0 || (c->wall_gain_trim >= 0.9f && c->wall_gain_trim <= 1.1f)) &&
            isfinite(c->max_power_w) && c->max_power_w > 0 &&
-           isfinite(c->inlet_target_a) && c->inlet_target_a > 0 && c->inlet_target_a <= 13.5f &&
+           isfinite(c->inlet_target_a) && c->inlet_target_a > 0 && c->inlet_target_a <= (c->wall_sensor ? 15.0f : 13.5f) &&
            isfinite(c->auxiliary_reserve_w) && c->auxiliary_reserve_w >= 0 &&
            input_limits_config_ok(&c->limits) &&
            c->line_zc.min_width_us && c->line_zc.max_width_us > c->line_zc.min_width_us &&
@@ -206,6 +218,32 @@ static float aux_for_half(n21_binding_t *b, uint64_t now)
     return b->aux_now_a;
 }
 
+/* Once per half line cycle. The sensor's current replaces the estimate's bound while the bridge runs; with no reading, or at
+ * idle (the filter capacitors' plug-in surge), the estimate's stays, which is the higher of the two. r == NULL: no estimate. */
+static void wall_half(n21_binding_t *b, n21_half_result_t *r)
+{
+    if (!b->cfg.wall_sensor) return;
+    const input_limits_cfg_t *l = &b->cfg.limits;
+    wall_sum_t sum = {0};
+    b->ops.wall_half(b->ops.ctx, &sum);
+    float a;
+    wall_state_t st = wall_close(&b->wall, &sum, b->cfg.wall_gain_trim, &a);
+    b->tm.wall_a = a;
+    b->tm.wall_state = st;
+    bool bad = st != WALL_OK;
+    if (r && loop_active(b)) {
+        float est = r->est.inlet_bound_a;
+        if (st == WALL_OK) {
+            bad = wall_disagrees(a, r->est.i_ps_a, l->aux_min_a, l->est_error, est);
+            r->est.inlet_bound_a = wall_bound(a, r->est.i_ps_a, l->aux_min_a, l->est_error);
+        } else if (st == WALL_CLIPPED) {
+            r->est.inlet_bound_a = fmaxf(est, WALL_CLIPPED_A); /* over the trip: the adapter stops on it */
+        }
+    }
+    b->wall_bad_n = bad ? b->wall_bad_n + 1u : 0u;
+    if (b->wall_bad_n >= WALL_FAULT_HALVES) latch(b, N21_FAULT_WALL_SENSOR);
+}
+
 /* Once per half line cycle, r == NULL when the half failed to close (stale or broken samples). */
 static void half_closed(n21_binding_t *b, const n21_half_result_t *r)
 {
@@ -276,6 +314,7 @@ void n21_acquire_step(n21_binding_t *b)
             float aux = aux_for_half(b, now);
             if (n21_half_close_aux(&b->half, &b->cfg.limits, aux, zero, b->cfg.half_max_gap_us,
                                    b->cfg.rectifier_drop_v, &r)) {
+                wall_half(b, &r);
                 n21_line_agg_add(&b->agg, &r);
                 b->tm.last_half = r;
                 b->tm.have_half = true;
@@ -283,6 +322,7 @@ void n21_acquire_step(n21_binding_t *b)
                 half_closed(b, &r);
             } else {
                 b->tm.halves_bad++;
+                wall_half(b, NULL);
                 half_closed(b, NULL);
             }
         }
@@ -475,6 +515,8 @@ static uint32_t frequency(void *ctx, float requested_w)
     n21_binding_t *b = ctx;
     lock(b);
     b->request_w = isfinite(requested_w) && requested_w > 0 ? requested_w : 0.0f;
+    /* Full power with a wall sensor: the 15 A decides, not an estimate that may read 10 % high. */
+    if (b->cfg.wall_sensor && b->request_w >= b->cfg.max_power_w) b->request_w = 1.3f * b->cfg.max_power_w;
     uint32_t target = loop_active(b) ? b->tf.f_hz : b->cfg.freq.f_max_hz;
     b->freq_cmd_hz = tank_freq_slew(b->cycle_hz, target, b->cfg.freq.step_up_hz);
     uint32_t f = b->freq_cmd_hz;
@@ -614,13 +656,14 @@ n21_init_t n21_binding_init(n21_binding_t *b, const n21_config_t *c, const n21_h
     if (!ops->pwm_outputs(ops->ctx, false)) return N21_INIT_ERROR;
     if (!c || !ops->now_us || !ops->pwm_program || !ops->pwm_capture || !ops->read_status ||
         !ops->interlock_reset_pulse || !ops->read_adc1 || !ops->read_ext_adc || !ops->read_ct_zc ||
-        !ops->line_zc_edges)
+        !ops->line_zc_edges || (c->wall_sensor && !ops->wall_half))
         return N21_INIT_ERROR;
     b->cfg = *c;
     b->mode = c->mode;
     b->pan_model_w = c->max_power_w;
     b->aux_now_a = c->limits.aux_max_a; /* worst case until the blower schedule reports */
     b->tm.aux_a = b->aux_now_a;
+    b->tm.wall_a = NAN;
     line_zc_init(&b->zc, &c->line_zc);
     if (c->mode == N21_MODE_INHIBITED) {
         /* Telemetry only. Phase/limits still need a sane config to evaluate. */
@@ -654,6 +697,7 @@ n21_init_t n21_binding_init(n21_binding_t *b, const n21_config_t *c, const n21_h
         .timer_hz = c->timer_hz, .frequency_hz = c->freq.f_max_hz, .frequency_min_hz = c->freq.f_min_hz,
         .input_deadtime_ns = c->input_deadtime_ns, .capture_age_us = c->capture_age_us,
         .max_power_w = c->max_power_w, .inlet_target_a = c->inlet_target_a,
+        .inlet_measured = c->wall_sensor,
         .auxiliary_reserve_w = c->auxiliary_reserve_w,
         .commissioned = true, /* reached only via MODE_COMMISSIONED + calibrated + run gate */
     };
@@ -738,7 +782,7 @@ n21_arm_t n21_arm_state(n21_binding_t *b)
 const char *n21_fault_name(n21_fault_t f)
 {
     static const char *const NAME[] = {"none", "hardware", "bus over-range", "CT_MON", "tank peak", "RMS channel",
-                                       "tank RMS", "phase", "CT_ZC stale", "PWM"};
+                                       "tank RMS", "phase", "CT_ZC stale", "PWM", "wall sensor"};
     return (unsigned)f < sizeof NAME / sizeof NAME[0] ? NAME[f] : "?";
 }
 

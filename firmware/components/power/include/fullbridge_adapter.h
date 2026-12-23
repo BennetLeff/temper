@@ -13,6 +13,9 @@ typedef struct {
      * within [frequency_min_hz, frequency_hz]; frequency_hz is then the start (maximum). */
     uint32_t frequency_min_hz;
     float max_power_w, inlet_target_a, auxiliary_reserve_w;
+    /* The current handed to fullbridge_line_cycle is a wall-current sensor's, not the estimate's: 15 A target and 16.5 A
+     * trip instead of 13.5 and 15 A. */
+    bool inlet_measured;
     /* Disabled until commissioning map and exact controller wiring reviewed. */
     bool commissioned;
 } bridge_config_t;

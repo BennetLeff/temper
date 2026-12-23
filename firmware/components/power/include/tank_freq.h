@@ -9,7 +9,8 @@
  * OPEN-ITEMS S17: with B3 copper loss taken at the copper's solved temperature, board s45 in still
  * air at the worst bay air, 61 C, keeps +1.0 K on its binding row, R10's 2512 terminal derating, at
  * 17.5 A and fails by 0.7 K at the earlier 18.0 A release, DECISIONS 55 / 56). The s57 H bank imposes
- * a hard 24 A configuration maximum. No higher setting is permitted by airflow or an older
+ * a hard 24 A configuration maximum; s59's two groups of seven capacitors allow 28 A, and only with its
+ * wall-current sensor fitted (n21_binding.c config_ok). No higher setting is permitted by airflow or an older
  * board's sizing study. See COMMISSIONING-S57.md for the independent qualification hold.
  * Everything else derives from it:
  *   peak trip   = min(2.17 x ceiling + 3, 62) A   (2.17 = round 6's largest peak / line RMS; 3 A pickup)
@@ -45,6 +46,8 @@
  *      are used: near 90 deg one capture tick moves tan(phi) as much as a 2 kHz step does. Between
  *      fits, w0 follows each half's lag with the last L/R; a lag the last L/R cannot explain
  *      (tan(phi) >= w L/R) discards the fit.
+ * Power board s59 runs (a) at 30 deg (hardware/cooker-set/tank/values_1800.py): its reference pan reaches 1710 W only below
+ * 45 deg. 30 deg alone proves 1.05 f_res up to Q 5.9; above that (b) does. n21_binding.c refuses it on other boards.
  * n21_cos_phi()'s min_lag latch (5 deg) stays the hard ZVS backstop underneath.
  *
  * No-pan clamp (enclosure ferrite study: 28 A with no pan drives the N87 bars to ~205 / 264 mT and
@@ -102,7 +105,8 @@
 #include <stdint.h>
 
 #define TANK_CEILING_DEFAULT_A 17.5f /* shipping commissioned ceiling (OPEN-ITEMS S17, hot copper); also the no-pan clamp */
-#define TANK_CEILING_MAX_A     24.0f /* s57 H-bank maximum, not a release rating */
+#define TANK_CEILING_MAX_A     28.0f /* power board s59, not a release rating */
+#define TANK_CEILING_S57_MAX_A 24.0f /* s57 H bank: the most without s59's wall-current sensor */
 #define TANK_CEILING_MAX_DA    ((int)(TANK_CEILING_MAX_A * 10.0f))
 #define TANK_CEILING_MIN_A     10.0f
 #define TANK_PEAK_PER_RMS      2.17f /* round 6 board-side-protection.csv, 22 A row */
@@ -151,7 +155,7 @@ typedef struct {
     uint32_t step_up_hz;          /* retreat step per closed half, step_down..2000 */
     uint32_t fit_sep_hz;          /* min spacing of the two lags in an f_res fit */
     float f_res_margin;           /* >= 1.05 */
-    float zvs_lag_deg;            /* (a): lag needed to step down, 45 */
+    float zvs_lag_deg;            /* (a): lag needed to step down: 45, or 30 on s59 */
     float fit_lag_max_deg;        /* lags above this do not feed the f_res fit, 80 */
     float hyst;                   /* relative hold band at each limit */
     float peak_margin_a;          /* >= 3 A coil pickup */

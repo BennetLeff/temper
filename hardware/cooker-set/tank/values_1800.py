@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 """Coil and capacitor values for the single power board, run through the firmware's own loop. Needs cc. About 1 min.
-28 A coil limit, 15 A wall limit, a wall-current sensor that reads 2 % high (ideal otherwise). The firmware refuses
-28 A and 15 A today, so this builds a temporary copy of its header with the 28 A maximum; it only shows what they would give.
+28 A coil limit, 15 A wall limit, a wall-current sensor that reads 2 % high (ideal otherwise).
 Run: python3 values_1800.py > values_1800.txt"""
-import shutil
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import loop_check as lc
@@ -29,13 +27,7 @@ def job(a):
 
 
 if __name__ == "__main__":
-    inc = lc.TMP.name + "/include"
-    shutil.copytree(lc.P / "include", inc)
-    h = open(inc + "/tank_freq.h").read()
-    old = "#define TANK_CEILING_MAX_A     24.0f"
-    assert h.count(old) == 1
-    open(inc + "/tank_freq.h", "w").write(h.replace(old, "#define TANK_CEILING_MAX_A     28.0f"))
-    exe = lc.build("-I", inc, "-DWALL_A=15.0f", "-DWALL_SENSOR=0.02")
+    exe = lc.build("-DWALL_A=15.0f", "-DWALL_SENSOR=0.02")
     jobs = [(exe, L, c, 30) for L in (82, 85, 88, 91, 94) for c in CAPS] + [(exe, 88, (7, 7), g) for g in (45, 40, 35, 25)]
     print("coil uH, parts, uF, lag | reference pan: lowest tenth, median, share >= 1710 W | >= 1200 W: published, simulated pans | trips | most | per part at 29.4 A")
     with ProcessPoolExecutor(5) as ex:

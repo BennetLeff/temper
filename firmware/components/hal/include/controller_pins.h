@@ -65,7 +65,7 @@
 #define CTRL_GPIO_VBUS_ADC          2
 #define CTRL_GPIO_HS_ADC            6   /* heatsink NTC (thermal-sense block) */
 #define CTRL_GPIO_COIL_ADC          7   /* coil NTC (thermal-sense block) */
-#define CTRL_GPIO_BAY_ADC           8   /* J14 bay NTC, 47 k pull-up (C51; the M12 divider before) */
+#define CTRL_GPIO_BAY_ADC           8   /* J14, 47 k pull-up: s59's wall-current sensor; a bay NTC on boards before it */
 #define CTRL_GPIO_RIM_ADC           9   /* R36 rim NTC (C27), built like the coil channel */
 #define CTRL_ADC1_CH_CT_MON_ADC     0
 #define CTRL_ADC1_CH_VBUS_ADC       1

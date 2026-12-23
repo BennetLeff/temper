@@ -90,7 +90,7 @@ static void test_config_caps(void)
     /* Shipping ceiling 17.5 A (power-stage OPEN-ITEMS S17, hot-copper B3 basis), inside the 10..24 A
      * commissioning range; not a whole number of amps. */
     assert(TANK_CEILING_DEFAULT_A == 17.5f && TANK_CEILING_DEFAULT_A < TANK_CEILING_MAX_A);
-    assert(!tank_ceiling_ok(24.01f) && !tank_ceiling_ok(26) && !tank_ceiling_ok(28));
+    assert(tank_ceiling_ok(28) && !tank_ceiling_ok(28.01f)); /* s59's two groups of seven; n21_binding refuses over 24 A elsewhere */
     assert(!tank_ceiling_ok(28.01f) && !tank_ceiling_ok(9.9f) && !tank_ceiling_ok(NAN) && !tank_ceiling_ok(44));
     tank_freq_cfg_t d = tank_freq_default(), c;
     assert(tank_freq_config_ok(&d) && d.f_min_hz == 35000 && d.f_max_hz == 60000 && d.f_res_margin == 1.05f);
@@ -105,7 +105,8 @@ static void test_config_caps(void)
     c = d; c.step_up_hz = 2001; assert(!tank_freq_config_ok(&c));
     c = d; c.step_up_hz = 100; assert(!tank_freq_config_ok(&c));          /* retreat >= approach */
     c = d; c.peak_margin_a = 2.9f; assert(!tank_freq_config_ok(&c));      /* >= 3 A pickup */
-    c = d; c.zvs_lag_deg = 44; assert(!tank_freq_config_ok(&c));      /* must prove 1.05 f_res at Q 10 */
+    c = d; c.zvs_lag_deg = 30; assert(tank_freq_config_ok(&c));       /* s59: hardware/cooker-set/tank/values_1800.py */
+    c = d; c.zvs_lag_deg = 29; assert(!tank_freq_config_ok(&c));
     c = d; c.fit_lag_max_deg = 89; assert(!tank_freq_config_ok(&c));
     c = d; c.fit_sep_hz = 30000; assert(!tank_freq_config_ok(&c));
     c = d; c.pan_q_max = 0; assert(!tank_freq_config_ok(&c));
@@ -314,7 +315,7 @@ static void test_fault_inputs(void)
     assert(T.pan_present && T.f_hz < 45000);
     uint32_t f = T.f_hz;
     tank_freq_t stale = T;
-    tank_freq_limits_t old = limits(28);
+    tank_freq_limits_t old = limits(28.5f);
     tank_freq_obs_t observed = observe(&k, f);
     assert(tank_freq_step(&stale, &C, &old, &observed) == TF_UP_INVALID);
     assert(!stale.pan_present && stale.ceiling_eff_a == TANK_CEILING_DEFAULT_A);

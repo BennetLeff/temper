@@ -41,9 +41,13 @@ COOK_BY = {
     "reviewer_mains": "the reviewer's name, once they release limited mains",
 }
 EXTRA = {"f_max_hz": "F1, bench image only: start frequency if the resonance map asks for another than 50000, Hz"}
+COOK_EXTRA = {
+    "wall_true_a": "cook image: wall current on a wall meter at 5 A or more", "wall_read_a": "cook image: `wall current` the board printed then",
+    "tank_a": "cook image: coil limit, amps. 17.5 at first; up to 28 once the wall readings and temperatures are in and the reviewer agrees",
+}
 RANGE = {"coil_max_c": (80, 130), "ct_zero_mv": (1550, 1750), "meter_error_v": (0.001, 5), "trips_ok": (1, 1), "f_max_hz": (35000, 60000), "mains_bound_uv": (1, MAX_BOUND_UV),
          "vsw_delay_ns": (0, 2000), "ct_zc_delay_ns": (-2000, 2000), "ct_zc_inverted": (0, 1),
-         "rms_true_a": (5, 30), "rms_read_a": (5, 30)}
+         "wall_true_a": (5, 16), "wall_read_a": (4, 18), "tank_a": (10, 28), "rms_true_a": (5, 30), "rms_read_a": (5, 30)}
 for p in POINTS:
     RANGE[f"v{p}_meter"] = (p - 5, p + 5)
     RANGE[f"v{p}_mv"] = (ZERO_MV + MV_PER_V * p - 100, ZERO_MV + MV_PER_V * p + 100)
@@ -93,7 +97,10 @@ def calibration(r):
 
 def settings(image, r):
     """The image's build settings, or stop with what is missing."""
-    lines = ["TEMPER_POWER_HW_BINDING=y", "TEMPER_BENCH_COOKER=y", f"TEMPER_BENCH_COIL_MAX_C={int(r.get('coil_max_c', 105))}"]
+    lines = ["TEMPER_POWER_HW_BINDING=y", "TEMPER_BENCH_COOKER=y", f"TEMPER_BENCH_COIL_MAX_C={int(r.get('coil_max_c', 105))}",
+             "TEMPER_POWER_WALL_SENSOR=y"]                                  # power board s59
+    amps = r.get("tank_a", 17.5) if image == "cook" else 17.5
+    lines.append(f"TEMPER_POWER_TANK_CEILING_DA={round(amps * 10)}")
     if image == "inhibited":
         return lines
     need = list(BENCH_BY) + (list(COOK_BY) if image == "cook" else [])
@@ -118,7 +125,15 @@ def settings(image, r):
               f"TEMPER_POWER_VBUS_GAIN_PPM={gain}", f"TEMPER_POWER_VBUS_ERROR_BOUND_UV={bound}",
               "TEMPER_POWER_VBUS_TRIPS_VERIFIED=y", "TEMPER_POWER_CT_ZC_INVERTED=" + ("y" if r["ct_zc_inverted"] else "n"), "TEMPER_POWER_F_MAX_HZ=" + ("60000" if image == "cook" else str(int(r.get("f_max_hz", 50000))))]   # cook: every tank check starts at 60 kHz; from 50, 5 to 22 % of pans trip at 17.5 A (tank/noise_check.txt)
     if image == "cook":
-        lines += ["TEMPER_POWER_CALIBRATED=y", f"TEMPER_POWER_VSW_DELAY_NS={int(r['vsw_delay_ns'])}",
+        pair = [r.get("wall_true_a"), r.get("wall_read_a")]
+        if (None in pair) != (pair == [None, None]):
+            stop("the wall sensor needs both wall_true_a and wall_read_a")
+        if amps > 17.5 and None in pair:
+            stop("check the wall sensor against a wall meter before a coil limit over 17.5 A")
+        wall = 0 if None in pair else round(1e6 * pair[0] / pair[1])
+        if wall and not 900000 <= wall <= 1100000:
+            stop("the wall sensor is more than 10 % off")
+        lines += [f"TEMPER_POWER_WALL_GAIN_PPM={wall}", "TEMPER_POWER_CALIBRATED=y", f"TEMPER_POWER_VSW_DELAY_NS={int(r['vsw_delay_ns'])}",
                   f"TEMPER_POWER_CT_ZC_DELAY_NS={int(r['ct_zc_delay_ns'])}"]
     return lines
 
@@ -190,6 +205,9 @@ def plain(line):
         return (f"{m[1]}  fault: {m[2]}  reading {m[3]}  bus {m[5]} V ({m[4]} mV)  current sensor {m[6]} mV  tank {m[7]} A")
     if "current-direction trips" in line and "YES" in line:
         return "    " + line[line.index("current-direction"):].strip()
+    m = re.search(r"wall current (\S+) A rms \((.+?)\)", line)
+    if m:
+        return f"    wall {m[1]} A ({m[2]})"
     m = re.search(r"PERMIT (\d) BUS_FAULT (\d) latch_ok (\d) rail_ok (\d)", line)
     if m:
         return f"    power allowed: {'YES' if m[1] == '1' else 'no'}  bus fault {m[2]}  latch ok {m[3]}  rail ok {m[4]}"
@@ -214,7 +232,7 @@ def watch(port):
 
 def show():
     r = load()
-    for title, names in (("For the bench image", BENCH_BY), ("For the cook image, as well", COOK_BY), ("Optional", EXTRA)):
+    for title, names in (("For the bench image", BENCH_BY), ("For the cook image, as well", COOK_BY), ("Optional", {**EXTRA, **COOK_EXTRA})):
         print(title)
         for n, what in names.items():
             print(f"  {n:<16} {str(r.get(n, '-')):<12} {what}")
@@ -224,7 +242,7 @@ def show():
 
 
 def put(name, value):
-    if name not in {**BENCH_BY, **COOK_BY, **EXTRA}:
+    if name not in {**BENCH_BY, **COOK_BY, **EXTRA, **COOK_EXTRA}:
         stop("unknown name; see `show`")
     r = load()
     if not name.startswith("reviewer"):
@@ -237,7 +255,7 @@ def put(name, value):
             stop(f"{name} must be {lo:g} to {hi:g}; read it again")
         if name in WHOLE and value != int(value):
             stop(f"{name} must be a whole number")
-        for n in ("reviewer_mains",) if name in COOK_BY else ("reviewer_bench",) if name in EXTRA else ("reviewer_bench", "reviewer_mains"):  # approved for those numbers only
+        for n in ("reviewer_mains",) if name in {**COOK_BY, **COOK_EXTRA} else ("reviewer_bench",) if name in EXTRA else ("reviewer_bench", "reviewer_mains"):  # approved for those numbers only
             if r.pop(n, None):
                 print(f"{n} cleared: a reading changed")
     else:

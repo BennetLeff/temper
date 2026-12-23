@@ -513,7 +513,27 @@ static void test_completed_attempt_requires_reset_and_post(void)
     assert(s.state == ENERGY_PRECHARGE && s.out.k1 && s.out.k2);
     tests++;
 }
+/* 15 A and a 16.5 A trip only with the wall-current sensor; 13.5 A and 15 A on the estimate. */
+static void test_measured_inlet_limits(void)
+{
+    fullbridge_adapter_t b;
+    bridge_backend_t ops = {apply, request, inhibit, NULL};
+    bridge_config_t c = config();
+    c.inlet_target_a = 15;
+    assert(!fullbridge_init(&b, &c, &ops));
+    c.inlet_measured = true;
+    assert(fullbridge_init(&b, &c, &ops));
+    assert(fullbridge_request(&b, 1000) && fullbridge_line_cycle(&b, 0, 120, 1, 1000));
+    assert(fullbridge_line_cycle(&b, 16667, 120, 16.4f, 1000));
+    assert(!fullbridge_line_cycle(&b, 33334, 120, 16.6f, 1000) && b.tripped);
+    c.inlet_target_a = 15.01f;
+    assert(!fullbridge_init(&b, &c, &ops));
+    run(&b);                                               /* the estimate still trips at 15 A */
+    assert(!fullbridge_line_cycle(&b, 33334, 120, 15.1f, 1000) && b.tripped);
+    tests++;
+}
 int main(void){
+    test_measured_inlet_limits();
     test_start_reset();
     test_sequence_faults();
     test_no_late_proof();

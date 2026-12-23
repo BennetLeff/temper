@@ -41,6 +41,19 @@ refused(B.settings, "cook", {**B.load(), "mains_bound_uv": 1000.0})
 assert "TEMPER_POWER_F_MAX_HZ=60000" in cook and "TEMPER_POWER_F_MAX_HZ=50000" in bench
 assert "TEMPER_POWER_F_MAX_HZ=60000" in B.settings("cook", {**B.load(), "f_max_hz": 45000})
 assert "TEMPER_POWER_CALIBRATED=y" in cook and "TEMPER_BENCH_COOKER=y" in cook
+# s59: the wall sensor is always on; the coil limit starts at 17.5 A and rises only with a new release
+assert "TEMPER_POWER_WALL_SENSOR=y" in cook and "TEMPER_POWER_WALL_SENSOR=y" in B.settings("inhibited", {})
+assert "TEMPER_POWER_TANK_CEILING_DA=175" in cook and "TEMPER_POWER_WALL_GAIN_PPM=0" in cook
+r2 = {**B.load(), "tank_a": 28.0, "wall_true_a": 10.0, "wall_read_a": 9.8}
+assert {"TEMPER_POWER_TANK_CEILING_DA=280", "TEMPER_POWER_WALL_GAIN_PPM=1020408"} <= set(B.settings("cook", r2))
+assert "TEMPER_POWER_TANK_CEILING_DA=175" in B.settings("bench", r2)       # bench sessions stay low
+refused(B.settings, "cook", {**r2, "wall_read_a": 8.0})
+refused(B.settings, "cook", {k: v for k, v in r2.items() if k != "wall_read_a"})
+refused(B.settings, "cook", {k: v for k, v in r2.items() if not k.startswith("wall")})  # over 17.5 A only on a checked sensor
+refused(B.put, "tank_a", "28.1")
+B.put("tank_a", "20")
+assert "reviewer_bench" in B.load() and "reviewer_mains" not in B.load()
+B.put("tank_a", "17.5"); B.put("reviewer_mains", "A")
 B.put("vsw_delay_ns", "91")                                       # mains approval goes, bench approval stays
 assert "reviewer_bench" in B.load() and "reviewer_mains" not in B.load()
 B.put("v170_mv", str(r["v170_mv"]))
@@ -51,5 +64,6 @@ refused(B.calibration, {**r, "v0_mv": B.ZERO_MV + 60})
 line = ("I (1) diag: power: BENCH, fault none, reading ok age 3 ms | VBUS 960.0 mV = 170.1 V | CT_MON 1648.0 mV = 0.00 A | tank "
         "0.10 A rms | v3v3 3.300 V")
 assert B.plain(line).startswith("BENCH  fault: none  reading ok  bus 170.1 V")
+assert "wall 13.90 A (ok)" in B.plain("diag: power: wall current 13.90 A rms (ok), own estimate at most 14.10 A")
 assert "NO" not in B.plain("status fresh | PERMIT 1 BUS_FAULT 0 latch_ok 1 rail_ok 1") and "YES" in B.plain("PERMIT 1 BUS_FAULT 0 latch_ok 1 rail_ok 1")
 print("PASS bring-up arithmetic and refusals")

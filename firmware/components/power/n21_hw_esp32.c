@@ -95,6 +95,9 @@ typedef struct {
     portMUX_TYPE adc_mux;
     n21_vbus_snapshot_t vbus;
     n21_ct_snapshot_t ct;
+#if CONFIG_TEMPER_POWER_WALL_SENSOR
+    wall_sum_t wall;               /* J14 samples since the last line zero, under adc_mux */
+#endif
     /* Bench shadow RMS (CONFIG_TEMPER_POWER_SHADOW_RMS): ADC task accumulates, acquisition closes. */
     rms_shadow_t shadow;
     uint32_t shadow_fs_cur, shadow_fs_req;
@@ -459,6 +462,9 @@ static void adc_task(void *arg)
         n21_vbus_frame_t vbus = {0};
         n21_thermal_frame_t thermal[N21_THERMAL_COUNT] = {0};
         n21_ct_frame_t ct = {0};
+#if CONFIG_TEMPER_POWER_WALL_SENSOR
+        wall_sum_t wall = {0};
+#endif
         for (uint32_t i = 0; i + SOC_ADC_DIGI_RESULT_BYTES <= got; i += SOC_ADC_DIGI_RESULT_BYTES) {
             const adc_digi_output_data_t *d = (const adc_digi_output_data_t *)&buf[i];
             int mv = 0;
@@ -475,6 +481,10 @@ static void adc_task(void *arg)
                     sh_n++;
                 }
 #endif
+#if CONFIG_TEMPER_POWER_WALL_SENSOR
+            } else if (d->type2.channel == N21_ADC1_CH_BAY) {
+                wall_sum_add(&wall, valid ? (float)mv : NAN); /* s59: J14 is the wall-current sensor, not a thermistor */
+#endif
             } else {
                 for (unsigned k = 0; k < N21_THERMAL_COUNT; k++)
                     if (d->type2.channel == THERMAL_CH[k]) {
@@ -487,6 +497,9 @@ static void adc_task(void *arg)
         n21_vbus_publish(&hw.vbus, &vbus);
         uint64_t now = (uint64_t)esp_timer_get_time();
         n21_ct_publish(&hw.ct, &ct, now);
+#if CONFIG_TEMPER_POWER_WALL_SENSOR
+        wall_sum_merge(&hw.wall, &wall);
+#endif
 #if CONFIG_TEMPER_POWER_SHADOW_RMS
         rms_shadow_add_sum(&hw.shadow, sh_sumsq, sh_n);
 #endif
@@ -545,6 +558,18 @@ static bool hw_read_adc1(void *ctx, float *vbus_mv, float *ct_mv)
     portEXIT_CRITICAL(&hw.adc_mux);
     return ok;
 }
+
+#if CONFIG_TEMPER_POWER_WALL_SENSOR
+/* The boundary is the ADC frame that holds the line zero, up to 0.8 ms late, where the current is near zero. */
+static void hw_wall_half(void *ctx, wall_sum_t *out)
+{
+    (void)ctx;
+    portENTER_CRITICAL(&hw.adc_mux);
+    *out = hw.wall;
+    hw.wall = (wall_sum_t){0};
+    portEXIT_CRITICAL(&hw.adc_mux);
+}
+#endif
 
 #if CONFIG_TEMPER_POWER_SHADOW_RMS
 /* Once per closed line half (acquisition context): hand back the shadow RMS of the half that just
@@ -757,7 +782,7 @@ static void acq_task(void *arg)
 }
 
 _Static_assert(CONFIG_TEMPER_POWER_TANK_CEILING_DA <= TANK_CEILING_MAX_DA,
-               "s57 H bank exceeds 24 A configuration limit");
+               "tank ceiling over the configuration limit");
 
 static n21_config_t config_from_kconfig(void)
 {
@@ -776,6 +801,10 @@ static n21_config_t config_from_kconfig(void)
     c.freq.f_min_hz = CONFIG_TEMPER_POWER_F_MIN_HZ;
     c.freq.pan_q_max = CONFIG_TEMPER_POWER_PAN_Q_MAX_X10 * 0.1f;
     c.freq.pan_r_min_ohm = CONFIG_TEMPER_POWER_PAN_R_MIN_MOHM * 1e-3f;
+#if CONFIG_TEMPER_POWER_WALL_SENSOR
+    n21_config_power_s59(&c);
+    c.wall_gain_trim = CONFIG_TEMPER_POWER_WALL_GAIN_PPM * 1e-6f;
+#endif
     /* Commissioned tank ceiling (COMMISSIONING.md "Raising the commissioned tank ceiling"). Out of
      * range leaves the config invalid, so init refuses it. */
     (void)n21_config_set_tank_ceiling(&c, CONFIG_TEMPER_POWER_TANK_CEILING_DA * 0.1f);
@@ -830,6 +859,9 @@ n21_init_t n21_hw_start(bool (*bench_permit)(void))
         .read_status = hw_read_status, .interlock_reset_pulse = hw_interlock_reset_pulse,
         .read_adc1 = hw_read_adc1, .read_ext_adc = hw_read_ext_adc, .read_ct_zc = hw_read_ct_zc,
         .line_zc_edges = hw_line_zc_edges,
+#if CONFIG_TEMPER_POWER_WALL_SENSOR
+        .wall_half = hw_wall_half,
+#endif
 #if CONFIG_TEMPER_POWER_SHADOW_RMS
         .shadow_half = hw_shadow_half,
 #endif

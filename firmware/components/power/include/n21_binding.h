@@ -72,6 +72,7 @@
 #include "n21_pins.h"
 #include "n21_signal.h"
 #include "tank_freq.h"
+#include "wall_current.h"
 #include <stdatomic.h>
 
 typedef enum { N21_MODE_INHIBITED = 0, N21_MODE_BENCH = 1, N21_MODE_COMMISSIONED = 2 } n21_mode_t;
@@ -83,6 +84,8 @@ typedef struct {
     tank_freq_cfg_t freq;      /* loop; freq.f_max_hz is the start and the bench-session frequency */
     uint32_t input_deadtime_ns;/* MCU input non-overlap, 200 ns (DECISIONS 2026-10-03 O07) */
     float max_power_w, inlet_target_a, auxiliary_reserve_w;
+    bool wall_sensor;          /* s59's wall-current sensor is on J14 (n21_config_power_s59) */
+    float wall_gain_trim;      /* 0 => 1.0; bench: wall meter vs reading, one point */
     input_limits_cfg_t limits; /* input_limits_native21(); est_error from the bench */
     n21_analog_cal_t analog;
     uint32_t vbus_error_bound_uv; /* measured 12 dB residual at ADC input, 0 = unknown */
@@ -151,13 +154,17 @@ typedef struct {
      * ADC clock it ran at, and is told the commanded bridge frequency for the next half's clock
      * choice (rms_shadow.h). The result goes into telemetry only; it never reaches a limit or trip. */
     bool (*shadow_half)(void *, uint32_t next_f_hz, float *rms_a, uint32_t *fs_hz);
+    /* Required with cfg.wall_sensor: hands over and clears the sum of the J14 samples since the last call. Called once
+     * per line half in the acquisition context. */
+    void (*wall_half)(void *, wall_sum_t *);
     void *ctx;
 } n21_hw_ops_t;
 
 typedef enum {
     N21_FAULT_NONE = 0, N21_FAULT_HW, N21_FAULT_VBUS_OVERRANGE, N21_FAULT_CT_MON,
     N21_FAULT_TANK_PEAK, N21_FAULT_RMS_CHANNEL, N21_FAULT_TANK_RMS, N21_FAULT_PHASE,
-    N21_FAULT_CT_ZC_STALE, N21_FAULT_PWM
+    N21_FAULT_CT_ZC_STALE, N21_FAULT_PWM,
+    N21_FAULT_WALL_SENSOR     /* s59: missing, wrong idle level, off the scale, or at odds with the estimate */
 } n21_fault_t;
 
 /* Why the current request is held refused (n21_binding.h "Pan refusals"). */
@@ -204,6 +211,8 @@ typedef struct {
     bool shadow_valid;
     float shadow_rms_a;
     uint32_t shadow_fs_hz;
+    float wall_a;              /* s59 wall-current sensor, A RMS over the last line cycle; NAN without a reading */
+    wall_state_t wall_state;
 } n21_telemetry_t;
 
 typedef struct {
@@ -246,6 +255,8 @@ typedef struct {
     uint64_t gate_edge_us;      /* last RUN_EN change */
     atomic_uint_least32_t gate_rises;
     bool half_live;             /* pads live at every sample of the open half */
+    wall_t wall;
+    uint32_t wall_bad_n;        /* consecutive halves without a believable wall reading */
     uint32_t rms_implaus_n;     /* consecutive stuck-low halves (tank_rms_implausible) */
 } n21_binding_t;
 
@@ -253,6 +264,8 @@ n21_config_t n21_config_default(void);
 /* Sets the commissioned tank ceiling (TANK_CEILING_MIN_A..TANK_CEILING_MAX_A) and every trip derived
  * from it. Out of range: false, and the config is made invalid (init refuses it). */
 bool n21_config_set_tank_ceiling(n21_config_t *, float ceiling_a);
+/* Power board s59: wall-current sensor on J14, 15 A held on it, 28 A tank ceiling, 30 deg least lag. */
+void n21_config_power_s59(n21_config_t *);
 n21_init_t n21_binding_init(n21_binding_t *, const n21_config_t *, const n21_hw_ops_t *,
                             power_binding_t *out);
 void n21_acquire_step(n21_binding_t *);

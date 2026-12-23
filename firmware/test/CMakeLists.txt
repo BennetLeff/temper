@@ -545,6 +545,12 @@ target_include_directories(test_input_limits PRIVATE ../components/power/include
 target_link_libraries(test_input_limits m)
 target_compile_options(test_input_limits PRIVATE -UNDEBUG -Wall -Wextra -Werror)
 add_test(NAME input_limits_tests COMMAND test_input_limits)
+# Power board s59's wall-current sensor on the controller's J14.
+add_executable(test_wall_current test_wall_current.c ../components/power/wall_current.c)
+target_include_directories(test_wall_current PRIVATE ../components/power/include)
+target_link_libraries(test_wall_current m)
+target_compile_options(test_wall_current PRIVATE -UNDEBUG -Wall -Wextra -Werror)
+add_test(NAME wall_current_tests COMMAND test_wall_current)
 add_executable(test_burst_scheduler test_burst_scheduler.c ../components/power/burst_scheduler.c)
 target_include_directories(test_burst_scheduler PRIVATE ../components/power/include)
 target_link_libraries(test_burst_scheduler m)
@@ -565,7 +571,7 @@ add_test(NAME prototype_pwm_tests COMMAND test_prototype_pwm)
 # Native-21 hardware binding (integrated SELV controller): pure signal layer plus the binding
 # driven through power_service and the unchanged fullbridge adapter with a fake HAL.
 add_executable(test_n21_binding test_n21_binding.c
-    ../components/power/n21_signal.c ../components/power/n21_binding.c
+    ../components/power/wall_current.c ../components/power/n21_signal.c ../components/power/n21_binding.c
     ../components/power/power_service.c ../components/power/fullbridge_adapter.c
     ../components/power/burst_scheduler.c ../components/power/input_limits.c
     ../components/power/blower_aux.c ../components/power/line_zc.c ../components/power/tank_freq.c)
@@ -697,7 +703,7 @@ add_test(NAME rms_estimator_tests COMMAND test_rms_estimator)
 
 # Bench-only shadow tank RMS (pure computation, lock case, telemetry-only) (evidence: build-evidence/rms-estimator)
 add_executable(test_rms_shadow test_rms_shadow.c
-    ../components/power/rms_shadow.c ../components/power/n21_signal.c ../components/power/n21_binding.c
+    ../components/power/rms_shadow.c ../components/power/wall_current.c ../components/power/n21_signal.c ../components/power/n21_binding.c
     ../components/power/power_service.c ../components/power/fullbridge_adapter.c
     ../components/power/burst_scheduler.c ../components/power/input_limits.c
     ../components/power/blower_aux.c ../components/power/line_zc.c ../components/power/tank_freq.c)

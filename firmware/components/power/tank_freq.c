@@ -53,8 +53,8 @@ bool tank_freq_config_ok(const tank_freq_cfg_t *c)
            c->step_up_hz >= c->step_down_hz && c->step_up_hz <= 2000u &&
            c->fit_sep_hz >= 500u && c->fit_sep_hz <= c->f_max_hz - c->f_min_hz &&
            isfinite(c->f_res_margin) && c->f_res_margin >= 1.05f && c->f_res_margin <= 1.5f &&
-           /* (a) must keep proving 1.05 f_res for Q <= 10: never below 44.3 deg */
-           isfinite(c->zvs_lag_deg) && c->zvs_lag_deg >= 45.0f && c->zvs_lag_deg <= 80.0f &&
+           /* (a) proves 1.05 f_res for Q <= 10 from 44.3 deg; at s59's 30 deg for Q <= 5.9, and (b) above that */
+           isfinite(c->zvs_lag_deg) && c->zvs_lag_deg >= 30.0f && c->zvs_lag_deg <= 80.0f &&
            isfinite(c->fit_lag_max_deg) && c->fit_lag_max_deg >= c->zvs_lag_deg && c->fit_lag_max_deg <= 85.0f &&
            isfinite(c->hyst) && c->hyst >= 0 && c->hyst <= 0.2f &&
            isfinite(c->peak_margin_a) && c->peak_margin_a >= TANK_PEAK_PICKUP_A && c->peak_margin_a <= 10.0f &&

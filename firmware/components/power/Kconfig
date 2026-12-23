@@ -48,13 +48,30 @@ config TEMPER_POWER_CALIBRATED
     depends on TEMPER_POWER_HW_BINDING
     default n
 
+config TEMPER_POWER_WALL_SENSOR
+    bool "Power board s59: wall-current sensor on the controller's J14"
+    depends on TEMPER_POWER_HW_BINDING
+    default n
+    help
+        Raises three limits together: 15 A from the wall held on the sensor (13.5 A on the estimate without it, trip 16.5
+        instead of 15 A), a 28 A tank ceiling (24 A), and a 30 degree least lag (45). The bridge stops within 0.1 s if the
+        sensor is unplugged, shorted, off its scale, or disagrees with the firmware's own estimate. J14 is then not an air
+        temperature input. hardware/cooker-set/bringup.py turns it on. Never for a board without the sensor (s58 and before).
+
+config TEMPER_POWER_WALL_GAIN_PPM
+    int "Wall sensor gain trim, ppm of 1.0 (0 = nominal; one point against a wall meter)"
+    depends on TEMPER_POWER_WALL_SENSOR
+    range 0 1100000
+    default 0
+
 config TEMPER_POWER_TANK_CEILING_DA
     int "Tank RMS ceiling, 0.1 A (175 = 17.5 A default)"
     depends on TEMPER_POWER_HW_BINDING
+    range 100 280 if TEMPER_POWER_WALL_SENSOR
     range 100 240
     default 175
     help
-        The s57 H bank limits the configuration to 24 A. Keep 17.5 A until
+        The s57 H bank limits the configuration to 24 A, s59's two groups to 28 A. On s57, keep 17.5 A until
         board-specific thermal and electrical qualification. The maximum is
         not a release rating. See COMMISSIONING-S57.md. With no pan the
         loop always clamps at or below 17.5 A. The RMS trip, crest guard

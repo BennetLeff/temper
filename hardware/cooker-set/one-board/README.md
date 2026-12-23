@@ -13,7 +13,7 @@
 | Per capacitor | 4.2 A at the trip current | the maker allows 6.16 A; the house limit is 5.2 A |
 | Spare places | one in each group | add one if the coil measures under 85 uH, leave one out of group A if over 91 uH |
 | Coil current, wall limit | 28 A, 15 A by a wall-current sensor | |
-| Lag limit | 30 degrees, now 45 | H2 needs it. **Relaxes a safety margin** |
+| Lag limit | 30 degrees on s59, 45 on older boards | H2 needs it. **Relaxes a safety margin** |
 
 **What it gives (firmware's own loop, ideal sensor):** the reference pan makes 1738 W typically and reaches 1710 W in 96 % of cases; 98 % of modelled pans reach 1200 W.
 **H1 is met on paper except at the edge. H2 is not: about 2 % of pans still miss.** At 45 degrees only 59 % of the simulated pans reach 1200 W; at 40 degrees H1 is already as good as at 30.
@@ -34,12 +34,21 @@
 
 - **How it starts:** at plug-in the bus charges through R147 (4.8 A peak). The 24 V comes up after about 1.5 s and closes K1.
 - **If K1 never closes,** F3 lets R147 have at most 3.2 W, and the first START blows F3. **If the bus is shorted,** F3 sees 15 times its rating. A very short mains dip can leave K1 closed, and the full plug-in surge then comes back; `../inrush.txt` covers that case.
-- **Sensor faults:** unplugged reads 3.3 V, shorted reads 0 V, one broken load resistor reads twice too high. A broken winding reads zero current, so the firmware must also compare it with its own estimate and stop if they disagree. Not written yet.
+- **Sensor faults:** unplugged reads 3.3 V, shorted reads 0 V, one broken load resistor reads twice too high. A broken winding reads zero current, so the firmware must also compare it with its own estimate and stop if they disagree. It does: see below.
 - **The live mains lead goes through T2's hole**, sleeved, into J1 pin 1. The neutral does not.
 - **Safety change for the reviewer:** the two-pole mains relay goes. The thermal cutoffs, in series on J3, instead remove the board's 24 V: the transistors stop and K1 opens, but the board stays connected to the mains.
 - **Gone:** J11, F2, R130, the capacitor board and the wired soft start. The 24 V supply's bench feed, formerly J3.2 and J11.2, becomes J3.2 and J1.2.
 - **Order notes:** T2 must be bought in; JLCPCB had none on 2026-12-23. F3 had 69 there.
 - **The box must change:** the front corner runs to y 190, and the hob's wall is at y 157.
+
+## Firmware (`firmware/components/power/wall_current.c`, tests in `firmware/test`)
+
+- **One switch,** `TEMPER_POWER_WALL_SENSOR`, turns on the sensor and the three raised limits together: 15 A from the wall (13.5 A before), 28 A in the coil (24 A), 30 degrees of lag (45). Without the sensor the firmware refuses all three. It is off by default; `../bringup.py` turns it on.
+- **Trip:** 16.5 A from the wall, was 15 A. It regulates at 15 A on the sensor plus 2 %, so in the test model it settles at 14.2 to 14.6 A on pans the 15 A limits: about 1700 to 1755 W at 120 V. The tests allow no pan past 15.4 A on the way up; the highest printed was 14.8 A.
+- **It stops within about 0.1 s** if the sensor is unplugged, shorted, silent, or at odds with the firmware's own estimate, and at once if it is off its scale. With the sensor unplugged it never starts.
+- **At the full setting only the wall limit decides.** The firmware's own power estimate may read 10 % high and would otherwise hold 1540 W.
+- **First runs stay at 17.5 A** in the coil. `bringup.py` refuses more until the sensor has been compared with a wall meter and the reviewer agrees.
+- Checked only against models on the computer. The real sensor's error, noise and phase are not measured.
 
 ## Cooling (`cooling.txt`, `../heat-1800`)
 
@@ -50,4 +59,4 @@
 
 ## Not covered
 
-Heat from parts in their new places (`copper.txt` is copper only); the coil at 28 A in the box; stock of 14 capacitors per board; a real sensor's error and failure.
+Heat from parts in their new places (`copper.txt` is copper only); the coil at 28 A in the box; stock of 14 capacitors per board; a real sensor's error.

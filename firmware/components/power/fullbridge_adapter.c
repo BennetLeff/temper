@@ -66,7 +66,7 @@ bool fullbridge_init(fullbridge_adapter_t *b, const bridge_config_t *c, const br
     if (!c || !ops || !ops->inhibit || !ops->set_request || !ops->apply_cycle ||
         !c->commissioned || !c->capture_age_us || c->capture_age_us > 1000 ||
         !isfinite(c->max_power_w) || c->max_power_w <= 0 ||
-        !isfinite(c->inlet_target_a) || c->inlet_target_a <= 0 || c->inlet_target_a > 13.5f ||
+        !isfinite(c->inlet_target_a) || c->inlet_target_a <= 0 || c->inlet_target_a > (c->inlet_measured ? 15.0f : 13.5f) ||
         !isfinite(c->auxiliary_reserve_w) || c->auxiliary_reserve_w < 0 ||
         (c->frequency_min_hz && (c->frequency_min_hz < 35000 || c->frequency_min_hz > c->frequency_hz)) ||
         !bridge_plan_cycle(c->timer_hz, c->frequency_hz, c->input_deadtime_ns, 1, &b->cycle))
@@ -128,7 +128,7 @@ bool fullbridge_line_cycle(fullbridge_adapter_t *b, uint32_t now, float v, float
         /* Measured current already includes AUX; never subtract it twice. */
         target = fminf(target, b->conductance_s * b->cfg.inlet_target_a / current);
     }
-    if (current > 15)
+    if (current > (b->cfg.inlet_measured ? 16.5f : 15.0f))
         return fail(b);
     if (target <= b->conductance_s)
         b->conductance_s = target;

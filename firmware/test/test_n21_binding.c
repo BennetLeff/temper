@@ -64,6 +64,10 @@ typedef struct {
     uint32_t bias_rise_us;
     uint64_t gate_rise_us;
     unsigned bias_reads, delays;
+    /* Wall sensor of s59: true wall current from the RLC pan's power; the reading is scaled, unplugged or missing. */
+    double wall_scale, wall_idle_mv, wall_max;
+    bool wall_none;
+    wall_sum_t wall;
 } fake_t;
 static fake_t F;
 static n21_binding_t B;
@@ -284,6 +288,27 @@ static size_t f_edges(void *c, uint64_t *t, bool *lv, size_t max)
     if (!F.line_present) while (F.next_zero + 1000 <= F.now) F.next_zero += 8333;
     return n;
 }
+/* True wall current now: the tank's power over an unsmoothed bus follows the line, 93 % efficient, 0.3 A for the rest. */
+static double wall_true_rms(void)
+{
+    if (!running() || F.model_L <= 0) return 0.3;
+    double lag, i = 0.900316316 * F.vbus_peak / sqrt(2) / model_z(&lag);
+    return i * i * F.model_R / 0.93 / (F.vbus_peak / sqrt(2)) + 0.3;
+}
+static void wall_sample(void)
+{
+    double a = wall_true_rms();
+    if (a > F.wall_max) F.wall_max = a;
+    if (F.wall_none) return;
+    double mv = F.wall_idle_mv + F.wall_scale * 46.2 * a * sqrt(2) * sin(6.283185307179586 * 60e-6 * (double)(F.now - 1003000));
+    wall_sum_add(&F.wall, (float)fmin(fmax(mv, 0), 3100));
+}
+static void f_wall(void *c, wall_sum_t *s)
+{
+    (void)c;
+    *s = F.wall;
+    F.wall = (wall_sum_t){0};
+}
 static bool proof_refused, expire_after_rise;
 static bool f_permit(void) { return !proof_refused && !(expire_after_rise && F.gate); }
 static const n21_hw_ops_t OPS = {
@@ -291,7 +316,7 @@ static const n21_hw_ops_t OPS = {
     .now_us = f_now, .bench_guard = f_guard, .pwm_program = f_program, .pwm_update = f_update, .pwm_outputs = f_outputs,
     .pwm_capture = f_capture, .run_gate = f_gate, .read_status = f_status, .interlock_reset_pulse = f_reset,
     .read_adc1 = f_adc1, .read_ext_adc = f_ext, .read_ct_zc = f_ct_zc, .line_zc_edges = f_edges,
-    .delay_us = f_delay, .read_bias_good = f_bias,
+    .delay_us = f_delay, .read_bias_good = f_bias, .wall_half = f_wall,
 };
 
 /* Blower-schedule allowance handed to the binding every 100 ms by run_ms() (thermal_io.c does it
@@ -317,6 +342,8 @@ static void fake_reset(bool with_gate)
     F.ct_scale = F.rms_gain = 1.0f;
     F.bias_fitted = F.bias_ok = true;
     F.bias_rise_us = 530;
+    F.wall_scale = 1;
+    F.wall_idle_mv = 1540;
 }
 static n21_hw_ops_t ops(void)
 {
@@ -341,6 +368,7 @@ static void run_ms(unsigned ms)
 {
     for (unsigned k = 0; k < ms * 8; k++) {   /* 125 us steps */
         F.now += 125;
+        wall_sample();
         if (isfinite(G_aux) && F.now % 100000 == 0) (void)n21_set_aux_allowance(&B, G_aux);
         if (F.acquiring && F.now % 625 == 0) n21_acquire_step(&B);
         if (F.now % 10000 == 0) power_service_tick();
@@ -355,6 +383,7 @@ static void f_delay(void *c, uint32_t us)
     uint64_t end = F.now + us;
     while (F.now < end) {
         F.now += 125;
+        wall_sample();
         if (F.acquiring && F.now % 625 == 0) n21_acquire_step(&B);
     }
 }
@@ -1128,9 +1157,10 @@ static void test_tank_ceiling_config(void)
     c.tank_crest_guard_a = 27;                      /* > 1.5 x 17.5 A = 26.25 A */
     assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_ERROR);
     c = commissioned_cfg();
-    assert(!n21_config_set_tank_ceiling(&c, 24.01f));
-    assert(!n21_config_set_tank_ceiling(&c, 26));
-    assert(!n21_config_set_tank_ceiling(&c, 28));
+    assert(!n21_config_set_tank_ceiling(&c, 28.01f));
+    assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_ERROR);
+    c = commissioned_cfg();
+    assert(n21_config_set_tank_ceiling(&c, 24.1f)); /* a board without s59's sensor stops at 24 A */
     assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_ERROR);
     c = commissioned_cfg();
     c.limits.tank_limit_a = 28;                     /* bypassing the setter is refused too */
@@ -1232,7 +1262,7 @@ static void test_thermal_tank_limit_live(void)
     assert(t.ceiling_eff_a == TANK_CEILING_DEFAULT_A && worst <= TANK_CEILING_DEFAULT_A * 1.005f &&
            worst > TANK_CEILING_DEFAULT_A - 3);
     /* Reject a stale high clamp without cancelling the active derating. */
-    assert(!n21_set_thermal_tank_limit(&B, true, 26.0f));
+    assert(!n21_set_thermal_tank_limit(&B, true, 28.1f));
     assert(B.thermal_limited && B.thermal_limit_a == TANK_CEILING_DEFAULT_A);
     assert(n21_set_thermal_tank_limit(&B, true, 24.0f));
     run_ms(200);
@@ -2227,8 +2257,194 @@ static void test_bench_guard(void)
     tests++;
 }
 
+/* ============================================================ power board s59 */
+static n21_config_t s59_cfg(void)
+{
+    n21_config_t c = commissioned_cfg();
+    c.freq.f_max_hz = 60000;
+    n21_config_power_s59(&c);
+    return c;
+}
+/* s59's coil and capacitors with the reference pan at its strongest: 88 uH, 7+7 x 100 nF. */
+static void s59_pan(double ohm) { F.model_L = 60e-6; F.model_C = 0.35e-6; F.model_R = ohm; }
+
+static void test_s59_limits(void)
+{
+    n21_config_t c = s59_cfg();
+    assert(c.wall_sensor && c.inlet_target_a == 15.0f && c.limits.tank_limit_a == 28.0f && c.freq.zvs_lag_deg == 30.0f);
+    assert(NEAR(c.tank_rms_trip_a, 29.4, 1e-3));
+    power_binding_t pb;
+    fake_reset(true);
+    n21_hw_ops_t o = ops();
+    assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_BIND && pb.config.inlet_measured);
+    o.wall_half = NULL;                                          /* sensor claimed, no input */
+    assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_ERROR);
+    o = ops();
+    c.inlet_target_a = 15.01f;
+    assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_ERROR);
+    /* None of the three without the sensor. */
+    c = s59_cfg(); c.wall_sensor = false; c.inlet_target_a = 13.5f; c.freq.zvs_lag_deg = 45;
+    assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_ERROR); /* 28 A */
+    assert(n21_config_set_tank_ceiling(&c, 24) && n21_binding_init(&B, &c, &o, &pb) == N21_INIT_BIND);
+    assert(!pb.config.inlet_measured);
+    c.freq.zvs_lag_deg = 30;
+    assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_ERROR);
+    c.freq.zvs_lag_deg = 45; c.inlet_target_a = 15;
+    assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_ERROR);
+    tests++;
+}
+static void run_s59(double ohm, n21_telemetry_t *t)
+{
+    fake_reset(true);
+    s59_pan(ohm);
+    assert(bind_commissioned(s59_cfg()));
+    run_ms(200);
+    power_set_level(100);
+    run_ms(4000);
+    n21_telemetry(&B, t);
+}
+/* Mean true and read wall current over 3 s: once a second the loop probes one step upwards. */
+static void wall_means(double *truth, double *read)
+{
+    *truth = *read = 0;
+    for (int k = 0; k < 300; k++) {
+        n21_telemetry_t t;
+        run_ms(10);
+        n21_telemetry(&B, &t);
+        assert(t.fault == N21_FAULT_NONE && t.wall_state == WALL_OK);
+        *truth += wall_true_rms() / 300;
+        *read += t.wall_a / 300;
+    }
+}
+/* The loop holds the sensor's 15 A, not the estimate's: nearly the whole outlet, never past the trip. */
+static void test_s59_holds_15_a(void)
+{
+    n21_telemetry_t t;
+    run_s59(3.6, &t);
+    double truth, read;
+    wall_means(&truth, &read);
+    assert(F.gate && test_pwm_generation());
+    assert(NEAR(read, truth, 0.15) && truth > 14.25 /* H1: 1710 W */ && F.wall_max < 15.3);
+    assert(t.last_half.est.tank_rms_a < 28);
+    tests++;
+}
+/* The reading averages a whole line cycle, so it trails the loop's steps: no pan may pass 15 A by more than 0.4 A meanwhile. */
+static void test_s59_no_overshoot(void)
+{
+    for (double ohm = 1.6; ohm < 8.1; ohm += 0.2) {
+        n21_telemetry_t t;
+        run_s59(ohm, &t);
+        if (F.wall_max > 15.4) printf("  %.1f ohm: %.2f A\n", ohm, F.wall_max);
+        assert(F.gate && t.fault == N21_FAULT_NONE && F.wall_max <= 15.4);
+    }
+    tests++;
+}
+/* Full power is set by the sensor's 15 A. An estimate that reads 10 % high must not hold it lower; a lower setting still
+ * follows the estimate. */
+static void test_s59_full_power_ignores_estimate(void)
+{
+    n21_telemetry_t t;
+    fake_reset(true);
+    s59_pan(3.6);
+    F.rms_gain = 1.08f;
+    assert(bind_commissioned(s59_cfg()));
+    run_ms(200);
+    power_set_level(100);
+    run_ms(4000);
+    double truth, read;
+    wall_means(&truth, &read);
+    assert(F.gate && truth > 14.25 /* H1: 1710 W */ && F.wall_max < 15.4);
+    power_set_level(50);
+    run_ms(2000);
+    n21_telemetry(&B, &t);
+    assert(t.fault == N21_FAULT_NONE && t.last_half.est.p_in_w < 900 * 1.07f && t.last_half.est.p_in_w > 900 * 0.85f);
+    tests++;
+}
+static void sensor_breaks(double scale, double idle, bool none)
+{
+    n21_telemetry_t t;
+    run_s59(3.6, &t);
+    assert(F.gate && t.fault == N21_FAULT_NONE);
+    F.wall_scale = scale; F.wall_idle_mv = idle; F.wall_none = none;
+    F.wall_max = 0;
+    run_ms(200);
+    n21_telemetry(&B, &t);
+    assert(t.fault == N21_FAULT_WALL_SENSOR && inhibited() && !test_pwm_generation());
+    assert(F.wall_max < 16.5);                                   /* never past the trip on the way */
+}
+static void test_s59_sensor_faults_while_running(void)
+{
+    sensor_breaks(0, 1540, false);                               /* broken winding */
+    sensor_breaks(0, 3100, false);                               /* unplugged */
+    sensor_breaks(0, 0, false);                                  /* shorted */
+    sensor_breaks(1, 1540, true);                                /* no samples */
+    /* One load resistor open doubles the reading: over the trip, stopped by it or by the cross-check. */
+    n21_telemetry_t t;
+    run_s59(3.6, &t);
+    F.wall_scale = 2;
+    run_ms(50);                                                  /* half the cross-check's time */
+    assert(inhibited());
+    tests++;
+}
+/* A plug-in without the sensor never starts. */
+static void test_s59_unplugged_at_start(void)
+{
+    fake_reset(true);
+    s59_pan(3.6);
+    F.wall_idle_mv = 3100;
+    assert(bind_commissioned(s59_cfg()));
+    run_ms(500);
+    power_set_level(100);
+    run_ms(500);
+    n21_telemetry_t t;
+    n21_telemetry(&B, &t);
+    assert(t.fault == N21_FAULT_WALL_SENSOR && inhibited() && F.gate_on_calls == 0);
+    assert(!strcmp(n21_fault_name(N21_FAULT_WALL_SENSOR), "wall sensor"));
+    tests++;
+}
+/* The filter capacitors' plug-in surge clips the sensor for a moment: no fault. */
+static void test_s59_surge_at_idle(void)
+{
+    fake_reset(true);
+    s59_pan(3.6);
+    assert(bind_commissioned(s59_cfg()));
+    run_ms(100);
+    F.wall_scale = 200;
+    run_ms(30);
+    F.wall_scale = 1;
+    run_ms(100);
+    power_set_level(100);
+    run_ms(1000);
+    n21_telemetry_t t;
+    n21_telemetry(&B, &t);
+    assert(F.gate && t.fault == N21_FAULT_NONE);
+    tests++;
+}
+/* A board without the sensor never looks at it. */
+static void test_no_sensor_ignored(void)
+{
+    fake_reset(true);
+    model_pan();
+    F.wall_idle_mv = 3100;
+    assert(bind_commissioned(loop_cfg(24)));
+    run_ms(100);
+    power_set_level(100);
+    run_ms(1000);
+    n21_telemetry_t t;
+    n21_telemetry(&B, &t);
+    assert(F.gate && t.fault == N21_FAULT_NONE && t.wall_state == WALL_NO_DATA && isnan(t.wall_a));
+    tests++;
+}
 int main(void)
 {
+    test_s59_limits();
+    test_s59_holds_15_a();
+    test_s59_no_overshoot();
+    test_s59_full_power_ignores_estimate();
+    test_s59_sensor_faults_while_running();
+    test_s59_unplugged_at_start();
+    test_s59_surge_at_idle();
+    test_no_sensor_ignored();
     test_hardware_capture_clock();
     test_bench_guard();
     test_bench_proof();

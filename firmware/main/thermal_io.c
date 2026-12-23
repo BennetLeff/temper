@@ -129,7 +129,12 @@ float read_coil_temperature_status(bool *below_range)
  * "no bay reading", which a consumer must treat as a hot bay. */
 bool read_bay_temperature(float *temp_c)
 {
+#if CONFIG_TEMPER_POWER_WALL_SENSOR
+    *temp_c = NAN; /* s59: J14 carries the wall-current sensor */
+    return false;
+#else
     return read_ntc(IDX_BAY, &THERMAL_NTC_BAY, false, temp_c, NULL);
+#endif
 }
 
 float read_heatsink_temperature(void) { return read_heatsink_temperature_status(NULL); }
