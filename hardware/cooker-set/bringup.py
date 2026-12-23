@@ -36,10 +36,11 @@ BENCH_BY = {
 }
 COOK_BY = {
     "mains_bound_uv": "the reviewer's bus error bound for mains, uV: at least D1's, with temperature and drift added",
-    "f_max_hz": "F1: start frequency from the resonance map, Hz", "vsw_delay_ns": "F1: PWM to switch-node delay, ns",
+    "vsw_delay_ns": "F1: PWM to switch-node delay, ns",
     "ct_zc_delay_ns": "F1: current zero to CT_ZC delay, ns",
     "reviewer_mains": "the reviewer's name, once they release limited mains",
 }
+EXTRA = {"f_max_hz": "F1, bench image only: start frequency if the resonance map asks for another than 50000, Hz"}
 RANGE = {"coil_max_c": (80, 130), "ct_zero_mv": (1550, 1750), "meter_error_v": (0.001, 5), "trips_ok": (1, 1), "f_max_hz": (35000, 60000), "mains_bound_uv": (1, MAX_BOUND_UV),
          "vsw_delay_ns": (0, 2000), "ct_zc_delay_ns": (-2000, 2000), "ct_zc_inverted": (0, 1),
          "rms_true_a": (5, 30), "rms_read_a": (5, 30)}
@@ -115,7 +116,7 @@ def settings(image, r):
     lines += [f"TEMPER_POWER_MODE_{'BENCH' if image == 'bench' else 'COMMISSIONED'}=y", f"TEMPER_POWER_RMS_GAIN_PPM={rms}",
               f"TEMPER_POWER_CT_MON_ZERO_MV={round(r['ct_zero_mv'])}", f"TEMPER_POWER_VBUS_OFFSET_UV={offset}",
               f"TEMPER_POWER_VBUS_GAIN_PPM={gain}", f"TEMPER_POWER_VBUS_ERROR_BOUND_UV={bound}",
-              "TEMPER_POWER_VBUS_TRIPS_VERIFIED=y", "TEMPER_POWER_CT_ZC_INVERTED=" + ("y" if r["ct_zc_inverted"] else "n"), f"TEMPER_POWER_F_MAX_HZ={int(r.get('f_max_hz', 50000))}"]
+              "TEMPER_POWER_VBUS_TRIPS_VERIFIED=y", "TEMPER_POWER_CT_ZC_INVERTED=" + ("y" if r["ct_zc_inverted"] else "n"), "TEMPER_POWER_F_MAX_HZ=" + ("60000" if image == "cook" else str(int(r.get("f_max_hz", 50000))))]   # cook: every tank check starts at 60 kHz; from 50, 5 to 22 % of pans trip at once
     if image == "cook":
         lines += ["TEMPER_POWER_CALIBRATED=y", f"TEMPER_POWER_VSW_DELAY_NS={int(r['vsw_delay_ns'])}",
                   f"TEMPER_POWER_CT_ZC_DELAY_NS={int(r['ct_zc_delay_ns'])}"]
@@ -213,7 +214,7 @@ def watch(port):
 
 def show():
     r = load()
-    for title, names in (("For the bench image", BENCH_BY), ("For the cook image, as well", COOK_BY)):
+    for title, names in (("For the bench image", BENCH_BY), ("For the cook image, as well", COOK_BY), ("Optional", EXTRA)):
         print(title)
         for n, what in names.items():
             print(f"  {n:<16} {str(r.get(n, '-')):<12} {what}")
@@ -223,7 +224,7 @@ def show():
 
 
 def put(name, value):
-    if name not in {**BENCH_BY, **COOK_BY}:
+    if name not in {**BENCH_BY, **COOK_BY, **EXTRA}:
         stop("unknown name; see `show`")
     r = load()
     if not name.startswith("reviewer"):

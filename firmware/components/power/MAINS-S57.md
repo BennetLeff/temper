@@ -10,7 +10,7 @@ the 17.5 A ceiling. It releases nothing else; 1200 W needs the 24 A steps in COM
 |---|---|---|
 | 1 | BENCH-S57 A to F passed, with the readings in `hardware/cooker-set/bringup.json` | |
 | 2 | The bus error bound for mains (`mains_bound_uv`), with temperature and drift added to D1's | |
-| 3 | Whether the 70 to 115 A trip test is needed first | |
+| 3 | The hardware trip test at 160 A or more has passed (recommended as required: `OPEN.md` R2) | |
 | 4 | The rows R0 to R11 in `hardware/cooker-set/OPEN.md` | |
 | 5 | The soft start (`hardware/cooker-set/soft-start`), the capacitor board, covers, earth, fuse, stop switch, coil sensor insulation, as built | |
 | 6 | Which COMMISSIONING.md items may stay open for this use: the inlet estimator error (7), endurance (8), the per-pan loop (9a) and the physical fault injections (9) | |
@@ -44,7 +44,8 @@ Do not rely on `diag power` for this: the controller goes off with the same swit
 The firmware needs 100 to 140 V. Below that it waits and says so; once armed, leaving that range trips it until a power cycle.
 So bypass the lamp and set 120 V **before** the controller's first arming.
 
-1. **Empty glass.** Press START. It must stop by itself within about 2 seconds and report no pan. Meter: no sustained power.
+0. **Iron or magnetic steel pans only. Never aluminium or copper, at any step:** about 160 A at the first cycles, with only the hardware trip to save the transistors.
+1. **Empty glass.** Press START. It must stop by itself within about 4 seconds and report no pan. Meter: no sustained power.
 2. **Pan with 1 litre.** Press START, let it run 10 seconds, press STOP. Tank current 17.5 A or less, inlet 13.5 A or less, no fault.
    A trip at once: read `diag power`. A current-direction trip means C1 of BENCH-S57 was wrong; stop.
 3. **Each stop, once, while heating:** STOP; lift the pan; lift the knob; open the coil fan's tach switch; open the

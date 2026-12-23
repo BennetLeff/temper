@@ -3,7 +3,7 @@
 Parts are copied from the s57 power board, so the lands are the ones checked there. FEED (from the power board's J2) is the
 top copper, COIL (to the coil) the bottom copper, both full width. R1 to R2 drain the capacitors after a stop.
 """
-import sys
+import math, sys
 from pathlib import Path
 import pcbnew as p
 
@@ -88,7 +88,7 @@ def pour(net, layer, pts, prio, relief):
         o.Append(V(*q))
     z.SetLocalClearance(p.FromMM(2)); z.SetMinThickness(p.FromMM(0.5))
     z.SetPadConnection(p.ZONE_CONNECTION_THERMAL if relief else p.ZONE_CONNECTION_FULL)
-    z.SetThermalReliefGap(p.FromMM(0.5)); z.SetThermalReliefSpokeWidth(p.FromMM(2))
+    z.SetThermalReliefGap(p.FromMM(0.8)); z.SetThermalReliefSpokeWidth(p.FromMM(0.8))
     b.Add(z)
 
 
@@ -109,6 +109,27 @@ for i, (x, y) in enumerate(((6.5, 101.5), (106, 101.5), (6.5, 5), (105.5, 5))):
     f = p.FOOTPRINT(fp)
     f.SetReference(f"H{i + 1}"); f.Reference().SetVisible(False); f.SetPosition(V(x, y)); f.SetExcludedFromBOM(True); f.SetExcludedFromPosFiles(True)
     b.Add(f)
+
+
+def keepout(x, y, d, layers):
+    """No poured copper within d/2 of a hole that takes a screw."""
+    z = p.ZONE(b)
+    z.SetIsRuleArea(True); z.SetDoNotAllowZoneFills(True)
+    for no in (z.SetDoNotAllowTracks, z.SetDoNotAllowVias, z.SetDoNotAllowPads, z.SetDoNotAllowFootprints):
+        no(False)
+    ls = p.LSET()
+    for l in layers:
+        ls.AddLayer(l)
+    z.SetLayerSet(ls)
+    o = z.Outline(); o.NewOutline()
+    for k in range(48):
+        o.Append(V(x + d / 2 * math.cos(k * math.pi / 24), y + d / 2 * math.sin(k * math.pi / 24)))
+    b.Add(z)
+
+
+for x, y in ((6.5, 101.5), (106, 101.5), (6.5, 5), (105.5, 5)):
+    keepout(x, y, 10.0, (p.F_Cu, p.B_Cu))       # under the nylon washers
+keepout(22, TY, 9.5, (p.B_Cu,))                 # J1's spigot and screw are FEED; the bottom is COIL
 for s, x, y, z in (("TO POWER BOARD J2", 24, 104, 1.3), ("TO COIL", 72.5, 97, 1.3), ("DANGER: 850 V PEAK.  NYLON SCREWS ONLY", 40, 5, 1.3), ("COOKER CAPACITOR BOARD\nREV A  2026-12", 85, 5, 1.0)):
     t = p.PCB_TEXT(b)
     t.SetText(s); t.SetPosition(V(x, y)); t.SetLayer(p.F_SilkS); t.SetTextSize(V(z, z)); t.SetTextThickness(p.FromMM(0.2))
@@ -117,4 +138,22 @@ assert p.SaveBoard(str(out), b)
 b2 = p.LoadBoard(str(out))   # the filler applies the hole rules only on a loaded board
 p.ZONE_FILLER(b2).Fill(b2.Zones())
 assert p.SaveBoard(str(out), b2)
+STACK = '''(stackup
+			(layer "F.SilkS" (type "Top Silk Screen"))
+			(layer "F.Paste" (type "Top Solder Paste"))
+			(layer "F.Mask" (type "Top Solder Mask") (thickness 0.01))
+			(layer "F.Cu" (type "copper") (thickness 0.07))
+			(layer "dielectric 1" (type "core") (thickness 1.44) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
+			(layer "B.Cu" (type "copper") (thickness 0.07))
+			(layer "B.Mask" (type "Bottom Solder Mask") (thickness 0.01))
+			(layer "B.Paste" (type "Bottom Solder Paste"))
+			(layer "B.SilkS" (type "Bottom Silk Screen"))
+			(copper_finish "ENIG")
+			(dielectric_constraints no)
+		)'''                                     # 2 oz copper, so the Gerber job file says so; pcbnew's Python cannot set it
+s = out.read_text()
+assert s.count("(setup") == 1 and "(stackup" not in s
+out.write_text(s.replace("(setup", "(setup\n\t\t" + STACK, 1))
+b3 = p.LoadBoard(str(out))
+assert b3 and p.SaveBoard(str(out), b3)
 print("written", len(b.GetFootprints()), "parts")

@@ -138,7 +138,7 @@ The table is what it sets, for checking or doing it by hand in a local `sdkconfi
 |---|---|---|
 | `TEMPER_POWER_HW_BINDING` | y (the default is off) | y |
 | Mode | INHIBITED | BENCH |
-| `TEMPER_POWER_F_MAX_HZ` | default | 50000; F1's resonance map changes it |
+| `TEMPER_POWER_F_MAX_HZ` | default | 50000, for this low-voltage build only; F1's resonance map may change it. The cook image always starts at 60000 |
 | `TEMPER_POWER_RMS_GAIN_PPM` | 0 | from B4 |
 | `TEMPER_POWER_CT_MON_ZERO_MV` | 0 | from C6 |
 | `TEMPER_POWER_VBUS_OFFSET_UV`, `TEMPER_POWER_VBUS_GAIN_PPM` | 0 | from D1 |

@@ -1,5 +1,8 @@
 #include "tank_freq.h"
 #include <math.h>
+#ifdef ESP_PLATFORM
+#include "sdkconfig.h"
+#endif
 
 #define TWO_PI 6.28318530718f
 #define DEG 0.0174532925f
@@ -20,7 +23,13 @@ tank_freq_cfg_t tank_freq_default(void)
 {
     return (tank_freq_cfg_t){
         .f_min_hz = 35000u, .f_max_hz = 60000u,
+#if CONFIG_TEMPER_BENCH_COOKER
+        /* The 0.375 uF tank moves up to 7.4 % in current per 250 Hz, more than the 5 % RMS trip margin: with 1.5 to 2 % line
+         * noise that trips two to seven times as many pans as 125 Hz does (pre-mortem, 2026-12-23). */
+        .step_down_hz = 125u,  /* 60 -> 35 kHz in 200 halves (~1.7 s) */
+#else
         .step_down_hz = 250u,  /* 60 -> 35 kHz in 100 halves (~0.83 s) */
+#endif
         .step_up_hz = 1000u,
         .fit_sep_hz = 2000u,
         .f_res_margin = 1.05f, .zvs_lag_deg = 45.0f, .fit_lag_max_deg = 80.0f,

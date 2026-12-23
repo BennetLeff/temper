@@ -28,7 +28,8 @@ All expected values are calculated. Write down what you measure. Nothing here is
 |---|---|---|
 | Notches | 208 full | all |
 | Inductance, no pan, 10 to 100 kHz | 89.9 µH | **85 to 96** |
-| With the cast-iron pan, near 40 kHz | 50 (43 to 67) | 41.5 or more, and 0.47 to 0.77 of the no-pan reading |
+| With the cast-iron pan, at 100 kHz (the DE-5000 cannot read near 40) | below its 40 kHz value, which should be about 50 µH (43 to 67) | 41.5 or more at 100 kHz passes. Lower: measure near 40 kHz by resonance with a known capacitor before rejecting |
+| With the pan ÷ no pan, both at 100 kHz | about 0.5 | 0.4 to 0.77; outside that, measure near 40 kHz |
 | DC resistance, four-wire, 25 °C | 92 mΩ | 100 or less |
 | AC resistance at 40 kHz, ring-down | about 96 mΩ | 193 or less |
 | Winding to bars, 500 V DC | | 100 MΩ or more |
@@ -39,7 +40,7 @@ All expected values are calculated. Write down what you measure. Nothing here is
 |---|---|
 | Far low, and resistance reads high at 40 kHz | Suspect two turns shorted. Find it; do not use the coil |
 | About 7 or 9 low | Suspect a missed inner or outer turn, or a missing or cracked bar |
-| 81 to 85 | Keep the coil and the 15 capacitors: about 60 W less at the top limit, and 1 pan in 10 may not be seen (`../tank/loop_check.txt`) |
+| 81 to 85 | Keep the coil and the 15 capacitors: almost the same power, and 1 pan in 25 may not be seen (`../tank/loop_check.txt`) |
 | 85 to 96 | Nothing: 15 parts |
 | Over 96 | Unwind half a turn from the outside (-4.4 µH) and measure again |
 | Under 81 | Do not use it. No more turns fit; check the bars, then ask for a new design |

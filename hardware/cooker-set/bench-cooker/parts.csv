@@ -60,10 +60,10 @@ M05,mains,Lamp limiter with bypass,,1,20,40,estimate,,,
 M06,mains,Power analyser,,1,800,6000,estimate,,Rent or borrow,
 W03,coil,Printed jig and practice former,../coil/print,1,8,15,estimate,,own printer,0.4 kg PLA or PETG
 W04,coil,Winding jig hardware and practice wire,../coil/ORDER.md first list,1,65,100,estimate,,,Shelf board; rod; pipe; felt; nylon bolts; tape; scale; 13 m practice wire
-K01,cooker,Relay 25 A two-pole 100/120 V AC coil,Omron G7L-2A-TUB-CB-AC100/120,2,25,45,estimate,,,Soft start and mains cut-off
-K02,cooker,Resistor 33 ohm 50 W metal-cased,Vishay RH050 series,1,6,15,estimate,,,Confirm the value is stocked
-K03,cooker,Fuse 1 A slow 250 V with holder; fuse holder 20 A,,1,8,20,estimate,,,F2 and F of ../soft-start
-K04,cooker,Thermostat normally closed 250 V self-resetting,,2,5,15,estimate,,,Heatsink and coil; temperatures not chosen
+K01,cooker,Relay 25 A two-pole 100/120 V AC coil,Omron G7L-2A-TUB-CB-AC100/120,2,17,25,estimate,,DigiKey,$16.83 and about 630 in stock seen in search results only. Soft start and mains cut-off
+K02,cooker,Resistor 33 ohm 50 W metal-cased,Vishay RH05033R00FE02,1,8,20,estimate,,element14,$8.19 and 50 in stock (Singapore) seen in search results only; DigiKey stock not seen
+K03,cooker,Fuse 1 A fast 250 V with holder; 20 A fuse and holder,,1,8,20,estimate,,,F2 and F of ../soft-start
+K04,cooker,Thermostat normally closed 250 V self-resetting,,2,5,15,estimate,,,Heatsink and hob air outlet; never on the coil; temperatures not chosen
 E01,box,"Glass: induction range top, 11 x 10.8 in, undrilled",Vollrath 59500P5-1,2,50.49,50.49,read,2026-12-23,https://www.webstaurantstore.com/vollrath-59500p5-1-mirage-pro-ceramic-glass/92259500P51.html,"One spare. Not stocked in the seller's own warehouse; may not be cancellable. Parts Town: $66.00 and out of stock, read live"
 E02,box,Mica sheet 23 x 39 in x 0.020 in,McMaster 85955K25,1,40,40,estimate,,https://www.mcmaster.com/products/phlogopite-mica-film/,"Part, size, 508 V/mil and 1275 F read live; price not shown. Cut one 285 x 280 piece per build"
 E03,box,G10/FR4 plate 12 x 24 x 1/8 in,Rock West G10-125-1224,1,59.99,59.99,read,2026-12-23,https://www.rockwestcomposites.com/g10-125-1224.html,"Jet plate 290 x 290 and four seat strips 290 x 36.4. 140 C continuous, 94V-0. Holiday shipping pause 24 Dec to 4 Jan"
@@ -78,3 +78,7 @@ E13,box,Mains inlet C20 with screw flange,IO Audio IO-C20SP-63,1,2.53,2.53,read,
 E14,box,Mains cord C19 to 5-15 plug 14 AWG 15 A,,1,20,20,estimate,,,
 E15,box,Printed parts: six grilles with 3 mm slots; fan hood; drill guides,own printer,1,15,15,estimate,,,Flame-retardant or PC filament for anything in the tall bay or hob; no PLA
 E16,box,"Nylon M3 screws and nuts, standoffs 10 and 15 mm; dowels; wood glue; brass wood screws",,1,30,30,estimate,,,No metal within 158 mm of the coil axis
+K05,cooker,Quick-connect terminals 6.35 mm insulated for 14 and 18 AWG; piggyback type for K2's coil,,1,10,20,estimate,,,The relays have tab terminals only
+K06,cooker,Aluminium plate 100 x 100 x 2 mm for R1; M3 screws; earth lug,,1,5,12,estimate,,,Earthed
+K07,cooker,Nylon M4 standoffs 10 mm or more with nylon screws,,4,1,2,estimate,,,Capacitor board
+T10,tools,Ratchet crimper for insulated 6.35 mm and M4 ring terminals,,1,25,45,estimate,,,T01 does signal contacts only

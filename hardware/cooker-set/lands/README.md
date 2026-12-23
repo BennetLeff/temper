@@ -16,7 +16,7 @@ A renamed net fails its "pins and nets" line: look at the pins again, then updat
 ## Result on s57 (2026-12-23): exit 1, do not order
 
 446 footprints: 374 parts and 72 test points, fiducials and mounting holes. All 374 parts have lines; 0 coverage gaps; 1312 measurements.
-**367 parts fit, 2 misfit, 3 marginal, 2 unverified.** The self-test passes: it catches moved pads, shrunken holes, a reversed
+**369 parts fit, 2 misfit, 3 marginal.** (On s58 all 374 fit.) The self-test passes: it catches moved pads, shrunken holes, a reversed
 capacitor, overlapping bodies, a missing line and an unopened drawing, and it accepts L1 at 19.5 mm with 3.0 mm holes.
 
 | | Part | On the board | On the drawing | Fix |
@@ -26,13 +26,13 @@ capacitor, overlapping bodies, a missing line and an unopened drawing, and it ac
 | **Marginal** | PS2 MPM-20-24 | holes 1.5 | pin 1.04, pitches ±0.5: needs 1.83 | **1.9** |
 | **Marginal** | J1 Phoenix 1714971 | holes 1.3 | pin 0.9 square: needs 1.36 | **1.5** |
 | **Marginal** | J6 Phoenix 1704004 | holes 1.4, 15.24 apart | pin 1.1 x 0.8, 15.2 apart: needs 1.48 | **1.6** |
-| **Unverified** | J2, J5 Würth 7466004R | hole 5.2, land 8.5 | drawing not opened: the maker's site refuses downloads | open it in a browser, check 5.2 / 8.5, then enter page and hash |
 
-J2 and J5 are probably right: the 4 mm high version of the same part (746600430R), which I did open, has the same land.
+J2 and J5 (Würth 7466004R) were opened later the same day: hole 5.2 and land 8.5, as on the board.
 [FIRST-ANSWERS.md](FIRST-ANSWERS.md) explains the hole sizes and the 16 V capacitor. 16SVPK220M already has lines, so it passes once it is in the BOM.
 
 ## Fits, but know this
 
+- **R130, D3, D17:** `check.py` does not measure lead forming. R130 stands upright and its return lead needs 28 to 31 mm, more than a taped part gives; D3 and D17 bend within about 1.1 mm of the body. In `../power-s58/ORDER.md`.
 - **J3, J11:** the 1.14 mm square post clears the smallest 1.7 mm hole by 0.01 mm. 1.7 is inside JST's range (1.65 +0.1/-0). JST offers the version with two posts in three places by a note, not a drawing.
 - **Q2, Q3, Q5, Q6:** 1.8 mm holes take the largest lead. The drawing also lets each lead sit 0.25 mm off; I left that out because the leads are long and bend.
 - **D3, D17:** the bends start about 0.5 mm from the body. Use a jig.

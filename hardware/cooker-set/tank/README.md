@@ -11,19 +11,22 @@ Decided 2026-12-23. **Every figure is calculated. No coil, pan or capacitor boar
 
 ## What it should give, at the wall on 120 V
 
-From `loop_check.txt`, which runs the firmware's own control loop. Two sets of pans, because they disagree by up to a factor of two and neither was measured.
+From `loop_check.txt`, which runs the firmware's own control loop on what the firmware would measure. Two sets of pans, because they disagree by up to a factor of two and neither was measured.
 
 | Current limit, lag | Published pans: median, share at 1200 W or more | Simulated pans: the same |
 |---|---|---|
-| today's R1 and board bank, 17.5 A, 45° | 719 W, 0 % | 1113 W, 27 % |
-| chosen, 17.5 A, 45° | 813 W, 1 % | 1185 W, 46 % |
-| chosen, 22 A, 45° | 1220 W, 53 % | 1425 W, 74 % |
-| **chosen, 24 A, 45°** | **1409 W, 77 %** | **1432 W, 74 %** |
-| chosen, 24 A, 35° | 1409 W, 77 % | 1449 W, 98 % |
+| today's R1 and board bank, 17.5 A, 45° | 727 W, 0 % | 1089 W, 17 % |
+| chosen, 17.5 A, 45° | 815 W, 1 % | 1079 W, 35 % |
+| chosen, 22 A, 45° | 1228 W, 54 % | 1328 W, 62 % |
+| **chosen, 24 A, 45°** | **1336 W, 77 %** | **1330 W, 62 %** |
+| chosen, 24 A, 35° | 1336 W, 77 % | 1345 W, 89 % |
 
-So 1200 W is reached with most pans at 24 A, not with all. The least responsive tenth of pans still get about 0.9 to 1.05 kW.
-**The ceiling is 1474 W** while the inlet current is only estimated (13.5 A with 10 % allowance). Measuring the inlet current would lift it to about 1756 W.
-A true 1800 W is the whole of a 15 A outlet at 120 V, so it needs a 20 A inlet and circuit.
+So 1200 W is reached with about 60 to 80 % of pans at 24 A. The least responsive tenth get about 0.75 to 1.1 kW.
+**The most any pan takes is about 1370 W**, because the firmware only estimates the inlet current, reads its own power a little high, and must keep the cord under 13.5 A.
+Measuring the inlet current would lift that to roughly 1.6 to 1.75 kW. A true 1800 W is the whole of a 15 A outlet at 120 V, so it needs a 20 A inlet and circuit.
+
+*Corrected the same day.* The first version fed the loop ideal values and gave 1409 to 1432 W and a 1474 W ceiling. A pre-mortem found that, and that the firmware
+reserved inlet current for a 32 W blower this cooker does not have (`blower_aux.c`, now 0.49 A with `TEMPER_BENCH_COOKER` instead of 0.89 A).
 
 ## Why this arrangement
 
@@ -40,7 +43,7 @@ A true 1800 W is the whole of a 15 A outlet at 120 V, so it needs a 20 A inlet a
 | Heat in the winding | up to 105 W (55 W at 17.5 A, 89 W at 22 A), against 91 to 107 W used for the enclosure's airflow |
 | Current in each power-board capacitor | 0.84 of its limit at 85 °C, so it needs moving air: about 20 and 17 W/m²K on the two faces |
 | Current in each capacitor on the second board | one third of that |
-| Start with an aluminium pan | trips. Do not use aluminium |
+| Start with an aluminium or copper pan | about 160 A if nothing stopped it. Only the hardware trip acts in time, and it has never been tested at that current: **the transistors may be lost. Never use one** |
 
 ## Checks
 

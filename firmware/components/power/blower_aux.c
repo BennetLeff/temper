@@ -1,6 +1,9 @@
 #include "blower_aux.h"
 #include <math.h>
 #include <string.h>
+#ifdef ESP_PLATFORM
+#include "sdkconfig.h"
+#endif
 
 blower_aux_cfg_t blower_aux_native21(void)
 {
@@ -14,7 +17,13 @@ blower_aux_cfg_t blower_aux_native21(void)
          * least 6.573 V per unit duty (test_blower_aux.c recomputes both over the 32 corners). */
         .vout_max_v = 12.40f, .vout_slope_min_v = 6.57f,
         /* Delta BFB1012VH-F00 spec p.1 (enclosure R33 study 10): 12 V, 2.70 A / 32.40 W maximum. */
+#if CONFIG_TEMPER_BENCH_COOKER
+        /* No such blower: three small fans on the 15 V adapter, 0.69 A at 12 V = 8.3 W, taken as 12 W. The adapter is not on
+         * J1 but shares the cord, so it still counts against the inlet limit. base_a already holds the logic supply. */
+        .v_rated_v = 12.0f, .p_rated_max_w = 12.0f, .fan_law_exp = 3.0f,
+#else
         .v_rated_v = 12.0f, .p_rated_max_w = 32.4f, .fan_law_exp = 3.0f,
+#endif
         .eta_buck = 0.90f,
         /* PS3 = MPM-65-15ST. MPM-65-SPEC 2024-10-30 p.2: efficiency 92.5 % typ., no minimum
          * published -> 87.5 % (typ. - 5 points). ps3_pf: the effective power factor of PS3's increment

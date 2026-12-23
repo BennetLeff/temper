@@ -592,6 +592,12 @@ target_include_directories(test_blower_aux PRIVATE ../components/power/include .
 target_link_libraries(test_blower_aux m)
 target_compile_options(test_blower_aux PRIVATE -UNDEBUG -Wall -Wextra -Werror)
 add_test(NAME blower_aux_tests COMMAND test_blower_aux)
+add_executable(test_blower_aux_bench test_blower_aux_bench.c ../components/power/blower_aux.c)
+target_compile_definitions(test_blower_aux_bench PRIVATE CONFIG_TEMPER_BENCH_COOKER=1)
+target_include_directories(test_blower_aux_bench PRIVATE ../components/power/include)
+target_link_libraries(test_blower_aux_bench m)
+target_compile_options(test_blower_aux_bench PRIVATE -UNDEBUG -Wall -Wextra -Werror)
+add_test(NAME blower_aux_bench_tests COMMAND test_blower_aux_bench)
 
 # CR-2 RTD gain calibration (pure): record encode/decode/CRC, validation and load states, the sampling
 # accumulator, finish/commit ordering, the console parser. The service wiring is in test_max31865.c.

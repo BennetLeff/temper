@@ -55,8 +55,8 @@ The meters and supplies cost more than the cooker if bought. Borrow or rent them
 6. **15 V from a plug-in adapter after the stop switch, not from the power board.** This removes the mains lead to J11, the supply under the cover,
    and the bench supply for the controller after the first power-up. One switch
    controls everything, so switching off and on also clears a latched trip.
-7. **Tank current starts at 17.5 A**: about 0.8 to 1.2 kW, calculated. 22 and 24 A follow only after the capacitor, coil and transistor temperatures
-   are measured. 24 A is what gives 1200 W or more with most pans; the ceiling is 1474 W.
+7. **Tank current starts at 17.5 A**: about 0.6 to 1.1 kW with most pans, calculated. 22 and 24 A follow only after the capacitor, coil and transistor temperatures
+   are measured. 24 A is what gives 1200 W or more with most pans; the most is about 1370 W.
 8. **Food probe (J9) stays empty.** Its plug also fits J3, so label J3's lead.
 
 ## Wiring rules

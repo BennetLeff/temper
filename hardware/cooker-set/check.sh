@@ -43,11 +43,10 @@ bench() { "$py" -B bench.py $s57 ../../firmware/components/power/BENCH-S57.md "$
 bench
 if bench --break > "$t/broken"; then echo "bench.py missed a wrong net"; exit 1; fi
 grep -q 'C6.1' "$t/broken"
-"$py" -B lands/check.py $s57 > "$t/lands" 2> /dev/null || test $? = 2 || { grep -vE '^UNVERIFIED' "$t/lands"; exit 1; }
-grep -vE 'J2|J5|^parts' "$t/lands" && { echo "lands: something other than J2 and J5 is unverified"; exit 1; }
+"$py" -B lands/check.py $s57 > "$t/lands" 2> /dev/null || { cat "$t/lands"; exit 1; }
 if "$py" -B lands/check.py power-s57/board/section.kicad_pcb > "$t/broken" 2> /dev/null; then echo "lands/check.py missed s57's wrong L1"; exit 1; fi
 grep -q 'MISFIT.*L1' "$t/broken"
-echo "PASS every part's pads against its maker's drawing, except J2 and J5 (drawing not opened)"
+echo "PASS every part's pads against its maker's drawing"
 (cd enclosure && "$py" -B layout.py > "$t/box" 2> /dev/null) || { grep FAIL "$t/box"; exit 1; }
 echo "PASS box layout"
 python3 -I inrush.py | cmp - inrush.txt

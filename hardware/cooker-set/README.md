@@ -5,7 +5,7 @@ The boards and firmware that belong together for the 120 V bench cooker. Power b
 | Part | Folder | Board file SHA-256 |
 |---|---|---|
 | Power board **s58** | `power-s58` | `1f2519476ca3b7b1…` |
-| Capacitor board | `capacitor-board` | `248200dd62bec4dd…` |
+| Capacitor board | `capacitor-board` | `010046e2d95bded7…` |
 | Controller R8-VIA | `controller-r8via` | `6dc18e60b5d52bc0…` |
 | Panel (K3 buttons) | `panel/board/ui.kicad_pcb` | `6c56d55e49aab57f…` |
 | Knob sensor tab (A1-Q1 sensor) | `panel/board/tab.kicad_pcb` | `5893738d9b5d4676…` |
@@ -15,7 +15,7 @@ The boards and firmware that belong together for the 120 V bench cooker. Power b
 | Firmware | `../../firmware`, this branch | the commit you have checked out |
 
 **Decision:** s58 is the cooker's power board. It is s57 (`power-s57`, kept as its source and never to be ordered) with the parts that did not fit corrected; `power-s58/edit.py` lists every change and `sh boards.sh FOLDER` rebuilds both boards.
-**Power:** calculated 1200 W or more with about three pans in four, 1474 W at most; see `tank`. It starts at about 0.8 to 1.2 kW (17.5 A) until measurements allow more. The stage 15b board (`9a9c43c6…`) is not part of this set and must never be plugged into this controller: its J4.1 is a 15 V supply, and R8-VIA expects the BIAS_GOOD logic signal there. s58 has BIAS_GOOD on J4.1 through R146.
+**Power:** calculated 1200 W or more with 60 to 80 % of pans at 24 A, about 1370 W at most; see `tank`. It starts at 17.5 A, about 0.6 to 1.1 kW with most pans, until measurements allow more. The stage 15b board (`9a9c43c6…`) is not part of this set and must never be plugged into this controller: its J4.1 is a 15 V supply, and R8-VIA expects the BIAS_GOOD logic signal there. s58 has BIAS_GOOD on J4.1 through R146.
 
 **Parts lists:** the controller, panel and tab lists come from the quotation archive `8e496ef32ef5…`, not from the board folders. The controller folder's own list still had the older R23, R24, R47 and R152. The archive has the Vishay 0.1 %, 25 ppm parts. The controller also needs every 0.300 mm hole filled and capped (POFV), see `QUOTE-ONLY.md` in the archive.
 

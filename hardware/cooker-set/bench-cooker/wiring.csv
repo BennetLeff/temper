@@ -1,5 +1,5 @@
 board,ref,nets,far_end,mate,parts,length_mm
-power,J1,1=ac_l_in 2=ac_n_in,soft start (../soft-start): 1 line and 2 neutral; the coil of K2 across both,screw terminal with ferrules,K01 K02 K03 C22,350
+power,J1,1=ac_l_in 2=ac_n_in,soft start (../soft-start): 1 line from K2 and 2 neutral from K1; nothing else under these screws,screw terminal with ferrules,K01 K02 K03 K05 C22,350
 power,J2,1=coil_feed,capacitor board J1,M4 ring lugs,W01 W05,290
 power,J3,1=l_filt 2=tco_l,thermal cutoff on the heatsink; one leg to each contact,VHR-3N centre empty; label TCO,C07 C18 C22,200
 power,J4,1=bias_good_j4 2=selv_gnd 3=v3v3 4=selv_gnd 5=pwm_ha 6=pwm_la 7=pwm_hb 8=pwm_lb 9=permit 10=bus_fault 11=vbus_p 12=vbus_n 13=ct_zc 14=ct_mon 15=selv_gnd 16=line_zc,controller J4 pin to pin,43025-1600,C19,350

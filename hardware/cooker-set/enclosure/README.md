@@ -48,7 +48,7 @@ My estimate of the 40 kHz current through the gap into a touched pan is a few mi
 
 - **The coil needs a jet plate.** The bench plan, a fan blowing under the coil, falls about ten times short at 105 W. A G10 plate under the former with 111 holes of 3 mm (`jet_plate.svg`, print at 1:1) aims the air at the winding: 86 °C estimated, 111 °C if the jets are 40 % weaker. The limit is 130 °C. The same 80 mm fan does it.
 - **The power board needs a roof** 75 mm above the base to keep the fan's air on it: about 31 W/m²K on top, against 20 wanted.
-- **Underneath the power board is not solved:** 7 to 11 W/m²K estimated against 17 wanted. Hold at 17.5 A until the capacitors have been measured.
+- **Settle this before cutting the base: underneath the power board is not solved:** 7 to 11 W/m²K estimated against 17 wanted. Hold at 17.5 A until the capacitors have been measured.
 
 ## Build order
 
@@ -62,6 +62,7 @@ My estimate of the 40 kHz current through the gap into a touched pan is a few mi
 
 ## Not verified
 
+- **Coil cooling is probably optimistic.** It assumes a straight fan curve; a second look gives 7 to 8 CFM through the jets and 26 to 32 °C of air rise at 105 W. Measure the air at first assembly, before the box is closed.
 - The glass's thickness, flatness and holes. Every temperature and airflow figure. Strength of the plastic, and its fire rating (ask for UL 94).
 - Heights of the capacitor board and the soft start as built. L1 is 41 mm at most (TDK 2012 sheet), within the 45 allowed.
 - Hot air leaves the hob at the front and right, about 65 °C at full power. The front slots may need moving.

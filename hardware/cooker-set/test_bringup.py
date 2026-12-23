@@ -33,13 +33,15 @@ assert "TEMPER_POWER_VBUS_GAIN_PPM=1020000" in bench and "TEMPER_POWER_CT_ZC_INV
 refused(B.settings, "bench", {**B.load(), "reviewer_bench_firmware": "old"})
 refused(B.put, "ct_zc_inverted", "0.5")
 refused(B.settings, "cook", B.load())
-for n, v in dict(f_max_hz=52000, vsw_delay_ns=90, ct_zc_delay_ns=-20, mains_bound_uv=9000, reviewer_mains="A").items():
+for n, v in dict(vsw_delay_ns=90, ct_zc_delay_ns=-20, mains_bound_uv=9000, reviewer_mains="A").items():
     B.put(n, str(v))
 cook = B.settings("cook", B.load())
 assert "TEMPER_POWER_VBUS_ERROR_BOUND_UV=9000" in cook
 refused(B.settings, "cook", {**B.load(), "mains_bound_uv": 1000.0})
+assert "TEMPER_POWER_F_MAX_HZ=60000" in cook and "TEMPER_POWER_F_MAX_HZ=50000" in bench
+assert "TEMPER_POWER_F_MAX_HZ=60000" in B.settings("cook", {**B.load(), "f_max_hz": 45000})
 assert "TEMPER_POWER_CALIBRATED=y" in cook and "TEMPER_BENCH_COOKER=y" in cook
-B.put("f_max_hz", "51000")                                         # mains approval goes, bench approval stays
+B.put("vsw_delay_ns", "91")                                       # mains approval goes, bench approval stays
 assert "reviewer_bench" in B.load() and "reviewer_mains" not in B.load()
 B.put("v170_mv", str(r["v170_mv"]))
 assert "reviewer_bench" not in B.load()
