@@ -1,0 +1,23 @@
+ngspice check, 22 A ceiling: set, R quantile, kHz | A rms model, ngspice | wall W model, ngspice | peak A | switching current at crest A
+  published 0.00  43.0 |  21.6  21.6 |   798   798 |  44.8 |  44.5 ok
+  published 0.25  40.2 |  21.9  21.9 |  1005  1005 |  44.4 |  43.6 ok
+  published 0.50  40.2 |  21.6  21.6 |  1304  1304 |  43.0 |  40.5 ok
+  published 0.75  39.6 |  21.9  21.8 |  1291  1290 |  43.5 |  41.1 ok
+  published 1.00  36.2 |  19.3  19.3 |  1418  1417 |  37.7 |  33.2 ok
+  simulated 0.00  51.8 |  21.8  21.8 |  1240  1239 |  43.6 |  42.0 ok
+  simulated 0.25  43.4 |  19.6  19.6 |  1435  1435 |  38.3 |  34.3 ok
+  simulated 0.50  40.6 |  18.4  18.4 |  1460  1460 |  35.5 |  30.6 ok
+  simulated 0.75  35.8 |  16.6  16.6 |  1385  1386 |  32.1 |  26.7 ok
+  simulated 1.00  41.8 |  11.1  11.1 |   926   929 |  21.2 |  18.6 ok
+
+start at 132 V crest, 60 kHz: firmware peak trip 41 / 51 / 55 A at 17.5 / 22 / 24 A; hardware trip from 67 A
+  load                         board bank only, R1 | chosen coil and capacitors
+  simulated, least inductive             46 A       |    45 A
+  simulated, cast iron                   26 A       |    23 A
+  published, lowest                      39 A       |    37 A
+  no pan                                 23 A       |    22 A
+  aluminium pan                         129 A       |   160 A
+
+  empty coil: resonance 28.3 kHz (floor 33.3), 4.4 A at 60 kHz, 16.7 A at 35 kHz (recognised from 2.5 A; the loop stops at 17.5 A)
+
+ALL PASS
