@@ -15,7 +15,7 @@ From `loop_check.txt`, which runs the firmware's own control loop on what the fi
 
 | Current limit, lag | Published pans: median, share at 1200 W or more | Simulated pans: the same |
 |---|---|---|
-| today's R1 and board bank, 17.5 A, 45° | 727 W, 0 % | 1089 W, 17 % |
+| today's R1 and board bank, 17.5 A, 45° | 721 W, 0 % | 1082 W, 13 % |
 | chosen, 17.5 A, 45° | 815 W, 1 % | 1079 W, 35 % |
 | chosen, 22 A, 45° | 1228 W, 54 % | 1328 W, 62 % |
 | **chosen, 24 A, 45°** | **1336 W, 77 %** | **1330 W, 62 %** |
@@ -23,7 +23,7 @@ From `loop_check.txt`, which runs the firmware's own control loop on what the fi
 
 So 1200 W is reached with about 60 to 80 % of pans at 24 A. The least responsive tenth get about 0.75 to 1.1 kW.
 **The most any pan takes is about 1370 W**, because the firmware only estimates the inlet current, reads its own power a little high, and must keep the cord under 13.5 A.
-Measuring the inlet current would lift that to roughly 1.6 to 1.75 kW. A true 1800 W is the whole of a 15 A outlet at 120 V, so it needs a 20 A inlet and circuit.
+Measuring the inlet current would lift that to at most about 1.6 kW (13.5 A at 120 V). A true 1800 W is the whole of a 15 A outlet at 120 V, so it needs a 20 A inlet and circuit.
 
 *Corrected the same day.* The first version fed the loop ideal values and gave 1409 to 1432 W and a 1474 W ceiling. A pre-mortem found that, and that the firmware
 reserved inlet current for a 32 W blower this cooker does not have (`blower_aux.c`, now 0.49 A with `TEMPER_BENCH_COOKER` instead of 0.89 A).

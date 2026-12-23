@@ -38,17 +38,24 @@ def tables(d, L, C):
     return out
 
 
-def run(exe, tab, I, lag, V=120.0):
-    s = "\n".join(f"{I} {lag} 10 {AUX} {V} {len(FG)}\n" + "\n".join(" ".join(f"{x:.7g}" for x in r) for r in p) for p in tab)
+def run(exe, tab, I, lag, V=120.0, step=125, start=60000, noise=0.0):
+    s = "\n".join(f"{I} {lag} 10 {AUX} {V} {len(FG)} {step} {start} {noise}\n" + "\n".join(" ".join(f"{x:.7g}" for x in r) for r in p) for p in tab)
     o = subprocess.run([exe], input=s + "\n", text=True, capture_output=True, check=True).stdout
     return np.array([[float(x) for x in l.split()] for l in o.splitlines()])
 
 
-if __name__ == "__main__":
-    tmp = tempfile.TemporaryDirectory()
-    exe = tmp.name + "/loop"
+PUB = {k: v[::5] for k, v in t.SETS["published"].items()}                # every fifth of 5000 draws
+TMP = tempfile.TemporaryDirectory()
+
+
+def build():
+    exe = TMP.name + "/loop"
     subprocess.run(["cc", "-O2", "-DCONFIG_TEMPER_BENCH_COOKER=1", "-I", str(P / "include"), "-o", exe, str(t.HERE / "loop_run.c"), str(P / "tank_freq.c"), "-lm"], check=True)
-    pub = {k: v[::5] for k, v in t.SETS["published"].items()}            # every fifth of 5000 draws
+    return exe
+
+
+if __name__ == "__main__":
+    exe, pub = build(), PUB
     one = lambda kl, r: {"L0": 77.0 * np.repeat([.95, 1, 1.05], 3), "kl": np.full(9, kl), "rac": np.full(9, 0.126), "r40": np.full(9, r / 77),
                          "alpha": np.full(9, 0.6), "C": np.tile([.95, 1, 1.05], 3)}
     sets = {"pub": pub, "sim": t.SETS["simulated"], "none": one(1.0, 0.0), "alu": one(23.6 / 77, 0.13)}

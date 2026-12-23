@@ -7,6 +7,18 @@
 #include <stdio.h>
 #include <string.h>
 
+/* Longest an empty coil may be driven: the approach plus the 2 s no-pan count. The bench cooker approaches in 125 Hz steps.
+ * Both must stay under PAN_DETECT_TIMEOUT_MS (5000). */
+#if CONFIG_TEMPER_BENCH_COOKER
+#define NO_PAN_GONE_MS 4300
+#define AUX_WORST_A 0.492 /* its own small fans */
+#define AUX_STEP_A 0.45f
+#else
+#define NO_PAN_GONE_MS 3500
+#define AUX_WORST_A 0.887 /* the product blower */
+#define AUX_STEP_A 0.8f
+#endif
+
 static unsigned tests;
 #define NEAR(a, b, tol) (fabs((double)(a) - (double)(b)) <= (tol))
 
@@ -1419,7 +1431,7 @@ static void test_aux_allowance_live(void)
     G_aux = NAN;
     n21_config_t c = commissioned_cfg();
     float worst = c.limits.aux_max_a;
-    assert(NEAR(worst, 0.887, 0.0005) && c.limits.aux_min_a == 0.26f && c.aux_slew_a == 0.05f);
+    assert(NEAR(worst, AUX_WORST_A, 0.0005) && c.limits.aux_min_a == 0.26f && c.aux_slew_a == 0.05f);
     assert(bind_commissioned(c));
     n21_telemetry_t t;
     n21_telemetry(&B, &t);
@@ -1433,7 +1445,7 @@ static void test_aux_allowance_live(void)
     n21_telemetry(&B, &t);
     assert(t.aux_a == 0.31f && NEAR(t.last_half.est.inlet_bound_a, 0.31, 1e-4));
     /* Speed-up scheduled to 0.8 A: 0.05 A per half, never a step. */
-    assert(n21_set_aux_allowance(&B, 0.8f));
+    assert(n21_set_aux_allowance(&B, AUX_STEP_A));
     uint32_t h0 = t.halves_ok, h_start = t.halves_ok;
     float prev = t.aux_a;
     for (unsigned k = 0; k < 40; k++) {
@@ -1445,7 +1457,7 @@ static void test_aux_allowance_live(void)
         h0 = t.halves_ok;
         prev = t.aux_a;
     }
-    assert(t.aux_a == 0.8f);
+    assert(t.aux_a == AUX_STEP_A);
     /* Out of range or NaN: the worst case. */
     const float bad[] = {0.1f, 3.0f, NAN, INFINITY};
     for (unsigned k = 0; k < 4; k++) {
@@ -1957,7 +1969,7 @@ static void test_pan_seen_at_start_level(void)
             }
             printf("empty coil, %+.0f deg, level %u: gone %u rises %u fault %d phi %.1f\n", (double)bench[e], level[l], gone, tele().gate_rises, tele().fault, (double)tele().phi_rad * 57.3);
             assert(!tele().pan_seen);
-            assert(gone && gone < 3500 && tele().gate_rises == 1 && tele().fault == N21_FAULT_NONE);
+            assert(gone && gone < NO_PAN_GONE_MS && tele().gate_rises == 1 && tele().fault == N21_FAULT_NONE);
         }
     /* Past 95 deg is not a tank: a phase fault, not a silent zero. */
     fake_reset(true);

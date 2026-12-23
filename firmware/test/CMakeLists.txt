@@ -573,6 +573,13 @@ target_include_directories(test_n21_binding PRIVATE ../components/power/include 
 target_link_libraries(test_n21_binding m)
 target_compile_options(test_n21_binding PRIVATE -UNDEBUG -Wall -Wextra -Werror)
 add_test(NAME n21_binding_tests COMMAND test_n21_binding)
+get_target_property(N21_BINDING_SOURCES test_n21_binding SOURCES)
+add_executable(test_n21_binding_bench ${N21_BINDING_SOURCES})
+target_compile_definitions(test_n21_binding_bench PRIVATE CONFIG_TEMPER_BENCH_COOKER=1)
+target_include_directories(test_n21_binding_bench PRIVATE ../components/power/include ../components/hal/include)
+target_link_libraries(test_n21_binding_bench m)
+target_compile_options(test_n21_binding_bench PRIVATE -UNDEBUG -Wall -Wextra -Werror)
+add_test(NAME n21_binding_bench_tests COMMAND test_n21_binding_bench)
 
 # Stage-15 tank ceiling: trip derivation, config caps, f_res fit, no-pan clamp and the bounded
 # per-pan frequency loop (pure), against a first-harmonic series-RLC tank model.
@@ -581,6 +588,12 @@ target_include_directories(test_tank_freq PRIVATE ../components/power/include)
 target_link_libraries(test_tank_freq m)
 target_compile_options(test_tank_freq PRIVATE -UNDEBUG -Wall -Wextra -Werror)
 add_test(NAME tank_freq_tests COMMAND test_tank_freq)
+add_executable(test_tank_freq_bench test_tank_freq.c ../components/power/tank_freq.c)
+target_compile_definitions(test_tank_freq_bench PRIVATE CONFIG_TEMPER_BENCH_COOKER=1)
+target_include_directories(test_tank_freq_bench PRIVATE ../components/power/include)
+target_link_libraries(test_tank_freq_bench m)
+target_compile_options(test_tank_freq_bench PRIVATE -UNDEBUG -Wall -Wextra -Werror)
+add_test(NAME tank_freq_bench_tests COMMAND test_tank_freq_bench)
 
 # Stage-16 blower supply (PS3): inlet allowance scheduled from the blower drive, its model against
 # the C28 drive map, the Delta data and the temper-aux-load-r1 MPM-20 / MPM-65 increments, the allowance-first speed-up in closed loop with

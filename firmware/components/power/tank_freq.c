@@ -24,8 +24,9 @@ tank_freq_cfg_t tank_freq_default(void)
     return (tank_freq_cfg_t){
         .f_min_hz = 35000u, .f_max_hz = 60000u,
 #if CONFIG_TEMPER_BENCH_COOKER
-        /* The 0.375 uF tank moves up to 7.4 % in current per 250 Hz, more than the 5 % RMS trip margin: with 1.5 to 2 % line
-         * noise that trips two to seven times as many pans as 125 Hz does (pre-mortem, 2026-12-23). */
+        /* Near its limits the 0.375 uF tank moves up to 4.2 % in current per 250 Hz, against a trip 5 % above the limit. With
+         * 1.5 to 2 % noise, 125 Hz trips a third or less of the published pans that 250 Hz does at 17.5 A
+         * (hardware/cooker-set/tank/noise_check.txt). */
         .step_down_hz = 125u,  /* 60 -> 35 kHz in 200 halves (~1.7 s) */
 #else
         .step_down_hz = 250u,  /* 60 -> 35 kHz in 100 halves (~0.83 s) */

@@ -354,7 +354,7 @@ static void test_fault_inputs(void)
     o = observe(&k, 50000); o.phi_rad = 40 * 0.0174533f;
     assert(tank_freq_step(&T, &C, &lim, &o) == TF_UP_LAG && T.f_hz == 51000 && T.block_hz == 50000);
     o = observe(&k, 50000); o.phi_rad = 44.5f * 0.0174533f;
-    assert(tank_freq_step(&T, &C, &lim, &o) == TF_UP_LAG && T.f_hz == 50250);
+    assert(tank_freq_step(&T, &C, &lim, &o) == TF_UP_LAG && T.f_hz == 50000 + C.step_down_hz);
     tank_freq_reset(&T, &C);
     o = observe(&k, 50000); o.phi_rad = 45.5f * 0.0174533f;
     assert(tank_freq_step(&T, &C, &lim, &o) == TF_HOLD_LIMIT && T.f_hz == 50000);

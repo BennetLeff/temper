@@ -116,7 +116,7 @@ def settings(image, r):
     lines += [f"TEMPER_POWER_MODE_{'BENCH' if image == 'bench' else 'COMMISSIONED'}=y", f"TEMPER_POWER_RMS_GAIN_PPM={rms}",
               f"TEMPER_POWER_CT_MON_ZERO_MV={round(r['ct_zero_mv'])}", f"TEMPER_POWER_VBUS_OFFSET_UV={offset}",
               f"TEMPER_POWER_VBUS_GAIN_PPM={gain}", f"TEMPER_POWER_VBUS_ERROR_BOUND_UV={bound}",
-              "TEMPER_POWER_VBUS_TRIPS_VERIFIED=y", "TEMPER_POWER_CT_ZC_INVERTED=" + ("y" if r["ct_zc_inverted"] else "n"), "TEMPER_POWER_F_MAX_HZ=" + ("60000" if image == "cook" else str(int(r.get("f_max_hz", 50000))))]   # cook: every tank check starts at 60 kHz; from 50, 5 to 22 % of pans trip at once
+              "TEMPER_POWER_VBUS_TRIPS_VERIFIED=y", "TEMPER_POWER_CT_ZC_INVERTED=" + ("y" if r["ct_zc_inverted"] else "n"), "TEMPER_POWER_F_MAX_HZ=" + ("60000" if image == "cook" else str(int(r.get("f_max_hz", 50000))))]   # cook: every tank check starts at 60 kHz; from 50, 5 to 22 % of pans trip at 17.5 A (tank/noise_check.txt)
     if image == "cook":
         lines += ["TEMPER_POWER_CALIBRATED=y", f"TEMPER_POWER_VSW_DELAY_NS={int(r['vsw_delay_ns'])}",
                   f"TEMPER_POWER_CT_ZC_DELAY_NS={int(r['ct_zc_delay_ns'])}"]
@@ -237,7 +237,7 @@ def put(name, value):
             stop(f"{name} must be {lo:g} to {hi:g}; read it again")
         if name in WHOLE and value != int(value):
             stop(f"{name} must be a whole number")
-        for n in ("reviewer_mains",) if name in COOK_BY else ("reviewer_bench", "reviewer_mains"):  # approved for those numbers only
+        for n in ("reviewer_mains",) if name in COOK_BY else ("reviewer_bench",) if name in EXTRA else ("reviewer_bench", "reviewer_mains"):  # approved for those numbers only
             if r.pop(n, None):
                 print(f"{n} cleared: a reading changed")
     else:

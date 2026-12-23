@@ -9,7 +9,7 @@ L from stop switch -- F (20 A) -- K1a --+-- R1 33 ohm -- F2 1 A fast --+-- J1.1 
                                         +-- K2 contacts --------------+
 N from stop switch -------------- K1b ----------------------------------- J1.2 (N)
 K1 coil: L after F -- thermostat on heatsink -- thermostat in the hob's air outlet -- K1 coil -- N from stop switch
-K2 coil: from K2's own output tab to K1b's output tab, on piggyback terminals, never under J1's screws
+K2 coil: from K2's own output tab to K1b's output tab, on two stacked piggyback terminals (K2's output tab holds J1.1, F2 and the coil), never under J1's screws
 ```
 
 | Part | Choice | Why |
@@ -25,7 +25,8 @@ A closed K2 at plug-in would bring the old surge back; it does no lasting damage
 `soft_start.txt`: bus peak 210 V when K2 closes at 10 ms or later, 244 V at 5 ms. The firmware refuses above 217 V and the hardware trips at 272 V. 47 ohm or more is worse, because the bus charges too slowly.
 
 **Never put a thermostat on the coil former:** its metal case would heat in the field and stop the cooker. Keep it 158 mm or more from the coil's axis.
-If K2's coil wire comes loose, K2 never closes, F2 opens at the first START, and the cooker reports a line fault. If K2 welds shut, nothing shows it:
+If K2's coil wire comes loose, K2 never closes, F2 opens at the first START, and the cooker reports a line fault.
+If a dip opens K2 while the cooker is heating, F2 may open too: the cooker then stays dead until F2 is replaced. Keep spares. If K2 welds shut, nothing shows it:
 with the plug out, check with a meter now and then that K2's contacts are open.
 R1 is screwed to a 100 x 100 x 2 mm aluminium plate, which goes to the earth stud. All joints are 6.35 mm insulated crimp terminals on the relays' tabs.
 

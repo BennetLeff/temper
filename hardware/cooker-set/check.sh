@@ -11,7 +11,7 @@ test "$("$cli" version)" = 10.0.4
 t=$(mktemp -d)
 trap 'kill $(jobs -p) 2>/dev/null || :; wait; rm -rf "$t"' EXIT
 shasum -a 256 --quiet -c SHA256SUMS
-find power-s57 power-s58/board power-s58/fab capacitor-board/board capacitor-board/fab controller-r8via panel -type f ! -name .DS_Store | sort > "$t/have"
+find power-s57 power-s58/board power-s58/fab capacitor-board/board capacitor-board/fab controller-r8via panel -type f ! -name .DS_Store ! -name '*.kicad_prl' | sort > "$t/have"
 awk '{print $2}' SHA256SUMS | grep '/' | sort > "$t/want"
 cmp "$t/have" "$t/want"
 echo "PASS files"

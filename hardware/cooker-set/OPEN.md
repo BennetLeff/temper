@@ -33,7 +33,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 |---|---|
 | R0 | Sign the table at the top of `firmware/components/power/MAINS-S57.md`, the new and only mains procedure for this set |
 | R1 | Is the bus calibration in BENCH-S57 D1 good enough to set the "verified" switch? |
-| R2 | A full-current trip test before mains. **Now recommended as required, at 160 A or more:** an aluminium or copper pan at START would draw about that, and only the hardware trip acts in the first cycles |
+| R2 | A full-current trip test before mains. **Now recommended as required, at 160 A or more:** an aluminium or copper pan at START would draw about that, and only the hardware trip acts in the first cycles. **No method exists yet:** it needs a pulse rig (a charged capacitor through a known inductor into the assembled bridge or R5 and T1), to be written with the reviewer |
 | R3 | Is the coil sensor's insulation acceptable, winding to low voltage? And the glass, between the winding and a pan people touch? |
 | R4 | Are the bench cooker's covers, earth, fuse and stop switch acceptable? |
 | R5 | The listed variable transformer reaches 130 V. Is that enough in place of the 132 V points? |
@@ -80,7 +80,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | H2 | How often a loose plug while heating stops the cooker until it is unplugged |
 | H3 | Resonant capacitor temperature at 17.5 A with the board fan running (S25). Reaching 24 A also takes the four steps in COMMISSIONING.md's ladder: about 33 hours of ten-minute runs and a power analyser. Air under the board is estimated at 7 to 11 W/m2K against 17 wanted at 24 A: **no step above 17.5 A until this is measured** |
 | H12 | The wound coil: inductance, resistance, and its temperature over the jet plate. 86 to 111 °C was estimated at 24 A, but the pre-mortem expects less air (7 to 8 CFM), so the 130 °C stop may act at 22 to 24 A. Measure the air at first assembly; the stronger fan is Sunon GF80251B1-000U-SC9, 60 CFM and 102 Pa, $29.44, but check that it has a speed wire |
-| H13 | Line noise in the current reading: above about 1.5 % per half cycle some pans trip the current limit for no good reason |
+| H13 | Line noise in the current reading: at 1.5 % per half cycle about 1 % of pans trip the current limit for no good reason, at 2 % about 10 % (`tank/noise_check.txt`) |
 | H4 | Coil temperature at 17.5 A with the 80 mm fan, and that both fans' speeds read correctly |
 | H5 | Heatsink and air temperature under the closed cover with both fans on. The 72.8 °C estimate is for open air at 30 °C; about 36 °C around the sink already brings it to 80 °C without a fan |
 | H9 | A coil sensor that has come off the winding reads cool and never trips. Tie it down mechanically, and keep the separate thermocouple on the coil |

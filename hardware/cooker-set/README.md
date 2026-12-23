@@ -15,7 +15,7 @@ The boards and firmware that belong together for the 120 V bench cooker. Power b
 | Firmware | `../../firmware`, this branch | the commit you have checked out |
 
 **Decision:** s58 is the cooker's power board. It is s57 (`power-s57`, kept as its source and never to be ordered) with the parts that did not fit corrected; `power-s58/edit.py` lists every change and `sh boards.sh FOLDER` rebuilds both boards.
-**Power:** calculated 1200 W or more with 60 to 80 % of pans at 24 A, about 1370 W at most; see `tank`. It starts at 17.5 A, about 0.6 to 1.1 kW with most pans, until measurements allow more. The stage 15b board (`9a9c43c6…`) is not part of this set and must never be plugged into this controller: its J4.1 is a 15 V supply, and R8-VIA expects the BIAS_GOOD logic signal there. s58 has BIAS_GOOD on J4.1 through R146.
+**Power:** calculated 1200 W or more with 60 to 80 % of pans at 24 A, about 1370 W at most; see `tank`. It starts at 17.5 A, about 0.6 to 1.35 kW depending on the pan, until measurements allow more. The stage 15b board (`9a9c43c6…`) is not part of this set and must never be plugged into this controller: its J4.1 is a 15 V supply, and R8-VIA expects the BIAS_GOOD logic signal there. s58 has BIAS_GOOD on J4.1 through R146.
 
 **Parts lists:** the controller, panel and tab lists come from the quotation archive `8e496ef32ef5…`, not from the board folders. The controller folder's own list still had the older R23, R24, R47 and R152. The archive has the Vishay 0.1 %, 25 ppm parts. The controller also needs every 0.300 mm hole filled and capped (POFV), see `QUOTE-ONLY.md` in the archive.
 

@@ -10,7 +10,7 @@ the 17.5 A ceiling. It releases nothing else; 1200 W needs the 24 A steps in COM
 |---|---|---|
 | 1 | BENCH-S57 A to F passed, with the readings in `hardware/cooker-set/bringup.json` | |
 | 2 | The bus error bound for mains (`mains_bound_uv`), with temperature and drift added to D1's | |
-| 3 | The hardware trip test at 160 A or more has passed (recommended as required: `OPEN.md` R2) | |
+| 3 | The hardware trip test at 160 A or more has passed (recommended as required: `OPEN.md` R2). **No method is written yet and it needs a pulse rig, so this row cannot be signed today** | |
 | 4 | The rows R0 to R11 in `hardware/cooker-set/OPEN.md` | |
 | 5 | The soft start (`hardware/cooker-set/soft-start`), the capacitor board, covers, earth, fuse, stop switch, coil sensor insulation, as built | |
 | 6 | Which COMMISSIONING.md items may stay open for this use: the inlet estimator error (7), endurance (8), the per-pan loop (9a) and the physical fault injections (9) | |
