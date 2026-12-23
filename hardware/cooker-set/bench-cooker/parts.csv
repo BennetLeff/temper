@@ -1,0 +1,62 @@
+id,group,item,part_number,qty,unit_low,unit_high,basis,date,source,note
+P01,boards,Power board s57: 5 made and 2 assembled,JLCPCB quote,1,590.09,590.09,quote,2026-12-06,JLCPCB,82 of 92 lines; excludes shipping and duty
+P02,boards,Power board parts JLC did not price,FETs; gate parts; bank; coil terminals; BR1; RV1,1,411,562,read,2026-12-06,distributors,Roll-up in JLC-QUOTE-2026-12-06; some lines were out of stock on 11-12 December
+P03,boards,Bench fuse 20 A Class CC,Littelfuse CCMR020.TXP,2,10.99,31.70,read,2026-12-22,allfuses.com; RS,F1 on the bench; do not fit KLDR025
+P04,boards,Fuse clip 10 x 38 mm,01250003H,4,,,none,,LCSC C223911,Two per board
+P05,boards,Controller R8-VIA: made and assembled,quotation archive 8e496ef3,1,,,none,,JLCPCB,Needs filled and capped 0.300 mm holes
+P06,boards,Panel and knob sensor tab: made and assembled,quotation archive 8e496ef3,1,,,none,,JLCPCB,
+P07,boards,Display module for panel J3: 256 x 64 SSD1322 with 1 x 20 header,NHD-3.12-25664UCW2 class,1,20,45,estimate,,,Confirm pin order against panel J3
+P08,boards,Shipping and duty for all boards,,1,,,none,,JLCPCB,
+C01,cooker,Heatsink,Wakefield-Vette 511-3M,1,32.52,40.69,read,2026-12-22,Mouser; DigiKey,
+C02,cooker,Insulating pad sheet,Bergquist SP2000-0.010-00-1212,1,171.85,214.61,read,2026-12-22,DigiKey; Sager,29 at DigiKey; one strip of 114.5 x 30 mm is used
+C03,cooker,Clamp spring,Lee LC 055E 03 S,6,8.04,8.04,read,2026-10-18,Lee Spring,Four used
+C04,cooker,Clamp bar and FR-4 pressure pads,bench-sink-r1 fab files,1,30,90,estimate,,JLCCNC; JLCPCB,Not quoted
+C05,cooker,Spacer M4 x 10 mm,RAF M0539-4-AL,4,1.29,1.29,read,2026-10-18,DigiKey,
+C06,cooker,Thermal grease,Wakefield 120-SA,1,5.55,5.55,read,2026-10-18,DigiKey,
+C07,cooker,Thermal cutoff 110 C,Cantherm SDF DF110S,5,0.87,0.87,read,2026-10-18,DigiKey,One used; 10 A rating; feeds PS2 only
+C08,cooker,Heatsink sensor,Vishay NTCALUG01A104GA,2,2.19,2.85,read,2026-12-22,DigiKey; Mouser,Mouser price is for the suffix G; check before substituting
+C09,cooker,Polyimide tape,3M 5413,1,33.04,33.04,read,2026-10-18,DigiKey,
+C10,cooker,Shim stock; aluminium angle; M3 and M4 fasteners; nylon standoffs,bench-sink-r1 BOM 14 and 17-19,1,50,120,estimate,,McMaster class,H1 and H3 to H8 only
+C11,cooker,Coil blower 12 V with tachometer,Delta BFB1012VH-F00,1,37.93,52.93,read,2026-12-22,eBay,Exact suffix not found; 3 wires with a tach are required
+C12,cooker,Fan 120 mm 12 V 4-wire with a pass-through plug,Arctic P12 PWM PST (ACFAN00134A or same class),2,7.99,25.99,read,2026-12-22,Newegg; Pangoly,One for the board and one for the heatsink; both together must draw 0.5 A or less
+C13,cooker,15 V supply for controller and fans,Mean Well MPM-90-15ST,1,29.30,48.33,read,2026-12-22,TRC; Newark,DigiKey 0; TRC conflicts; one seller calls it discontinued; bench fallback MPM-65-15ST
+C14,cooker,Donor 1800 W induction cooktop: glass and trial coil,Duxtop 8100MC or same class,1,50.99,98.26,read,2026-12-22,Walmart; eBay,Glass size and coil values unknown until measured
+C15,cooker,Pan sensor Pt100 4-wire 260 C 1 m lead,Omega SA1-RTD-4W,1,88.87,132.13,read,2026-12-22,Newark; Global Test Supply,
+C16,cooker,Glass-bead sensor 100 k,Semitec 104GT-2,8,0.82,4.56,read,2026-12-22,Mouser; resellers,Coil; rim; bay; spares. Mouser marks it obsolete with 2343 in stock
+C17,cooker,PTFE tube; silicone-glass sleeve; potting silicone,,1,30,60,estimate,,,Coil sensor insulation
+C18,cooker,JST housings and contacts,XHP-2/3/4/5/12; PHR-2; VHR-2N; VHR-3N; SXH-001T; SPH-002T; SVH-21T-P1.1,1,20,40,estimate,,DigiKey,Quantities in wiring.csv plus spares
+C19,cooker,Micro-Fit housings and contacts for J4,Molex 43025-1600 x 2; 43030-0007 x 40,1,10,25,estimate,,DigiKey,
+C20,cooker,Panel to knob tab cable 10-way 1.0 mm 200 mm,JST SH female to female,2,1.79,1.79,read,2026-12-22,Abra Electronics,Meter pin 1 to pin 1 before use; seller gives no pinout
+C21,cooker,Mains cord 14/3 with 5-15 plug; ferrules; strain relief,,1,20,40,estimate,,,
+C22,cooker,14 and 18 AWG wire; 24 AWG signal wire; PTFE-insulated 28 AWG for sensors; PE stud and ring lugs; conduit,,1,60,120,estimate,,,XH; PH and Micro-Fit contacts take the thin wire only
+C23,cooker,Birch base 18 mm 620 x 750 mm; coil and glass frame; skirt,,1,50,100,estimate,,,
+C24,cooker,Polycarbonate covers; plastic vent grilles; nylon screws,,1,60,140,estimate,,,
+C25,cooker,High-temperature silicone foam and sealant,,1,20,45,estimate,,,Glass seat and drip lip
+C26,cooker,Flat cast-iron pan 230 to 260 mm base,,1,30,50,estimate,,,Reference pan; keep the same one
+C27,cooker,Nylon standoffs for the controller; panel (30 mm); and tab,,1,15,30,estimate,,,The panel plug is on its underside
+C28,cooker,Magnetic knob that seats on the panel tab,Printed prototype,1,10,60,estimate,,,Heating cannot start without a seated knob; magnet and size not settled here
+W01,coil-b,Litz wire 260 x 38 AWG 1 lb,Remington 260/38LITZ1,1,262.99,262.99,read,2026-12-22,Zoro,One coil; three test pieces; practice
+W02,coil-b,Ferrite bars 90 x 15 x 5 mm PC95,,20,1.50,3.50,estimate,,eBay,Exact size not confirmed
+W03,coil-b,Resin former in five segments (trial winding and inductance only),coil-r1 former_R1_print_seg1..5,1,50,70,estimate,,,Not for sustained heating
+W04,coil-b,Winding jig materials,coil-r1 jig_cutlist.csv,1,100,140,estimate,,,
+W05,coil-b,Lugs; heat-shrink; lead sleeve; silicone,coil-r1 ORDER-LIST section 5,1,100,200,estimate,,,Preferred Panduit lug was out of stock
+W06,coil-b,Solder pot to 420 C,,1,40,80,estimate,,,
+W07,coil-b,CNC former in G11 for sustained heating,coil-r1 former_R1_cnc.step,1,100,300,estimate,,,Not quoted
+T01,tools,Crimp tools for XH; PH; VH and Micro-Fit,Engineer PA-09 class plus a larger one,1,80,130,estimate,,,PA-09 alone read at 46.53 to 53.17
+T02,tools,Feeler gauges; torque driver; calipers,,1,60,140,estimate,,,
+T03,tools,Board preheater and large-tip iron,,1,150,400,estimate,,,For BR1; the fuse clips and RV1
+T04,tools,Insulation tester 500 V,,1,100,400,estimate,,,
+T05,tools,TC2050 programming lead and clip; USB isolator,TC2050-IDC-NL; TC2050-CLIP,1,70,130,estimate,,,VBUS wire open
+T06,tools,LCR meter to 100 kHz,DER EE DE-5000,1,97.78,176.00,read,2026-12-22,eBay; Amazon,Reads 10 and 100 kHz; not 40 kHz
+T07,tools,Isolated thermocouple logger; glass-fibre type K wires,,1,100,300,estimate,,,
+T08,tools,Discharge resistor tool; labels; fire extinguisher,,1,60,120,estimate,,,
+T09,tools,Film capacitor 0.33 uF 630 V polypropylene and wire for the coil test,,2,2,6,estimate,,,
+S01,test-gear,Supplies A; P; B and C,BENCH-S57 equipment table,1,650,2600,estimate,,Rent or borrow,Isolated 0-295 V is the expensive one
+S02,test-gear,Scope; two 600 V isolated probes; 40 kHz current probe,BENCH-S57 equipment table,1,1600,7000,estimate,,Rent or borrow,
+S03,test-gear,Signal source; meters; J4 breakout; switches,BENCH-S57 equipment table,1,300,900,estimate,,,
+M01,mains,Isolation transformer 2 kVA,Triad MD-2000-U,1,563.06,690.93,read,2026-12-22,DigiKey; Future,Plug is 5-20P so it needs a 20 A outlet; confirm the output is not bonded to earth
+M02,mains,Variable transformer 0-130 V 20 A,VEVOR 2000 VA class,1,50.77,83.99,read,2026-12-22,Amazon; VEVOR,Cannot reach the 132 V test point from 120 V
+M03,mains,GFCI 20 A with 5-20 plug and socket,,1,60,150,estimate,,,A 15 A in-line GFCI does not accept the transformer plug
+M04,mains,Two-pole latching stop switch 20 A in a box,,1,35,80,estimate,,,
+M05,mains,Lamp limiter with bypass,,1,20,40,estimate,,,
+M06,mains,Power analyser,,1,800,6000,estimate,,Rent or borrow,

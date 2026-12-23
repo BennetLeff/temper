@@ -14,6 +14,8 @@ The boards and firmware that belong together for the 120 V bench cooker. Locked 
 
 **Parts lists:** the controller, panel and tab lists come from the quotation archive `8e496ef32ef5…`, not from the board folders. The controller folder's own list still had the older R23, R24, R47 and R152. The archive has the Vishay 0.1 %, 25 ppm parts. The controller also needs every 0.300 mm hole filled and capped (POFV), see `QUOTE-ONLY.md` in the archive.
 
+**The cooker around the boards:** [bench-cooker](bench-cooker/README.md) has the layout, wiring and priced parts list.
+
 **Check:** `sh check.sh` (macOS, KiCad 10.0.4, about 3 minutes). It checks:
 
 - every file against `SHA256SUMS`;
@@ -22,6 +24,7 @@ The boards and firmware that belong together for the 120 V bench cooker. Locked 
 - the firmware's sensor scaling (pull-ups, dividers, filters, bus and tank-current ratios) against the fitted resistors;
 - every probe point and trip limit in the low-voltage test method against the power board;
 - the plug-in surge calculation;
+- the bench cooker's wiring table, layout and parts totals, and that a reversed plug is caught;
 - KiCad design rules on all four boards: no errors, no unconnected items, no schematic mismatches.
 
 It does not check the crimped cables themselves, stock, thermal behaviour, or anything on real hardware.
@@ -46,11 +49,11 @@ connections, not values, so the first version of this set missed it. `analog.py`
 **Test method: no board change.** `firmware/components/power/BENCH-S57.md` tests the assembled board with the transistors fitted, from
 isolated low-current DC supplies, with no mains on the board. It does not prove the response to a real 70 to 115 A fault.
 
-**Rectifier BR1: ask for factory fitting (recommended, not applied).** It was left off so the bus could be kept dead. Feeding PS2 through J3
-and J11 does that anyway. Factory fitting removes a soldering job that needs a 100 °C preheater. The heatsink's shim range must
-be recalculated for a factory-soldered BR1 first (step 4). The order files here still leave it off.
+**Rectifier BR1: you fit it. The factory-fitting recommendation is withdrawn.** It was left off so the bus could be kept dead. Feeding PS2 through J3
+and J11 does that anyway. Factory fitting would remove a soldering job that needs a 100 °C preheater, but the bench heatsink is not shown to fit a soldered BR1
+(`bench-cooker/br1.txt`). The order files here leave it off, and stay as they are.
 
-**Still open before an order:** agreement on who reviews the bench results (BENCH-S57.md needs that person before step E), the fit of R8-VIA and the display in the enclosure, out-of-stock parts, and calibration. A build starts INHIBITED (no power) until calibration.
+**Still open:** see [OPEN.md](OPEN.md), the one list of decisions and work left. A build starts INHIBITED (no power) until calibration.
 
 **Known limit, not fixed:** the coil sensor cannot tell a cold coil from a broken wire below about 8 °C. With worst-case supply and
 converter errors that rises to roughly 17 to 22 °C, and the cooker would then refuse to start. Measure it on the first controllers.

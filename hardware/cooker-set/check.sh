@@ -9,12 +9,21 @@ py=$app/Frameworks/Python.framework/Versions/Current/bin/python3
 cli=$app/MacOS/kicad-cli
 test "$("$cli" version)" = 10.0.4
 t=$(mktemp -d)
-trap 'rm -rf "$t"' EXIT
+trap 'kill $(jobs -p) 2>/dev/null || :; wait; rm -rf "$t"' EXIT
 shasum -a 256 --quiet -c SHA256SUMS
 find power-s57 controller-r8via panel -type f ! -name .DS_Store | sort > "$t/have"
 awk '{print $2}' SHA256SUMS | grep '/' | sort > "$t/want"
 cmp "$t/have" "$t/want"
 echo "PASS files"
+
+# The slow design-rule runs start first and are read at the end.
+cp -R power-s57/board "$t/section"
+cp -R controller-r8via/board "$t/controller"
+cp -R panel/board "$t/ui"
+cp -R panel/board "$t/tab"
+for b in section controller ui tab; do
+  (cd "$t/$b" && "$cli" pcb drc --severity-all --all-track-errors --schematic-parity --format json -o "$t/$b.json" "$b.kicad_pcb" > "$t/$b.log" 2>&1) &
+done
 
 ctl=controller-r8via/board/controller.kicad_pcb
 "$py" -B harness.py --s57 power-s57/board/section.kicad_pcb --c53 $ctl --ui panel/board/ui.kicad_pcb \
@@ -35,14 +44,18 @@ if bench --break > "$t/broken"; then echo "bench.py missed a wrong net"; exit 1;
 grep -q 'C6.1' "$t/broken"
 python3 -I inrush.py | cmp - inrush.txt
 echo "PASS plug-in surge calculation"
-
-cp -R power-s57/board "$t/section"
-cp -R controller-r8via/board "$t/controller"
-cp -R panel/board "$t/ui"
-cp -R panel/board "$t/tab"
-for b in section controller ui tab; do
-  (cd "$t/$b" && "$cli" pcb drc --severity-all --all-track-errors --schematic-parity --format json -o "$t/$b.json" "$b.kicad_pcb" > "$t/$b.log" 2>&1) &
+cooker() { "$py" -B bench-cooker/check_cooker.py "$@" 2> "$t/cooker.err" || { [ $# -gt 0 ] || cat "$t/cooker.err" >&2; return 1; }; }
+cooker > "$t/cooker"
+cmp "$t/cooker" bench-cooker/summary.txt
+cooker --svg "$t/layout.svg" > "$t/cooker"
+cmp "$t/layout.svg" bench-cooker/layout.svg
+if cooker --break > "$t/broken"; then echo "check_cooker.py missed a reversed plug"; exit 1; fi
+for m in 'controller J13 is' 'power J11 has no row' 'controller is .* from the coil axis'; do
+  grep -q "$m" "$t/broken" || { echo "check_cooker.py did not report: $m"; exit 1; }
 done
+python3 -I bench-cooker/factory_br1.py | cmp - bench-cooker/br1.txt
+echo "PASS bench cooker wiring, layout and parts totals"
+
 wait
 for b in section controller ui tab; do
   jq -er --arg b "$b" 'if ([.violations[]|select(.severity!="warning")]|length)==0 and .unconnected_items==[] and .schematic_parity==[]

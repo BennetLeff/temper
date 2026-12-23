@@ -1,6 +1,6 @@
 """Bench heatsink r1: every geometric and material input, with its source.
 
-Frame (board of record native-21 s53, the M11 frame): x right along the board's rear edge, y into the board from that
+Frame (written for native-21 s53; the FET land is s57's, the M11 frame is unchanged): x right along the board's rear edge, y into the board from that
 edge (y = 0 is the edge, y < 0 is off-board), z up from the board's top copper. mm unless stated.
 
 Source tags (full citations, URLs and SHA-256 in ../sources/SOURCES.md):
@@ -31,7 +31,7 @@ Y_TAB = 1.835                       # FET tab plane, F.Fab, [M11]
 Y_BR1_BACK = 2.30                   # BR1 back face, [M11]
 Y_FET_LEAD = 4.215                  # lead-row centre, [M11]
 Y_BR1_LEAD = 4.6
-FET_DRILL = 1.5                     # TO-247-3_Vertical pads, [M11]
+FET_DRILL = 1.8                     # temper:TO-247-3_Vertical_D1.8 since stage 57 (DECISIONS 87; 1.5 before), [M11]
 BR1_DRILL = 1.6                     # FOOTPRINTS.md F6
 Y_PAD_EDGE_FET = 1.965              # nearest FET pad copper to the edge, [M11]
 Y_EDGE_COPPER = 0.6                 # HOT pours on all four layers come to 0.6 mm from the edge, [M11]
@@ -41,13 +41,13 @@ X_BOARD_MIN = 0.0
 TO247 = dict(A=(4.70, 5.30), A1=(2.20, 2.60), A2=(1.50, 2.50), b=(1.00, 1.40), b1=(1.60, 2.41), b2=(2.57, 3.43),
              c=(0.38, 0.89), D=(20.70, 21.50), D1=(13.08, 17.65), D2=(0.51, 1.35), E=(15.50, 16.30), E1=(12.38, 14.15),
              L=(19.80, 20.40), L1=(3.85, 4.50))
-# b = lead width in the hole, b1 / b2 = outer / centre lead width above the shoulder (both wider than the 1.42-1.63 mm
-# finished hole even on the diagonal with c), so the body seats on its shoulders at L1 when pushed fully down.
+# b = lead width in the hole, b1 / b2 = outer / centre lead width above the shoulder (stage 57: the 1.72-1.93 mm
+# finished hole admits a small outer shoulder, b1 >= 1.60; only b2 is always wider), so the body seats on pin 2 at L1.
 TAB_AREA = (151.2, 240.1)           # exposed drain metal, [T03]
 RTH_JC_FET = 0.28                   # max, [IPW] p.3
 TJ_MAX_FET = 150.0                  # [IPW] p.3
 TJ_TARGET_FET = 125.0               # power-stage design target (docs/evidence/2026-10-12-thermal-trip-ladder-l3.md)
-LEAD_X_PLAY = None                  # not used: x is set by the 5.44 pitch in 1.5 mm holes
+LEAD_X_PLAY = None                  # not used: x is set by the 5.44 pitch in 1.8 mm holes
 
 # GBJ2510, [GBJ]
 GBJ = dict(A=(29.70, 30.30), B=(19.70, 20.30), L=(4.40, 4.80), lead_t=(0.60, 0.80), lead_w=(0.90, 1.10),
@@ -68,7 +68,7 @@ SINK_LEN = 76.2                     # cut length (along z): fins vertical
 SINK_HEIGHT = 59.7                  # base + fins (along -y), milled 'M' series
 SINK_BASE_T = 5.6                   # A = 0.220 in, milled
 SINK_FIN_PITCH = 8.7                # C = 0.342 in
-SINK_FLATNESS = 0.05                # mm per mm, milled
+SINK_FLATNESS = 0.002               # per unit length (in/in = mm/mm), milled; 0.05 was a mis-conversion of 0.002 in/in. No tool reads it
 RSA_NAT = 0.90                      # C/W natural convection, distributed sources, 50 C rise
 RSA_NAT_RISE = 50.0
 RSA_FORCED_100CFM = 0.12            # C/W at 100 CFM, shrouded (not our fan; not used for any claim)
@@ -99,7 +99,7 @@ STRIP_OVERHANG = 2.5                # strip bottom hangs this far below the sink
 STRIP_OVERHANG_TOL = 0.3
 STRIP_PLACE_TOL = 0.5               # hand placement of the strip ends and top (EST)
 X_GROOVE_PD3 = 1.5                  # IEC 60335-1 cl. 29.2 / IEC 60664-1 'X': gaps narrower than this are bridged (PD3; PD2 1.0)
-FET_POS_TOL = 0.15                  # device x play in its holes: (1.5 drill - 1.2 lead b mid) / 2 (EST)
+FET_POS_TOL = 0.465                 # device x play in its holes: (1.93 largest finished hole - 1.00 lead b min) / 2 (stage 57)
 H_SMD_MAX = 1.1                     # tallest part under the clamp bar: SOD-128 D6-D9 (EST from the package class)
 
 # BR1 stack: grease + aluminium shim on the sink, then the strip, then BR1 (BR1 sits 0.465 mm behind the tab plane)
@@ -116,6 +116,8 @@ FR4_T = (1.44, 1.76)                # 1.6 mm +/-10 % (EST; IPC-4101 class)
 FR4_PAD = (14.0, 16.0)              # x, z
 BAR = dict(t=9.525, h=25.4, x=(-11.0, 119.5), z=(6.0, 31.4))    # 6061 3/8 x 1 in flat bar
 POCKET_DEPTH = 7.0                  # 3/8 in flat-bottom pocket
+POCKET_DEPTH_TOL = 0.05             # +/- on the fab drawing (spring preload), jlc-mech-r1 section 1 row 1; no tool reads it
+BAR_HOLE_D = 4.5                    # bar end holes, through (M4 clearance)
 SPACER_L = 10.0                     # bar-to-sink spacer length (M4, aluminium)
 BAR_SCREW_X = (-7.0, 115.5)
 BAR_SCREW_Z = 18.7
@@ -151,7 +153,7 @@ NTC_XZ = (77.8, 40.0)               # M3 tapped, front face, between Q2 and BR1 
 TCO_XZ = (94.2, 40.0)               # TCO body centre (horizontal along x), above BR1, the largest heat source
 TCO_CLAMP_SCREW_XZ = (94.2, 47.0)   # M3 tapped for the cushioned loop clamp's tab
 BOND_XZ = (110.0, 72.0)             # M4 tapped, PE bond ring lug (14 AWG G/Y)
-BR1_SCREW = "M3 x 10 SHCS + flat washer into the sink's tapped hole, through BR1's 3.1-3.4 mm hole (GBJ N)"
+BR1_SCREW = "M3 x 10 SHCS + ISO 7092 small-series M3 washer (6.0 OD: an ISO 7089 7.0 OD washer does not pass the 6.5 mm bar slot) into the sink's tapped hole, through BR1's 3.1-3.4 mm hole (GBJ N)"
 BRACKET = dict(angle=(38.1, 38.1, 3.175), height=70.0)   # 1-1/2 x 1-1/2 x 1/8 in aluminium angle, one per sink end
 STANDOFF_H = 15.0                   # nylon M3 male-female at H1, H3-H8; board top = 15 + 1.6 above the baseplate
 BOARD_T = 1.6
@@ -168,7 +170,6 @@ FAN = dict(pn="Cooltron FD1225B12W2-61-2NC1", size=120.0, depth=25.0, gap_to_fin
 # /capabilities/pcb-assembly-capabilities; [JLCF] jlcpcb.com/help/article/98-PCB-Assembly-FAQs; [JLCB] JLC warpage blog)
 PTH_TOL = (-0.08, 0.13)             # finished plated-hole diameter about the drill, [JLC]
 HOLE_POS_TOL = 0.075                # hole position, [JLC]
-FET_DRILL = 1.5                     # KiCad Package_TO_SOT_THT:TO-247-3_Vertical, all three pads
 BOW_TWIST = 0.0075                  # IPC bow/twist limit for SMT boards, as quoted by [JLCB]; no JLC guarantee was found
 BOARD_XY = (290.0, 190.0)           # FAB-NOTE 'Size' (L-shaped outline; the bounding box is used)
 A1_LOT_TOL = 0.05                   # EST: within-lot spread of A1 (one DigiKey lot, D-8); the datasheet range is the bound
@@ -185,7 +186,7 @@ PAD_COMPLIANCE = 0.010              # mm, EST: SIL PAD 2000 thickness change ove
 SHIM_STEP = 0.025                   # 0.001 in: shim stock steps
 SHIM_LAYERS_MAX = 3                 # at most three layers, each face greased (thermal model takes all three)
 K_SHIM_FET = 109.0                  # W/mK, EST: brass shim stock (aluminium 167 is better; brass is the bound)
-SHIM_MAX_DESIGN = 2.0               # mm: thermal model's thickest FET shim; bench_tolerance.py asserts it covers the stack
+SHIM_MAX_DESIGN = 2.2               # mm: thermal model's thickest FET shim; bench_tolerance.py asserts it covers the stack
 SHIM_FET_SIZE = (16.0, 22.0)        # x, z: covers E1 max x D1 max; inside the 18 mm pitch with 2 mm to spare
 SHIM_FET_Z0 = Z_SINK_BOTTOM + 1.0   # shim lower edge 1.0 mm above the sink's lower edge (creepage rows stay sink-limited)
 FR4_THIN_T = (0.71, 0.87)           # 1/32 in sheet, +/-10 % (EST) for devices whose shim would over-compress the spring

@@ -165,7 +165,8 @@ latches a `CT_MON` fault: expected here.
    the coil, heatsink, bay and pan sensors within 6 °C of a thermometer beside them. The rim sensor reads `cold/open` below about 92 °C:
    normal. Check it by warming its tip past 100 °C with hot air, or on hot metal. **A coil or heatsink reading 20 °C or more high means the firmware
    does not match the controller: stop.** A coil reading `cold/open` in a cool room can be the limit's tolerance: warm the coil to 30 °C
-   and look again.
+   and look again. Then warm the coil sensor alone and the heatsink sensor alone: the matching reading must move. The two plugs are
+   interchangeable, and both sensors read alike when cold.
 3. Unplug one sensor at a time and read `diag status`; PERMIT must stay low. Coil: `coil_fault 1`. Heatsink: `hs_fault 1`. Pan:
    `rtd_fault 1` or no sample. Bay: `no reading`. Bay and rim raise no fault of their own, and an open rim looks like a cold one.
 4. COMMISSIONING step 1:
@@ -272,6 +273,9 @@ the measurement sample rates, the tank RMS settling time, and the full-current t
 
 Before mains: remove the PS2 test lead, the bus tails and every flying lead on the HOT side, and inspect those joints. Then
 fit J1's cord, the J3 thermal cutoff, RV1 and the F1 fuse chosen for the bench, and repeat A2 and the insulation test.
+
+The controller then runs from the board's own 15 V supply through J11 and J13, which nothing above has tried. At the first mains step, leave J13 unplugged and
+meter its plug: contact 1 must be +15 V. Switch off, then plug it in. J3 and J11 take the same plug; the cutoff on J11 shorts the mains.
 
 The old method tied hv_ret to PE during these tests. **Do not.** Both supplies are isolated, all probes are differential,
 and a forgotten tie becomes a line-to-earth short on the first mains connection. Check with a meter that neither supply has an

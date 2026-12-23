@@ -1,0 +1,6 @@
+BR1 position error once soldered +/-0.840 mm
+thickest transistor shim 2.100 mm (clamp pads cover 2.337, thermal model covers 2.2)
+thickest BR1 shim 2.330 mm (thermal model covers 2.2)
+BR1 can stop the sink first: yes, so every transistor may need a shim
+NOT SHOWN TO FIT: past what the heatsink design covers. Keep BR1 owner-fitted.
+Not computed at all: a leaning BR1, and its screw hole lining up. shim_select.py also ignores a soldered BR1.
