@@ -2,6 +2,20 @@
 
 Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. Nothing here is released for ordering or mains.
 
+**HOLD, 2026-12-23: power board s57 cannot be built as drawn.** L1's pin rows are 25.0 mm apart on the board and 19.5 ± 0.5 mm on the part
+(TDK B82726S22*3A020 drawing, p. 3; 25 mm is its base width). The board needs a new revision before any order. The checks here did not compare that land with the part.
+
+## The next power board revision
+
+| # | Change | State |
+|---|---|---|
+| N1 | L1 pin rows 25.0 to 19.5 mm, holes 2.5 to 3.0 mm | confirmed on the board and the drawing |
+| N2 | C126 to C129: 6.3 V parts to 16 V | 6.3 V confirmed fitted; the 12 to 15 V fault case is an outside reviewer's, not checked here |
+| N3 | Larger holes for PS2 (1.5 now), J1 (1.3) and J6 (1.4) | sizes confirmed; fit against the drawings to be redone |
+| N4 | A soft start (precharge) and a relay that cuts the mains | plug-in now rings the bus to a calculated 290 to 390 V |
+| N5 | **Power target: 1200 W at the wall as a minimum, 1800 W ideally** (owner, 2026-12-23) | `power_options.txt`: needs a coil of about 110 to 133 uH with 0.20 to 0.25 uF, and 20 to 22 A |
+| N6 | Compare every land with its maker's drawing, as a gated check | would have caught N1 |
+
 ## Your decisions
 
 | # | Decision | Recommendation | Blocks |
@@ -42,7 +56,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | T8 | Hard-to-get part: the 104GT-2 bead (marked obsolete at Mouser) | Cooker parts order |
 | T9 | Quote the G11 coil former, in case the donor coil fails | Cooking on a wound coil |
 | T10 | Confirm the display's pin order against panel J3, and the 10-way cable pin 1 to pin 1 | Panel power-up |
-| T12 | Read the fuse clip's data sheet for an end stop. If it has one, F1A and F1B must face each other; both are placed at 0° now | Power board order |
+| T12 | F1A and F1B now face opposite ways (0 and 180 degrees). An outside reviewer read an end stop on this clip; Littelfuse's sheet could not be opened here. Confirm in the preview that both stops point outward | Power board order |
 | T11 | Ask JLCPCB to accept BR1, RV1 (one lead formed) and the two fuse clips from `bench-cooker/order`, and check their positions in its preview. Replace "BR1 is Do Not Place" and "keep RV1, F1 slots open" in the order remark | Power board order |
 
 ## To do in firmware before mains

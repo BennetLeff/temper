@@ -25,7 +25,7 @@ bom, cpl = read("bom-jlcpcb-order.csv"), read("cpl-jlcpcb-order.csv")
 have = {d for r in bom[1:] for d in r[1].split(",")}
 assert not have & {"BR1", "RV1", "F1", "F1A", "F1B"} and {"BR1", "RV1", "F1"} <= {r[0] for r in cpl}
 bom += [[c, d, fp, lcsc, mpn, "THT", "JLC hand-solders: " + how] for c, d, fp, lcsc, mpn, how in ADD]
-cpl = [r for r in cpl if r[0] != "F1"] + [[n, f"{x:.3f}mm", f"{F1_Y:.3f}mm", "Top", "0", "THT"] for n, x in zip(("F1A", "F1B"), CLIP_X)]
+cpl = [r for r in cpl if r[0] != "F1"] + [[n, f"{x:.3f}mm", f"{F1_Y:.3f}mm", "Top", r, "THT"] for n, x, r in zip(("F1A", "F1B"), CLIP_X, ("0", "180"))]
 if __name__ == "__main__":
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)

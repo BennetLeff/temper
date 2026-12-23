@@ -1,5 +1,7 @@
 # Cooker board set
 
+**HOLD: the power board s57 here cannot be built. L1 does not fit its holes. See the top of [OPEN.md](OPEN.md).**
+
 The boards and firmware that belong together for the 120 V bench cooker. Locked 2026-12-22. **Not released for ordering or for mains.**
 
 | Part | Folder | Board file SHA-256 |
