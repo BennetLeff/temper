@@ -374,7 +374,7 @@ void state_machine_update(void) {
 }
 
 void state_machine_set_target_temp(float temp_celsius) {
-    if (temp_celsius >= MIN_TEMP && temp_celsius <= MAX_TEMP) {
+    if (temp_celsius >= MIN_TEMP && temp_celsius <= COOK_MAX_TARGET_C) {
         sm_ctx.target_temperature = temp_celsius;
     }
 }
@@ -506,7 +506,7 @@ bool check_safety_interlocks(void) {
     float hs_c = read_heatsink_temperature();
     float coil_c = read_coil_temperature();
     bool stop = !isfinite(hs_c) || !isfinite(coil_c) ||
-                hs_c > OVER_TEMP_THRESHOLD || coil_c >= COIL_FW_TRIP_C;
+                hs_c > COOK_SINK_TRIP_C || coil_c >= COIL_FW_TRIP_C;
 #if CONFIG_TEMPER_POWER_MODE_BENCH
     stop |= thermal_pilot_stop_required(hs_c, coil_c);
 #endif

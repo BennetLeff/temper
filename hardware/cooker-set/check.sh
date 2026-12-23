@@ -50,10 +50,13 @@ cmp "$t/cooker" bench-cooker/summary.txt
 cooker --svg "$t/layout.svg" > "$t/cooker"
 cmp "$t/layout.svg" bench-cooker/layout.svg
 if cooker --break > "$t/broken"; then echo "check_cooker.py missed a reversed plug"; exit 1; fi
-for m in 'controller J13 is' 'power J11 has no row' 'controller is .* from the coil axis'; do
+for m in 'controller J13 is' 'power J11 has no row' 'controller is .* from the coil axis' 'F1A is placed'; do
   grep -q "$m" "$t/broken" || { echo "check_cooker.py did not report: $m"; exit 1; }
 done
 python3 -I bench-cooker/factory_br1.py | cmp - bench-cooker/br1.txt
+python3 -I bench-cooker/make_order.py "$t/order"
+diff -r "$t/order" bench-cooker/order
+python3 -I test_bringup.py
 echo "PASS bench cooker wiring, layout and parts totals"
 
 wait

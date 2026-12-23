@@ -513,6 +513,9 @@ static void power_dump(void)
              ok ? "fresh" : "STALE", s.permit_rb, s.bus_fault, s.latch_ok, s.rail_ok, s.sup_run_ok, s.trip_input,
              bias_ok ? (bias ? "1" : "0") : "?", t.gate_on, t.pads_live, t.bench_active,
              n21_vbus_qualified(&b->cfg) ? "entered" : "NOT ENTERED");
+    unsigned cm = n21_hw_cm_seen();
+    ESP_LOGI(TAG, "power: current-direction trips since power-up: A high %s, A low %s", cm & 1u ? "YES" : "none seen",
+             cm & 2u ? "YES" : "none seen");
 #if CONFIG_TEMPER_POWER_MODE_BENCH
     ESP_LOGI(TAG, "power: bench qualified %d, cooling proven %d, start frequency %lu Hz", bench_pwm_qualified(),
              thermal_bench_cooling_proven(), (unsigned long)b->cfg.freq.f_max_hz);

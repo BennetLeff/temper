@@ -237,6 +237,37 @@ power_arm_t power_arm_state(void)
 #endif
 }
 
+const char *power_arm_reason(void)
+{
+#if !CONFIG_TEMPER_POWER_HW_BINDING
+    return NULL;
+#elif CONFIG_TEMPER_POWER_MODE_INHIBITED
+    return "SETUP IMAGE: NO HEATING";
+#else
+    n21_binding_t *b = n21_hw_binding();
+    n21_status_rb_t s;
+    if (b == NULL) {
+#if CONFIG_TEMPER_POWER_CALIBRATED && CONFIG_TEMPER_POWER_VBUS_TRIPS_VERIFIED
+        return CONFIG_TEMPER_POWER_VBUS_ERROR_BOUND_UV > 0 ? "POWER SETTINGS REFUSED" : "NOT CALIBRATED";
+#else
+        return "NOT CALIBRATED";
+#endif
+    }
+    n21_telemetry_t t;
+    n21_telemetry(b, &t);
+    if (t.fault != N21_FAULT_NONE) return n21_fault_name(t.fault);
+    if (!b->ops.read_status(b->ops.ctx, &s)) return "CONTROLLER INPUTS UNREADABLE";
+    if (s.bus_fault) return "MAINS OFF OR POWER BOARD FAULT";
+    if (!s.rail_ok) return "3.3 V SUPPLY OUT OF RANGE";
+    if (s.trip_input) return "SENSOR FAULT OR TOO HOT";
+    if (!s.sup_run_ok) return "NO PAN SENSOR READING";
+    if (t.sample_invalid || t.sample_us == 0) return "NO BUS VOLTAGE READING";
+    if (!s.latch_ok) return NULL;
+    if (t.bus_v < 141.0f || t.bus_v > 198.0f) return "MAINS VOLTAGE NOT 100-140 V"; /* idle bus = line peak */
+    return t.zc_locked ? "SELF TEST" : "NO MAINS TIMING SIGNAL";
+#endif
+}
+
 bool power_arm_request(void)
 {
 #if CONFIG_TEMPER_POWER_HW_BINDING

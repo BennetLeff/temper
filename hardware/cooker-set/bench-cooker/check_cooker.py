@@ -8,6 +8,9 @@ Coordinates are mm in the power board's frame: x right, y toward the user, z up 
 import csv, math, os, re, sys
 import pcbnew
 
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.dirname(here)
 BREAK = "--break" in sys.argv
@@ -32,11 +35,10 @@ BOX = {
     "heatsink": (-12, 120.3, -58, 1.6, 21, 98),
     "board fan": (-70, -45, 0, 120, 0, 120),
     "heatsink fan": (-6, 114, -123, -98, 0, 120),
-    "15 V supply": (305, 357, 20, 129, 0, 34),
     "controller": (-165, 41, 215, 291, 10, 40),
     "panel": (-165, 5, 330, 411, 30, 65),
     "knob tab": (-60, 4, 425, 457, 10, 30),
-    "blower": (155, 252, 460, 554, 0, 33),
+    "coil fan": (162, 242, 465, 490, 0, 80),
 }
 COIL_R, CARRIER_R = 120.0, 134.0
 GLASS = (62, 342, 158, 438, 81.5, 85.5)       # donor glass assumed 280 x 280 x 4 until measured
@@ -50,12 +52,12 @@ STUD = (250, -155)                            # earth stud
 # where each board's (0, 0) sits on the base
 ORIGIN = {"power": (0, 0), "controller": (-165 - 20, 215 - 20), "panel": (-165 - 20, 330 - 20), "tab": (-60 - 204, 425 - 47)}
 FAR = {("controller", "J1"): (AXIS[0] - COIL_R, AXIS[1]), ("controller", "J2"): (78, -8), ("controller", "J3"): AXIS,
-       ("controller", "J12"): AXIS, ("controller", "J10"): (155, 480), ("controller", "J13"): (331, 129),
+       ("controller", "J12"): AXIS, ("controller", "J10"): (162, 480), ("controller", "J13"): (-200, 250),   # the adapter's jack, at the left edge
        ("controller", "J14"): (60, 145), ("controller", "J15"): (-57, 110), ("power", "J3"): (78, -8),
-       ("power", "J11"): (331, 100), ("power", "J6"): STUD, ("power", "J1"): (400, 0), ("controller", "J4"): ("power", "J4"), ("controller", "J7"): ("panel", "J7"),
+       ("power", "J6"): STUD, ("power", "J1"): (400, 0), ("controller", "J4"): ("power", "J4"), ("controller", "J7"): ("panel", "J7"),
        ("panel", "J8"): ("tab", "J9")}
 COIL_LEADS = {"J2": COIL_R, "J5": 27.0}      # winding radius each lead starts from; lengths are coil-r1's developed ones
-SWAPS = {("power", "J3"): ("power", "J11"), ("power", "J11"): ("power", "J3")}     # same plug, destructive if swapped
+SWAPS = {("power", "J3"): ("power", "J11")}     # same plug, destructive in the wrong one
 if BREAK:
     BOX["controller"] = (-65, 141, 215, 291, 10, 40)
 
@@ -81,13 +83,13 @@ for i, a in enumerate(names):
         bad.append(f"layout: {a} is {axis_distance(BOX[a]):.0f} mm from the coil axis, need {MIN_AXIS:.0f}")
     if hit(BOX[a], GLASS):
         bad.append(f"layout: {a} touches the glass")
-for n in ("power board, main part", "power board, tongue", "heatsink", "board fan", "heatsink fan", "15 V supply"):
+for n in ("power board, main part", "power board, tongue", "heatsink", "board fan", "heatsink fan"):
     b = BOX[n]
     grid = [(x, y) for x in range(math.ceil(b[0]), math.floor(b[1]) + 1, 3) for y in range(math.ceil(b[2]), math.floor(b[3]) + 1, 3)]
     if not all(any(v[0] < x < v[1] and v[2] <= y <= v[3] and b[5] < v[5] for v in COVERS.values()) for x, y in grid):
         bad.append(f"layout: {n} is not under a cover")
 for n, c in COVERS.items():
-    for m in ("controller", "panel", "knob tab", "blower"):
+    for m in ("controller", "panel", "knob tab", "coil fan"):
         if hit(c, BOX[m]):
             bad.append(f"layout: {n} cover hits {m}")
     if hit(c, GLASS):
@@ -152,16 +154,26 @@ for key, other in SWAPS.items():
     if key in wires and other in where and float(wires[key]["length_mm"]) >= math.dist(FAR[key], where[other]):
         bad.append(f"wiring: the {key[1]} lead is long enough to reach {other[1]}, where it would do damage")
 
-# ---- 15 V supply load on the bench, 12 V loads through 85 % efficient converters
-logic, blower, fan = 0.26 * 15, 2.70 * 12 / 0.85, 0.5 * 12 / 0.85
-load = logic + blower + fan
-if load > 60:
-    bad.append(f"supply: {load:.0f} W is more than an MPM-65 can give")
+# ---- the order files' added parts sit on the board's pads
+import make_order as MO
+placed = {r[0]: (float(r[1][:-2]), -float(r[2][:-2])) for r in MO.cpl[1:]}
+f1 = [p.GetPosition() for p in pcbnew.LoadBoard(os.path.join(root, BOARDS["power"] + ".kicad_pcb")).FindFootprintByReference("F1").Pads()]
+for ref, side in (("F1A", min), ("F1B", max)):
+    edge = side(p.x for p in f1)
+    clip = [p for p in f1 if abs(p.x / MM - edge / MM) < 15]
+    want = (sum(p.x for p in clip) / len(clip) / MM + (1 if BREAK else 0), sum(p.y for p in clip) / len(clip) / MM)
+    if len(clip) != 2 or math.dist(placed[ref], want) > 0.02:
+        bad.append(f"order: {ref} is placed at {placed[ref]}, the pads are at {want}")
+if not {"BR1", "RV1"} <= set(placed):
+    bad.append("order: BR1 or RV1 has no position")
+
+# ---- adapter load, 12 V loads through 85 % efficient converters
+load = 0.26 * 15 + 0.19 * 12 / 0.85 + 0.5 * 12 / 0.85
 
 out = ["Bench cooker check. Prices are dated reads and estimates in USD, before tax and shipping.", ""]
 out.append(f"Wiring: {len(wires)} connectors, {pins} contacts match the four boards.")
 out.append(f"Layout: base {BASE[1]-BASE[0]} x {BASE[3]-BASE[2]} mm; controller {axis_distance(BOX['controller']):.0f} mm from the coil axis (limit {MIN_AXIS:.0f}).")
-out.append(f"15 V supply: worst load {load:.0f} W with the blower at its 2.70 A maximum and both fans at 0.5 A.")
+out.append(f"15 V adapter: worst load {load:.0f} W of 60 W, with the coil fan at 0.19 A and the other two at 0.5 A together.")
 out.append("")
 total = {}
 for p in parts.values():
@@ -200,10 +212,10 @@ if "--svg" in sys.argv:
     dash = 'fill="none" stroke="#555" stroke-dasharray="6 4"'
     svg = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 {BASE[1] - BASE[0] + 20} {BASE[3] - BASE[2] + 20}" '
            'font-family="Helvetica,Arial,sans-serif" font-size="12">', rect(BASE, 'fill="#f7f1e3" stroke="#777"')]
-    svg += [rect(BOX[n], hot, "" if n == "power board, tongue" else n) for n in ("power board, main part", "power board, tongue", "15 V supply")]
+    svg += [rect(BOX[n], hot, "" if n == "power board, tongue" else n) for n in ("power board, main part", "power board, tongue")]
     svg.append(f'<circle cx="{cx}" cy="{cy}" r="{COIL_R}" {hot}/><text x="{cx - 14}" y="{cy + 40}">coil</text>')
     svg.append(f'<circle cx="{cx}" cy="{cy}" r="20" {safe}/><text x="{cx - 52}" y="{cy - 28}">pan and rim sensors</text>')
-    svg += [rect(BOX[n], safe, n) for n in ("heatsink", "board fan", "heatsink fan", "controller", "panel", "knob tab", "blower")]
+    svg += [rect(BOX[n], safe, n) for n in ("heatsink", "board fan", "heatsink fan", "controller", "panel", "knob tab", "coil fan")]
     svg += [rect(v, dash) for v in COVERS.values()] + [rect(GLASS, dash, "glass", 256),
             f'<text x="10" y="18">Red: mains potential when powered. Blue: low voltage or earthed. Dashed: covers and glass.</text>',
             f'<text x="10" y="34">Base {BASE[1] - BASE[0]} x {BASE[3] - BASE[2]} mm. You stand at the bottom edge.</text>', "</svg>"]

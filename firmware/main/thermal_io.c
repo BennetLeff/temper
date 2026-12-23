@@ -144,6 +144,10 @@ static bool s_blower_write_ok; /* last LEDC / FAN_OFF write took effect; false u
 /* Cross-core handoff. Until the first tick the cap is zero. */
 static _Atomic uint8_t s_power_cap_pct;
 static atomic_bool s_blower_failed;
+static atomic_bool s_board_fan_bad;
+#if CONFIG_TEMPER_BENCH_COOKER
+static atomic_bool s_board_fan_seen; /* no start before the first good speed reading */
+#endif
 /* Stage 16 (C33): BLW_PG diagnosis and the heating start interlock. Single words, as above. Until
  * the first tick BLW_PG is UNKNOWN, which does not block a start (the 0 % cap above holds the tank
  * off until then anyway). */
@@ -211,7 +215,7 @@ void thermal_blower_tick(void)
     blower_cmd_t cmd = blower_ctrl_decide(&s_blower, sink_c, coil_c, fault, BLOWER_TICK_S);
     /* State-machine request (fan_set_speed(FAN_SPEED_MAX), platform/platform_esp32.c): a full-speed
      * floor under the fan law's command, before the inlet schedule below; it never lowers it. */
-    bool floor_req = platform_fan_full_speed_requested();
+    bool floor_req = platform_fan_full_speed_requested() || COOK_FULL_BLOWER;
 #if CONFIG_TEMPER_POWER_MODE_BENCH
     floor_req |= bench_pwm_qualified();
 #endif
@@ -294,15 +298,40 @@ blower_diag_t thermal_blower_diag(void)
 
 bool thermal_blower_start_permitted(void)
 {
+#if CONFIG_TEMPER_BENCH_COOKER
+    if (!s_board_fan_seen || s_board_fan_bad || thermal_blower_diag() != BLOWER_DIAG_OK) return false;
+#endif
     return s_start_permitted;
+}
+
+/* Bench cooker: the capacitor bank depends on the first J15 fan. Stopped, it ends heating as FAN FAILED, so heating never
+ * resumes by itself. The heatsink fan plugs into the first one and has no speed signal here: the heatsink limit covers it. */
+void thermal_board_fan_note(bool turning)
+{
+#if CONFIG_TEMPER_BENCH_COOKER
+    static uint8_t s_bad;
+    if (turning) {
+        s_bad = 0;
+        s_board_fan_seen = true;
+    }
+    else if (s_bad < BOARD_FAN_BAD_S) s_bad++;
+    bool bad = s_bad >= BOARD_FAN_BAD_S;
+    if (bad != s_board_fan_bad) ESP_LOGE(TAG, "board fan J15 %s", bad ? "STOPPED: no heating" : "turning again");
+    s_board_fan_bad = bad;
+#else
+    (void)turning;
+#endif
 }
 
 uint8_t thermal_power_cap_pct(void)
 {
-    return s_power_cap_pct;
+    return s_board_fan_bad ? 0u : s_power_cap_pct;
 }
 
 bool is_fan_running(void)
 {
+#if CONFIG_TEMPER_BENCH_COOKER
+    if (s_board_fan_bad || thermal_blower_diag() != BLOWER_DIAG_OK) return false; /* any stop, not only a stop with heat rising */
+#endif
     return !s_blower_failed;
 }

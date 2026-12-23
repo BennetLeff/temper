@@ -215,15 +215,24 @@ static bool pan_control_exit(pan_control_status_t pc) {
  * STATE_INIT Implementation
  * ============================================================================ */
 
-/* The interlock latch powers up tripped and needs an operator. Each request takes a new press: BACK must be
- * seen released first, so a button held through power-up or from the fault screen does nothing. */
+/* The interlock latch powers up tripped and needs an operator. Each request takes a new press: the button must be seen
+ * released first, so one held through power-up or from the fault screen does nothing. BACK arms and never heats. On the
+ * bench cooker START arms too, and heats once the self-test has passed, within START_AFTER_ARM_MS; STOP cancels it. */
+#define ARM_PROMPT (COOK_START_ARMS ? "PRESS START" : "PRESS BACK TO ARM")
 #define POWER_ARM_TIMEOUT_MS 5000u
 #define POWER_ARM_RESULT_MS 1000u
-static bool s_arm_back_released;
+static bool s_arm_released;
 static bool s_arm_waiting;
+static bool s_arm_stop_was;
+#if CONFIG_TEMPER_BENCH_COOKER
+static const char *s_arm_why;
+#endif
 static bool s_arm_granted; /* a reset was sent; its result is due within POWER_ARM_RESULT_MS */
 static uint32_t s_arm_granted_ms;
 static uint32_t s_arm_wait_since_ms;
+static bool s_start_asked; /* the arming press was START: heat once the self-test has passed */
+static uint32_t s_start_asked_ms;
+#define START_AFTER_ARM_MS 5000u
 static power_arm_t s_arm_shown;
 
 /* true: carry on to POST (armed, not used on this build, or it cannot arm: POST then fails and the
@@ -233,31 +242,57 @@ static bool power_arm_ready(void) {
     if (a == POWER_ARM_READY || a == POWER_ARM_BLOCKED) return true;
     if (a != s_arm_shown) {
         s_arm_shown = a;
-        display_show_message(a == POWER_ARM_NEEDS_RESET ? "PRESS BACK TO ARM" : "SELF TEST");
+        display_show_message(a == POWER_ARM_NEEDS_RESET ? ARM_PROMPT : "SELF TEST");
     }
     uint32_t now = get_time_ms();
-    bool back = button_is_pressed(BUTTON_BACK);
-    bool fresh = back && s_arm_back_released;
-    s_arm_back_released = !back;
+    bool stop = COOK_START_ARMS && button_is_pressed(BUTTON_STOP); /* also true while the knob is off */
+    if (stop) {
+        s_start_asked = false;
+    } else if (s_arm_stop_was) {
+        display_show_message(a == POWER_ARM_NEEDS_RESET ? ARM_PROMPT : "SELF TEST"); /* replaces "PUT THE KNOB ON" */
+    }
+    s_arm_stop_was = stop;
+    bool start = COOK_START_ARMS && button_is_pressed(BUTTON_START); /* false without a seated knob (knob_gate) */
+    bool press = button_is_pressed(BUTTON_BACK) || start;
+    bool fresh = press && s_arm_released;
+    s_arm_released = !press;
     if (a == POWER_ARM_NEEDS_RESET) {
         s_arm_waiting = false;
         if (fresh && !s_arm_granted && power_arm_request()) {
             s_arm_granted = true;
             s_arm_granted_ms = now;
+            s_start_asked = start && !stop; /* BACK arms only */
+            s_start_asked_ms = now;
         }
         /* The reset did not hold: something the read-backs do not show keeps the latch tripped. */
         return s_arm_granted && (uint32_t)(now - s_arm_granted_ms) > POWER_ARM_RESULT_MS;
     }
     if (!s_arm_waiting) {
         s_arm_waiting = true;
+#if CONFIG_TEMPER_BENCH_COOKER
+        s_arm_why = NULL;
+#endif
         s_arm_wait_since_ms = now;
     }
-    return (uint32_t)(now - s_arm_wait_since_ms) > POWER_ARM_TIMEOUT_MS;
+    if ((uint32_t)(now - s_arm_wait_since_ms) <= POWER_ARM_TIMEOUT_MS) return false;
+#if CONFIG_TEMPER_BENCH_COOKER
+    /* Say what is missing and keep waiting: mains may be off, or still being turned up. A latched fault still goes on to
+     * POST above. No power is possible until the latch is reset. */
+    const char *why = power_arm_reason();
+    if (why != NULL && why != s_arm_why) display_show_message(why);
+    s_arm_why = why;
+    return false;
+#else
+    return true;
+#endif
 }
 
 void state_init_entry(void) {
-    s_arm_back_released = false;
+    s_arm_released = false;
+    s_start_asked = false;
+    if (COOK_START_ARMS) button_set_enabled(BUTTON_START, true);
     s_arm_waiting = false;
+    s_arm_stop_was = false;
     s_arm_granted = false;
     s_arm_shown = POWER_ARM_READY;
     /* Initialize all peripherals */
@@ -326,8 +361,13 @@ void state_idle_update(void) {
 #if CONFIG_TEMPER_POWER_MODE_BENCH
     return; /* Physical cooking controls cannot transition the diagnostic image. */
 #endif
+    if (s_start_asked && (button_is_pressed(BUTTON_STOP) ||
+                          (uint32_t)(get_time_ms() - s_start_asked_ms) > START_AFTER_ARM_MS)) {
+        s_start_asked = false;
+    }
     /* Check for start button */
-    if (button_is_pressed(BUTTON_START) && sm_get_context()->target_temperature > 0) {
+    if ((button_is_pressed(BUTTON_START) || s_start_asked) && sm_get_context()->target_temperature > 0) {
+        s_start_asked = false;
         /* No cooling without PS3: refuse the start and say why (C33). */
         if (!thermal_blower_start_permitted()) {
             display_show_message(MSG_NO_BLOWER_SUPPLY);
@@ -341,8 +381,8 @@ void state_idle_update(void) {
     /* Handle temperature adjustment */
     if (button_is_pressed(BUTTON_TEMP_UP)) {
         sm_get_context()->target_temperature += 5.0f;
-        if (sm_get_context()->target_temperature > MAX_TEMP) {
-            sm_get_context()->target_temperature = MAX_TEMP;
+        if (sm_get_context()->target_temperature > COOK_MAX_TARGET_C) {
+            sm_get_context()->target_temperature = COOK_MAX_TARGET_C;
         }
         display_update_temperature(sm_get_context()->target_temperature);
     }
@@ -510,7 +550,7 @@ void state_preheat_update(void) {
     float temp_error = sm_get_context()->target_temperature - current_temp;
 
     /* Check for preheat timeout - safety limit */
-    if (sm_get_context()->state_duration > MAX_PREHEAT_TIME_MS) {
+    if (sm_get_context()->state_duration > COOK_MAX_PREHEAT_MS) {
         enter_hardware_latched_fault(FAULT_THERMAL_RUNAWAY);
         return;
     }
@@ -709,8 +749,8 @@ void state_heating_update(void) {
 
     if (button_is_pressed(BUTTON_TEMP_UP)) {
         sm_get_context()->target_temperature += 5.0f;
-        if (sm_get_context()->target_temperature > MAX_TEMP) {
-            sm_get_context()->target_temperature = MAX_TEMP;
+        if (sm_get_context()->target_temperature > COOK_MAX_TARGET_C) {
+            sm_get_context()->target_temperature = COOK_MAX_TARGET_C;
         }
     }
 
@@ -914,7 +954,8 @@ void state_fault_update(void) {
     power_set_level(0);
 
     /* Display fault info */
-    display_show_message(state_machine_get_fault_string(sm_get_context()->fault_code));
+    const char *why = sm_get_context()->fault_code == FAULT_SELF_TEST_FAILED ? power_arm_reason() : NULL;
+    display_show_message(why ? why : state_machine_get_fault_string(sm_get_context()->fault_code));
 
     /* Check for user reset */
     if (button_is_pressed(BUTTON_BACK)) {

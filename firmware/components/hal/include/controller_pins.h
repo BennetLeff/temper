@@ -111,7 +111,8 @@
 #define CTRL_EXP_RTD_FAULT_RB       9   /* P11, high = RTD_HW_FAULT */
 #define CTRL_EXP_HS_FAULT_RB       10   /* P12, high = heatsink trip */
 #define CTRL_EXP_COIL_FAULT_RB     11   /* P13, high = coil trip */
-#define CTRL_EXP_SUP_RUN_OK_RB     12   /* P14, high = TPS3823 run ok (C27; not in the trip path) */
+#define CTRL_EXP_SUP_RUN_OK_RB     12   /* P14, high = TPS3823 run ok (C27). In the trip path: wdt_good -> U25 -> U22,
+                                         * so about 1 s without a good pan-sensor sample latches the interlock. */
 #define CTRL_EXP_FAN_OFF           13   /* P15, L3: high = blower buck off; 10 k gate pull-down
                                          * keeps the blower running while the pin is an input */
 #define CTRL_EXP_BLW_PG            14   /* P16, stage 16 (C33): high = blower supply PS3 present.

@@ -26,6 +26,22 @@ config TEMPER_POWER_MODE_COMMISSIONED
     bool "Commissioned (held pending board-specific sign-off)"
 endchoice
 
+config TEMPER_BENCH_COOKER
+    bool "Bench cooker limits (undrilled glass, bought coil, water only)"
+    depends on TEMPER_POWER_HW_BINDING
+    default n
+    help
+        Lowers the limits for hardware/cooker-set/bench-cooker: target at most 100 C, pan sensor and rim cap
+        130 C, heatsink stop 80 C, coil stop TEMPER_BENCH_COIL_MAX_C. Both cooling fans always run at full speed, and a
+        stopped board or coil fan ends heating with a fault. The preheat time limit is 45 min instead of 10. See
+        components/control/bench_cooker.h.
+
+config TEMPER_BENCH_COIL_MAX_C
+    int "Bench cooker coil stop, C (105 bought coil, 130 wound R1)"
+    depends on TEMPER_BENCH_COOKER
+    range 80 130
+    default 105
+
 config TEMPER_POWER_CALIBRATED
     bool "Calibration record complete (COMMISSIONING.md section 'Commissioning record')"
     depends on TEMPER_POWER_HW_BINDING

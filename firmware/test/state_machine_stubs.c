@@ -610,6 +610,9 @@ static unsigned mock_arm_requests;
 void mock_sm_set_arm(int state, bool grants) { mock_arm = (power_arm_t)state; mock_arm_grants = grants; }
 unsigned mock_sm_get_arm_requests(void) { return mock_arm_requests; }
 power_arm_t power_arm_state(void) { return mock_arm; }
+static const char *mock_arm_reason;
+void mock_sm_set_arm_reason(const char *r) { mock_arm_reason = r; }
+const char *power_arm_reason(void) { return mock_arm_reason; }
 static bool mock_stage_tripped;
 void mock_sm_set_stage_tripped(bool t) { mock_stage_tripped = t; }
 bool power_stage_tripped(void) { return mock_stage_tripped; }

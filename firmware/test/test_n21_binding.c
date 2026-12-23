@@ -1824,6 +1824,29 @@ static void test_arm_from_power_up(void)
     tests++;
 }
 
+/* A line outside 100 to 140 V before arming only waits; once armed it still trips. */
+static void test_line_turned_up(void)
+{
+    fake_reset(true);
+    F.permit = false;
+    F.vbus_peak = 60.0f;
+    assert(bind_commissioned(commissioned_cfg()));
+    run_ms(500);
+    assert(n21_arm_state(&B) == N21_ARM_NEEDS_RESET && n21_request_interlock_reset(&B, true));
+    run_ms(1000);
+    assert(n21_arm_state(&B) == N21_ARM_SETTLING && !power_service_tripped() && inhibited());
+    F.vbus_peak = 120.0f;                     /* 85 V rms */
+    run_ms(1000);
+    assert(n21_arm_state(&B) == N21_ARM_SETTLING && !power_service_tripped());
+    F.vbus_peak = 170.0f;
+    run_ms(300);
+    assert(n21_arm_state(&B) == N21_ARM_ARMED && !F.gate);
+    F.vbus_peak = 120.0f;                     /* 85 V rms */
+    run_ms(300);
+    assert(power_service_tripped() && inhibited());
+    tests++;
+}
+
 /* Plugged in near the line crest: the bus starts far above the 231 V limit and bleeds down. Nothing may
  * latch or arm while it is high, BACK must not be offered, and a later over-range still latches. */
 static void test_plug_in_surge(void)
@@ -2209,6 +2232,7 @@ int main(void)
     test_pre_arm_and_permit();
     test_reset_rate_limit();
     test_arm_from_power_up();
+    test_line_turned_up();
     test_plug_in_surge();
     test_pan_seen_at_start_level();
     test_normal_stop();

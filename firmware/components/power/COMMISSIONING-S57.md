@@ -141,6 +141,6 @@ latency and fault-injection tests. It cannot replace a hardware cutoff.
 ## Remaining holds
 
 The fitted board cannot use historical steps 2–3. [BENCH-S57.md](BENCH-S57.md) is the replacement for low-voltage work. It
-has not been run on hardware.
+has not been run on hardware. [MAINS-S57.md](MAINS-S57.md) covers first mains on the bench cooker with controller R8-VIA, under the same hold.
 The COMMISSIONED path has no approved automatic reset or start. Host tests and
 target builds provide no hardware evidence.

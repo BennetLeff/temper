@@ -640,6 +640,9 @@ static size_t hw_line_zc_edges(void *ctx, uint64_t *t, bool *lv, size_t max)
     return n;
 }
 
+static atomic_uint cm_seen;
+unsigned n21_hw_cm_seen(void) { return atomic_load(&cm_seen); }
+
 static bool hw_read_status(void *ctx, n21_status_rb_t *s)
 {
     (void)ctx;
@@ -653,6 +656,7 @@ static bool hw_read_status(void *ctx, n21_status_rb_t *s)
     (void)ctrl_board_expander(&c);
     bool fresh = ctrl_exp_fresh(&c, (uint64_t)esp_timer_get_time(), CTRL_EXP_MAX_AGE_US);
     ctrl_exp_inputs_t in = ctrl_exp_decode(c.raw);
+    if (fresh) atomic_fetch_or(&cm_seen, ~(unsigned)c.raw & ((1u << CTRL_EXP_CM_HA_OK_RB) | (1u << CTRL_EXP_CM_LA_OK_RB)));
     s->rail_ok = fresh && in.rail_ok;
     s->sup_run_ok = fresh && in.sup_run_ok;
     s->latch_ok = fresh && !in.latched_fault;

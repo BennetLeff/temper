@@ -12,8 +12,22 @@ coil value below is calculated or taken from earlier design work. No part has be
 | `parts.csv` | the one parts list: every price has a basis (quote, read or estimate), a date and a source |
 | `wiring.csv` | every board connector, contact by contact, with its mating part and lead length |
 | `check_cooker.py` | checks the wiring against the four boards, checks the layout, adds up the parts; result in `summary.txt` |
-| `factory_br1.py` | asks whether the heatsink would fit if the factory soldered BR1; answer in `br1.txt` |
+| `factory_br1.py` | how the heatsink fits when the factory solders BR1; answer in `br1.txt` |
+| `make_order.py` | writes `order/`: the power board's order files with BR1, RV1 and the fuse clips added |
+| `../bringup.py` | keeps your readings, works out the settings, builds and flashes each firmware image |
 | [`../OPEN.md`](../OPEN.md) | what is still open and who decides |
+
+## Using it, once built and released for mains
+
+1. Pan with 1 to 2 litres of water on the glass, knob on the panel.
+2. Turn the mains switch on. The panel says `PRESS START` after a few seconds, or says what is missing.
+3. Press START once. It tests itself, finds the pan and heats. In the model, water boils in 8 to 25 minutes, depending on
+   the amount and on the power the pan really takes.
+4. STOP, lifting the pan or lifting the knob ends it. For the next pan, press START again. After a latched trip, turn the switch off and on.
+
+`firmware/test/test_bench_cooker.c` runs steps 2 to 4 through the real control code against a model of the pan and sensor. The
+old settings failed that model: a fixed 10-minute limit stopped most pans of 1.5 to 2 kg with a fault before they boiled.
+A pan that boils dry, or starts empty, settles near the 100 °C target and peaks at 193 °C in the model. **It is a model.** Stay with it.
 
 ## Cost
 
@@ -26,23 +40,27 @@ The meters and supplies cost more than the cooker if bought. Borrow or rent them
    in any case, and a coil that may suit. Its values are unknown, so it must pass the test below. If not, build the R1 coil in
    `output/temper-coil-r1` (about $680 to $1,120 more; the procedure and former files are ready). Its printed former is for winding practice and
    inductance only. Cooking needs the machined G11 former, which has not been quoted.
+   **Use the donor whole if it fits:** strip out its electronics and fan, and keep its shell, glass, coil mount and gap. That replaces
+   the wooden coil frame, foam seat and coil alignment. Its two coil leads come out to J2 and J5.
 2. **Pan sensor: under undrilled glass for now.** The product's sprung sensor through an 18 mm hole needs custom parts and drilled
-   glass-ceramic. The bench uses a flat Pt100 pressed up against the glass in the coil's eye. It is slow and reads low:
-   the earlier model (`output/temper-r33-studies/08-undrilled-glass-sensor` in the main checkout) gave 12 to 46 °C low at 200 °C, and a
-   thin dry pan reaching 324 to 484 °C with the 250 °C limit working normally. **So: water in the pan at all times, no oil, no
-   frying, no empty pan.** It can prove boiling and simmering. It cannot prove temperature control or frying.
-   **Nothing stops a pan that boils dry until firmware item F1 in `OPEN.md` is done, so F1 comes before mains.**
-3. **Heatsink: `bench-sink-r1` as designed**, in `zapote/power-stage-120v/validation-results/11-candidates`. It is calculated to hold
+   glass-ceramic. The bench uses a flat Pt100 pressed up against the glass in the coil's eye. It is slow and reads low
+   (`output/temper-r33-studies/08-undrilled-glass-sensor` in the main checkout: 12 to 46 °C low at 200 °C). **So: water only, no oil, no frying.**
+   It can prove boiling and simmering. It cannot prove temperature control or frying.
+   The bench image (`TEMPER_BENCH_COOKER`) holds the target at 100 °C or less and stops at 130 °C as read.
+3. **Heatsink: `bench-sink-r1` plus the plate in item 4**, in `zapote/power-stage-120v/validation-results/11-candidates`. It is calculated to hold
    17.5 A by natural convection up to 30 °C room temperature. Its old steps that tie hv_ret to earth, or leave BR1 off for the low-voltage tests, are replaced by
    `BENCH-S57.md`.
-4. **BR1: you fit it, as the order files already say.** I had recommended factory fitting. `factory_br1.py` shows it can stop the heatsink before
-   the transistors touch, and BR1's own shim could reach 2.33 mm against the 2.2 mm the design covers. The existing owner procedure
-   (`bench-sink-r1` §6.3) avoids both. The cost is a board preheater.
-5. **Two always-on fans on J15.** One blows across both faces of the power board, because at 17.5 A the resonant capacitors are at their
-   self-heating limit in still air. The other blows on the heatsink fins from 40 mm behind, because the 72.8 °C estimate assumes open air and the cover takes
-   that away. It plugs into the first fan, so the firmware cannot see it stop. It logs the first fan's speed but does not act on it.
-6. **15 V supply: MPM-90-15ST, or MPM-65-15ST on the bench.** The worst bench load is about 49 W. The larger one is only needed in the hot
-   enclosure, and it is hard to buy.
+4. **BR1, RV1 and the fuse clips: JLCPCB fits them**, using the files in `order/`. BR1 could not be factory-fitted before because it could stop
+   the heatsink short of the transistors. A 2 mm aluminium plate behind the transistors only, and thermal putty behind BR1 and on both faces of the strip there, removes that:
+   the putty gap is 0.47 to 4.46 mm, so BR1 never touches first, and BR1 is calculated at 130 °C or less with the heatsink at its 80 °C
+   limit (`br1.txt`). You then solder nothing permanent on the power board, and need no board preheater. If JLCPCB declines a part, it goes back to you.
+5. **Three small fans, always at full speed.** One blows across both faces of the power board, because at 17.5 A the resonant capacitors
+   are at their self-heating limit in still air. One blows on the heatsink fins from 40 mm behind. An 80 mm fan at the front blows under the glass
+   on the coil; it replaces a blower that is hard to buy. If the board fan or coil fan stops, heating ends with a fault and does not resume by itself. It cannot see the heatsink
+   fan, which plugs into the board fan; the 80 °C heatsink limit covers that, and BR1 is calculated at that limit. Whether 80 mm is enough for the coil is unmeasured; the coil limit covers that.
+6. **15 V from a plug-in adapter after the stop switch, not from the power board.** This removes the mains lead to J11, the supply under the cover,
+   and the bench supply for the controller after the first power-up. One switch
+   controls everything, so switching off and on also clears a latched trip.
 7. **Tank current stays at 17.5 A.** Earlier work estimates about 650 W to 1.0 kW into an ordinary iron or steel pan. This cooker will not reach 1800 W.
 8. **Food probe (J9) stays empty.** Its plug also fits J3, so label J3's lead.
 
@@ -52,23 +70,24 @@ The meters and supplies cost more than the cooker if bought. Borrow or rent them
 - The boards sit at least 155 mm from the coil's centre, as in the coil study.
 - **Red parts are at mains potential whenever power is on, including the coil, its leads and its terminals.** Resonance puts several
   hundred volts on the coil. The heatsink is earthed.
-- Covers: a tall polycarbonate box over the power board, heatsink, fans and 15 V supply, stepping down to 70 mm at the front so a wide pan clears it;
+- Covers: a tall polycarbonate box over the power board, heatsink and fans, stepping down to 70 mm at the front so a wide pan clears it;
   a low part over the board's front tongue, because the glass passes over it; a skirt around the coil, with an opening for the
-  blower at the front and a grille for the exhaust on the right, away from the electronics. All are held by nylon screws, so opening one needs a tool. Vents are behind the heatsink fan,
+  coil fan at the front and a grille for the exhaust on the right, away from the electronics. All are held by nylon screws, so opening one needs a tool. Vents are behind the heatsink fan,
   on the board fan's side and on the far side, never on top, too small for a finger.
 - The glass stands on a wooden frame with high-temperature silicone foam, 4.7 mm above the winding. The
   wound coil's centre lead crosses 3.6 mm above it, so less than 4.7 mm would rest the glass on a live lead. For a donor coil, use its own cooktop's gap. A raised silicone lip keeps a
   boil-over off the electronics. Pan limits: base up to 260 mm, widest part up to 320 mm.
-- The PS3 15 V pair runs under the base in plastic conduit, so it never crosses the mains-side leads.
+- The adapter's jack is at the left edge, away from the mains side.
 - The panel stands on 30 mm supports, because its J7 plug is underneath.
-- **J3 (thermal cutoff) and J11 (15 V supply) take the same plug, and the cutoff on J11 shorts the mains.** Label both. Their leads are too short to reach each
-  other's socket; keep them so.
+- **J3 (thermal cutoff) and J11 take the same plug, and the cutoff on J11 shorts the mains.** Glue an empty housing into J11, which is live
+  and unused. Keep the cutoff's lead too short to reach it.
 - Coil and sensor leads leave the coil on opposite sides. The sensor leads drop straight down through the eye.
 - Earth: one stud at the rear of the base. The cord's earth, J6 and the heatsink go there. Nothing on the mains side is ever tied to it.
 
 ## Mains path (only after the qualified review)
 
 20 A outlet → 20 A GFCI → stop switch → isolation transformer → variable transformer → lamp limiter → power meter → J1.
+The 15 V adapter plugs in straight after the stop switch.
 
 - The stop switch breaks both wires and sits at the front edge, away from the pan.
 - **The transformer listed needs a 20 A outlet (5-20).** Never change its plug. Confirm that its output is not bonded to earth.
@@ -96,8 +115,7 @@ The inductance limits come from `docs/hardware/TANK_COIL_SPECIFICATION.md`. The 
 lower than 40 kHz with a pan, is used as the quick pass. Ring-down is step M5 in `output/temper-coil-r1/BUILD-AND-MEASURE.md`.
 
 **Temperature limit: 105 °C on the donor winding (its wire class is unknown), 130 °C on a wound R1. Stop by hand from a separate
-thermocouple. The firmware does not protect either one:** its 2-second bench sessions stop at 145 °C and normal heating trips at 165 °C. It also
-keeps the coil blower at its lowest speed until the coil nears 140 °C. That must change before mains; see `OPEN.md`.
+thermocouple as well.** The bench image stops there too: set `coil_max_c` in `bringup.py`.
 
 ## Sensors
 
@@ -109,18 +127,20 @@ keeps the coil blower at its lowest speed until the coil nears 140 °C. That mus
 | Rim, J12 | glass bead beside the Pt100, against the glass | reads `cold/open` below about 92 °C: normal |
 | Air, J14 | glass bead under the tall cover, at its front left | |
 
-All five must be real parts: the firmware will not switch without a fresh cooling proof. The coil blower must have a tachometer wire. Its pulses per turn are
-set in `firmware/config.yaml` and have not been checked.
+All five must be real parts: the firmware will not switch without a fresh cooling proof. The coil fan must have a tachometer wire; PC fans give two pulses per turn,
+which is what `firmware/config.yaml` has.
 
 ## Build order
 
 1. Test the coil. Nothing else is worth cutting until it passes, because the frame height and lead exits depend on it.
-2. Cut the base and frame. Dry-fit the boards, heatsink, coil and glass.
-3. Crimp and label the leads. Check every contact against `wiring.csv` with a meter, plugs off the boards. J13 and J15 can destroy parts if reversed.
+2. Cut the base, and the coil frame if the donor's shell does not fit. Dry-fit the boards, heatsink, coil and glass.
+3. Crimp and label the leads. Check every contact against `wiring.csv` with a meter, plugs off the boards. The fan and ready-made
+   cables do not come in these boards' pin order. J10, J13 and J15 can destroy parts if reversed.
 4. Follow `firmware/components/power/BENCH-S57.md` from A to F: low voltage only. A.3 covers the test leads, the board, the heatsink and the sensors.
+   Cut its seven base windows in step 2, or the test leads cannot come off later without undoing the heatsink.
    At B.2 warm the coil sensor alone, then the heatsink sensor alone, and see the right reading move: the two plugs are the same and both sensors read alike when cold.
 5. Stop. The qualified person reviews the results, the insulation and this cooker. Only then connect the mains path.
-6. Seat the magnetic knob: heating will not start without it. First mains runs: one to two litres of water, a second person present, never unattended.
+6. Follow `firmware/components/power/MAINS-S57.md`, which ends in "Using it". Heating will not start without the magnetic knob. A second person present, never unattended.
 
 ## What the check does not cover
 

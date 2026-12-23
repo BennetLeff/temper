@@ -25,7 +25,7 @@ and P's terminals covered, an insulated knob on the TP5 resistor may be turned; 
 
 | Item | Need |
 |---|---|
-| Supply A | isolated 15 V, 4 A, adjustable current limit, for controller J13 |
+| Supply A | isolated 15 V with an adjustable current limit, for the first power-up in B1; then the cooker's own 15 V adapter (4 A), on J13 |
 | Supply P | isolated 150 V DC, limit 0.3 A, for PS2 (its input range is 113 to 370 V DC) |
 | Supply B | isolated 0 to 295 V DC, limit settable to 50 mA and 0.5 A, for the bus |
 | Supplies P and B | both outputs must be rated to float: P's + can reach about 450 V from earth while B is at 295 V |
@@ -37,13 +37,15 @@ and P's terminals covered, an insulated knob on the TP5 resistor may be turned; 
 | J4 breakout | inline 16-way, each line can be opened |
 | PS2 test lead | J3 and J11 are 3-way JST VH bodies with the middle pin missing, so use 3-way VH housings with **one contact each**: J3's lands on board pad J3.2 (+), J11's on J11.2 (−). In-line fuse, 1 A, rated for 250 V DC, and a DC-rated switch |
 | TP5 resistor | 47 kΩ in series with a ten-turn 100 kΩ, insulated knob, from TP5 to TP27; plus a DC-isolated switch that puts in 47 kΩ alone |
-| Breakout switches | J4.10 (opens) and the blower tach (opens), wired out so nobody reaches into the setup |
+| Stand-in for the current signal | 1 kΩ from J4.5 to the controller side of J4.13, and 1 nF from there to J4.2, on the breakout, with a clear tag "STEP E ONLY" |
+| Breakout switches | J4.10 (opens), the coil fan tach at J10 (opens) and the board fan tach at J15 (opens), wired out so nobody reaches into the setup |
+| Bus monitor | shrouded safety sockets on two leads from C6.1 and C6.3, each with 100 kΩ (600 V or higher rating) at the C6 end. A 10 MΩ meter then reads 2 % low. This pair **stays on** for mains |
 | Bus lead | 10 kΩ 10 W resistor, two soldered tails at C6, and a shrouded connector for supply B |
 | Real parts | coil, coil sensor, heatsink and its sensor, pan sensor, rim sensor, blower, panel. **Not** resistor stand-ins: the firmware will not switch without a fresh cooling proof |
 
 ## Access points
 
-SELV points are R39, R73, TP17 to TP22 and their returns TP34 and TP37 to TP40; all others are HOT. Solder the bottom-side leads first: thin twisted pairs, except 18 AWG or heavier at Q3.3 and C6.3 for the 10 A check, strain-relieved, each labelled at both ends. HOT and SELV
+SELV points are R39, R73, TP17 to TP22 and their returns TP34 and TP37 to TP40; all others are HOT. Solder the bottom-side leads first: thin twisted pairs, except 18 AWG or heavier at Q2.3 (5 A), Q3.3 and C6.3 (10 A), strain-relieved, each labelled at both ends. HOT and SELV
 leads leave on opposite sides.
 
 | Point | Net | Side | Use |
@@ -126,7 +128,11 @@ Nominal values from the fitted parts; bands from COMMISSIONING.md's B3, B6 and B
 BUS_FAULT, latch, BIAS_GOOD, and the first firmware fault since power-up. `diag status` prints the temperatures. A firmware fault
 clears only when the controller is power-cycled.
 
-All settings go in a local `sdkconfig`, never in the repository.
+**Use `hardware/cooker-set/bringup.py`.** Type each reading in once. It works out the settings below, checks them, builds the image in a private
+folder and flashes it. It refuses the bench image until the readings and the reviewer's name are in, and drops the reviewer's approval if a reading
+changes. `bringup.py watch PORT` prints the `diag power` values once a second in plain words. Commands that switch power stay typed by hand.
+
+The table is what it sets, for checking or doing it by hand in a local `sdkconfig`, never in the repository.
 
 | Setting | Steps B to D | Steps E and F |
 |---|---|---|
@@ -134,7 +140,7 @@ All settings go in a local `sdkconfig`, never in the repository.
 | Mode | INHIBITED | BENCH |
 | `TEMPER_POWER_F_MAX_HZ` | default | 50000; F1's resonance map changes it |
 | `TEMPER_POWER_RMS_GAIN_PPM` | 0 | from B4 |
-| `TEMPER_POWER_CT_MON_ZERO_MV` | 0 | from C5 |
+| `TEMPER_POWER_CT_MON_ZERO_MV` | 0 | from C6 |
 | `TEMPER_POWER_VBUS_OFFSET_UV`, `TEMPER_POWER_VBUS_GAIN_PPM` | 0 | from D1 |
 | `TEMPER_POWER_VBUS_ERROR_BOUND_UV`, `TEMPER_POWER_VBUS_TRIPS_VERIFIED` | 0, off | from D1, **after the qualified reviewer agrees to the numbers** |
 
@@ -146,12 +152,25 @@ when F is done.
 1. Photograph both sides. Confirm J1, J3, J11 and F1 are empty.
 2. Meter checks: no short from C6.1 to C6.3; about 10 kΩ from each gate to its source; no gate shorted to its drain.
    No path at all from any HOT point to J4, to SELV ground or to PE. SELV ground to PE is meant to connect, through R38.
-3. In this order: the bottom-side leads above (heat-resistant wire, clear of the BR1 preheat area); the board on its base; the heatsink
-   with its insulation; then BR1 if it is not fitted, **against the mounted heatsink** (bench-sink README §6.2, §6.3: dry-fit, shim,
-   screw, preheat, solder); the sensors; the insulation test. Leave the thermal cutoff's plug off J3. Repeat check 2. BR1 feeds
-   nothing to the bus in this document.
-4. Solder the 10 kΩ resistor across the C6 tails. **It stays on for B and C.**
-5. PS2 test lead, plugged in and unpowered: its + reaches PS2 pin 1 and has no direct connection to J3.1
+3. Cut seven windows in the base under the board, in mm from the board's rear left corner. They are the only way to remove the bottom-side leads
+   later without undoing the transistor clamps. Mark the board's standoffs first; none falls in a window.
+
+   | x | y | Reaches |
+   |---|---|---|
+   | 98 to 122 | 52 to 92 | HOT: over-current, 5 V, 24 V, bus fault |
+   | −1 to 18 | 109 to 121 | HOT: B high side |
+   | 243 to 290 | 68 to 80 | HOT: bus tails |
+   | 29 to 40 | 60 to 73 | SELV: TP18, TP38 |
+   | 57 to 68 | 133 to 145 | SELV: TP19, TP34 |
+   | 30 to 43 | 168 to 180 | SELV: TP20, TP39 |
+   | 19 to 36 | 128 to 139 | SELV: TP21, TP22, TP40 |
+
+4. In this order: the bottom-side leads above (heat-resistant wire); the board on its base; the heatsink with its
+   2 mm plate and insulation (bench-sink README §6.2, gauging the transistors against the plate), with thermal putty behind the factory-fitted BR1
+   and on both faces of the insulating strip there (`hardware/cooker-set/bench-cooker/br1.txt`; no screw); the sensors; the insulation test.
+   Leave the thermal cutoff's plug off J3. Repeat check 2. BR1 feeds nothing to the bus in this document.
+5. Solder the 10 kΩ resistor across the C6 tails. **It stays on for B and C.**
+6. PS2 test lead, plugged in and unpowered: its + reaches PS2 pin 1 and has no direct connection to J3.1
    (well above 10 kΩ; bleed resistors are in the way). If it reaches J3.1 directly, the contact is in the wrong cavity and would charge the bus.
 
 ## B. Controller alone
@@ -161,7 +180,8 @@ latches a `CT_MON` fault: expected here.
 
 1. First power at 0.3 A with the blower unplugged. Check 3.3 V, and that all four PWM lines and
    RUN_EN stay low through reset, boot, a held reset, and with the controller unpowered.
-2. Power off. Plug in the panel, all sensors and the blower, raise the limit to 4 A, power on. `diag status` must show
+2. Power off. Plug in the panel, all sensors and the blower, change to the cooker's 15 V adapter, and
+   **check with a meter that its lead gives +15 V on the J13.1 contact before plugging it in: J13 has no reverse protection.** Power on. `diag status` must show
    the coil, heatsink, bay and pan sensors within 6 °C of a thermometer beside them. The rim sensor reads `cold/open` below about 92 °C:
    normal. Check it by warming its tip past 100 °C with hot air, or on hot metal. **A coil or heatsink reading 20 °C or more high means the firmware
    does not match the controller: stop.** A coil reading `cold/open` in a cool room can be the limit's tolerance: warm the coil to 30 °C
@@ -180,12 +200,17 @@ latches a `CT_MON` fault: expected here.
 
 Join the boards through the breakout. Supply B stays disconnected, with 10 kΩ across the bus. **PERMIT stays low.**
 
-1. Plug the PS2 test lead into J3 and J11. Raise supply P to 150 V. If PS2 will not start against the 0.3 A limit,
+1. **Current direction, before supply P is on.** Controller on, so the comparator has its 3.3 V. Supply C at 5 A into Q2.3 (+) and out of J2 (−).
+   Scope TP22 (current signal) and TP21 to TP40, single shot. At the moment the current starts, TP22 must step **up** by about 75 mV and TP21 be high
+   during that step. Judge by TP22: at zero current TP21 may rest at either level. If TP22 steps down, T1 is
+   reversed: stop. The fix is to remove R72 on the controller and set `ct_zc_inverted` to 1; the reviewer decides. Otherwise set it to 0. Left wrong, the first
+   powered cycle trips the latch and nothing says why. Remove supply C.
+2. Plug the PS2 test lead into J3 and J11. Raise supply P to 150 V. If PS2 will not start against the 0.3 A limit,
    stop and find out why; do not raise the limit past 0.5 A.
-2. The bus must read under 1 V. Anything more means something is feeding it: switch off.
-3. Check 24 V, the +15 V and −2 V supplies of all three gate domains, the 5 V rail and the 2.5 V reference.
-4. All four gates must sit at about −2 V from their sources, with both disable lines high.
-5. `diag power` must show fresh status, BUS_FAULT 0, rail_ok 1, and CT_MON near 1650 mV with no fault after a restart.
+3. The bus must read under 1 V. Anything more means something is feeding it: switch off.
+4. Check 24 V, the +15 V and −2 V supplies of all three gate domains, the 5 V rail and the 2.5 V reference.
+5. All four gates must sit at about −2 V from their sources, with both disable lines high.
+6. `diag power` must show fresh status, BUS_FAULT 0, rail_ok 1, and CT_MON near 1650 mV with no fault after a restart.
    Each printed CT_MON value is the most extreme sample of its frame, so take the middle of ten readings as its zero setting.
 
 ## D. Trips and bus calibration
@@ -222,6 +247,11 @@ qualified reviewer's decision.
 
 10 kΩ across the bus, supply B unplugged, coil unplugged, BENCH build with the settings above, controller freshly started.
 
+**Fit the stand-in for the current signal, and open J4.13 on the breakout.** The controller checks the tank current's direction in every
+cycle. With a dead bus there is no current, so without the stand-in it trips in the first cycle (from the netlist: U42 to U44, into the latch).
+The stand-in is the leg A high PWM delayed about 1 µs, which looks like a healthy lagging current. **It blinds that protection, so it is for this step only.**
+Session 0 is without it: the start must trip, and `diag power` should name the detector. Then fit it.
+
 **Every session needs the same sequence.** Any refused command cancels the qualification, so start again from the first line.
 
 1. `bench qualify CONFIRM`.
@@ -237,7 +267,7 @@ Any trip also puts the controller in a fault state: power-cycle it before the ne
    pairs R10.1 / R12.1 and R18.1 / R20.1: driver dead time 340 to 600 ns on every edge, including the first and last. Then the
    gates themselves, at the transistor leads: no moment with both gates of a leg above 2 V.
 3. **Stops.** One 2000 ms session each, using the wired-out switches: open J4.10; `bench stop`; reset the controller over
-   USB; open the tach; open supply P's switch. Each must drop PERMIT and all four gates. Record the delays. If a session
+   USB; open the coil fan tach; open the board fan tach (stops after 5 s, so it outlasts a session: hold it open before the start instead, which must be refused); open supply P's switch. Each must drop PERMIT and all four gates. Record the delays. If a session
    ends on its own time limit first, the case did not pass: write down that it takes longer than the session.
 4. **Trip delay.** During a session switch in the 47 kΩ from TP5 to TP27 (about 89 mV, past every limit). Scope TP5,
    BUS_FAULT, TP18 and a gate. This is the hardware path alone; the firmware does not see that signal. Then the same with one 100 ms
@@ -247,7 +277,7 @@ Any trip also puts the controller in a fault state: power-cycle it before the ne
 
 ## F. First power, 50 V
 
-Power everything off. **Remove the R39 source, the TP5 resistor and its switch, and the 10 kΩ resistor.** Coil and a nominal pan
+Power everything off. **Remove the stand-in and close J4.13. Remove the R39 source, the TP5 resistor and its switch, and the 10 kΩ resistor.** Coil and a nominal pan
 in place, supply B at 50 V and 0.5 A. Same session sequence as E.
 
 **The coil, its leads and terminals are HOT, and resonance can put several hundred volts on them** even though supply B is
@@ -271,11 +301,16 @@ the measurement sample rates, the tank RMS settling time, and the full-current t
 
 ## Stop here
 
-Before mains: remove the PS2 test lead, the bus tails and every flying lead on the HOT side, and inspect those joints. Then
-fit J1's cord, the J3 thermal cutoff, RV1 and the F1 fuse chosen for the bench, and repeat A2 and the insulation test.
+Mains work continues in [MAINS-S57.md](MAINS-S57.md), and only after the qualified reviewer has signed its first table.
 
-The controller then runs from the board's own 15 V supply through J11 and J13, which nothing above has tried. At the first mains step, leave J13 unplugged and
-meter its plug: contact 1 must be +15 V. Switch off, then plug it in. J3 and J11 take the same plug; the cutoff on J11 shorts the mains.
+Before mains: remove the bus tails and **every other test lead, HOT and SELV**, through the base windows, and inspect those joints. Only the
+bus monitor pair stays. A SELV pair left on is dangerous too: TP18 touching its return stops leg B from being disabled, and TP20 touching its return
+hides every bus fault from the controller. Remove the PS2 lead last: with it still on and the board powered as in C, TP18, probed through its window,
+must be high with PERMIT low; with supply P then off, `diag power` must show BUS_FAULT high. Then
+fit J1's cord, the J3 thermal cutoff and the F1 fuse chosen for the bench, and repeat A2 and the insulation test.
+
+The controller keeps the same 15 V adapter as in B to F, now plugged in after the mains stop switch, so one switch controls everything and a power cycle
+clears a latched trip. J11 stays unused, with an empty housing glued in: it is live at mains, and the thermal cutoff's plug fits it and would short the mains.
 
 The old method tied hv_ret to PE during these tests. **Do not.** Both supplies are isolated, all probes are differential,
 and a forgotten tie becomes a line-to-earth short on the first mains connection. Check with a meter that neither supply has an

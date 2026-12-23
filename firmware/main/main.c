@@ -33,6 +33,7 @@
 #include "diag_console.h"
 #include "platform_esp32.h" /* UI board: fascia temperature, knob state */
 #include "power_service.h"
+#include "../components/control/bench_cooker.h"
 #include "sdkconfig.h"
 #include "config.h"
 #if CONFIG_TEMPER_POWER_HW_BINDING
@@ -185,6 +186,7 @@ static void ui_task(void *arg) {
  * - Safety interlocks
  */
 extern void thermal_blower_tick(void); /* thermal_io.c */
+extern void thermal_board_fan_note(bool turning); /* thermal_io.c */
 
 extern bool read_bay_temperature(float *temp_c); /* thermal_io.c */
 
@@ -226,6 +228,7 @@ static void monitor_task(void *arg) {
             face_fan_ticks = 0;
             emc2301_poll_t fan2 = {0};
             bool fan_ok = ctrl_board_face_fan_service(fan_drive, &fan2);
+            if (fan_due) thermal_board_fan_note(fan_ok && fan2.tach_count > 0u && fan2.tach_count < BOARD_FAN_COUNT_MAX);
             /* Bench record for the bay fan law (none yet): bay temperature and fan TACH every 10 s. */
             if (fan_due && ++face_fan_logs >= 10u) {
                 face_fan_logs = 0;

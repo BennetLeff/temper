@@ -1,6 +1,6 @@
 # Open items: decisions and to-do
 
-Updated 2026-12-22. "Blocks" says what cannot happen until the item is closed. Nothing here is released for ordering or mains.
+Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. Nothing here is released for ordering or mains.
 
 ## Your decisions
 
@@ -17,12 +17,16 @@ Updated 2026-12-22. "Blocks" says what cannot happen until the item is closed. N
 
 | # | Question |
 |---|---|
+| R0 | Sign the table at the top of `firmware/components/power/MAINS-S57.md`, the new and only mains procedure for this set |
 | R1 | Is the bus calibration in BENCH-S57 D1 good enough to set the "verified" switch? |
 | R2 | Is a full-current (70 to 115 A) trip test needed before mains? |
 | R3 | Is the coil sensor's insulation acceptable, winding to low voltage? And the glass, between the winding and a pan people touch? |
 | R4 | Are the bench cooker's covers, earth, fuse and stop switch acceptable? |
 | R5 | The listed variable transformer reaches 130 V. Is that enough in place of the 132 V points? |
 | R6 | The remaining COMMISSIONING items that BENCH-S57 lists as not covered |
+| R9 | BENCH-S57 step E blinds the current-direction protection with a stand-in signal, because it cannot pass with a dead bus. Acceptable for that step? |
+| R7 | **Loosened for the bench cooker:** START now also resets the power stage's interlock after power-up, so one press both arms and heats (it was BACK, then START). A held button still does nothing. Acceptable? |
+| R8 | **Loosened for the bench cooker:** the preheat time limit is 45 minutes, not 10, because 2 kg of water needs up to 25. The temperature limits are lower in exchange. Acceptable? |
 
 ## To do before an order (step 5)
 
@@ -35,16 +39,18 @@ Updated 2026-12-22. "Blocks" says what cannot happen until the item is closed. N
 | T5 | Transistor spacing (S34): written acceptance that the metal gap is at least 3.20 mm, or a fixture | Power board order |
 | T6 | Drain-copper and fuse (S33): bench uses the 20 A CCMR020; whether F2 opens before it is unproven | Product, not bench |
 | T7 | Read a live price for every line in `bench-cooker/parts.csv` that is still an estimate | The total |
-| T8 | Hard-to-get parts: the exact blower (BFB1012VH-F00, or prove a substitute's tachometer), the MPM-90-15ST supply, and the 104GT-2 bead (marked obsolete at Mouser) | Cooker parts order |
+| T8 | Hard-to-get part: the 104GT-2 bead (marked obsolete at Mouser) | Cooker parts order |
 | T9 | Quote the G11 coil former, in case the donor coil fails | Cooking on a wound coil |
 | T10 | Confirm the display's pin order against panel J3, and the 10-way cable pin 1 to pin 1 | Panel power-up |
+| T12 | Read the fuse clip's data sheet for an end stop. If it has one, F1A and F1B must face each other; both are placed at 0° now | Power board order |
+| T11 | Ask JLCPCB to accept BR1, RV1 (one lead formed) and the two fuse clips from `bench-cooker/order`, and check their positions in its preview. Replace "BR1 is Do Not Place" and "keep RV1, F1 slots open" in the order remark | Power board order |
 
 ## To do in firmware before mains
 
 | # | Item |
 |---|---|
-| F1 | **A bench-cooker limits setting that can only lower the normal limits.** It needs: a pan limit near 130 °C as read under the glass (today 250 °C, so a dry pan is not stopped); coil 105 or 130 °C (today 165 °C); heatsink 80 °C (today 95 °C); and the coil blower at full speed whenever heating |
-| F2 | Stop or limit power when the board fan fails. Today it is only logged, and the heatsink fan's speed is not seen at all |
+| F1 | Done: `TEMPER_BENCH_COOKER`. Pan 130 °C as read, target 100 °C, coil 105 or 130 °C, heatsink 80 °C, fans at full speed. Model-tested only |
+| F2 | Done for the board fan: five seconds stopped cuts power. The heatsink fan's speed is still not seen |
 | F3 | Trial changes for U18 to U25 are not merged |
 | F4 | Aluminium pans: no detection yet, and one may trip the current limit at start. Do not use them |
 
@@ -55,15 +61,19 @@ Updated 2026-12-22. "Blocks" says what cannot happen until the item is closed. N
 | H1 | The coil sensor cannot tell a cold coil from a broken wire below about 8 °C, or 17 to 22 °C at worst. Measure it on the first controllers |
 | H2 | How often a loose plug while heating stops the cooker until it is unplugged |
 | H3 | Resonant capacitor temperature at 17.5 A with the board fan running (S25) |
-| H4 | Blower tachometer pulses per turn |
+| H4 | Coil temperature at 17.5 A with the 80 mm fan, and that both fans' speeds read correctly |
 | H5 | Heatsink and air temperature under the closed cover with both fans on. The 72.8 °C estimate is for open air at 30 °C; about 36 °C around the sink already brings it to 80 °C without a fan |
+| H9 | A coil sensor that has come off the winding reads cool and never trips. Tie it down mechanically, and keep the separate thermocouple on the coil |
+| H10 | The fan controller does not ease power before the 80 °C heatsink stop (its set point is 88.6 °C). A stop there is a nuisance, not a danger |
+| H11 | How close the current-direction detector is to a false trip near zero tank current: look at it in BENCH-S57 F |
+| H7 | After 30 minutes off, the first START writes to flash, which may stall the bus readings long enough to trip. A second try would work. Look for it |
+| H8 | How often the armed cooker trips while idle on a line dip or missed reading; it then needs the switch off and on |
 | H6 | Calibration: every build starts with power off until it is done |
 
 ## Waits for the enclosure
 
 - R43 enclosure: R8-VIA parts and the display mount overlap it.
 - J1 is a 15 A terminal. The product's inlet rating and the off-board interference filter are not settled.
-- Factory fitting of BR1 needs a heatsink mount that allows for it. The bench one does not.
 - The pan sensor through the glass: custom parts, drilled glass, and the drop test.
 
 ## Housekeeping

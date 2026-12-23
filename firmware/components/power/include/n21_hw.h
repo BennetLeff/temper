@@ -12,4 +12,7 @@ enum { N21_THERMAL_HS = 0, N21_THERMAL_COIL, N21_THERMAL_BAY, N21_THERMAL_RIM, N
 bool n21_hw_thermal_mv(float mv[N21_THERMAL_COUNT], uint32_t max_age_us);
 /* For a bench console / telemetry. NULL before n21_hw_start(). */
 n21_binding_t *n21_hw_binding(void);
+/* Current-direction (capacitive-mode) detector trips seen since power-up: bit 0 leg A high, bit 1 leg A low. RUN_EN going low
+ * clears the detector itself, so this records it on the control tick that finds the trip; a trip can be missed. */
+unsigned n21_hw_cm_seen(void);
 #endif

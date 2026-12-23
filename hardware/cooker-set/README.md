@@ -24,7 +24,8 @@ The boards and firmware that belong together for the 120 V bench cooker. Locked 
 - the firmware's sensor scaling (pull-ups, dividers, filters, bus and tank-current ratios) against the fitted resistors;
 - every probe point and trip limit in the low-voltage test method against the power board;
 - the plug-in surge calculation;
-- the bench cooker's wiring table, layout and parts totals, and that a reversed plug is caught;
+- the bench cooker's wiring table, layout, added order lines and parts totals, and that a reversed plug is caught;
+- the arithmetic and refusals in `bringup.py`;
 - KiCad design rules on all four boards: no errors, no unconnected items, no schematic mismatches.
 
 It does not check the crimped cables themselves, stock, thermal behaviour, or anything on real hardware.
@@ -49,9 +50,9 @@ connections, not values, so the first version of this set missed it. `analog.py`
 **Test method: no board change.** `firmware/components/power/BENCH-S57.md` tests the assembled board with the transistors fitted, from
 isolated low-current DC supplies, with no mains on the board. It does not prove the response to a real 70 to 115 A fault.
 
-**Rectifier BR1: you fit it. The factory-fitting recommendation is withdrawn.** It was left off so the bus could be kept dead. Feeding PS2 through J3
-and J11 does that anyway. Factory fitting would remove a soldering job that needs a 100 °C preheater, but the bench heatsink is not shown to fit a soldered BR1
-(`bench-cooker/br1.txt`). The order files here leave it off, and stay as they are.
+**Rectifier BR1, RV1 and the fuse clips: the factory fits them.** This reverses the same-day decision to leave them to you. A 2 mm plate on the bench heatsink
+makes room for a factory-soldered BR1 (`bench-cooker/br1.txt`). The locked files in `power-s57/fab` are unchanged and still leave them off:
+order the bench cooker's board from `bench-cooker/order`.
 
 **Still open:** see [OPEN.md](OPEN.md), the one list of decisions and work left. A build starts INHIBITED (no power) until calibration.
 

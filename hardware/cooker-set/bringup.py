@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+"""Guided firmware for the bench cooker: keeps your meter readings, works out the settings, builds and flashes each image.
+
+  bringup.py show                      what is recorded, what is missing, what comes next
+  bringup.py set NAME VALUE            record one reading (names are in `show`)
+  bringup.py build inhibited|bench|cook
+  bringup.py flash inhibited|bench|cook PORT
+  bringup.py watch PORT                read `diag power` once a second and print it plainly
+
+Readings live in bringup.json beside this file (not in git). Settings follow firmware/components/power/BENCH-S57.md.
+Every image has the bench cooker's lower limits. The bench and cook images are refused until their readings exist and the
+reviewer has agreed. This tool never starts a power session: those commands stay typed by hand.
+"""
+import hashlib, json, math, os, re, shutil, subprocess, sys, time
+
+here = os.path.dirname(os.path.abspath(__file__))
+FW = os.path.join(here, "../../firmware")
+FILE = os.environ.get("BRINGUP_FILE", os.path.join(here, "bringup.json"))
+BUILD = os.environ.get("BRINGUP_BUILD", os.path.expanduser("~/.cache/temper-bringup"))
+IDF = os.environ.get("IDF_PATH", os.path.expanduser("~/esp/esp-idf-v5.3.6"))
+POINTS = (0, 50, 100, 170, 200)
+ZERO_MV, MV_PER_V = 247.77, 4.1667
+MAX_BOUND_UV = 20835
+ROOT_FILES = ("CMakeLists.txt", "config.c", "config.h", "config.yaml", "partitions.csv", "sdkconfig.defaults", "transition_table.yaml")
+WHOLE = ("trips_ok", "ct_zc_inverted", "coil_max_c", "f_max_hz", "vsw_delay_ns", "ct_zc_delay_ns")
+BENCH_BY = {
+    "coil_max_c": "coil limit: 105 for a bought coil, 130 for a wound one",
+    "rms_true_a": "B4: tank current you injected, amps", "rms_read_a": "B4: tank current the board printed, amps",
+    "ct_zero_mv": "C6: middle of ten CT_MON readings, mV",
+    **{f"v{p}_meter": f"D1: meter, volts, at the {p} V point" for p in POINTS},
+    **{f"v{p}_mv": f"D1: VBUS millivolts printed at the {p} V point" for p in POINTS},
+    "meter_error_v": "D1: the meter's own error at 200 V, volts",
+    "ct_zc_inverted": "C1: 0 if the current direction was right, 1 if R72 had to come off",
+    "trips_ok": "D1: 1 once `bus over-range` latched at 217 to 245 V and BUS_FAULT at 272 to 288 V",
+    "reviewer_bench": "the reviewer's name, once they agree to D1's numbers",
+}
+COOK_BY = {
+    "mains_bound_uv": "the reviewer's bus error bound for mains, uV: at least D1's, with temperature and drift added",
+    "f_max_hz": "F1: start frequency from the resonance map, Hz", "vsw_delay_ns": "F1: PWM to switch-node delay, ns",
+    "ct_zc_delay_ns": "F1: current zero to CT_ZC delay, ns",
+    "reviewer_mains": "the reviewer's name, once they release limited mains",
+}
+RANGE = {"coil_max_c": (80, 130), "ct_zero_mv": (1550, 1750), "meter_error_v": (0.001, 5), "trips_ok": (1, 1), "f_max_hz": (35000, 60000), "mains_bound_uv": (1, MAX_BOUND_UV),
+         "vsw_delay_ns": (0, 2000), "ct_zc_delay_ns": (-2000, 2000), "ct_zc_inverted": (0, 1),
+         "rms_true_a": (5, 30), "rms_read_a": (5, 30)}
+for p in POINTS:
+    RANGE[f"v{p}_meter"] = (p - 5, p + 5)
+    RANGE[f"v{p}_mv"] = (ZERO_MV + MV_PER_V * p - 100, ZERO_MV + MV_PER_V * p + 100)
+
+
+def firmware_id():
+    """Hash of the firmware source, so an approval and an image belong to exactly this code."""
+    h = hashlib.sha256()
+    for top in ("components", "main", "tools"):
+        for d, dirs, files in os.walk(os.path.join(FW, top)):
+            dirs[:] = sorted(x for x in dirs if x != "__pycache__")
+            for f in sorted(files):
+                p = os.path.join(d, f)
+                h.update(os.path.relpath(p, FW).encode() + b"\0" + open(p, "rb").read())
+    for f in ROOT_FILES:
+        h.update(open(os.path.join(FW, f), "rb").read())
+    return h.hexdigest()[:16]
+
+
+def stop(text):
+    sys.exit("STOP: " + text)
+
+
+def save(r):
+    with open(FILE, "w") as f:
+        json.dump(r, f, indent=1)
+
+
+def load():
+    return json.load(open(FILE)) if os.path.exists(FILE) else {}
+
+
+def calibration(r):
+    """D1's arithmetic. Returns offset uV, gain ppm, error bound uV."""
+    offset = r["v0_mv"] - ZERO_MV
+    if abs(offset) > 50:
+        stop(f"the zero reading is {offset:.1f} mV off; the most the firmware accepts is 50")
+    gain = MV_PER_V * (r["v170_meter"] - r["v0_meter"]) / (r["v170_mv"] - r["v0_mv"])
+    if not 0.94 <= gain <= 1.06:
+        stop(f"bus gain {gain:.3f} is outside 6 %: check the wiring and the meter")
+    worst = max(abs((r[f"v{p}_mv"] - ZERO_MV - offset) / MV_PER_V * gain - r[f"v{p}_meter"]) for p in POINTS)
+    bound = math.ceil((worst + r["meter_error_v"]) * 1000 * MV_PER_V / gain)
+    if bound > MAX_BOUND_UV / max(gain, 1):
+        stop(f"the bus reading can be {(worst + r['meter_error_v']):.1f} V wrong; the limit is 5 V")
+    return round(offset * 1000), round(gain * 1e6), bound
+
+
+def settings(image, r):
+    """The image's build settings, or stop with what is missing."""
+    lines = ["TEMPER_POWER_HW_BINDING=y", "TEMPER_BENCH_COOKER=y", f"TEMPER_BENCH_COIL_MAX_C={int(r.get('coil_max_c', 105))}"]
+    if image == "inhibited":
+        return lines
+    need = list(BENCH_BY) + (list(COOK_BY) if image == "cook" else [])
+    missing = [n for n in need if n not in r]
+    if missing:
+        stop(f"the {image} image needs: " + ", ".join(missing))
+    for who in ("reviewer_bench", "reviewer_mains")[:2 if image == "cook" else 1]:
+        if r.get(who + "_firmware") != firmware_id():
+            stop(f"the firmware changed since {who} agreed; `set {who} NAME` again once they agree")
+    offset, gain, bound = calibration(r)
+    if image == "cook":
+        if r["mains_bound_uv"] < bound:
+            stop(f"the mains bound must be at least D1's own {bound} uV")
+        bound = math.ceil(r["mains_bound_uv"])
+        if bound > MAX_BOUND_UV / max(gain / 1e6, 1):
+            stop("the mains bound is over the 5 V limit")
+    rms = round(1e6 * r["rms_true_a"] / r["rms_read_a"])
+    if not 900000 <= rms <= 1100000:
+        stop("the tank current reading is more than 10 % off")
+    lines += [f"TEMPER_POWER_MODE_{'BENCH' if image == 'bench' else 'COMMISSIONED'}=y", f"TEMPER_POWER_RMS_GAIN_PPM={rms}",
+              f"TEMPER_POWER_CT_MON_ZERO_MV={round(r['ct_zero_mv'])}", f"TEMPER_POWER_VBUS_OFFSET_UV={offset}",
+              f"TEMPER_POWER_VBUS_GAIN_PPM={gain}", f"TEMPER_POWER_VBUS_ERROR_BOUND_UV={bound}",
+              "TEMPER_POWER_VBUS_TRIPS_VERIFIED=y", "TEMPER_POWER_CT_ZC_INVERTED=" + ("y" if r["ct_zc_inverted"] else "n"), f"TEMPER_POWER_F_MAX_HZ={int(r.get('f_max_hz', 50000))}"]
+    if image == "cook":
+        lines += ["TEMPER_POWER_CALIBRATED=y", f"TEMPER_POWER_VSW_DELAY_NS={int(r['vsw_delay_ns'])}",
+                  f"TEMPER_POWER_CT_ZC_DELAY_NS={int(r['ct_zc_delay_ns'])}"]
+    return lines
+
+
+def idf(image, *args):
+    """Run idf.py on a private copy, so nothing in the repository changes."""
+    d = os.path.join(BUILD, image)
+    cmd = '. "$0/export.sh" >/dev/null && exec idf.py "$@"'
+    env = dict(os.environ, IDF_COMPONENT_MANAGER="0", IDF_TARGET="esp32s3")
+    return subprocess.run(["bash", "-c", cmd, IDF, f"-DSDKCONFIG={d}/sdkconfig",
+                           f"-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;{d}/extra", *args], cwd=d, env=env).returncode
+
+
+def build(image):
+    firmware = firmware_id()
+    text = "".join(f"CONFIG_{s}\n" for s in settings(image, load()))
+    d = os.path.join(BUILD, image)
+    os.makedirs(d, exist_ok=True)
+    for f in ("sdkconfig", "extra", "built"):
+        if os.path.exists(os.path.join(d, f)):
+            os.remove(os.path.join(d, f))
+    for f in ("components", "main", "tools"):
+        shutil.rmtree(os.path.join(d, f), ignore_errors=True)
+        shutil.copytree(os.path.join(FW, f), os.path.join(d, f))
+    for f in ROOT_FILES:
+        shutil.copy(os.path.join(FW, f), d)
+    with open(os.path.join(d, "extra"), "w") as f:
+        f.write(text)
+    if idf(image, "build"):
+        stop("the build failed; see above")
+    got = open(os.path.join(d, "sdkconfig")).read().splitlines()
+    lost = [s for s in text.split() if s not in got and not (s.endswith("=n") and f"# {s[:-2]} is not set" in got)]      # the build drops a setting it does not accept
+    if lost:
+        stop("the build dropped: " + ", ".join(lost))
+    with open(os.path.join(d, "built"), "w") as f:
+        f.write(firmware + "\n" + text)
+    print(f"{image} image is ready.")
+
+
+def same_board(port):
+    """The readings belong to one controller: note its chip address the first time, refuse any other."""
+    cmd = '. "$0/export.sh" >/dev/null 2>&1 && exec python -m esptool --chip esp32s3 -p "$1" read_mac'
+    out = subprocess.run(["bash", "-c", cmd, IDF, port], capture_output=True, text=True).stdout
+    m = re.search(r"MAC:\s*([0-9a-f:]{17})", out)
+    if not m:
+        stop("the controller's chip address could not be read; check the cable and port")
+    r = load()
+    if r.setdefault("controller", m[1]) != m[1]:
+        stop(f"this is controller {m[1]}, but the readings are for {r['controller']}. Use another BRINGUP_FILE for it")
+    save(r)
+
+
+def flash(image, port):
+    text = "".join(f"CONFIG_{s}\n" for s in settings(image, load()))
+    mark = os.path.join(BUILD, image, "built")
+    if not os.path.exists(mark) or open(mark).read() != firmware_id() + "\n" + text:
+        stop(f"build the {image} image first: the readings or the firmware changed, or it was never built")
+    same_board(port)
+    if image == "cook" and input("Mains unplugged, and the pan off the glass? Type yes: ") != "yes":
+        stop("nothing was flashed")
+    if idf(image, "-p", port, "flash"):
+        stop("flashing failed; see above")
+
+
+def plain(line):
+    """One `diag power` line to a short sentence, or None."""
+    m = re.search(r"power: (\w+), fault (.+?), reading (\S+) .*VBUS (\S+) mV = (\S+) V \| CT_MON (\S+) mV.*tank\s+(\S+) A rms", line)
+    if m:
+        return (f"{m[1]}  fault: {m[2]}  reading {m[3]}  bus {m[5]} V ({m[4]} mV)  current sensor {m[6]} mV  tank {m[7]} A")
+    if "current-direction trips" in line and "YES" in line:
+        return "    " + line[line.index("current-direction"):].strip()
+    m = re.search(r"PERMIT (\d) BUS_FAULT (\d) latch_ok (\d) rail_ok (\d)", line)
+    if m:
+        return f"    power allowed: {'YES' if m[1] == '1' else 'no'}  bus fault {m[2]}  latch ok {m[3]}  rail ok {m[4]}"
+    return None
+
+
+def watch(port):
+    try:
+        import serial
+    except ImportError:
+        stop(f"run this with ESP-IDF's Python (it has pyserial): . {IDF}/export.sh, then python bringup.py watch {port}")
+    with serial.Serial(port, 115200, timeout=0.2) as s:
+        due = 0
+        while True:
+            if time.time() >= due:
+                s.write(b"diag power\n")
+                due = time.time() + 1
+            t = plain(s.readline().decode(errors="replace"))
+            if t:
+                print(t)
+
+
+def show():
+    r = load()
+    for title, names in (("For the bench image", BENCH_BY), ("For the cook image, as well", COOK_BY)):
+        print(title)
+        for n, what in names.items():
+            print(f"  {n:<16} {str(r.get(n, '-')):<12} {what}")
+    for image, names in (("inhibited", {}), ("bench", BENCH_BY), ("cook", {**BENCH_BY, **COOK_BY})):
+        left = [n for n in names if n not in r]
+        print(f"{image}: " + ("ready to build" if not left else f"{len(left)} readings missing"))
+
+
+def put(name, value):
+    if name not in {**BENCH_BY, **COOK_BY}:
+        stop("unknown name; see `show`")
+    r = load()
+    if not name.startswith("reviewer"):
+        try:
+            value = float(value)
+        except ValueError:
+            stop("that is not a number")
+        lo, hi = RANGE[name]
+        if not lo <= value <= hi:
+            stop(f"{name} must be {lo:g} to {hi:g}; read it again")
+        if name in WHOLE and value != int(value):
+            stop(f"{name} must be a whole number")
+        for n in ("reviewer_mains",) if name in COOK_BY else ("reviewer_bench", "reviewer_mains"):  # approved for those numbers only
+            if r.pop(n, None):
+                print(f"{n} cleared: a reading changed")
+    else:
+        if not value.strip():
+            stop("the reviewer's name is empty")
+        r[name + "_firmware"] = firmware_id()
+    r[name] = value
+    save(r)
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    images = ("inhibited", "bench", "cook")
+    if a == ["show"]:
+        show()
+    elif len(a) == 3 and a[0] == "set":
+        put(a[1], a[2])
+    elif len(a) == 2 and a[0] == "build" and a[1] in images:
+        build(a[1])
+    elif len(a) == 3 and a[0] == "flash" and a[1] in images:
+        flash(a[1], a[2])
+    elif len(a) == 2 and a[0] == "watch":
+        watch(a[1])
+    else:
+        sys.exit(__doc__)

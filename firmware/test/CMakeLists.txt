@@ -741,3 +741,18 @@ target_include_directories(test_c1_runtime_only PRIVATE ${INCLUDE_DIRS}
 target_link_libraries(test_c1_runtime_only m)
 add_dependencies(test_c1_runtime_only gen_config gen_fault_list gen_transition_table)
 add_test(NAME c1_runtime_tests COMMAND test_c1_runtime_only)
+
+# The bench cooker's limits and its single START press, on a modelled pan of water.
+add_executable(test_bench_cooker_only ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES}
+    ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
+    ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
+    ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
+    state_machine_stubs.c test_bench_cooker.c)
+target_compile_definitions(test_bench_cooker_only PRIVATE TEMPER_PAN_CONTROL_C1=1 CONFIG_TEMPER_BENCH_COOKER=1
+    CONFIG_TEMPER_BENCH_COIL_MAX_C=105)
+target_compile_options(test_bench_cooker_only PRIVATE -ffp-contract=off)
+target_include_directories(test_bench_cooker_only PRIVATE ${INCLUDE_DIRS}
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/include)
+target_link_libraries(test_bench_cooker_only m)
+add_dependencies(test_bench_cooker_only gen_config gen_fault_list gen_transition_table)
+add_test(NAME bench_cooker_tests COMMAND test_bench_cooker_only)

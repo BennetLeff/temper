@@ -5,21 +5,21 @@ power,J3,1=l_filt 2=tco_l,thermal cutoff on the heatsink; one leg to each contac
 power,J4,1=bias_good_j4 2=selv_gnd 3=v3v3 4=selv_gnd 5=pwm_ha 6=pwm_la 7=pwm_hb 8=pwm_lb 9=permit 10=bus_fault 11=vbus_p 12=vbus_n 13=ct_zc 14=ct_mon 15=selv_gnd 16=line_zc,controller J4 pin to pin,43025-1600,C19,350
 power,J5,1=res_a,coil centre lead,M4 ring lug,C14 W05,305
 power,J6,1=pe 2=pe,PE stud,screw terminal with ferrule,C22,400
-power,J11,1=blw_lr 2=n_filt,PS3 AC input: 1 to L and 2 to N,VHR-3N centre empty; label 15 V SUPPLY AC,C13 C18 C22,100
+power,J11,1=blw_lr 2=n_filt,EMPTY: plug it with an empty housing glued in; live at mains,VHR-3N no contacts,C18,0
 power,F1,1=ac_l_in 2=l_f,20 A bench fuse in clips,01250003H,P03 P04,0
 controller,J1,1=COIL_SENSE 2=selv_gnd,coil sensor,XHP-2; label COIL,C16 C17 C18 C22,400
 controller,J2,1=HS_SENSE 2=selv_gnd,heatsink sensor,XHP-2; label HEATSINK,C08 C18 C22,500
 controller,J3,1=rtd_force_p 2=rtd_sense_p_ext 3=rtd_sense_n_ext 4=rtd_force_n,Pt100: 1 and 2 to one end; 3 and 4 to the other,XHP-4; label PAN,C15 C18 C22,400
 controller,J4,1=bias_good_j4 2=selv_gnd 3=v3v3 4=selv_gnd 5=pwm_ha 6=pwm_la 7=pwm_hb 8=pwm_lb 9=permit 10=bus_fault 11=vbus_p 12=vbus_n 13=ct_zc 14=ct_mon 15=selv_gnd 16=line_zc,power J4 pin to pin,43025-1600,C19,350
-controller,J7,1=V5_UI 2=v3v3 3=selv_gnd 4=J7_SCK 5=selv_gnd 6=J7_MOSI 7=J7_MISO 8=selv_gnd 9=J7_CS_OLED_N 10=J7_DC 11=selv_gnd 12=J7_CS_EXP_N,panel J7 pin to pin,XHP-12,C18,300
+controller,J7,1=V5_UI 2=v3v3 3=selv_gnd 4=J7_SCK 5=selv_gnd 6=J7_MOSI 7=J7_MISO 8=selv_gnd 9=J7_CS_OLED_N 10=J7_DC 11=selv_gnd 12=J7_CS_EXP_N,panel J7 pin to pin,XHP-12,C32,300
 controller,J9,1=rtd2_force_p 2=rtd2_sense_p_ext 3=rtd2_sense_n_ext 4=rtd2_force_n,EMPTY: food probe later; never plug J3's lead here,none,,0
-controller,J10,1=V_BLOWER 2=selv_gnd 3=J10_FG,blower: 1 supply; 2 return; 3 tachometer,XHP-3,C11 C18 C22,500
+controller,J10,1=V_BLOWER 2=selv_gnd 3=J10_FG,coil fan: 1 to its +12 V (fan pin 2); 2 to its return (fan pin 1); 3 to its tachometer (fan pin 3); fan pin 4 open,XHP-3,C11 C18 C22,500
 controller,J11,1=v3v3 2=MCU_EN 3=I2C_SCL_BOOT 4=UART0_TX 5=selv_gnd 6=USB_DN 7=USB_DP 8=selv_gnd 9=p9 10=p10,programming lead through the USB isolator,TC2050-IDC-NL,T05,0
 controller,J12,1=RIM_SENSE 2=selv_gnd 3=selv_gnd,rim sensor on 1 and 2; 3 empty,XHP-3,C16 C18 C22,400
-controller,J13,1=V15_BLW 2=selv_gnd,PS3 output: 1 is +15 V,VHR-2N,C13 C18 C22,800
+controller,J13,1=V15_BLW 2=selv_gnd,adapter jack: 1 is the +15 V centre pin,VHR-2N,C13 C31 C18 C22,300
 controller,J14,1=bay_node 2=selv_gnd,air sensor under the tall cover at its front left,PHR-2,C16 C18 C22,350
 controller,J15,1=selv_gnd 2=V12_FAN2 3=J15_FG 4=J15_PWM 5=selv_gnd,board fan: 1 return; 2 +12 V; 3 tachometer; 4 PWM; 5 empty; the heatsink fan plugs into this fan,XHP-5,C12 C18 C22,250
 panel,J3,1=GND 2=V3V3 3=p3 4=J7_DC 5=GND 6=GND 7=J7_SCK 8=J7_MOSI 9=p9 10=GND 11=GND 12=GND 13=GND 14=GND 15=p15 16=OLED_RES_N 17=J7_CS_OLED_N 18=p18 19=GND 20=GND,display module,header,P07,0
-panel,J7,1=V5_UI 2=V3V3 3=GND 4=J7_SCK 5=GND 6=J7_MOSI 7=J7_MISO 8=GND 9=J7_CS_OLED_N 10=J7_DC 11=GND 12=J7_CS_EXP_N,controller J7 pin to pin,XHP-12,C18,300
+panel,J7,1=V5_UI 2=V3V3 3=GND 4=J7_SCK 5=GND 6=J7_MOSI 7=J7_MISO 8=GND 9=J7_CS_OLED_N 10=J7_DC 11=GND 12=J7_CS_EXP_N,controller J7 pin to pin,XHP-12,C32,300
 panel,J8,1=CS_TMAG_N 2=GND 3=J7_SCK 4=GND 5=J7_MOSI 6=GND 7=MISO_LOCAL 8=GND 9=GP4_TMAG_ALERT 10=V3V3,tab J9 pin to pin,SHR-10V-S-B,C20,200
 tab,J9,1=CS_TMAG_N 2=GND 3=J7_SCK 4=GND 5=J7_MOSI 6=GND 7=MISO_LOCAL 8=GND 9=GP4_TMAG_ALERT 10=V3V3,panel J8 pin to pin,SHR-10V-S-B,C20,200

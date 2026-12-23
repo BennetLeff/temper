@@ -25,6 +25,7 @@
  */
 #include <stdbool.h>
 #include <stdint.h>
+#include "bench_cooker.h"
 
 /* ---------------------------------------------------------------- NTC models */
 /* Vishay extended Steinhart-Hart material constants (R/R25 = exp(A + B/T + C/T^2 + D/T^3), and the
@@ -182,7 +183,7 @@ float ntc_input_lag_k(const ntc_channel_t *ch, float rate_k_per_s);
 #define THERMAL_HW_COIL_REL_HIGH_C    160.4f
 
 /* ---------------------------------------------------------------- pan cap */
-#define PAN_CAP_C        250.0f /* owner, 2026-10-09 */
+#define PAN_CAP_C        COOK_PAN_CAP_C /* 250 C (owner, 2026-10-09); lower on the bench cooker */
 #define PAN_CAP_BAND_C    10.0f /* PROVISIONAL: linear derate from 240 C to 0 at 250 C */
 
 typedef struct {
@@ -235,11 +236,11 @@ void thermal_plaus_update(thermal_plaus_t *p, uint32_t now_ms, bool rim_cold_or_
 
 /* ---------------------------------------------------------------- fan law */
 #define FAN_SINK_SETPOINT_C     88.6f
-#define FAN_COIL_SETPOINT_C    140.0f
+#define FAN_COIL_SETPOINT_C    (FAN_COIL_LIMIT_C - 10.0f) /* 140 C */
 #define FAN_OFF_BELOW_C         50.0f
 #define FAN_HYSTERESIS_K         5.0f
 #define FAN_DRIVE_CAP            0.8f
-#define FAN_COIL_LIMIT_C       150.0f /* R32 tank-current derate start = mean winding limit */
+#define FAN_COIL_LIMIT_C       (COOK_COIL_TRIP_C - 15.0f) /* 150 C: R32 tank-current derate start = mean winding limit */
 #define FAN_COIL_LIMIT_BAND_K   10.0f /* PROVISIONAL: tank cap 100 % at 150 C to 0 % at 160 C */
 #define FAN_KP_PER_K            0.05f /* PROVISIONAL */
 #define FAN_KI_PER_K_S          0.002f /* PROVISIONAL */

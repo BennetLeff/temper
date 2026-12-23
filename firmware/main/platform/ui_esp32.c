@@ -26,6 +26,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "../../components/control/bench_cooker.h"
 #include "driver/gpio.h"
 #include "driver/spi_master.h"
 #include "esp_log.h"
@@ -743,7 +744,13 @@ bool button_is_pressed(button_id_t button)
         switch (button) {
         /* Never a restart by itself: only with the knob seated and every control seen released since
          * (knob_gate). */
-        case BUTTON_START: pressed = knob_gate_take_start(&s_gate, now, (in & UI_BIT_BTN_START) == 0); break;
+        case BUTTON_START:
+            pressed = knob_gate_take_start(&s_gate, now, (in & UI_BIT_BTN_START) == 0);
+            if (COOK_START_ARMS && !pressed && (in & UI_BIT_BTN_START) == 0 && s_ui.knob != KNOB_PRESENT) {
+                set_line(s_ui.line1, sizeof s_ui.line1, "PUT THE KNOB ON"); /* or START looks dead */
+                s_ui.dirty = true;
+            }
+            break;
         case BUTTON_STOP: pressed = (in & UI_BIT_BTN_STOP) == 0; break;
         case BUTTON_BACK: pressed = (in & UI_BIT_BTN_BACK) == 0; break;
         /* One knob step (15 degrees, knob.h) = one TEMP_UP / TEMP_DOWN press, consumed by the read. */

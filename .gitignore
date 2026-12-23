@@ -177,3 +177,6 @@ firmware/sdkconfig
 firmware/sdkconfig.old
 firmware/managed_components/
 firmware/dependencies.lock
+
+# Bench cooker readings, one set per physical board
+hardware/cooker-set/bringup.json

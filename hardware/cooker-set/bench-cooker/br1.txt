@@ -1,6 +1,15 @@
-BR1 position error once soldered +/-0.840 mm
-thickest transistor shim 2.100 mm (clamp pads cover 2.337, thermal model covers 2.2)
-thickest BR1 shim 2.330 mm (thermal model covers 2.2)
-BR1 can stop the sink first: yes, so every transistor may need a shim
-NOT SHOWN TO FIT: past what the heatsink design covers. Keep BR1 owner-fitted.
-Not computed at all: a leaning BR1, and its screw hole lining up. shim_select.py also ignores a soldered BR1.
+ok   without the plate BR1 can hit the heatsink first (gap down to -1.42 mm), so the plate is needed
+ok   with it the putty gap behind BR1 is 0.47 to 4.46 mm: BR1 never touches first
+ok   the plate covers all four metal tabs (2.41 to 75.59 mm)
+ok   the plate ends 1.41 mm before BR1
+ok   and their height (5.55 to 25.49 mm)
+ok   no plate edge shows below the heatsink or above the strip, so the bottom and top insulation paths are unchanged
+ok   left edge: 4.91 mm of insulating strip past the tab (floor 4.0)
+ok   heatsink 72.8 C: BR1 junction 123 C (part limit 150, 135 accepted here), hottest transistor 89 C (limit 150)
+ok   heatsink 80.0 C: BR1 junction 130 C (part limit 150, 135 accepted here), hottest transistor 96 C (limit 150)
+Plate 79.5 x 26 x 2 mm, lower edge 5 mm above the board. Two countersunk M3 screws into the heatsink, heads flush,
+at x 19 and 59, 28.5 mm above the board: they hold the plate and earth it. Bar spacers 12 mm; bar screws M4 x 30 with washers.
+If the measured gap is over 3 mm, put a 1.5 mm aluminium piece in it, with putty on both sides.
+Assumes: the strip lies over the plate and down its right edge in one piece; putty covers all of BR1's back and both faces of the strip;
+Stop if BR1's case, on its back edge, passes 123 C.
+BR1 stands upright within its lead play. No screw through BR1. Nothing here is measured.

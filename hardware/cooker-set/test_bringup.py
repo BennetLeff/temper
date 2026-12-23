@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Checks bringup.py's arithmetic and refusals on made-up readings. Builds nothing."""
+import os, sys, tempfile
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bringup as B
+
+B.FILE = os.path.join(tempfile.mkdtemp(), "r.json")
+OFF, GAIN = 3.0, 1.02       # a board that reads 3 mV high at zero and 2 % low in slope
+
+
+def refused(f, *a):
+    try:
+        f(*a)
+    except SystemExit as e:
+        assert str(e).startswith("STOP"), e
+        return
+    raise AssertionError(f"accepted {f.__name__}{a}")
+
+
+r = dict(coil_max_c=105, rms_true_a=22, rms_read_a=21.8, ct_zero_mv=1648, meter_error_v=0.5, trips_ok=1, ct_zc_inverted=1)
+for p in B.POINTS:
+    r[f"v{p}_meter"], r[f"v{p}_mv"] = p, B.ZERO_MV + OFF + B.MV_PER_V * p / GAIN
+off, gain, bound = B.calibration(r)
+assert (off, gain) == (3000, 1020000) and abs(bound - 0.5 * 4166.7 / GAIN) < 2, (off, gain, bound)
+B.settings("inhibited", {})
+refused(B.settings, "bench", r)                                    # no reviewer yet
+for n, v in r.items():
+    B.put(n, str(v))
+B.put("reviewer_bench", "A")
+bench = B.settings("bench", B.load())
+assert "TEMPER_POWER_VBUS_GAIN_PPM=1020000" in bench and "TEMPER_POWER_CT_ZC_INVERTED=y" in bench
+refused(B.settings, "bench", {**B.load(), "reviewer_bench_firmware": "old"})
+refused(B.put, "ct_zc_inverted", "0.5")
+refused(B.settings, "cook", B.load())
+for n, v in dict(f_max_hz=52000, vsw_delay_ns=90, ct_zc_delay_ns=-20, mains_bound_uv=9000, reviewer_mains="A").items():
+    B.put(n, str(v))
+cook = B.settings("cook", B.load())
+assert "TEMPER_POWER_VBUS_ERROR_BOUND_UV=9000" in cook
+refused(B.settings, "cook", {**B.load(), "mains_bound_uv": 1000.0})
+assert "TEMPER_POWER_CALIBRATED=y" in cook and "TEMPER_BENCH_COOKER=y" in cook
+B.put("f_max_hz", "51000")                                         # mains approval goes, bench approval stays
+assert "reviewer_bench" in B.load() and "reviewer_mains" not in B.load()
+B.put("v170_mv", str(r["v170_mv"]))
+assert "reviewer_bench" not in B.load()
+refused(B.put, "v170_mv", "nan")
+refused(B.calibration, {**r, "v100_mv": r["v100_mv"] + 25})       # 6 V off the line
+refused(B.calibration, {**r, "v0_mv": B.ZERO_MV + 60})
+line = ("I (1) diag: power: BENCH, fault none, reading ok age 3 ms | VBUS 960.0 mV = 170.1 V | CT_MON 1648.0 mV = 0.00 A | tank "
+        "0.10 A rms | v3v3 3.300 V")
+assert B.plain(line).startswith("BENCH  fault: none  reading ok  bus 170.1 V")
+assert "NO" not in B.plain("status fresh | PERMIT 1 BUS_FAULT 0 latch_ok 1 rail_ok 1") and "YES" in B.plain("PERMIT 1 BUS_FAULT 0 latch_ok 1 rail_ok 1")
+print("PASS bring-up arithmetic and refusals")
