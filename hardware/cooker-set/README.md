@@ -6,7 +6,8 @@ The boards and firmware that belong together for the 120 V bench cooker. Power b
 
 | Part | Folder | Board file SHA-256 |
 |---|---|---|
-| Power board **s58** | `power-s58` | `1f2519476ca3b7b1…` |
+| Power board for 1800 W **s59**, laid out, not reviewed | `power-s59` | `48c6df95d5b101d9…` |
+| Power board **s58**, being replaced | `power-s58` | `1f2519476ca3b7b1…` |
 | Capacitor board | `capacitor-board` | `010046e2d95bded7…` |
 | Controller R8-VIA | `controller-r8via` | `6dc18e60b5d52bc0…` |
 | Panel (K3 buttons) | `panel/board/ui.kicad_pcb` | `6c56d55e49aab57f…` |
@@ -16,7 +17,7 @@ The boards and firmware that belong together for the 120 V bench cooker. Power b
 | Box and glass | `enclosure` | |
 | Firmware | `../../firmware`, this branch | the commit you have checked out |
 
-**Decision:** s58 is the cooker's power board. It is s57 (`power-s57`, kept as its source and never to be ordered) with the parts that did not fit corrected; `power-s58/edit.py` lists every change and `sh boards.sh FOLDER` rebuilds both boards.
+**Decision:** s58 is the cooker's power board. It is s57 (`power-s57`, kept as its source and never to be ordered) with the parts that did not fit corrected; `power-s58/edit.py` lists every change and `sh boards.sh FOLDER` rebuilds s59.
 **Power:** calculated 1200 W or more with 60 to 80 % of pans at 24 A, about 1370 W at most; see `tank`. It starts at 17.5 A, about 0.6 to 1.35 kW depending on the pan, until measurements allow more. The stage 15b board (`9a9c43c6…`) is not part of this set and must never be plugged into this controller: its J4.1 is a 15 V supply, and R8-VIA expects the BIAS_GOOD logic signal there. s58 has BIAS_GOOD on J4.1 through R146.
 
 **Parts lists:** the controller, panel and tab lists come from the quotation archive `8e496ef32ef5…`, not from the board folders. The controller folder's own list still had the older R23, R24, R47 and R152. The archive has the Vishay 0.1 %, 25 ppm parts. The controller also needs every 0.300 mm hole filled and capped (POFV), see `QUOTE-ONLY.md` in the archive.
@@ -35,7 +36,7 @@ The boards and firmware that belong together for the 120 V bench cooker. Power b
 - the plug-in surge calculation;
 - the bench cooker's wiring table, added order lines and parts totals, and that a reversed plug is caught;
 - the arithmetic and refusals in `bringup.py`;
-- KiCad design rules on all five boards: no errors, no unconnected items, no schematic mismatches.
+- KiCad design rules on all six boards: no errors, no unconnected items, no schematic mismatches.
 
 It does not check the crimped cables themselves, stock, thermal behaviour, or anything on real hardware.
 

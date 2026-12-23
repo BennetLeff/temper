@@ -2,7 +2,7 @@
 
 Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. Nothing here is released for ordering or mains.
 
-**The power board is now s58** (`power-s58`), a revision of s57, whose L1 did not fit. s57 must never be ordered. An independent reviewer found no copper change needed on s58 and three on the capacitor board, now made; a second look at those three and at the firmware changes is still to come.
+**The one power board for 1800 W is laid out: s59** (`power-s59`, described in `one-board`). It passes the design rules and its checks; the independent review, the firmware and the new box are still to come. Until those are done the bench documents below still describe s58, whose parent s57 had an L1 that did not fit. s57 must never be ordered. An independent reviewer found no copper change needed on s58 and three on the capacitor board, now made; a second look at those three and at the firmware changes is still to come.
 
 ## The power board revision s58, and what goes with it
 
@@ -22,8 +22,8 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | # | Step | State |
 |---|---|---|
 | P1 | Can the board take the heat? | yes on paper, with 8.7 C to spare if the air at the board is 50 C: `heat-1800` |
-| P2 | Capacitors for 28 A | **one power board** (owner, 2026-12-23): two groups of seven, the soft start and the wall-current sensor on one 290 x 226.5 mm board. Values and floor plan done in `one-board`; circuit and layout next. The capacitor board and the wired soft start then go |
-| P3 | Wall-current sensor | a current transformer soldered at the board's inlet, wired to the controller. The proposal is controller input J14, now the air sensor under the tall cover, so that sensor needs another home. Circuit, filter and failure behaviour to be designed |
+| P2 | Capacitors for 28 A | **done on s59:** two groups of seven, soft start and wall-current sensor on one 290 x 226.5 mm board. The capacitor board and the wired soft start go |
+| P3 | Wall-current sensor | on s59, plugged into the controller's J14 with no controller change. **Still to do:** the firmware input, and a new home for (or no) air sensor under the tall cover |
 | P4 | Firmware: 15 A limit (13.5 A is hard-coded), 28 A ceiling (24 A is the maximum), sensor input, and what happens if the sensor fails | not started. **Each raises a safety limit: the reviewer must agree** |
 | P5 | Cooling: ducted fan over and under the board, ducted heatsink, coil at 28 A | needs estimated in `one-board/cooling.txt`; fan and ducts not chosen |
 | P6 | Lag limit from 45 to 30 degrees, which H2 needs | bench proof of clean switching first. **Relaxes a safety margin** |

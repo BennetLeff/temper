@@ -1,0 +1,23 @@
+PASS soft start: fuse, then K1 bridging F3 and R147
+PASS thermal cutoffs feed only the 24 V supply
+PASS wall sensor
+PASS coil current: leg A, T1, group A, coil, group B, leg B
+PASS drain resistors across each group
+PASS filter capacitors to their own earth terminal
+PASS 7 and 7 capacitors fitted, one empty place each
+Soft start, 132 V line, bus 18.4 uF + 10 % and 47 uF (assumed) in the 24 V supply
+PASS plug-in: 4.8 A peak, 0.029 A2s through F3 (melts at 0.2), 1.0 J in R147, bus 184 V after 0.1 s; the 24 V comes up at about 1.5 s
+PASS relay never closes: F3 can carry 1.25 x 0.25 A for long, so R147 gets at most 3.2 W of its 5 W
+PASS shorted bus: 3.6 A, 15 times F3's rating
+PASS K1 pulls in at 21.5 V with a 70 C coil; the supply gives at least 22.8 V; 36 mA
+Wall sensor into the controller's J14 (47 k to 3.3 V, 10 k and 100 nF)
+PASS burden 50 ohm: 46.2 mV per amp at the input after the filter (0.92 at 60 Hz)
+PASS idle 1.54 V; 16.5 A swings 0.46 to 2.62 V; it clips at 33 A peak
+PASS unplugged reads 3.3 V, shorted reads 0 V: both far from idle, so firmware can stop on either
+Coil circuit at 29.4 A (28 A trip + 5 %), 35 kHz, 132 V line; levels are over the whole line cycle
+PASS coil terminals 236 V rms to the mains side's reference: 8 mm to low voltage is enough, and the board keeps 12.6
+PASS each group 191 V rms, 382 V peak at the top of the line; the capacitors are 800 V DC types
+     coil terminals to each other: up to about 951 V peak if everything adds; 8 mm on the board
+PASS 4.2 A in each capacitor; the house limit is 5.2 A
+PASS after power-off each group falls under 60 V in 1.2 s; each drain resistor sees 191 V peak of its 200 V
+ALL PASS

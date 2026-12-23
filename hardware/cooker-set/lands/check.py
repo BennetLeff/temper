@@ -64,7 +64,7 @@ def load(path):
             outer = max(outer, b.GetWidth() / 1e6)
         parts[f.GetReference()] = dict(
             fp=str(f.GetFPID().GetLibItemName()), pads=pads, outer=outer,
-            at=(o.x / 1e6, o.y / 1e6, t), side=f.GetLayer(),
+            at=(o.x / 1e6, o.y / 1e6, t), side=f.GetLayer(), empty=f.IsDNP(),
             box=(min(xs), max(xs), min(ys), max(ys)) if xs else None)
     return parts
 
@@ -91,6 +91,8 @@ def measure(part, expr):
         return pad(part, a[1])[a[0]] - pad(part, "1")[a[0]]
     if name == "mindrill":
         return min(min(p["dx"], p["dy"]) for p in pth)
+    if name == "maxdrill":
+        return max(min(p["dx"], p["dy"]) for p in pth)
     if name == "slot":
         return min(p["d" + a[0]] for p in pth)
     if name == "xs":
@@ -180,7 +182,7 @@ def judge(part, r, boxes, ref):
             return "MARGINAL", text + " (needs %.2f)" % need
         good = True
     elif r["expect"]:
-        good = text == r["expect"]
+        good = text in r["expect"].split(" or ")          # one board or its successor
     else:
         good = (float(r["lo"] or -1e9) - 1e-3 <= value <= float(r["hi"] or 1e9) + 1e-3)
     if not good:
@@ -205,7 +207,7 @@ def fitted(board, bom):
 def check(board, lands, bom):
     """(results [(verdict, ref, row, text)], coverage gaps, number of parts)"""
     mpn, lost = fitted(board, bom)
-    parts = {r for r, f in board.items() if not f["fp"].startswith(NOT_PARTS)}
+    parts = {r for r, f in board.items() if not f["fp"].startswith(NOT_PARTS) and not f["empty"]}
     gaps = ["%s: in the BOM, not on the board" % r for r in lost]
     has_pins = {r["mpn"] for r in lands if r["measure"] == "pins()"}
     rows = {ref: [r for r in lands if r["mpn"] == mpn.get(ref) and r["ref"] in ("", ref)]
@@ -221,7 +223,7 @@ def check(board, lands, bom):
         elif mpn[ref] in has_pins and "pins" not in kinds:
             gaps.append("%s: pins of %s not reviewed at this place" % (ref, mpn[ref]))
         if any(p["kind"] == pcbnew.PAD_ATTRIB_PTH for p in part["pads"]) and ref in mpn:
-            if not any(r["lead"] for r in mine) or "body" not in kinds:
+            if not any(r["lead"] or r["item"].startswith("maker's hole") for r in mine) or "body" not in kinds:
                 gaps.append("%s: through-hole part needs a lead line and a body line" % ref)
         for r in mine:
             if r["opened"] == "yes" and not (r["page"] and r["url"] and len(r["sha256"]) == 64):

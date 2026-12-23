@@ -11,19 +11,20 @@ test "$("$cli" version)" = 10.0.4
 t=$(mktemp -d)
 trap 'kill $(jobs -p) 2>/dev/null || :; wait; rm -rf "$t"' EXIT
 shasum -a 256 --quiet -c SHA256SUMS
-find power-s57 power-s58/board power-s58/fab capacitor-board/board capacitor-board/fab controller-r8via panel -type f ! -name .DS_Store ! -name '*.kicad_prl' | sort > "$t/have"
+find power-s57 power-s58/board power-s58/fab power-s59/board power-s59/fab capacitor-board/board capacitor-board/fab controller-r8via panel -type f ! -name .DS_Store ! -name '*.kicad_prl' | sort > "$t/have"
 awk '{print $2}' SHA256SUMS | grep '/' | sort > "$t/want"
 cmp "$t/have" "$t/want"
 echo "PASS files"
 
 # The slow design-rule runs start first and are read at the end.
 cp -R power-s58/board "$t/section"
+cp -R power-s59/board "$t/one"
 cp -R controller-r8via/board "$t/controller"
 cp -R panel/board "$t/ui"
 cp -R panel/board "$t/tab"
 cp -R capacitor-board/board "$t/capacitor"
-for b in section controller ui tab capacitor; do
-  (cd "$t/$b" && "$cli" pcb drc --severity-all --all-track-errors $([ $b = capacitor ] || echo --schematic-parity) --format json -o "$t/$b.json" "$b.kicad_pcb" > "$t/$b.log" 2>&1) &
+for b in section one controller ui tab capacitor; do
+  (cd "$t/$b" && "$cli" pcb drc --severity-all --all-track-errors $([ $b = capacitor ] || echo --schematic-parity) --format json -o "$t/$b.json" "$([ $b = one ] && echo section || echo $b).kicad_pcb" > "$t/$b.log" 2>&1) &
 done
 
 ctl=controller-r8via/board/controller.kicad_pcb
@@ -55,12 +56,21 @@ values() { awk '$1==88 && $2=="7+7" && $4==30 {f=($9>=90 && $12>=95 && $15>=95)}
 values tank/values_1800.txt || { echo "FAIL tank/values_1800.txt: the chosen coil and capacitors"; exit 1; }
 if sed '/^  88 7+7 0.350  30/s/ 96 %/ 80 %/' tank/values_1800.txt | values; then echo "the values check missed a bad row"; exit 1; fi
 python3 -B one-board/cooling.py | cmp - one-board/cooling.txt
-python3 -B one-board/floor_plan.py > "$t/plan" 2> "$t/plan.err" & plan=$!
-if python3 -B one-board/floor_plan.py --break > "$t/broken" 2>&1; then echo "floor_plan.py missed the plug beside the relay"; exit 1; fi
-grep -q 'FAIL low voltage to anything live' "$t/broken"
-wait $plan
-cmp "$t/plan" one-board/floor_plan.txt
-echo "PASS one-board values on file, cooling estimate, floor plan"
+echo "PASS one-board values on file, cooling estimate"
+one=power-s59/board/section.kicad_pcb
+circuit() { "$py" -B power-s59/circuit.py $one "$@" 2> /dev/null; }
+circuit | cmp - power-s59/circuit.txt
+if circuit --break > "$t/broken"; then echo "circuit.py missed a wrong net"; exit 1; fi
+grep -q 'FAIL soft start.*K1.4' "$t/broken" && grep -q 'FAIL burden' "$t/broken"
+"$py" -B lands/check.py --bom power-s59/fab/bom-jlcpcb-order.csv $one > "$t/lands" 2> /dev/null || { cat "$t/lands"; exit 1; }
+"$py" -B power-s59/copper.py --dump $one "$t/copper.json" 2> /dev/null
+python3 -B power-s59/copper.py "$t/copper.json" | cmp - power-s59/copper.txt
+mkdir "$t/fab" "$t/rebuilt"
+"$py" -B power-s59/fab.py power-s58/fab $one "$t/fab" > /dev/null 2>&1
+for f in bom cpl; do cmp "$t/fab/$f-jlcpcb-order.csv" power-s59/fab/$f-jlcpcb-order.csv; done
+sh power-s59/build.sh "$t/rebuilt" > /dev/null
+for f in kicad_pcb kicad_sch kicad_dru; do cmp "$t/rebuilt/board/section.$f" power-s59/board/section.$f; done
+echo "PASS one power board s59: rebuild, circuit, pads, copper heat, order files"
 cooker() { "$py" -B bench-cooker/check_cooker.py "$@" 2> "$t/cooker.err" || { [ $# -gt 0 ] || cat "$t/cooker.err" >&2; return 1; }; }
 cooker > "$t/cooker"
 cmp "$t/cooker" bench-cooker/summary.txt
@@ -75,7 +85,7 @@ python3 -I test_bringup.py
 echo "PASS bench cooker wiring and parts totals"
 
 wait
-for b in section controller ui tab capacitor; do
+for b in section one controller ui tab capacitor; do
   jq -er --arg b "$b" 'if ([.violations[]|select(.severity!="warning")]|length)==0 and .unconnected_items==[] and .schematic_parity==[]
     then "PASS design rules \($b): \(.violations|length) warnings" else error("design rules \($b)") end' "$t/$b.json"
 done

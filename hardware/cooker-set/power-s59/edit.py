@@ -1,0 +1,364 @@
+"""Turn s58 into s59, the one power board for 1800 W. Run by build.sh with KiCad's Python in a folder holding the s58 project.
+
+New: all coil capacitors in two groups (A before the coil, B after it), soft start K1/F3/R147, wall-current transformer T2 and its
+network, a second earth terminal J17 for the filter capacitors. Moved: U36 and its resistors, C3, C4, J6, both coil terminals.
+Gone: C21-C23, C151, C152, J11, F2, R130. Reasons: ../one-board/README.md.
+Every position and every piece of copper was chosen by hand. No router is used.
+"""
+import hashlib, re, sys, uuid
+from pathlib import Path
+import pcbnew as p
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import schematic as sch
+
+S58 = "1f2519476ca3b7b1af385c4ccc2f9892a4f0809a6d2de31d4c91612b8d44c771"
+path = Path("section.kicad_pcb").absolute()
+assert hashlib.sha256(path.read_bytes()).hexdigest() == S58, "not the s58 board"
+Path("section.kicad_dru").write_text(sch.rules(Path("section.kicad_dru").read_text()))
+p.GetSettingsManager().LoadProject(str(path.with_suffix(".kicad_pro")), True)
+p.KIID.SeedGenerator(5900)
+b = p.LoadBoard(str(path))
+KICAD = "/Applications/KiCad/KiCad.app/Contents/SharedSupport/footprints/"
+MM = p.FromMM
+V = lambda x, y: p.VECTOR2I(MM(x), MM(y))
+at = lambda v: (round(p.ToMM(v.x), 3), round(p.ToMM(v.y), 3))
+part = b.FindFootprintByReference
+FB, IN1, IN2 = (p.F_Cu, p.B_Cu), p.In1_Cu, p.In2_Cu
+nets = {}
+
+
+def net(n):
+    if n not in nets:
+        nets[n] = b.FindNet(n)
+        if nets[n] is None:
+            nets[n] = p.NETINFO_ITEM(b, n)
+            b.Add(nets[n])
+    return nets[n]
+
+
+# ---------------------------------------------------------------- parts
+def shape(f, layer, pts, w):
+    for a, c in zip(pts, pts[1:] + pts[:1]):
+        s = p.PCB_SHAPE(f, p.SHAPE_T_SEGMENT)
+        s.SetStart(V(*a)); s.SetEnd(V(*c)); s.SetLayer(layer); s.SetWidth(MM(w))
+        f.Add(s)
+
+
+def through(name, pads, body, court):
+    """A footprint drawn here: pads [(number, x, y, hole, copper)], body and courtyard outlines, seen from above."""
+    f = p.FOOTPRINT(b)
+    f.SetFPID(p.LIB_ID("temper", name))
+    f.SetAttributes(p.FP_THROUGH_HOLE)
+    for i, (n, x, y, d, s) in enumerate(pads):
+        q = p.PAD(f)
+        q.SetNumber(n); q.SetShape(p.PAD_SHAPE_CIRCLE); q.SetAttribute(p.PAD_ATTRIB_PTH)
+        q.SetDrillSize(V(d, d)); q.SetSize(V(s, s)); q.SetLayerSet(q.PTHMask()); q.SetPosition(V(x, y))
+        f.Add(q)
+    shape(f, p.F_Fab, body, 0.1); shape(f, p.F_SilkS, body, 0.15); shape(f, p.F_CrtYd, court, 0.05)
+    return f
+
+
+def relay():
+    """Hongfa HF105F-1, one make contact, no pin 6: data sheet p. 359, drawn there from below, mirrored here. 3 and 4 contact, 1 and 2 coil."""
+    body = [(5.3, -10.1), (-21.8, -10.1), (-21.8, 7.5), (-20.2, 7.5), (-20.2, 22.2), (0.0, 22.2), (0.0, 2.7), (5.3, 2.7)]
+    c = [(5.8, -10.6), (-22.3, -10.6), (-22.3, 22.7), (5.8, 22.7)]
+    return through("Relay_Hongfa_HF105F-1_1A", [("3", 0, 0, 2.2, 3.8), ("4", -17.8, 2.54, 2.2, 3.8), ("1", -3.8, 15.24, 1.2, 2.1), ("2", -14.0, 15.24, 1.2, 2.1)], body, c)
+
+
+def transformer():
+    """Talema AC1020 (07/18): pins 1 and 2 15.24 apart, 1.75 from one face; pin 3, mechanical, midway and 7.62 further. The hole's axis is along y."""
+    body = [(-11.9, -1.75), (11.9, -1.75), (11.9, 9.37), (-11.9, 9.37)]
+    c = [(-12.4, -2.25), (12.4, -2.25), (12.4, 9.87), (-12.4, 9.87)]
+    return through("CT_Talema_AC1020", [("1", 7.62, 0, 1.1, 1.9), ("2", -7.62, 0, 1.1, 1.9), ("3", 0, 7.62, 1.1, 1.9)], body, c)
+
+
+new = []
+
+
+def add(ref, src, x, y, rot, pads, value, names=None, dnp=False):
+    """src: a part already on the board, a (library, name) pair of KiCad's own, or a footprint drawn above."""
+    if isinstance(src, str):
+        f = p.FOOTPRINT(part(src))
+        for _ in range(len(new) + 1): f.m_Uuid.Increment()   # not its original's identity: KiCad sorts the file by it
+        for g in ("SourceInstance", "Datasheet"):
+            if f.HasField(g): f.GetField(g).SetText("")
+    elif isinstance(src, tuple):
+        f = p.FootprintLoad(KICAD + src[0] + ".pretty", src[1])
+        f.SetFPID(p.LIB_ID(*src))
+    else:
+        f = src
+    names = names or {n: "p" + n for n in pads}
+    f.SetReference(ref); f.SetValue(value); f.SetField("MPN", value)
+    f.GetField("MPN").SetVisible(False)
+    b.Add(f)
+    f.SetOrientationDegrees(0); f.SetPosition(V(x, y)); f.SetOrientationDegrees(rot)
+    for q in f.Pads():
+        q.SetNetCode(0)
+        if q.GetNumber() in pads: q.SetNet(net(pads[q.GetNumber()] or f"unconnected-({ref}-{names[q.GetNumber()]}-Pad{q.GetNumber()})"))
+    f.SetPath(p.KIID_PATH(f"/{sch.ROOT}/{sch.uid(ref)}"))
+    if dnp: f.SetDNP(True); f.SetExcludedFromBOM(True)
+    f.Value().SetVisible(False)
+    new.append(dict(ref=ref, value=value, fp=f.GetFPID().GetUniStringLibId(), dnp=dnp, pins=[(n, names[n], pads[n]) for n in pads]))
+    return f
+
+
+CAP = "B32643H8104J000"
+for i in range(8):
+    y = 53.2 + 15 * i
+    add(f"C{201 + i}", "C21", 158.0, y, 0, {"1": "coil_feed", "2": "coil_out"}, CAP, dnp=i == 7)
+for i in range(8):
+    x, y = (203.5, 238.0)[i // 4], 125.5 + 15 * (i % 4)
+    add(f"C{211 + i}", "C21", x, y, 0, {"1": "sw_b", "2": "coil_ret"}, CAP, dnp=i == 7)
+# the old footprint has a second hole for pad 2 at 27.5 mm; here it would only cut into the copper
+for f in b.GetFootprints():
+    if f.GetReference() in [f"C{n}" for n in (*range(201, 209), *range(211, 219))]:
+        far = [q for q in f.Pads() if q.GetNumber() == "2" and abs(q.GetPosition().x - f.GetPosition().x) > MM(25)]
+        assert len(far) == 1
+        f.Remove(far[0]); f.SetFPID(p.LIB_ID("temper", "Bank_Film_P22.5_Radial"))
+for q in new: q["fp"] = "temper:Bank_Film_P22.5_Radial"
+
+add("K1", relay(), 231.3, -12.3, 180, {"1": "v24_raw", "2": "n_ls", "3": "l_sw", "4": "l_f"}, "HF105F-1/024D-1HSTF", {"1": "coil", "2": "coil", "3": "contact", "4": "contact"})
+add("F3", ("Fuse", "Fuse_Schurter_UMT250"), 214.4, -11, 180, {"1": "l_sw", "2": "ss_mid"}, "3403.0160.11")
+add("R147", ("Resistor_THT", "R_Axial_DIN0918_L18.0mm_D9.0mm_P25.40mm_Horizontal"), 213.0, -20.3, 180, {"1": "l_f", "2": "ss_mid"}, "AC05000003309JAC00")
+add("D10", "D6", 224.0, -31.0, 90, {"1": "v24_raw", "2": "n_ls"}, "PMEG6030EP,115", {"1": "K", "2": "A"})
+add("T2", transformer(), 267.0, -26.75, 0, {"1": "wall_m", "2": "wall_s1", "3": None}, "AC1020", {"1": "s1", "2": "s2", "3": "mech"})
+add("R148", "R3", 265.0, -34.3, 0, {"1": "wall_s1", "2": "wall_m"}, "RC1206FR-07100RL")
+add("R149", "R3", 265.0, -31.4, 0, {"1": "wall_s1", "2": "wall_m"}, "RC1206FR-07100RL")
+add("R150", "R7", 261.7, -31.4, 90, {"1": "wall_s1", "2": "wall_sense"}, "0603WAF1001T5E")
+add("R151", "R7", 275.0, -34.3, 0, {"1": "wall_m", "2": "wall_gnd"}, "RC0603FR-0741K2L")
+add("C180", "C8", 270.6, -34.3, 0, {"1": "wall_m", "2": "wall_gnd"}, "CL21A106KAYNNNE")
+add("C181", "C8", 270.6, -31.4, 0, {"1": "wall_m", "2": "wall_gnd"}, "CL21A106KAYNNNE")
+add("J16", ("Connector_JST", "JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical"), 256.2, -33.0, 0, {"1": "wall_sense", "2": "wall_gnd"}, "B2B-PH-K-S(LF)(SN)")
+add("J17", "J6", 136.0, -32.5, 90, {"1": "pe_f", "2": "pe_f"}, "1704004")
+
+DROP = ["C21", "C22", "C23", "C151", "C152", "J11", "F2", "R130"]
+for r in DROP: b.Delete(part(r))
+
+
+def move(ref, x, y, rot):
+    f = part(ref); f.SetOrientationDegrees(rot); f.SetPosition(V(x, y))
+
+
+move("J2", 174.0, 171.2, 0); move("J5", 232.0, 109.0, 0)                 # coil terminals
+move("R22", 157.6, 170.0, 0); move("R23", 164.1, 170.0, 0)              # drain group A
+move("R24", 256.0, 180.0, 180); move("R25", 248.5, 180.0, 180)          # drain group B
+move("R67", 274.0, 118.0, 270); move("R68", 274.0, 125.0, 270)          # line sensor's resistors, live side
+move("R70", 281.0, 118.0, 90); move("R69", 281.0, 125.0, 90)
+move("U36", 145.75, 162.35, 180)
+move("C3", 162.0, -22.0, 180); move("C4", 162.0, -12.0, 180)
+move("J6", 109.4, 179.0, 90)
+move("R1", 226.0, part("R1").GetPosition().y / 1e6, 180)
+for r, x, y in (("H1", 283.5, 181.5), ("H2", 217.5, -32.0), ("H8", 189.5, 180.5), ("H10", 148.5, 150.5), ("FID2", 286.0, 165.0)): move(r, x, y, 0)
+for r in ("H1", "H2"): part(r).SetValue("M3 NYLON ONLY")
+
+RENET = {("F1", "2"): "l_sw", ("J2", "1"): "coil_out", ("J5", "1"): "coil_ret", ("R22", "1"): "coil_feed", ("R23", "2"): "coil_out",
+         ("R24", "1"): "coil_ret", ("R24", "2"): "crbleed_3", ("C3", "2"): "pe_f", ("C4", "2"): "pe_f"}
+for (r, n), t in RENET.items():
+    for q in part(r).Pads():
+        if q.GetNumber() == n: q.SetNet(net(t))
+
+# ---------------------------------------------------------------- old copper that goes
+X = lambda t: max(t.GetStart().x, t.GetEnd().x) / 1e6
+Y = lambda t: max(t.GetStart().y, t.GetEnd().y) / 1e6
+for t in list(b.GetTracks()):
+    n, x, y = t.GetNetname(), X(t), Y(t)
+    if (n in ("res_a", "coil_feed", "crbleed_1", "crbleed_2", "crbleed_3", "led1", "led2", "r1mid", "r2mid", "blw_l", "blw_lr", "l_f", "xbleed_mid")
+            or (n == "line_zc_raw" and x > 118) or (n == "pe" and x > 94.1 and min(t.GetStart().y, t.GetEnd().y) < MM(134.6)) or (n == "n_filt" and y > 51 and x > 225)
+            or (n == "l_filt" and x > 225 and y > 55) or (n == "sw_b" and x > 180) or (n == "selv_gnd" and x > 143)):
+        b.Delete(t)
+for z in list(b.Zones()):
+    name = z.GetZoneName()
+    if (name.startswith(("J2 stud", "J5 stud", "res_a J5", "coil_feed J2", "l_f F1")) or name.split("_")[1:2] and name.startswith("PE_R") and name.split("_")[1] in ("R1", "R22", "R23", "R24", "R25", "R67", "R68", "R69", "R70")):
+        b.Delete(z)
+for d in list(b.GetDrawings()):
+    if d.GetLayer() == p.Edge_Cuts: b.Delete(d); continue
+    x, y = at(d.GetPosition())
+    if isinstance(d, p.PCB_TEXT) and (d.GetText().startswith(("BANK FIT", "B  B32", "H  B32", "TEMPER POWER")) or d.GetText() == "PE" or (d.GetText() == "NYLON" and (x, y) in ((152, 126.6), (194, 134.6)))): b.Delete(d)
+    elif isinstance(d, p.PCB_SHAPE) and d.GetLayer() == p.F_SilkS and x > 143 and y > 110: b.Delete(d)
+
+# ---------------------------------------------------------------- outline
+OUT = [(0, 0), (130, 0), (130, -36.5), (290, -36.5), (290, 190), (0, 190)]
+for a, c in zip(OUT, OUT[1:] + OUT[:1]):
+    s = p.PCB_SHAPE(b, p.SHAPE_T_SEGMENT)
+    s.SetStart(V(*a)); s.SetEnd(V(*c)); s.SetLayer(p.Edge_Cuts); s.SetWidth(MM(0.1)); b.Add(s)
+
+
+# ---------------------------------------------------------------- new copper
+def track(n, layer, w, *pts):
+    for a, c in zip(pts, pts[1:]):
+        t = p.PCB_TRACK(b)
+        t.SetStart(V(*a)); t.SetEnd(V(*c)); t.SetWidth(MM(w)); t.SetLayer(layer); t.SetNet(net(n)); b.Add(t)
+
+
+def via(n, x, y, size=0.6, hole=0.3):
+    v = p.PCB_VIA(b)
+    v.SetPosition(V(x, y)); v.SetWidth(MM(size)); v.SetDrill(MM(hole)); v.SetNet(net(n)); v.SetIsFree(True); b.Add(v)
+
+
+def pour(n, layers, pts, prio=1, name=None):
+    for l in (layers if isinstance(layers, tuple) else (layers,)):
+        z = p.ZONE(b)
+        z.SetLayer(l); z.SetNet(net(n)); z.SetAssignedPriority(prio); z.SetZoneName(name or f"{n} s59")
+        o = z.Outline(); o.NewOutline()
+        for q in pts: o.Append(V(*q))
+        z.SetLocalClearance(MM(0.2)); z.SetMinThickness(MM(0.25)); z.SetPadConnection(p.ZONE_CONNECTION_FULL); z.SetIslandRemovalMode(p.ISLAND_REMOVAL_MODE_ALWAYS)
+        b.Add(z)
+
+
+rect = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+# line current: fuse -> l_sw -> relay -> l_f, back through the gap under the fuse body
+pour("l_sw", FB, [(224.0, 9.1), (237.4, 9.1), (237.4, -16.5), (226.3, -16.5), (226.3, -1), (224.0, -1)], 2)
+pour("l_f", p.F_Cu, [(236.8, 33.5), (236.8, 25.6), (240, 25.6), (240, 15.1), (265, 15.1), (265, 17.3), (273.5, 17.3), (273.5, 26.5), (279.5, 26.5), (279.5, 14.1), (267.8, 14.1),
+                     (267.8, 12.3), (248.1, 12.3), (248.1, -2.6), (252, -2.6), (252, -18), (240.6, -18), (240.6, 12.3), (229.5, 12.3), (229.5, 33.5)], 2)
+pour("l_f", p.B_Cu, [(248.1, 14), (248.1, -2.6), (252, -2.6), (252, -18), (240.6, -18), (240.6, 14), (236.6, 14), (236.6, 21.8), (240.6, 21.8), (240.6, 14)][:9] , 2)
+track("l_f", p.F_Cu, 0.6, (227.46, 15.9), (230.5, 15.9))
+track("xbleed_mid", p.F_Cu, 0.3, (224.54, 15.9), (224.54, 23.9))
+track("l_f", p.B_Cu, 2.0, (245, -17), (245, -20.3), (213, -20.3))
+track("l_sw", p.F_Cu, 2.0, (218.65, -11), (227.5, -11))
+track("ss_mid", p.F_Cu, 2.0, (210.15, -11), (187.6, -11), (187.6, -20.3))
+# relay coil, from the 24 V supply's own pins
+track("v24_raw", p.B_Cu, 0.6, (208.7, 16.4), (207.5, 15.2), (207.5, -25.5), (233.0, -25.5), (235.1, -27.54))
+track("n_ls", p.B_Cu, 0.6, (208.7, 24.4), (206.2, 21.9), (206.2, -26.8), (222.0, -26.8), (226.5, -31.3), (241.5, -31.3), (245.3, -27.54))
+k, a = part("D10").FindPadByNumber("1").GetPosition(), part("D10").FindPadByNumber("2").GetPosition()
+track("v24_raw", p.F_Cu, 0.6, at(k), (224.0, -25.5) if k.y > a.y else (221.5, at(k)[1]))
+via("v24_raw", 224.0, -25.5)
+track("n_ls", p.F_Cu, 0.6, at(a), (226.5, at(a)[1]), (226.5, -31.3))
+via("n_ls", 226.5, -31.3)
+# filter capacitors to earth
+track("l_filt", p.B_Cu, 0.8, (172, 31), (172, -18), (168, -22), (162, -22))
+track("n_filt", p.B_Cu, 0.8, (163.7, 24.4), (158.4, 19.1), (158.4, -2), (162, -5.6), (162, -12))
+track("pe_f", p.F_Cu, 2.0, (152, -12), (152, -22), (151.24, -22.8), (151.24, -32.5), (136, -32.5))
+# wall-current sensor
+track("wall_s1", p.F_Cu, 0.5, (259.38, -26.75), (263.54, -30.9), (263.54, -34.3))
+track("wall_s1", p.F_Cu, 0.5, (261.7, -30.57), (263.21, -30.57))
+track("wall_m", p.F_Cu, 0.5, (274.62, -26.75), (271.5, -29.4), (269.0, -29.4), (266.46, -31.4), (266.46, -34.3))
+track("wall_m", p.F_Cu, 0.5, (266.46, -31.4), (269.65, -31.4))
+track("wall_m", p.F_Cu, 0.5, (266.46, -34.3), (269.65, -34.3))
+track("wall_m", p.F_Cu, 0.3, (269.65, -34.3), (269.65, -32.85), (273.6, -32.85), (274.2, -34.3))
+track("wall_gnd", p.F_Cu, 0.5, (271.55, -31.4), (277.3, -31.4), (277.3, -34.3), (275.8, -34.3))
+track("wall_gnd", p.F_Cu, 0.5, (271.55, -34.3), (271.55, -35.4), (277.3, -35.4), (277.3, -34.3))
+via("wall_gnd", 278.3, -34.3); track("wall_gnd", p.F_Cu, 0.5, (277.3, -34.3), (278.3, -34.3))
+track("wall_gnd", p.B_Cu, 0.8, (278.3, -34.3), (277.3, -35.3), (260.5, -35.3), (258.2, -33.0))
+track("wall_sense", p.F_Cu, 0.4, (261.7, -32.23), (260.3, -30.83), (257.5, -30.83), (256.2, -32.13), (256.2, -33.0))
+
+# leg A's feed: T1 pin 2, down through the board, under sw_a to group A
+pour("coil_feed", p.F_Cu, rect(126.0, 80.0, 135.5, 101.0), 1, "coil_feed T1.2")
+pour("coil_feed", p.B_Cu, [(126, 80), (151, 80), (151, 51), (166.4, 51), (166.4, 162.5), (155.4, 162.5), (155.4, 155), (153.4, 153), (153.4, 106), (126, 106)], 2, "coil_feed under sw_a")
+pour("coil_feed", p.F_Cu, [(152.9, 51), (166.4, 51), (166.4, 162.5), (155.4, 162.5), (155.4, 155), (152.9, 153)], 1, "coil_feed group A")
+pour("coil_feed", IN2, [(153.4, 55), (166.4, 55), (166.4, 162.5), (155.4, 162.5), (155.4, 155), (153.4, 153)], 1, "coil_feed group A inner")
+for i in range(6):
+    for j in range(8): via("coil_feed", 127.2 + 1.45 * i, 81.4 + 1.45 * j, 0.8, 0.4)
+# group A to coil terminal 1
+OUTS = [(171.4, 51), (184, 51), (184, 176.5), (168.5, 176.5), (168.5, 168), (171.4, 165)]
+pour("coil_out", FB, OUTS, 1); pour("coil_out", IN2, [(171.4, 55), *OUTS[2:0:-1][:0], (184, 55), (184, 162.5), (171.4, 162.5)], 1, "coil_out inner")
+for j in range(7): via("coil_out", 182.6, 164.8 + 1.6 * j, 0.8, 0.4); via("coil_out", 181.0, 164.8 + 1.6 * j, 0.8, 0.4)
+track("coil_feed", p.F_Cu, 0.4, (156.6, 162), (156.14, 163.5), (156.14, 170))
+track("crbleed_1", p.F_Cu, 0.4, (159.06, 170), (162.64, 170))
+track("coil_out", p.F_Cu, 0.4, (165.56, 170), (169.5, 170))
+# leg B to group B: both faces down the corridor, then the back and an inner layer under group B
+(z,) = [z for z in b.Zones() if z.GetZoneName().startswith("sw_b leg B-")]
+o = z.Outline().Outline(0)
+pts = [at(o.CPoint(i)) for i in range(o.PointCount())]
+i = pts.index((183.0, 50.0)); assert pts[i:i + 6] == [(183, 50), (183, 114.4), (192, 114.4), (192, 113), (200.6, 113), (200.6, 37.2)], pts[i:]
+FIELD = [(200.6, 114.5), (246, 114.5), (246, 183.5), (197, 183.5), (194.5, 176.6)]
+pts[i:i + 5] = [(188.6, 50), (188.6, 176.6), *FIELD[::-1]]
+o.Clear()
+for q in pts: o.Append(V(*q))
+o.SetClosed(True); z.HatchBorder()
+pour("sw_b", p.F_Cu, [(153, 37.3), (200.6, 37.3), (200.6, 118), (209.5, 118), (209.5, 176.6), (188.6, 176.6), (188.6, 50), (153, 47.5)], 1, "sw_b front")
+pour("sw_b", IN2, [(188.6, 118), (246, 118), (246, 183.5), (197, 183.5), (194.5, 176.6), (188.6, 176.6)], 1, "sw_b inner")
+for i in range(4):
+    for j in range(4): via("sw_b", 154.5 + 1.6 * i, 38.8 + 1.6 * j, 0.8, 0.4); via("sw_b", 192.5 + 1.6 * i, 118 + 1.6 * j, 0.8, 0.4); via("sw_b", 192.5 + 1.6 * i, 168 + 1.6 * j, 0.8, 0.4)
+track("sw_b", p.F_Cu, 0.4, (247.04, 180), (243.9, 180)); via("sw_b", 243.9, 180, 0.8, 0.4)
+track("crbleed_3", p.F_Cu, 0.4, (249.96, 180), (254.54, 180))
+track("coil_ret", p.F_Cu, 0.6, (257.46, 180), (261.8, 180))
+# group B to coil terminal 2
+RET = [(226.5, 104), (237.5, 104), (241, 111.8), (262.6, 111.8), (262.6, 181), (221.5, 181), (221.5, 112), (226.5, 112)]
+pour("coil_ret", p.F_Cu, RET, 1); pour("coil_ret", IN1, [(221.5, 119), (262.6, 119), (262.6, 178), (221.5, 178)], 1, "coil_ret inner")
+# line sensor: mains side
+track("l_filt", p.B_Cu, 0.6, (263.25, 49.5), (260.3, 52.5), (260.3, 108.5), (267.0, 115.2), (274, 115.2)); via("l_filt", 274, 115.2); track("l_filt", p.F_Cu, 0.4, (274, 115.2), (274, 116.54))
+track("n_filt", p.B_Cu, 0.6, (285.75, 49.5), (277, 58.3), (277, 110), (281, 114), (281, 115.2)); via("n_filt", 281, 115.2); track("n_filt", p.F_Cu, 0.4, (281, 115.2), (281, 116.54))
+track("r1mid", p.F_Cu, 0.3, (274, 119.46), (274, 123.54)); track("r2mid", p.F_Cu, 0.3, (281, 119.46), (281, 123.54))
+track("led1", p.F_Cu, 0.3, (274, 126.46), (274, 130.5), (274, 186.4), (273.3, 187.1), (151.3, 187.1), (150.5, 186.3), (150.5, 163.62))
+track("led2", p.F_Cu, 0.3, (281, 126.46), (281, 130), (274.7, 136.3), (274.7, 187.0), (274.0, 187.7), (152.3, 187.7), (152.0, 188.0)); via("led2", 152.0, 188.0)
+track("led2", p.B_Cu, 0.3, (152.0, 188.0), (152.0, 161.08)); via("led2", 152.0, 161.08); track("led2", p.F_Cu, 0.3, (152.0, 161.08), (150.5, 161.08))
+# line sensor: low-voltage side
+track("line_zc_raw", p.F_Cu, 0.25, (141, 163.62), (139.2, 163.62), (111.0, 135.42), (111.0, 129.07)); via("line_zc_raw", 111.0, 129.07)
+track("line_zc_raw", p.B_Cu, 0.25, (111.0, 129.07), (89.87, 129.07))
+track("selv_gnd", p.F_Cu, 0.4, (141, 161.08), (139.2, 161.08)); via("selv_gnd", 139.2, 161.08)
+track("pe", p.B_Cu, 1.0, (94.2, 135.06), (101, 135.06), (109.4, 143.46), (109.4, 179)); track("pe", p.F_Cu, 2.0, (109.4, 179), (124.64, 179))
+
+# low-voltage planes end at x 142 and reach down to U36
+for z in b.Zones():
+    if z.GetZoneName() in ("selv_gnd SELV island", "v3v3 SELV island"):
+        o = z.Outline()                                    # changed in place: a polygon handed over from Python is freed under the zone
+        for op, q4 in ((o.BooleanIntersection, rect(-5, -5, 142.4, 195)), (o.BooleanAdd, rect(100, 128, 142.4, 168))):
+            box = p.SHAPE_POLY_SET(); box.NewOutline()
+            for q in q4: box.Append(V(*q))
+            op(box)
+        o.Simplify(); assert o.OutlineCount() == 1 and o.HoleCount(0) == 0 and 8000 < o.Area() / 1e12 < 25000, o.Area() / 1e12
+        z.HatchBorder()
+
+
+def keepout(x, y, d, layers):
+    import math
+    z = p.ZONE(b)
+    z.SetIsRuleArea(True); z.SetDoNotAllowZoneFills(True)
+    for no in (z.SetDoNotAllowTracks, z.SetDoNotAllowVias, z.SetDoNotAllowPads, z.SetDoNotAllowFootprints): no(False)
+    ls = p.LSET()
+    for l in layers: ls.AddLayer(l)
+    z.SetLayerSet(ls); o = z.Outline(); o.NewOutline()
+    for k in range(48): o.Append(V(x + d / 2 * math.cos(k * math.pi / 24), y + d / 2 * math.sin(k * math.pi / 24)))
+    b.Add(z)
+
+
+def escape(name, x0, y0, x1, y1):
+    """The small area by one resistor pad in which that part's own 1.8 mm rule holds; the number is the pad's."""
+    z = p.ZONE(b)
+    z.SetIsRuleArea(True); z.SetZoneName("PE_" + name); z.SetLayer(p.F_Cu)
+    for no in (z.SetDoNotAllowTracks, z.SetDoNotAllowVias, z.SetDoNotAllowPads, z.SetDoNotAllowFootprints, z.SetDoNotAllowZoneFills): no(False)
+    o = z.Outline(); o.NewOutline()
+    for q in rect(x0, y0, x1, y1): o.Append(V(*q))
+    b.Add(z)
+
+
+for a, m, c, x in (("R67_1", ("R67_2", "R68_1"), "R68_2", 274), ("R70_2", ("R70_1", "R69_2"), "R69_1", 281)):
+    escape(a, x - 1, 114.2, x + 1, 117.7); escape(c, x - 1, 125.4, x + 1, 131)
+    for n in m: escape(n, x - 1, 118.2, x + 1, 124.8)
+escape("R22_1", 155.4, 161.5, 157.1, 171); escape("R22_2", 158, 169, 163.7, 171); escape("R23_1", 158, 169, 163.7, 171); escape("R23_2", 164.6, 169, 170.5, 171)
+escape("R24_1", 256.5, 179, 262.6, 181); escape("R24_2", 249, 179, 255.5, 181); escape("R25_1", 249, 179, 255.5, 181); escape("R25_2", 242.5, 179, 248, 181)
+escape("R1_1", 226.5, 15, 231.5, 17); escape("R1_2", 223.6, 15, 225.6, 24.8)
+
+keepout(232, 109, 15.4, (IN1, IN2))                       # J5's spigot is coil_ret: 5 mm to the bus planes
+for r in ("H1", "H2", "H8", "H10"): keepout(*at(part(r).GetPosition()), 7.4, FB)
+
+
+# ---------------------------------------------------------------- print
+def text(t, x, y, size=1.3, layer=p.F_SilkS):
+    q = p.PCB_TEXT(b); q.SetText(t); q.SetPosition(V(x, y)); q.SetLayer(layer); q.SetTextSize(V(size, size)); q.SetTextThickness(MM(max(.15, size * .15))); b.Add(q)
+
+
+text("TEMPER POWER STAGE 120V\n1800 W  REV C  2026-12", 180, -31.5)
+text("COIL 1", 174, 179.5); text("COIL 2", 222, 108); text("EARTH", 143.6, -27.5); text("EARTH", 117, 173.5)
+text("LIVE LEAD GOES THROUGH T2", 267, -14.8, 1.0); text("WALL SENSE\nTO J14", 256, -28.2, 0.8)
+text("SPARE", 169, 158.2); text("SPARE", 249, 170.5); text("DANGER: HIGH VOLTAGE", 200, 187)
+for d in b.GetDrawings():
+    if isinstance(d, p.PCB_TEXT) and d.GetText().startswith("H2-H10"): d.SetText(d.GetText().replace("H2-H10", "H1-H10"))
+
+b.BuildConnectivity()
+for z in b.Zones(): z.HatchBorder()
+p.ZONE_FILLER(b).Fill(b.Zones())
+assert p.SaveBoard(str(path), b)
+seen = {}                                                 # a copied part still carries its original's identities: give repeats their own
+
+
+def fresh(m):
+    seen[m[1]] = k = seen.get(m[1], 0) + 1
+    return m[0] if k == 1 else f'(uuid "{uuid.uuid5(uuid.UUID(m[1]), str(k))}")'
+
+
+path.write_text(re.sub(r'\(uuid "([^"]+)"\)', fresh, path.read_text()))
+s, lib = sch.schematic(Path("section.kicad_sch").read_text(), Path("native21.kicad_sym").read_text(), DROP, RENET, new)
+Path("section.kicad_sch").write_text(s); Path("native21.kicad_sym").write_text(lib)
+print("s59 written:", len(b.GetFootprints()), "parts")

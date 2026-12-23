@@ -1,8 +1,8 @@
-# One power board for 1800 W: values, floor plan, cooling
+# One power board for 1800 W: values, circuit, layout, cooling
 
-2026-12-23. **On paper only: no circuit, no layout, nothing measured.** It replaces the separate capacitor board once it is laid out; until then the locked set stays as it is.
+2026-12-23. **Laid out and passing the design rules. Not yet reviewed, not ordered, nothing measured.** It replaces s58, the separate capacitor board and the wired soft start.
 
-![Floor plan](floor_plan.png)
+![The board from above](board.png)
 
 ## Values chosen
 
@@ -18,26 +18,28 @@
 **What it gives (firmware's own loop, ideal sensor):** the reference pan makes 1738 W typically and reaches 1710 W in 96 % of cases; 98 % of modelled pans reach 1200 W.
 **H1 is met on paper except at the edge. H2 is not: about 2 % of pans still miss.** At 45 degrees only 59 % of the simulated pans reach 1200 W; at 40 degrees H1 is already as good as at 30.
 
-## Floor plan (`floor_plan.txt`: all checks pass)
+## The board (`../power-s59`)
 
-290 x 226.5 mm. Chosen against `../REQUIREMENTS.md`, not by taste:
+290 x 226.5 mm, four layers, 394 placed parts. Built from s58 by `power-s59/edit.py`: every position and piece of copper is chosen by hand, no router. `sh ../boards.sh FOLDER` rebuilds it with its order files.
 
-| | Front corner filled only | **Front corner and rear strip (chosen)** |
+| | How | Checked by |
 |---|---|---|
-| Capacitors for 1800 W (H1, H2) | on the board | on the board |
-| Soft start (H3) | hand-wired relays, resistor, fuse in the mains lead | on the board |
-| Wall-current sensor (H1, H3) | loose, wired in | soldered; the live lead passes through it |
-| Line sensor | low-voltage strip 187 mm long beside the coil circuit | beside the existing low-voltage area; a thin mains-side pair instead |
-| Mains filter capacitors | far corner | beside the inlet and an earth terminal |
-| Size | 290 x 190 mm | 290 x 226.5 mm, still inside JLCPCB's 460 x 500 |
+| Coil capacitors | seven before the coil (C201 to C207), seven after it (C211 to C217); C208 and C218 are empty spare places | `power-s59/circuit.txt` |
+| Soft start | main fuse, then F3 (250 mA) and R147 (33 ohm, 5 W) in series, bridged by relay K1 on the board's own 24 V | `circuit.txt` |
+| Wall-current sensor | T2 (Talema AC1020, 1000:1) with a 50 ohm load, on J16, cable to the controller's J14; no controller change | `circuit.txt` |
+| Line sensor | U36 beside the low-voltage area, its resistors on the mains side | design rules |
+| Earth | J6 earths the low-voltage side; J17 earths C3 and C4 at the back. Each has its own wire to the chassis stud | design rules |
+| Copper heat | hottest 95 C beside the transistors, as on s58; new copper is cooler. Part heat not included | `copper.txt` |
+| Pads | all 393 fitted parts against the makers' drawings | `../lands` |
 
-- **Rear strip:** 160 x 36.5 mm of free space right of the heatsink, behind the inlet.
-- **Soft start, simpler than `../soft-start`:** main fuse, then 33 ohm and a 1 A fuse in series, bridged by one 30 A relay (Hongfa HF105F-1/024D-1HST, C2976774, UL file E134517, 24 V coil 0.9 W; 1281 at JLCPCB on 2026-12-23) driven straight from the board's own 24 V supply. That supply is on the mains side, so the coil needs no safety insulation.
-  It closes only once the 24 V is up, by when the bus has charged: about 188 V peak (`../soft-start/soft_start.txt`, 50 ms row) against 217 V allowed. If the bus is shorted the 24 V should never come up and the 1 A fuse opens. To be simulated with the real supply.
-- **Safety change for the reviewer:** the two-pole mains relay goes. The thermal cutoffs, in series on J3, instead remove the board's 24 V: the transistors stop and the relay opens, but the board stays connected to the mains.
-- **Wall-current sensor:** Talema AC1020, 20 A, 1000:1, 4 kV rms, 9.5 mm hole; stock and its pin positions not yet checked.
-- Dropped: J11, F2, R130. Old copper to recut: see `floor_plan.txt`.
-- **The box must change:** the front corner runs to y 190, and the hob's wall is at y 157. The soft start and capacitor board spaces beside the power board become free.
+- **How it starts:** at plug-in the bus charges through R147 (4.8 A peak). The 24 V comes up after about 1.5 s and closes K1.
+- **If K1 never closes,** F3 lets R147 have at most 3.2 W, and the first START blows F3. **If the bus is shorted,** F3 sees 15 times its rating. A very short mains dip can leave K1 closed, and the full plug-in surge then comes back; `../inrush.txt` covers that case.
+- **Sensor faults:** unplugged reads 3.3 V, shorted reads 0 V, one broken load resistor reads twice too high. A broken winding reads zero current, so the firmware must also compare it with its own estimate and stop if they disagree. Not written yet.
+- **The live mains lead goes through T2's hole**, sleeved, into J1 pin 1. The neutral does not.
+- **Safety change for the reviewer:** the two-pole mains relay goes. The thermal cutoffs, in series on J3, instead remove the board's 24 V: the transistors stop and K1 opens, but the board stays connected to the mains.
+- **Gone:** J11, F2, R130, the capacitor board and the wired soft start. The 24 V supply's bench feed, formerly J3.2 and J11.2, becomes J3.2 and J1.2.
+- **Order notes:** T2 must be bought in; JLCPCB had none on 2026-12-23. F3 had 69 there.
+- **The box must change:** the front corner runs to y 190, and the hob's wall is at y 157.
 
 ## Cooling (`cooling.txt`, `../heat-1800`)
 
@@ -48,4 +50,4 @@
 
 ## Not covered
 
-Heat with the capacitors in their new places; the coil at 28 A in the box; stock of 14 capacitors per board; a real sensor's error and failure.
+Heat from parts in their new places (`copper.txt` is copper only); the coil at 28 A in the box; stock of 14 capacitors per board; a real sensor's error and failure.
