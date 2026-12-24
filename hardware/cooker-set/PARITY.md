@@ -30,11 +30,14 @@ Theirs: [CMC850 spec sheet](https://savagebros.com/wp-content/uploads/2024/10/Br
 3. **Q3 Probe control.** Written. The probe only chooses the pan's target, at most 50 °C above the liquid's and never past the pan limit; every pan check stays in charge underneath.
    Heating stops if the probe is unplugged for 2 s, or does not warm by 1 °C in 5 minutes beside a hot pan. Left on the counter it was caught after 6 minutes in the model, with the water at 80 °C.
    Still open: choose a 4-wire Pt1000 food probe for J9, and have the reviewer look at its insulation, since the cook touches it.
-4. **Q4 Sprung sensor.** C1 is designed (`output/temper-sensor-r3`), with its firmware. Before it fits this box:
-   - its cable leaves downwards into the shield, so it needs a side exit; the body itself ends 2 mm above the shield;
-   - the glass needs an 18 mm hole. The Vollrath glass is undrilled and glass-ceramic must be drilled by its maker or a specialist;
-   - its parts are custom (polyimide, silicon nitride, moulded seal) and unquoted.
-   - **To measure against:** Breville sells its own sensor as spare [SP0011266, £35](https://www.sousvidetools.com/spare-part-s/the-control-freaktm-induction-hob-spare-parts-accessories) at a UK dealer. One on the bench would show what "good enough" is.
+4. **Q4 Sprung sensor.** C1 is designed (`output/temper-sensor-r3`), with its firmware. Checked against this box on 2026-12-23, from its own CAD file:
+   - **Its body fits:** 43 mm across in the coil's 44 mm eye, and 32 mm deep below the glass where the shield leaves 34.
+   - **Its cable end does not:** it reaches 44 mm down. The six wires must leave sideways in the 2 mm under the body, or the box grows 10 mm. The side exit is the plan; not drawn.
+   - Its jet-plate mount is not drawn, and its field check was done in another box, without this shield.
+   - Its parts are custom (polyimide, silicon nitride, moulded seal) and unquoted.
+   - **Glass with an 18 mm hole: no ready source found.** [Capska's black hob glass](https://capska.com/en/glass-cut-to-measure/14403-neoceram-black-for-hob.html) has no drilling option; its [drilled glass](https://capska.com/en/glass-with-drilling/14394-19352-drilled-rectangle-glass-panel.html) is a different one and stops at 15 mm.
+     Next: ask Capska and a glass-ceramic maker for a quote. Fallback: have a glass shop drill one of the two Vollrath tops, for heat and strength tests only until the reviewer accepts it.
+   - **Breville's own parts, at a UK dealer:** the [sensor](https://www.sousvidetools.com/spare-part-s/the-control-freaktm-induction-hob-spare-parts-accessories) is £35 and out of stock; the whole 120 V top with glass and sensor is £450, listed in stock. Worth having only to measure against.
 5. **Q5 Limits above 100 °C.** Only with Q4 working: raise the bench limits step by step to 250 °C, with the oil and empty-pan tests in the reviewer's hands.
 6. **Q6 Noise.** Measure on the first build, then slow the fans at low power. The fans now run flat out by choice.
 
