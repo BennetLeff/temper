@@ -1,6 +1,6 @@
 Bus fed through 1 kohm; 50 kHz bench image; coil across the bridge, behind T1, in place of coil and capacitors
 
-coil 1: 1.0 uH with its leads, never above 100 V
+the coil: 1.0 uH measured in place, never above 100 V
   bus V | both trips dead: calculated, bound | shunt trip alone: least, expected, most | coil trip alone: least, expected, most
      40 |                162 A,  190 A          |           92, 124, 159 A              |           92, 110, 143 A
      55 |                223 A,  261 A          |          105, 145, 201 A              |          105, 130, 180 A
@@ -9,14 +9,9 @@ coil 1: 1.0 uH with its leads, never above 100 V
      85 |                345 A,  403 A          |          130, 185, 275 A              |          130, 168, 250 A
     100 |                405 A,  474 A          |          142, 204, 311 A              |          143, 187, 285 A
 
-coil 2: 0.6 uH with its leads, never above 75 V
-  bus V | both trips dead: calculated, bound | shunt trip alone: least, expected, most | coil trip alone: least, expected, most
-     40 |                201 A,  245 A          |          110, 150, 196 A              |          110, 136, 183 A
-     55 |                276 A,  337 A          |          131, 182, 256 A              |          131, 168, 239 A
-     65 |                326 A,  398 A          |          144, 203, 294 A              |          145, 188, 275 A
-     75 |                376 A,  459 A          |          158, 223, 331 A              |          158, 209, 311 A
-
-At 75 V coil 2 is only for a board whose trips are so quick that coil 1 stays under 180 A.
+At the limits (true bus 102 V, 0.9 uH in place, capacitors + 10 %): 483 A at most, rated 495
+Raised, for a quick board: shunt trip, 120 kohm from TP52 to TP5: trips at 185 A; at 100 V switch-off 222, 277, 364 A (least, expected, most)
+Raised, for a quick board: coil trip, 2.0 ohm across R39: trips at 183 A; at 100 V switch-off 231, 276, 357 A (least, expected, most)
 Shunt trip blinded by 10 kohm from TP52 to TP5: TP5 rests at 1.50 V and would need 1204 A to trip
-R39 reads 15.0 mV per amp but lags by 0.3 us (R39 with C42): at 100 A/us it shows 30 A too little while the current climbs
+R39 reads 15.0 mV per amp through a 0.3 us filter: work back with i = (v + 0.3 us x dv/dt) / 15.0 mV; with 2.0 ohm across it, 0.12 us and 6.0 mV
 PASS

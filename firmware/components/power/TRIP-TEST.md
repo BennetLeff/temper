@@ -1,6 +1,6 @@
 # Full-current trip test, power board s59
 
-**Written from the netlist and calculations, 2026-12-24. Never run. The qualified reviewer must agree to this page before the first shot.**
+**Written from the netlist and calculations, 2026-12-24, and corrected after one independent review. Never run. The qualified reviewer must agree to this page before the first shot.**
 It fills row 3 of [MAINS-S57.md](MAINS-S57.md): proof that each of the two hardware over-current trips, alone, switches the bridge off at 180 A or more.
 It is done after [BENCH-S57.md](BENCH-S57.md) F2 and before F3, on the same setup. **No mains, and never more than 100 V on the bus.**
 
@@ -9,99 +9,121 @@ It is done after [BENCH-S57.md](BENCH-S57.md) F2 and before F3, on the same setu
 No separate pulse rig. An air coil of about 1 µH takes the place of the cooker's coil and its capacitors, and the board's own bridge fires it.
 The current climbs about 100 A in a microsecond, passes the trip level, and goes on climbing until the trip has acted. That highest current is the result.
 
-**Why it can fail without destroying the bridge:** the bus is fed through 1 kΩ, so only the energy in the board's own 18.4 µF can flow. With both trips dead the
-current is at most bus voltage x √(C / L): 474 A at 100 V, against the transistors' pulse rating of 495 A at 25 °C.
-**That holds only if the coil is not too small, the 1 kΩ is there, and no other capacitor is on the bus.** Figures: `hardware/cooker-set/tank/trip_shot.txt`.
+**Why a failed trip should not destroy the bridge:** the bus is fed through 1 kΩ, so only the energy in the board's own 18.4 µF can flow. With both trips dead the
+current is at most bus voltage x √(C / L): 474 A at 100 V, and 483 A with every limit below used up. The transistors' pulse rating is 495 A at 25 °C.
+**The margin is thin, and it is gone if any one of these is wrong: the coil's value in place, the bus voltage, the 1 kΩ, nothing else on the bus.** So each is checked. Figures: `hardware/cooker-set/tank/trip_shot.txt`.
 
-| Bus, coil 1 | Most, both trips dead | Expected at switch-off, shunt trip alone | Coil trip alone |
+| Bus | Most, both trips dead | Expected at switch-off, shunt trip alone | Coil trip alone |
 |---|---|---|---|
 | 40 V | 190 A | 124 A (92 to 159) | 110 A (92 to 143) |
-| 65 V | 308 A | 159 A (114 to 227) | 143 A (114 to 203) |
+| 55 V | 261 A | 145 A (105 to 201) | 130 A (105 to 180) |
 | 100 V | 474 A | 204 A (142 to 311) | 187 A (143 to 285) |
 
 ## Extra equipment
 
 | Item | Need |
 |---|---|
-| Coil 1 | 1.0 µH **measured with its own leads**, accept 0.9 to 1.1. Start with 5 turns of 2.5 mm² solid insulated wire on a 40 mm plastic tube, 30 mm long; stretch or squeeze it to value, then tie and glue it. No iron or metal within 100 mm |
-| Coil 2 | 0.6 µH, accept 0.54 to 0.66. Only if coil 1 stays under 180 A |
+| Air coil | 5 turns of 2.5 mm² solid insulated wire on a 40 mm plastic tube, 30 mm long, to start with. End each lead in a **tail of 1.0 mm wire or thinner: the board's holes are 1.2 mm. Never drill them** |
+| Meter for it | the LCR meter for the main coil, if it reads 1 µH to 0.05 µH at 100 kHz: try it on a known part first |
 | Series resistor | 1 kΩ, 10 W or more, in supply B's + lead, **at the bus end** |
-| Blinding parts | 10 kΩ with two short insulated leads (HOT); a short, thick wire link for R39 |
-| Current measurement | best: a Rogowski probe, 600 A peak or more, 10 MHz or faster, rented. Without one: the time and voltage method below |
-| Scope | four channels, 100 MHz, single shot; two probes for the HOT side as in BENCH-S57 |
+| Blinding and raising parts | 10 kΩ and 120 kΩ for the shunt trip; an insulated wire link and 2.0 Ω 1 W, not wirewound, for the coil trip |
+| Clamp and cover | plastic or wood only. No metal within 100 mm of the coil except the board |
+| Current measurement | **strongly advised: a Rogowski probe,** 600 A peak or more, 10 MHz or faster, rented. Without it, R39 worked back as below |
+| Scope | four channels, 100 MHz, single shot, saves its samples; probes for the HOT side as in BENCH-S57 |
 
 ## Extra access points
 
-Solder these with everything off and the bus under 5 V by meter. `bench.py` checks them against the board.
+`bench.py` checks them against the board.
 
 | Point | Net | Side | Use |
 |---|---|---|---|
-| C208.1 | coil_feed | through | coil lead 1. Its place is empty; this is the hole nearer T1 |
-| C218.1 | sw_b | through | coil lead 2. Its place is empty too |
-| TP5.1 | ocp_node | bottom | blinds the shunt trip |
-| TP52.1 | ref25 | bottom | blinds the shunt trip |
-| R39.1 | ct_s1 | top | blinds the coil trip |
-| R39.2 | ct_s2 | top | blinds the coil trip |
+| C208.1 | coil_feed | through | air coil. Its place is empty; this is the hole nearer T1 |
+| C218.1 | sw_b | through | air coil. Its place is empty too |
+| TP5.1 | ocp_node | bottom | shunt trip, HOT |
+| TP52.1 | ref25 | bottom | shunt trip, HOT |
+| R42.2 | ct_sense_mon | top | coil trip, low-voltage side |
+| R39.1 | ct_s1 | top | current reading, low-voltage side |
+| R39.2 | ct_s2 | top | current reading and coil trip, low-voltage side |
+
+| To do this | Fit |
+|---|---|
+| Blind the shunt trip | 10 kΩ from TP52 to TP5. TP5 then rests at 1.50 V instead of 1.07 |
+| Blind the coil trip | the link from R42.2 to R39.2. TP22 then stays at 1.65 V, and R39 still shows the current |
+| Raise the shunt trip to about 185 A | 120 kΩ from TP52 to TP5. TP5 then rests at 1.12 V |
+| Raise the coil trip to about 183 A | 2.0 Ω across R39. R39 then reads 6.0 mV per amp |
+
+**Hands on the board only when supplies P and B are both off and unplugged, and the bus meter reads under 5 V.** That goes for every soldering, clip and ohm check below.
+Wire TP5 to TP27 out to shrouded sockets beforehand: its voltage is read with supply P on, hands off.
 
 ## Set up
 
 1. **Unplug the cooker's coil from J2 and J5** and cover both. Leave its sensor and all other sensors, and all fans, plugged in: the firmware asks for them.
-2. Solder the coil to C208.1 and C218.1, leads twisted, over the board's top side. Clamp it down: it kicks.
-3. Fit the 1 kΩ. Leave BENCH-S57's 10 kΩ across the bus for the whole test: it empties the bus in about a second.
-4. Fit the stand-in for the current signal and open J4.13 (BENCH-S57 E). Then only the two trips under test can end a shot.
-5. Scope: **1** the coil's current; **2** BUS_FAULT, TP20 to TP39, trigger on its rise, 5 µs before and 15 after; **3** Q6.1 to Q6.3, gate; **4** Q5.3 to Q6.3, transistor voltage.
-   For half the shots move 3 and 4 to Q3.1 to Q3.3 and Q2.3 to Q3.3. Probes 3 and 4 are HOT.
-6. A cover over the board and coil, eye protection, the second person at the switch. Nobody touches anything from supply B on until the bus meter reads under 5 V.
+2. Solder in the air coil. The holes are 81 mm apart, so its leads cannot be twisted all the way: keep them short, over the board's top. Clamp it: it kicks. Fit the cover.
+3. **Measure the coil as it now sits,** from Q2.3 to Q5.3, with the cover on. The board's copper lowers it. **0.90 to 1.10 µH, or it is not used.** Squeeze the turns together for more, pull them apart for less. Measure it again after row 3 and whenever it was touched.
+4. Fit the 1 kΩ. **Refit BENCH-S57's 10 kΩ across the bus,** which F took off: it empties the bus in about a second; without it that takes 24.
+5. Fit the stand-in for the current signal and open J4.13 (BENCH-S57 E). Then only the trips can end a shot, except one whose first pulse was very short: the stand-in itself may end that. PERMIT then falls without BUS_FAULT. Such a shot does not count.
+6. Set supply B's **voltage limit to 112 V** and its current limit to 50 mA. It must not be able to give more by a slip of the knob.
+7. Scope, first arrangement: R39.1 and R39.2 on two ordinary probes, grounded to J4's signal ground, shown as their difference (with a Rogowski probe, that instead); BUS_FAULT at TP20 to TP39, **with 1 kΩ in series at TP20**, because a short there hides both trips; Q6.1 to Q6.3, the gate, on an isolated probe.
+   Second arrangement, for half the shots: Q5.3 to Q6.3, the transistor's voltage, in place of the gate. Then both for Q3 (Q3.1 to Q3.3, Q2.3 to Q3.3).
+8. **Null shot:** at 40 V, the isolated probe's two tips together on Q6.3. What it shows is pickup from the air coil. Note it; over 5 V, move the leads.
+9. Cover, eye protection, the second person at the switch. Nobody touches anything from supply B on until the bus meter reads under 5 V.
 
-**Current without a probe:** measure the slope from the bus voltage, coil 1's measured value and the scope's time: 100 V on 1.0 µH is 100 A per µs, a tenth less towards the end as the bus falls.
-R39 is a second witness when it is not shorted: 15.0 mV per amp, read as in BENCH-S57 D2. **It lags 0.3 µs, so it shows about 30 A too little at 100 V.** The two must agree within 10 % after that is added. If they do not, rent the probe.
+**Reading the current from R39.** Its 100 nF makes it lag, so the picture is too low by 15 to 30 A. Save the samples and work back:
+current = (v + 0.3 µs x slope of v) / 15.0 mV; with 2.0 Ω across R39, (v + 0.12 µs x slope) / 6.0 mV. Use T1's ratio as measured in F2. **Check:** before the trip the slope must be bus volts divided by the coil's µH, in A per µs, within 10 %, a little less as the bus falls.
+If not, rent the probe. Never add up time and slope instead of measuring the peak: that reads high.
 
 ## One shot
 
-1. Power-cycle the controller. Set supply B, limit 50 mA. Wait until the bus meter is steady; the 1 kΩ and 10 kΩ make it 9 % lower than the supply. **Set the bus by the meter, not the supply.**
-2. BENCH-S57's start sequence, ending in `bench start 200 CONFIRM`.
-3. Supply B off. Save the scope picture. Write down: bus voltage, which trip was active, which way the current went, highest current, time from the trip level to gates off, highest transistor voltage.
-4. Wait for under 5 V. Check that no transistor is shorted: over 1 kΩ across each, meter + on the first point of each pair (C6.1 to Q2.3 and Q5.3; Q2.3 and Q5.3 to Q3.3). Then the next shot.
+1. Power-cycle the controller. Supply B on. When the bus meter is steady, write down supply and bus. **True bus = the monitor's reading x 1.02. It must be 0.89 to 0.93 of the supply.** Equal to the supply means the 1 kΩ or the 10 kΩ is missing: stop.
+   The monitor must never read over 98 V.
+2. BENCH-S57's start sequence, ending in `bench start 200 CONFIRM`. **After a trip the console says `refused` and the fault is `hardware`. That is the expected answer: the shot was fired. Do not repeat the command.**
+3. Supply B off. Save the scope's samples. Write down: bus voltage, which trip was active, which way the current went, highest current, time from the trip's highest allowed level to the gate falling, highest transistor voltage.
+4. Supply P off as well, both unplugged, bus under 5 V. No transistor shorted: over 1 kΩ, meter + on the first point of each pair (C6.1 to Q2.3 and Q5.3; Q2.3 and Q5.3 to Q3.3). Then the next shot.
 
-The outputs are released at a random point of the 50 kHz cycle. So the first pulse may be cut short, the trip may come in the second, and the direction varies from shot to shot. That is wanted: both directions are needed.
+The outputs are released at a random point of the 50 kHz cycle. So the first pulse may be cut short, the trip may come in the second, and the direction varies from shot to shot.
+**The gate and the voltage kick can be judged only on the low transistor that was carrying the current:** Q6 when the current flows from sw_a to sw_b, Q3 the other way. The other one shows a gate already off and a diode's drop; count that shot for its current only.
 
 ## The shots, in this order
 
-Go to the next row only if every shot in the row passed.
+Go to the next row only if every shot in the row passed. Before each row, prove what is blind: TP5 1.50 V, or under 0.1 Ω from R42.2 to R39.2.
 
 | # | Active | Bus | Shots | Must show |
 |---|---|---|---|---|
-| 1 | **neither**: both blinded | 40 V | 1 | no BUS_FAULT, current under 190 A. Proves the blinding blinds, and the coil is as calculated |
-| 2 | shunt trip; R39 shorted | 40 V, then 55, 65, 75, 85 | 2 each | trips every time |
-| 3 | the same | 100 V, or less once 180 A is passed | until 3 each way are over 180 A | the result for the shunt trip |
-| 4 | coil trip; 10 kΩ from TP52 to TP5 | 40 V, then 55, 65, 75, 85 | 2 each | trips every time |
-| 5 | the same | 100 V, or less once 180 A is passed | until 3 each way are over 180 A | the result for the coil trip |
-| 6 | both; **all blinding off, stand-in out, J4.13 closed** | the highest used above | 5 | trips every time, from the board as it will be used |
+| 1 | **neither**: both blinded. Trigger on Q6's gate | 40 V | 2 | **120 to 190 A,** and no BUS_FAULT in the whole 200 ms. No current means nothing was tested |
+| 2 | shunt trip; coil trip blinded | 55 V, then 65, 75, 85. Trigger on BUS_FAULT | 2 each | trips every time |
+| 3 | the same | 100 V, or less once 180 A is passed | until 3 each way are over 180 A, 12 at most | the result for the shunt trip |
+| 4 | coil trip; shunt trip blinded | 40 V, then 55, 65, 75, 85 | 2 each | trips every time |
+| 5 | the same | 100 V, or less once 180 A is passed | as row 3 | the result for the coil trip |
+| 6 | both; **all blinding and raising off, stand-in out, J4.13 closed** | the highest used above | 5 | trips every time, from the board as it will be used |
 
-**Blinding the coil trip** is the short across R39: safe for T1, which must never be left open. **Blinding the shunt trip** lifts TP5 to about 1.50 V; check that by meter before each set.
-In row 6 the current-direction latch may end a shot whose first pulse was cut short. Such a shot does not count; repeat it.
+A shunt trip at its highest allowed level may not fire at 40 V: there is not enough current. That is why row 2 starts at 55.
+In row 6 the current-direction latch may end a shot whose first pulse was cut short. Such a shot does not count; repeat it. Row 6 shows only the quicker of the two trips.
 
-**Never above 100 V with coil 1, or 75 V with coil 2.** If a trip is so quick that 180 A is not reached, use coil 2 from 40 V up. If that is not enough either, stop: the reviewer decides
-whether the measured delay proves the same thing. Do not raise the voltage.
+**A quick board is a good board, and may stay under 180 A.** Then **raise the trip under test**, keep the other blinded, and repeat row 3 or 5 from 85 V: 277 A is expected at 100 V, 364 at most.
+Those shots prove the switch-off at 180 A; the shots at the normal level, which must all have passed, prove level and time. **Never raise the voltage or make the coil smaller instead.**
 
 ## Pass
 
-1. Rows 2 to 6: BUS_FAULT rises, both legs' gates go off, and nothing starts again.
-2. **From the trip's highest allowed level (119 A shunt, 79 A coil) to gates off: 2.27 µs at most.** All stress figures for this board assume it.
-3. Three shots in each direction over 180 A for each trip alone. `trip_test_a` is **the lower of the two trips' third-highest current**, whole amps, rounded down.
-4. Transistor voltage at switch-off no more than 230 V above the bus. With the bus at its over-voltage trip, 288 V, that leaves 80 % of the 650 V rating.
-5. Afterwards: no transistor shorted, about 10 kΩ from each gate to its source, BENCH-S57 D3 and D4 unchanged, and F's first session at 50 V as before.
+1. Rows 2 to 6: BUS_FAULT rises, the gate of the transistor carrying the current falls, and nothing starts again.
+2. At the normal levels, **from the trip's highest allowed level (119 A shunt, 79 A coil) to the gate off: 2.27 µs at most.** All stress figures for this board assume it. If the current never reached that level, it passes.
+3. Three shots in each direction over 180 A for each trip alone. `trip_test_a` is the third-highest current of the worst of the four sets (two trips, two directions), whole amps, rounded down.
+4. The kick at switch-off no more than 230 V above the bus, on Q3 and on Q6. With the bus at its over-voltage trip, 288 V, that leaves 80 % of the 650 V rating.
+5. Afterwards: no transistor shorted, about 10 kΩ from each gate to its source, BENCH-S57 **D2, D3 and D4** unchanged, and **F1's first session and F2** as before: 15.0 mV per amp proves R39 and R42 are as they were.
 
-**Stop at once** if a shot does not trip in rows 2 to 6, if BUS_FAULT rises but a gate stays on, if any gate rises above 2 V after switch-off, or if a figure is past its limit. Do not repeat a failed shot to see if it passes.
+**Stop at once** if a shot in rows 2 to 6 does not trip, if BUS_FAULT rises but a gate stays on, or if a figure is past its limit. Do not repeat a failed shot to see if it passes.
+A gate reading over 2 V for less than 0.1 µs at switch-off can be the lead's own voltage: compare with the null shot, and ask the reviewer.
 
 ## When done
 
-Remove the coil, the 1 kΩ, the 10 kΩ from TP5 and TP52, the link on R39 and the stand-in. Meter R39: 3.0 Ω. TP5 at rest: 1.07 V. **A link left on R39 or a resistor left on TP5 removes a trip without any sign**, so a second person checks both and signs.
+Remove the air coil, the 1 kΩ, the 10 kΩ or 120 kΩ from TP5 and TP52, the link at R42, the 2.0 Ω at R39 and the stand-in. TP5 at rest: 1.07 V. Not under 0.1 Ω from R42.2 to R39.2: about 1 kΩ.
+**A part left on removes or weakens a trip without any sign**, so a second person checks each place, then pass rule 5, and signs.
 Then BENCH-S57 F3, and `python3 bringup.py set trip_test_a N`.
 
 ## What this does not prove
 
 - **A cold board at 100 V is not a hot one at 187 V.** The trip parts' delay should not depend on the bus, but the voltage kick and the transistors' losses do.
 - With an aluminium pan the current climbs slower, 10 to 30 A per µs, and rings with the capacitors, whose voltage then adds to the coil's: over 1200 V across the coil's terminals at 160 A. This test has no capacitors in the path.
+- At 100 A per µs, R5's own small inductance can make the shunt trip act early. The real level is the one BENCH-S57 D3 and D4 measured.
+- The kick on the two upper transistors is not seen.
 - The current-direction latch, the bus over-voltage trip and the firmware's own stops are tested elsewhere.
 - One board, one day. **Aluminium and copper pans stay forbidden after a pass.**

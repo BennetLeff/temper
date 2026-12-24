@@ -46,7 +46,7 @@ trip = open(doc.replace("BENCH-S57", "TRIP-TEST")).read()
 more = re.findall(r"^\| ([A-Z]+\d+\.\d+) \| ([\w.-]+) \| (top|bottom|through) \|", trip, re.M)
 bad += [f"trip test, {q}: document {n} {s}, board {pads.get(q)}" for q, n, s in more if pads.get(q) != (n, s)]
 fp = {f.GetReference(): f for f in pcbnew.LoadBoard(board).GetFootprints()}
-if len(more) != 6 or not (fp["C208"].IsDNP() and fp["C218"].IsDNP()) or {pads["T1.1"][0], pads["T1.2"][0]} != {"sw_a", "coil_feed"} \
+if len(more) != 7 or not (fp["C208"].IsDNP() and fp["C218"].IsDNP()) or {pads["T1.1"][0], pads["T1.2"][0]} != {"sw_a", "coil_feed"} \
         or {pads["R5.1"][0], pads["R5.4"][0]} != {"leg_ret", "hv_ret"} or {pads["Q3.3"][0], pads["Q6.3"][0]} != {"leg_ret"}:
     bad.append("trip test: the air coil's path is not as written")
 print("\n".join(bad) or f"PASS bench method: {len(rows)} + {len(more)} access points and {len(got)} limits match s59")
