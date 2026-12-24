@@ -37,7 +37,7 @@ C28,cooker,Magnetic knob that seats on the panel tab,Printed prototype,1,10,60,e
 C29,cooker,Aluminium plate 79.5 x 26 x 2 mm behind the transistors,factory_br1.py,1,10,40,estimate,,JLCCNC or cut from sheet,Flat and deburred; lets the factory fit BR1
 C30,cooker,Thermal putty 5.6 W/mK or more; 50 g or more,Laird Tputty SF560 class,1,20,60,estimate,,,Behind BR1. Buy on a maker data sheet; not a seller claim
 C31,cooker,Panel jack 5.5 x 2.1 mm for the adapter,,1,3,8,estimate,,,Matches the adapter P1J plug
-C32,cooker,Ready-made 12-way XH cable 300 mm; female both ends,,1,5,15,estimate,,eBay class,Controller J7 to panel J7. Meter pin 1 to pin 1; some are sold reversed
+C32,cooker,Ready-made 12-way XH cable 400 mm; female both ends,,1,5,15,estimate,,eBay class,Controller J7 to panel J7. Meter pin 1 to pin 1; some are sold reversed
 W01,coil,Litz wire 260 x 38 AWG 1 lb,Remington 260/38LITZ1,1,262.99,262.99,read,2026-12-22,Zoro,One coil; three test pieces; practice
 W02,coil,Ferrite bars 90 x 15 x 5 mm PC95,,15,1.50,3.50,estimate,,eBay,Exact size not confirmed
 W05,coil,Lugs; heat-shrink; lead sleeve; silicone,coil-r1 ORDER-LIST section 5,1,100,200,estimate,,,Sleeve 200 C; rated 1.5 kV or more; 3.6 mm outside at most. Sleeve 3.6 mm outside at most; Preferred Panduit lug was out of stock
@@ -73,16 +73,16 @@ E06,box,Fibre-cement board 1/4 in x 3 x 5 ft,HardieBacker 220022,1,12.46,12.46,e
 E08,box,Birch plywood 12 mm 30 x 30 in,,1,29.99,29.99,estimate,,https://www.woodpeck.com/baltic-birch-plywood.html,Price seen in a search result only. Corner posts; feet. Sale price
 E09,box,Hardwood trim about 10 x 45 mm; 2 m,,1,15,15,estimate,,,Lip round the glass
 E10,box,Polycarbonate sheet 24 x 24 x 3/16 in,U.S. Plastic 42234,2,44.33,44.33,estimate,,https://www.usplastic.com/catalog/item.aspx?itemid=42234,Price seen in a search result only. Page failed to load. Walls; partitions round the coil air space. Ask for the UL 94 rating
-E13,box,Mains inlet C20 with screw flange,IO Audio IO-C20SP-63,1,2.53,2.53,read,2026-12-23,https://www.digikey.com/en/products/detail/io-audio-technologies/IO-C20SP-63/21379590,16 A 250 V as listed; 33 in stock. Agency approval not read: the reviewer may want a Schurter part
+E13,box,Mains inlet C20 with screw flange,IO Audio IO-C20SP-63,1,2.53,2.53,read,2026-12-23,https://www.digikey.com/en/products/detail/io-audio-technologies/IO-C20SP-63/21379590,16 A 250 V as listed; 33 in stock. Cut-out 32.3 x 24.3; screws 42 apart; 24 mm deep inside a 4.7 mm wall before its plugs. Agency approval not read: the reviewer may want a Schurter part
 E14,box,Mains cord C19 to 5-15 plug 14 AWG 15 A,,1,20,20,estimate,,,
 E15,box,Printed parts: grilles and louvres at least 65 % open; heatsink fan hood; fan guides to the board edge; a flap for each board fan; collars; rail; jet-plate; seat-strip and panel supports; four 100 mm props for the raised top; notch bushing and drain tube fitting; drill guides,own printer,1,15,15,estimate,,,Flame-retardant or PC filament for anything in the tall bay or hob; no PLA
 E16,box,"Nylon M3 screws and nuts, standoffs 10 and 15 mm; dowels; wood glue; brass wood screws",,1,30,30,estimate,,,No metal within 158 mm of the coil axis
-E17,box,Shield: 5052 aluminium 294 x 293 x 1.5 mm; one 110 x 115 opening; one 50 mm fan hole; two corners cut back; cut to order,,1,25,60,estimate,,,Drawing not made yet; an earth stud goes on it
+E17,box,Shield: 5052 aluminium 294 x 293 x 1.5 mm; one 110 x 115 opening; one 66 mm fan hole with a flat side; two corners cut back; cut to order,,1,25,60,estimate,,,Drawing not made yet; an earth stud goes on it
 E18,box,Base: G10 367 x 399 x 3.2 mm with seven windows and G10 covers; cut to order,,1,70,160,estimate,,,Drawing not made yet. Nylon screws at the windows
 B01,box,Brass hexagon posts M4 8 mm across flats; about 60 mm; with M4 brass screws,,2,3,8,estimate,,,Cut so the top stands 12.5 mm above the lining. Measure J2 first
 B02,box,In-line plugs for three sensor leads: 2-way x 2 and 4-way,JST SM class,1,8,20,estimate,,,Unplugged when the top comes off
 B03,box,Polycarbonate sheet 1.5 mm; 340 x 326; lining,,1,12,30,estimate,,,One piece. Ask for UL 94 rating and dielectric strength
-B04,box,G10 sheet 1.6 mm over the shield opening and under both leads,,1,8,20,estimate,,,178 x 155 with two holes for the post blocks; edge and blocks sealed with silicone. Two G10 blocks 30 x 30 x 8 mm with a close hole: they hold the posts
+B04,box,G10 sheet 1.6 mm over the shield opening and under both leads,,1,8,20,estimate,,,178 x 155 with two holes for the post blocks; edge and blocks sealed with silicone. Two G10 blocks 30 x 30 x 8 mm with a close hole: they hold the posts; each floats in the sheet and is fixed with two nylon screws in slots only after the tray is seated. Two nylon clips for the leads
 B05,box,Clear polycarbonate window for the display and silicone gasket,,1,5,15,estimate,,,Glued and sealed from below
 B06,box,Heatsink brackets,,2,8,40,estimate,,,Drawing not made; they carry the cut heatsink
 K05,cooker,Quick-connect terminals 6.35 mm insulated for 14 and 18 AWG,,1,8,15,estimate,,,Thermostats and mains inlet

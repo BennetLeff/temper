@@ -18,11 +18,11 @@
 <rect x="-5.0" y="-306.0" width="293.0" height="294.0" fill="none" stroke="#393" stroke-width="2" stroke-dasharray="10 4"/>
 <rect x="-37.0" y="-124.0" width="43.5" height="153.0" fill="none" stroke="#393" stroke-width="0.5" stroke-dasharray="3 2"/>
 <rect x="-5.0" y="-135.0" width="22.5" height="123.0" fill="none" stroke="#393" stroke-width="0.5" stroke-dasharray="3 2"/>
-<rect x="-5.0" y="-306.0" width="11.0" height="44.0" fill="none" stroke="#393" stroke-width="0.5" stroke-dasharray="3 2"/>
-<rect x="-37.0" y="-311.0" width="34.0" height="37.0" fill="none" stroke="#393" stroke-width="0.5" stroke-dasharray="3 2"/>
+<rect x="-5.0" y="-306.0" width="11.0" height="56.0" fill="none" stroke="#393" stroke-width="0.5" stroke-dasharray="3 2"/>
+<rect x="-37.0" y="-311.0" width="34.0" height="49.0" fill="none" stroke="#393" stroke-width="0.5" stroke-dasharray="3 2"/>
 <rect x="-37.0" y="-311.0" width="326.0" height="340.0" fill="none" stroke="#393" stroke-width="0.7"/>
-<circle cx="252" cy="-272" r="25" fill="none" stroke="#393"/>
-<rect x="-67.0" y="-312.0" width="60.0" height="34.0" fill="#f8d3c8" stroke="#a33"/><text x="-62" y="-297">inlet</text>
+<circle cx="247" cy="-268" r="33" fill="none" stroke="#393"/>
+<rect x="-67.0" y="-312.0" width="60.0" height="46.0" fill="#f8d3c8" stroke="#a33"/><text x="-62" y="-297">inlet</text>
 <rect x="83.0" y="-258.0" width="115.0" height="110.0" fill="#fff" stroke="#393"/><text x="88" y="-243">opening</text>
 <circle cx="171.2" cy="-174" r="4.0" fill="#c80"/><text x="177.2" y="-171" font-size="8">J2</text>
 <circle cx="109" cy="-232" r="4.0" fill="#c80"/><text x="115" y="-229" font-size="8">J5</text>
@@ -41,8 +41,8 @@
 <line x1="316.7" y1="-316.7" x2="316.7" y2="82.7" stroke="#000" marker-start="url(#t)" marker-end="url(#t)"/><text x="332.7" y="-117.0" text-anchor="middle">399</text>
 <text x="-127.69999999999999" y="132.7" font-size="12">Cut through from front (left) to rear (right).</text>
 <rect x="-22.7" y="297.7" width="399.4" height="3.2" fill="#b9c77a" stroke="#460" stroke-width="0.5"/>
-<rect x="-22.7" y="189.7" width="6.0" height="3.0" fill="#222"/>
-<rect x="370.7" y="189.7" width="6.0" height="3.0" fill="#222"/>
+<rect x="-22.7" y="185.7" width="6.0" height="7.0" fill="#222"/>
+<rect x="370.7" y="185.7" width="6.0" height="7.0" fill="#222"/>
 <rect x="-22.7" y="192.7" width="399.4" height="105.0" fill="none" stroke="#222" stroke-width="2"/>
 <rect x="-8.0" y="236.2" width="38.0" height="60.0" fill="#cfe3f3" stroke="#357"/><text x="-6" y="250.2">fans</text>
 <rect x="60.0" y="240.7" width="290.0" height="47.0" fill="#f0a99a" stroke="#922"/><text x="62" y="254.7">power board</text>
@@ -53,6 +53,6 @@
 <rect x="96.5" y="203.3" width="247.0" height="8.4" fill="#f0a99a" stroke="#922"/>
 <rect x="82.8" y="194.7" width="274.3" height="4.0" fill="#234" stroke="#123"/>
 <rect x="95.0" y="154.7" width="250.0" height="40.0" fill="none" stroke="#555" stroke-dasharray="6 4"/><text x="205.0" y="179.7">pan</text>
-<line x1="390.7" y1="312.9" x2="390.7" y2="189.7" stroke="#000" marker-start="url(#t)" marker-end="url(#t)"/><text x="406.7" y="251.29999999999998" text-anchor="middle">123</text>
+<line x1="390.7" y1="308.9" x2="390.7" y2="185.7" stroke="#000" marker-start="url(#t)" marker-end="url(#t)"/><text x="406.7" y="247.29999999999998" text-anchor="middle">123</text>
 <text x="-127.69999999999999" y="337.7">Green line: earthed shield. Olive: jet plate under the coil. Heights are allowances, not measured.</text>
 <text x="-127.69999999999999" y="350.7">Written by layout.py. The controller, heatsink and coil fan stand beside the power board and are left out of this cut.</text></svg>

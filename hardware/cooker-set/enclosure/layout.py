@@ -44,10 +44,12 @@ PILLARS = {"J2": (174, 171.2), "J5": (232, 109)}     # brass posts carry both te
 PILLAR_R, HOLE_R = 4.0, 4.5                # 8 mm hexagon across flats is 9.2 across corners: turned round where it passes the lining
 NOTCH = (-29, 124, -37, 6.5)               # cut out of the lining for the heatsink, no more
 SNOTCH = (12, 135, -5, 17.5)                # cut out of the metal: it stands 11 back from the lining's edge there
-INOTCH = (262, 306, -5, 6)                 # and at the mains inlet
-LNOTCH = (274, 311, -37, -3)               # the lining too: the inlet stands over it and the tray must lift straight up
+INOTCH = (250, 306, -5, 6)                 # and at the mains inlet
+LNOTCH = (262, 311, -37, -3)               # the lining too: the inlet stands over it and the tray must lift straight up
 POST_UP, BLOCK = 12.5, 8.0                 # post top above the lining; height of the G10 block that holds each post there
-FAN_HOLE = (272, 252, 25)                  # the coil fan blows up through this hole in shield and lining
+FAN_HOLE = (268, 247, 33)                  # the coil fan blows up through this hole in shield and lining, with a flat side toward the winding
+HOLE_FLAT = 129.6                          # the flat, from the coil axis
+COLLAR, HUB = 10.0, 19.0                   # collar round the hole keeps a spill out; radius of the fan's hub, assumed
 BOX = {                                    # class: tank, mains, selv, earth
     "power board": ("tank", (0, 290, 0, 190, 10, 57)),
     "board back": ("mains", (130, 290, -36.5, 0, 10, 45)),
@@ -63,19 +65,21 @@ BOX = {                                    # class: tank, mains, selv, earth
 }
 COIL = (AX - WIND_R, AX + WIND_R, AY - WIND_R, AY + WIND_R, PLATE, LEAD_TOP)
 IN = (-78, 312, -68, 290, 0, 99)           # inside of the walls, up to the deck
-BASE, FEET, RAIL = 3.2, 12.0, 3.0          # G10 base: no metal under the live board; rail round the deck keeps spills off the grilles
+BASE, FEET, RAIL = 3.2, 8.0, 7.0           # G10 base: no metal under the live board; rail on the three sides with grilles, 3 on the right
+LOW = (25, 7.5, 32)                         # power board in front of x 25 and beyond y 7.5, where the transistors end: nothing taller than z 32 (film capacitor C41, taken as 20 tall)
 WALL = 4.7                                 # polycarbonate
 GAP, ROOF = 0.010, 0.050                   # m: under the board; from the board to its roof
 PLENUM = PLATE - 3.2 - SHIELD[5]           # air space between shield and jet plate
 SILL = 3.0                                 # the coil's air outlet starts this far above the jet plate: a spill stops there
-INLET = (278, 312, -67, -7, 67, 95)        # mains inlet in the rear wall, left corner, above the board outlet; its depth is a guess
+INLET = (266, 312, -67, -7, 67, 95)        # mains inlet in the rear wall, left corner, above the board outlet; its drawing: 31.8 long, 24 of it inside the wall; 22 more for plugs and the bend of the wires
 GRILLES = {                                # name: plane point box
     "front grille (board fans in)": (IN[0], IN[0], 20, 204, 3, 80),
     "front grille (heatsink fan in)": (IN[0], IN[0], -62, 18, 14, 94),
-    "left grille (heatsink out)": (125, 200, IN[2], IN[2], 10, 95),
+    "left grille (heatsink out)": (125, 200, IN[2], IN[2], 10, 86),
     "rear grille (board out)": (IN[1], IN[1], -36, 190, 3, 60),
     "left grille (board out)": (210, 305, IN[2], IN[2], 3, 60),
-    "rear grille (coil out)": (IN[1], IN[1], 5, 285, PLATE + SILL, PLATE + 11),
+    "rear grille (coil out)": (IN[1], IN[1], 5, 190, PLATE + SILL, PLATE + 11),
+    "left grille (coil out)": (130, 255, IN[2], IN[2], PLATE + SILL, PLATE + 11),
     "base grille (coil fan in)": (230, 306, 210, 286, 0, 0),
 }
 
@@ -146,7 +150,7 @@ FANC = FAN_HOLE[:2]
 fit = min(SHIELD[1] - FANC[0], SHIELD[3] - FANC[1], FANC[0] - SHIELD[0]) - FAN_HOLE[2]
 cf = BOX["coil fan"][1]
 check(fit >= 0 and cf[0] + 5 <= FANC[0] - FAN_HOLE[2] and FANC[0] + FAN_HOLE[2] <= cf[1], f"coil fan's hole lies inside the shield ({fit:.0f} to its edge) and over the fan")
-check(math.dist(FANC, (AX, AY)) - FAN_HOLE[2] >= WIND_R + 10, f"coil fan's hole in the shield starts {math.dist(FANC, (AX, AY)) - FAN_HOLE[2]:.0f} from the axis, outside the winding")
+check(HOLE_FLAT >= WIND_R + 10, f"coil fan's hole in the shield starts {HOLE_FLAT:.0f} from the axis, outside the winding")
 print(f"  -- stray field with no pan: {F['mT_board']:.2f} mT at most well under the shield, {F['mT_edge']:.2f} mT under its nearest edge, {F['mT_knob']:.2f} mT at the knob sensor; its magnet gives tens of mT")
 print(f"  -- under the opening, as if there were no shield: {F['mT_open']:.2f} mT at most, about {2 * math.pi * 40e3 * F['mT_open'] * 1e-3 * 1e-4 * 1e3:.0f} mV peak in each cm2 of loop at 40 kHz; coil {F['L_open']:.1f} uH with no shield at all")
 
@@ -155,15 +159,16 @@ print("4. Separation (8 mm mains and 12.6 mm tank come from R43's rules; tank sc
 NEED = {"mains": 8.0, "tank": 12.6 * 850 / 640}
 
 
-def over_lining(b, o):
-    """A part above the lining, reached from a board under it: the way through air goes round the lining's front edge."""
-    return max(gap(b, o), b[0] - LINING[0]) if o[4] > LINING[5] and b[5] < LINING[4] else gap(b, o)
+def board_gap(o):
+    """Power board to a part, with its front strip as low as the parts there really are."""
+    x0, x1, y0, y1, z0, z1 = BOX["power board"][1]
+    return min(gap((x0, LOW[0], LOW[1], y1, z0, LOW[2]), o), gap((LOW[0], x1, y0, y1, z0, z1), o), gap((x0, LOW[0], y0, LOW[1], z0, z1), o))
 
 
 hot = {n: v for n, v in BOX.items() if v[0] in NEED}
 hot["coil"] = ("tank", COIL)
 for n, (cls, b) in hot.items():
-    near = min((over_lining(b, o) if n != "coil" else gap(b, o), m) for m, (c, o) in BOX.items() if c == "selv")
+    near = min((board_gap(o) if n == "power board" else gap(b, o), m) for m, (c, o) in BOX.items() if c == "selv")
     check(near[0] >= NEED[cls], f"{n} to {near[1]} (low voltage): {near[0]:.0f}, need {NEED[cls]:.1f}")
     if n != "power board":                                            # its transistors sit on the heatsink; the pad and the board's own gaps cover it
         d = gap(b, BOX["heatsink"][1])
@@ -186,8 +191,11 @@ round_cut = LINING[4] - BOX["board back"][1][5] + 1.5 + min(LNOTCH[0] - INOTCH[0
 check(round_cut >= NEED["mains"], f"board back up through that cut to the shield: {round_cut:.0f}, need {NEED['mains']:.0f}")
 # Tank parts under the shield: straight up is solid plastic, so the way through air is round the lining's edge or through a hole in it.
 BOARD = os.path.join(SET, "power-s59/board/section.kicad_pcb")
-TANK = []
+TANK, front = [], []
 for f in pcbnew.LoadBoard(BOARD).GetFootprints():
+    q = f.GetBoundingBox(False)
+    if q.GetLeft() / 1e6 < LOW[0] and q.GetBottom() / 1e6 > LOW[1] and max(q.GetWidth(), q.GetHeight()) / 1e6 > 10 and f.GetReference()[0] != "H":
+        front.append(f.GetReference())
     if {q.GetNetname() for q in f.Pads()} & {"coil_out", "coil_ret", "coil_feed", "sw_a", "sw_b"}:
         q = f.GetBoundingBox(False)
         TANK.append((f.GetReference(), q.GetLeft() / 1e6, q.GetRight() / 1e6, q.GetTop() / 1e6, q.GetBottom() / 1e6))
@@ -196,6 +204,7 @@ def out_of(t, box):
     return t[2] <= box[0] or t[1] >= box[1] or t[4] <= box[2] or t[3] >= box[3]
 
 
+check(set(front) <= {"C40", "C41", "U42", "R20", "R18"}, f"board's front strip, taken as 20 tall: its only parts over 10 long are {', '.join(sorted(front))}")
 bare = [t[0] for t in TANK if not out_of(t, NOTCH)]
 check(all(out_of(t, LNOTCH) for t in TANK), "no part at tank or bridge voltage stands under the lining's cut at the inlet")
 # round each edge of the lining: sideways and up from the nearest part, through its thickness, back over it to the metal
@@ -295,15 +304,19 @@ for i in range(-n, n + 1):
                 holes.append((x, y))
 a_jet = len(holes) * math.pi / 4 * HD ** 2 * 1e-6
 a_open = len(holes) * PITCH ** 2 * 1e-6                                # winding underside that jets reach
-a_out = 0.280 * (0.011 - SILL * 1e-3) * 0.65                                          # one slot along the right wall, 65 % open
-a_in = 4 * 0.080 * 0.012 + 1e-9                                      # under the base: feet 12 high, all four sides of the base grille
+a_out = (0.185 + 0.125) * (0.011 - SILL * 1e-3) * 0.65                                          # slots in the rear and left walls, 65 % open; the rear one stops short of the coil fan's own intake
+a_in = 4 * 0.080 * FEET * 1e-3                                        # under the base, all four sides of the base grille
+ux, uy = (FANC[0] - AX) / math.dist(FANC, (AX, AY)), (FANC[1] - AY) / math.dist(FANC, (AX, AY))
+cell = [(x, y) for x in range(-40, 41) for y in range(-40, 41) if HUB < math.hypot(x, y) < FAN_HOLE[2] and (FANC[0] - AX + x) * ux + (FANC[1] - AY + y) * uy >= HOLE_FLAT]
+a_hole = len(cell) * 1e-6                                              # clear of the hub
+a_ring = 2 * math.pi * FAN_HOLE[2] * (PLENUM - COLLAR) * 1e-6          # out over the collar, under the jet plate
 
 
 def coil_loss(q):
     dyn = lambda a, k: k * RHO / 2 * (q / a) ** 2
     ch = q / (0.312 * 0.005)                                          # under the winding to the gap ring, as R43
     rim = 2 * math.pi * 0.122 * (GLASS_Z - MICA - RIM_TOP) * 1e-3
-    return (dyn(a_in, 1.5) + dyn(math.pi / 4 * 0.076 ** 2 * 0.65, 1.0) + dyn(0.110 * PLENUM * 1e-3, 1.5) + RHO / 2 * (q / a_jet / 0.65) ** 2
+    return (dyn(a_in, 1.5) + dyn(a_hole, 1.0) + dyn(a_ring, 1.5) + dyn(0.110 * PLENUM * 1e-3, 1.5) + RHO / 2 * (q / a_jet / 0.65) ** 2
             + 12 * MU * 0.047 * ch / 0.005 ** 2 + RHO / 2 * ch ** 2 + dyn(rim, 1.5) + dyn(a_out, 1.5))
 
 
@@ -323,6 +336,7 @@ for fan, p0, q0 in (("Sunon GF80251B1-000U-SC9 (102 Pa, 60 CFM)", 102.1, 60.0),)
     t, rise, h = winding(q, COIL_W, 1.0)
     low = winding(q, COIL_W, 0.6)[0]
     check(low <= C["electrical"]["winding_limit_C"], f"coil at 28 A, {COIL_W:.0f} W, {fan}: {q / CFM:.0f} CFM, air +{rise:.0f} C, winding {t:.0f} C, or {low:.0f} C if the jets are 40 % weaker; limit 130")
+print(f"  -- coil fan's way in: {a_in * 1e4:.0f} cm2 under the base, {a_hole * 1e4:.0f} through the hole, {a_ring * 1e4:.0f} over its {COLLAR:.0f} mm collar")
 print(f"  -- {len(holes)} jet holes of {HD:.0f} mm; without the plate, about 0.4 m/s under the coil gives h near 6 W/m2K; {COIL_W / (130 - ROOM - 5) / a_open:.0f} is needed. The jet plate is not optional")
 
 WIDE, LONG = 0.230, 0.290                                             # the board across and along the air

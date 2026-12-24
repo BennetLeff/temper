@@ -103,7 +103,7 @@ def flow(pa, cfm, derate=0.7, grille=0.65):
         q = (lo + hi) / 2
         h, v, re = h_channel(q)
         f = (0.79 * math.log(max(re, 3000)) - 1.64) ** -2 if re > 2300 else 96 / re
-        dp = RHO / 2 * (2.5 * (q / (0.65 * grille / 0.65 * 0.080 * 0.080)) ** 2 + (f * 0.133 / DH + 1.5) * v ** 2 + 2.5 * (q / (0.65 * 0.075 * 0.085)) ** 2)
+        dp = RHO / 2 * (2.5 * (q / (0.65 * grille / 0.65 * 0.080 * 0.080)) ** 2 + (f * 0.133 / DH + 1.5) * v ** 2 + 2.5 * (q / (0.65 * 0.075 * 0.076)) ** 2)
         if pa * derate * (1 - q / (cfm * derate * CFM)) > dp: lo = q
         else: hi = q
     return lo

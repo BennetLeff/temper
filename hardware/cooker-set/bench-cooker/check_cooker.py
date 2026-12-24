@@ -81,11 +81,14 @@ for name, path in BOARDS.items():
     for b, ref in wires:
         if b == name and ref not in need:
             bad.append(f"wiring: {name} has no {ref}")
+LIFT = 100                                     # the top, with the panel, is raised this far before its cable is unplugged
 for key, far in FAR.items():
     end = where.get(far) if isinstance(far[0], str) else far
     if key not in wires or key not in where:
         continue
     d = math.dist(where[key], end)
+    if key == ("controller", "J7"):
+        d = math.hypot(d, LIFT + 56)           # plus controller up to panel, z 10 to 66
     if float(wires[key]["length_mm"]) < SLACK * d:
         bad.append(f"wiring: {key[0]} {key[1]} lead {wires[key]['length_mm']} mm is short, straight distance {d:.0f} mm")
 
