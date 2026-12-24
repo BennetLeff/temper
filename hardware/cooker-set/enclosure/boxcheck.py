@@ -93,7 +93,7 @@ def run(custom, printed, bought, CHECK, BREAK, here):
             solid = sum(s.volume for w in (cut if isinstance(cut, list) else [cut]) for s in w.solids())
             face = 1 - solid / slab.volume                                       # along the wall's face
             open_ = face - (1 - math.cos(math.radians(M.TILT))) * (face + 0.05)   # square to the slats
-            check(open_ >= 0.62, f"{side} grille {a1 - a0:.0f} x {z1 - z0:.0f}: {100 * open_:.0f} % open square to its slats, slots {M.SLOT:.1f}")
+            check(open_ >= 0.65, f"{side} grille {a1 - a0:.0f} x {z1 - z0:.0f}: {100 * open_:.0f} % open square to its slats, slots {M.SLOT:.1f}")
     from shapely.geometry import Point, box as sbox
     deck_under = [(x, y) for x, y in D.DECK_SCREWS]
     check(all(math.dist(q, (D.AX, D.AY)) >= 158 for q in deck_under) and all(math.dist((*q, 8), (D.AX, D.AY, D.PLATE)) >= 158 for q in D.WALL_FEET), "every brass insert is 158 or more from the coil's middle; those in the feet are under the shield too")

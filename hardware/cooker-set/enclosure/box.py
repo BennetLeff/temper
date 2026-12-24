@@ -69,7 +69,7 @@ def flat(name, z0, t):
     return bd.extrude(bd.Pos(0, 0, z0) * face, t)
 
 
-SLOT, SLAT, TILT, POST, STEP = 3.0, 1.2, 20.0, 1.2, 36.0
+SLOT, SLAT, TILT, POST, STEP = 3.0, 1.0, 20.0, 1.2, 46.0
 PITCH = (SLOT + SLAT) / math.cos(math.radians(TILT))
 
 

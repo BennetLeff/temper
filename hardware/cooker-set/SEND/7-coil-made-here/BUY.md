@@ -14,7 +14,7 @@ Nothing has been bought. **"Read" = seen on 2026-12-23. Everything else is old o
 | Stick-on felt pads 16 x 3 mm (8), a felt sheet, four wood screws, wax | 1 set | estimate $10 |
 | Polyimide tape 10 mm; luggage scale | 1 each | estimate $20 |
 | Stranded insulated wire, **2.0 to 2.5 mm outside** (many 18 AWG types) | 13 m | estimate $10 |
-| Ferrite bars 90 x 15 x 5 mm, PC95 | 10 + 5 spare | old: eBay 135111122358, size never confirmed. A search on 2026-12-23 found no seller of the exact size. Backup: TDK PC95SP100X100X5 plates cut wet; stock figure old |
+| Ferrite bars 90 x 15 x 5 mm, PC95 | 10 + 5 spare | **Size found 2026-12-24 in a search listing:** [eBay 135111122358](https://www.ebay.com/itm/135111122358) offers "90*15*5mm x 10Pcs" from $16.74, unbranded, sold as PC95. The page itself was not opened. Buy 20 and measure them: size, and the practice coil's inductance, which shows whether the ferrite is good. Backup: TDK PC95SP100X100X5 plates cut wet; stock figure old |
 | Inductance meter, 10 kHz or higher | 1 | not priced here |
 
 ## Second: only after the practice coil reads 85 to 96 µH

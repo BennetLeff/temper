@@ -74,7 +74,7 @@ RECESS = 1.5                               # cut into the left wall, inside, bes
 WALL = 4.7                                 # polycarbonate
 GAP, ROOF = 0.010, 0.050                   # m: under the board; from the board to its roof
 PLENUM = PLATE - 3.2 - SHIELD[5]           # air space between shield and jet plate
-SILL, OUTLET = 1.7, 10.3                                 # the coil's air outlet starts this far above the jet plate: a spill stops there
+SILL, OUTLET = 1.7, 10.2                                 # the coil's air outlet starts this far above the jet plate: a spill stops there
 THERMO = {                                 # Cantherm F20A: 17.8 x 9.2 x 5.4, screwed down by its tab
     "heatsink thermostat": (-10, 8, -0.4, 5, 47, 56.2),       # on the heatsink's plate, above the transistors
     "coil air thermostat": (266, 283.8, 40, 49.2, PLATE, PLATE + 5.4),  # on the jet plate, in the air on its way out

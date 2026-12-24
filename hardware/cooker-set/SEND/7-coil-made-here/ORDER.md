@@ -6,4 +6,4 @@
 2. Buy the "First" table in `BUY.md`. Wind the practice coil by `BUILD.md`.
 3. Only if it reads 85 to 96 uH, buy the "Second" table. The G11 former is in folder 3.
 
-**Open:** no seller of 90 x 15 x 5 mm PC95 ferrite bars with a confirmed size was found.
+**Ferrite bars:** one listing with the right size was found (`BUY.md`); check the page and measure the bars.

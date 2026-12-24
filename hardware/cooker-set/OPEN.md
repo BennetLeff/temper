@@ -62,7 +62,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | T6 | Drain-copper and fuse (S33): bench uses the 20 A CCMR020. Whether it opens before the copper is hurt is unproven | Product, not bench |
 | T7 | Read a live price for every line in `bench-cooker/parts.csv` that is still an estimate | The total |
 | T8 | Hard-to-get part: the 104GT-2 bead (marked obsolete at Mouser) | Cooker parts order |
-| T9 | Quote the G11 coil former; find a seller of 90 x 15 x 5 mm PC95 ferrite bars with a confirmed size | Cooking |
+| T9 | Quote the G11 coil former. Ferrite bars: a listing with the exact size was found (`coil/ORDER.md`); open the page before buying | Cooking |
 | T14 | **Chosen:** 85 °C on the heatsink, 90 °C in the coil's air, a 2 A ceramic fuse and a 33 ohm resistor with them on J3 (`bench-cooker/README.md`, item 9). Still to do: the 85 °C one's price; what the 24 V supply really draws, which sets the resistor's heat | First mains |
 | T10 | Confirm the display's pin order against panel J3, and the 10-way cable pin 1 to pin 1 | Panel power-up |
 | T15 | s59 parts JLCPCB must buy in: T2, the 14 coil capacitors, D3 and D17; BR1, RV1 and the clips as before (`power-s59/ORDER.md`) | Power board order |
@@ -79,7 +79,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | F4 | Aluminium and copper pans: no detection at START. About 160 A if the hardware trip fails (`tank/tank_verify.txt`): the transistors would be lost. Never use one |
 | F6 | A big pot that takes over 45 minutes to heat (10 in the main build) ends in a latched thermal fault: 6 kg of water at 650 W does. Raising or replacing that limit is a safety change: `PARITY.md` Q7 |
 | F7 | Lowering the target far below a hot pan can end in the empty-pan stop. Left as it is: it errs towards off |
-| F8 | Food probe: control is written, but no probe is chosen or in `parts.csv`, and J9 is left empty |
+| F8 | Food probe: control is written, but no probe is bought and J9 is left empty. Candidate: `PARITY.md`, Q3 |
 | F5 | Done, for the reviewer to know: with `TEMPER_BENCH_COOKER` the inlet allowance is 1.02 A for five fans, not 0.89 A for the product blower; the cook image always starts at 60 kHz. **The wall sensor cannot see the 15 V adapter, so the firmware adds 0.52 A for it.** Near a limit the loop now takes small steps, which wins back the power that costs |
 
 ## To measure on real hardware

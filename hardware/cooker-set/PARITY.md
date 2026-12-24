@@ -29,7 +29,8 @@ Theirs: [CMC850 spec sheet](https://savagebros.com/wp-content/uploads/2024/10/Br
    Keep warm is 65 °C and never raises the target. Speeds 1 and 2 are left out: a full pot would hit the preheat time limit. Memories are the last step of BACK, in READY only: the knob picks 1 to 5, a tap of BACK loads it, holding BACK 1.5 s keeps the present settings there. Loading never starts heating.
 3. **Q3 Probe control.** Written. The probe only chooses the pan's target, at most 50 °C above the liquid's and never past the pan limit; every pan check stays in charge underneath.
    Heating stops if the probe is unplugged for 2 s, or does not warm by 1 °C in 5 minutes beside a hot pan. Left on the counter it was caught after 6 minutes in the model, with the water at 80 °C.
-   Still open: choose a 4-wire Pt1000 food probe for J9, and have the reviewer look at its insulation, since the cook touches it.
+   **Candidate probe, 2026-12-24:** [Pimzos 4-wire Pt1000, class A, 6 x 50 mm, 3 m silicone cable, IP67](https://www.pimzos.com/en/pt1000-4-wire.html), listed to 180 °C against Breville's 300: enough for water, sous-vide and sugar up to there, not for hot oil. It needs a 4-contact 3.5 mm plug for the box's jack. No 250 °C probe with four wires was found.
+   Still open: its price, and the reviewer's look at its insulation, since the cook touches it.
 4. **Q4 Sprung sensor.** C1 is designed (`output/temper-sensor-r3`), with its firmware. Checked against this box on 2026-12-23, from its own CAD file:
    - **Its body fits:** 43 mm across in the coil's 44 mm eye, and 32 mm deep below the glass where the shield leaves 34.
    - **Its cable end does not:** it reaches 44 mm down. The six wires must leave sideways in the 2 mm under the body, or the box grows 10 mm. The side exit is the plan; not drawn.

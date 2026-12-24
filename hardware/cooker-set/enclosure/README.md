@@ -120,7 +120,7 @@ These are for a 35 °C kitchen (40 °C at the heatsink), with fans taken at 70 %
 - L1 is 41 mm at most (TDK 2012 sheet), within the 45 allowed.
 - Hot air leaves at the rear, the coil's at about 70 °C at full power, and on the left. The fans draw at the front, so the noise is there too.
 - **Cutting files are in `cut/`** (DXF, 1:1, seen from above): base, lining, shield, its cover, jet plate, and the heatsink's plate. `cut.py` draws them from `layout.py`'s numbers and reads them back. **Do not order from them yet:** the total price is not agreed and nobody else has reviewed them.
-- **The 3D files are in `step/` and `print/`:** `box.py` builds every part, places it with the boards and bought parts, and checks that no two overlap, that the top and then the tray lift straight off, that each print fits the printer, and that the louvres are at least 62 % open seen square to their slats.
+- **The 3D files are in `step/` and `print/`:** `box.py` builds every part, places it with the boards and bought parts, and checks that no two overlap, that the top and then the tray lift straight off, that each print fits the printer, and that the louvres are at least 65 % open, as the cooling sums assume, seen square to their slats.
   It cannot see wires, plugs on the boards, glue, or how a print warps. J3 and F3 have no 3D model.
 - The mains inlet needs 46 mm: 24 by its drawing, the rest allowed for plugs and wire bends.
 - Prices: in `../bench-cooker/parts.csv`, most of them estimates. No shipping or tax.
