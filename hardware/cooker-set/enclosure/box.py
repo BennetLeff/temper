@@ -105,7 +105,7 @@ def openness(a0, a1, z0, z1):
 
 
 G = F["GRILLES"]
-VENTS = {"front": [G["front grille (board fans in)"][2:], G["front grille (heatsink fan in)"][2:]],
+VENTS = {"front": [G["front grille (right fan in)"][2:], G["front grille (left fan in)"][2:]],
          "rear": [G["rear grille (board out)"][2:], G["rear grille (coil out)"][2:]],
          "left": [(*G[k][:2], *G[k][4:]) for k in ("left grille (heatsink out)", "left grille (board out)", "left grille (coil out)")], "right": []}
 RET, R = 22.0, 8.0                                  # front wall's returns; outer corner radius
@@ -217,8 +217,8 @@ def rail(right, rear):
     return s & (B(b, x1, y0, y1, TOP, TOP + 9) if rear else B(x0, a, y0, y1, TOP, TOP + 9))
 
 
-BF = [F["BOX"][f"board fan {i}"] for i in (1, 2, 3)]
-HF = F["BOX"]["heatsink fan"]
+BF = F["BOX"]["right fan"]
+HF = F["BOX"]["left fan"]
 HS = F["HEATSINK"]
 
 
@@ -231,7 +231,7 @@ def fan(b, r, pitch, hole):
 
 
 def hood():
-    """From the heatsink's fan to its fins. Its right side is also the left side of the board fans' duct."""
+    """From the heatsink's fan to its fins. Its right side is also the left side of the space behind the right fan."""
     x0, x1 = HF[1], HS[0] - 0.5
     y0, y1, z0, z1 = HF[2:]
     t = 2.0
@@ -252,26 +252,50 @@ def hood():
 
 
 def duct():
-    """Holds the three board fans; a bar and three flaps of film behind each."""
-    x0 = BF[0][1]
-    s = [B(x0, x0 + 2.5, 20.3, 206.4, 0, 61.5)]
-    for b in BF:
-        cy, cz = (b[2] + b[3]) / 2, (b[4] + b[5]) / 2
-        s[0] = s[0] - B(x0 - 1, x0 + 3, cy - 27.0, cy + 27.0, cz - 27.0, cz + 27.0) + (B(x0, x0 + 2.5, cy - 30, cy + 30, 1, 61.5) - Cx(cy, cz, x0 - 1, x0 + 3, 28.5))
-        s[0] = s[0].cut(*[Cx(cy + p * 25, cz + q * 25, x0 - 1, x0 + 3, 2.2) for p in (-1, 1) for q in (-1, 1)])
-        for z in (cz + 9.5, cz - 9.5):
-            s.append(B(x0, x0 + 2.5, cy - 29, cy + 29, z - 0.8, z + 0.8))
-    for x, y, who in D.FLOOR:
-        if who == "duct":
-            s.append(B(x0, x + 5, y - 5, y + 5, 0, 8))
-    r = fuse(s)
-    return r.cut(*[C(x, y, -1, 7, 2.0) for x, y, who in D.FLOOR if who == "duct"])
+    """Carries the right fan and closes the front: a wall with the fan's hole, 6 behind the lining's front edge line, and slots that let a set share of the air over the board."""
+    x0 = BF[1]
+    y0, y1, z0, z1 = BF[2:]
+    cy, cz = (y0 + y1) / 2, (z0 + z1) / 2
+    s = [B(x0, x0 + 2.5, 20.3, 204.4, 0, 61.5), B(x0, x0 + 2.5, y0, y1, 0, z1)]
+    r = fuse(s) - Cx(cy, cz, x0 - 1, x0 + 3, 38.5)
+    r = r + fuse([B(x0, x + 5, y - 5, y + 5, 0, 8) for x, y, who in D.FLOOR if who == "duct"] + [B(x0, x0 + 2.5, 20.3, 204.4, 0, 2.5)])
+    return r.cut(*[C(x, y, -1, 7, 2.0) for x, y, who in D.FLOOR if who == "duct"], *[Cx(cy + p * 35.75, cz + q * 35.75, x0 - 1, x0 + 3, 2.25) for p in (-1, 1) for q in (-1, 1)])
+
+
+BAFFLE_SLOTS = [(30 + 26 * i, 4.3) for i in range(7)]          # to the board's top: left edge and width, 11.5 tall. With the holes round the clamp bar and the fits they make air.py's SLOTS
+BAFFLE_LOW = [(47 + 14.6 * i, 12.0) for i in range(10)]        # to the gap under the board, 7.5 tall: air.py's LOW_SLOTS
+
+
+def baffle():
+    """Between the front space and the board: shares the air out. It stands on the base; low slots let a set share under the board, high ones over it, and only the lane's mouth (y under 24) is open. A shelf reaches to 0.5 from the board's edge."""
+    s = fuse([B(-12, -10, 0.2, 204.0, 10.4, 61.5), B(-12, -10, 24.4, 204.0, 0, 11), B(-12, -0.5, 0.2, 204.0, 10.4, 12.0)] + [B(x - 3, -10, y - 5, y + 5, 0, 8) for x, y, who in D.FLOOR if who == "baffle"])
+    s = s.cut(B(-13, -9, 11.0, 21.7, 17.0, 43.6), B(-13, -9, 0, 26.7, 25.2, 35.4), B(-10.6, -9, 0, 6, 46, 57.2))        # the clamp bar's end, its screw, a dent for the thermostat
+    return s.cut(*[B(-13, -9, y, y + w, 24, 35.5) for y, w in BAFFLE_SLOTS], *[B(-13, -9, y, y + w, 1.5, 9.0) for y, w in BAFFLE_LOW], C(*F["POSTS"]["P2"], 0, 70, 5.2),
+                 *[C(x, y, -1, 7, 1.25) for x, y, who in D.FLOOR if who == "baffle"])
+
+
+def coil_duct():
+    """From the fan's top 18 mm, over the lining and the shield, to the opening in the skirt. Bonded to the tray. Its floor starts low, to take a thick slice of the fan's air, and climbs to 5 above the shield: with the box tilted 1 degree forward, water stands 4.2 deep there before the drain takes it."""
+    m0, m1, z0, z1 = F["MOUTH"]
+    y0, y1 = BF[2], BF[3]
+    xa, xb, t = BF[1] + 2.7, 14.3, 1.6
+    way = lambda d, e: [(xa - e, y0 + 3.6 - d), (xa - e, y1 - 3.6 + d), (xb + e, m1 + d), (xb + e, m0 - d)]
+    ramp = bd.extrude(bd.make_face(bd.Polyline((0, xa - 2, F["SLICE_Z"]), (0, 11, z0), (0, xb + 2, z0), (0, xb + 2, 60), (0, xa - 2, 60), close=True)), 200, dir=(1, 0, 0))
+    s = prism(way(t, 0), 63.7, z1 + t) - (prism(way(0, 1), F["SLICE_Z"], z1) - ramp)
+    return s - B(11.5, 20, m0 - 5, m1 + 5, 60, 65.15)
+
+
+def lane_rail():
+    """Makes the fast lane under the transistors' copper; the dam is its other side. 0.6 under the board, between the pins. Held by nylon screws."""
+    y = D.RAIL_Y
+    s = [B(-9.5, 95, y - 0.8, y + 0.8, 0, 9.4), B(-9.5, 95, y - 0.8, y + 3, 0, 1.6)] + [B(x - 5, x + 5, y, yy + 4, 0, 6) for x, yy, who in D.FLOOR if who == "lane"]
+    return fuse(s).cut(*[C(x, yy, -1, 7, 1.25) for x, yy, who in D.FLOOR if who == "lane"])
 
 
 def dam():
-    """Keeps the board's air and the heatsink's apart: under the heatsink's edge, round its rear end and along the board's left side."""
+    """Keeps the board's air and the heatsink's apart: under the heatsink's edge, round its rear end and along the board's left side. Its lip reaches 1.2 under the board, 0.6 below it, and closes the lane; the pins start at 1.97."""
     low = wallpath([(-27, 19.3), (-11.5, -2.8), (125.8, -2.8)], 1.6, 0, 13.8)
-    s = [low, B(125, 126.6, -38.6, -1.4, 0, 61.5), B(125, 203.8, -38.6, -37.2, 0, 61.5)]
+    s = [low, B(-9.5, 125, -2.4, 1.2, 7.8, 9.4), B(125, 126.6, -38.6, -1.4, 0, 61.5), B(125, 203.8, -38.6, -37.2, 0, 61.5)]
     for x, y, who in D.FLOOR:
         if who == "dam":
             s.append(B(x - 5, x + 5, min(y, -38) - 5 if y < -20 else y - 5, -2.8 if y > -20 else -37.9, 0, 8))
@@ -283,9 +307,9 @@ HOOKS, CLAMPS = [(-17, -5), (18, 30), (87.5, 92)], [-8, 118, 168]
 
 
 def cradle():
-    """The controller has no screw holes: it slides under three hooks at one edge and three washers hold the other. Its long side keeps the board fans' air in."""
+    """The controller has no screw holes: it slides under three hooks at one edge and three washers hold the other. Its long side keeps the board's air in; a shelf on it closes the gap beside the power board, so the air under that board stays there."""
     x0, x1, y0, y1 = CB[:4]
-    s = [B(-27.4, 226, 204.6, 206.2, 0, 61.5), B(x0 - 2.4, x1 + 2, 206.2, 209.2, 0, 9.9), B(x0 - 2.4, x1 + 2, y1 - 2.2, y1 + 0.2, 0, 9.9)]
+    s = [B(-27.4, 226, 204.6, 206.2, 0, 61.5), B(0.3, 226, 190.5, 204.8, 10.0, 11.6), B(x0 - 2.4, x1 + 2, 206.2, 209.2, 0, 9.9), B(x0 - 2.4, x1 + 2, y1 - 2.2, y1 + 0.2, 0, 9.9)]
     for x in (-20, 73, 168):
         s.append(B(x - 5 if x > -20 else x - 5, x + 9, 206.2, y1, 0, 2.5))
     for a, b in HOOKS:
@@ -297,42 +321,7 @@ def cradle():
         if who == "cradle":
             s.append(C(x, y, 0, 7.5, 4.6) if y > 215 else B(x - 5, x + 5, 206, y + 5, 0, 8))
     r = fuse(s)
-    return r.cut(*[C(x, y, -1, 6.5, 2.0) for x, y, who in D.FLOOR if who == "cradle"], *[C(x, y1 + 3.3, 4, 12, 1.3) for x in CLAMPS])
-
-
-CF = F["COIL_FAN"]
-FX, FY, FR = F["FAN_HOLE"]
-
-
-def halfplane(r, z0, z1):
-    """Everything farther than r from the coil's axis, on the coil fan's side."""
-    a = math.atan2(FX - AX, FY - AY)
-    return bd.Pos(AY, AX, (z0 + z1) / 2) * bd.Rot(0, 0, math.degrees(a)) * bd.Pos(r + 100, 0, 0) * bd.Box(200, 400, z1 - z0)
-
-
-def fan_stand():
-    """Carries the coil fan over the hole in the base; bars keep fingers out of it."""
-    x0, x1, y0, y1 = CF[0], CF[1], CF[2], CF[3]
-    z = CF[4]
-    s = [C(FX, FY, 0, z, 40.0) - C(FX, FY, -1, z + 1, 38.0), B(x0, x1, y0, y1, z - 2.5, z) - C(FX, FY, 0, z + 1, 38.5)]
-    for a in (-1, 1):
-        for b in (-1, 1):
-            s.append((C(FX + a * 35.75, FY + b * 35.75, 0, z, 5.0) & B(X0 + 0.4, X1 - 0.4, Y0 + 0.4, Y1 - 0.4, 0, z)) - C(FX, FY, -1, z + 1, 38.0))
-    for i in range(-8, 9):
-        q = i * 4.5
-        h = math.sqrt(39 ** 2 - q * q)
-        s.append(B(FX + q - 0.75, FX + q + 0.75, FY - h, FY + h, 0, 3))
-    s.append(B(FX - 39, FX + 39, FY - 1, FY + 1, 0, 3))
-    return fuse(s).cut(*[C(FX + a * 35.75, FY + b * 35.75, q0, q1, 2.8) for a in (-1, 1) for b in (-1, 1) for q0, q1 in ((-1, 8.5), (z - 8.5, z + 1))], *[B(x - 6, x + 6, y - 5.8, y + 5.8, -1, 14.4) for x, y in D.WALL_FEET])   # brass inserts at both ends; clear of the walls' feet
-
-
-def fan_collar():
-    """From the coil fan up through the lining and the shield, and 10 mm above it, so a spill does not run into the fan."""
-    z = 62 - 1.8                                        # its plate is bonded under the lining; a foam strip on the fan closes the gap
-    tube = (C(FX, FY, z, 75, FR - 0.3) & halfplane(F["HOLE_FLAT"] + 0.3, z, 75)) - (C(FX, FY, z - 1, 76, FR - 1.5) & halfplane(F["HOLE_FLAT"] + 1.5, z - 1, 76))
-    plate = (B(CF[0], CF[1], CF[2], CF[3], z, z + 1.8)) - (C(FX, FY, z - 1, z + 3, FR - 1.5) & halfplane(F["HOLE_FLAT"] + 1.5, z - 1, z + 3))
-    s = tube + plate - B(299.5, 311, 277.5, 290, z - 1, z + 3)
-    return s.cut(*[C(FX + a * 35.75, FY + b * 35.75, z - 1, z + 3, 4.6) for a in (-1, 1) for b in (-1, 1)], *[B(*sorted((FX + a * 34, FX + a * 45)), *sorted((FY + b * 34, FY + b * 45)), z - 1, z + 3) for a in (-1, 1) for b in (-1, 1)], C(*D.DRAIN, z - 1, z + 3, 5.5))
+    return r.cut(*[C(x, y, -1, 6.5, 2.0) for x, y, who in D.FLOOR if who == "cradle"], *[C(x, y1 + 3.3, 4, 12, 1.3) for x in CLAMPS], *[C(*F["POSTS"][p], 0, 70, 5.2) for p in ("P2", "P3")])
 
 
 SKIRT = [(15.7, 20.2), (15.7, 285.6), (290, 285.6), (303.8, 272), (303.8, 92), (292.8, 84), (292.8, 20.2), (15.7, 20.2)]
@@ -345,7 +334,7 @@ def skirt():
     ring = bd.offset(f, 1.2, kind=bd.Kind.INTERSECTION) - bd.offset(f, -1.2, kind=bd.Kind.INTERSECTION)
     c = F["COVER"]
     return bd.extrude(bd.Pos(0, 0, 65.05) * ring, PLATE - 3.2 - 3.5 - 65.05).cut(B(c[0] - 0.5, c[1] + 0.5, c[2] - 0.5, c[3] + 0.5, 64, 66.7), C(*D.DRAIN, 64, 66.8, 7.5),
-                                                                                B(0, 40, *D.WIRE_GAP[:2], PLATE - 6.7 - D.WIRE_GAP[2], PLATE))
+                                                                                B(0, 40, *D.WIRE_GAP[:2], PLATE - 6.7 - D.WIRE_GAP[2], PLATE), B(0, 25, *F["MOUTH"]))
 
 
 def drip_rim():
@@ -418,11 +407,7 @@ def panel_parts():
 def bought():
     """Bought and assembled parts, simplified; boards from their own STEP files."""
     out = {}
-    for i, b in enumerate(BF):
-        out[f"board_fan_{i + 1}"] = fan(b, 28.5, 50, 2.2)
-    out["heatsink_fan"] = fan(HF, 38, 71.5, 2.2)
-    b = CF
-    out["coil_fan"] = (B(*b) - C(FX, FY, b[4] - 1, b[5] + 1, 38) + C(FX, FY, b[4] + 3, b[5] - 3, 19)).cut(*[C(FX + p * 35.75, FY + q * 35.75, 0, 99, 2.2) for p in (-1, 1) for q in (-1, 1)])
+    out["right_fan"], out["left_fan"] = fan(BF, 38, 71.5, 2.2), fan(HF, 38, 71.5, 2.2)
     x0, x1, y0, y1, z0, z1 = HS
     fins = [B(x0, x1, y0, y0 + 54.2, z0 + 2.95 + 7.9 * n - 1, z0 + 2.95 + 7.9 * n + 1) for n in range(10)]
     s = fuse([B(x0, x1, y0 + 54.1, y0 + 59.7, z0, z1)] + fins)
@@ -473,7 +458,7 @@ def bought():
     zf = DZ - 0.2
     out["display"] = B(x0, x1, y0, y1, zf - 3.5, zf - 2.5) + B(x0 + 6.6, x0 + 36.2, y0 + 0.1, y1 - 0.1, zf - 2.5, zf) + B(x0 + 9, x0 + 34, y0 + 10, y1 - 10, zf - 6, zf - 3.5)
     x0, x1, y0, y1 = D.LENS
-    out["drain"] = C(*D.DRAIN, 0.3, 66.5, 4.4) + C(*D.DRAIN, 65.0, 66.5, 7)
+    out["drain"] = C(*D.DRAIN, 0.3, 65.6, 4.4) + C(*D.DRAIN, 65.0, 65.6, 7)
     s = os.path.join(HERE, "board3d")
     turn = bd.Rot(0, 0, 90)                          # KiCad's STEP has y up: (x, -y) there is (y, x) here
     out["board_power"] = bd.Pos(0, 0, 10) * turn * bd.import_brep(s + "/section.brep")
@@ -503,7 +488,7 @@ def custom():
 
 def printed():
     out = walls()
-    out.update(**{f"rail_{a}_{b}": rail(a == "right", b == "rear") for a in ("left", "right") for b in ("front", "rear")}, hood=hood(), duct=duct(), dam=dam(), cradle=cradle(), fan_stand=fan_stand(), fan_collar=fan_collar(), skirt=skirt(), drip_rim=drip_rim(), air_duct=air_duct(), sensor_dish=sensor_dish())
+    out.update(**{f"rail_{a}_{b}": rail(a == "right", b == "rear") for a in ("left", "right") for b in ("front", "rear")}, hood=hood(), duct=duct(), dam=dam(), cradle=cradle(), baffle=baffle(), coil_duct=coil_duct(), lane_rail=lane_rail(), skirt=skirt(), drip_rim=drip_rim(), air_duct=air_duct(), sensor_dish=sensor_dish())
     out.update(bars()); out.update(panel_parts())
     return out
 

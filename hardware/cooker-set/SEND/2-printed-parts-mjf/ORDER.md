@@ -2,7 +2,7 @@
 
 **Ready to upload for a price; print one wall first.** Nothing here has been sent, uploaded or bought.
 
-`printed-parts.zip` holds 38 STEP files, millimetres. Make **one of each, and four of `prop`**.
+`printed-parts.zip` holds 39 STEP files, millimetres. Make **one of each, and four of `prop`**.
 
 | Setting | Value |
 |---|---|

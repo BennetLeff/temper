@@ -50,6 +50,11 @@ def shared(a, b, lift=0.0):
     return v
 
 
+def shared_slab(slab, p):
+    c = slab & p
+    return 0.0 if c is None else sum(s.volume for w in (c if isinstance(c, list) else [c]) for s in w.solids())
+
+
 def run(custom, printed, bought, CHECK, BREAK, here):
     import box as M
     print("1. Each part")
@@ -100,9 +105,16 @@ def run(custom, printed, bought, CHECK, BREAK, here):
     live = [F["BOX"]["power board"], F["BOX"]["board back"]]
     d = min((max(b[0] - x, 0, x - b[1]) ** 2 + max(b[2] - y, 0, y - b[3]) ** 2) ** 0.5 - 2.8 for x, y in D.WALL_FEET for b in live)
     check(d >= 8, f"inserts in the walls' feet are {d:.0f} or more from the live board's edge, need 8")
-    f = [(x, y, w) for x, y, w in D.FLOOR if w != "dam"]
+    f = [(x, y, w) for x, y, w in D.FLOOR if w in ("duct", "cradle")]
     d = min((max(b[0] - x, 0, x - b[1]) ** 2 + max(b[2] - y, 0, y - b[3]) ** 2) ** 0.5 - 2 for x, y, w in f for b in live)
-    check(d >= 8, f"so are the M3 inserts of duct and cradle: {d:.0f}. The dam's three are nylon screws in plain holes")
+    check(d >= 8, f"so are the M3 inserts of duct and cradle: {d:.0f}. Those of dam, lane rail and baffle are nylon screws in plain holes")
+    import air
+    zone = lambda y0, y1, z0, z1: M.B(-11.05, -10.95, y0, y1, z0, z1)                 # a slice through the baffle's middle
+    for name, q, want in (("over the board", (0.0, 204.6, 10.4, 62.0), air.SLOTS), ("under it", (24.2, 204.6, 0.0, 10.4), air.LOW_SLOTS)):
+        slab = zone(*q)
+        solid = sum(shared_slab(slab, p) for n in names for p in SOL[n] if six(p)[0] <= 204.6 and six(p)[2] < -10.95 and six(p)[3] > -11.05)
+        open_ = (slab.volume - solid) / 0.1 * 1e-6
+        check(abs(open_ / want - 1) <= 0.06, f"the baffle's plane is {1e4 * open_:.1f} cm2 open {name}, air.py takes {1e4 * want:.1f}")
     # what comes up with the top: straight up, nothing may be in its way
     top = ["deck", "glass", "silicone", "mica", "lens", "thermo_coil", "jet_plate", "bar_shims", "hang_screws", "sensor_dish", "sensor_sponge", "pan_sensor", "air_duct", "coil_former", "winding", "display", "board_panel", "board_tab", "tab_bracket", "lug_J2", "lug_J5"] + [n for n in custom if n.startswith("seat_")] + [n for n in printed if n.startswith(("bar_", "spacer_", "panel_post", "button_"))]
     rest = [n for n in names if n not in top and not n.startswith(("rail", "knob", "magnet"))]
@@ -121,7 +133,7 @@ def run(custom, printed, bought, CHECK, BREAK, here):
                 late.append(f"{a} against {b} at {h}")
                 break
     check(not late, "the top lifts straight off" + "".join("; " + q for q in late))
-    lo = ["lining", "shield", "cover", "skirt", "fan_collar", "earth_stud", "drip_rim"]
+    lo = ["lining", "shield", "cover", "skirt", "coil_duct", "earth_stud", "drip_rim"]
     stay = [n for n in names if n not in top and n not in lo and not n.startswith("rail") and n not in ("knob", "knob_ring", "knob_plug", "magnet", "tray_stacks", "tray_posts", "post_block_J2", "post_block_J5", "drain", "post_J2", "post_J5")]
     late = []
     for a in lo:

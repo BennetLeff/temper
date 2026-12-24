@@ -15,3 +15,6 @@
 - Design for cooler air and 20 % more flow, not for these pass points.
 - **Not covered:** the board solved is stage 55, the parent of s57 and s58, which moved a few holes and pours; the heatsink at 1800 W; the coil; the box.
 - The model leaves out the capacitor limit: the five on the board are good to 24 A, and the 28 A type cannot be bought (power-stage DECISIONS 70). See OPEN.md, P2.
+
+**2026-12-24: strong air in one lane instead of everywhere.** Only the copper under the transistors needs it. `run_lane.py` puts strong air under x 0 to 95, y 1 to 24 and gentle air elsewhere; `lane.txt` has its 22 cases. The box aims at 15 W/m²K all over, 53 in the lane, 8 on top of it and 41 °C air, which leaves about 6 °C. With 13 and 46 it is at the limit.
+The first set that day was about 6 °C too kind: its lane was 26 mm wide, and its top face there got more air than it has. An independent review found both.

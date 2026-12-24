@@ -28,7 +28,7 @@ So 1200 W is reached with about 60 to 80 % of pans at 24 A. The least responsive
 Measuring the inlet current would lift that to at most about 1.6 kW (13.5 A at 120 V). A true 1800 W is the whole of a 15 A outlet at 120 V, so it leaves no margin on that outlet; use a 20 A circuit on the bench.
 
 *Corrected the same day.* The first version fed the loop ideal values and gave 1409 to 1432 W and a 1474 W ceiling. A pre-mortem found that, and that the firmware
-reserved inlet current for a 32 W blower this cooker does not have (`blower_aux.c`, then 0.49 A with `TEMPER_BENCH_COOKER`; 1.02 A since the box took five fans, which is in the table above).
+reserved inlet current for a 32 W blower this cooker does not have (`blower_aux.c`, then 0.49 A with `TEMPER_BENCH_COOKER`; 0.86 A for the box's two fans, which is in `loop_check.txt`).
 
 ## Why this arrangement
 

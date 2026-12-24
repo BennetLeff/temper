@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Middle board fan's stop detector, worked out over its worst corners. Run: python3 fan_chain.py [--break]. Exit 1 on any FAIL; --break puts a 10k in R2's place and must fail.
+"""NOT USED since 2026-12-24: the box has two fans and the controller reads both. Kept as the record of the five-fan design.
+Middle board fan's stop detector, worked out over its worst corners. Run: python3 fan_chain.py [--break]. Exit 1 on any FAIL; --break puts a 10k in R2's place and must fail.
 
 The controller has two speed inputs and three board fans. This little circuit opens board fan 3's speed lead when board fan 2 stops,
 so the firmware sees "fan 3 stopped" and cuts power. No firmware change. A broken wire or joint that starves the gate also reads as stopped.

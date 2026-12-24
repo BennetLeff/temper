@@ -35,7 +35,7 @@ The reference pan (cast iron, 220 mm flat base), the 5 % and the 10 minutes were
  │ interlock    │◄───────────────────────────│   └─ full bridge Q2 Q3 Q5 Q6 ─ T1 ─ 7 x 100 nF ─ J2    │
  └──┬───┬───┬───┘                            └───────────────────────────────────── 7 x 100 nF ─ J5 ┘
     │   │   │ J7: panel (display, 3 buttons, knob tab)                                       │
-    │   │   └ J10, J15: five fans, two speeds read                                        coil + pan
+    │   │   └ J10, J15: two fans, both speeds read, one speed signal                      coil + pan
     │   └ J1 coil, J2 heatsink, J12 rim: beads
     └ J3: pan Pt100 (4-wire); J9: food probe, empty for now
 ```
@@ -105,7 +105,7 @@ Those three relaxations have a switch of their own, `TEMPER_POWER_S59_RAISED`, w
 | BIAS_GOOD, rail monitors, watchdog input | supplies, hung processor | | yes; all gate the PERMIT signal |
 | Firmware | peak and rms current, wall current, lag, stale or implausible sensors | section 4 | no |
 | Temperatures | pan 130 C **as read, so a pan can be far hotter: an empty one reached 193 C in the model**; coil 105 or 130, heatsink 77 C as read | | no |
-| Fans | speeds of board fans 1 and 3; the middle one opens fan 3's speed lead | 6000 rpm | no |
+| Fans | speeds of both | 55 % of the ordered speed, for 5 s | no |
 | Thermal cutoffs in series on J3, with 82 ohm so that the thermostats switch 2.5 A at most (rated 1.8 A inductive; **no rating for a capacitor load**) | heatsink 85 C, BR1 110 C (one-shot), coil air 90 C | **they remove only the 24 V: gates stop and K1 opens, but the board stays on the mains** | yes |
 | F1 | wiring | 25 A | yes |
 
@@ -129,14 +129,16 @@ Cooling at a 35 C kitchen, fans taken at 70 % of a straight line between two cat
 
 | Part | Fan | Result | Limit |
 |---|---|---|---|
-| Coil, 143 W (needs a wound coil of 115 mohm or less at 40 kHz, cold) | Sunon 80 mm, 111 jets of 3 mm | 99 C; **128 if the jets are 40 % weaker** | 130 |
-| Board | three Delta 60 x 38 mm | 26 to 41 W/m2K | 20; **exactly 20 with one stopped** |
-| Heatsink | Delta 80 x 38 mm along the fins | 0.38 C/W | 0.44 |
+| Coil, 143 W (needs a wound coil of 115 mohm or less at 40 kHz, cold) | right, 111 jets of 3 mm | 100 C at 95 % speed; 127 if the jets are 40 % weaker, at full speed | 130 |
+| Board | right, with a fast lane under the transistors' copper | 6 C to spare at its tightest spot (`heat-1800/lane.txt`) | 0 |
+| Heatsink | left, along the fins | 0.32 C/W | 0.44 |
 
-**With several things wrong at once** (`enclosure/corners.txt`; the ranges are guesses): no single fault passes a limit at 35 C. In a 25 C kitchen with everything else bad the coil reaches 144 C and the transistors 135; at 40 C, 159 and 153, and the board gets 0.81 of the air it needs. Of 400 mixed draws 95 % stay inside all limits; the rest fail on the transistors.
+Two San Ace 9GA0812P1G61, 80 x 38 mm, in place of five fans since 2026-12-24.
+
+**With several things wrong at once** (`enclosure/corners.txt`; the ranges are guesses): the coil and the transistors survive any single fault at 35 C. **The board does not:** fans a fifth weaker than assumed put it 1 C over its 130 C, 10 % more heat puts it 0.4 over. In a 25 C kitchen with everything else bad the coil reaches 148 C and the board is 6 C over; at 40 C, 163, the transistors 139, and the board 21 over. Of 400 mixed draws 91 % stay inside all limits; the rest fail at the board. An earlier version of this page said 100 %: a review on 2026-12-24 found its air sums did not match the drawn parts.
 The coil's and the heatsink's sensors stop heating before that. **The board has no temperature sensor:** weak air there is only seen by the thermocouples of `MAINS-S57.md` part 3, or by a fan's speed.
 
-Evidence: `enclosure/README.md`, `sink.txt`, `stack_field.txt`, `heat-1800/result.txt`. `enclosure/box.py` builds every part in 3D and checks overlaps, lift-off and print size; it cannot see wires, glue or warping. The spill protection has no rating. Four of the fans are 52 to 54 dBA each.
+Evidence: `enclosure/README.md`, `sink.txt`, `stack_field.txt`, `heat-1800/result.txt`. `enclosure/box.py` builds every part in 3D and checks overlaps, lift-off and print size; it cannot see wires, glue or warping. The spill protection has no rating. Noise, by rule: the two fans together about 62 dBA at 28 A, 54 at 20 A, 48 at half speed, 40 at idle; 63 at full, which is also how they run from switch-on to the first START.
 
 ## 7. Sensing the pan
 
@@ -195,7 +197,7 @@ Ordered by how much a mistake would cost.
 1. **Switching at 30 degrees of lag and 28 A.** Transistor temperature is only stable with clean switching. The current-direction comparator may have as little as 4.4 mV of signal against 6.2 mV of offset near each mains zero: false trips, or a blind spot? (`OPEN.md` H11.)
 2. **Aluminium pan at START,** 150 to 210 A before any firmware acts. With one trip dead and the other at its highest, the transistors must switch off about 160 A. Do the comparators, blanking and drivers really turn off in time? Nobody has tested it; `TRIP-TEST.md` says how, with an air coil at 100 V or less. Is its safety argument sound?
 3. **Cutoffs, K1 and T2:** the board stays on the mains, a welded K1 is not noticed, and T2 is reinforced insulation by a 4 kV test alone.
-4. **Everything about air.** Three thin margins rest on fan curves guessed from two points, and nothing watches the board's own temperature.
+4. **Everything about air.** Everything rests on two fans whose curve is guessed from two points. The board's copper needs a fast lane of air under one edge, held by a printed rail and a lip, both 0.6 mm below the board, and nothing watches its temperature. The fans now slow down with the coil current (`box_fans.h`): is that safe where nothing is measured?
 5. **The pan models.** H1 and H2 rest on two sets that disagree.
 6. **The coil's voltage inside its former and past its centre lead,** about 445 V peak to the turns it crosses.
 7. **C1:** glue at 260 C, 0.03 mm glass tolerance, spill past its lip into the space above the shield, and the wave spring 8.1 mm from the ferrite.

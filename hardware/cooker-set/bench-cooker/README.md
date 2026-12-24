@@ -47,13 +47,11 @@ The meters and supplies cost more than the cooker if bought. Borrow or rent them
    the heatsink short of the transistors. A 2 mm aluminium plate behind the transistors only, and thermal putty behind BR1 and on both faces of the strip there, removes that:
    the putty gap is 0.47 to 4.46 mm, so BR1 never touches first, and BR1 is calculated at 130 °C or less with the heatsink at its 77 °C
    limit (`br1.txt`). You then solder nothing permanent on the power board, and need no board preheater. If JLCPCB declines a part, it goes back to you.
-5. **Five fans, always at full speed, chosen for 28 A.** Three Delta PFB0612EHE-F00 (60 x 38 mm, on J10) push air over and under the power board. A Delta FFB0812EHE-F00 (80 x 38 mm) blows
-   along the heatsink's fins and an 80 mm Sunon GF80251B1 feeds the coil's jet plate, both on J15. **They are loud,** near 60 dBA together. Before the first power-up, check that both supplies start all their fans from cold.
-   Heating ends with a fault if board fan 1 or 3 falls below 6000 rpm, **or, on paper, if the middle one stops:** nine through-hole parts (`fan_chain.py`, K09) then open fan 3's speed lead, so the fault looks like fan 3. A middle fan that only slows is not seen, and a detector soldered wrong can fail silently: repeat test H19 on the finished harness.
-   The heatsink and coil fans are not watched: the 77 °C heatsink limit and the coil's limit cover them, with a thermostat behind each (item 9). The calculation: `../enclosure/layout.py`, part 7.
+5. **Two fans, chosen for 28 A:** San Ace 9GA0812P1G61, 80 x 38 mm. The left one (J10) blows along the heatsink's fins; the right one (J15) cools the power board and feeds the coil's jet plate. Both speed inputs are joined on J15 contact 4. They slow down with the coil current and run flat out when anything is hot or unknown.
+   Heating ends with a fault if either falls below 55 % of its ordered speed for 5 seconds. Before the first power-up, check that both supplies start their fan from cold. The calculation: `../enclosure/air.py` and `layout.py`, part 7.
 6. **15 V from a plug-in adapter after the stop switch, not from the power board.** This removes a mains lead, the supply under the cover,
    and the bench supply for the controller after the first power-up. One switch
-   controls everything, so switching off and on also clears a latched trip. Its 55 W or so do not pass the wall-current sensor, so the firmware adds 0.52 A for them.
+   controls everything, so switching off and on also clears a latched trip. Its 45 W or so do not pass the wall-current sensor, so the firmware adds 0.52 A for them.
 7. **Coil current starts at 17.5 A** and goes up in steps to 28 A, which 1800 W needs, as the temperatures are measured: `MAINS-S57.md` part 3.
 8. **Food probe (J9) stays empty.** Its plug also fits J3, so label J3's lead.
 9. **Cutoffs, chosen 2026-12-23,** in series in the 24 V supply's mains lead (J3). They act if the firmware does not. Places and temperatures: `../enclosure/layout.py`, part 8.
@@ -109,7 +107,7 @@ The 15 V adapter plugs in straight after the stop switch.
 | SENSOR OPEN OR TOO HOT | coil, heatsink or pan sensor over its limit or unplugged |
 | NO BLOWER PWR | the fans' 12 V supply on the controller, or J13 |
 | PWM NOT RUNNING, SETTINGS MEMORY | the controller itself: `diag status` |
-| A FAN IS NOT TURNING, A FAN HAS STOPPED | any board fan, or the stop detector K09 and its plugs |
+| A FAN IS NOT TURNING, A FAN HAS STOPPED | either fan, or its plug |
 | NO PAN SENSOR READING | J3 |
 | PANEL NOT ANSWERING, or a blank panel | the J7 cable: some are sold reversed |
 | PUT THE KNOB ON, with the knob on | the magnet: it must be magnetised across its diameter. A compass needle swings round once as you turn it |
@@ -129,7 +127,7 @@ stops there too: set `coil_max_c` in `bringup.py`. The saturation test (98 A) is
 | Pan, J3 | flat Pt100 pressed up against the glass by a 30 mm disc of extra-soft silicone foam in the printed `sensor_dish`, which sits in the coil's eye | keep 10 mm or more from the winding |
 | Rim, J12 | glass bead beside the Pt100, against the glass | reads `cold/open` below about 92 °C: normal |
 
-All four must be real parts: the firmware will not switch without a fresh cooling proof. The board and coil fans must have a speed wire; both are taken to give two pulses per turn,
+All four must be real parts: the firmware will not switch without a fresh cooling proof. Both fans must have a speed output; it is taken to give two pulses per turn,
 which is what `firmware/config.yaml` has.
 
 ## Build order

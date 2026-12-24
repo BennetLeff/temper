@@ -28,7 +28,7 @@
 #define COOK_SINK_TRIP_C          77.0f    /* read about 5 C low: the hottest device face is then at 82 C, its transistor at 125 C */
 #define COOK_COIL_TRIP_C         ((float)CONFIG_TEMPER_BENCH_COIL_MAX_C)
 #define COOK_MAX_PREHEAT_MS      (45u * 60u * 1000u) /* 2 kg of water at 650 W takes about 25 min in the model */
-#define COOK_FULL_BLOWER         1
+#define COOK_FULL_BLOWER         1         /* J10 at its full 12 V: the fans' speed is set by their own signal, box_fans.h */
 #define COOK_START_ARMS          1         /* one press after power-up: START resets the latch, then heats */
 _Static_assert(CONFIG_TEMPER_BENCH_COIL_MAX_C <= 130, "bench coil limit only goes down");
 #else
@@ -41,8 +41,6 @@ _Static_assert(CONFIG_TEMPER_BENCH_COIL_MAX_C <= 130, "bench coil limit only goe
 #define COOK_START_ARMS          0
 #endif
 
-/* Board fan 3, its speed read on J15 (EMC2301). At the driver's default range (32.768 kHz tach clock, 2 pulses per turn, multiplier 2)
- * rpm = 3932160 x 2 / count: 1310 is 6000 rpm, and a stopped fan reads near full scale. The 9000 rpm fan reads about 870. */
-#define BOARD_FAN_COUNT_MAX 1310u
+/* The right fan, its speed read on J15 (EMC2301): box_fans.h has the limit. */
 #define BOARD_FAN_BAD_S     5u /* one check a second */
 #endif

@@ -41,6 +41,7 @@
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "../components/control/thermal_mgmt.h"
+#include "../components/control/box_fans.h"
 #include "blower_aux.h"
 #include "platform_logic.h"
 #include "platform/platform_esp32.h"
@@ -152,6 +153,30 @@ static atomic_bool s_blower_failed;
 static atomic_bool s_board_fan_bad;
 #if CONFIG_TEMPER_BENCH_COOKER
 static atomic_bool s_board_fan_seen; /* no start before the first good speed reading */
+static box_fans_t s_box_fans = {.speed = 1.0f};
+
+float thermal_box_fan_speed(void) { return s_box_fans.speed; } /* monitor task only */
+
+/* Coil and wall current for the fans: 0 with the gates off, NaN when heating and no half cycle has closed since the last tick. */
+static void box_fan_currents(float *tank_a, float *wall_a)
+{
+    *tank_a = *wall_a = NAN;
+#if CONFIG_TEMPER_POWER_HW_BINDING
+    static uint32_t seen;
+    n21_binding_t *b = n21_hw_binding();
+    if (b == NULL) return;
+    n21_telemetry_t t;
+    n21_telemetry(b, &t);
+    bool fresh = t.have_half && t.halves_ok != seen;
+    seen = t.halves_ok;
+    if (!t.gate_on) {
+        *tank_a = *wall_a = 0.0f;
+    } else if (fresh) {
+        *tank_a = t.last_half.est.tank_rms_a;
+        *wall_a = t.last_half.est.i_ps_a;
+    }
+#endif
+}
 #endif
 /* Stage 16 (C33): BLW_PG diagnosis and the heating start interlock. Single words, as above. Until
  * the first tick BLW_PG is UNKNOWN, which does not block a start (the 0 % cap above holds the tank
@@ -250,6 +275,11 @@ void thermal_blower_tick(void)
     s_blower_write_ok = ctrl_board_blower_apply(ao.on, ledc_counts);
     if (!s_blower_write_ok)
         ESP_LOGW(TAG, "blower drive not applied (LEDC / FAN_OFF): blower at its full-speed default");
+#if CONFIG_TEMPER_BENCH_COOKER
+    float tank_a, wall_a;
+    box_fan_currents(&tank_a, &wall_a);
+    s_blower.stall.min_rpm = box_fans_min_rpm(box_fans_step(&s_box_fans, tank_a, wall_a, sink_c, coil_c, COOK_COIL_TRIP_C, fault, BLOWER_TICK_S));
+#endif
     blower_ctrl_finish(&s_blower, &cmd, ao.on, sink_c, coil_c, tach_ok, count, now_ms,
                        BLOWER_TACH_PULSES_PER_REV);
     /* BLW_PG (C33): debounced by the expander poll; a failed or stale read is UNKNOWN. */
@@ -277,7 +307,7 @@ void thermal_blower_tick(void)
                    supply == BLOWER_SUPPLY_PRESENT && !cmd.blw_pg_sense_fault &&
                    cmd.diag == BLOWER_DIAG_OK;
     bool proven = bench_cooling_update(&proof, now_ms, s_blower.tach.window_start_ms,
-                                       healthy, s_blower.tach.rpm >= BLOWER_STALL_RPM);
+                                       healthy, s_blower.tach.rpm >= fmaxf(BLOWER_STALL_RPM, s_blower.stall.min_rpm));
     atomic_store(&s_cooling_ms, proven ? now_ms : 0);
 #endif
     s_power_cap_pct = cmd.power_cap_pct;
@@ -314,9 +344,8 @@ const char *thermal_blower_refusal(void)
     return blower_refusal_text(s_start_permitted, s_blower_diag);
 }
 
-/* Bench cooker: three fans cool the power board. J10 reads the speed of the first and J15 that of the last; J15's stop ends
- * heating as FAN FAILED, so heating never resumes by itself. The coil fan (powered from J15) and the heatsink fan have no speed
- * signal here: the coil and heatsink temperature limits cover them. */
+/* Bench cooker: J10 reads the left fan (heatsink), J15 the right one (power board and coil). Either one's stop ends heating as
+ * FAN FAILED, so heating never resumes by itself. */
 void thermal_board_fan_note(bool turning)
 {
 #if CONFIG_TEMPER_BENCH_COOKER
@@ -327,7 +356,7 @@ void thermal_board_fan_note(bool turning)
     }
     else if (s_bad < BOARD_FAN_BAD_S) s_bad++;
     bool bad = s_bad >= BOARD_FAN_BAD_S;
-    if (bad != s_board_fan_bad) ESP_LOGE(TAG, "board fan J15 %s", bad ? "STOPPED: no heating" : "turning again");
+    if (bad != s_board_fan_bad) ESP_LOGE(TAG, "right fan (J15) %s", bad ? "STOPPED: no heating" : "turning again");
     s_board_fan_bad = bad;
 #else
     (void)turning;

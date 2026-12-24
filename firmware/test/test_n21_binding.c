@@ -11,7 +11,7 @@
  * Both must stay under PAN_DETECT_TIMEOUT_MS (5000). */
 #if CONFIG_TEMPER_BENCH_COOKER
 #define NO_PAN_GONE_MS 4300
-#define AUX_WORST_A 1.0152 /* its own small fans */
+#define AUX_WORST_A 0.8603 /* its own two fans */
 #define AUX_STEP_A 0.45f
 #else
 #define NO_PAN_GONE_MS 3500

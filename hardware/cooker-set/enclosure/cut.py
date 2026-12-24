@@ -27,14 +27,6 @@ def check(ok, text):
 rect = lambda b: box(b[0], b[2], b[1], b[3])
 SUP = {**F["STACK"], **F["POSTS"]}
 AX, AY = F["AXIS"]
-fx, fy, fr = F["FAN_HOLE"]
-
-
-def fan_hole():
-    """The coil fan's hole: a circle cut off flat toward the winding."""
-    d = math.dist((fx, fy), (AX, AY)); u = ((fx - AX) / d, (fy - AY) / d)
-    far = lambda t, s: (AX + u[0] * t - u[1] * s, AY + u[1] * t + u[0] * s)
-    return Point(fx, fy).buffer(fr, 90).intersection(Polygon([far(F["HOLE_FLAT"], -99), far(F["HOLE_FLAT"], 99), far(400, 99), far(400, -99)]))
 
 
 def soft(p, r=3.0):
@@ -48,11 +40,11 @@ bolts = [(x + s * 11, y) for x, y in F["PILLARS"].values() for s in (-1, 1)]    
 off = lambda ps, x0, y0: [(x - x0, y - y0) for x, y in ps]
 # name: (outline with its large openings, [(diameter, centres, what)], thickness and stuff, notes)
 parts = {}
-lining = soft(rect(F["LINING"]).difference(unary_union([rect(F[k]) for k in ("NOTCH", "LNOTCH", "HNOTCH")] + [rect(q) for q in F["CORNERS"]]))).difference(fan_hole())
+lining = soft(rect(F["LINING"]).difference(unary_union([rect(F[k]) for k in ("NOTCH", "LNOTCH", "HNOTCH")] + [rect(q) for q in F["CORNERS"]])))
 parts["lining"] = (lining, [(M3, list(F["STACK"].values()), "M3 stacks"), (M4, list(F["POSTS"].values()), "M4 posts"), (2 * F["HOLE_R"], list(F["PILLARS"].values()), "brass posts"), (M3, bolts, "post blocks"),
                             (M4, [F["STUD"]], "earth stud"), (10, [D.DRAIN], "drain bush")], "polycarbonate 1.5 mm, UL 94 V-0 or V-2")
 on = lambda d: [q for n, q in sorted(d.items()) if n in F["ONMETAL"]]
-shield = soft(soft(rect(F["SHIELD"]).difference(unary_union([rect(F["SNOTCH"]), rect(F["INOTCH"]), rect(F["CORNERS"][0]), rect(F["CORNERS"][2])]))).difference(rect(F["SLOT"]))).difference(fan_hole())
+shield = soft(soft(rect(F["SHIELD"]).difference(unary_union([rect(F["SNOTCH"]), rect(F["INOTCH"]), rect(F["CORNERS"][0]), rect(F["CORNERS"][2])]))).difference(rect(F["SLOT"])))
 parts["shield"] = (shield, [(M3, on(F["STACK"]), "M3 stacks"), (M4, on(F["POSTS"]), "M4 posts"), (M4, [F["STUD"]], "earth stud"), (10, [D.DRAIN], "drain bush")], "aluminium 5052 1.5 mm, deburred both sides")
 cover = rect(F["COVER"])
 incover = lambda d: [tuple(q) for q in d.values() if cover.buffer(-4).contains(Point(q))]
@@ -76,9 +68,8 @@ b = (F["IN"][0] - F["WALL"], F["IN"][1] + F["WALL"], F["IN"][2] - F["WALL"], F["
 base = rect(b).buffer(-8).buffer(8, 24)
 for w in WINDOWS:
     base = base.difference(rect(w).buffer(-2).buffer(2, 24))
-base = base.difference(Point(fx, fy).buffer(38, 90))
 lugs = [(q, (w[2] + w[3]) / 2) for w in WINDOWS for q in (w[0] - 6, w[1] + 6)]
-parts["base"] = (base, [(M3, list(F["board_holes"].values()), "power board"), (M4, list(F["POSTS"].values()), "tray posts"), (M4, [(fx + s * 35.75, fy + t * 35.75) for s in (-1, 1) for t in (-1, 1)], "coil fan"), (M3, lugs, "window covers"), (8, F["SINK_FEET"], "heatsink, floating"),
+parts["base"] = (base, [(M3, list(F["board_holes"].values()), "power board"), (M4, list(F["POSTS"].values()), "tray posts"), (M3, lugs, "window covers"), (8, F["SINK_FEET"], "heatsink, floating"),
                        (M4, D.WALL_FEET, "walls"), (M3, [q[:2] for q in D.FLOOR], "printed parts on the floor"), (9, [D.DRAIN], "drain tube")], "G10 3.2 mm")
 # the heatsink's plate, seen from the devices: u from its left end (board x -12), v from its lower edge (bench-sink-r1's drill table)
 hs = F["HEATSINK"]
@@ -101,7 +92,6 @@ for n, q in D.STRIPS.items():
 slot = lambda x, y: Point(x, y).buffer(1.7, 24).union(Point(x + 0, y - 1.5).buffer(1.7, 24)).union(Point(x, y + 1.5).buffer(1.7, 24)).convex_hull
 parts["post_block"] = (box(-15, -15, 15, 15).difference(unary_union([slot(-11, 0), slot(11, 0)])), [(8.1, [(0, 0)], "brass post: ream to fit it")], "G10 8 mm; 2 off")
 parts["back_plate"] = (box(0, 0, 79.5, 26), [(2.7, [(21.5, 23), (61.5, 23)], "countersink M2.5 on the face shown, heads flush")], "aluminium 6061 or 5052 2.0 +-0.1 mm, flat, deburred")
-parts["flap"] = (box(0, 0, 58, 21), [], "polyimide film 0.125 mm; 9 off, three behind each board fan, taped by the long edge to the bar above")
 parts["mica"] = (box(-126.5, -126.5, 126.5, 126.5), [(D.MICA_HOLE, [(0, 0)], "pan sensor")], "phlogopite mica 0.5 mm")
 parts["lens"] = (box(-16.3, -46.3, 16.3, 46.3).buffer(-2).buffer(2, 24), [], "clear polycarbonate 3 mm, hard-coated")
 for i, w in enumerate(WINDOWS):
@@ -109,11 +99,11 @@ for i, w in enumerate(WINDOWS):
 if BREAK:
     parts["shield"][1][0][1][0] = (150.0, 90.0)
 
-TITLES = {"lining": "Lining", "shield": "Shield", "cover": "Cover over the shield's opening", "jet_plate": "Jet plate", "base": "Base", "sink_plate": "Heatsink plate", "deck": "Deck", "post_block": "Post block", "back_plate": "Plate behind the four transistors", "flap": "Fan flap", "mica": "Mica sheet under the glass", "lens": "Display window",
+TITLES = {"lining": "Lining", "shield": "Shield", "cover": "Cover over the shield's opening", "jet_plate": "Jet plate", "base": "Base", "sink_plate": "Heatsink plate", "deck": "Deck", "post_block": "Post block", "back_plate": "Plate behind the four transistors", "mica": "Mica sheet under the glass", "lens": "Display window",
           **{"seat_" + n: f"Seat strip, {n}" for n in D.STRIPS}, **{f"window_cover_{i + 1}": f"Cover for base window {i + 1}" for i in range(len(WINDOWS))}}
 
 
-OFF = {"post_block": 2, "flap": 9}
+OFF = {"post_block": 2}
 
 
 def up(name):

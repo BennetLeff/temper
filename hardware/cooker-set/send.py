@@ -138,13 +138,12 @@ folder("4-metal", "Ready to ask for a price.", "Metal parts: a sheet and CNC sho
        ("metal-parts.zip", [(E + "cut/shield.dxf", "shield.dxf"), (E + "cut/sink_plate.dxf", "sink_plate.dxf"), (E + "cut/back_plate.dxf", "back_plate.dxf")] + [(f"{E}step/{n}.step", n + ".step") for n in ("sink_plate", "back_plate", "heatsink_cut", "post", "clamp_bar")]))
 
 # ------------------------------------------------ clear plastic, mica, film
-folder("5-plastic-mica-film", "Ready to ask for a price.", "Clear plastic, mica and film: a plastics shop, or cut by hand", [(f"{E}cut/{n}.dxf", n + ".dxf") for n in ("lining", "lens", "mica", "flap")], """
+folder("5-plastic-mica-film", "Ready to ask for a price.", "Clear plastic, mica and film: a plastics shop, or cut by hand", [(f"{E}cut/{n}.dxf", n + ".dxf") for n in ("lining", "lens", "mica")], """
 | File | How many | Sheet |
 |---|---|---|
 | `lining.dxf` | 1, and 1 spare | polycarbonate 1.5 mm, UL 94 V-0 or V-2, with its dielectric strength on the data sheet |
 | `lens.dxf` | 2, one spare | clear polycarbonate 3 mm, hard-coated on the outside |
 | `mica.dxf` | 1 | phlogopite mica 0.5 mm: knife and ruler |
-| `flap.dxf` | 9 | polyimide film 0.125 mm: scissors |
 
 - **The lining is insulation between mains parts and the earthed shield.** No scratches, no crazing, no solvent. Router or drill only: no laser on polycarbonate.
 """, "Please quote the attached polycarbonate parts, routed, not laser-cut: lining 1.5 mm (2 off) and lens 3 mm hard-coated clear (2 off). Please send the data sheet with UL 94 class and dielectric strength.", tuple(i for i in ("B03", "E10", "E02") if i in P))
@@ -235,8 +234,8 @@ Sending these out for a price is safe. **Mains is not:** a qualified person must
 
 ## What only a real build or a qualified person can settle
 
-- Air: every temperature rests on estimated airflow. The coil has 1 degree to spare if the jets are 40 % weaker, and one stopped board fan leaves no margin.
-- Whether prints fit without warping, whether spilled water stays out, and how loud five fans are.
+- Air: every temperature rests on estimated airflow. The power board's hottest copper depends on one fast lane of air under it.
+- Whether prints fit without warping, whether spilled water stays out, and how loud the two fans are.
 - The questions R1 to R12 in `../OPEN.md`, among them the insulation, the cutoffs, and working above 100 °C.
 """)
 with open(os.path.join(OUT, "SHA256SUMS"), "w") as f:

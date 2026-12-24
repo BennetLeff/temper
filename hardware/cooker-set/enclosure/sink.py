@@ -124,18 +124,18 @@ def flow(pa, cfm, derate=0.7, grille=0.65):
 if __name__ == "__main__":
     print(f"{NF} fins at {PITCH * 1e3:.1f}, free area {A_FREE * 1e4:.1f} cm2, air in 40 C, 88 W. h times 0.8 for uneven flow out of a short hood.")
     R = {}
-    for name, pa, cfm in (("60 mm PFB0612EHE", 299.7, 50.4), ("80 mm FFB0812EHE", 202.3, 80.2)):
-        for plate in (0.0, 0.006):
-            for grille in (0.65, 0.45):
-                q = flow(pa, cfm, grille=grille)
-                print(f"{name}, +{plate * 1e3:.0f} mm plate, grille {grille * 100:.0f} % open")
-                out, ntc, mean = solve(q, plate=plate or False, uneven=0.8)
-                R[name[:2], plate, grille] = (q / CFM, (max(out.values()) - 40) / 88.35, max(out.values()) - ntc)
-    a, b = R["80", 0.006, 0.65], R["80", 0.006, 0.45]
-    print("80 mm, +6 mm plate, grille 65 % open, a tenth less air")
+    import air
+    for speed in (1.0, air.SPEED):
+        for grille in (0.65, 0.45):
+            q = flow(air.FAN["pa"] * speed ** 2, air.FAN["cfm"] * speed, grille=grille)
+            print(f"{air.FAN['name']} at {speed * 100:.0f} % speed, +6 mm plate, grille {grille * 100:.0f} % open")
+            out, ntc, mean = solve(q, plate=0.006, uneven=0.8)
+            R[speed, grille] = (q / CFM, (max(out.values()) - 40) / 88.35, max(out.values()) - ntc)
+    a, b = R[air.SPEED, 0.65], R[air.SPEED, 0.45]
+    print(f"at {air.SPEED * 100:.0f} %, grille 65 % open, a tenth less air")
     weak, *_ = solve(0.9 * a[0] * CFM, plate=0.006, uneven=0.8)
     use = max(spot(*THERMOSTAT), spot(*CUTOFF))
-    print("80 mm, +6 mm plate, half the air: a failing fan")
+    print("half the air: a failing fan")
     bad, *_ = solve(0.5 * a[0] * CFM, plate=0.006, uneven=0.8)
     print(f"  thermostat's place {spot(*THERMOSTAT):.1f}, cutoff's {spot(*CUTOFF):.1f}")
     print(f"\ncfm = {a[0]:.0f}\nrth = {a[1]:.3f}\nrth_closed = {b[1]:.3f}\nrth_weak = {(max(weak.values()) - 40) / 88.35:.3f}\nntc_below = {b[2]:.1f}\ncut_use = {use:.1f}\ncut_below = {max(bad.values()) - min(spot(*THERMOSTAT), spot(*CUTOFF)):.1f}")

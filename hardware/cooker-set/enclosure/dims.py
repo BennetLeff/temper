@@ -20,8 +20,9 @@ DECK_SCREWS = [(-73.5, -62.5), (-73.5, 16.5), (-73.5, 199), (-73.5, 284.5), (130
 # nylon M4 up through the base into brass inserts in the walls' feet
 WALL_FEET = [(-73.5, -62.5), (-73.5, 19), (-73.5, 205), (-73.5, 284.5), (306.5, -62.5), (306.5, 77), (306.5, 201.4), (55, -62.5), (205, -62.5), (205, 285), (-40, 285)]
 # M3 up through the base: (x, y, which part)
-FLOOR = [(-24, 100, "duct"), (-24, 183, "duct"), (-24, 52, "duct"), (56, -9, "dam"), (120, -8, "dam"), (165, -44, "dam"),
+FLOOR = [(-24, 94, "duct"), (-24, 183, "duct"), (-24, 45, "duct"), (-5, 31, "lane"), (91, 31, "lane"), (-15.5, 40.5, "baffle"), (-15.5, 198.9, "baffle"), (56, -9, "dam"), (120, -8, "dam"), (165, -44, "dam"),
          (-18, 245, "cradle"), (75, 245, "cradle"), (170, 245, "cradle"), (215, 209, "cradle")]
+RAIL_Y = 25.0                                       # the lane rail under the board; the dam's face is at -2.0
 DRAIN = (219, 280)
 # the hole in the jet plate's middle: the sprung sensor C1 drops through it, three lugs through the notches, and locks with a 60 degree turn.
 # Until then sensor_dish stands on its rim. Angles in layout.py's frame, x toward the rear; EYE_TURN is C1's own 0 degrees, so that its cable leaves to the front.

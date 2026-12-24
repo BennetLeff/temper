@@ -117,11 +117,11 @@ for pid, folder, key in (("W07", "3-laminate-g10-g11", "former_g11.step"), ("B01
         bad.append(f"parts: {pid} budgets {parts[pid]['qty']}, SEND/{folder} asks for {n[1] if n else '?'}")
 
 # ---- adapter load, 12 V loads through 85 % efficient converters
-load = 0.26 * 15 + 1.89 * 12 / 0.85 + 1.23 * 12 / 0.85
+load = 0.26 * 15 + 2 * 1.2 * 12 / 0.85
 
 out = ["Bench cooker check. Prices are dated reads and estimates in USD, before tax and shipping.", ""]
 out.append(f"Wiring: {len(wires)} connectors, {pins} contacts match the four boards.")
-out.append(f"15 V adapter: worst load {load:.0f} W of 60 W, with the three board fans at 1.89 A on J10, and the heatsink and coil fans at 1.23 A on J15.")
+out.append(f"15 V adapter: worst load {load:.0f} W of 60 W, with the left fan at 1.2 A on J10 and the right one at 1.2 A on J15, both at full speed.")
 out.append("")
 total = {}
 for p in parts.values():

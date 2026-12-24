@@ -372,7 +372,7 @@ void blower_stall_init(blower_stall_t *s) { memset(s, 0, sizeof *s); }
 uint8_t blower_stall_update(blower_stall_t *s, bool driven, float tach_rpm, uint32_t now_ms,
                             float sink_c, float coil_c)
 {
-    bool low = driven && !(tach_rpm >= BLOWER_STALL_RPM); /* NaN tach counts as low */
+    bool low = driven && !(tach_rpm >= BLOWER_STALL_RPM && tach_rpm >= s->min_rpm); /* NaN tach counts as low */
     if (!low) {
         s->below = false;
         s->stalled = false; /* the blower recovered: the derate and the stop lift */

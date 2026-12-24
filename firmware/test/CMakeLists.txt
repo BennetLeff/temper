@@ -627,6 +627,14 @@ set_target_properties(test_blower_aux_bench PROPERTIES C_STANDARD 11)
 target_compile_options(test_blower_aux_bench PRIVATE -UNDEBUG -Wall -Wextra -Werror)
 add_test(NAME blower_aux_bench_tests COMMAND test_blower_aux_bench)
 
+add_executable(test_box_fans test_box_fans.c ../components/control/box_fans.c ../components/control/thermal_mgmt.c)
+target_compile_definitions(test_box_fans PRIVATE CONFIG_TEMPER_BENCH_COOKER=1 CONFIG_TEMPER_BENCH_COIL_MAX_C=105)
+target_include_directories(test_box_fans PRIVATE ${INCLUDE_DIRS} ../components/power/include)
+target_link_libraries(test_box_fans m)
+set_target_properties(test_box_fans PROPERTIES C_STANDARD 11)
+target_compile_options(test_box_fans PRIVATE -UNDEBUG -Wall -Wextra -Werror)
+add_test(NAME box_fans_tests COMMAND test_box_fans)
+
 # CR-2 RTD gain calibration (pure): record encode/decode/CRC, validation and load states, the sampling
 # accumulator, finish/commit ordering, the console parser. The service wiring is in test_max31865.c.
 add_executable(test_rtd_cal test_rtd_cal.c ../components/sensors/rtd_cal.c ../components/sensors/rtd_convert.c)

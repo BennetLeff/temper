@@ -14,7 +14,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | P2 | Capacitors for 28 A | **done on s59:** two groups of seven, soft start and wall-current sensor on one 290 x 226.5 mm board. The capacitor board and the wired soft start go |
 | P3 | Wall-current sensor | on s59, plugged into the controller's J14 with no controller change; the firmware reads it (P4). The air sensor that used J14 is dropped: it only fed the log. **Still to do:** compare the sensor with a wall meter on the first board |
 | P4 | Firmware: 15 A limit, 28 A ceiling, sensor input, and what happens if the sensor fails | **written and tested on the computer, not on hardware:** `one-board/README.md`. **Each raises a safety limit: the reviewer must agree.** The guided images start at 13.5 A from the wall and 17.5 A in the coil; more needs the sensor checked against a wall meter, a second release, and each step's temperatures recorded |
-| P5 | Cooling at 28 A | **designed, all estimated:** five fans, with the coil's earthed shield as the board's roof, `enclosure/README.md`. For a 35 °C kitchen the board gets 26 to 41 W/m2K against 20 needed; the heatsink 0.38 °C/W against 0.44. With one board fan stopped it is 20 against 20, so any of the three stopping now ends heating (`bench-cooker/fan_chain.py`, on paper). Measure the air first. **With everything bad at once, coil, transistors and board all go past their limits** (`enclosure/corners.txt`): coil and heatsink have sensors that stop it, the board has none. Decide after `MAINS-S57.md` part 3's readings whether it needs one |
+| P5 | Cooling at 28 A | **designed, all estimated:** two fans since 2026-12-24, `enclosure/README.md`. For a 35 °C kitchen the board has 6 °C to spare (11 was claimed before the review of 2026-12-24), the coil 30, the heatsink is 0.32 °C/W against 0.44. Either fan stopping ends heating. Measure the air first, in the lane under the transistors above all. **With everything bad at once, coil, transistors and board all go past their limits** (`enclosure/corners.txt`): coil and heatsink have sensors that stop it, the board has none. **On its own the board goes 1 °C over if the fans are a fifth weaker than assumed.** So: measure the lane's air before mains, no long run at full power before `MAINS-S57.md` part 3's thermocouple readings, then decide whether it needs a sensor |
 | P6 | Lag limit from 45 to 30 degrees, which H2 needs | bench proof of clean switching first. **Relaxes a safety margin** |
 | P7 | Box for s59 | **redrawn again, stacked:** boards under the coil, 367 x 399 x 122 mm. Every part is drawn, checked in 3D and packed per manufacturer in `SEND/` |
 | P9 | Parity with a Control Freak | `PARITY.md` has the gaps and the order of work |
@@ -74,14 +74,14 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 
 | # | Item |
 |---|---|
-| F1 | Done: `TEMPER_BENCH_COOKER`. Pan 130 °C as read, target 100 °C, coil 105 or 130 °C, heatsink 77 °C, fans at full speed. Model-tested only |
-| F2 | On paper for all three board fans, for a stop only: a stopped fan cuts power, the middle one by way of K09 on fan 3's speed lead. Not seen: the heatsink and coil fans (their temperature limits stop heating), and any fan that only slows down (fans 1 and 3 fault below 6000 rpm of 9000) |
+| F1 | Done: `TEMPER_BENCH_COOKER`. Pan 130 °C as read, target 100 °C, coil 105 or 130 °C, heatsink 77 °C, fans by coil current (F2). Model-tested only |
+| F2 | Both fans have their speed read; a stopped or slow one ends heating (55 % of the ordered speed for 5 s, model-tested). **New, for the reviewer:** the fans no longer run flat out. They follow the coil or wall current, whichever is nearer its limit, 35 % at idle to 95 % at 28 A or 15 A, and go to full on a hot sensor, a trip or anything unknown (`box_fans.h`). **They run at full from switch-on to the first START,** because the latch powers up tripped. The 55 % is loose: at 28 A a fan at 52 % of full speed still passes. Raise it to about 80 % after H4 |
 | F3 | Trial changes for U18 to U25 are not merged |
 | F4 | Aluminium and copper pans: no detection at START. 150 to over 600 A if the hardware trip fails (`tank/start_peak.txt`): the transistors would be lost. Never use one |
 | F6 | A big pot that takes over 45 minutes to heat (10 in the main build) ends in a latched thermal fault: 6 kg of water at 650 W does. Raising or replacing that limit is a safety change: `PARITY.md` Q7 |
 | F7 | Lowering the target far below a hot pan can end in the empty-pan stop. Left as it is: it errs towards off |
 | F8 | Food probe: control is written, but no probe is bought and J9 is left empty. Candidate: `PARITY.md`, Q3 |
-| F5 | Done, for the reviewer to know: with `TEMPER_BENCH_COOKER` the inlet allowance is 1.02 A for five fans, not 0.89 A for the product blower; the cook image always starts at 60 kHz. **The wall sensor cannot see the 15 V adapter, so the firmware adds 0.52 A for it.** Near a limit the loop now takes small steps, which wins back the power that costs |
+| F5 | Done, for the reviewer to know: with `TEMPER_BENCH_COOKER` the inlet allowance is 0.86 A for two fans, not 0.89 A for the product blower; the cook image always starts at 60 kHz. **The wall sensor cannot see the 15 V adapter, so the firmware adds 0.52 A for it.** Near a limit the loop now takes small steps, which wins back the power that costs |
 
 ## To measure on real hardware
 
@@ -89,17 +89,17 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 |---|---|
 | H1 | The coil sensor cannot tell a cold coil from a broken wire below about 8 °C, or 17 to 22 °C at worst. Measure it on the first controllers |
 | H2 | How often a loose plug while heating stops the cooker until it is unplugged |
-| H3 | Coil capacitor temperature at each step up to 28 A with the board fan running (S25), and the air under the board: `MAINS-S57.md` part 3 |
-| H12 | The wound coil: inductance, resistance, and its temperature over the jet plate. 97 to 124 °C estimated at 28 A against a 130 °C stop. Measure the air at first assembly |
+| H3 | Coil capacitor temperature at each step up to 28 A with the right fan running (S25), and the air under the board: `MAINS-S57.md` part 3 |
+| H12 | The wound coil: inductance, resistance, and its temperature over the jet plate. 100 to 127 °C estimated at 28 A against a 130 °C stop. Measure the air at first assembly |
 | H14 | Current on the cord while the loop hunts. H1 allows 15.0 A; the model holds 14.6 A but peaks near 15.3 A for moments, and on odd pans up to 15.4 A on the board alone. The breaker does not mind; the requirement as written does. Measure, then lower the set point if needed |
 | H15 | Insulation from the power board to the shield, with the lining in: test voltage to be set by the reviewer |
-| H16 | Cold start of the fans: three on J10 and two on J15 may draw several times their running current. Both supplies are 3 A parts and the adapter 4 A |
+| H16 | Cold start of the fans: one on J10 and one on J15 may draw several times their 1.2 A. Both supplies are 3 A parts and the adapter 4 A |
 | H18 | The coil's stray field through the shield's opening: up to 1.8 mT at the power board with no pan, about 45 mV in each cm2 of loop. Look at the current and voltage readings with the coil in place and again with it moved away |
-| H19 | Open each board fan's + lead in turn, with the board at low voltage: each must end heating within about 6 s. **Do it again on the finished harness after the last soldering:** the middle fan's detector can fail silently. Then check the thermostats with a hot-air gun, and with the fan running note the plate temperature at which the heatsink's opens: 80 to 90 wanted |
-| H17 | How open the printed louvres really are, and whether a flap closes on a stopped board fan |
+| H19 | Open each fan's + lead in turn, with the board at low voltage: each must end heating within about 6 s. Then open the joined speed input: both must go to full speed. With one fan unpowered, the other must keep its ordered speed: they share the line. Then check the thermostats with a hot-air gun, and with the fan running note the plate temperature at which the heatsink's opens: 80 to 90 wanted |
+| H17 | How open the printed louvres really are, and the air speed in the lane under the transistors: 9 m/s wanted at 95 % |
 | H13 | Line noise in the current reading: up to 2 % per half cycle trips no extra pans on s59 in the model (`tank/noise_check.txt`) |
-| H4 | That the speeds of board fans 1 and 3 read correctly, and Sunon's PWM input at the controller's levels: its data sheet was not read |
-| H5 | Heatsink and air temperature under the closed cover with all fans on. About 0.38 °C/W estimated with the fins along the air, 0.44 at most at 28 A |
+| H4 | That both speeds read correctly, that the two joined speed inputs follow J15's signal, and **that a fan with its speed input lead open runs at full speed**: the maker's data sheet was not read. Record speed against drive, then raise `BOX_FAN_STOPPED` from 0.55 to about 0.8 |
+| H5 | Heatsink and air temperature under the closed cover with all fans on. About 0.32 °C/W estimated with the fins along the air, 0.44 at most at 28 A |
 | H9 | A coil sensor that has come off the winding reads cool and never trips. Tie it down mechanically, and keep the separate thermocouple on the coil |
 | H10 | The fan controller does not ease power before the 77 °C heatsink stop (its set point is 88.6 °C). A stop there is a nuisance, not a danger |
 | H11 | **How close the current-direction detector is to a false trip near each zero of the mains.** The pre-mortem's sum, not measured: 7 to 11 mV at the comparator with cast iron, but 4.4 to 4.8 mV with pans that run at the 30 degree limit, against up to 6.2 mV of offset and hysteresis. A trip there needs the switch off and on. Scope TP21 against TP13 through a zero in BENCH-S57 F and at every current step; if thin, a firmware hold below about 20 V of bus is the likely cure |

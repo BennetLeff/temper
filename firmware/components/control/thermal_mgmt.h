@@ -303,8 +303,8 @@ float blower_tach_update(blower_tach_t *t, bool count_ok, uint16_t count, uint32
 
 /* ---------------------------------------------------------------- blower stall (L3, C28) */
 #if CONFIG_TEMPER_BENCH_COOKER
-#define BLOWER_STALL_RPM         6000.0f /* its 9000 rpm board fan, always at full speed */
-#define BLOWER_STALL_TIME_MS     5000u   /* it must reach 6000 rpm from rest before arming calls it stopped */
+#define BLOWER_STALL_RPM         2000.0f /* the lowest limit; box_fans.h raises it with the ordered speed (blower_stall_t.min_rpm) */
+#define BLOWER_STALL_TIME_MS     5000u   /* it must come up from rest before arming calls it stopped */
 #else
 #define BLOWER_STALL_RPM         300.0f /* PROVISIONAL: below this while driven = stalled */
 #define BLOWER_STALL_TIME_MS      1000u /* R32 / C28: > 1 s */
@@ -318,6 +318,7 @@ typedef struct {
     bool stalled;
     bool stopped;      /* stalled and still heating: tank stopped until the tach recovers */
     float sink_at_stall, coil_at_stall;
+    float min_rpm;     /* limit for the speed now ordered; BLOWER_STALL_RPM when lower or unset */
 } blower_stall_t;
 
 void blower_stall_init(blower_stall_t *s);

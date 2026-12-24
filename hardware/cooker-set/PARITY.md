@@ -18,8 +18,8 @@ Theirs: [CMC850 spec sheet](https://savagebros.com/wp-content/uploads/2024/10/Br
 | Timer | 72 h, then repeat, continue, keep warm or stop | 72 h, starts once at temperature, same four endings | none on paper |
 | Stored settings | yes | five memories: temperature, timer, ending, speed and probe (tested on the computer only) | none on paper |
 | Display and controls | colour screen, two knobs | 256 x 64 screen, three buttons, magnetic knob | acceptable |
-| Water | IPX3 | rail, louvres and collars drawn; no rating, not tested | medium |
-| Noise | not published | loud: four small fans of 52 to 54 dBA each | **large, unmeasured** |
+| Water | IPX3 | rail, louvres, sealed posts and drain drawn; no rating, not tested | medium |
+| Noise | not published; [two fans](https://d3ld6frh4bdurh.cloudfront.net/pdf/811-CMC850BSSUSA.pdf) | two fans, slower at low power: about 40 dBA idle, 48 at half speed, 54 at 20 A, 62 at 28 A, by rule; full speed (63) from switch-on to the first START | medium, unmeasured |
 | Certified | UL, NSF | none; needs a qualified reviewer even to switch on | not a goal unless the owner sells it |
 
 ## Order of work
@@ -46,7 +46,7 @@ Theirs: [CMC850 spec sheet](https://savagebros.com/wp-content/uploads/2024/10/Br
    - A sensor that loses touch with the pan is confirmed only after 19.8 to 20.6 s in its study; the goal was 15.
    - Settings of 241 to 250 °C are held by the safety cap, not by the control loop.
    The model also has no ring-shaped hot spot; the sensor's own study saw 18 °C of overshoot where this one sees 3.5.
-6. **Q6 Noise.** Measure on the first build, then slow the fans at low power. The fans now run flat out by choice.
+6. **Q6 Noise.** Done on paper 2026-12-24: two fans in place of five, their speed set by the coil current. Measure on the first build.
 7. **Q7 Heat-up time limit.** A pan that takes over 45 minutes to reach its target (10 in the main build) ends in a latched thermal fault. In the model 6 kg of water at 650 W does that, and so does any water set above its boiling point. A Control Freak would not. Judging progress instead of time is a safety change, so it goes to the reviewer with Q5.
 
 Q2 and Q3 change no safety limit. **Q5 does,** and is the reviewer's and the owner's to approve.

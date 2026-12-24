@@ -24,6 +24,7 @@ idf_component_register(
         "diag_console.c"
         "../config.c"
         "../components/control/thermal_mgmt.c"
+        "../components/control/box_fans.c"
         "../components/control/cascade_pid.c"
         "../components/control/cook_menu.c"
         "../components/control/probe_loop.c"

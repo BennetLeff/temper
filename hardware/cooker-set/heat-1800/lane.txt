@@ -1,0 +1,25 @@
+Power board at 28 A in the coil and 16.5 A from the wall, strong air only in the lane under the transistors' copper (x 0-95, y 1.2-24.2). run_lane.py, 2026-12-24.
+An earlier set the same day had the lane 26 wide and gave its top face the mean air; an independent review found both wrong, and it was about 6 C too kind.
+c28_hA_jetB @ T, over V: A W/m2K on both faces, B on the lane's underside, V on the board's top above the lane, air at T C. Then the three tightest limits: temperature, C to spare.
+c28_h16_jet55 @ 41, over 8: laminate: 1 mm-block copper peak 122 C, +8.0; laminate: FET-row copper 120 C, +10.1; R58: 1206 terminal derating at 0.063 W 114 C, +14.6
+c28_h15_jet53 @ 41, over 8: laminate: 1 mm-block copper peak 124 C, +6.0; laminate: FET-row copper 122 C, +8.1; R58: 1206 terminal derating at 0.063 W 116 C, +12.7
+c28_h14_jet51 @ 41, over 8: laminate: 1 mm-block copper peak 126 C, +3.9; laminate: FET-row copper 124 C, +6.0; R58: 1206 terminal derating at 0.063 W 118 C, +10.6
+c28_h13_jet46 @ 41, over 8: laminate: 1 mm-block copper peak 130 C, -0.2; laminate: FET-row copper 128 C, +1.8; R58: 1206 terminal derating at 0.063 W 121 C, +6.8
+c28_h14_jet48 @ 41, over 7: laminate: 1 mm-block copper peak 128 C, +1.6; laminate: FET-row copper 126 C, +3.5; R58: 1206 terminal derating at 0.063 W 120 C, +8.4
+c28_h13_jet46 @ 41, over 7: laminate: 1 mm-block copper peak 131 C, -0.9; laminate: FET-row copper 129 C, +1.0; R58: 1206 terminal derating at 0.063 W 122 C, +6.0
+c28_h12_jet44 @ 41, over 7: laminate: 1 mm-block copper peak 134 C, -3.7; laminate: FET-row copper 132 C, -1.7; R58: 1206 terminal derating at 0.063 W 125 C, +3.3
+c28_h11_jet40 @ 41, over 7: laminate: 1 mm-block copper peak 138 C, -8.2; laminate: FET-row copper 136 C, -6.2; R58: 1206 terminal derating at 0.063 W 129 C, -1.0
+c28_h14_jet50 @ 45, over 5: laminate: 1 mm-block copper peak 133 C, -2.7; laminate: FET-row copper 131 C, -0.7; R58: 1206 terminal derating at 0.063 W 124 C, +4.2
+c28_h14_jet42 @ 45, over 5: laminate: 1 mm-block copper peak 137 C, -7.4; laminate: FET-row copper 136 C, -5.8; R58: 1206 terminal derating at 0.063 W 128 C, -0.3
+c28_h14_jet35 @ 45, over 5: laminate: 1 mm-block copper peak 142 C, -12.2; laminate: FET-row copper 141 C, -10.9; R58: 1206 terminal derating at 0.063 W 133 C, -4.8
+c28_h12_jet50 @ 45, over 5: laminate: 1 mm-block copper peak 136 C, -5.6; laminate: FET-row copper 133 C, -3.4; R58: 1206 terminal derating at 0.063 W 127 C, +1.4
+c28_h12_jet42 @ 45, over 5: laminate: 1 mm-block copper peak 141 C, -10.6; laminate: FET-row copper 139 C, -8.8; R58: 1206 terminal derating at 0.063 W 132 C, -3.4
+c28_h12_jet42 @ 40, over 5: laminate: 1 mm-block copper peak 136 C, -5.8; laminate: FET-row copper 134 C, -4.1; R58: 1206 terminal derating at 0.063 W 127 C, +1.3
+c28_h12_jet35 @ 45, over 5: laminate: 1 mm-block copper peak 146 C, -15.8; laminate: FET-row copper 144 C, -14.2; R58: 1206 terminal derating at 0.063 W 136 C, -8.3
+c28_h10_jet50 @ 45, over 5: laminate: 1 mm-block copper peak 139 C, -9.1; laminate: FET-row copper 136 C, -5.8; R58: 1206 terminal derating at 0.063 W 130 C, -2.0
+c28_h10_jet42 @ 45, over 5: laminate: 1 mm-block copper peak 144 C, -14.5; laminate: FET-row copper 142 C, -12.4; R58: 1206 terminal derating at 0.063 W 136 C, -7.3
+c28_h10_jet35 @ 45, over 5: laminate: 1 mm-block copper peak 150 C, -20.1; laminate: FET-row copper 148 C, -18.3; R58: 1206 terminal derating at 0.063 W 141 C, -12.6
+c28_h10_jet28 @ 45, over 5: laminate: 1 mm-block copper peak 157 C, -26.7; laminate: FET-row copper 155 C, -25.3; R58: 1206 terminal derating at 0.063 W 147 C, -18.9
+c28_h8_jet42 @ 45, over 5: laminate: 1 mm-block copper peak 150 C, -19.5; laminate: FET-row copper 146 C, -16.0; R58: 1206 terminal derating at 0.063 W 140 C, -12.2
+c28_h8_jet35 @ 45, over 5: laminate: 1 mm-block copper peak 156 C, -25.8; laminate: FET-row copper 153 C, -22.6; R58: 1206 terminal derating at 0.063 W 146 C, -18.2
+c28_h8_jet28 @ 45, over 5: laminate: 1 mm-block copper peak 163 C, -33.1; laminate: FET-row copper 160 C, -29.9; R58: 1206 terminal derating at 0.063 W 154 C, -25.2

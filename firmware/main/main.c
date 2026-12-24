@@ -34,6 +34,7 @@
 #include "platform_esp32.h" /* UI board: fascia temperature, knob state */
 #include "power_service.h"
 #include "../components/control/bench_cooker.h"
+#include "../components/control/box_fans.h"
 #include "sdkconfig.h"
 #include "config.h"
 #if CONFIG_TEMPER_POWER_HW_BINDING
@@ -187,6 +188,7 @@ static void ui_task(void *arg) {
  */
 extern void thermal_blower_tick(void); /* thermal_io.c */
 extern void thermal_board_fan_note(bool turning); /* thermal_io.c */
+extern float thermal_box_fan_speed(void); /* thermal_io.c: 1 = full */
 
 extern bool read_bay_temperature(float *temp_c); /* thermal_io.c */
 
@@ -196,7 +198,8 @@ static void monitor_task(void *arg) {
     
     TickType_t xLastWakeTime = xTaskGetTickCount();
     const TickType_t xFrequency = pdMS_TO_TICKS(MONITOR_LOOP_PERIOD_MS);
-    unsigned face_fan_ticks = 0, face_fan_logs = 0;
+    uint32_t face_fan_ticks = 0;
+    unsigned face_fan_logs = 0;
     
     while (1) {
         /* Bench console "diag ...": ends any override whose gate (RUN_EN low, IDLE / FAULT /
@@ -223,12 +226,21 @@ static void monitor_task(void *arg) {
          * EMC2301 watchdog takes it to 100 % if this task stops for 4 s. */
         bool fan_changed = false;
         uint8_t fan_drive = diag_console_facefan_drive(&fan_changed);
-        bool fan_due = ++face_fan_ticks >= EMC2301_SERVICE_PERIOD_MS / MONITOR_LOOP_PERIOD_MS;
-        if (fan_due || fan_changed) {
-            face_fan_ticks = 0;
+#if CONFIG_TEMPER_BENCH_COOKER
+        /* Both box fans take this drive. A speed-up is written now, a slow-down with the next service. */
+        static uint8_t fan_was = EMC2301_DRIVE_FULL;
+        float fan_speed = thermal_box_fan_speed();
+        if (fan_drive == EMC2301_DRIVE_FULL) fan_drive = box_fans_drive(fan_speed);
+        fan_changed |= fan_drive > fan_was;
+#endif
+        bool fan_due = false;
+        if (box_fans_service(&face_fan_ticks, EMC2301_SERVICE_PERIOD_MS / MONITOR_LOOP_PERIOD_MS, fan_changed, &fan_due)) {
             emc2301_poll_t fan2 = {0};
             bool fan_ok = ctrl_board_face_fan_service(fan_drive, &fan2);
-            if (fan_due) thermal_board_fan_note(fan_ok && fan2.tach_count > 0u && fan2.tach_count < BOARD_FAN_COUNT_MAX);
+#if CONFIG_TEMPER_BENCH_COOKER
+            fan_was = fan_ok ? fan_drive : 0u; /* an unwritten speed-up is tried again on the next tick */
+            if (fan_due) thermal_board_fan_note(fan_ok && box_fans_count_ok(fan2.tach_count, fan_speed));
+#endif
             /* Bench record for the bay fan law (none yet): bay temperature and fan TACH every 10 s. */
             if (fan_due && ++face_fan_logs >= 10u) {
                 face_fan_logs = 0;

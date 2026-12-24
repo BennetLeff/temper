@@ -11,7 +11,7 @@ COL = {"glass": "#15181c", "deck": "#4a4f55", "lens": "#0c1a26", "knob": "#d9dcd
        "coil_former": "#d3c27c", "winding": "#b8733a", "heatsink": "#9aa1a8", "sink_plate": "#8b9299", "mica": "#d9d2b0", "silicone": "#aa3333", "display": "#112233", "inlet": "#111111", "skirt": "#7d8894", "rail": "#2b2f34", "knob_plug": "#30343a", "button_1": "#c9ccd0", "button_2": "#c9ccd0", "button_3": "#c9ccd0"}
 TOPS = {"deck", "glass", "silicone", "mica", "lens", "jet_plate", "hang_screws", "sensor_dish", "sensor_sponge", "pan_sensor", "air_duct", "coil_former", "winding", "display", "board_panel", "board_tab", "tab_bracket", "thermo_coil", "knob", "knob_ring", "knob_plug", "magnet", "lug_J2", "lug_J5"}
 istop = lambda n: n in TOPS or n.startswith(("seat_", "bar_", "spacer_", "panel_post", "button_", "rail_"))
-TRAY = {"lining", "shield", "cover", "skirt", "drip_rim", "fan_collar", "earth_stud", "drain", "post_block_J2", "post_block_J5"}
+TRAY = {"lining", "shield", "cover", "skirt", "drip_rim", "coil_duct", "earth_stud", "drain", "post_block_J2", "post_block_J5"}
 
 
 def colour(n):

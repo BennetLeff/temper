@@ -32,9 +32,9 @@ config TEMPER_BENCH_COOKER
     default n
     help
         Lowers the limits for hardware/cooker-set/bench-cooker: setting at most 100 C, pan sensor and rim cap
-        130 C as read (more only with TEMPER_BENCH_SPRUNG_MAX_C), heatsink stop 77 C, coil stop TEMPER_BENCH_COIL_MAX_C. Both cooling fans always run at full speed, and a
-        stopped board or coil fan ends heating with a fault. The preheat time limit is 45 min instead of 10. The inlet
-        allowance is that of its three small fans, and the frequency loop approaches in 125 Hz steps. See
+        130 C as read (more only with TEMPER_BENCH_SPRUNG_MAX_C), heatsink stop 77 C, coil stop TEMPER_BENCH_COIL_MAX_C. Both fans follow the coil current and the sensors (box_fans.h), and a
+        stopped fan ends heating with a fault. The preheat time limit is 45 min instead of 10. The inlet
+        allowance is that of its two fans, and the frequency loop approaches in 125 Hz steps. See
         components/control/bench_cooker.h.
 
 config TEMPER_BENCH_COIL_MAX_C
