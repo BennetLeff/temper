@@ -156,7 +156,7 @@ def walls():
         if s == "rear": bx[0], bx[1] = 300.8, x1
         if y < Y0 + 10: bx[2] = Y0 - 0.5 if s != "left" else y0
         if y > Y1 - 10: bx[3] = Y1 + 0.5
-        h = 13.5 if y < Y0 + 10 and s == "left" else 16.0 if s == "front" else 14.0
+        h = 12.0 if y < Y0 + 10 and s == "left" else 16.0 if s == "front" else 14.0
         adds[s].append(B(*bx, 0, h) & block); late[s].append(insert(x, y, 0, True))
     # ledge that carries the tray's right edge; a fin between the heatsink's outlet and the board's; a ledge under the coil air's duct
     for a, b in ((-24, 48), (72, 200)):              # it leaves room for the jack
