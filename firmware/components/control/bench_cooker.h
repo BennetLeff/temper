@@ -12,8 +12,19 @@
 #include "../../config.h"
 
 #if CONFIG_TEMPER_BENCH_COOKER
+#ifndef CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+#define CONFIG_TEMPER_BENCH_SPRUNG_MAX_C 0
+#endif
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C  /* sprung sensor C1 through drilled glass (hardware/cooker-set/sensor-c1): raised step by step, each released by the reviewer */
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C < 100 || CONFIG_TEMPER_BENCH_SPRUNG_MAX_C > 250
+#error "sprung sensor: 100 to 250 C"
+#endif
+#define COOK_MAX_TARGET_C        ((float)CONFIG_TEMPER_BENCH_SPRUNG_MAX_C)
+#define COOK_PAN_CAP_C           (CONFIG_TEMPER_BENCH_SPRUNG_MAX_C + 30 > 250 ? 250.0f : (float)(CONFIG_TEMPER_BENCH_SPRUNG_MAX_C + 30))
+#else
 #define COOK_MAX_TARGET_C        100.0f    /* the sensor reads low: 100 C there still boils water, and holds a dry pan */
 #define COOK_PAN_CAP_C           130.0f    /* as read, on the pan sensor and the rim bead */
+#endif
 #define COOK_SINK_TRIP_C          77.0f    /* read about 5 C low: the hottest device face is then at 82 C, its transistor at 125 C */
 #define COOK_COIL_TRIP_C         ((float)CONFIG_TEMPER_BENCH_COIL_MAX_C)
 #define COOK_MAX_PREHEAT_MS      (45u * 60u * 1000u) /* 2 kg of water at 650 W takes about 25 min in the model */

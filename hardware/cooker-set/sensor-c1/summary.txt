@@ -1,0 +1,22 @@
+C1 in the box: glass underside 99, jet plate 82.8 to 86. Heights are above the base's top.
+PASS every part is one sound solid
+PASS nothing of it touches the box's parts, glass drilled 18
+PASS its lowest point is 2.4 over the sheet on the shield; need 2 for the heights to come out wrong
+PASS its flange floats 1.00 over the jet plate: the wave spring was made for 1.0
+PASS its three lugs sit 0.30 under the jet plate; the locking bump is 0.5 high and stands in the plate's dimple
+PASS from above, held 0.5 down, it drops through the notches and turns 60 degrees free of plate and former
+PASS its wires leave straight to the front
+PASS a clear way 142 long to the front edge at height 71.2, then up and out through the skirt's notch
+PASS straight distance from its wires to the coil's live parts: 12.4 (ntc_lead_ALLOCATION to lug_J2), need 8; solid plastic is not counted
+  -- nearest loose metal: wave_spring_A286 8.1 from ferrite, as a full ring. It touches no wire; its study adds the second gap (13 in all). For the reviewer
+PASS its disc stands 0.60 above 4.0 glass and is level with it when pressed 0.6; it can go 2.2 down
+  -- the glass must be 4.00 +-0.03 round the hole; Vollrath's is taken at 3.8 to 4.3. For other glass: shim or remake the post by the difference
+PASS no pan, 28 A, 60 kHz: 7.7 mT at its spring, 2.5 mW, 0.6 K warmer; wave spring 8.4 mT, 94 mW
+PASS pan, 28 A, 60 kHz: 4.0 mT at its spring, 0.7 mW, 0.2 K warmer; wave spring 5.0 mT, 34 mW
+  -- rough cast iron, pan 100 C, air under the plate 40 C: reads 0.5 K low before the firmware's correction
+  -- rough cast iron, pan 250 C, air under the plate 40 C: reads 1.6 K low before the firmware's correction
+  -- brushed steel, pan 100 C, air under the plate 40 C: reads 0.1 K low before the firmware's correction
+  -- brushed steel, pan 250 C, air under the plate 40 C: reads 0.4 K low before the firmware's correction
+  -- parts' temperatures under a 260 C pan were worked out for hotter air (130 to 140 C) in its study, so they are on the safe side here. Hottest: chip bond 260, body's collar 256, seal ring 251, wiper 244
+volumes, mm3: disc 15.59, post 221.24, body 14010.88, stop_collar 95.91, wiper 62.57, seat_cup 131.52, spring_washer 184.52, bottom_plug 116.9
+RESULT: PASS

@@ -111,7 +111,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 
 - R43 enclosure: R8-VIA parts and the display mount overlap it.
 - J1 is a 30 A terminal by its UL rating (15 A was wrong). The product's inlet rating and the off-board interference filter are not settled.
-- The pan sensor through the glass: custom parts, drilled glass, and the drop test.
+- The pan sensor through the glass: drawn into the box (`sensor-c1`). Left: the disc-to-post glue, heat-cycling the chip's glue, drilled glass, prices, and the drop test.
 
 ## Housekeeping
 

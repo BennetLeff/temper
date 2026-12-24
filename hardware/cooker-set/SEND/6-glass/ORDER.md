@@ -6,7 +6,7 @@
 
 - Measure on arrival: size to 0.1 mm, thickness at eight points, flatness. Take 3.8 to 4.3 mm; reject chips and holes.
 - Then set `GLASS_X` and `GLASS_Y` in `enclosure/layout.py`, rerun, and release the deck and seat strips.
-- **For later, the sprung pan sensor** needs the same glass with one 18 mm hole in the middle. No ready source was found. The question to ask a glass-ceramic shop is below.
+- **For later, the sprung pan sensor** needs the same glass with one 18 mm hole in the middle: the two `LATER` files. No ready source was found; two shops say on their pages that they drill glass-ceramic: [Vatti](https://www.vattiglass.net/induction-cooktop-glass.html) and [Precision Glass Parts](https://precglassparts.com/heat-resistant-glass-high-temperature-glass/). The question to ask is below.
 
 ## Request to paste
 

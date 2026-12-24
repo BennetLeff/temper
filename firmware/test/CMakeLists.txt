@@ -793,6 +793,22 @@ target_link_libraries(test_bench_cooker_only m)
 add_dependencies(test_bench_cooker_only gen_config gen_fault_list gen_transition_table)
 add_test(NAME bench_cooker_tests COMMAND test_bench_cooker_only)
 
+# The same with the sprung sensor's higher limit, on modelled oil and empty pans.
+add_executable(test_bench_cooker_hot_only ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES}
+    ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
+    ../components/control/cook_menu.c ../components/control/probe_loop.c
+    ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
+    ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
+    state_machine_stubs.c test_bench_cooker.c)
+target_compile_definitions(test_bench_cooker_hot_only PRIVATE TEMPER_PAN_CONTROL_C1=1 CONFIG_TEMPER_BENCH_COOKER=1
+    CONFIG_TEMPER_BENCH_COIL_MAX_C=105 CONFIG_TEMPER_BENCH_SPRUNG_MAX_C=250)
+target_compile_options(test_bench_cooker_hot_only PRIVATE -ffp-contract=off)
+target_include_directories(test_bench_cooker_hot_only PRIVATE ${INCLUDE_DIRS}
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/include)
+target_link_libraries(test_bench_cooker_hot_only m)
+add_dependencies(test_bench_cooker_hot_only gen_config gen_fault_list gen_transition_table)
+add_test(NAME bench_cooker_hot_tests COMMAND test_bench_cooker_hot_only)
+
 # The cook's settings menu and the food-probe loop.
 foreach(t cook_menu probe_loop)
     add_executable(test_${t}_only ${UNITY_SOURCES} ../components/control/${t}.c test_${t}.c)

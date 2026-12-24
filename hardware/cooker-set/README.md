@@ -13,6 +13,8 @@ The boards and firmware that belong together for the 120 V bench cooker. Power b
 | Knob sensor tab (A1-Q1 sensor) | `panel/board/tab.kicad_pcb` | `5893738d9b5d4676…` |
 | Coil: jig, former, acceptance | `coil` | |
 | Box and glass | `enclosure` | |
+| Later pan sensor for 100 to 250 °C, C1 | `sensor-c1` | |
+| **Technical design, for a reviewer** | [`DESIGN.md`](DESIGN.md) | |
 | **What goes to each manufacturer** | [`SEND`](SEND/README.md), made by `send.py` | |
 | Firmware | `../../firmware`, this branch | the commit you have checked out |
 
@@ -30,6 +32,7 @@ The boards and firmware that belong together for the 120 V bench cooker. Power b
 - the firmware's processor and expander pins against the nets on the controller's pads, and that a swapped pair is caught;
 - the firmware's sensor scaling (pull-ups, dividers, filters, bus and tank-current ratios) against the fitted resistors;
 - the pads and holes of every part on the power board against its maker's drawing, and that s57's wrong L1 is caught;
+- the sprung sensor C1 against the box's parts;
 - the box in 3D: no two parts overlap, the top and tray lift off, every print fits the printer; the deck under 15 and 50 kg; the machined parts; that `SEND/` holds the present files;
 - the box: fit, distances from live parts, the coil's metal-free zone, lead lengths, airflow estimates;
 - every probe point and trip limit in the low-voltage test method against the power board;

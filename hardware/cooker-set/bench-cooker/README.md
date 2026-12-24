@@ -72,7 +72,7 @@ The box, glass, spacings and airflow are in [`../enclosure`](../enclosure/README
 - The coil's outer lead goes to the power board's J2, the centre lead to J5.
 - **The live mains lead goes through T2's hole and then into J1 pin 1 (L). The neutral does not go through.** Each has its own insulating sleeve and is tied down.
 - The J14 to J16 cable is low voltage and ends in the mains corner: clip it along the board's rear edge under the lining, never over the shield: the coil's field is there.
-- Coil and sensor leads leave the coil on opposite sides. The sensor leads go from the eye over the shield to its right-hand edge, twisted, then down to the controller. Never through the shield above the power board.
+- Coil and sensor leads leave the coil on opposite sides. The sensor leads go from the eye over the shield to its front edge, twisted, out through the notch in the skirt under its foam, then to the in-line plugs and down to the controller. Never through the shield above the power board.
 - Earth: one stud on a bracket at the rear, beside the mains inlet; the base is plastic. The shield has its own wire to it. The cord's earth, J6, J17 and the heatsink go there, each on its own wire. Nothing on the mains side is ever tied to it. Heatsink and shield wires: 14 AWG green and yellow, M4 ring lugs, cut to fit; the heatsink's goes to the M4 hole near its rear top corner, the shield's has an insulated push-on connector (K05) so the tray can lift off.
 - The adapter's jack is in the right-hand wall, away from the mains side. The panel and knob tab hang from the deck on printed posts, because the J7 plug is underneath, and lift off with it.
 

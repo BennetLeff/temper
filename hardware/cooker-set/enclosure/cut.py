@@ -60,8 +60,18 @@ for q in F["PILLARS"].values():                                    # the post bl
     cover = cover.difference(Point(q).buffer(16, cap_style=3).buffer(-1).buffer(1, 24))
 parts["cover"] = (cover, [(M3, incover(F["STACK"]), "M3 stacks"), (M4, incover(F["POSTS"]), "M4 posts")], "G10 1.6 mm")
 J = F["jet"]
+
+
+def eye():
+    """Hole for the sprung sensor, with its three notches 60 degrees off the locked places."""
+    a = lambda k: math.radians(D.EYE_TURN + 60 + 120 * k)                # in the 3D files' axes, X = y, Y = x
+    r0, r1, w = D.EYE_NOTCH
+    at = lambda t, r, s: (AX + r * math.sin(t) + s * math.cos(t), AY + r * math.cos(t) - s * math.sin(t))
+    return unary_union([Point(AX, AY).buffer(D.EYE_R, 90)] + [Polygon([at(a(k), r0 - 3, -w / 2), at(a(k), r1, -w / 2), at(a(k), r1, w / 2), at(a(k), r0 - 3, w / 2)]) for k in range(3)])
+
+
 ts = F["THERMO"]["coil air thermostat"]
-parts["jet_plate"] = (soft(rect(F["JET"]).difference(rect(F["CORNERS"][0]))).difference(box(AX - 4, AY + 13.5, AX + 4, AY + 21).buffer(-2).buffer(2, 24)), [(J["d"], J["holes"], "jets"), (12, J["leads"], "coil leads"), (5, [J["sensor"]], "coil sensor lead"), (M3, J["lugs"], "coil former, nylon"), (3.2, [(ts[0] + 3.5, (ts[2] + ts[3]) / 2)], "thermostat, nylon"), (M4, D.HANG, "up to the seat strips; countersink 90 deg to 9.0 from BELOW, heads flush")], "G10 3.2 mm")
+parts["jet_plate"] = (soft(rect(F["JET"]).difference(rect(F["CORNERS"][0]))).difference(eye()), [(J["d"], J["holes"], "jets"), (12, J["leads"], "coil leads"), (5, [J["sensor"]], "coil sensor lead"), (M3, J["lugs"], "coil former, nylon"), (3.2, [(ts[0] + 3.5, (ts[2] + ts[3]) / 2)], "thermostat, nylon"), (M4, D.HANG, "up to the seat strips; countersink 90 deg to 9.0 from BELOW, heads flush")], "G10 3.2 mm")
 b = (F["IN"][0] - F["WALL"], F["IN"][1] + F["WALL"], F["IN"][2] - F["WALL"], F["IN"][3] + F["WALL"])
 base = rect(b).buffer(-8).buffer(8, 24)
 for w in WINDOWS:
@@ -84,14 +94,15 @@ dk = dk.buffer(-8).buffer(8, 24).difference(rect(D.OPENING).buffer(-3).buffer(3,
 under = lambda q: not rect(D.OPENING).buffer(3).contains(Point(q))
 parts["deck"] = (dk, [(M4, D.DECK_SCREWS, "countersunk from above, to the walls"), (13, D.BUTTONS, "buttons")], "G11 (or FR5) 6.35 mm, cut edges sealed with epoxy")
 POCKETS = {"deck": [("POCKET_ABOVE_3.2_DEEP", rect(D.LENS)), ("POCKET_BELOW_4.35_DEEP", rect(D.TAB_POCKET))]}
-BLIND = {"deck": [(3.3, [q for q in D.HANG if under(q)], "tap M4 5 deep from below"), (2.5, [q[:2] for q in D.UI_POSTS] + D.TAB_SCREWS, "tap M3 5 deep from below")]}
+dimple = (AX + D.EYE_DIMPLE[0] * math.sin(math.radians(D.EYE_TURN)), AY + D.EYE_DIMPLE[0] * math.cos(math.radians(D.EYE_TURN)))
+BLIND = {"jet_plate": [(D.EYE_DIMPLE[1], [dimple], f"blind, {D.EYE_DIMPLE[2]} deep from BELOW")], "deck": [(3.3, [q for q in D.HANG if under(q)], "tap M4 5 deep from below"), (2.5, [q[:2] for q in D.UI_POSTS] + D.TAB_SCREWS, "tap M3 5 deep from below")]}
 for n, q in D.STRIPS.items():
     parts["seat_" + n] = (rect(q), [(3.3, [p for p in D.HANG if rect(q).contains(Point(p))], "tap M4")] if any(rect(q).contains(Point(p)) for p in D.HANG) else [], "G10 3.2 mm")
 slot = lambda x, y: Point(x, y).buffer(1.7, 24).union(Point(x + 0, y - 1.5).buffer(1.7, 24)).union(Point(x, y + 1.5).buffer(1.7, 24)).convex_hull
 parts["post_block"] = (box(-15, -15, 15, 15).difference(unary_union([slot(-11, 0), slot(11, 0)])), [(8.1, [(0, 0)], "brass post: ream to fit it")], "G10 8 mm; 2 off")
 parts["back_plate"] = (box(0, 0, 79.5, 26), [(2.7, [(21.5, 23), (61.5, 23)], "countersink M2.5 on the face shown, heads flush")], "aluminium 6061 or 5052 2.0 +-0.1 mm, flat, deburred")
 parts["flap"] = (box(0, 0, 58, 21), [], "polyimide film 0.125 mm; 9 off, three behind each board fan, taped by the long edge to the bar above")
-parts["mica"] = (box(-126.5, -126.5, 126.5, 126.5), [(32, [(0, 0)], "pan sensor")], "phlogopite mica 0.5 mm")
+parts["mica"] = (box(-126.5, -126.5, 126.5, 126.5), [(D.MICA_HOLE, [(0, 0)], "pan sensor")], "phlogopite mica 0.5 mm")
 parts["lens"] = (box(-16.3, -46.3, 16.3, 46.3).buffer(-2).buffer(2, 24), [], "clear polycarbonate 3 mm, hard-coated")
 for i, w in enumerate(WINDOWS):
     parts[f"window_cover_{i + 1}"] = (box(w[0] - 10, w[2] - 4, w[1] + 10, w[3] + 4), [(M3, [(w[0] - 6, (w[2] + w[3]) / 2), (w[1] + 6, (w[2] + w[3]) / 2)], "to the base")], "G10 1.6 mm")

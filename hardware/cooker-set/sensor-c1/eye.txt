@@ -1,0 +1,5 @@
+peak mT at C1's metal parts
+no pan 40 kHz | spring_bottom=2.46 spring_top=7.67 chip=10.21 wave_spring=8.40 rim_bead=11.16 wires=2.02
+no pan 60 kHz | spring_bottom=2.46 spring_top=7.66 chip=10.20 wave_spring=8.40 rim_bead=11.16 wires=2.01
+pan 40 kHz | spring_bottom=1.40 spring_top=3.96 chip=3.84 wave_spring=5.03 rim_bead=5.81 wires=1.17
+pan 60 kHz | spring_bottom=1.24 spring_top=3.44 chip=3.12 wave_spring=4.52 rim_bead=5.04 wires=1.04

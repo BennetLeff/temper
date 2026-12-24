@@ -22,7 +22,7 @@ POINTS = (0, 50, 100, 170, 200)
 ZERO_MV, MV_PER_V = 247.77, 4.1667
 MAX_BOUND_UV = 20835
 ROOT_FILES = ("CMakeLists.txt", "config.c", "config.h", "config.yaml", "partitions.csv", "sdkconfig.defaults", "transition_table.yaml")
-WHOLE = ("trips_ok", "ct_zc_inverted", "coil_max_c", "f_max_hz", "vsw_delay_ns", "ct_zc_delay_ns")
+WHOLE = ("trips_ok", "sprung_max_c", "ct_zc_inverted", "coil_max_c", "f_max_hz", "vsw_delay_ns", "ct_zc_delay_ns")
 BENCH_BY = {
     "coil_max_c": "coil limit: 105 for a bought coil, 130 for a wound one",
     "rms_true_a": "B4: tank current you injected, amps", "rms_read_a": "B4: tank current the board printed, amps",
@@ -44,10 +44,13 @@ EXTRA = {"f_max_hz": "F1, bench image only: start frequency if the resonance map
 COOK_EXTRA = {
     "wall_true_a": "cook image: wall current on a wall meter at 5 A or more", "wall_read_a": "cook image: `wall current` the board printed then",
     "tank_a": "cook image: coil limit, amps. 17.5 at first; up to 28 once the wall readings and temperatures are in and the reviewer agrees",
+    "sprung_lag_s": "cook image: the slowest pan's lag on the sprung sensor C1 fitted in this cooker, seconds; 1.2 at most. Never with the flat sensor",
+    "sprung_max_c": "cook image: hottest setting with that sensor, C. 150 first, then 200, 230, 250, each after its oil and empty-pan test and a new release",
 }
 RANGE = {"coil_max_c": (80, 130), "ct_zero_mv": (1550, 1750), "meter_error_v": (0.001, 5), "trips_ok": (1, 1), "f_max_hz": (35000, 60000), "mains_bound_uv": (1, MAX_BOUND_UV),
          "vsw_delay_ns": (0, 2000), "ct_zc_delay_ns": (-2000, 2000), "ct_zc_inverted": (0, 1),
-         "wall_true_a": (5, 16), "wall_read_a": (4, 18), "tank_a": (10, 28), "rms_true_a": (5, 30), "rms_read_a": (5, 30)}
+         "wall_true_a": (5, 16), "wall_read_a": (4, 18), "tank_a": (10, 28), "rms_true_a": (5, 30), "rms_read_a": (5, 30),
+         "sprung_lag_s": (0.05, 1.2), "sprung_max_c": (100, 250)}
 for p in POINTS:
     RANGE[f"v{p}_meter"] = (p - 5, p + 5)
     RANGE[f"v{p}_mv"] = (ZERO_MV + MV_PER_V * p - 100, ZERO_MV + MV_PER_V * p + 100)
@@ -124,6 +127,10 @@ def settings(image, r):
               f"TEMPER_POWER_CT_MON_ZERO_MV={round(r['ct_zero_mv'])}", f"TEMPER_POWER_VBUS_OFFSET_UV={offset}",
               f"TEMPER_POWER_VBUS_GAIN_PPM={gain}", f"TEMPER_POWER_VBUS_ERROR_BOUND_UV={bound}",
               "TEMPER_POWER_VBUS_TRIPS_VERIFIED=y", "TEMPER_POWER_CT_ZC_INVERTED=" + ("y" if r["ct_zc_inverted"] else "n"), "TEMPER_POWER_F_MAX_HZ=" + ("60000" if image == "cook" else str(int(r.get("f_max_hz", 50000))))]   # cook: every tank check starts at 60 kHz; from 50, 5 to 22 % of pans trip at 17.5 A (tank/noise_check.txt)
+    if image == "cook" and "sprung_max_c" in r:
+        if "sprung_lag_s" not in r:
+            stop("a setting over 100 C needs the sprung sensor's measured lag, sprung_lag_s")
+        lines.append(f"TEMPER_BENCH_SPRUNG_MAX_C={int(r['sprung_max_c'])}")
     if image == "cook":
         pair = [r.get("wall_true_a"), r.get("wall_read_a")]
         if (None in pair) != (pair == [None, None]):

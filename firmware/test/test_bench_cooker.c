@@ -167,7 +167,7 @@ static void tick(void)
 {
     water_pan_step(&s_pan, (float)mock_sm_get_power_level(), 0.01f);
     s_i_force = s_pan.p_w / 100.0f;
-    s_rim = s_pan.t_read + 5.0f;
+    s_rim = s_pan.t_under + 5.0f;
     s_hold_t = s_pan.t_read;
     run_ms(10u, hold, &s_clock);
 }
@@ -697,6 +697,68 @@ static void test_probe_left_on_the_counter_stops(void)
 
 void setUp(void) {}
 void tearDown(void) {}
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+/* The sprung sensor C1 fitted: hotter than boiling water. The pan's own temperature is judged, not the reading. */
+static void hot_start(float target, float oil_kg, float stage_w, float tau_s, float pan_j_k)
+{
+    power_up(0.0f, stage_w, 0.0f, pan_j_k);
+    s_pan.oil_kg = oil_kg;
+    s_pan.t_oil = s_pan.t_under = 25.0f;
+    s_pan.sprung_tau_s = tau_s;
+    ticks(50);
+    press(BUTTON_BACK);
+    mock_sm_set_arm(POWER_ARM_READY, false);
+    ticks(200);
+    state_machine_set_target_temp(target);
+    TEST_ASSERT_EQUAL_FLOAT(target, sm_get_context()->target_temperature);
+    press(BUTTON_START);
+}
+
+static void test_hot_oil_and_empty_pans(void)
+{
+    const float target[] = {150.0f, 200.0f, 230.0f, 240.0f, 250.0f};
+    for (int k = 0; k < 5 && target[k] <= (float)CONFIG_TEMPER_BENCH_SPRUNG_MAX_C; k++) {
+        float over = -99.0f, lo = 999.0f, hi = -999.0f;
+        for (int i = 0; i < 16; i++) {
+            hot_start(target[k], (i & 1) ? 1.0f : 0.0f, (i & 2) ? 1750.0f : 650.0f, (i & 4) ? 1.1f : 0.4f, (i & 8) ? 1600.0f : 800.0f);
+            for (uint32_t t0 = s_clock; state_machine_get_state() != STATE_HEATING && s_clock - t0 < COOK_MAX_PREHEAT_MS;) tick();
+            if (state_machine_get_state() != STATE_HEATING) printf("target %.0f, case %d: state %d, pan %.1f, read %.1f\n", (double)target[k], i, (int)state_machine_get_state(), (double)s_pan.t_pan, (double)s_pan.t_read);
+            ticks(60000); /* ten more minutes */
+            TEST_ASSERT_EQUAL_INT(FAULT_NONE, state_machine_get_fault());
+            TEST_ASSERT_EQUAL_INT(STATE_HEATING, state_machine_get_state());
+            over = fmaxf(over, s_pan.peak_c - target[k]);
+            for (int n = 0; n < 30000; n++) { /* five minutes of holding */
+                tick();
+                lo = fminf(lo, s_pan.t_pan - target[k]);
+                hi = fmaxf(hi, s_pan.t_pan - target[k]);
+            }
+        }
+        printf("target %.0f C: pan at most %+.1f K on the way, held %+.1f to %+.1f K\n", (double)target[k], (double)over, (double)lo, (double)hi);
+        TEST_ASSERT_TRUE(over <= 10.0f);
+        TEST_ASSERT_TRUE(target[k] > 230.0f || (lo >= -5.0f && hi <= 5.0f));
+    }
+}
+
+/* Rim bead or sensor at the cap still ends the power, 10 K wide, and nothing above 250 C is ever allowed. */
+static void test_hot_limits(void)
+{
+    TEST_ASSERT_TRUE(COOK_MAX_TARGET_C <= MAX_TEMP && COOK_PAN_CAP_C <= 250.0f);
+    TEST_ASSERT_EQUAL_FLOAT(fminf((float)CONFIG_TEMPER_BENCH_SPRUNG_MAX_C + 30.0f, 250.0f), COOK_PAN_CAP_C);
+    TEST_ASSERT_EQUAL_INT(0, pan_cap_evaluate(COOK_PAN_CAP_C, true, 25.0f, true).cap_pct);
+    TEST_ASSERT_EQUAL_INT(0, pan_cap_evaluate(25.0f, true, COOK_PAN_CAP_C, true).cap_pct);
+    TEST_ASSERT_EQUAL_FLOAT(105.0f, COIL_FW_TRIP_C);
+}
+
+int main(void)
+{
+    UnityBegin("test_bench_cooker.c, hot");
+    RUN_TEST(test_hot_limits);
+    RUN_TEST(test_hot_oil_and_empty_pans);
+    RUN_TEST(test_stop_beats_start);
+    RUN_TEST(test_fan_return_does_not_restart);
+    return UnityEnd();
+}
+#else
 int main(void)
 {
     UnityBegin("test_bench_cooker.c");
@@ -732,3 +794,4 @@ int main(void)
     RUN_TEST(test_probe_lifted_out_is_caught_before_boiling);
     return UnityEnd();
 }
+#endif

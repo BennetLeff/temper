@@ -23,6 +23,12 @@ WALL_FEET = [(-73.5, -62.5), (-73.5, 19), (-73.5, 205), (-73.5, 284.5), (306.5, 
 FLOOR = [(-24, 100, "duct"), (-24, 183, "duct"), (-24, 52, "duct"), (56, -9, "dam"), (120, -8, "dam"), (165, -44, "dam"),
          (-18, 245, "cradle"), (75, 245, "cradle"), (170, 245, "cradle"), (215, 209, "cradle")]
 DRAIN = (219, 280)
+# the hole in the jet plate's middle: the sprung sensor C1 drops through it, three lugs through the notches, and locks with a 60 degree turn.
+# Until then sensor_dish stands on its rim. Angles in layout.py's frame, x toward the rear; EYE_TURN is C1's own 0 degrees, so that its cable leaves to the front.
+EYE_R, EYE_NOTCH, EYE_TURN = 19.2, (17.9, 21.9, 9.0), -60.0       # radius; notch from, to, width
+EYE_DIMPLE = (19.25, 2.4, 0.7)                      # blind, from below, at C1's own 0 degrees: distance from the axis, width, depth
+WIRE_GAP = (AY - 8, AY + 8, 4.5)                   # notch in the skirt's top edge at the front, for the sensors' wires: from, to, depth
+MICA_HOLE = 34.0                                   # C1's bead holder reaches 16.1 from the axis
 # jet plate up to the seat strips and the deck, nylon M4, through 8.2 spacer bars
 HANG = [(18, 25), (18, 141), (18, 262), (303, 25), (303, 141), (303, 205), (303, 262), (90, 279), (215, 279)]
 STRIPS = {"front": (AX - SI - SW, AX - SI, 14, 288), "right": (AX - SI, 299, AY + SI, AY + SI + SW),

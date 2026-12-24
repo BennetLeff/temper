@@ -150,12 +150,12 @@ folder("5-plastic-mica-film", "Ready to ask for a price.", "Clear plastic, mica 
 """, "Please quote the attached polycarbonate parts, routed, not laser-cut: lining 1.5 mm (2 off) and lens 3 mm hard-coated clear (2 off). Please send the data sheet with UL 94 class and dielectric strength.", tuple(i for i in ("B03", "E10", "E02") if i in P))
 
 # ------------------------------------------------ glass
-folder("6-glass", "Ready to buy as it is, once approved. Buy it first: other parts wait for its size.", "Glass: a stock part", [], """
+folder("6-glass", "Ready to buy as it is, once approved. Buy it first: other parts wait for its size.", "Glass: a stock part", [("sensor-c1/drawings/glass_drilled.pdf", "LATER-glass_drilled.pdf"), ("sensor-c1/step/glass_drilled.step", "LATER-glass_drilled.step")], """
 **Vollrath 59500P5-1, two.** Undrilled ceramic glass, 11 x 10.8 in, the maker's top for a 120 V 1800 W induction range. Where and at what price: `../../enclosure/README.md`, "Glass to order".
 
 - Measure on arrival: size to 0.1 mm, thickness at eight points, flatness. Take 3.8 to 4.3 mm; reject chips and holes.
 - Then set `GLASS_X` and `GLASS_Y` in `enclosure/layout.py`, rerun, and release the deck and seat strips.
-- **For later, the sprung pan sensor** needs the same glass with one 18 mm hole in the middle. No ready source was found. The question to ask a glass-ceramic shop is below.
+- **For later, the sprung pan sensor** needs the same glass with one 18 mm hole in the middle: the two `LATER` files. No ready source was found; two shops say on their pages that they drill glass-ceramic: [Vatti](https://www.vattiglass.net/induction-cooktop-glass.html) and [Precision Glass Parts](https://precglassparts.com/heat-resistant-glass-high-temperature-glass/). The question to ask is below.
 """, "Do you supply cooktop glass-ceramic (SCHOTT CERAN, NeoCeram or equal), 279.4 x 274.3 x 4 mm, edges ground, with one 18.0 mm through hole in the middle, ground and chamfered? Two or three pieces. What thermal-shock and impact figures hold for the drilled piece?", ("E01",))
 
 # ------------------------------------------------ the coil, made here
@@ -185,17 +185,31 @@ Tools, the programming lead (T05), meters and the mains test gear are not in it:
 """, "", tuple(p["id"] for p in buy))
 
 # ------------------------------------------------ C1
-folder("9-later-pan-sensor-C1", "NOT ready to send. The first cooker does not use it.", "Sprung pan sensor: several specialist makers", [], """
-This sensor is what lets the cooker hold 30 to 250 °C like the Control Freak. The first build uses a flat sensor under solid glass and stops at 100 °C.
+C1 = "sensor-c1/"
+c1 = [("disc", 1, "silicon nitride, 0.32", "a ceramics shop: laser cut, lapped"), ("post", 1, "Vespel SP-1", "a Vespel machinist"), ("body", 1, "Vespel SP-1", "the same"), ("stop_collar", 1, "Vespel SP-1", "the same"),
+      ("wiper", 1, "Kalrez 6230", "a perfluoro-rubber moulder; needs its own mould"), ("seat_cup", 1, "PEEK 450G", "any PEEK machinist"), ("spring_washer", 1, "PEEK 450G", "the same"), ("bottom_plug", 1, "PEEK 450G", "the same")]
+folder("9-later-pan-sensor-C1", "Ready to ask for a price. NOT ready to make: a glue test and the glass come first.", "Sprung pan sensor: several specialist makers", [], """
+This sensor is what lets the cooker hold up to 250 °C like the Control Freak. The first build uses a flat sensor under solid glass and stops at 100 °C. **The box needs no other change for it:** the jet plate in folder 3 already has its mount.
 
-Its drawings and quote list are in the main checkout, `output/temper-sensor-r3/cad` (`DRAWINGS.md`, `QUOTE-LIST.md`, `DECISIONS.md`). Before they can go out:
+`sensor-c1-parts.zip` has a STEP file and a drawing of each part. Ask for one, five and twenty of each.
 
-1. A glue for the sensor chip rated 260 °C or more in continuous use, confirmed in writing by its maker.
-2. A sideways exit for its six wires: in this box only 2 mm are left under its body.
-3. A mount on the jet plate and a hole of about 44 mm in it, with the coil's cooling worked out again.
-4. Its field and heat checks repeated with this box's shield.
-5. Glass with an 18 mm hole (folder 6).
-""", "")
+| Part | Each sensor | Stuff | Who |
+|---|---|---|---|
+""" + "\n".join(f"| `{n}` | {q} | {m} | {w} |" for n, q, m, w in c1) + """
+| `glass_drilled` | 1 a cooker | glass-ceramic, 4 mm, one 18 mm hole | a glass-ceramic shop; folder 6 |
+
+**Two springs, by description:** A-286 compression spring, wire 0.50, middle diameter 8.0, open unground ends whose turns never touch, 1.30 +-0.08 N at 15.60 mm and 1.70 +-0.08 N at 13.40 mm; and an A-286 single-turn gap wave spring, outside 42.8 or less, inside 38.7 or more, 3 to 15 N at 1.0 mm high.
+**Bought:** see `BUY.md` (sensor chip, four-bore tube, manganin wire, seal ring, bead, cable). Leave out its Micro-Fit connector and its strain relief: this box uses its own plugs, and the wires leave sideways.
+
+Before anything is made:
+
+1. **Glue test.** The chip's glue must live at 260 °C. Resbond 920 is rated far above that and conducts well enough, but it is brittle: glue three chips to three discs and heat-cycle them first.
+2. **The disc's joint to the post** needs a glue for the same heat, on polyimide. None is chosen.
+3. **Drilled glass** at 4.00 +-0.03 round the hole, with the reviewer's agreement to it.
+4. The reviewer's look at its insulation (`../../sensor-c1/README.md`).
+""", """Please quote the attached parts at 1, 5 and 20 off, with the certificates named on the drawings and any tooling as its own line. Please say which tolerance drives the price and what you would accept instead. (To each shop: only its own parts from the table.)""", (),
+       ("sensor-c1-parts.zip", [(f"{C1}step/{n}.step", n + ".step") for n in [q[0] for q in c1] + ["glass_drilled", "assembly"]] + [(f"{C1}drawings/{n}.pdf", n + ".pdf") for n in [q[0] for q in c1] + ["glass_drilled"]]))
+shutil.copyfile(os.path.join(HERE, C1, "study/QUOTE-LIST.md"), os.path.join(OUT, "9-later-pan-sensor-C1/BUY.md"))
 
 lines = "\n".join(f"| [{n}]({n}/ORDER.md) | {w} | {s} | {c or '-'} |" for n, s, w, c in made)
 cook = [p for p in parts if p["group"] in ("boards", "cooker", "box", "coil")]

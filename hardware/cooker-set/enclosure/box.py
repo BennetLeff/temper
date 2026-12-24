@@ -339,12 +339,13 @@ SKIRT = [(15.7, 20.2), (15.7, 285.6), (290, 285.6), (303.8, 272), (303.8, 92), (
 
 
 def skirt():
-    """Closes the air space between shield and jet plate and keeps spilled water on the shield, over its drain. Sealed to the shield with silicone; a 5 mm foam strip on top, squeezed to 3.5 by the jet plate."""
+    """Closes the air space between shield and jet plate and keeps spilled water on the shield, over its drain. Sealed to the shield with silicone; a 5 mm foam strip on top, squeezed to 3.5 by the jet plate. The sensors' wires pass through the notch at the front, under the foam; it is open at the top, so they lift out with the top."""
     pts = [(y, x) for x, y in SKIRT[:-1]]
     f = bd.make_face(bd.Polyline(*pts, close=True))
     ring = bd.offset(f, 1.2, kind=bd.Kind.INTERSECTION) - bd.offset(f, -1.2, kind=bd.Kind.INTERSECTION)
     c = F["COVER"]
-    return bd.extrude(bd.Pos(0, 0, 65.05) * ring, PLATE - 3.2 - 3.5 - 65.05).cut(B(c[0] - 0.5, c[1] + 0.5, c[2] - 0.5, c[3] + 0.5, 64, 66.7), C(*D.DRAIN, 64, 66.8, 7.5))
+    return bd.extrude(bd.Pos(0, 0, 65.05) * ring, PLATE - 3.2 - 3.5 - 65.05).cut(B(c[0] - 0.5, c[1] + 0.5, c[2] - 0.5, c[3] + 0.5, 64, 66.7), C(*D.DRAIN, 64, 66.8, 7.5),
+                                                                                B(0, 40, *D.WIRE_GAP[:2], PLATE - 6.7 - D.WIRE_GAP[2], PLATE))
 
 
 def drip_rim():
@@ -353,10 +354,10 @@ def drip_rim():
 
 
 def sensor_dish():
-    """Sits in the coil former's middle on the jet plate and holds a 30 mm disc of extra-soft silicone foam that presses the pan sensor and the rim bead to the glass. Wires drop down the notch at its edge and straight on through the jet plate's slot."""
+    """Sits in the coil former's middle on the jet plate and holds a 30 mm disc of extra-soft silicone foam that presses the pan sensor and the rim bead to the glass. It stands on the rim of the jet plate's middle hole (the later sprung sensor's), sealed there with silicone. Wires drop down the notch at its edge and straight on through that hole."""
     z = PLATE
     s = C(AX, AY, z, z + 3.2, 21.5) + C(AX, AY, z, z + 9.5, 17.2) - C(AX, AY, z + 3.2, z + 12, 15.4)
-    return s.cut(B(AX - 3.5, AX + 3.5, AY + 14.2, AY + 19.8, z - 1, z + 12))
+    return s.cut(B(AX - 18.6, AX - 14.2, AY - 3.5, AY + 3.5, z - 1, z + 12))      # toward the front, as the wires leave
 
 
 def loose():
@@ -433,7 +434,7 @@ def bought():
     gx, gy = D.GX, D.GY
     out["glass"] = B(AX - gy / 2, AX + gy / 2, AY - gx / 2, AY + gx / 2, D.GZ, D.GZ + D.GT)
     out["pan_sensor"] = B(AX - 9.5, AX + 9.5, AY - 12.5, AY + 12.5, D.GZ - 0.3, D.GZ)      # Omega SA1-RTD pad
-    out["sensor_sponge"] = C(AX, AY, PLATE + 3.2, D.GZ - 0.3, 15) - B(AX - 4, AX + 4, AY + 14, AY + 16, 0, 200)      # 12.7 thick, squeezed to 9.5
+    out["sensor_sponge"] = C(AX, AY, PLATE + 3.2, D.GZ - 0.3, 15) - B(AX - 16, AX - 14, AY - 4, AY + 4, 0, 200)      # 12.7 thick, squeezed to 9.5
     out["silicone"] = B(AX - gy / 2, AX + gy / 2, AY - gx / 2, AY + gx / 2, D.GZ - 1.6, D.GZ) - B(AX - 127.5, AX + 127.5, AY - 127.5, AY + 127.5, 0, 200)
     coil = bd.import_step(os.path.join(HERE, "../coil/step/former_g11.step"))
     out["coil_former"] = bd.Pos(AY, AX, PLATE) * bd.Rot(0, 0, 180) * coil
@@ -481,9 +482,10 @@ FLATS = {"base": (-3.2, 3.2), "lining": (62, 1.5), "shield": (63.5, 1.5), "cover
 
 def custom():
     out = {n: flat(n, *q) for n, q in FLATS.items()}
-    out["jet_plate"] = out["jet_plate"].cut(*[C(*q, PLATE - 3.21, PLATE - 0.8, 4.5, 2.25) for q in D.HANG])      # heads flush below
+    out["jet_plate"] = out["jet_plate"].cut(*[C(*q, PLATE - 3.21, PLATE - 0.8, 4.5, 2.25) for q in D.HANG],      # heads flush below
+                                          C(AX + D.EYE_DIMPLE[0] * math.sin(math.radians(D.EYE_TURN)), AY + D.EYE_DIMPLE[0] * math.cos(math.radians(D.EYE_TURN)), PLATE - 3.21, PLATE - 3.2 + D.EYE_DIMPLE[2], D.EYE_DIMPLE[1] / 2))
     x, y = AX, AY
-    out["mica"] = bd.Pos(y, x) * bd.Rot(0, 0, 0) * flat("mica", D.GZ - 0.5, 0.5) if False else (B(AX - 126.5, AX + 126.5, AY - 126.5, AY + 126.5, D.GZ - 0.5, D.GZ) - C(AX, AY, 0, 200, 16))
+    out["mica"] = bd.Pos(y, x) * bd.Rot(0, 0, 0) * flat("mica", D.GZ - 0.5, 0.5) if False else (B(AX - 126.5, AX + 126.5, AY - 126.5, AY + 126.5, D.GZ - 0.5, D.GZ) - C(AX, AY, 0, 200, D.MICA_HOLE / 2))
     x0, x1, y0, y1 = D.LENS
     out["lens"] = B(x0 + 0.2, x1 - 0.2, y0 + 0.2, y1 - 0.2, TOP - 3.1, TOP - 0.1)
     for n, (x, y) in F["PILLARS"].items():
