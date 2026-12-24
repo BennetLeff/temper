@@ -337,6 +337,7 @@ void state_init_update(void) {
 /* ============================================================================
  * Cooking settings: timer, what follows it, heating speed, probe control
  * ============================================================================ */
+extern const cook_memory_t *cook_memory_store(void); /* cook_memory_nvs.c */
 extern bool read_food_probe(float *t_c); /* food_rtd_esp32.c: true only with a fresh, good reading */
 static char s_screen[32]; /* the first line as cook_screen() last wrote it; empty after another message */
 
@@ -373,6 +374,7 @@ static bool cook_controls(void) {
     sm_context_t *c = sm_get_context();
     const cook_settings_t was = cook_settings();
     cook_settings_t s = was;
+    cook_menu_memory(&c->menu, c->current_state == STATE_IDLE ? cook_memory_store() : NULL); /* a save writes flash */
     const bool up = button_is_pressed(BUTTON_TEMP_UP), down = button_is_pressed(BUTTON_TEMP_DOWN);
     if (!cook_menu_step(&c->menu, &s, MIN_TEMP, c->keep_warm ? COOK_KEEP_WARM_C : COOK_MAX_TARGET_C, get_time_ms(),
                         button_is_pressed(BUTTON_BACK), up, down)) {
@@ -480,6 +482,7 @@ void state_idle_entry(void) {
     led_set_pattern(LED_STEADY_GREEN);
     display_show_message("READY");
     s_screen[0] = '\0';
+    sm_get_context()->keep_warm = false; /* the knob sets the next cook's temperature again */
     cook_flush_knob();
 
     /* Re-enable start button (disabled in cooldown) */

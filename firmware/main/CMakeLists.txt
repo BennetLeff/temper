@@ -18,6 +18,7 @@ idf_component_register(
         "pan_control.c"
         "pan_io.c"
         "soak_store_nvs.c"
+        "cook_memory_nvs.c"
         "rtd_cal_nvs.c"
         "rtd_cal_console.c"
         "diag_console.c"

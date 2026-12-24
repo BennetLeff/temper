@@ -595,6 +595,49 @@ static void test_knob_in_keep_warm_does_not_reheat(void)
     TEST_ASSERT_EQUAL_STRING("KEEP WARM", mock_sm_get_last_display_message());
     TEST_ASSERT_EQUAL_FLOAT(100.0f, sm_get_context()->target_temperature);
 }
+/* Back in READY after a cook that ended in KEEP WARM, the knob sets the next cook's temperature again. */
+static void test_knob_after_keep_warm_sets_the_next_cook(void)
+{
+    set_timer(1, COOK_END_KEEP_WARM);
+    start_and_reach();
+    ticks(120000);
+    mock_sm_set_heatsink_temperature(25.0f);
+    press(BUTTON_STOP);
+    ticks(1000);
+    TEST_ASSERT_EQUAL_INT(STATE_IDLE, state_machine_get_state());
+    knob(-10);
+    TEST_ASSERT_EQUAL_STRING("SET 90 C", mock_sm_get_last_display_message());
+    TEST_ASSERT_EQUAL_FLOAT(90.0f, sm_get_context()->target_temperature);
+}
+/* Memories: kept in READY, loaded in READY, out of reach while heating. */
+static void test_memory_in_the_cooker(void)
+{
+    ready();
+    knob(-15);
+    back(1);
+    knob(3);
+    back(4);
+    knob(1);
+    TEST_ASSERT_EQUAL_STRING("M1 EMPTY: HOLD BACK", mock_sm_get_last_display_message());
+    mock_sm_press_button(BUTTON_BACK);
+    ticks(200);
+    mock_sm_release_button(BUTTON_BACK);
+    ticks(5);
+    TEST_ASSERT_EQUAL_STRING("M1 SAVED", mock_sm_get_last_display_message());
+    ready();
+    knob(-1);
+    back(5);
+    knob(1);
+    TEST_ASSERT_EQUAL_STRING("M1 85C 0:03", mock_sm_get_last_display_message());
+    back(1);
+    TEST_ASSERT_EQUAL_FLOAT(85.0f, sm_get_context()->target_temperature);
+    TEST_ASSERT_EQUAL_UINT32(180000u, sm_get_context()->timer_set_ms);
+    TEST_ASSERT_EQUAL_INT(STATE_IDLE, state_machine_get_state()); /* loading never starts heating */
+    TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
+    start_and_reach();
+    back(6);
+    TEST_ASSERT_EQUAL_STRING("SET 85 C", mock_sm_get_last_display_message());
+}
 /* Clicks made while nobody reads the knob are dropped, not applied later. */
 static void test_clicks_during_cooldown_are_dropped(void)
 {
@@ -681,6 +724,8 @@ int main(void)
     RUN_TEST(test_probe_left_on_the_counter_stops);
     RUN_TEST(test_timer_ends_though_target_is_never_reached);
     RUN_TEST(test_knob_in_keep_warm_does_not_reheat);
+    RUN_TEST(test_knob_after_keep_warm_sets_the_next_cook);
+    RUN_TEST(test_memory_in_the_cooker);
     RUN_TEST(test_clicks_during_cooldown_are_dropped);
     RUN_TEST(test_probe_does_not_stretch_preheat);
     RUN_TEST(test_probe_lifted_out_is_caught_before_boiling);

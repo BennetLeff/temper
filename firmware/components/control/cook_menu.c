@@ -13,6 +13,65 @@ void cook_menu_init(cook_menu_t *m)
 
 bool cook_menu_showing(const cook_menu_t *m) { return m->showing; }
 
+/* Bits: 0-8 whole degrees, 9-21 minutes, 22-23 ending, 24-27 speed, 28 probe; 29-31 are 101. */
+#define MEMORY_TAG 5u
+uint32_t cook_memory_pack(const cook_settings_t *s)
+{
+    return (uint32_t)lroundf(s->target_c) | s->timer_min << 9 | (uint32_t)s->end << 22 | (uint32_t)s->speed << 24 |
+           (s->by_probe ? 1u << 28 : 0u) | MEMORY_TAG << 29;
+}
+
+bool cook_memory_unpack(uint32_t w, cook_settings_t *s)
+{
+    *s = (cook_settings_t){.target_c = (float)(w & 511u), .timer_min = w >> 9 & 8191u, .end = (cook_end_t)(w >> 22 & 3u),
+                           .speed = (uint8_t)(w >> 24 & 15u), .by_probe = (w >> 28 & 1u) != 0u};
+    return w >> 29 == MEMORY_TAG && s->target_c >= 1.0f && s->target_c <= 300.0f && s->timer_min <= COOK_TIMER_MAX_MIN &&
+           s->speed >= COOK_SPEED_MIN && s->speed <= COOK_SPEED_MAX;
+}
+
+static void memory_leave(cook_menu_t *m)
+{
+    m->field = COOK_FIELD_TEMP;
+    m->slot = 0u;
+    m->kept = 0;
+    m->pressing = false;
+}
+
+void cook_menu_memory(cook_menu_t *m, const cook_memory_t *mem)
+{
+    m->mem = mem;
+    if (mem == NULL && m->field == COOK_FIELD_MEMORY) memory_leave(m);
+}
+
+/* BACK and the knob while a memory is on the screen. True when a slot's settings were loaded. */
+static bool memory_step(cook_menu_t *m, cook_settings_t *s, float min_c, float max_c, uint32_t now_ms, bool back,
+                        bool press, bool up, bool down)
+{
+    uint32_t w;
+    if (press) {
+        m->pressing = true;
+        m->press_ms = now_ms;
+    } else if (m->pressing && !back) { /* a tap */
+        const bool load = m->slot > 0u && m->full && m->kept == 0;
+        if (load) {
+            *s = m->found;
+            s->target_c = fminf(fmaxf(s->target_c, min_c), max_c);
+        }
+        memory_leave(m);
+        return load;
+    } else if (m->pressing && m->slot > 0u && (uint32_t)(now_ms - m->press_ms) >= COOK_MEMORY_HOLD_MS) {
+        m->pressing = false;
+        m->kept = m->mem->save(m->slot, cook_memory_pack(s)) ? 1 : -1;
+        m->full = m->mem->load(m->slot, &w) && cook_memory_unpack(w, &m->found);
+    } else if (up != down && !back) {
+        if (up && m->slot < COOK_MEMORY_SLOTS) m->slot++;
+        if (down && m->slot > 0u) m->slot--;
+        m->kept = 0;
+        m->full = m->slot > 0u && m->mem->load(m->slot, &w) && cook_memory_unpack(w, &m->found);
+    }
+    return false;
+}
+
 /* 1 min to an hour, 5 min to six hours, then half hours. */
 static uint32_t timer_next(uint32_t t, bool up)
 {
@@ -50,12 +109,19 @@ static void change(cook_field_t field, cook_settings_t *s, float min_c, float ma
 bool cook_menu_step(cook_menu_t *m, cook_settings_t *s, float min_c, float max_c, uint32_t now_ms, bool back, bool up,
                     bool down)
 {
-    if (m->showing && (uint32_t)(now_ms - m->touched_ms) > COOK_MENU_SHOW_MS) m->showing = false;
+    if (m->showing && (uint32_t)(now_ms - m->touched_ms) > COOK_MENU_SHOW_MS && !m->pressing) {
+        m->showing = false;
+        if (m->field == COOK_FIELD_MEMORY) memory_leave(m);
+    }
     const bool press = back && !m->back_was;
     m->back_was = back;
+    if (m->showing && m->field == COOK_FIELD_MEMORY) {
+        if (press || up || down || m->pressing) m->touched_ms = now_ms;
+        return memory_step(m, s, min_c, max_c, now_ms, back, press, up, down);
+    }
     if (press || up || down) {
         if (!m->showing) m->field = COOK_FIELD_TEMP;
-        else if (press) m->field = (cook_field_t)((m->field + 1) % COOK_FIELD_COUNT);
+        else if (press) m->field = (cook_field_t)((m->field + 1) % (m->mem != NULL ? COOK_FIELD_COUNT : COOK_FIELD_MEMORY));
         m->showing = true;
         m->touched_ms = now_ms;
     }
@@ -74,6 +140,18 @@ void cook_menu_text(const cook_menu_t *m, const cook_settings_t *s, char *out, s
     static const char *const end[COOK_END_COUNT] = {"THEN STOP", "THEN KEEP WARM", "THEN CONTINUE", "THEN REPEAT"};
     if (n == 0u) return;
     switch (m->field) {
+    case COOK_FIELD_MEMORY:
+        if (m->slot == 0u) (void)snprintf(out, n, "MEMORY: TURN KNOB");
+        else if (m->kept != 0) (void)snprintf(out, n, "M%u %s", (unsigned)m->slot, m->kept > 0 ? "SAVED" : "NOT SAVED");
+        else if (!m->full) (void)snprintf(out, n, "M%u EMPTY: HOLD BACK", (unsigned)m->slot);
+        else {
+            char t[12] = "";
+            if (m->found.timer_min > 0u) (void)snprintf(t, sizeof t, " %u:%02u", (unsigned)(m->found.timer_min / 60u) % 100u,
+                                                        (unsigned)(m->found.timer_min % 60u));
+            (void)snprintf(out, n, "M%u %.0fC%s%s", (unsigned)m->slot, (double)m->found.target_c, t,
+                           m->found.by_probe ? " PROBE" : "");
+        }
+        break;
     case COOK_FIELD_TIMER:
         if (s->timer_min == 0u) (void)snprintf(out, n, "TIMER OFF");
         else if (s->timer_min < 60u) (void)snprintf(out, n, "TIMER %u MIN", (unsigned)s->timer_min);

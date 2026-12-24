@@ -12,6 +12,7 @@
  * This file is compiled for HOST_BUILD only (not ESP32).
  */
 
+#include "../components/control/cook_menu.h"
 #include <stdint.h>
 #include <stdbool.h>
 #include <string.h>
@@ -756,4 +757,13 @@ config_t g_config = {
 static bool s_food_ok;
 static float s_food_c;
 void mock_sm_set_food_probe(bool ok, float t_c) { s_food_ok = ok; s_food_c = t_c; }
+/* The cook's memories, as main/cook_memory_nvs.c keeps them; they outlive a reset here too. */
+static uint32_t s_memory[COOK_MEMORY_SLOTS + 1];
+static bool memory_load(unsigned slot, uint32_t *w) { *w = s_memory[slot]; return *w != 0u; }
+static bool memory_save(unsigned slot, uint32_t w) { s_memory[slot] = w; return true; }
+const cook_memory_t *cook_memory_store(void)
+{
+    static const cook_memory_t m = {memory_load, memory_save};
+    return &m;
+}
 bool read_food_probe(float *t_c) { *t_c = s_food_c; return s_food_ok; }

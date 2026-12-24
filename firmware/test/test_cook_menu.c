@@ -23,6 +23,21 @@ static bool step(uint32_t dt, bool back, bool up, bool down)
     return cook_menu_step(&m, &s, 30.0f, 250.0f, now, back, up, down);
 }
 static void back(void) { step(100, true, false, false); step(100, false, false, false); }
+static uint32_t kept[COOK_MEMORY_SLOTS + 1];
+static int saves;
+static bool save_ok;
+static bool mem_load(unsigned slot, uint32_t *w) { *w = kept[slot]; return kept[slot] != 0u; }
+static bool mem_save(unsigned slot, uint32_t w) { saves++; if (save_ok) kept[slot] = w; return save_ok; }
+static const cook_memory_t mem = {mem_load, mem_save};
+static void to_memory(void)
+{
+    memset(kept, 0, sizeof kept);
+    saves = 0;
+    save_ok = true;
+    cook_menu_memory(&m, &mem);
+    for (int i = 0; i < 6; i++) back();
+}
+static void hold(uint32_t ms) { for (uint32_t t = 0; t < ms; t += 10u) step(10, true, false, false); step(10, false, false, false); }
 static const char *text(void) { cook_menu_text(&m, &s, txt, sizeof txt); return txt; }
 
 static void test_slow_turn_is_one_degree(void)
@@ -139,6 +154,104 @@ static void test_time_text(void)
     cook_time_text(59001u, txt, sizeof txt); /* rounds up: never 0:00 while it still runs */
     TEST_ASSERT_EQUAL_STRING("0:01:00 LEFT", txt);
 }
+static void test_memory_only_when_offered(void)
+{
+    for (int i = 0; i < 6; i++) back(); /* cooking: past CONTROL comes the temperature again */
+    TEST_ASSERT_EQUAL_STRING("SET 100 C", text());
+}
+static void test_memory_save_and_load(void)
+{
+    s = (cook_settings_t){.target_c = 62.0f, .timer_min = 90u, .end = COOK_END_KEEP_WARM, .speed = 7, .by_probe = true};
+    to_memory();
+    TEST_ASSERT_EQUAL_STRING("MEMORY: TURN KNOB", text());
+    step(500, false, true, false);
+    step(500, false, true, false);
+    TEST_ASSERT_EQUAL_STRING("M2 EMPTY: HOLD BACK", text());
+    hold(1000); /* too short: nothing saved, nothing changed; on to the temperature */
+    TEST_ASSERT_EQUAL_INT(0, saves);
+    TEST_ASSERT_EQUAL_STRING("SET 62 C", text());
+    for (int i = 0; i < 5; i++) back();
+    step(500, false, true, false);
+    step(500, false, true, false);
+    hold(3000);
+    TEST_ASSERT_EQUAL_INT(1, saves); /* once, however long it is held */
+    TEST_ASSERT_EQUAL_STRING("M2 SAVED", text());
+    TEST_ASSERT_EQUAL_FLOAT(62.0f, s.target_c);
+
+    s = (cook_settings_t){.target_c = 100.0f, .speed = 10};
+    step(6000, false, false, false);
+    for (int i = 0; i < 6; i++) back();
+    step(500, false, true, false);
+    TEST_ASSERT_EQUAL_STRING("M1 EMPTY: HOLD BACK", text());
+    step(500, false, true, false);
+    TEST_ASSERT_EQUAL_STRING("M2 62C 1:30 PROBE", text());
+    TEST_ASSERT_EQUAL_FLOAT(100.0f, s.target_c); /* looking changes nothing */
+    step(100, true, false, false);
+    TEST_ASSERT_TRUE(step(100, false, false, false));
+    TEST_ASSERT_EQUAL_STRING("SET 62 C", text());
+    TEST_ASSERT_EQUAL_UINT32(90, s.timer_min);
+    TEST_ASSERT_EQUAL_INT(COOK_END_KEEP_WARM, s.end);
+    TEST_ASSERT_EQUAL_UINT32(7, s.speed);
+    TEST_ASSERT_TRUE(s.by_probe);
+}
+static void test_memory_slots_end_at_five(void)
+{
+    to_memory();
+    for (int i = 0; i < 9; i++) step(20, false, true, false);
+    TEST_ASSERT_EQUAL_STRING("M5 EMPTY: HOLD BACK", text());
+    for (int i = 0; i < 9; i++) step(20, false, false, true);
+    TEST_ASSERT_EQUAL_STRING("MEMORY: TURN KNOB", text());
+    hold(3000); /* no slot chosen: nothing to save */
+    TEST_ASSERT_EQUAL_INT(0, saves);
+}
+static void test_memory_save_that_fails_says_so(void)
+{
+    to_memory();
+    save_ok = false;
+    step(500, false, true, false);
+    hold(2000);
+    TEST_ASSERT_EQUAL_STRING("M1 NOT SAVED", text());
+}
+/* Kept by another build with higher limits, or damaged. */
+static void test_memory_never_loads_past_the_limits(void)
+{
+    const cook_settings_t hot = {.target_c = 240.0f, .timer_min = 10u, .speed = 10};
+    to_memory();
+    kept[1] = cook_memory_pack(&hot);
+    step(500, false, true, false);
+    now += 100u;
+    (void)cook_menu_step(&m, &s, 30.0f, 100.0f, now, true, false, false);
+    now += 100u;
+    (void)cook_menu_step(&m, &s, 30.0f, 100.0f, now, false, false, false);
+    TEST_ASSERT_EQUAL_FLOAT(100.0f, s.target_c);
+    cook_settings_t t;
+    TEST_ASSERT_FALSE(cook_memory_unpack(0u, &t));
+    TEST_ASSERT_FALSE(cook_memory_unpack(0xFFFFFFFFu, &t));
+    TEST_ASSERT_TRUE(cook_memory_unpack(cook_memory_pack(&hot), &t));
+    int good = 0;
+    for (uint32_t w = 1u; w < 0xFFFF0000u; w += 65521u) {
+        if (!cook_memory_unpack(w, &t)) continue;
+        good++;
+        TEST_ASSERT_TRUE(t.target_c >= 1.0f && t.target_c <= 300.0f && t.timer_min <= COOK_TIMER_MAX_MIN &&
+                         t.speed >= COOK_SPEED_MIN && t.speed <= COOK_SPEED_MAX && t.end < COOK_END_COUNT);
+    }
+    TEST_ASSERT_TRUE(good > 0);
+}
+/* START while the memory is open, or the menu timing out, must not leave a half-made choice behind. */
+static void test_memory_withdrawn_or_timed_out(void)
+{
+    to_memory();
+    step(500, false, true, false);
+    step(100, true, false, false);
+    cook_menu_memory(&m, NULL);
+    step(3000, false, false, false);
+    TEST_ASSERT_EQUAL_INT(0, saves);
+    TEST_ASSERT_EQUAL_STRING("SET 100 C", text());
+    cook_menu_memory(&m, &mem);
+    step(6000, false, false, false);
+    step(500, false, true, false);
+    TEST_ASSERT_EQUAL_STRING("SET 101 C", text());
+}
 int main(void)
 {
     UnityBegin("test_cook_menu.c");
@@ -152,5 +265,11 @@ int main(void)
     RUN_TEST(test_timer_steps);
     RUN_TEST(test_endings_speed_and_probe);
     RUN_TEST(test_time_text);
+    RUN_TEST(test_memory_only_when_offered);
+    RUN_TEST(test_memory_save_and_load);
+    RUN_TEST(test_memory_slots_end_at_five);
+    RUN_TEST(test_memory_save_that_fails_says_so);
+    RUN_TEST(test_memory_never_loads_past_the_limits);
+    RUN_TEST(test_memory_withdrawn_or_timed_out);
     return UnityEnd();
 }

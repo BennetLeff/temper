@@ -16,7 +16,7 @@ Theirs: [CMC850 spec sheet](https://savagebros.com/wp-content/uploads/2024/10/Br
 | Food probe | 0 to 300 °C, and it can control the heat ("Probe Control") | control written: in the model 1 to 2 kg of water goes at most 1.8 °C over, then holds within 0.2 °C | the probe itself is not chosen; never run |
 | Heating speed | "Intensity" | speed 3 to 10 of 10 | none on paper |
 | Timer | 72 h, then repeat, continue, keep warm or stop | 72 h, starts once at temperature, same four endings | none on paper |
-| Stored settings | yes | none kept; profiles exist inside the firmware with no way to reach them | firmware |
+| Stored settings | yes | five memories: temperature, timer, ending, speed and probe (tested on the computer only) | none on paper |
 | Display and controls | colour screen, two knobs | 256 x 64 screen, three buttons, magnetic knob | acceptable |
 | Water | IPX3 | rail, louvres and collars drawn; no rating, not tested | medium |
 | Noise | not published | loud: four small fans of 54 dBA each | **large, unmeasured** |
@@ -26,7 +26,7 @@ Theirs: [CMC850 spec sheet](https://savagebros.com/wp-content/uploads/2024/10/Br
 
 1. **Q1 Box.** Done on paper: boards under the coil.
 2. **Q2 Cooking functions.** Done, on the computer model only. BACK steps through temperature, timer, what follows, speed and probe; the knob changes the one shown (1 °C a click, 5 when turned fast).
-   Keep warm is 65 °C and never raises the target. Speeds 1 and 2 are left out: a full pot would hit the preheat time limit. Stored settings are still to do.
+   Keep warm is 65 °C and never raises the target. Speeds 1 and 2 are left out: a full pot would hit the preheat time limit. Memories are the last step of BACK, in READY only: the knob picks 1 to 5, a tap of BACK loads it, holding BACK 1.5 s keeps the present settings there. Loading never starts heating.
 3. **Q3 Probe control.** Written. The probe only chooses the pan's target, at most 50 °C above the liquid's and never past the pan limit; every pan check stays in charge underneath.
    Heating stops if the probe is unplugged for 2 s, or does not warm by 1 °C in 5 minutes beside a hot pan. Left on the counter it was caught after 6 minutes in the model, with the water at 80 °C.
    Still open: choose a 4-wire Pt1000 food probe for J9, and have the reviewer look at its insulation, since the cook touches it.
