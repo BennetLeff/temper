@@ -2,7 +2,7 @@
 <defs><marker id="t" markerWidth="8" markerHeight="8" refX="4" refY="4"><path d="M1 7L7 1" stroke="#000"/></marker></defs>
 <rect x="-132.7" y="-376.7" width="580" height="744.4" fill="#fff"/>
 <text x="-127.69999999999999" y="-358.7" font-size="12">From above, glass and coil as outlines, mm. You stand at the bottom.</text>
-<text x="-127.69999999999999" y="-344.7">Dark red: resonant. Pale red: mains. Blue: low voltage. Green: earthed. Boards are UNDER the coil, fans under the panel.</text>
+<text x="-127.69999999999999" y="-344.7">Dark red: resonant. Pale red: mains. Blue: low voltage. Green: earthed. Yellow: thermal cutoffs. Boards lie under the coil.</text>
 <rect x="-72.7" y="-316.7" width="367.4" height="399.4" fill="#fbf6ea" stroke="#222" stroke-width="2"/>
 <rect x="207.0" y="-181.0" width="76.0" height="206.0" fill="#cfe3f3" stroke="#357"/><text x="211" y="-81">controller</text>
 <rect x="-36.5" y="-290.0" width="36.5" height="160.0" fill="#f8d3c8" stroke="#a33"/><text x="-33.5" y="-230">board back</text>
@@ -31,6 +31,9 @@
 <text x="101.0" y="-110.0">coil 239</text><text x="101.0" y="-98.0">glass 279 x 274</text>
 <circle cx="150.0" cy="-278.5" r="3" fill="#c00"/>
 <circle cx="150.0" cy="-247.5" r="3" fill="#c00"/>
+<rect x="1.6" y="-8.0" width="5.4" height="18.0" fill="#ffd400" stroke="#640"/>
+<rect x="40.0" y="-283.8" width="9.2" height="17.8" fill="#ffd400" stroke="#640"/>
+<rect x="1.6" y="-99.7" width="5.4" height="11.0" fill="#ffd400" stroke="#640"/>
 <line x1="-22" y1="96.7" x2="-22" y2="74.7" stroke="#08a" stroke-width="3"/><circle cx="-22" cy="74.7" r="4" fill="#08a"/><text x="-14" y="94.7" fill="#068">in</text>
 <line x1="112" y1="96.7" x2="112" y2="74.7" stroke="#08a" stroke-width="3"/><circle cx="112" cy="74.7" r="4" fill="#08a"/><text x="120" y="94.7" fill="#068">in</text>
 <line x1="60" y1="-308.7" x2="60" y2="-330.7" stroke="#08a" stroke-width="3"/><circle cx="60" cy="-330.7" r="4" fill="#08a"/><text x="68" y="-324.7" fill="#068">out: board</text>

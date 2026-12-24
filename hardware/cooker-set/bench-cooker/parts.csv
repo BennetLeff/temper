@@ -16,7 +16,7 @@ C03,cooker,Clamp spring,Lee LC 055E 03 S,6,8.04,8.04,read,2026-10-18,Lee Spring,
 C04,cooker,Clamp bar and FR-4 pressure pads,bench-sink-r1 fab files,1,30,90,estimate,,JLCCNC; JLCPCB,Not quoted
 C05,cooker,Spacer M4 x 12 mm,RAF M05xx class,4,1.29,2.00,estimate,,DigiKey,12 mm because of the plate; part number not read
 C06,cooker,Thermal grease,Wakefield 120-SA,1,5.55,5.55,read,2026-10-18,DigiKey,
-C07,cooker,Thermal cutoff 110 C,Cantherm SDF DF110S,5,0.87,0.87,read,2026-10-18,DigiKey,One used; 10 A rating; feeds PS2 only
+C07,cooker,Thermal cutoff 110 C,Cantherm SDF DF110S,5,0.87,0.87,read,2026-10-18,DigiKey,One used; 10 A rating; feeds PS2 only. On the heatsink above BR1. Its metal is live: two layers of C09 and a cushioned clamp
 C08,cooker,Heatsink sensor,Vishay NTCALUG01A104GA,2,2.19,2.85,read,2026-12-22,DigiKey; Mouser,Mouser price is for the suffix G; check before substituting
 C09,cooker,Polyimide tape,3M 5413,1,33.04,33.04,read,2026-10-18,DigiKey,
 C10,cooker,Shim stock; aluminium angle; M3 and M4 fasteners; nylon standoffs,bench-sink-r1 BOM 14 and 17-19,1,50,120,estimate,,McMaster class,all 13 board holes: nylon screws; washers; 10 mm standoffs; bar screws M4 x 25 with washers (30 would bottom in the 6 mm plate)
@@ -63,7 +63,12 @@ M05,mains,Lamp limiter with bypass,,1,20,40,estimate,,,
 M06,mains,Power analyser,,1,800,6000,estimate,,Rent or borrow,
 W03,coil,Printed jig and practice former,../coil/print,1,8,15,estimate,,own printer,0.4 kg PLA or PETG
 W04,coil,Winding jig hardware and practice wire,../coil/ORDER.md first list,1,65,100,estimate,,,Shelf board; rod; pipe; felt; nylon bolts; tape; scale; 13 m practice wire
-K04,cooker,Thermostat normally closed 250 V self-resetting,,2,5,15,estimate,,,Heatsink and hob air outlet; in series with C07 on J3; never on the coil; temperatures not chosen
+K04,cooker,Thermostat 85 C normally closed with wire leads,Cantherm F20A08505ACFA06E,2,4.94,6,estimate,,https://www.digikey.ca/en/products/detail/cantherm/F20A08505ACFA06E/306765,"One used: on the heatsink. Resets by itself about 20 to 30 C lower. In stock in a search listing; price from the 90 C one"
+K06,cooker,Thermostat 90 C normally closed with wire leads,Cantherm F20A09005ACFA06E,2,4.94,4.94,read,2026-12-23,https://www.digikey.com/en/products/detail/cantherm/F20A09005ACFA06E/306766,One used: on the jet plate in the coil's outgoing air. 3528 in stock. Must be the normally closed F20A; F20B is normally open
+K07,cooker,Surge limiter 50 ohm 2 A,Ametherm SL10 50002,3,0.78,0.78,estimate,,https://www.digikey.com/en/products/detail/ametherm/SL10-50002/1873483,In the J3 loop: the thermostats allow 6.3 A for a moment and PS2 draws 20 A at switch-on. Gets hot: keep its bare body 10 mm from everything
+K08,cooker,Fuse 2 A 250 V slow 5 x 20 mm and insulated in-line holder,Littelfuse 0239002 class,1,3,10,estimate,,,First in the J3 loop. Without it these thin wires have only the 20 A main fuse
+K09,cooker,"Middle fan's stop detector: 2N7000; two 1N4148; 10k; 4.7k; 1M; 22 nF and 100 nF film; scrap of stripboard",fan_chain.py,1,2,8,estimate,,,Through-hole; soldered and heat-shrunk at the fans' splice
+K10,cooker,Two-way lever connector for mains wire,WAGO 221-412 class,4,0.5,1.5,estimate,,,Two free the coil air thermostat when the top comes off
 E01,box,"Glass: induction range top, 11 x 10.8 in, undrilled",Vollrath 59500P5-1,2,50.49,50.49,read,2026-12-23,https://www.webstaurantstore.com/vollrath-59500p5-1-mirage-pro-ceramic-glass/92259500P51.html,"One spare. Not stocked in the seller's own warehouse; may not be cancellable. Parts Town: $66.00 and out of stock, read live"
 E02,box,Mica sheet 23 x 39 in x 0.020 in,McMaster 85955K25,1,40,40,estimate,,https://www.mcmaster.com/products/phlogopite-mica-film/,"Part, size, 508 V/mil and 1275 F read live; price not shown. Cut one 285 x 280 piece per build"
 E03,box,G10/FR4 plate 12 x 24 x 1/8 in,Rock West G10-125-1224,1,59.99,59.99,read,2026-12-23,https://www.rockwestcomposites.com/g10-125-1224.html,"Jet plate 296 x 280 and four seat strips 290 x 20. 140 C continuous, 94V-0. Holiday shipping pause 24 Dec to 4 Jan"
@@ -85,5 +90,5 @@ B03,box,Polycarbonate sheet 1.5 mm; 340 x 326; lining,,1,12,30,estimate,,,One pi
 B04,box,G10 sheet 1.6 mm over the shield opening and under both leads,,1,8,20,estimate,,,178 x 155 with two holes for the post blocks; edge and blocks sealed with silicone. Two G10 blocks 30 x 30 x 8 mm with a close hole: they hold the posts; each floats in the sheet and is fixed with two nylon screws in slots only after the tray is seated. Two nylon clips for the leads
 B05,box,Clear polycarbonate window for the display and silicone gasket,,1,5,15,estimate,,,Glued and sealed from below
 B06,box,Heatsink brackets,,2,8,40,estimate,,,Drawing not made; they carry the cut heatsink
-K05,cooker,Quick-connect terminals 6.35 mm insulated for 14 and 18 AWG,,1,8,15,estimate,,,Thermostats and mains inlet
+K05,cooker,Quick-connect terminals 6.35 mm insulated for 14 and 18 AWG,,1,8,15,estimate,,,Mains inlet
 T10,tools,Ratchet crimper for insulated 6.35 mm and M4 ring terminals,,1,25,45,estimate,,,T01 does signal contacts only

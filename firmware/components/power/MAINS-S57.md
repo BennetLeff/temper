@@ -53,7 +53,7 @@ So bypass the lamp and set 120 V **before** the controller's first arming.
    `diag power` must call the wall current `ok`. Record it and the power meter's current together at the highest current this step reaches: they are `wall_read_a` and `wall_true_a`.
    A trip at once: read `diag power`. A current-direction trip means C1 of BENCH-S57 was wrong; stop.
 3. **Each stop, once, while heating:** STOP; lift the pan; lift the knob; open board fan 1's tach switch; open
-   board fan 3's tach switch (the bench switches, reused; no hands near plugs). Then the stop switch, last.
+   board fan 3's tach switch (the bench switches, reused; no hands near plugs). The middle fan's stop was proved in BENCH-S57. Then the stop switch, last.
    Each must end heating, within about 6 seconds for the fans. Closing a tach switch again must **not**
    restart it. After a fan fault, switch off and on.
 4. **Five minutes,** then stop and check by thermocouple: coil, heatsink, the back edge of BR1's case (stop above 123 °C), the hottest resonant capacitor, J1's screws. Coil under its limit, heatsink under

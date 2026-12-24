@@ -17,9 +17,14 @@
   28.1 CFM v 4.6 m/s Re 2733 h 25.9 plate: under Q5  74.0 Q6  74.6 Q3  75.1 Q2  75.4 BR1  75.8 | NTC  71.1 | face mean  71.2 max  76.6 | air out 46.1 | R hottest FET 0.400, BR1 0.405, mean 0.353 C/W
 80 mm, +6 mm plate, grille 65 % open, a tenth less air
   27.4 CFM v 4.5 m/s Re 2659 h 25.3 plate: under Q5  74.8 Q6  75.3 Q3  75.8 Q2  76.1 BR1  76.5 | NTC  71.9 | face mean  71.9 max  77.3 | air out 46.2 | R hottest FET 0.408, BR1 0.413, mean 0.361 C/W
+80 mm, +6 mm plate, half the air: a failing fan
+  15.2 CFM v 2.5 m/s Re 1477 h 20.3 plate: under Q5  83.7 Q6  84.3 Q3  84.9 Q2  85.2 BR1  85.7 | NTC  81.0 | face mean  80.9 max  86.6 | air out 51.2 | R hottest FET 0.512, BR1 0.518, mean 0.463 C/W
+  thermostat's place 80.0, cutoff's 80.9
 
 cfm = 30
 rth = 0.384
 rth_closed = 0.405
 rth_weak = 0.413
 ntc_below = 4.7
+cut_use = 71.8
+cut_below = 5.7

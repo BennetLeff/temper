@@ -49,13 +49,19 @@ The meters and supplies cost more than the cooker if bought. Borrow or rent them
    limit (`br1.txt`). You then solder nothing permanent on the power board, and need no board preheater. If JLCPCB declines a part, it goes back to you.
 5. **Five fans, always at full speed, chosen for 28 A.** Three Delta PFB0612EHE-F00 (60 x 38 mm, on J10) push air over and under the power board. A Delta FFB0812EHE-F00 (80 x 38 mm) blows
    along the heatsink's fins and an 80 mm Sunon GF80251B1 feeds the coil's jet plate, both on J15. **They are loud,** near 60 dBA together. Before the first power-up, check that both supplies start all their fans from cold.
-   Heating ends with a fault if board fan 1 or 3 falls below 6000 rpm. The firmware cannot see the middle one, the heatsink fan or the coil fan stop: the 77 °C heatsink limit and the coil's
-   temperature limit cover the last two; look at the middle one yourself. The calculation: `../enclosure/layout.py`, part 7.
+   Heating ends with a fault if board fan 1 or 3 falls below 6000 rpm, **or if the middle one stops:** eight through-hole parts (`fan_chain.py`, K09) then open fan 3's speed lead, so the fault looks like fan 3. A middle fan that only slows is not seen.
+   The heatsink and coil fans are not watched: the 77 °C heatsink limit and the coil's limit cover them, with a thermostat behind each (item 9). The calculation: `../enclosure/layout.py`, part 7.
 6. **15 V from a plug-in adapter after the stop switch, not from the power board.** This removes a mains lead, the supply under the cover,
    and the bench supply for the controller after the first power-up. One switch
    controls everything, so switching off and on also clears a latched trip. Its 55 W or so do not pass the wall-current sensor, so the firmware adds 0.52 A for them.
 7. **Coil current starts at 17.5 A** and goes up in steps to 28 A, which 1800 W needs, as the temperatures are measured: `MAINS-S57.md` part 3.
 8. **Food probe (J9) stays empty.** Its plug also fits J3, so label J3's lead.
+9. **Cutoffs, chosen 2026-12-23,** in series in the 24 V supply's mains lead (J3). They act if the firmware does not. Places and temperatures: `../enclosure/layout.py`, part 8.
+   - An 85 °C thermostat on the heatsink: 72 °C there at worst in use, opens at 80 to 90, with the hottest transistor at 129 to 141 °C against a rating of 150.
+   - A 90 °C thermostat in the coil's outgoing air: 72 °C in use, opens at 85 to 95, which is when the air falls to about 57 to 70 % at full power. With no air at all it is slow; the coil's own sensor comes first.
+   - The one-shot 110 °C cutoff above BR1: a fire stop, too late for the transistors.
+   - **The thermostats reset themselves.** The 24 V then returns, but losing it while armed is a fault that holds until the cooker is switched off and on, and heating needs START.
+   - The thermostats allow 6.3 A for a moment ([Cantherm's F20 sheet](https://www.cantherm.com/wp-content/uploads/2017/05/cantherm_f20e061.pdf)); the supply draws 20 A at switch-on. A 50 ohm limiter holds it under 6, and a 2 A fuse protects the thin wires. Switched off and on while warm, the limiter does less: wait a minute.
 
 ## Wiring rules
 

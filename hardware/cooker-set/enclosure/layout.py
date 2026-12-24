@@ -71,6 +71,12 @@ WALL = 4.7                                 # polycarbonate
 GAP, ROOF = 0.010, 0.050                   # m: under the board; from the board to its roof
 PLENUM = PLATE - 3.2 - SHIELD[5]           # air space between shield and jet plate
 SILL = 3.0                                 # the coil's air outlet starts this far above the jet plate: a spill stops there
+THERMO = {                                 # Cantherm F20A: 17.8 x 9.2 x 5.4, screwed down by its tab
+    "heatsink thermostat": (-10, 8, 1.6, 7, 47, 56.2),       # on the heatsink's plate, above the transistors
+    "coil air thermostat": (266, 283.8, 40, 49.2, PLATE, PLATE + 5.4),  # on the jet plate, in the air on its way out
+}
+CUTOFF = (88.7, 99.7, 1.6, 7, 49.6, 53.6)  # one-shot cutoff above BR1, where bench-sink-r1 puts it (its z 40 is 51.6 here); its metal is LIVE: two layers of polyimide tape and a cushioned clamp
+OPENS = {"heatsink thermostat": 85.0, "coil air thermostat": 90.0}   # C, each +-5; the cutoff 105 to 110, not above 86 in use
 INLET = (266, 312, -67, -7, 67, 95)        # mains inlet in the rear wall, left corner, above the board outlet; its drawing: 31.8 long, 24 of it inside the wall; 22 more for plugs and the bend of the wires
 GRILLES = {                                # name: plane point box
     "front grille (board fans in)": (IN[0], IN[0], 20, 204, 3, 80),
@@ -418,6 +424,38 @@ for k, v in FANS_A.items():
 print(f"  -- fan power: {12 * sum(FANS_A.values()):.0f} W at 12 V")
 
 
+# ---------------------------------------------------------------- 8. cutoffs in the 24 V supply's mains lead (J3)
+print("8. Thermostats and cutoff (they stop the board's 24 V if the firmware does not stop first)")
+SRC = open(os.path.join(HERE, "sink.py")).read()
+at = [tuple(float(v) for v in t.split(",")) for t in re.search(r"THERMOSTAT, CUTOFF = \((.*?)\), \((.*?)\)", SRC).groups()]
+ht, ca = THERMO["heatsink thermostat"], THERMO["coil air thermostat"]
+check(at == [(*ht[:2], *ht[4:]), (*CUTOFF[:2], *CUTOFF[4:])], "sink.py read the temperatures at these places")
+hs = BOX["heatsink"][1]
+BAR_TOP, FET_TOP = 11.6 + 32.0, 11.6 + 26.0                            # board top, plus bench-sink-r1's strip top (its bar ends at 31.4) and the tallest TO-247 on its lead shoulders
+for n, b in (("heatsink thermostat", ht), ("one-shot cutoff", CUTOFF)):
+    check(hs[0] <= b[0] and b[1] <= hs[1] and hs[4] <= b[4] and b[5] + 5 <= LINING[4], f"{n} lies on the heatsink and {LINING[4] - b[5]:.0f} under the lining")
+    check(b[4] - BAR_TOP >= 2.5, f"{n} {b[4] - BAR_TOP:.1f} above the clamp bar and the insulating strip")
+    check(b[4] - FET_TOP >= NEED["mains"], f"{n} {b[4] - FET_TOP:.0f} above the transistors' cases, need {NEED['mains']:.0f}")
+d = math.hypot(max(ca[0] - AX, 0), max(AY - ca[3], 0)) - WIND_R
+check(d >= NEED["tank"], f"coil air thermostat to the winding: {d:.1f}, need {NEED['tank']:.1f}")
+check(ca[5] <= strip_z - 1 and ca[1] <= AX + SEAT_IN and ca[2] >= AY - SEAT_IN and JET[0] < ca[0] and ca[1] < JET[1], f"and it fits on the jet plate inside the seat, {strip_z - ca[5]:.1f} under the strips' level")
+g = min(gap(ca, o) for o in GRILLES.values())
+check(g >= 20, f"and {g:.0f} behind the nearest grille, need 20")
+lo, hi = OPENS["heatsink thermostat"] - 5, OPENS["heatsink thermostat"] + 5
+check(K["cut_use"] + 5 <= lo, f"heatsink thermostat: {K['cut_use']:.0f} C there at worst in use, opens at {lo:.0f} to {hi:.0f}")
+tj = lambda face: 122 + 1.2 * (face - 80)                             # ../one-board/cooling.txt: 122 C at 80, 128 at 85
+check(tj(hi + K["cut_below"]) <= 150, f"when it opens the hottest transistor is at {tj(lo + K['cut_below']):.0f} to {tj(hi + K['cut_below']):.0f} C; its rating is 150")
+check(K["cut_use"] <= 86, f"one-shot cutoff: {K['cut_use']:.0f} C in use, may stand 86; opens at 105 to 110, which is a fire stop and too late for the transistors")
+lo, hi = OPENS["coil air thermostat"] - 5, OPENS["coil air thermostat"] + 5
+q = flow(102.1, 60.0, coil_loss)
+air = ROOM + 5 + winding(q, COIL_W, 1.0)[1]
+check(air + 10 <= lo, f"coil air thermostat: {air:.0f} C there at 28 A, opens at {lo:.0f} to {hi:.0f}")
+print(f"  -- at 28 A in a {ROOM:.0f} C room it opens once the coil's air falls to {(air - ROOM - 5) / (hi - ROOM - 5) * 100:.0f} to {(air - ROOM - 5) / (lo - ROOM - 5) * 100:.0f} % of its flow. With no flow at all it is slow: the coil's own sensor is the first guard")
+
+COLD = 50 * 0.75 * 0.65                                               # SL10 50002 at its low tolerance; 0.65 for a 40 C start is an estimate, its curve was not read
+surge = 132 * math.sqrt(2) / (COLD + 163 / 20)                        # MPM-20: 20 A at 115 V from cold, so about 8 ohm of its own
+check(surge <= 6.3, f"24 V supply's surge through the thermostats with the 50 ohm limiter: {surge:.1f} A, they allow 6.3; without it over 20")
+
 # ---------------------------------------------------------------- drawings
 def rect(b, style, label="", flip=None, at=(5, 15)):
     x, y, w, h = b[0], b[2], b[1] - b[0], b[3] - b[2]
@@ -444,7 +482,7 @@ s = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{OX} {TY - 60} 580 {Z0 -
      '<defs><marker id="t" markerWidth="8" markerHeight="8" refX="4" refY="4"><path d="M1 7L7 1" stroke="#000"/></marker></defs>',
      f'<rect x="{OX}" y="{TY - 60}" width="580" height="{Z0 - TY + 130}" fill="#fff"/>',
      f'<text x="{OX + 5}" y="{TY - 42}" font-size="12">From above, glass and coil as outlines, mm. You stand at the bottom.</text>',
-     f'<text x="{OX + 5}" y="{TY - 28}">Dark red: resonant. Pale red: mains. Blue: low voltage. Green: earthed. Boards are UNDER the coil, fans under the panel.</text>',
+     f'<text x="{OX + 5}" y="{TY - 28}">Dark red: resonant. Pale red: mains. Blue: low voltage. Green: earthed. Yellow: thermal cutoffs. Boards lie under the coil.</text>',
      rect(P(BX), 'fill="#fbf6ea" stroke="#222" stroke-width="2"')]
 LAB = {"power board": (4, 12), "board back": (3, 60), "heatsink": (8, 60), "board fan 1": (3, 34), "board fan 2": (3, 34), "board fan 3": (3, 34), "heatsink fan": (3, 34), "controller": (4, 100), "coil fan": (14, 74)}
 for n, (c, b) in sorted(BOX.items(), key=lambda q: q[1][1][5]):
@@ -463,6 +501,10 @@ s.append(f'<circle cx="{AY}" cy="{-AX}" r="{WIND_R}" fill="#f0a99a" fill-opacity
 s.append(f'<text x="{AY - 40}" y="{-AX + 50}">coil {2 * WIND_R:.0f}</text><text x="{AY - 40}" y="{-AX + 62}">glass {GLASS_X:.0f} x {GLASS_Y:.0f}</text>')
 for q in (drop_out, drop_mid):
     s.append(f'<circle cx="{q[1]}" cy="{-q[0]}" r="3" fill="#c00"/>')
+
+
+for q in (*THERMO.values(), CUTOFF):
+    s.append(rect(P(q), 'fill="#ffd400" stroke="#640"'))
 
 
 def arrow(x0, y0, x1, y1, t, tx, ty):

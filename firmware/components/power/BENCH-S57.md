@@ -268,7 +268,7 @@ Any trip also puts the controller in a fault state: power-cycle it before the ne
    pairs R10.1 / R12.1 and R18.1 / R20.1: driver dead time 340 to 600 ns on every edge, including the first and last. Then the
    gates themselves, at the transistor leads: no moment with both gates of a leg above 2 V.
 3. **Stops.** One 2000 ms session each, using the wired-out switches: open J4.10; `bench stop`; reset the controller over
-   USB; open the board fan 1 tach; open the board fan 3 tach (stops after 5 s, so it outlasts a session: hold it open before the start instead, which must be refused); open supply P's switch. Each must drop PERMIT and all four gates. Record the delays. If a session
+   USB; open the board fan 1 tach; open the board fan 3 tach; open the middle fan's + lead, which must read as fan 3 stopped (the fans stop it after 5 s, so it outlasts a session: hold it open before the start instead, which must be refused); open supply P's switch. Each must drop PERMIT and all four gates. Record the delays. If a session
    ends on its own time limit first, the case did not pass: write down that it takes longer than the session.
 4. **Trip delay.** During a session switch in the 47 kΩ from TP5 to TP27 (about 89 mV, past every limit). Scope TP5,
    BUS_FAULT, TP18 and a gate. This is the hardware path alone; the firmware does not see that signal. Then the same with one 100 ms

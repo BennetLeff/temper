@@ -14,7 +14,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | P2 | Capacitors for 28 A | **done on s59:** two groups of seven, soft start and wall-current sensor on one 290 x 226.5 mm board. The capacitor board and the wired soft start go |
 | P3 | Wall-current sensor | on s59, plugged into the controller's J14 with no controller change; the firmware reads it (P4). The air sensor that used J14 is dropped: it only fed the log. **Still to do:** compare the sensor with a wall meter on the first board |
 | P4 | Firmware: 15 A limit, 28 A ceiling, sensor input, and what happens if the sensor fails | **written and tested on the computer, not on hardware:** `one-board/README.md`. **Each raises a safety limit: the reviewer must agree.** The guided images start at 17.5 A; 28 A needs the sensor checked against a wall meter first |
-| P5 | Cooling at 28 A | **designed, all estimated:** five fans, with the coil's earthed shield as the board's roof, `enclosure/README.md`. For a 35 °C kitchen the board gets 26 to 41 W/m2K against 20 needed; the heatsink 0.38 °C/W against 0.44. A stopped middle board fan goes unnoticed and leaves 20 against 20. Measure the air first |
+| P5 | Cooling at 28 A | **designed, all estimated:** five fans, with the coil's earthed shield as the board's roof, `enclosure/README.md`. For a 35 °C kitchen the board gets 26 to 41 W/m2K against 20 needed; the heatsink 0.38 °C/W against 0.44. With one board fan stopped it is 20 against 20, so any of the three stopping now ends heating (`bench-cooker/fan_chain.py`, on paper). Measure the air first |
 | P6 | Lag limit from 45 to 30 degrees, which H2 needs | bench proof of clean switching first. **Relaxes a safety margin** |
 | P7 | Box for s59 | **redrawn again, stacked:** boards under the coil, 367 x 399 x 123 mm, turned round the board, `enclosure/layout.svg` |
 | P9 | Parity with a Control Freak | `PARITY.md` has the gaps and the order of work |
@@ -44,6 +44,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | R5 | The listed variable transformer reaches 130 V. Is that enough in place of the 132 V points? |
 | R6 | The remaining COMMISSIONING items that BENCH-S57 lists as not covered |
 | R10 | The soft start on the board: F3, R147 and the one-pole relay K1. The cutoffs only remove the 24 V, a K1 that welds shut goes unnoticed, and T2 is the insulation between the mains lead and low voltage. Acceptable? |
+| R12 | The two thermostats in series with the 110 °C cutoff reset themselves; their leads are tested to 2500 V to the body, 1500 V when hot. Acceptable, on an earthed heatsink and 21 mm from the coil? |
 | R11 | The coil's G11 former and its centre lead, up to about 445 V peak to the turns it crosses. Acceptable? |
 | R9 | BENCH-S57 step E blinds the current-direction protection with a stand-in signal, because it cannot pass with a dead bus. Acceptable for that step? |
 | R7 | **Loosened for the bench cooker:** START now also resets the power stage's interlock after power-up, so one press both arms and heats (it was BACK, then START). A held button still does nothing. Acceptable? |
@@ -62,7 +63,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | T7 | Read a live price for every line in `bench-cooker/parts.csv` that is still an estimate | The total |
 | T8 | Hard-to-get part: the 104GT-2 bead (marked obsolete at Mouser) | Cooker parts order |
 | T9 | Quote the G11 coil former; find a seller of 90 x 15 x 5 mm PC95 ferrite bars with a confirmed size | Cooking |
-| T14 | Choose the two thermostats in series with the thermal cutoff on J3 | First mains |
+| T14 | **Chosen:** 85 °C on the heatsink, 90 °C in the coil's air, a 2 A fuse and a surge limiter with them on J3 (`bench-cooker/README.md`, item 9). Still to do: read the limiter's curve and the 85 °C one's price | First mains |
 | T10 | Confirm the display's pin order against panel J3, and the 10-way cable pin 1 to pin 1 | Panel power-up |
 | T15 | s59 parts JLCPCB must buy in: T2, the 14 coil capacitors, D3 and D17; BR1, RV1 and the clips as before (`power-s59/ORDER.md`) | Power board order |
 | T12 | Clips F1A and F1B: the ear goes to the outer end of each (`power-s59/ORDER.md`). Littelfuse's sheet shows the ear but not which way it faces. Confirm in the preview | Power board order |
@@ -73,7 +74,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | # | Item |
 |---|---|
 | F1 | Done: `TEMPER_BENCH_COOKER`. Pan 130 °C as read, target 100 °C, coil 105 or 130 °C, heatsink 77 °C, fans at full speed. Model-tested only |
-| F2 | Done for board fans 1 and 3: a stopped fan cuts power. Not seen: the middle one (the other two suffice on paper), the heatsink and coil fans (their temperature limits stop heating), and any fan that only slows down (fans 1 and 3 fault below 6000 rpm of 9000) |
+| F2 | Done for all three board fans: a stopped fan cuts power, the middle one by way of K09 on fan 3's speed lead. Not seen: the heatsink and coil fans (their temperature limits stop heating), and any fan that only slows down (fans 1 and 3 fault below 6000 rpm of 9000) |
 | F3 | Trial changes for U18 to U25 are not merged |
 | F4 | Aluminium and copper pans: no detection at START. About 160 A if the hardware trip fails (`tank/tank_verify.txt`): the transistors would be lost. Never use one |
 | F6 | A big pot that takes over 45 minutes to heat (10 in the main build) ends in a latched thermal fault: 6 kg of water at 650 W does. Raising or replacing that limit is a safety change: `PARITY.md` Q7 |
@@ -93,6 +94,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | H15 | Insulation from the power board to the shield, with the lining in: test voltage to be set by the reviewer |
 | H16 | Cold start of the fans: three on J10 and two on J15 may draw several times their running current. Both supplies are 3 A parts and the adapter 4 A |
 | H18 | The coil's stray field through the shield's opening: up to 1.8 mT at the power board with no pan, about 45 mV in each cm2 of loop. Look at the current and voltage readings with the coil in place and again with it moved away |
+| H19 | Open each board fan's + lead in turn, with the board at low voltage: each must end heating within about 6 s. Then check the thermostats open with a hot-air gun before mains |
 | H17 | How open the printed louvres really are, and whether a flap closes on a stopped board fan |
 | H13 | Line noise in the current reading: up to 2 % per half cycle trips no extra pans on s59 in the model (`tank/noise_check.txt`) |
 | H4 | That the speeds of board fans 1 and 3 read correctly, and Sunon's PWM input at the controller's levels: its data sheet was not read |

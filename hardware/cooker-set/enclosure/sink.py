@@ -18,6 +18,17 @@ GAP = PITCH - TF
 A_FREE = (NF - 1) * GAP * HF
 DH = 2 * GAP * HF / (GAP + HF)
 
+FACE = np.zeros((LU, LV))                        # the last solution's face, for spot()
+
+
+def spot(x0, x1, z0, z1):
+    """Mean face temperature under a part at board x and height z (layout.py's frame: the heatsink starts at x -12, z 16)."""
+    return float(FACE[round(x0 + 12):round(x1 + 12), round(z0 - 16):round(z1 - 16)].mean())
+
+
+THERMOSTAT, CUTOFF = (-10, 8, 47, 56.2), (88.7, 99.7, 49.6, 53.6)   # layout.py checks that it uses the same places
+
+
 def h_channel(q):
     v = q / A_FREE; re = v * DH / NU
     gz = re * PR * DH / 0.133
@@ -89,6 +100,7 @@ def solve(q, t_in=40.0, plate=False, uneven=1.0, src_scale=1.0, verbose=True):
     T = spl.spsolve(A, b)
     tot = 60 * src_scale + 28.35 * src_scale
     out = {n: float(np.mean(T[c])) for n, c in cells.items()}
+    FACE[:] = T[:n_p].reshape(LU, LV)
     ntc = float(T[idx(90, 35)]); tmax = float(T[:n_p].max()); tmean = float(T[:n_p].mean())
     t_out = float(np.mean([T[aidx(LU - 1, j)] for j in range(NF - 1)]))
     if verbose:
@@ -122,4 +134,8 @@ if __name__ == "__main__":
     a, b = R["80", 0.006, 0.65], R["80", 0.006, 0.45]
     print("80 mm, +6 mm plate, grille 65 % open, a tenth less air")
     weak, *_ = solve(0.9 * a[0] * CFM, plate=0.006, uneven=0.8)
-    print(f"\ncfm = {a[0]:.0f}\nrth = {a[1]:.3f}\nrth_closed = {b[1]:.3f}\nrth_weak = {(max(weak.values()) - 40) / 88.35:.3f}\nntc_below = {b[2]:.1f}")
+    use = max(spot(*THERMOSTAT), spot(*CUTOFF))
+    print("80 mm, +6 mm plate, half the air: a failing fan")
+    bad, *_ = solve(0.5 * a[0] * CFM, plate=0.006, uneven=0.8)
+    print(f"  thermostat's place {spot(*THERMOSTAT):.1f}, cutoff's {spot(*CUTOFF):.1f}")
+    print(f"\ncfm = {a[0]:.0f}\nrth = {a[1]:.3f}\nrth_closed = {b[1]:.3f}\nrth_weak = {(max(weak.values()) - 40) / 88.35:.3f}\nntc_below = {b[2]:.1f}\ncut_use = {use:.1f}\ncut_below = {max(bad.values()) - min(spot(*THERMOSTAT), spot(*CUTOFF)):.1f}")

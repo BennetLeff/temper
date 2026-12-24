@@ -82,6 +82,9 @@ for m in 'controller J13 is' 'power J16 has no row' 'controller J4 lead .* is sh
   grep -q "$m" "$t/broken" || { echo "check_cooker.py did not report: $m"; exit 1; }
 done
 python3 -I bench-cooker/factory_br1.py | cmp - bench-cooker/br1.txt
+python3 -I bench-cooker/fan_chain.py > "$t/fan" || { cat "$t/fan"; exit 1; }
+if python3 -I bench-cooker/fan_chain.py --break > /dev/null; then echo "fan_chain.py missed a wrong resistor"; exit 1; fi
+echo "PASS middle fan's stop detector"
 python3 -I test_bringup.py
 echo "PASS bench cooker wiring and parts totals"
 
