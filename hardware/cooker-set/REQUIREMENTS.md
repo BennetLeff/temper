@@ -9,7 +9,7 @@ A design that misses one is **not finished**; nobody lowers a number here to mak
 | H2 | **1200 W or more with every suitable pan** | Any flat pan a magnet holds firmly, base 180 mm or more | **Not quite, on paper:** 98 to 99 % of pans |
 | H3 | **Order, assemble, turn on** | Boards arrive from JLCPCB with all their parts fitted; what is left is bought parts, wiring and hand tools | Designed, not built |
 | H4 | **We wind the coil ourselves**, on our own jig | `coil` | Coil and jig designed, turn count settled. Not wound |
-| H5 | **It has its own box and glass** | `enclosure` | Designed for 28 A and this board: 399 x 462 x 123 mm. Not built |
+| H5 | **It has its own box and glass** | `enclosure` | Designed for 28 A and this board: 407 x 474 x 123 mm over the deck. Not built |
 | H6 | **Parity or near parity with a Breville Control Freak** | `PARITY.md`, row by row against its published figures | Power, size, timer and probe control near, on paper. Temperature range, sprung sensor, noise and spill protection are not |
 
 Owner's words, 2026-12-23: H1 and H2, "minimum 1200 w to match a realistic induction cooker, ideally 1800 w", then "these are hard requirements" about the 1800 W changes.

@@ -63,11 +63,11 @@ The former stands on the enclosure's G10 plate, whose 111 holes of 3 mm blow at 
 - **The air can leave.** Each gap between two spokes is a closed pocket, so the air must go up between the turns: about 99 cm² of gaps against 7.8 cm² of jets.
   About 30 cm² of that is the open ring between the sections, so some air will slip out there without cooling much.
 - **Keep it so:** glue only at the combs, never across the space between spokes. Tape left between turns blocks air; remove it.
-- This checks the openings only. The temperature is the enclosure's estimate, 90 to 118 °C at 28 A, not checked here.
+- This checks the openings only. The temperature is the enclosure's estimate, 97 to 124 °C at 28 A, not checked here.
 
 ## Not settled
 
-1. **Coil temperature at 28 A (143 W) is only the enclosure's estimate,** 90 to 118 °C. Start at 17.5 A with a thermocouple on the winding.
+1. **Coil temperature at 28 A (143 W) is only the enclosure's estimate,** 97 to 124 °C. Start at 17.5 A with a thermocouple on the winding.
 2. **The 41.5 µH pan limit was derived for 0.50 µF.** The same rule at 0.375 µF asks for 55 µH, and this coil should read about 50.
    The evidence that it still works is the firmware-loop run in `../tank/loop_check.txt`, not that rule. The specification needs re-deriving.
 3. **Insulation of the centre lead:** up to about 445 V peak to the turns it crosses. The reviewer must accept the sleeve. The coil's sensor also touches a live part.

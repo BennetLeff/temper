@@ -37,7 +37,7 @@ FAR = {("controller", "J1"): (118, 146 + 119), ("controller", "J2"): (78, -8), (
        ("controller", "J14"): ("power", "J16"), ("power", "J16"): ("controller", "J14"), ("controller", "J10"): (-49, 95), ("power", "J3"): (300, 146),   # by way of the heatsink
        ("power", "J6"): STUD, ("power", "J17"): STUD, ("power", "J1"): (245, -40), ("controller", "J4"): ("power", "J4"), ("controller", "J7"): ("panel", "J7"),
        ("panel", "J8"): ("tab", "J9")}
-COIL_LEADS = {"J2": 300.0, "J5": 430.0}        # developed lengths, ../enclosure/layout.py section 6
+COIL_LEADS = {"J2": 220.0, "J5": 270.0}        # developed lengths, ../enclosure/layout.py section 6
 
 # ---- wiring against the boards
 parts = {}
@@ -101,11 +101,11 @@ if not {"BR1", "RV1"} <= set(placed):
     bad.append("order: BR1 or RV1 has no position")
 
 # ---- adapter load, 12 V loads through 85 % efficient converters
-load = 0.26 * 15 + 2.52 * 12 / 0.85 + 0.33 * 12 / 0.85
+load = 0.26 * 15 + 1.89 * 12 / 0.85 + 1.23 * 12 / 0.85
 
 out = ["Bench cooker check. Prices are dated reads and estimates in USD, before tax and shipping.", ""]
 out.append(f"Wiring: {len(wires)} connectors, {pins} contacts match the four boards.")
-out.append(f"15 V adapter: worst load {load:.0f} W of 60 W, with the three board fans and the heatsink fan at 2.52 A together (J10 was laid out for a 2.70 A blower) and the coil fan at 0.33 A.")
+out.append(f"15 V adapter: worst load {load:.0f} W of 60 W, with the three board fans at 1.89 A on J10, and the heatsink and coil fans at 1.23 A on J15.")
 out.append("")
 total = {}
 for p in parts.values():

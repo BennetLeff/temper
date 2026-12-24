@@ -6,32 +6,34 @@
 
 ## Decision
 
-**Stacked: the boards go under the coil.** 399 x 462 mm and 123 mm tall with its feet. The Control Freak it is measured against is 350 x 470 x 110.
-A fresh reviewer found the first stacked version short of air and insulation; this is the redrawn one.
+**Stacked: the boards go under the coil.** 399 x 466 mm at the walls, 407 x 474 mm over the deck, and 123 mm tall with its feet. The Control Freak it is measured against is 350 x 470 x 110.
+Two fresh reviews found faults in the first two stacked versions (air, insulation, heatsink, service); this is the third drawing.
 
 | From the bottom | Made of | Why |
 |---|---|---|
 | Base | 3.2 mm G10, nylon screws; seven windows with G10 covers | live leads end 7 mm above it, so no metal there. The windows are `BENCH-S57.md`'s |
 | Boards | power board at the back, controller in front of it | |
-| Lining | 1.5 mm polycarbonate, one piece, 16 mm wider than the shield all round | insulates the shield from the live parts and guides the board's air |
+| Lining | 1.5 mm polycarbonate, one piece, 16 mm wider than the shield, cut out only for the heatsink and its fan | insulates the shield from the live parts and guides the board's air |
 | **Shield** | 1.5 mm aluminium, earthed | keeps the coil's field off the boards |
 | Air space, 18 mm | closed all round | the coil fan fills it; the air leaves up through the jet plate |
 | Jet plate, coil, glass | G10, then as below | |
 | Deck round the glass | fibre-cement board, sealed, with a 3 mm rail round its edge | hot pans hang over it. No metal: it is close to the winding |
 | Walls | 4.7 mm polycarbonate | |
 
-**The shield and lining stay on the box. The top (glass, deck, coil, jet plate) lifts off by itself.** Order: unplug the sensors, lift the top on its slack leads (300 and 430 mm; 210 and 270 are needed)
-and stand it beside the box, take the G10 covers off the lead opening and the J5 hole, then undo J2 and J5 with a screwdriver through them. When it is back, clip the slack under the jet plate with nylon, never on the shield.
+**The coil's two terminals come up to the lining on brass posts,** through snug holes with silicone washers. So nothing is done blind, and no screw can fall on the live board.
+To open it: unplug the three in-line sensor plugs at the front edge, raise the top 100 mm, undo the two screws on the posts, take the top away. The lining and shield then lift off as one tray, once the shield's earth wire is unplugged.
+**The leads are live at up to about 850 V peak and pass over the earthed shield's opening.** They are cut to 220 and 270 mm, sleeved for 1.5 kV or more, and clipped to the jet plate with nylon. A 1.6 mm G10 cover closes the opening round the posts.
 
 **Why the shield is safe for the coil** (`stack_field.txt`, the coil study's own solver, 20 s): 21 mm under the ferrite it leaves 84.9 µH, against the 84.6 µH the coil was designed for; as small as its shortest side, 85.4.
 With the heatsink taken as a full ring of metal at 145 mm, the worst is 82.1 µH; it really covers a seventh. The shield takes 2 W with a pan on and up to 11 W without.
 The field under it is 0.16 mT at most, and 0.48 mT below its nearest edge.
 
-- **Both coil leads go through one opening.** In separate holes the metal between them would heat.
-- **Not solved:** the opening, the J5 and fan holes, the corner cut out for the heatsink, and how much the board's current sensor T1 picks up. Check T1 against a clamp meter with the coil in place.
+- **Both posts pass through one opening,** 110 x 115 mm. In separate holes the metal between them would heat.
+- **Not solved:** the opening, the fan hole, the corner cut out for the heatsink, and how much the board's current sensor T1 picks up. Check T1 against a clamp meter with the coil in place.
 
-**Spills.** The deck holds about 0.7 litre behind its rail: 0.15 in the glass recess, the rest above. Past that it runs off one notch at the front, between panel and knob, where the wall has no openings.
-Side and rear grilles are louvres facing down. The coil's air outlet starts 3 mm above the jet plate, and the lead opening and coil fan hole have 10 mm collars. **This is a design, not a tested rating.**
+**Spills.** The deck holds about 0.7 litre behind its 3 mm rail **only when level**; half a degree of tilt puts it over the low side. So the deck stands 4 mm proud of the walls with a drip groove underneath, and the side grilles are louvres facing down.
+An overflow notch at the front, between panel and knob, is where it should run first. Water that gets past the glass falls through the jet plate onto the shield, which drains at its front right corner through a tube to the base.
+The posts have washers, the fan hole a 10 mm collar, the display a glued window. **This is a design, not a tested rating:** do the pour test before power, level and tilted 1 degree to each side.
 
 ## Glass to order
 
@@ -66,16 +68,20 @@ Cooling is designed for 28 A in the coil. **All of it is estimated.** The parts 
 |---|---|---|---|
 | Coil, 143 W | Sunon GF80251B1 through a G10 jet plate, 111 holes of 3 mm (`jet_plate.svg`, print at 1:1) | 97 °C, or 124 °C if the jets are 40 % weaker | 130 °C |
 | Power board | three Delta PFB0612EHE-F00 side by side, wholly under the lining: 30 CFM through the 10 mm gap underneath, 69 CFM over the board | 26 to 41 W/m²K in air near 41 °C | 20 (`../heat-1800/result.txt`) |
-| Heatsink | a fourth one, along the fins | about 0.40 °C/W. The same sums give 0.19 for the old heatsink where its maker states 0.12, so they read high | 0.40 °C/W |
+| Heatsink | an 80 mm Delta FFB0812EHE-F00, along the fins | 0.40 °C/W under the hottest device (`sink.txt`) | 0.45 °C/W |
 
-These are for a 35 °C kitchen; the version before used 30.
+These are for a 35 °C kitchen (40 °C at the heatsink), with fans taken at 70 % of their catalogue line.
 
-- **[Delta PFB0612EHE-F00](https://www.digikey.com/en/products/detail/delta-electronics/PFB0612EHE-F00/5799813):** 50.4 CFM, 300 Pa, 0.63 A, 54 dBA, $25.40, 1,950 in stock (read 2026-12-23). **Four of them are loud:** roughly 60 dBA together.
-- **One board fan can stop** and the other two still give 21 where 20 is needed, if no air is lost back through the dead one. The outer two have their speed read; the middle one does not.
-- **Heatsink:** the 6 in version of the present one, cut to 77 x 133 mm so its fins lie along the air. Its face is unchanged, its end brackets are not: they need a new drawing.
+- **The heatsink limit is 0.45, not the 0.40 used before.** 0.40 was the figure for a 75 °C face. 0.45 is an 80 °C face, where the transistors reach 122 °C against an aim of 125 (`../one-board/cooling.txt`). With its grille only 45 % open it reaches 0.44.
+- **An earlier sum claimed 0.40 with a smaller fan and no plate. It was wrong:** it left out how poorly heat spreads up a 5.6 mm base. That would have been about 0.49. `sink.py` is the reviewer's own model.
+- **Heatsink parts:** the 6 in version of the present one, cut to 77 x 133 mm, plus a 6 mm aluminium plate. The devices bolt to the plate, because tapped holes would break into fins, which stand 7.9 mm apart. Its drawing and brackets are still to be made.
+- **Its sensor reads about 5 °C low,** so the 80 °C stop acts at about 85 °C, where the transistors are near 128 °C.
+- **[Delta PFB0612EHE-F00](https://www.digikey.com/en/products/detail/delta-electronics/PFB0612EHE-F00/5799813)** for the board: 50.4 CFM, 300 Pa, 0.63 A, 54 dBA, $25.40, 1,950 in stock (read 2026-12-23). **Together the fans are loud:** near 60 dBA.
+- **If one board fan stops,** the other two give 21 where 20 is needed, but only if a flap closes behind it. The outer two have their speed read and must keep above 6000 rpm. **The middle one's stop goes unnoticed:** look at it at every start.
+- **The grilles must be 65 % open.** At 45 % the board still gets 24 with every fan running, and not enough with one stopped. Measure the printed louvre before making all of them.
 - **The jet plate is not optional,** and neither is the strong coil fan.
-- **The gap under the board is exactly 10 mm.** Less chokes it, more slows the air. Guides lead the fans' air to the board's edge; a partition closes the front, one separates the heatsink's duct from the board, and one its outlet from the board's.
-- **Keep the grilles 65 % open.** Nothing may stand within 50 mm of the left, right or rear walls, nor under the box: the coil fan breathes from below.
+- **The gap under the board is exactly 10 mm.** Guides lead the fans' air to the board's edge; a partition closes the front, one separates the heatsink's duct from the board, and one its outlet from the board's.
+- Nothing may stand within 50 mm of the left, right or rear walls, nor under the box: the coil fan breathes from below.
 
 ## Build order
 
@@ -84,7 +90,7 @@ These are for a 35 °C kitchen; the version before used 30.
 3. Drill the jet plate. Fit the coil with nylon screws; seal the lead and sensor holes.
 4. Set the seat with a 13 mm gauge from jet plate to glass. Check the mica does not touch the centre lead.
 5. Fit boards, partitions, fans, lining and shield in the base. Earth the heatsink and the shield, each on its own wire.
-6. Before power: load the glass with 15 kg, pour 1 litre over it and look for water inside, try every slot with a 3 mm rod, then do the earth and insulation tests, including power board to shield.
+6. Before power: load the glass with 15 kg, pour 1 litre over it and look for water inside, try every slot with a 3 mm rod, lock each fan in turn, then do the earth and insulation tests, including power board to shield.
 7. `BENCH-S57.md` with the top off, then the review, then mains.
 
 ## Not verified

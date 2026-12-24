@@ -1,25 +1,25 @@
 board,ref,nets,far_end,mate,parts,length_mm
 power,J1,1=ac_l_in 2=ac_n_in,"box inlet: the live lead goes through T2's hole, then into pin 1; neutral straight to pin 2; each in its own insulating sleeve and tied down",screw terminal with ferrules,C22 K05,350
-power,J2,1=coil_out,coil outer lead,M4 ring lug,W01 W05,300
-power,J3,1=l_filt 2=tco_l,thermal cutoff and the two thermostats in series; one end to each contact,VHR-3N centre empty; label TCO,C07 C18 C22 K04 K05,1300
+power,J2,1=coil_out,"coil outer lead, by way of a brass post (B01) that stands on J2 and ends 3 mm above the lining; screw it on with the post held by a spanner",M4 ring lug,W01 W05 B01,220
+power,J3,1=l_filt 2=tco_l,thermal cutoff and the two thermostats in series; one end to each contact; runs under the lining along the board's rear edge to the heatsink; the branch to the coil's air outlet goes up through a bushed notch in the lining's right rear corner,VHR-3N centre empty; label TCO,C07 C18 C22 K04 K05,1300
 power,J4,1=bias_good_j4 2=selv_gnd 3=v3v3 4=selv_gnd 5=pwm_ha 6=pwm_la 7=pwm_hb 8=pwm_lb 9=permit 10=bus_fault 11=vbus_p 12=vbus_n 13=ct_zc 14=ct_mon 15=selv_gnd 16=line_zc,controller J4 pin to pin,43025-1600,C19,350
-power,J5,1=coil_ret,coil centre lead,M4 ring lug,W01 W05,430
-power,J6,1=pe 2=pe,PE stud: the low-voltage side's earth,screw terminal with ferrule,C22,520
+power,J5,1=coil_ret,"coil centre lead, by way of a brass post (B01) on J5, as J2",M4 ring lug,W01 W05 B01,270
+power,J6,1=pe 2=pe,PE stud: the low-voltage side's earth,screw terminal with ferrule,C22,600
 power,J16,1=wall_sense 2=wall_gnd,controller J14 pin to pin; twisted; clipped along the right-hand wall under the shield; never over the shield,PHR-2; label WALL,C18 C22,650
 power,J17,1=pe_f 2=pe_f,PE stud: the mains filter's earth; its own wire,screw terminal with ferrule,C22,250
 power,F1,1=ac_l_in 2=l_sw,20 A bench fuse in clips,01250003H,P03,0
-controller,J1,1=COIL_SENSE 2=selv_gnd,coil sensor,XHP-2; label COIL,C16 C17 C18 C22,500
+controller,J1,1=COIL_SENSE 2=selv_gnd,coil sensor; with an in-line plug above the shield at its front edge,XHP-2; label COIL,C16 C17 C18 C22 B02,600
 controller,J2,1=HS_SENSE 2=selv_gnd,heatsink sensor,XHP-2; label HEATSINK,C08 C18 C22,500
-controller,J3,1=rtd_force_p 2=rtd_sense_p_ext 3=rtd_sense_n_ext 4=rtd_force_n,Pt100: 1 and 2 to one end; 3 and 4 to the other,XHP-4; label PAN,C15 C18 C22,500
+controller,J3,1=rtd_force_p 2=rtd_sense_p_ext 3=rtd_sense_n_ext 4=rtd_force_n,Pt100: 1 and 2 to one end; 3 and 4 to the other; with a 4-way in-line plug above the shield at its front edge,XHP-4; label PAN,C15 C18 C22 B02,600
 controller,J4,1=bias_good_j4 2=selv_gnd 3=v3v3 4=selv_gnd 5=pwm_ha 6=pwm_la 7=pwm_hb 8=pwm_lb 9=permit 10=bus_fault 11=vbus_p 12=vbus_n 13=ct_zc 14=ct_mon 15=selv_gnd 16=line_zc,power J4 pin to pin,43025-1600,C19,350
 controller,J7,1=V5_UI 2=v3v3 3=selv_gnd 4=J7_SCK 5=selv_gnd 6=J7_MOSI 7=J7_MISO 8=selv_gnd 9=J7_CS_OLED_N 10=J7_DC 11=selv_gnd 12=J7_CS_EXP_N,panel J7 pin to pin,XHP-12,C32,300
 controller,J9,1=rtd2_force_p 2=rtd2_sense_p_ext 3=rtd2_sense_n_ext 4=rtd2_force_n,EMPTY: food probe later; never plug J3's lead here,none,,0
-controller,J10,1=V_BLOWER 2=selv_gnd 3=J10_FG,board fan 1: 1 to its + lead; 2 to its - lead; 3 to its speed lead. The + and - of board fans 2 and 3 and of the heatsink fan join contacts 1 and 2 at a splice (2.52 A in all). Speed wires: fan 3's goes to J15; fan 2's and the heatsink fan's are cut back. Check the colours on Delta's sheet,XHP-3,C11 C12 C18 C22,400
+controller,J10,1=V_BLOWER 2=selv_gnd 3=J10_FG,"the three board fans, 1.89 A in all, 22 AWG to a splice: + leads to 1, - leads to 2. Contact 3 takes board fan 1's speed lead. Fan 2's is cut back. Check the colours on Delta's sheet",XHP-3,C11 C12 C18 C22,400
 controller,J11,1=v3v3 2=MCU_EN 3=I2C_SCL_BOOT 4=UART0_TX 5=selv_gnd 6=USB_DN 7=USB_DP 8=selv_gnd 9=p9 10=p10,programming lead through the USB isolator,TC2050-IDC-NL,T05,0
-controller,J12,1=RIM_SENSE 2=selv_gnd 3=selv_gnd,rim sensor on 1 and 2; 3 empty,XHP-3,C16 C18 C22,500
+controller,J12,1=RIM_SENSE 2=selv_gnd 3=selv_gnd,rim sensor on 1 and 2; 3 empty; with an in-line plug above the shield at its front edge,XHP-3,C16 C18 C22 B02,600
 controller,J13,1=V15_BLW 2=selv_gnd,adapter jack: 1 is the +15 V centre pin,VHR-2N,C13 C31 C18 C22,300
 controller,J14,1=bay_node 2=selv_gnd,power J16 pin to pin: the wall-current sensor; twisted; clipped along the right-hand wall under the shield; never over the shield,PHR-2; label WALL,C18 C22,650
-controller,J15,1=selv_gnd 2=V12_FAN2 3=J15_FG 4=J15_PWM 5=selv_gnd,coil fan: 1 return; 2 +12 V; 4 PWM. Contact 3 takes the speed lead of BOARD FAN 3; not the coil fan's: its temperature sensor watches it,XHP-5,C18 C22 C33,350
+controller,J15,1=selv_gnd 2=V12_FAN2 3=J15_FG 4=J15_PWM 5=selv_gnd,"coil fan and heatsink fan, 1.23 A in all, 22 AWG to a splice: 1 return; 2 +12 V; 4 the coil fan's PWM. Contact 3 takes the speed lead of BOARD FAN 3. The speed leads of these two fans are cut back: temperature limits watch them",XHP-5,C18 C22 C33,350
 panel,J3,1=GND 2=V3V3 3=p3 4=J7_DC 5=GND 6=GND 7=J7_SCK 8=J7_MOSI 9=p9 10=GND 11=GND 12=GND 13=GND 14=GND 15=p15 16=OLED_RES_N 17=J7_CS_OLED_N 18=p18 19=GND 20=GND,display module,header,P07,0
 panel,J7,1=V5_UI 2=V3V3 3=GND 4=J7_SCK 5=GND 6=J7_MOSI 7=J7_MISO 8=GND 9=J7_CS_OLED_N 10=J7_DC 11=GND 12=J7_CS_EXP_N,controller J7 pin to pin,XHP-12,C32,300
 panel,J8,1=CS_TMAG_N 2=GND 3=J7_SCK 4=GND 5=J7_MOSI 6=GND 7=MISO_LOCAL 8=GND 9=GP4_TMAG_ALERT 10=V3V3,tab J9 pin to pin,SHR-10V-S-B,C20,200

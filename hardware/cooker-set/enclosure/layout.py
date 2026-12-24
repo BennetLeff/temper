@@ -38,33 +38,37 @@ GAP_MAX = 3.0                              # grille slot width
 
 SHIELD = (-28, 295, -20, 294, 63.5, 65)    # 1.5 mm aluminium, earthed; notched for the heatsink
 LINING = (-45, 311, -37, 311, 62, 63.5)    # 1.5 mm polycarbonate under it, one piece, wider than the metal: insulation and the board's roof
-SLOT = (158, 256, 136, 188)                # opening in the metal for BOTH coil leads, over J2: separate holes would heat up
-ACCESS = (232, 109, 16)                    # and a hole over J5. Both have G10 covers; the lining has holes only for the leads and the two screwdrivers
+SLOT = (148, 258, 83, 198)                 # one opening in the metal over J2 and J5: in separate holes the metal between would heat up
+PILLARS = {"J2": (174, 171.2), "J5": (232, 109)}     # brass posts carry both terminals up through the lining
+PILLAR_R, HOLE_R = 4.0, 4.5                # 8 mm hexagon across flats is 9.2 across corners: turned round where it passes the lining
+NOTCH = ((-45, -29, -37, 20), (-29, 124, -37, 3))    # cut out of the lining for the heatsink's fan and the heatsink, no more
+SNOTCH = (-28, 135, -20, 14)               # cut out of the metal: it stands 11 back from the lining's edge there
+FAN_HOLE = (260, 243, 30)                  # the coil fan blows up through this hole in shield and lining
 ROT = 90                                   # the coil's lead holes face the right-hand wall
 BOX = {                                    # class: tank, mains, selv, earth
     "power board": ("tank", (0, 290, 0, 190, 10, 57)),
     "board back": ("mains", (130, 290, -36.5, 0, 10, 45)),
-    "heatsink": ("earth", (-12, 121, -58, 1.6, 16, 93)),
-    "board fan 1": ("selv", (-68, -30, 3, 63, 1.5, 61.5)),
-    "board fan 2": ("selv", (-68, -30, 65, 125, 1.5, 61.5)),
-    "board fan 3": ("selv", (-68, -30, 127, 187, 1.5, 61.5)),
-    "heatsink fan": ("selv", (-68, -30, -59, 1, 24, 84)),
+    "heatsink": ("earth", (-12, 121, -64, 1.6, 16, 93)),
+    "board fan 1": ("selv", (-68, -30, 20, 80, 1.5, 61.5)),
+    "board fan 2": ("selv", (-68, -30, 82, 142, 1.5, 61.5)),
+    "board fan 3": ("selv", (-68, -30, 144, 204, 1.5, 61.5)),
+    "heatsink fan": ("selv", (-68, -30, -62, 18, 14, 94)),
     "controller": ("selv", (-55, 151, 195, 271, 10, 40) if BREAK else (-55, 151, 212, 288, 10, 40)),
     "panel": ("selv", (5, 175, 300, 381, 66, 101)),
     "knob tab": ("selv", (238, 302, 320, 352, 80, 100)),
     "coil fan": ("selv", (223, 303, 208, 288, 35, 60)),
 }
 COIL = (AX - WIND_R, AX + WIND_R, AY - WIND_R, AY + WIND_R, PLATE, LEAD_TOP)
-IN = (-78, 312, -66, 387, 0, 99)           # inside of the walls, up to the deck
+IN = (-78, 312, -70, 387, 0, 99)           # inside of the walls, up to the deck
 BASE, FEET, RAIL = 3.2, 12.0, 3.0          # G10 base: no metal under the live board; rail round the deck keeps spills off the grilles
 WALL = 4.7                                 # polycarbonate
 GAP, ROOF = 0.010, 0.050                   # m: under the board; from the board to its roof
 PLENUM = PLATE - 3.2 - SHIELD[5]           # air space between shield and jet plate
 SILL = 3.0                                 # the coil's air outlet starts this far above the jet plate: a spill stops there
-INLET = (215, 275, -66, -32, 67, 95)       # mains inlet in the rear wall, above the board outlet; its depth is a guess
+INLET = (215, 275, -70, -36, 67, 95)       # mains inlet in the rear wall, above the board outlet; its depth is a guess
 GRILLES = {                                # name: plane point box
-    "left grille (board fans in)": (IN[0], IN[0], 3, 187, 3, 80),
-    "left grille (heatsink fan in)": (IN[0], IN[0], -64, 1, 14, 94),
+    "left grille (board fans in)": (IN[0], IN[0], 20, 204, 3, 80),
+    "left grille (heatsink fan in)": (IN[0], IN[0], -62, 18, 14, 94),
     "rear grille (heatsink out)": (125, 200, IN[2], IN[2], 10, 95),
     "right grille (board out)": (IN[1], IN[1], -36, 190, 3, 60),
     "rear grille (board out)": (210, 305, IN[2], IN[2], 3, 60),
@@ -135,8 +139,11 @@ edge = min(AX - SHIELD[0], SHIELD[1] - AX, SHIELD[3] - AY, AY - SHIELD[2])
 check(edge >= F["small_r"], f"shield reaches {edge:.0f} or more from the axis on every side; {F['small_r']:.0f} was solved too: {F['L_small']:.1f} uH, {F['W_small']:.0f} W in it with no pan")
 for n, least in (("panel", 150), ("knob tab", 190)):
     check(axis_gap(BOX[n][1]) >= least, f"{n}: {axis_gap(BOX[n][1]):.0f} from the axis, own rule {least}")
-FANC = (263, 248)
-check(math.dist(FANC, (AX, AY)) - 38 >= WIND_R + 10, f"coil fan's hole in the shield starts {math.dist(FANC, (AX, AY)) - 38:.0f} from the axis, outside the winding")
+FANC = FAN_HOLE[:2]
+fit = min(SHIELD[1] - FANC[0], SHIELD[3] - FANC[1], FANC[0] - SHIELD[0]) - FAN_HOLE[2]
+cf = BOX["coil fan"][1]
+check(fit >= 0 and cf[0] + 5 <= FANC[0] - FAN_HOLE[2] and FANC[0] + FAN_HOLE[2] <= cf[1], f"coil fan's hole lies inside the shield ({fit:.0f} to its edge) and over the fan")
+check(math.dist(FANC, (AX, AY)) - FAN_HOLE[2] >= WIND_R + 10, f"coil fan's hole in the shield starts {math.dist(FANC, (AX, AY)) - FAN_HOLE[2]:.0f} from the axis, outside the winding")
 print(f"  -- stray field with no pan: {F['mT_board']:.2f} mT at most well under the shield, {F['mT_edge']:.2f} mT under its nearest edge, {F['mT_knob']:.2f} mT at the knob sensor; its magnet gives tens of mT")
 
 # ---------------------------------------------------------------- 4. separation
@@ -147,15 +154,12 @@ hot["coil"] = ("tank", COIL)
 for n, (cls, b) in hot.items():
     near = min(((gap(b, o), m) for m, (c, o) in BOX.items() if c == "selv"))
     check(near[0] >= NEED[cls], f"{n} to {near[1]} (low voltage): {near[0]:.0f}, need {NEED[cls]:.1f}")
-    if n not in ("coil", "power board"):
+    if n != "power board":                                            # its transistors sit on the heatsink; the pad and the board's own gaps cover it
         d = gap(b, BOX["heatsink"][1])
         check(d >= NEED[cls], f"{n} to the earthed heatsink: {d:.0f}, need {NEED[cls]:.1f}")
     g = min((gap(b, o), m) for m, o in GRILLES.items())
     check(g[0] >= 20, f"{n} to {g[1]}: {g[0]:.0f} behind {GAP_MAX:.0f} mm slots, need 20 (own rule)")
-    if n != "board back":
-        d = PLATE - SHIELD[5] if n == "coil" else 0
-        if d:
-            check(d >= NEED["tank"], f"coil's ferrite to the earthed shield: {d:.0f}, need {NEED['tank']:.1f}")
+check(PLATE - SHIELD[5] >= NEED["tank"], f"coil's ferrite to the earthed shield: {PLATE - SHIELD[5]:.0f}, need {NEED['tank']:.1f}")
 m = min(min(b[0] - IN[0], IN[1] - b[1], b[2] - IN[2], IN[3] - b[3], IN[5] - b[5]) for n, (c, b) in hot.items() if n != "coil")
 check(m >= 5, f"live parts to the inside of the plastic walls: {m:.0f}, need 5 (own rule: a pushed-in wall must not touch)")
 for what, box in (("shield", SHIELD), ("heatsink", BOX["heatsink"][1])):
@@ -169,26 +173,28 @@ for f in pcbnew.LoadBoard(BOARD).GetFootprints():
         q = f.GetBoundingBox(False)
         TANK.append((f.GetReference(), q.GetLeft() / 1e6, q.GetRight() / 1e6, q.GetTop() / 1e6, q.GetBottom() / 1e6))
 UP = LINING[4] - BOX["power board"][1][5]                             # every part taken as tall as the board's 47 mm allowance
-DRIVER = 5.0                                                          # lining holes over the J2 and J5 screws, radius
-HOLES = [(drop, 6.0) for drop in ((AX - y, AY - x) for x, y in (C["lead_exits"][k]["xy"] for k in ("outer_lead_J2", "centre_lead_J5")))]
-HOLES += [((174, 171.2), DRIVER), (ACCESS[:2], DRIVER)]
+def out_of(t, box):
+    return t[2] <= box[0] or t[1] >= box[1] or t[4] <= box[2] or t[3] >= box[3]
 
 
-def to_metal(pt):
-    """From a hole in the lining to the nearest bare edge of the metal, in plan."""
-    x, y = pt
-    if SLOT[0] < x < SLOT[1] and SLOT[2] < y < SLOT[3]:
-        return min(x - SLOT[0], SLOT[1] - x, y - SLOT[2], SLOT[3] - y)
-    return ACCESS[2] - math.dist(pt, ACCESS[:2])
-
-
+bare = [t[0] for t in TANK if any(not out_of(t, n) for n in NOTCH)]
 lap = min(SHIELD[0] - LINING[0], LINING[1] - SHIELD[1], SHIELD[2] - LINING[2], LINING[3] - SHIELD[3])
 over = lambda t: max(LINING[0] - t[1], t[2] - LINING[1], LINING[2] - t[3], t[4] - LINING[3])
-check(all(over(t) < 0 for t in TANK), f"the lining covers all {len(TANK)} parts at tank or bridge voltage")
+check(all(over(t) < 0 for t in TANK), f"the lining's outline covers all {len(TANK)} parts at tank or bridge voltage")
+back = min(SNOTCH[1] - NOTCH[1][1], SNOTCH[3] - NOTCH[1][3])
+check(back + UP + 1.5 >= NEED["tank"], f"round the lining's edge at the heatsink to the metal: {back + UP + 1.5:.1f}, need {NEED['tank']:.1f}. Partly under that edge: {', '.join(bare) or 'none'}")
+for n, b in (("heatsink", BOX["heatsink"][1]), ("heatsink fan", BOX["heatsink fan"][1])):
+    k = NOTCH[0] if n == "heatsink fan" else NOTCH[1]
+    check(b[1] <= k[1] and b[3] <= k[3], f"the {n} fits its cut-out in the lining")
+hf = BOX["heatsink fan"][1]
+d = min((math.hypot(max(hf[0] - t[2], t[1] - hf[1], 0), max(hf[2] - t[4], t[3] - hf[3], 0)), t[0]) for t in TANK)
+check(d[0] >= NEED["tank"], f"nearest part at bridge or tank voltage to the heatsink fan: {d[1]}, {d[0]:.0f}, need {NEED['tank']:.1f}")
 check(lap + UP + 1.5 >= NEED["tank"], f"round the lining's edge to the metal: {lap + UP + 1.5:.1f} of air, need {NEED['tank']:.1f}")
-for q, rad in HOLES:
-    d = to_metal(q) - rad + UP + 1.5
-    check(d >= NEED["tank"], f"up through the lining's hole at ({q[0]:.0f}, {q[1]:.0f}) to the metal: {d:.1f} of air, need {NEED['tank']:.1f}")
+for n, (x, y) in PILLARS.items():                                      # the post itself is live: to bare metal on the shield's level
+    d = min(x - SLOT[0], SLOT[1] - x, y - SLOT[2], SLOT[3] - y) - PILLAR_R - 5       # 5: the ring lug on top
+    check(d >= NEED["tank"], f"{n}'s post and lug to the shield's edge: {d:.1f}, need {NEED['tank']:.1f}")
+near = min((math.hypot(max(t[1] - FANC[0], FANC[0] - t[2], 0), max(t[3] - FANC[1], FANC[1] - t[4], 0)) - FAN_HOLE[2], t[0]) for t in TANK)
+check(near[0] >= NEED["tank"], f"nearest tank part to the coil fan's hole: {near[1]}, {near[0]:.0f}, need {NEED['tank']:.1f}")
 print("  -- under the board: 7 of air, then the 3.2 G10 base; nothing metal is there")
 print("  -- the power board's own low-voltage area (front left) counts as live here; inside the board its design rules check it")
 
@@ -218,13 +224,15 @@ print("6. Coil leads (straight distance x 1.3, plus rises)")
 BARE = 1.8 + NEED["tank"]
 LEAD_HOLES = [C["lead_exits"][k]["xy"] for k in ("outer_lead_J2", "centre_lead_J5")]
 drop_out, drop_mid = ((AX - y, AY - x) for x, y in LEAD_HOLES)       # turned a quarter: the holes face right
-J2, J5 = (174, 171.2), (232, 109)
-runs = {"J2 to the coil's outer end, from the former": 1.3 * math.dist(J2, drop_out) + PLATE + 40,
-        "J5 to the coil's centre end, from the winding": 1.3 * math.dist(J5, drop_mid) + PLATE + 40 + 65}
+J2, J5 = PILLARS["J2"], PILLARS["J5"]
+LIFT = 100.0                                                          # the top can be raised this far to undo the two screws on the posts
+runs = {"outer lead to J2's post, from the former": 1.3 * math.dist(J2, drop_out) + PLENUM + 10 + LIFT,
+        "centre lead to J5's post, from the winding": 1.3 * math.dist(J5, drop_mid) + PLENUM + 10 + 65 + LIFT}
 for k, v in runs.items():
-    print(f"  -- {k}: {math.ceil(v / 10) * 10} mm")
+    print(f"  -- {k}: {math.ceil(v / 10) * 10} mm, which lets the top rise {LIFT:.0f}")
+check(max(runs.values()) <= 300, "both are shorter than coil/BUILD.md's 300 and 430, so the wire on order is enough")
 room = min(min(p[0] - SLOT[0], SLOT[1] - p[0], p[1] - SLOT[2], SLOT[3] - p[1]) for p in (drop_out, drop_mid))
-check(room >= BARE, f"both leads go down through one opening in the shield, {room:.1f} from its edge, need {BARE:.1f}")
+check(room >= BARE, f"both leads come down over the opening in the shield, {room:.1f} from its edge, need {BARE:.1f}")
 poly = [J2, drop_out, drop_mid, J5]
 area = abs(sum(poly[i - 1][0] * p[1] - p[0] * poly[i - 1][1] for i, p in enumerate(poly))) / 2
 print(f"  -- loop they enclose: {area / 100:.0f} cm2, very roughly 0.5 uH beside the coil's 85 uH")
@@ -331,7 +339,8 @@ def split(p0, q0):
 LOSS_IN = 1.5
 area = lambda n: 0.65 * max(GRILLES[n][1] - GRILLES[n][0], GRILLES[n][3] - GRILLES[n][2]) * (GRILLES[n][5] - GRILLES[n][4]) * 1e-6
 A_OUT = area("right grille (board out)") + area("rear grille (board out)")          # 65 % open
-A_IN = 0.65 * 0.184 * 0.077                                           # only the grille right in front of the three fans, 10 mm away
+OPEN = 0.65                                                           # share of a grille that is open; the printed louvres must reach it
+A_IN = OPEN * 0.184 * 0.077                                           # only the grille right in front of the three fans, 10 mm away
 FAN = ("three Delta PFB0612EHE-F00 (300 Pa, 50.4 CFM, 0.63 A each)", 299.7, 3 * 50.4)
 f1, duct = BOX["board fan 1"][1], (0, LINING[4])
 check(duct[0] <= f1[4] and f1[5] <= duct[1], f"the board fans blow wholly between the base and the lining: z {f1[4]:.1f} to {f1[5]:.1f} in {duct[0]} to {duct[1]:.0f}")
@@ -347,46 +356,22 @@ check((hu + hb) / 2 >= MARGIN * NEED_H, f"power board: air {warm:.0f} C; {hu:.0f
 check((a + b) / A_OUT <= 5, f"openings: {A_IN * 1e4:.0f} cm2 in, {A_OUT * 1e4:.0f} cm2 out, open area; air leaves at {(a + b) / A_OUT:.1f} m/s, own rule 5")
 one = split(FAN[1], FAN[2] * 2 / 3)
 h1, t1 = (under(one[1])[1] + over(one[2])[2]) / 2, ROOM + 5 + 110 / (RHO * CP * (one[1] + one[2])) / 2
-print(f"  -- one of the three stopped, no air lost back through it: average {h1:.0f}, need {need_h(t1):.0f}. The outer two have their speed read; the middle one does not")
+check(h1 >= need_h(t1), f"one of the three stopped, its flap shut: average {h1:.0f}, need {need_h(t1):.0f}")
+A_IN *= 0.45 / OPEN
+p, a, b = split(*FAN[1:])
+hc, tc = (under(a)[1] + over(b)[2]) / 2, ROOM + 5 + 110 / (RHO * CP * (a + b)) / 2
+check(hc >= need_h(tc), f"grilles 45 % open or partly blocked, all fans running: average {hc:.0f}, need {need_h(tc):.0f}")
 
-# Heatsink: the 6 in long version of the present one (Wakefield 511-6M, same profile), cut to 77 across the fins and 133 along them,
-# so the fins lie along the air. Same face and base thickness as bench-sink-r1's drill table. Fin thickness guessed.
-FIN, FTH, NF, LS, WS = 0.0541, 0.0020, 9, 0.133, 0.077
-gapw = (WS - NF * FTH) / NF
-free, dh = NF * gapw * FIN, 2 * gapw * FIN / (gapw + FIN)
-fin_a, base_a = 2 * NF * FIN * LS, NF * gapw * LS
-
-
-def sink(q):
-    v = q / free
-    f, h = channel(v, dh)
-    h *= 1 + (dh / LS) ** (2 / 3)                                     # short duct
-    m = math.sqrt(2 * h / (200 * FTH))
-    eff = math.tanh(m * FIN) / (m * FIN)
-    return v, h, 1 / (h * (eff * fin_a + base_a)) + 1 / (2 * RHO * CP * q) + 0.02, f    # 0.02: spreading in the base, guessed
-
-
-def old_sink(q):                                                      # the same sums for Wakefield 511-3M: 0.12 C/W at 100 CFM in a duct, by its maker
-    n, t, d, l, w = 15, FTH, FIN, 0.0762, 0.1323                      # fin count from its 8.7 mm pitch
-    g = w / n - t
-    dd = 2 * g * d / (g + d); h = channel(q / (n * g * d), dd)[1] * (1 + (dd / l) ** (2 / 3))
-    m = math.sqrt(2 * h / (200 * t)); eff = math.tanh(m * d) / (m * d)
-    return 1 / (h * (eff * 2 * n * d * l + n * g * l)) + 1 / (2 * RHO * CP * q) + 0.02
-
-
-def sink_loss(q):
-    v, h, rth, f = sink(q)
-    a_g, a_fan, a_o = 0.65 * 0.065 * 0.080, math.pi / 4 * 0.056 ** 2, 0.65 * 0.075 * 0.085
-    return RHO / 2 * (1.5 * (q / a_g) ** 2 + 0.5 * (q / a_fan) ** 2 + (f * LS / dh + 1.5) * v ** 2 + 2.5 * (q / a_o) ** 2)
-
-
-qs = flow(299.7, 50.4, sink_loss)
-v, h, rs, _ = sink(qs)
-old = old_sink(100 * CFM)
-print(f"  -- these sums give {old:.2f} C/W for the old heatsink where its maker states 0.12: they read {old / 0.12:.1f} times high")
-rs /= 0.8                                                             # 20 % for uneven flow out of a short hood
-check(rs <= 0.40, f"heatsink, one more PFB0612EHE-F00 along the fins: {qs / CFM:.0f} CFM, {v:.1f} m/s, h {h:.0f}, about {rs:.2f} C/W uncorrected; 0.40 is needed at 28 A with 40 C air (../one-board/cooling.txt)")
-print(f"  -- fan power: 4 x 0.63 + 0.33 = {4 * .63 + .33:.2f} A, {12 * (4 * .63 + .33):.0f} W at 12 V")
+# Heatsink: worked out in sink.py, with spreading in its base
+K = {k: float(v) for k, v in re.findall(r"^(\w+) = ([\d.]+)", open(os.path.join(HERE, "sink.txt")).read(), re.M)}
+RTH = 0.45                                                            # ../one-board/cooling.txt: devices' face at 80 C, transistors 122 C, 40 C air
+check(K["rth"] <= 0.9 * RTH, f"heatsink with Delta FFB0812EHE-F00 (202 Pa, 80 CFM, 0.90 A) and a 6 mm plate: {K['cfm']:.0f} CFM, {K['rth']:.2f} C/W under the hottest device; {RTH} keeps the transistors under 125 C at 28 A. 10 % to spare wanted")
+check(K["rth_closed"] <= RTH, f"the same with its grille 45 % open: {K['rth_closed']:.2f}")
+print(f"  -- the heatsink's sensor reads {K['ntc_below']:.0f} C below the hottest device's face, so the 80 C stop acts at about {80 + K['ntc_below']:.0f}")
+FANS_A = {"J10: three board fans": 3 * 0.63, "J15: heatsink and coil fans": 0.90 + 0.33}
+for k, v in FANS_A.items():
+    check(v <= 2.0, f"{k}: {v:.2f} A, own limit 2.0 for one connector contact and a 3 A supply")
+print(f"  -- fan power: {12 * sum(FANS_A.values()):.0f} W at 12 V")
 
 
 # ---------------------------------------------------------------- drawings
@@ -419,8 +404,12 @@ LAB = {"power board": (5, 180), "board back": (30, 20), "heatsink": (30, 30), "b
 for n, (c, b) in BOX.items():
     s.append(rect(b, FILL[c], n, at=LAB.get(n, (5, 15))))
 s.append(rect(SHIELD, 'fill="none" stroke="#393" stroke-width="2" stroke-dasharray="10 4"', "earthed shield, over the boards", at=(178, 16)))
+for q in (*NOTCH, SNOTCH):
+    s.append(rect(q, 'fill="none" stroke="#393" stroke-width="0.5" stroke-dasharray="3 2"'))
 s.append(rect(LINING, 'fill="none" stroke="#393" stroke-width="0.7"'))
-s.append(f'<circle cx="{ACCESS[0]}" cy="{ACCESS[1]}" r="{ACCESS[2]}" fill="#fff" stroke="#393"/>')
+s.append(f'<circle cx="{FAN_HOLE[0]}" cy="{FAN_HOLE[1]}" r="{FAN_HOLE[2]}" fill="none" stroke="#393"/>')
+for n, q in PILLARS.items():
+    s.append(f'<circle cx="{q[0]}" cy="{q[1]}" r="{PILLAR_R}" fill="#c80"/><text x="{q[0] + 6}" y="{q[1] + 3}" font-size="8">{n}</text>')
 s.append(rect(INLET, FILL["mains"], "inlet"))
 s.append(rect(SLOT, 'fill="#fff" stroke="#393"') + f'<text x="{SLOT[0]}" y="{SLOT[3] + 11}">coil leads</text>')
 s.append(rect((AX - GLASS_X / 2, AX + GLASS_X / 2, AY - GLASS_Y / 2, AY + GLASS_Y / 2), 'fill="none" stroke="#000" stroke-width="2.5"'))

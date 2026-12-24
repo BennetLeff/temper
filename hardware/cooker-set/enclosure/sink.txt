@@ -1,0 +1,22 @@
+10 fins at 7.9, free area 28.7 cm2, air in 40 C, 88 W. h times 0.8 for uneven flow out of a short hood.
+60 mm PFB0612EHE, +0 mm plate, grille 65 % open
+  27.1 CFM v 4.5 m/s Re 2636 h 22.8      : under Q5  80.9 Q6  81.6 Q3  82.3 Q2  82.8 BR1  83.6 | NTC  74.5 | face mean  74.8 max  85.1 | air out 46.3 | R hottest FET 0.484, BR1 0.494, mean 0.394 C/W
+60 mm PFB0612EHE, +0 mm plate, grille 45 % open
+  25.8 CFM v 4.2 m/s Re 2505 h 22.5      : under Q5  81.4 Q6  82.1 Q3  82.9 Q2  83.3 BR1  84.2 | NTC  75.0 | face mean  75.3 max  85.7 | air out 46.6 | R hottest FET 0.490, BR1 0.500, mean 0.399 C/W
+60 mm PFB0612EHE, +6 mm plate, grille 65 % open
+  27.1 CFM v 4.5 m/s Re 2636 h 22.8 plate: under Q5  77.6 Q6  78.2 Q3  78.7 Q2  78.9 BR1  79.4 | NTC  74.7 | face mean  74.7 max  80.2 | air out 46.3 | R hottest FET 0.441, BR1 0.446, mean 0.393 C/W
+60 mm PFB0612EHE, +6 mm plate, grille 45 % open
+  25.8 CFM v 4.2 m/s Re 2505 h 22.5 plate: under Q5  78.2 Q6  78.7 Q3  79.2 Q2  79.5 BR1  79.9 | NTC  75.2 | face mean  75.2 max  80.7 | air out 46.6 | R hottest FET 0.447, BR1 0.452, mean 0.399 C/W
+80 mm FFB0812EHE, +0 mm plate, grille 65 % open
+  31.1 CFM v 5.1 m/s Re 3015 h 25.7      : under Q5  77.1 Q6  77.9 Q3  78.6 Q2  79.0 BR1  79.9 | NTC  70.8 | face mean  71.1 max  81.4 | air out 45.5 | R hottest FET 0.442, BR1 0.451, mean 0.352 C/W
+80 mm FFB0812EHE, +0 mm plate, grille 45 % open
+  28.6 CFM v 4.7 m/s Re 2780 h 23.1      : under Q5  80.3 Q6  81.1 Q3  81.8 Q2  82.2 BR1  83.1 | NTC  73.9 | face mean  74.3 max  84.6 | air out 46.0 | R hottest FET 0.478, BR1 0.488, mean 0.388 C/W
+80 mm FFB0812EHE, +6 mm plate, grille 65 % open
+  31.1 CFM v 5.1 m/s Re 3015 h 25.7 plate: under Q5  74.0 Q6  74.5 Q3  75.0 Q2  75.3 BR1  75.7 | NTC  71.0 | face mean  71.1 max  76.5 | air out 45.5 | R hottest FET 0.399, BR1 0.404, mean 0.352 C/W
+80 mm FFB0812EHE, +6 mm plate, grille 45 % open
+  28.6 CFM v 4.7 m/s Re 2780 h 23.1 plate: under Q5  77.1 Q6  77.6 Q3  78.1 Q2  78.4 BR1  78.8 | NTC  74.2 | face mean  74.2 max  79.7 | air out 46.0 | R hottest FET 0.435, BR1 0.440, mean 0.387 C/W
+
+cfm = 31
+rth = 0.404
+rth_closed = 0.440
+ntc_below = 4.7

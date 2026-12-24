@@ -48,7 +48,7 @@ bool n21_config_set_tank_ceiling(n21_config_t *c, float a)
 void n21_config_power_s59(n21_config_t *c)
 {
     c->wall_sensor = true;
-    c->wall_outside_a = 0.46f;
+    c->wall_outside_a = 0.52f;
     c->inlet_target_a = 15.0f;
     c->freq.zvs_lag_deg = 30.0f;
     /* 125 Hz as the study (250 can move the wall current 7 %); fine steps and a 1 % band near a limit, because parking up to

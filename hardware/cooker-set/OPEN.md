@@ -14,9 +14,9 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | P2 | Capacitors for 28 A | **done on s59:** two groups of seven, soft start and wall-current sensor on one 290 x 226.5 mm board. The capacitor board and the wired soft start go |
 | P3 | Wall-current sensor | on s59, plugged into the controller's J14 with no controller change; the firmware reads it (P4). The air sensor that used J14 is dropped: it only fed the log. **Still to do:** compare the sensor with a wall meter on the first board |
 | P4 | Firmware: 15 A limit, 28 A ceiling, sensor input, and what happens if the sensor fails | **written and tested on the computer, not on hardware:** `one-board/README.md`. **Each raises a safety limit: the reviewer must agree.** The guided images start at 17.5 A; 28 A needs the sensor checked against a wall meter first |
-| P5 | Cooling at 28 A | **designed, all estimated:** five fans, with the coil's earthed shield as the board's roof, `enclosure/README.md`. For a 35 °C kitchen the board gets 26 to 41 W/m2K against 20 needed; the heatsink has the least margin, 0.40 °C/W against 0.40, by sums that read high on a known part. Measure the air first |
+| P5 | Cooling at 28 A | **designed, all estimated:** five fans, with the coil's earthed shield as the board's roof, `enclosure/README.md`. For a 35 °C kitchen the board gets 26 to 41 W/m2K against 20 needed; the heatsink 0.40 °C/W against 0.45. A stopped middle board fan goes unnoticed and leaves 21 against 20. Measure the air first |
 | P6 | Lag limit from 45 to 30 degrees, which H2 needs | bench proof of clean switching first. **Relaxes a safety margin** |
-| P7 | Box for s59 | **redrawn again, stacked:** boards under the coil, 399 x 462 x 123 mm, `enclosure/layout.svg` |
+| P7 | Box for s59 | **redrawn again, stacked:** boards under the coil, 407 x 474 x 123 mm over the deck, `enclosure/layout.svg` |
 | P9 | Parity with a Control Freak | `PARITY.md` has the gaps and the order of work |
 | P8 | Then: quotes, one total price | |
 
@@ -73,13 +73,13 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | # | Item |
 |---|---|
 | F1 | Done: `TEMPER_BENCH_COOKER`. Pan 130 °C as read, target 100 °C, coil 105 or 130 °C, heatsink 80 °C, fans at full speed. Model-tested only |
-| F2 | Done for board fans 1 and 3: a stopped fan cuts power. Not seen: the middle one (the other two suffice on paper), the heatsink and coil fans (their temperature limits stop heating), and any fan that only slows down (faults below 300 and 1000 rpm; they run at 9000) |
+| F2 | Done for board fans 1 and 3: a stopped fan cuts power. Not seen: the middle one (the other two suffice on paper), the heatsink and coil fans (their temperature limits stop heating), and any fan that only slows down (fans 1 and 3 fault below 6000 rpm of 9000) |
 | F3 | Trial changes for U18 to U25 are not merged |
 | F4 | Aluminium and copper pans: no detection at START. About 160 A if the hardware trip fails (`tank/tank_verify.txt`): the transistors would be lost. Never use one |
 | F6 | A big pot that takes over 45 minutes to heat (10 in the main build) ends in a latched thermal fault: 6 kg of water at 650 W does. Raising or replacing that limit is a safety change: `PARITY.md` Q7 |
 | F7 | Lowering the target far below a hot pan can end in the empty-pan stop. Left as it is: it errs towards off |
 | F8 | Food probe: control is written, but no probe is chosen or in `parts.csv`, and J9 is left empty |
-| F5 | Done, for the reviewer to know: with `TEMPER_BENCH_COOKER` the inlet allowance is 0.94 A for five fans, not 0.89 A for the product blower; the cook image always starts at 60 kHz. **The wall sensor cannot see the 15 V adapter, so the firmware adds 0.46 A for it.** Near a limit the loop now takes small steps, which wins back the power that costs |
+| F5 | Done, for the reviewer to know: with `TEMPER_BENCH_COOKER` the inlet allowance is 1.02 A for five fans, not 0.89 A for the product blower; the cook image always starts at 60 kHz. **The wall sensor cannot see the 15 V adapter, so the firmware adds 0.52 A for it.** Near a limit the loop now takes small steps, which wins back the power that costs |
 
 ## To measure on real hardware
 
@@ -91,9 +91,11 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | H12 | The wound coil: inductance, resistance, and its temperature over the jet plate. 97 to 124 °C estimated at 28 A against a 130 °C stop. Measure the air at first assembly |
 | H14 | Current on the cord while the loop hunts. H1 allows 15.0 A; the model holds 14.6 A but peaks near 15.3 A for moments, and on odd pans up to 15.4 A on the board alone. The breaker does not mind; the requirement as written does. Measure, then lower the set point if needed |
 | H15 | Insulation from the power board to the shield, with the lining in: test voltage to be set by the reviewer |
+| H16 | Cold start of the fans: three on J10 and two on J15 may draw several times their running current. Both supplies are 3 A parts and the adapter 4 A |
+| H17 | How open the printed louvres really are, and whether a flap closes on a stopped board fan |
 | H13 | Line noise in the current reading: up to 2 % per half cycle trips no extra pans on s59 in the model (`tank/noise_check.txt`) |
 | H4 | That the speeds of board fans 1 and 3 read correctly, and Sunon's PWM input at the controller's levels: its data sheet was not read |
-| H5 | Heatsink and air temperature under the closed cover with all fans on. About 0.40 °C/W estimated with the fins along the air, 0.40 needed at 28 A |
+| H5 | Heatsink and air temperature under the closed cover with all fans on. About 0.40 °C/W estimated with the fins along the air, 0.45 at most at 28 A |
 | H9 | A coil sensor that has come off the winding reads cool and never trips. Tie it down mechanically, and keep the separate thermocouple on the coil |
 | H10 | The fan controller does not ease power before the 80 °C heatsink stop (its set point is 88.6 °C). A stop there is a nuisance, not a danger |
 | H11 | How close the current-direction detector is to a false trip near zero tank current: look at it in BENCH-S57 F |

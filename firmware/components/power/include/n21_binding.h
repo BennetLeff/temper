@@ -85,7 +85,7 @@ typedef struct {
     uint32_t input_deadtime_ns;/* MCU input non-overlap, 200 ns (DECISIONS 2026-10-03 O07) */
     float max_power_w, inlet_target_a, auxiliary_reserve_w;
     bool wall_sensor;          /* s59's wall-current sensor is on J14 (n21_config_power_s59) */
-    float wall_outside_a;     /* current on the same cord that the sensor cannot see: the 15 V adapter, about 50 W, 0.46 A at 108 V */
+    float wall_outside_a;     /* current on the same cord that the sensor cannot see: the 15 V adapter, about 55 W, 0.52 A at 108 V */
     float wall_gain_trim;      /* 0 => 1.0; bench: wall meter vs reading, one point */
     input_limits_cfg_t limits; /* input_limits_native21(); est_error from the bench */
     n21_analog_cal_t analog;
