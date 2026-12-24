@@ -751,6 +751,11 @@ set(C1_CHECK_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/pan_soak_store.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/rtd_convert.c
 )
+set(SPRUNG_SOURCES
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/pan_heat_watch.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/pan_sensor_proof.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/preheat_progress.c
+)
 add_executable(test_pan_temp_estimator_only ${UNITY_SOURCES}
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/pan_temp_estimator.c
     test_pan_temp_estimator.c test_main_pan_temp_estimator.c)
@@ -802,20 +807,60 @@ add_dependencies(test_bench_cooker_only gen_config gen_fault_list gen_transition
 add_test(NAME bench_cooker_tests COMMAND test_bench_cooker_only)
 
 # The same with the sprung sensor's higher limit, on modelled oil and empty pans.
-add_executable(test_bench_cooker_hot_only ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES}
+add_executable(test_bench_cooker_hot_only ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES} ${SPRUNG_SOURCES}
     ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
     ../components/control/cook_menu.c ../components/control/probe_loop.c
     ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
     ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
     state_machine_stubs.c test_bench_cooker.c)
 target_compile_definitions(test_bench_cooker_hot_only PRIVATE TEMPER_PAN_CONTROL_C1=1 CONFIG_TEMPER_BENCH_COOKER=1
-    CONFIG_TEMPER_BENCH_COIL_MAX_C=105 CONFIG_TEMPER_BENCH_SPRUNG_MAX_C=250)
+    CONFIG_TEMPER_BENCH_COIL_MAX_C=105 CONFIG_TEMPER_BENCH_SPRUNG_MAX_C=250 TEMPER_TEST_SENSOR_PROVEN=1)
 target_compile_options(test_bench_cooker_hot_only PRIVATE -ffp-contract=off)
 target_include_directories(test_bench_cooker_hot_only PRIVATE ${INCLUDE_DIRS}
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/include)
 target_link_libraries(test_bench_cooker_hot_only m)
 add_dependencies(test_bench_cooker_hot_only gen_config gen_fault_list gen_transition_table)
 add_test(NAME bench_cooker_hot_tests COMMAND test_bench_cooker_hot_only)
+
+# The sprung sensor's own checks, on a pan with a hot ring (test_sprung_cooker.c). One group a run.
+add_executable(test_sprung_cooker_only ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES} ${SPRUNG_SOURCES}
+    ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
+    ../components/control/cook_menu.c ../components/control/probe_loop.c
+    ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
+    ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
+    state_machine_stubs.c test_sprung_cooker.c)
+target_compile_definitions(test_sprung_cooker_only PRIVATE TEMPER_PAN_CONTROL_C1=1 CONFIG_TEMPER_BENCH_COOKER=1
+    CONFIG_TEMPER_BENCH_COIL_MAX_C=105 CONFIG_TEMPER_BENCH_SPRUNG_MAX_C=250)
+target_compile_options(test_sprung_cooker_only PRIVATE -O2 -ffp-contract=off)
+target_include_directories(test_sprung_cooker_only PRIVATE ${INCLUDE_DIRS}
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/include)
+target_link_libraries(test_sprung_cooker_only m)
+add_dependencies(test_sprung_cooker_only gen_config gen_fault_list gen_transition_table)
+foreach(g sensor frozen lost hold cooking)
+    add_test(NAME sprung_${g}_tests COMMAND test_sprung_cooker_only ${g})
+endforeach()
+
+# The 45 min preheat limit: today's, by progress, and by progress with the sprung sensor.
+foreach(v "off;0;0" "on;1;0" "on_sprung;1;250")
+    list(GET v 0 name)
+    list(GET v 1 on)
+    list(GET v 2 sprung)
+    set(t test_preheat_progress_${name})
+    add_executable(${t} ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES} ${SPRUNG_SOURCES}
+        ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
+        ../components/control/cook_menu.c ../components/control/probe_loop.c
+        ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
+        ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
+        state_machine_stubs.c test_preheat_progress.c)
+    target_compile_definitions(${t} PRIVATE TEMPER_PAN_CONTROL_C1=1 CONFIG_TEMPER_BENCH_COOKER=1
+        CONFIG_TEMPER_BENCH_COIL_MAX_C=105 CONFIG_TEMPER_BENCH_PREHEAT_BY_PROGRESS=${on}
+        CONFIG_TEMPER_BENCH_SPRUNG_MAX_C=${sprung})
+    target_compile_options(${t} PRIVATE -O2 -ffp-contract=off)
+    target_include_directories(${t} PRIVATE ${INCLUDE_DIRS} ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/include)
+    target_link_libraries(${t} m)
+    add_dependencies(${t} gen_config gen_fault_list gen_transition_table)
+    add_test(NAME preheat_progress_${name}_tests COMMAND ${t})
+endforeach()
 
 # The cook's settings menu and the food-probe loop.
 foreach(t cook_menu probe_loop)

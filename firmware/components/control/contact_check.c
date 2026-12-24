@@ -39,6 +39,8 @@ void cc_default_params(cc_params_t *p)
     p->decay_min_change_k = 1.0f;
     p->retry_decay_only = true;
     p->probe_min_sigma = 3.0f;
+    p->probe_end_s = 0.0f;
+    p->glass_k = p->glass_retry_k = p->glass_cold_k = p->glass_tau_s = p->food_s = p->again_k = p->cool_c = 0.0f; /* C1 only */
 }
 
 static uint32_t ticks(float s, float dt)
@@ -61,7 +63,8 @@ bool cc_init(cc_t *c, const cc_params_t *p)
         for (int i = 0; i < 2; i++) {
             c->off_shape[i] = ticks(off[i], p->dt_s);
             c->on_shape[i] = ticks(on[i], p->dt_s);
-            const uint32_t len = 2u * c->off_shape[i] + c->on_shape[i] + 1u;
+            const uint32_t end = i == 0 && p->probe_end_s > 0.0f ? ticks(p->probe_end_s, p->dt_s) : c->off_shape[i];
+            const uint32_t len = c->off_shape[i] + end + c->on_shape[i] + 1u;
             if (len > CC_RING_LEN || len < 8u) {
                 return false;
             }
@@ -262,6 +265,38 @@ bool cc_probe_says_contact(const cc_params_t *p, const float *y, const float *pw
     return responds || !decays;
 }
 
+/* y = c0 + c1 exp(-t/tau) + d E_lag, best tau: does the reading answer the probe's power by more than its own settling?
+ * Same two conditions on d as above, and at least 0.3 K/kJ: off the pan the glass alone gives up to 0.25. */
+static bool settle_responds(const cc_params_t *p, const float *y, const float *pw, uint16_t n, float a, float *d_out)
+{
+    double best = 1e30, best_d = 0.0, best_sd = 1e9;
+    for (uint16_t k = 0u; k < p->decay_steps; k++) {
+        const double f = p->decay_steps == 1u ? 1.0 : 1.0 - p->decay_tau_tol + 2.0 * p->decay_tau_tol * k / (p->decay_steps - 1.0);
+        double A[4][4] = {{0.0}}, B[4][4], b[4] = {0.0}, bc[4], x[4] = {0.0}, u[4] = {0.0}, e3[4] = {0.0, 0.0, 1.0, 0.0};
+        double yy = 0.0, e = 0.0, lag = 0.0;
+        for (uint16_t i = 0u; i < n; i++) {
+            lag += (double)p->dt_s / (double)p->probe_lag_s * (e - lag);
+            e += (double)pw[i] * (double)p->dt_s / 1000.0;
+            const double xr[3] = {1.0, exp(-(double)i * (double)p->dt_s / (f * (double)p->decay_tau_s)), lag}, v = (double)y[i] - (double)y[0];
+            for (int r = 0; r < 3; r++) {
+                for (int j = 0; j < 3; j++) A[r][j] += xr[r] * xr[j];
+                b[r] += xr[r] * v;
+            }
+            yy += v * v;
+        }
+        memcpy(B, A, sizeof A);
+        memcpy(bc, b, sizeof b);
+        if (!solve(A, b, 3, x) || !solve(B, e3, 3, u)) continue;
+        const double sse = fmax(yy - x[0] * bc[0] - x[1] * bc[1] - x[2] * bc[2], 0.0);
+        if (sse >= best) continue;
+        best = sse;
+        best_d = x[2];
+        best_sd = sqrt(sse / (n - 4.0) * fmax(u[2], 0.0));
+    }
+    *d_out = (float)best_d;
+    return best_d >= fmax((double)p->probe_frac * (double)a * 1000.0, 0.3) && best_d >= (double)p->probe_min_sigma * best_sd;
+}
+
 /* Least-squares slope (K/s) of T_hat and the mean applied power over the last
  * n samples. */
 static bool window_stats(const cc_t *c, uint16_t n, double *slope, double *pmean)
@@ -291,6 +326,30 @@ static bool window_stats(const cc_t *c, uint16_t n, double *slope, double *pmean
     return true;
 }
 
+static float mean_y(const cc_t *c, uint16_t newest, uint16_t n)
+{
+    float m = 0.0f;
+    for (uint16_t i = 0u; i < n; i++) m += back(c, (uint16_t)(newest + i))->y / (float)n;
+    return m;
+}
+
+/* Over 2 s, by more than a sensor off the pan could, falling to the coldest the glass can make it. */
+static bool fell_too_fast(const cc_t *c, float t_rim)
+{
+    if (!(c->p.glass_tau_s > 0.0f) || c->count < 25u) return false;
+    const float was = mean_y(c, 20u, 5u), gap = was - (t_rim - c->p.glass_cold_k);
+    return was - mean_y(c, 0u, 5u) > fmaxf(gap, 10.0f) * (1.0f - expf(-20.0f * c->p.dt_s / c->p.glass_tau_s));
+}
+
+/* How far the reading is under its highest in the last n samples. */
+static float fallen(const cc_t *c, uint16_t n)
+{
+    const float end = mean_y(c, 0u, 10u);
+    float top = end;
+    for (uint16_t i = 0u; i + 10u <= n; i += 5u) top = fmaxf(top, mean_y(c, i, 10u));
+    return top - end;
+}
+
 static void evaluate_probe(cc_t *c, uint32_t k, cc_output_t *out, float a, float t_rim)
 {
     float ybuf[CC_RING_LEN];
@@ -316,6 +375,21 @@ static void evaluate_probe(cc_t *c, uint32_t k, cc_output_t *out, float a, float
          * energy coefficient alone is noise-limited on low-gain pans. */
         ok = c->last_decay_rms > c->p.decay_rms_k;
     }
+    if (c->p.glass_k > 0.0f && n >= 10u) {
+        const float end = mean_y(c, 0u, 10u), hot = was == CC_RETRY ? c->p.glass_retry_k : c->p.glass_k;
+        ok = settle_responds(&c->p, ybuf, pbuf, n, a, &c->last_ds) || c->last_decay_rms > c->p.decay_rms_k ||
+             (was == CC_PROBE && c->last_decay_change < c->p.decay_min_change_k) || end > t_rim + hot ||
+             end < t_rim - c->p.glass_cold_k;
+        /* The pan came off during the probe: its power cannot be told from that. Cold food falls faster (food_until). */
+        if (ok && was == CC_PROBE && c->p.again_k > 0.0f && k >= c->food_until) {
+            if (fallen(c, n) > c->p.again_k) {
+                c->state_tick = k + 1u;
+                out->override = true;
+                out->p_override_w = 0.0f;
+                return;
+            }
+        }
+    }
     if (!ok) {
         c->state = CC_LOST;
         c->state_tick = k;
@@ -330,6 +404,7 @@ static void evaluate_probe(cc_t *c, uint32_t k, cc_output_t *out, float a, float
         c->state = CC_NORMAL;
         c->trig_active = false;
         c->holdoff_until = k + c->holdoff_ticks;
+        if (c->food_until > c->holdoff_until) c->holdoff_until = c->food_until;
         out->reset_integrator = true;
         out->event = (was == CC_RETRY) ? CC_EVT_RESTORED : CC_EVT_PROBE_PASSED;
     }
@@ -356,6 +431,13 @@ void cc_step(cc_t *c, float t_hat_c, float y_c, float p_applied_w, float a_k_per
         c->count++;
     }
 
+    if ((c->state == CC_NORMAL || (c->state == CC_PROBE && p->again_k > 0.0f)) && fell_too_fast(c, t_rim_c)) {
+        if (k >= c->food_until) c->foods++;
+        c->food_until = k + ticks(p->food_s, p->dt_s);
+        if (c->food_until > c->holdoff_until) c->holdoff_until = c->food_until;
+        c->trig_active = false;
+    }
+    if (k < c->food_until) c->probe_requested = false;
     if (c->state == CC_NORMAL && k >= c->holdoff_until) {
         bool start = false;
         if (c->probe_requested) {
@@ -374,6 +456,9 @@ void cc_step(cc_t *c, float t_hat_c, float y_c, float p_applied_w, float a_k_per
             } else {
                 c->trig_active = false;
             }
+        }
+        if (start && p->glass_tau_s > 0.0f && c->count >= 25u && mean_y(c, 20u, 5u) < p->cool_c && t_rim_c < p->cool_c) {
+            start = c->probe_requested = false;   /* the pan was not hot: more food in a full pan */
         }
         if (start) {
             c->probe_requested = false;

@@ -20,6 +20,18 @@
 #include "rtd_service.h"
 #include "state_machine.h"
 #include "state_handlers.h"
+#include "../components/control/bench_cooker.h"
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+#include "../components/control/thermal_mgmt.h"
+static pan_heat_watch_t s_watch;    /* a reading that does not follow the heat */
+static uint32_t s_proof_ticks;       /* since it was */
+static pan_sensor_proof_t s_proof;  /* is it the fast sensor, touching the pan? Anew in every cook */
+#endif
+
+#if CONFIG_TEMPER_BENCH_PREHEAT_BY_PROGRESS
+static bool s_hold_off;
+void pan_control_hold_off(bool off) { s_hold_off = off; }
+#endif
 
 extern uint32_t get_time_ms(void);
 extern void power_set_level(uint8_t level);
@@ -89,6 +101,27 @@ static void ensure_init(void)
     soak_store_boot(get_time_ms());
     s_soak_res.verdict = PCS_NONE;
     ptl_default_params(&s_params);
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+    /* C1 as drawn, off the pan, falls to the glass beside it in about 10 s (sensor-c1/study/thermal-axisym.json: 4.9 mW/K); the
+     * study's sensor took 50 s. The fit allows both. Any real power starts a probe, not only 720 W and up, and the probe's heat
+     * comes 2 s sooner, so that it is over 11 s after the suspicion. */
+    s_params.cc.decay_tau_s = 37.0f;
+    s_params.cc.decay_tau_tol = 0.87f;
+    s_params.cc.decay_steps = CC_DECAY_STEPS_MAX;
+    s_params.cc.trig_pmin_frac = 0.08f;
+    s_params.cc.probe_off_s = 3.0f;
+    s_params.cc.probe_end_s = 7.0f;
+    s_params.cc.holdoff_s = 10.0f; /* after a passed probe; was 30, in which a lift went unseen */
+    s_params.cc.glass_k = 12.0f;
+    s_params.cc.glass_retry_k = 8.0f;
+    s_params.cc.glass_cold_k = 15.0f;
+    s_params.cc.glass_tau_s = 8.0f;
+    s_params.cc.food_s = 120.0f;
+    s_params.cc.cool_c = 125.0f;
+    s_params.cc.again_k = 10.0f; /* a touching pan falls 6 K at most */
+    s_params.cc.decay_rms_k = 0.8f;
+    s_params.cc.decay_min_change_k = 4.0f; /* off the pan it falls 6 K or more in a probe; a heavy pan cooling, less than 4 */
+#endif
     rim_ntc_params_t rp;
     rim_ntc_default_params(&rp);
     (void)rim_ntc_init(&s_rim, &rp);
@@ -337,8 +370,58 @@ void pan_control_begin(void)
     s_last_seq = latest(&smp) ? smp.seq : 0u;
     s_p_applied_w = 0.0f;
     s_t_hat = t0;
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+    pan_heat_watch_init(&s_watch);
+    pan_sensor_proof_init(&s_proof);
+#ifdef TEMPER_TEST_SENSOR_PROVEN /* test_bench_cooker.c's one-lump pan cannot prove it: that test is about the loop */
+#ifdef ESP_PLATFORM
+#error "TEMPER_TEST_SENSOR_PROVEN is for the computer's tests only"
+#endif
+    s_proof.state = PROOF_FAST;
+#endif
+#endif
+#if CONFIG_TEMPER_BENCH_PREHEAT_BY_PROGRESS
+    s_hold_off = false;
+#endif
     power_set_level(0);
 }
+
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+/* Until the sensor is proven, the flat sensor's limits hold: 100 C, and the power falls to 0 at 130 C as read. Only the check
+ * itself holds the pan at 106 to 122 C as read, for at most ten minutes. */
+static float proof_setpoint(float setpoint_c, float pan_c, float power_w)
+{
+    if (s_proof.state == PROOF_FAST) {
+        /* The pan may still be on its way down through 118 to 95 C, where the loop takes a still pan for a boil. */
+        if (s_proof_ticks < 600u) {
+            s_proof_ticks++;
+            prp_lpg_restart(&s_loop.pid);
+        }
+        return setpoint_c;
+    }
+    s_proof_ticks = 0u;
+    if (setpoint_c <= COOK_FLAT_TARGET_C || s_proof.state == PROOF_NOT_FAST) {
+        setpoint_c = fminf(setpoint_c, COOK_FLAT_TARGET_C);
+        if (s_proof.state == PROOF_CHECKING) pan_sensor_proof_init(&s_proof);
+        return setpoint_c;
+    }
+    const float hold = pan_sensor_proof_step(&s_proof, pan_c, s_rim_rd.state == RIM_NTC_VALID, s_rim_rd.t_c, power_w);
+    if (s_proof.state == PROOF_FAST) return setpoint_c;
+    return s_proof.state == PROOF_CHECKING ? fminf(hold, setpoint_c) : COOK_FLAT_TARGET_C;
+}
+
+static float proof_cap_w(float pan_c)
+{
+    if (s_proof.state == PROOF_FAST) return PAN_CONTROL_P_MAX_W;
+    float hot = isfinite(pan_c) ? pan_c : COOK_FLAT_CAP_C;
+    if (s_rim_rd.state == RIM_NTC_VALID) hot = fmaxf(hot, s_rim_rd.t_c);
+    const float part = (COOK_FLAT_CAP_C - hot) / PAN_CAP_BAND_C;
+    return PAN_CONTROL_P_MAX_W * fmaxf(0.0f, fminf(part, 1.0f));
+}
+
+const pan_sensor_proof_t *pan_control_proof(void) { return &s_proof; }
+const pan_heat_watch_t *pan_control_watch(void) { return &s_watch; }
+#endif
 
 void pan_control_stop(void)
 {
@@ -375,7 +458,11 @@ pan_control_status_t pan_control_step(float setpoint_c, uint8_t intensity_level)
      * 1 % (the loop needs a positive one) and the command is capped to 0 below. */
     const uint8_t cap_pct = state_handlers_thermal_limit_pct(have ? smp.t_c : NAN);
     const float cap_w = PAN_CONTROL_P_MAX_W * (float)(cap_pct > 1u ? cap_pct : 1u) / 100.0f;
-    const float p_lim = p_max < cap_w ? p_max : cap_w;
+    float p_lim = p_max < cap_w ? p_max : cap_w;
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+    const float proof_w = proof_cap_w(have ? smp.t_c : NAN);
+    p_lim = fminf(p_lim, fmaxf(proof_w, 0.01f * PAN_CONTROL_P_MAX_W)); /* 1 %, as above */
+#endif
     ptl_set_power_limit(&s_loop, p_lim);
     /* The stage over the period that just ended, under s_p_applied_w. */
     pan_stage_power_t stage = {0};
@@ -384,6 +471,10 @@ pan_control_status_t pan_control_step(float setpoint_c, uint8_t intensity_level)
     /* Rim NTC: one driver period; the open rule uses the last estimate. */
     rim_ntc_step(&s_rim, rim_ntc_board_hal(), s_t_hat, &s_rim_rd);
     const bool rim_fault = s_rim_rd.state == RIM_NTC_FAULT;
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+    const float drawn_w = stage_ok ? stage.p_inv_w : s_p_applied_w;
+    setpoint_c = proof_setpoint(setpoint_c, have ? smp.t_c : NAN, drawn_w);
+#endif
     /* D-SOAK: the session's first period, before any power is commanded. */
     if (s_soak_pending) {
         s_soak_pending = false;
@@ -433,6 +524,16 @@ pan_control_status_t pan_control_step(float setpoint_c, uint8_t intensity_level)
             p_cmd = pulse_w;
         }
     }
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+    if (pan_heat_watch_step(&s_watch, in.fresh, in.t_pt100_c, s_rim_rd.state == RIM_NTC_VALID, s_rim_rd.t_c, drawn_w,
+                            out.cc_state == CC_NORMAL && !csc_pulse_active(&s_csc))) {
+        p_cmd = 0.0f;
+    }
+    p_cmd = fminf(p_cmd, proof_w);
+#endif
+#if CONFIG_TEMPER_BENCH_PREHEAT_BY_PROGRESS
+    if (s_hold_off) p_cmd = 0.0f;
+#endif
     const psup_input_t si = {
         .t_hat_c = out.t_hat_c,
         .t_raw_c = in.t_pt100_c,
@@ -480,6 +581,12 @@ pan_control_status_t pan_control_step(float setpoint_c, uint8_t intensity_level)
         state_machine_report_latched_fault(FAULT_PROBE_LEAKAGE);
         return PAN_CONTROL_SENSOR_FAULT;
     }
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+    if (s_watch.state == PHW_STUCK) {
+        state_machine_report_rtd_frozen(); /* power off, latched */
+        return PAN_CONTROL_SENSOR_FAULT;
+    }
+#endif
     if (out.cc_event == CC_EVT_LOST) {
         state_machine_report_pan_contact_lost();
     }

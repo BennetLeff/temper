@@ -1,0 +1,49 @@
+/**
+ * @file pan_heat_watch.h
+ * @brief Stops heating when the pan reading does not follow the heat: a stuck or drifting reading.
+ *
+ * It keeps "how hot could the pan be if the reading had stopped telling the truth": from the reading at the last proof, up by the
+ * power into the lightest pan. At PHW_LIMIT_C it takes the power off (a dip) and looks for the bend that this makes in a true
+ * reading: 1 to 4 s after a clad pan, 8 to 40 s after iron or steel, whose middle is heated only from the ring. A bend is proof; no
+ * bend is a fault. A pan proven to rise by so much per joule, and still rising so, counts at 1.5 times that, not as the lightest.
+ * A pan proven steady at some power counts only the energy beyond it, while the rim bead does not start to rise.
+ * It does not see a reading that is wrong by a constant factor, or a sensor that reads the glass instead of the pan.
+ */
+#ifndef PAN_HEAT_WATCH_H
+#define PAN_HEAT_WATCH_H
+#include <stdbool.h>
+#include <stdint.h>
+
+#define PHW_LIGHT_K_PER_J  2.0e-3f /* 0.92 / 464 J/K: the 2 mm steel pan, empty */
+#define PHW_LOSS_K_PER_S_K 1.7e-3f /* 0.8 W/K over 464 J/K: less than any modelled pan loses */
+#define PHW_LIMIT_C        265.0f
+#define PHW_ROOM_K         12.0f   /* the least it allows above the reading */
+#define PHW_BEND_K         0.8f    /* and 0.04 K per second of the dip: the line's own error grows */
+#define PHW_DIP_S          45u
+#define PHW_BLOCKS         20u
+
+typedef enum { PHW_RUN = 0, PHW_DIP, PHW_STUCK } phw_state_t;
+
+typedef struct {
+    phw_state_t state;
+    float y_acc, p_acc;
+    uint8_t n_y, n_p;
+    float y[PHW_BLOCKS], p[PHW_BLOCKS], rim[PHW_BLOCKS]; /* one a second, the newest last */
+    uint8_t blocks;
+    float could_be_c;     /* the hottest the pan could be */
+    float gain;           /* proven rise per joule, 0: none */
+    float steady_w;       /* proven steady at this power, 0: not */
+    float steady_c, steady_rim_rate;
+    float extra_j;        /* put in since, beyond that power */
+    bool steady_cold;     /* the bead was too cold to read then */
+    float line_c, line_rate; /* the reading before the dip */
+    uint8_t dip_s, bent;
+    uint32_t dips;
+    uint32_t dip_total_s;
+} pan_heat_watch_t;
+
+void pan_heat_watch_init(pan_heat_watch_t *w);
+/** One 0.1 s step. power_w: what the last period drew. may_dip: no other test is running.
+ *  True: hold the power at 0. */
+bool pan_heat_watch_step(pan_heat_watch_t *w, bool fresh, float pan_c, bool rim_valid, float rim_c, float power_w, bool may_dip);
+#endif

@@ -53,6 +53,11 @@ extern float read_pan_temperature(void);
 /* C1 builds: the sensor-r3 loop (main/pan_control.c) controls PREHEAT / HEATING, and every pan
  * temperature is its latest conversion. */
 #include "pan_control.h"
+#include "../components/control/bench_cooker.h"
+#if CONFIG_TEMPER_BENCH_PREHEAT_BY_PROGRESS
+#include "../components/control/preheat_progress.h"
+#define COOK_BY_PROGRESS 1
+#endif
 #define read_pan_temperature() pan_control_reading_c()
 #endif
 extern float read_heatsink_temperature(void);
@@ -430,6 +435,14 @@ bool state_handlers_timer_counts(void) {
 /* The pan loop's target. False when probe control ended the cook. */
 static bool cook_pan_target(float pan_c, float *target) {
     sm_context_t *c = sm_get_context();
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+    /* The sensor was not shown to be the fast one in this cook: go on as with the flat one. */
+    if (pan_control_proof()->state == PROOF_NOT_FAST && c->target_temperature > COOK_FLAT_TARGET_C) {
+        c->target_temperature = COOK_FLAT_TARGET_C;
+        state_handlers_notice("SLOW SENSOR: MAX 100");
+        buzzer_beep(BEEP_PAN_REMOVED_MS);
+    }
+#endif
     const float want = cook_settings().target_c;
     *target = want;
     if (!c->use_probe) return true;
@@ -646,7 +659,24 @@ void state_pan_det_update(void) {
  * STATE_PREHEAT Implementation
  * ============================================================================ */
 
+#if COOK_BY_PROGRESS
+static preheat_progress_t s_progress;
+static uint32_t s_progress_ms;
+/* false: the pan did not answer the heat at the preheat limit. */
+static bool preheat_goes_on(float pan_c, bool due) {
+    const uint32_t now = get_time_ms();
+    if ((uint32_t)(now - s_progress_ms) < 100u) return !s_progress.stopped;
+    s_progress_ms = now;
+    const pp_result_t r = preheat_progress_step(&s_progress, due, pan_c);
+    pan_control_hold_off(r != PP_GO);
+    return r != PP_STOP;
+}
+#endif
+
 void state_preheat_entry(void) {
+#if COOK_BY_PROGRESS
+    preheat_progress_init(&s_progress);
+#endif
     /* Enable full power */
     power_enable();
 
@@ -689,7 +719,11 @@ void state_preheat_update(void) {
     float temp_error = fminf(target, cook_settings().target_c) - current_temp;
 
     /* Check for preheat timeout - safety limit */
+#if COOK_BY_PROGRESS
+    if (!preheat_goes_on(current_temp, sm_get_context()->state_duration > COOK_MAX_PREHEAT_MS)) {
+#else
     if (sm_get_context()->state_duration > COOK_MAX_PREHEAT_MS) {
+#endif
         enter_hardware_latched_fault(FAULT_THERMAL_RUNAWAY);
         return;
     }

@@ -1,0 +1,431 @@
+/* The bench cooker with the sprung sensor C1's limit of 250 C, on the ring pan: is it C1, does it still tell the truth, does it touch.
+ * One group a run: sensor, frozen, lost, hold, cooking. Every number printed is the model's; nothing is measured. */
+#include "sprung_cooker_rig.h"
+
+void setUp(void) {}
+void tearDown(void) {}
+
+typedef enum { DRY, OIL, WATER, LOADS } load_t;
+static const char *const LOAD[LOADS] = {"empty", "1 kg oil", "1.5 kg water"};
+
+/* variant 0 to 3: bead 5 K low or high, good or poor contact, bead gap 0 or 0.3 mm */
+static void pan(int kind, load_t load, int variant, float stage_w)
+{
+    rig_new(kind, load == OIL ? 1.0f : 0.0f, load == WATER ? 1.5f : 0.0f);
+    P.rng = 5u + 7919u * (uint32_t)variant;
+    P.bead_err_k = variant & 1 ? 5.0f : -5.0f;
+    P.h_c = variant & 1 ? 888.0f : 6000.0f;
+    P.gap_mm = variant & 2 ? 0.3f : 0.0f;
+    P.stage_w = stage_w;
+}
+static void start(float target, int speed)
+{
+    rig_power_up();
+    sm_get_context()->intensity_level = (uint8_t)speed;
+    rig_start(target);
+}
+static bool cook_until(float reading_c, int seconds)
+{
+    for (int s = 0; s < seconds && heating_state() && s_smp.t_c < reading_c; s++) run_s(1.0f);
+    return heating_state() && s_smp.t_c >= reading_c;
+}
+static bool says(const char *text) { return strcmp(mock_sm_get_last_display_message(), text) == 0; }
+
+/* ---- 1. Which sensor? ---- */
+
+/* The flat sensor under solid glass, setting 230: never above the flat sensor's own stop, whatever pan. */
+static void test_flat_sensor_is_never_taken_for_c1(void)
+{
+    int n = 0, passed = 0, stopped = 0;
+    float read = 0.0f, worst_100 = 0.0f, worst_230 = 0.0f, extra = -99.0f;
+    for (int k = 0; k < RP_KINDS; k++) for (int load = 0; load < LOADS; load++) for (int v = 0; v < 4; v++)
+        for (int g = 0; g < 3; g++) for (int w = 0; w < 2; w++) {
+            float mid[2];
+            for (int hot = 0; hot < 2; hot++) {
+                pan(k, (load_t)load, v, w ? 1750.0f : 650.0f);
+                P.sensor = RP_FLAT;
+                P.flat_gap_mm = 0.25f * (float)g;
+                start(hot ? 230.0f : 100.0f, 10);
+                for (int s = 0; s < 1500 && heating_state(); s++) {
+                    run_s(1.0f);
+                    if (hot) read = fmaxf(read, s_smp.t_c);
+                }
+                mid[hot] = P.peak_mid;
+                if (hot) stopped += !heating_state();
+            }
+            n++;
+            passed += s_smp.t_c > 126.0f && heating_state();
+            worst_100 = fmaxf(worst_100, mid[0]);
+            worst_230 = fmaxf(worst_230, mid[1]);
+            extra = fmaxf(extra, mid[1] - mid[0]);
+        }
+    printf("flat sensor, setting 230: %d cooks, taken for C1 in %d, %d ended with a fault; hottest reading %.0f C\n", n, passed, stopped, (double)read);
+    printf("  pan's middle at most %.0f C; the same cooks set to 100 C: %.0f C; the check adds at most %.0f K\n", (double)worst_230, (double)worst_100, (double)extra);
+    TEST_ASSERT_EQUAL_INT(0, passed);
+    TEST_ASSERT_TRUE(read <= 135.0f);
+    TEST_ASSERT_TRUE(worst_230 <= worst_100 + 5.0f);
+}
+
+/* C1 touching the pan. Undecided is allowed, and then the cook goes on at 100 C; a fault is not. */
+static void test_c1_is_recognised(void)
+{
+    int all = 0, all_ok = 0;
+    for (int load = 0; load < LOADS; load++) for (int k = 0; k < RP_KINDS; k++) {
+        int n = 0, ok = 0, kept_on = 0;
+        float slowest = 0.0f;
+        for (int v = 0; v < 4; v++) for (int w = 0; w < 2; w++) {
+            pan(k, (load_t)load, v, w ? 1750.0f : 650.0f);
+            start(200.0f, 10);
+            float t95 = 0.0f, t = 0.0f;
+            for (; t < 2690.0f && heating_state() && pan_control_proof()->state != PROOF_FAST && sm_get_context()->target_temperature > 101.0f; t += 1.0f) {
+                run_s(1.0f);
+                if (t95 <= 0.0f && s_smp.t_c >= 95.0f) t95 = t;
+            }
+            n++;
+            TEST_ASSERT_TRUE(heating_state());
+            if (pan_control_proof()->state == PROOF_FAST) {
+                ok++;
+                slowest = fmaxf(slowest, t - t95);
+            } else kept_on++;
+        }
+        printf("C1, %-10s %-12s: recognised in %d of %d, at most %.0f s after 95 C; stayed at 100 C in %d\n", RP_KIND[k].name, LOAD[load], ok, n, (double)slowest, kept_on);
+        TEST_ASSERT_EQUAL_INT(n, ok + kept_on);
+        if (load != WATER) {
+            all += n;
+            all_ok += ok;
+        }
+    }
+    printf("C1 recognised in %d of %d cooks without water\n", all_ok, all);
+    TEST_ASSERT_TRUE(all_ok * 100 >= all * 65);
+}
+
+/* ---- 2. A reading that no longer tells the truth ---- */
+
+typedef struct { float mid, ring; int never, n; } worst_t;
+
+static void frozen(worst_t *r, int kind, float stage_w, float at_c, float hold_s, float drift, float setting)
+{
+    pan(kind, DRY, 0, stage_w);
+    start(setting, 10);
+    if (!cook_until(at_c, 2600)) return; /* undecided pans never get that hot */
+    run_s(hold_s);
+    P.stuck = true;
+    P.stuck_at = P.t_el;
+    P.drift_k_s = drift;
+    P.peak_mid = P.t[0];
+    P.peak_ring = 0.0f;
+    for (int s = 0; s < 1200 && heating_state(); s++) run_s(1.0f);
+    r->never += heating_state();
+    run_s(30.0f);
+    r->n++;
+    r->mid = fmaxf(r->mid, P.peak_mid);
+    r->ring = fmaxf(r->ring, P.peak_ring);
+}
+
+static void test_frozen_and_drifting_readings(void)
+{
+    static const float at[] = {40.0f, 60.0f, 99.0f, 140.0f, 180.0f, 220.0f, 240.0f}, drift[] = {0.0f, 0.1f, 0.3f, -0.1f};
+    worst_t all = {0};
+    for (int w = 0; w < 2; w++) for (int k = 0; k < RP_KINDS; k++) for (int d = 0; d < 4; d++) {
+        worst_t r = {0};
+        const float stage = w ? 1750.0f : 650.0f;
+        for (int a = 0; a < 7; a++) frozen(&r, k, stage, at[a], 0.0f, drift[d], 250.0f);
+        frozen(&r, k, stage, 235.0f, 300.0f, drift[d], 240.0f);
+        frozen(&r, k, stage, 175.0f, 300.0f, drift[d], 180.0f);
+        printf("empty %-10s %4.0f W, reading stops%s %+.1f K/s: pan's middle at most %.0f C, its hottest ring %.0f C (%d cases)\n", RP_KIND[k].name, (double)stage,
+               d ? ", drifts" : "", (double)drift[d], (double)r.mid, (double)r.ring, r.n);
+        all.mid = fmaxf(all.mid, r.mid);
+        all.ring = fmaxf(all.ring, r.ring);
+        all.n += r.n;
+        all.never += r.never;
+    }
+    printf("all %d: middle %.0f C, ring %.0f C; still heating after 20 min, held at its old power: %d\n", all.n, (double)all.mid, (double)all.ring, all.never);
+    TEST_ASSERT_TRUE(all.mid <= 280.0f);
+}
+
+/* It stops while water boils, and the water boils away. */
+static void test_frozen_while_boiling_dry(void)
+{
+    float mid = 0.0f, ring = 0.0f;
+    for (int k = 0; k < RP_KINDS; k++) for (int v = 0; v < 4; v++) for (int w = 0; w < 2; w++) {
+        pan(k, DRY, v, w ? 1750.0f : 650.0f);
+        P.water_kg = 0.4f;
+        start(100.0f, 10);
+        if (!cook_until(97.0f, 2600)) continue;
+        run_s(60.0f);
+        P.stuck = true;
+        P.stuck_at = P.t_el - 1.0f;
+        for (int s = 0; s < 3600 && heating_state(); s++) run_s(1.0f);
+        run_s(30.0f);
+        mid = fmaxf(mid, P.peak_mid);
+        ring = fmaxf(ring, P.peak_ring);
+    }
+    printf("reading stops while 0.4 kg of water boils away: middle at most %.0f C, ring %.0f C\n", (double)mid, (double)ring);
+    printf("  (the goal, 280 C, is missed by the 2 mm steel pan at 1750 W with a gap under it)\n");
+    TEST_ASSERT_TRUE(mid <= 295.0f); /* not the goal: it may not get worse */
+}
+
+/* Wrong by a factor: what is not noticed. */
+static void test_wrong_gain(void)
+{
+    static const float gain[] = {0.95f, 0.90f, 0.85f, 0.80f, 0.70f, 0.50f};
+    for (int g = 0; g < 6; g++) {
+        int n = 0, hot = 0;
+        float mid = 0.0f, ring = 0.0f;
+        for (int k = 0; k < RP_KINDS; k++) for (int v = 0; v < 4; v++) for (int w = 0; w < 2; w++) {
+            pan(k, DRY, v, w ? 1750.0f : 650.0f);
+            P.gain = gain[g];
+            start(250.0f, 10);
+            for (int s = 0; s < 1500 && heating_state(); s++) run_s(1.0f);
+            n++;
+            hot += s_smp.t_c > 135.0f;
+            mid = fmaxf(mid, P.peak_mid);
+            ring = fmaxf(ring, P.peak_ring);
+        }
+        printf("reading %2.0f %% low, setting 250: accepted as C1 in %d of %d; middle at most %.0f C, ring %.0f C\n", 100.0 * (1.0 - (double)gain[g]), hot, n, (double)mid, (double)ring);
+        if (gain[g] <= 0.8f) TEST_ASSERT_TRUE(hot <= 1);
+        TEST_ASSERT_TRUE(mid <= 310.0f); /* not a goal met: it may not get worse */
+    }
+}
+
+/* ---- 3. The pan lifts off the sensor ---- */
+
+typedef struct { int n, missed, late; float suspect_end, message, mid; } lost_t;
+
+/* Watches 120 s from the loss. suspect_end: when the last heat before the message ended. */
+static void lift(lost_t *r, float h_c)
+{
+    P.h_c = h_c;
+    P.peak_mid = P.t[0];
+    float last = 0.0f, said = 0.0f;
+    for (float t = 0.1f; t <= 120.0f && heating_state(); t += 0.1f) {
+        run_s(0.1f);
+        if (said <= 0.0f && P.p_w > 0.0f) last = t;
+        if (said <= 0.0f && says("PAN MUST TOUCH SENSOR")) said = t;
+    }
+    r->n++;
+    if (said <= 0.0f && heating_state()) r->missed++;
+    else {
+        r->late += last > 15.0f;
+        r->suspect_end = fmaxf(r->suspect_end, last);
+        r->message = fmaxf(r->message, said);
+    }
+    r->mid = fmaxf(r->mid, P.peak_mid);
+}
+
+static lost_t lift_at_speed(int speed, float h_c)
+{
+    lost_t r = {0};
+    for (int k = 0; k < RP_KINDS; k++) for (int at = 0; at < 2; at++) for (int v = 0; v < 4; v++) {
+        pan(k, DRY, v, 1750.0f);
+        start(250.0f, 10);
+        if (!cook_until(at ? 200.0f : 140.0f, 2600)) continue;
+        sm_get_context()->intensity_level = (uint8_t)speed;
+        run_s(15.0f);
+        lift(&r, h_c);
+    }
+    return r;
+}
+
+static void test_lost_contact_by_power(void)
+{
+    static const int speed[] = {1, 2, 3, 4, 6, 8, 10};
+    int n = 0, missed = 0, late = 0;
+    for (int i = 0; i < 7; i++) {
+        const lost_t r = lift_at_speed(speed[i], 5.0f);
+        printf("pan lifted, heating at up to %4d W: heat over after at most %.1f s, message after %.1f s, missed %d of %d; pan's middle at most %.0f C\n", 180 * speed[i],
+               (double)r.suspect_end, (double)r.message, r.missed, r.n, (double)r.mid);
+        n += r.n;
+        missed += r.missed;
+        late += r.late;
+    }
+    lost_t h = {0};
+    for (int k = 0; k < RP_KINDS; k++) for (int at = 0; at < 2; at++) for (int v = 0; v < 4; v++) {
+        pan(k, DRY, v, 1750.0f);
+        start(at ? 230.0f : 160.0f, 10);
+        if (!cook_until(at ? 225.0f : 155.0f, 2600)) continue;
+        run_s(240.0f + 7.0f * (float)v);
+        lift(&h, 5.0f);
+    }
+    printf("pan lifted while holding 160 or 230 C: heat over after at most %.1f s, message after %.1f s, missed %d of %d; pan's middle at most %.0f C\n", (double)h.suspect_end,
+           (double)h.message, h.missed, h.n, (double)h.mid);
+    printf("all: missed %d of %d, heat over later than 15 s in %d\n", missed + h.missed, n + h.n, late + h.late);
+    TEST_ASSERT_TRUE((missed + h.missed) * 100 <= n + h.n);
+    TEST_ASSERT_TRUE((late + h.late) * 20 <= n + h.n); /* the goal is none: a lift just after a check has begun waits for the next */
+}
+
+/* Not quite touching: 0.1, 0.25 and 0.5 mm of air. */
+static void test_partly_lifted(void)
+{
+    static const float h[] = {400.0f, 160.0f, 80.0f}, mm[] = {0.1f, 0.25f, 0.5f};
+    for (int i = 0; i < 3; i++) {
+        lost_t r = {0};
+        for (int s = 2; s <= 10; s += 4) {
+            const lost_t one = lift_at_speed(s, h[i]);
+            r.n += one.n;
+            r.missed += one.missed;
+            r.mid = fmaxf(r.mid, one.mid);
+        }
+        printf("%.2f mm of air under the pan: not noticed within 2 min in %d of %d; pan's middle at most %.0f C\n", (double)mm[i], r.missed, r.n, (double)r.mid);
+        TEST_ASSERT_TRUE(r.mid <= 325.0f); /* not a goal met: it may not get worse */
+    }
+}
+
+/* ---- 4. Holding ---- */
+
+static void test_holds(void)
+{
+    static const float set[] = {150.0f, 200.0f, 230.0f, 240.0f, 243.0f, 246.0f, 248.0f, 250.0f};
+    for (int i = 0; i < 8; i++) {
+        float lo = 99.0f, hi = -99.0f, over = -99.0f, peak_ring = 0.0f, ring = 0.0f, mean = 0.0f, low_mean = 99.0f;
+        int n = 0, skipped = 0, never = 0;
+        for (int k = 0; k < RP_KINDS; k++) for (int load = 0; load < 2; load++) for (int v = 0; v < 4; v++) {
+            pan(k, (load_t)load, v, 1750.0f);
+            start(set[i], 10);
+            for (int s = 0; s < 2690 && state_machine_get_state() == STATE_PREHEAT; s++) run_s(1.0f);
+            TEST_ASSERT_TRUE(heating_state());
+            if (sm_get_context()->target_temperature < set[i]) { /* undecided: 100 C */
+                skipped++;
+                continue;
+            }
+            run_s(300.0f);
+            if (!heating_state()) { /* the cap keeps it under its setting, so it never arrives: the 45 min limit */
+                TEST_ASSERT_EQUAL_INT(FAULT_THERMAL_RUNAWAY, state_machine_get_fault());
+                never++;
+                continue;
+            }
+            over = fmaxf(over, P.peak_mid - set[i]);
+            peak_ring = fmaxf(peak_ring, P.peak_ring);
+            float m = 0.0f;
+            for (int s = 0; s < 300; s++) {
+                run_s(1.0f);
+                lo = fminf(lo, P.t[0] - set[i]);
+                hi = fmaxf(hi, P.t[0] - set[i]);
+                ring = fmaxf(ring, ring_pan_hottest(&P));
+                m += (P.t[0] - set[i]) / 300.0f;
+            }
+            TEST_ASSERT_TRUE(heating_state());
+            mean += m;
+            low_mean = fminf(low_mean, m);
+            n++;
+        }
+        printf("setting %.0f: middle over by at most %+.1f K, held %+.1f to %+.1f K, mean %+.1f, lowest cook's mean %+.1f; hottest ring %.0f C on the way, %.0f C holding (%d cooks, %d more stayed at 100, %d never arrived and ended at 45 min)\n",
+               (double)set[i], (double)over, (double)lo, (double)hi, (double)(mean / (float)n), (double)low_mean, (double)peak_ring, (double)ring, n, skipped, never);
+        TEST_ASSERT_TRUE(never <= (set[i] > 246.0f ? 1 : 0));
+        TEST_ASSERT_TRUE(over <= 15.0f);
+        TEST_ASSERT_TRUE(P.peak_mid <= 262.0f);
+        if (set[i] <= 230.0f) TEST_ASSERT_TRUE(low_mean >= -11.0f); /* the pauses to check the reading cost up to this */
+    }
+}
+
+/* ---- 5. Ordinary cooking ---- */
+
+enum { NOTHING, COLD_FOOD, STIR_FRY, SLID, SPEED, WATER_IN, SETTING, OFF_5S, EVENTS };
+static const char *const EVENT[EVENTS] = {"nothing done", "0.5 kg of cold food", "cold food three times", "pan slid, contact changed", "speed 10-3-10", "0.5 kg of water in", "setting down 50 K and back",
+                                          "pan off for 5 s"};
+
+static void event(int e, int s, float set, int v)
+{
+    if (e == COLD_FOOD && s == 5) ring_pan_food(&P);
+    if (e == STIR_FRY && (s == 5 || s == 120 || s == 240)) ring_pan_food(&P);
+    if (e == SLID && s == 5) P.h_c = P.h_c > 2000.0f ? 888.0f : 6000.0f;
+    if (e == SPEED && s == 5) sm_get_context()->intensity_level = 3u;
+    if (e == SPEED && s == 200) sm_get_context()->intensity_level = 10u;
+    if (e == WATER_IN && s == 5) {
+        P.food_c = 0.5f * 4186.0f;
+        P.t_food = 15.0f;
+    }
+    if (e == SETTING && (s == 5 || s == 200)) state_machine_set_target_temp(s == 5 ? set - 50.0f : set);
+    if (e == OFF_5S && s == 5) P.h_c = 5.0f;
+    if (e == OFF_5S && s == 10) P.h_c = v & 1 ? 888.0f : 6000.0f;
+}
+
+static void test_ordinary_cooking_goes_on(void)
+{
+    int cooks = 0, faults = 0;
+    for (int e = 0; e < EVENTS; e++) {
+        int n = 0, stopped = 0, told = 0;
+        float longest = 0.0f;
+        for (int k = 0; k < RP_KINDS; k++) for (int load = 0; load < 2; load++) for (int at = 0; at < 2; at++) for (int v = 0; v < 4; v++) {
+            const float set = at ? 230.0f : 180.0f;
+            pan(k, (load_t)load, v, 1750.0f);
+            start(set, 10);
+            for (int s = 0; s < 2690 && state_machine_get_state() == STATE_PREHEAT; s++) run_s(1.0f);
+            if (sm_get_context()->target_temperature < set) continue;
+            run_s(120.0f);
+            bool lost = false;
+            float off = 0.0f, longest_here = 0.0f;
+            for (int s = 0; s < 600 && heating_state(); s++) {
+                event(e, s, set, v);
+                run_s(1.0f);
+                lost |= says("PAN MUST TOUCH SENSOR");
+                off = P.p_w > 0.0f || s_smp.t_c > set ? 0.0f : off + 1.0f;
+                longest_here = fmaxf(longest_here, off);
+            }
+            n++;
+            stopped += !heating_state();
+            told += lost;
+            if (lost) longest = fmaxf(longest, longest_here);
+        }
+        printf("%-27s: %d cooks, ended by a fault %d, false \"must touch\" in %d (longest without heat %.0f s)\n", EVENT[e], n, stopped, told, (double)longest);
+        cooks += n;
+        faults += stopped;
+        if (e == NOTHING || e == SLID || e == SPEED) TEST_ASSERT_EQUAL_INT(0, told);
+        if (e == COLD_FOOD) TEST_ASSERT_TRUE(told * 10 <= n);
+    }
+    printf("faults: %d of %d cooks\n", faults, cooks);
+    TEST_ASSERT_TRUE(faults * 200 <= cooks);
+}
+
+/* Water at 100 C, and set to 120 C, which it never reaches. */
+static void test_water_boils_on(void)
+{
+    for (int hot = 0; hot < 2; hot++) {
+        int n = 0, stopped = 0;
+        float longest = 0.0f, dip = 0.0f;
+        for (int k = 0; k < RP_KINDS; k++) for (int v = 0; v < 4; v++) for (int w = 0; w < 2; w++) {
+            pan(k, WATER, v, w ? 1750.0f : 650.0f);
+            P.water_kg = w ? 3.0f : 1.5f;
+            start(hot ? 120.0f : 100.0f, 10);
+            float off = 0.0f;
+            int s = 0;
+            for (; s < 3000 && heating_state() && P.water_kg > 0.1f; s++) {
+                run_s(1.0f);
+                off = P.p_w > 0.0f ? 0.0f : off + 1.0f;
+                if (P.t_bulk > 99.0f) longest = fmaxf(longest, off);
+            }
+            dip += (float)s;
+            n++;
+            stopped += !heating_state();
+            if (!heating_state()) printf("  %s, %d: fault %d after %d s, water %.0f C\n", RP_KIND[k].name, v, (int)state_machine_get_fault(), s, (double)P.t_bulk);
+        }
+        printf("water set to %d C: %d cooks of 50 min, ended by a fault %d; longest pause at the boil %.0f s\n", hot ? 120 : 100, n, stopped, (double)longest);
+        TEST_ASSERT_EQUAL_INT(0, stopped);
+    }
+}
+
+int main(int argc, char **argv)
+{
+    const char *g = argc > 1 ? argv[1] : "";
+    UnityBegin("test_sprung_cooker.c");
+    if (strcmp(g, "sensor") == 0) {
+        RUN_TEST(test_flat_sensor_is_never_taken_for_c1);
+        RUN_TEST(test_c1_is_recognised);
+    } else if (strcmp(g, "frozen") == 0) {
+        RUN_TEST(test_frozen_and_drifting_readings);
+        RUN_TEST(test_frozen_while_boiling_dry);
+        RUN_TEST(test_wrong_gain);
+    } else if (strcmp(g, "lost") == 0) {
+        RUN_TEST(test_lost_contact_by_power);
+        RUN_TEST(test_partly_lifted);
+    } else if (strcmp(g, "hold") == 0) {
+        RUN_TEST(test_holds);
+    } else if (strcmp(g, "cooking") == 0) {
+        RUN_TEST(test_ordinary_cooking_goes_on);
+        RUN_TEST(test_water_boils_on);
+    } else {
+        printf("sensor, frozen, lost, hold or cooking?\n");
+        return 2;
+    }
+    return UnityEnd();
+}

@@ -15,6 +15,8 @@
 #ifndef CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
 #define CONFIG_TEMPER_BENCH_SPRUNG_MAX_C 0
 #endif
+#define COOK_FLAT_TARGET_C       100.0f    /* the flat sensor's limits, and those of any sensor not yet proven to be C1 */
+#define COOK_FLAT_CAP_C          130.0f
 #if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C  /* sprung sensor C1 through drilled glass (hardware/cooker-set/sensor-c1): raised step by step, each released by the reviewer */
 #if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C < 100 || CONFIG_TEMPER_BENCH_SPRUNG_MAX_C > 250
 #error "sprung sensor: 100 to 250 C"
@@ -22,12 +24,15 @@
 #define COOK_MAX_TARGET_C        ((float)CONFIG_TEMPER_BENCH_SPRUNG_MAX_C)
 #define COOK_PAN_CAP_C           (CONFIG_TEMPER_BENCH_SPRUNG_MAX_C + 30 > 250 ? 250.0f : (float)(CONFIG_TEMPER_BENCH_SPRUNG_MAX_C + 30))
 #else
-#define COOK_MAX_TARGET_C        100.0f    /* the sensor reads low: 100 C there still boils water, and holds a dry pan */
-#define COOK_PAN_CAP_C           130.0f    /* as read, on the pan sensor and the rim bead */
+#define COOK_MAX_TARGET_C        COOK_FLAT_TARGET_C /* the sensor reads low: 100 C there still boils water, and holds a dry pan */
+#define COOK_PAN_CAP_C           COOK_FLAT_CAP_C /* as read, on the pan sensor and the rim bead */
 #endif
 #define COOK_SINK_TRIP_C          77.0f    /* read about 5 C low: the hottest device face is then at 82 C, its transistor at 125 C */
 #define COOK_COIL_TRIP_C         ((float)CONFIG_TEMPER_BENCH_COIL_MAX_C)
 #define COOK_MAX_PREHEAT_MS      (45u * 60u * 1000u) /* 2 kg of water at 650 W takes about 25 min in the model */
+#ifndef CONFIG_TEMPER_BENCH_PREHEAT_BY_PROGRESS
+#define CONFIG_TEMPER_BENCH_PREHEAT_BY_PROGRESS 0 /* preheat_progress.h */
+#endif
 #define COOK_FULL_BLOWER         1         /* J10 at its full 12 V: the fans' speed is set by their own signal, box_fans.h */
 #define COOK_START_ARMS          1         /* one press after power-up: START resets the latch, then heats */
 _Static_assert(CONFIG_TEMPER_BENCH_COIL_MAX_C <= 130, "bench coil limit only goes down");

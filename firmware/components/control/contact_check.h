@@ -73,6 +73,7 @@ typedef struct {
     /* First probe (from NORMAL): off / on / off, power fraction, regressor lag. */
     float probe_off_s;        /**< 5 (screen.py) */
     float probe_on_s;         /**< 8 */
+    float probe_end_s;        /**< the second off, 0 = as the first */
     float probe_p_frac;       /**< 0.5 */
     float probe_lag_s;        /**< 3 (energy regressor lag) */
     /* Retry probe (from LOST): no time pressure, power is already off. */
@@ -100,6 +101,17 @@ typedef struct {
                                    conclude LOST if the fitted free decay moves
                                    at least this much over the window (a flat
                                    reading is no evidence of loss); 0 = screen.py */
+    /* Sprung sensor C1 only; glass_k 0 = all off. Off the pan it settles to the glass beside it in about 10 s, so
+     * the power's effect is fitted together with that settling, and a reading outside [rim - glass_cold_k,
+     * rim + glass_k] at the end of a probe is contact: without the pan it can be neither hotter nor colder. */
+    float glass_k;
+    float glass_retry_k;      /**< instead of glass_k after a retry, when the reading has long settled */
+    float glass_cold_k;
+    float glass_tau_s;        /**< its fastest settling. A reading that falls faster than that allows is cold food in
+                                   the pan: no probe for food_s */
+    float food_s;
+    float again_k;            /**< a probe that passes though the reading fell this far from its highest is run again at once */
+    float cool_c;             /**< no probe if the reading, before it fell, and the rim were under this */
 } cc_params_t;
 
 typedef struct {
@@ -128,6 +140,7 @@ typedef struct {
     uint32_t lost_tick;
     float last_d;
     float last_d_exp;
+    float last_ds;            /**< the response fitted with the settling (C1) */
     float last_decay_rms;
     float last_decay_change;
     uint16_t probe_len;       /**< samples in the first-probe window (incl. start) */
@@ -138,6 +151,8 @@ typedef struct {
     uint32_t hold_ticks;
     uint32_t retry_ticks;
     uint32_t holdoff_ticks;
+    uint32_t food_until;
+    uint32_t foods;           /**< falls taken for food */
 } cc_t;
 
 typedef struct {

@@ -49,6 +49,11 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "../components/control/bench_cooker.h"
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+#include "../components/control/pan_heat_watch.h"
+#include "../components/control/pan_sensor_proof.h"
+#endif
 #include "hs_ntc.h"
 #include "pan_cold_soak.h"
 #include "pan_soak_store.h"
@@ -190,6 +195,16 @@ bool pan_control_cold_soak_clearable(void);
 bool pan_control_rate_sample(float reading_c, uint32_t now_ms);
 /** R1: forget the rise history (state_machine_reset_temp_baseline). */
 void pan_control_rate_reset(void);
+
+#if CONFIG_TEMPER_BENCH_PREHEAT_BY_PROGRESS
+/** Holds the power at 0 in the steps that follow, for the preheat test (preheat_progress.h). pan_control_begin() ends it. */
+void pan_control_hold_off(bool off);
+#endif
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+/** The sprung sensor's own checks (pan_sensor_proof.h, pan_heat_watch.h) since pan_control_begin(). */
+const pan_sensor_proof_t *pan_control_proof(void);
+const pan_heat_watch_t *pan_control_watch(void);
+#endif
 
 #ifdef __cplusplus
 }

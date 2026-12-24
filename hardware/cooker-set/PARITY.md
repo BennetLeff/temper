@@ -10,9 +10,9 @@ Theirs: [CMC850 spec sheet](https://savagebros.com/wp-content/uploads/2024/10/Br
 |---|---|---|---|
 | Power | 100 to 1800 W, 120 V | 1754 W typical on paper | **none on paper** |
 | Size, W x D x H | 350 x 470 x 110 mm | 367 x 399 x 122 mm (`enclosure`): 17 wider, 71 less deep, 12 taller | near |
-| Set temperature | 30 to 250 °C, 1 °C steps | first build 30 to **100, as read** (the pan may be 12 to 46 °C hotter); with the sprung sensor 30 to 250 is the aim | **large.** The sensor is drawn; its software is locked until Q5's points are solved |
+| Set temperature | 30 to 250 °C, 1 °C steps | first build 30 to **100, as read** (the pan may be 12 to 46 °C hotter); with the sprung sensor 30 to 250 is the aim | **large.** The sensor is drawn; its software is still locked: Q5 is partly solved, on a computer model only |
 | Pan sensor | through the glass; the pan must touch it (manual) | first build: flat, under solid glass: 12 to 46 °C low, 18 s or slower. Next: C1, through the glass, 0.4 to 1.1 s, drawn into this box | **large until made** |
-| Holds within | ±1 °C, "temperature stability" | C1 in the model, pan's middle: -0.7 to +1.5 °C at 150 to 250 °C with oil or empty; within 3 °C of the pan in 15 of 16 harder cases | small on paper; the figures are not measured alike |
+| Holds within | ±1 °C, "temperature stability" | C1 in the model, pan's middle: the loop alone -0.7 to +1.5 °C at 150 to 250 °C; **with the safety checks it now needs, 15 under to 9 over at 230**, the worst cook 10 under on average (Q5) | **medium, on paper only** |
 | Food probe | 0 to 300 °C, and it can control the heat ("Probe Control") | control written: in the model 1 to 2 kg of water goes at most 1.8 °C over, then holds within 0.2 °C | the probe itself is not chosen; never run |
 | Heating speed | "Intensity" | speed 3 to 10 of 10 | none on paper |
 | Timer | 72 h, then repeat, continue, keep warm or stop | 72 h, starts once at temperature, same four endings | none on paper |
@@ -39,14 +39,18 @@ Theirs: [CMC850 spec sheet](https://savagebros.com/wp-content/uploads/2024/10/Br
    - **Glass with an 18 mm hole: no ready source found.** [Capska's black hob glass](https://capska.com/en/glass-cut-to-measure/14403-neoceram-black-for-hob.html) has no drilling option; its [drilled glass](https://capska.com/en/glass-with-drilling/14394-19352-drilled-rectangle-glass-panel.html) is a different one and stops at 15 mm.
      Next: ask Capska and a glass-ceramic maker for a quote. Fallback: have a glass shop drill one of the two Vollrath tops, for heat and strength tests only until the reviewer accepts it.
    - **Breville's own parts, at a UK dealer:** the [sensor](https://www.sousvidetools.com/spare-part-s/the-control-freaktm-induction-hob-spare-parts-accessories) is £35 and out of stock; the whole 120 V top with glass and sensor is £450, listed in stock. Worth having only to measure against.
-5. **Q5 Limits above 100 °C. Locked: `bringup.py` has no way to set them.** The firmware part is written and off (`TEMPER_BENCH_SPRUNG_MAX_C`). A review on 2026-12-24 ran it with faults and found these to solve first:
-   - The firmware cannot tell which sensor is fitted. With the flat one and a 250 °C limit, oil reached 280 to 314 °C and an empty pan 412 °C, with no fault. It must recognise C1 by itself.
-   - A frozen C1 reading let an empty pan reach 313 to 397 °C before the second sensor noticed, 2 to 4 minutes later.
-   - Water set above about 115 °C, and 2 to 4 kg of oil at low power, never arrive and end in a latched fault (Q7).
-   - A sensor that loses touch with the pan is confirmed only after 19.8 to 20.6 s in its study; the goal was 15.
-   - Settings of 241 to 250 °C are held by the safety cap, not by the control loop.
-   The model also has no ring-shaped hot spot; the sensor's own study saw 18 °C of overshoot where this one sees 3.5.
+5. **Q5 Limits above 100 °C. Still locked: `bringup.py` has no way to set them.** The firmware part is written and off (`TEMPER_BENCH_SPRUNG_MAX_C`). A review on 2026-12-24 found five faults. Work since, **all on a computer model, nothing measured** (`firmware/test/test_sprung_cooker.c`; its pan now has a hot ring, from the sensor's study):
+   - **Which sensor is fitted: solved in the model.** Each cook stops at about 100 to 120 °C and compares the pan sensor with the rim bead. The flat sensor was taken for C1 in 0 of 360 cooks (before: 126). Not recognised means 100 °C at most.
+     The price: C1 itself was recognised in 55 of 80 cooks without water, up to 10 minutes after 95 °C. Often not: 2 mm steel or 5 mm iron with oil, 8 mm iron. With water, 3 of 40.
+   - **Frozen or drifting reading: partly.** An empty pan's middle stays under 266 °C (before: 349), but the hottest ring of a 2 mm steel pan at 1750 W reaches 336 °C. If the reading freezes while water boils away, that pan's middle reaches 292 °C and its ring 392: the goal of 280 is missed. A reading 10 to 15 % low is accepted in 24 and 12 of 40 cooks, and the middle then reaches 302 °C.
+   - **Pan lifted off the sensor: mostly.** Noticed in 288 of 288 (before: 36 of 320). The last heat comes within 15 s in 278 of them; the other 10 take up to 23.7 s, when the lift falls into a check already running. The message takes up to 30.8 s. A pan only 0.1 to 0.5 mm off is mostly **not** noticed; its middle reaches 264 to 318 °C.
+   - **241 to 250 °C: a choice is needed.** The loop holds to about 246. Above, the safety cap limits the power, and it holds 1 to 2.4 °C low on average at 248 to 250; one of 30 cooks set to 250 never arrived and ended at 45 minutes. Chosen: accept that. 250 stays a setting, as Breville's is, and the cap is unchanged; narrowing its band would relax a limit.
+   - **Holding is less even than the table says.** The checks take the heat off for moments: at 230 °C the middle stays between 15 °C under and 9 °C over, and the worst cook averages 10 °C under. The hottest ring is 269 °C at a setting of 230, and 298 °C at 250.
+   - **False alarms:** "pan must touch the sensor" came wrongly in 23 of 480 ordinary cooks, mostly after cold food or water; the heat came back within 82 s. One cook in 480 ended in a fault (pan off for 5 s and back).
 6. **Q6 Noise.** Done on paper 2026-12-24: two fans in place of five, their speed set by the coil current. Measure on the first build.
-7. **Q7 Heat-up time limit.** A pan that takes over 45 minutes to reach its target (10 in the main build) ends in a latched thermal fault. In the model 6 kg of water at 650 W does that, and so does any water set above its boiling point. A Control Freak would not. Judging progress instead of time is a safety change, so it goes to the reviewer with Q5.
+7. **Q7 Heat-up time limit.** A pan that takes over 45 minutes to reach its target (10 in the main build) ends in a latched thermal fault. In the model all 10 cooks of 6 kg of water at 650 W did.
+   **Written, off, and waiting for the reviewer: `TEMPER_BENCH_PREHEAT_BY_PROGRESS`.** The power still goes off at 45 minutes, but comes back if the pan sensor's reading falls within 45 s, as a heated pan's does. If not: the same latched fault. Asked again every 10 minutes.
+   In the model (`firmware/test/test_preheat_progress.c`), with it on: 6 kg of water stopped in 1 of 10 cooks, 2 to 4 kg of oil at 400 W in 0 of 30 (off: 2), 5 kg of water at 1750 W in 2 of 10 with the flat sensor (off: 3) and 0 of 10 with C1. Water set to 130 °C boiled on in 9 of 10.
+   A reading that dies before the 45 minutes gets no heat after them, as today. One that dies after passing may be heated up to 10 minutes longer than today: that is what the reviewer has to accept.
 
-Q2 and Q3 change no safety limit. **Q5 does,** and is the reviewer's and the owner's to approve.
+Q2 and Q3 change no safety limit. **Q5 and Q7 do,** and are the reviewer's and the owner's to approve.

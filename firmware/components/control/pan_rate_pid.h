@@ -96,6 +96,8 @@ static inline void prp_reset_integrator(prp_t *c) { c->integ = 0.0f; }
 static inline float prp_sp_eff(const prp_t *c) { return c->sp_eff; }
 static inline bool prp_ramping(const prp_t *c) { return c->ramping; }
 static inline bool prp_lpg_active(const prp_t *c) { return c->lpg_active; }
+/** Forget the plateau seen so far: a hold near 100 C that was asked for (pan_sensor_proof.h) is not a boil. */
+static inline void prp_lpg_restart(prp_t *c) { c->hist_n = 0u; c->lpg_e_j = 0.0; c->lpg_no_budget = false; }
 
 #ifdef __cplusplus
 }

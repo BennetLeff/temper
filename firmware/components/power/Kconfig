@@ -53,6 +53,17 @@ config TEMPER_BENCH_SPRUNG_MAX_C
         number: hot oil can burn. The pan cap is 30 C higher and never over 250. hardware/cooker-set/bringup.py asks
         for all three. With the flat sensor a raised limit would let the pan run far hotter than it reads.
 
+config TEMPER_BENCH_PREHEAT_BY_PROGRESS
+    bool "Go on past the 45 min preheat limit while the pan answers the heat"
+    depends on TEMPER_BENCH_COOKER
+    default n
+    help
+        Changes a safety limit: only with the reviewer's written approval of this switch, by name. Off, any pan not at its
+        setting after 45 min ends in a latched fault, also 6 kg of water at 650 W or water set above its boiling point.
+        On, the power still goes off at 45 min, but if the pan sensor shows it within 45 s it comes back;
+        if not, the same latched fault. Asked again every 10 min. A pan or sensor that stops answering after it passed is
+        caught up to 10 min later. See components/control/preheat_progress.h.
+
 config TEMPER_POWER_CALIBRATED
     bool "Calibration record complete (COMMISSIONING.md section 'Commissioning record')"
     depends on TEMPER_POWER_HW_BINDING
