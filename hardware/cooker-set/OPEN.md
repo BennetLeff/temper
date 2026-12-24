@@ -52,7 +52,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 
 | # | Item | Blocks |
 |---|---|---|
-| T1 | Refresh stock. Last read 11-12 December: L1 and J6 out; U21 zero; U14 ten for three boards | Any order |
+| T1 | Stock read 2026-12-23 for two s59 boards, from a public copy of JLCPCB's list, which can be stale. **Short or not listed:** L1 (0), the four transistors Q2, Q3, Q5, Q6 (2 of 8), SN74LVC1G17DBVR (0 of 8), 2EDR8259X, C5 and C6, C38 to C41, J2/J5, J6/J17, U41/U42. With the parts in T15 these are bought in through JLCPCB. Every other line has at least three times the need. The controller and panel were not reread | Any order |
 | T2 | Get quotes for the controller, the panel and the knob tab. None is on record here | The total |
 | T3 | Quote s59 (290 x 226.5 mm, 877 filled vias). The old quote ($590.09 plus about $411 to $562 of parts JLC did not price) was for s57 | The total |
 | T4 | Settle the magnetic knob: magnet, size and holder that the panel tab accepts. Heating cannot start without it | First heating |
