@@ -14,9 +14,10 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | P2 | Capacitors for 28 A | **done on s59:** two groups of seven, soft start and wall-current sensor on one 290 x 226.5 mm board. The capacitor board and the wired soft start go |
 | P3 | Wall-current sensor | on s59, plugged into the controller's J14 with no controller change; the firmware reads it (P4). The air sensor that used J14 is dropped: it only fed the log. **Still to do:** compare the sensor with a wall meter on the first board |
 | P4 | Firmware: 15 A limit, 28 A ceiling, sensor input, and what happens if the sensor fails | **written and tested on the computer, not on hardware:** `one-board/README.md`. **Each raises a safety limit: the reviewer must agree.** The guided images start at 17.5 A; 28 A needs the sensor checked against a wall meter first |
-| P5 | Cooling at 28 A | **designed, all estimated:** three fans and a sheet roof, `enclosure/README.md`. The board has the least margin: 20 W/m2K against about 19 needed. Measure the air first |
+| P5 | Cooling at 28 A | **designed, all estimated:** three fans, with the coil's earthed shield as the board's roof, `enclosure/README.md`. The board has the least margin: 20 W/m2K against about 19 needed. Measure the air first |
 | P6 | Lag limit from 45 to 30 degrees, which H2 needs | bench proof of clean switching first. **Relaxes a safety margin** |
-| P7 | Box for s59 | **redrawn:** 570 x 725 mm, `enclosure/layout.svg` |
+| P7 | Box for s59 | **redrawn again, stacked:** boards under the coil, 399 x 501 x 121 mm, `enclosure/layout.svg` |
+| P9 | Parity with a Control Freak | `PARITY.md` has the gaps and the order of work |
 | P8 | Then: quotes, one total price | |
 
 ## Your decisions
@@ -75,7 +76,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | F2 | Done for the board and coil fans: a stopped fan cuts power. The heatsink fan's speed is still not seen |
 | F3 | Trial changes for U18 to U25 are not merged |
 | F4 | Aluminium and copper pans: no detection at START. About 160 A if the hardware trip fails (`tank/tank_verify.txt`): the transistors would be lost. Never use one |
-| F5 | Done, for the reviewer to know: with `TEMPER_BENCH_COOKER` the inlet allowance is 0.53 A for three fans, not 0.89 A for the product blower; the cook image always starts at 60 kHz. **The wall sensor cannot see the 15 V adapter, so the firmware adds 0.2 A for it.** Near a limit the loop now takes small steps, which wins back the power that costs |
+| F5 | Done, for the reviewer to know: with `TEMPER_BENCH_COOKER` the inlet allowance is 0.67 A for three fans, not 0.89 A for the product blower; the cook image always starts at 60 kHz. **The wall sensor cannot see the 15 V adapter, so the firmware adds 0.28 A for it.** Near a limit the loop now takes small steps, which wins back the power that costs |
 
 ## To measure on real hardware
 
@@ -84,10 +85,10 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | H1 | The coil sensor cannot tell a cold coil from a broken wire below about 8 °C, or 17 to 22 °C at worst. Measure it on the first controllers |
 | H2 | How often a loose plug while heating stops the cooker until it is unplugged |
 | H3 | Coil capacitor temperature at each step up to 28 A with the board fan running (S25), and the air under the board: `MAINS-S57.md` part 3 |
-| H12 | The wound coil: inductance, resistance, and its temperature over the jet plate. 89 to 115 °C estimated at 28 A against a 130 °C stop. Measure the air at first assembly |
+| H12 | The wound coil: inductance, resistance, and its temperature over the jet plate. 90 to 118 °C estimated at 28 A against a 130 °C stop. Measure the air at first assembly |
 | H13 | Line noise in the current reading: up to 2 % per half cycle trips no extra pans on s59 in the model (`tank/noise_check.txt`) |
 | H4 | That both fans' speeds read correctly, and Sunon's PWM input at the controller's levels: its data sheet was not read |
-| H5 | Heatsink and air temperature under the closed cover with all fans on. About 0.29 °C/W estimated with the hood, 0.40 needed at 28 A |
+| H5 | Heatsink and air temperature under the closed cover with all fans on. About 0.27 °C/W estimated with the hood, 0.40 needed at 28 A |
 | H9 | A coil sensor that has come off the winding reads cool and never trips. Tie it down mechanically, and keep the separate thermocouple on the coil |
 | H10 | The fan controller does not ease power before the 80 °C heatsink stop (its set point is 88.6 °C). A stop there is a nuisance, not a danger |
 | H11 | How close the current-direction detector is to a false trip near zero tank current: look at it in BENCH-S57 F |

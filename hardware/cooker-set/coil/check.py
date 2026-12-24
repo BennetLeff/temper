@@ -142,9 +142,9 @@ for od in (2.29, 2.40, 2.45, 2.55):
         check("2.29 mm wire (0.090 in, 260/38) fits the former as drawn", od < 2.6, f"{2.6 - od:.2f} mm of play in the 2.6 mm notch, so up to {(2.6 - od) / 2:.2f} mm off radius")
 note(f"outer teeth are {c.pitch(c.OUTER) - 2.6:.2f} mm thick machined, {c.pitch(c.OUTER) - 2.7:.2f} mm printed. Wire over 2.5 mm needs a re-cut")
 
-# ---- 3b. the air jets under the former (enclosure/jet_plate.svg is drawn with the coil's (x, y) at (-x, y))
+# ---- 3b. the air jets under the former (enclosure/jet_plate.svg is drawn with the coil's (x, y) at (118 - y, 146 - x))
 svg = HERE.parent / "enclosure/jet_plate.svg"
-holes = [(-float(q[0]), float(q[1])) for q in re.findall(r'<circle cx="([-\d.]+)" cy="([-\d.]+)" r="1.5"', svg.read_text())] if svg.exists() else []
+holes = [(146 - float(q[1]), 118 - float(q[0])) for q in re.findall(r'<circle cx="([-\d.]+)" cy="([-\d.]+)" r="1.5"', svg.read_text())] if svg.exists() else []
 ring3 = [(0, 0)] + [(q * math.cos(a), q * math.sin(a)) for q in (0.8, 1.5) for a in np.arange(12) * math.pi / 6]
 
 

@@ -26,16 +26,16 @@ def rows(name):
 
 
 # ---- where things stand: ../enclosure/layout.py checks the box itself
-AXIS = (270.0, 370.0)                         # coil
-STUD = (250, -150)                            # earth stud
+AXIS = (118.0, 146.0)                         # coil
+STUD = (120, -90)                            # earth stud
 # where each board's (0, 0) sits on the base
-ORIGIN = {"power": (0, 0), "controller": (-108 - 20, 212 - 20), "panel": (-85 - 20, 345 - 20), "tab": (15 - 204, 432 - 47)}
+ORIGIN = {"power": (0, 0), "controller": (-55 - 20, 212 - 20), "panel": (5 - 20, 300 - 20), "tab": (238 - 204, 320 - 47)}
 if BREAK:
     ORIGIN["controller"] = (400, 400)
-FAR = {("controller", "J1"): (AXIS[0] - 119, AXIS[1]), ("controller", "J2"): (78, -8), ("controller", "J3"): AXIS,
-       ("controller", "J12"): AXIS, ("controller", "J15"): (AXIS[0] - 40, AXIS[1] + 165), ("controller", "J13"): (-118, 250),   # the adapter's jack, at the left edge
-       ("controller", "J14"): ("power", "J16"), ("power", "J16"): ("controller", "J14"), ("controller", "J10"): (-56, 95), ("power", "J3"): (AXIS[0] - 150, AXIS[1] + 60),   # by way of the heatsink
-       ("power", "J6"): STUD, ("power", "J17"): STUD, ("power", "J1"): (325, -28), ("controller", "J4"): ("power", "J4"), ("controller", "J7"): ("panel", "J7"),
+FAR = {("controller", "J1"): (118, 146 + 119), ("controller", "J2"): (78, -8), ("controller", "J3"): AXIS,
+       ("controller", "J12"): AXIS, ("controller", "J15"): (263, 248), ("controller", "J13"): (-78, 250),   # the adapter's jack, at the left edge
+       ("controller", "J14"): ("power", "J16"), ("power", "J16"): ("controller", "J14"), ("controller", "J10"): (-49, 95), ("power", "J3"): (300, 146),   # by way of the heatsink
+       ("power", "J6"): STUD, ("power", "J17"): STUD, ("power", "J1"): (312, -80), ("controller", "J4"): ("power", "J4"), ("controller", "J7"): ("panel", "J7"),
        ("panel", "J8"): ("tab", "J9")}
 COIL_LEADS = {"J2": 300.0, "J5": 430.0}        # developed lengths, ../enclosure/layout.py section 6
 
@@ -101,11 +101,11 @@ if not {"BR1", "RV1"} <= set(placed):
     bad.append("order: BR1 or RV1 has no position")
 
 # ---- adapter load, 12 V loads through 85 % efficient converters
-load = 0.26 * 15 + 0.68 * 12 / 0.85 + 0.45 * 12 / 0.85
+load = 0.26 * 15 + 1.34 * 12 / 0.85 + 0.33 * 12 / 0.85
 
 out = ["Bench cooker check. Prices are dated reads and estimates in USD, before tax and shipping.", ""]
 out.append(f"Wiring: {len(wires)} connectors, {pins} contacts match the four boards.")
-out.append(f"15 V adapter: worst load {load:.0f} W of 60 W, with the board fan at 0.68 A, the coil and heatsink fans at 0.45 A together.")
+out.append(f"15 V adapter: worst load {load:.0f} W of 60 W, with the board and heatsink fans at 1.34 A together and the coil fan at 0.33 A.")
 out.append("")
 total = {}
 for p in parts.values():

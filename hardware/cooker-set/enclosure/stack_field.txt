@@ -1,0 +1,22 @@
+Coil in 28 A rms. sheet gap mm, metal ring at mm (0 none), pan, kHz | coil uH | sheet W | ring W, whole circle | peak mT 10 mm under the sheet inside r 145 | at r 200, panel height
+ 10    0 no pan        40 |  82.8 |  16.1 |   0.0 | 0.08 | 0.28
+ 10    0 cast iron 220 40 |  50.3 |   3.7 |   0.0 | 0.02 | 0.08
+ 15    0 no pan        40 |  83.9 |  12.1 |   0.0 | 0.08 | 0.31
+ 15    0 cast iron 220 40 |  50.5 |   2.6 |   0.0 | 0.02 | 0.09
+ 21    0 no pan        40 |  84.9 |   9.3 |   0.0 | 0.09 | 0.34
+ 21    0 cast iron 220 40 |  50.7 |   1.9 |   0.0 | 0.03 | 0.10
+ 30    0 no pan        40 |  86.0 |   7.0 |   0.0 | 0.09 | 0.36
+ 30    0 cast iron 220 40 |  50.9 |   1.3 |   0.0 | 0.03 | 0.11
+ 21  145 no pan        40 |  82.1 |   2.3 |  16.6 | 0.03 | 0.21
+ 21  145 cast iron 220 40 |  50.3 |   0.7 |   2.9 | 0.01 | 0.05
+ 21    0 cast iron 220 35 |  52.2 |   1.8 |   0.0 | 0.03 | 0.10
+ 21    0 cast iron 220 60 |  46.6 |   2.0 |   0.0 | 0.02 | 0.09
+
+sheet_gap = 21
+ring_r = 145
+L_free = 84.9
+L_ring = 82.1
+W_free = 9.3
+W_pan = 1.9
+mT_board = 0.09
+mT_knob = 0.34

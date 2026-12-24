@@ -126,7 +126,7 @@
    -82,
    17
   ],
-  "note": "The nearest metal the inductance study included (enclosure R43): seat ring at r 158, base at z -82. Metal closer than this is outside the calculation. Boards stay 155 or more from the axis, as in the bench layout"
+  "note": "The nearest metal the inductance study included (enclosure R43): seat ring at r 158, base at z -82. Closer metal is allowed only as solved in ../enclosure/stack_field.txt: the earthed flat shield 21 below the bars, and the heatsink beside the coil at 144"
  },
  "electrical": {
   "live": "all of it, including the ferrite bars and both leads",

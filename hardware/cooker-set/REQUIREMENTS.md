@@ -9,7 +9,8 @@ A design that misses one is **not finished**; nobody lowers a number here to mak
 | H2 | **1200 W or more with every suitable pan** | Any flat pan a magnet holds firmly, base 180 mm or more | **Not quite, on paper:** 98 to 99 % of pans |
 | H3 | **Order, assemble, turn on** | Boards arrive from JLCPCB with all their parts fitted; what is left is bought parts, wiring and hand tools | Designed, not built |
 | H4 | **We wind the coil ourselves**, on our own jig | `coil` | Coil and jig designed, turn count settled. Not wound |
-| H5 | **It has its own box and glass** | `enclosure` | Designed for 28 A and this board. Not built |
+| H5 | **It has its own box and glass** | `enclosure` | Designed for 28 A and this board: 399 x 501 x 121 mm. Not built |
+| H6 | **Parity or near parity with a Breville Control Freak** | `PARITY.md`, row by row against its published figures | Power and size near, on paper. Temperature range, sprung sensor, probe control and timer are not |
 
 Owner's words, 2026-12-23: H1 and H2, "minimum 1200 w to match a realistic induction cooker, ideally 1800 w", then "these are hard requirements" about the 1800 W changes.
 H3, "ordering and assembling and turning on to just go". H4 and H5, "we're going to wind our own coil and need to work on a jig for that in parallel to this as well as the enclosure and glass".
@@ -19,8 +20,9 @@ Commercial ratings are also given for a good pan: no 15 A cooker draws 1800 W wi
 
 **Always applies:** a qualified reviewer signs before mains, and no safety limit is relaxed to reach a number here without the owner being told which one.
 
-**Not requirements unless the owner adds them:** frying, sale or certification, other mains voltages.
+**Not requirements unless the owner adds them:** sale or certification, other mains voltages.
 
 ## Changes
 
+- 2026-12-23: H6 added. Owner: "keep pushing on this until it's at parity or near parity with a breville control freak". That brings in cooking up to 250 °C, so frying is no longer excluded; it still needs the sprung sensor and the reviewer first.
 - 2026-12-23: page created. 1800 W went from "ideally" to required.

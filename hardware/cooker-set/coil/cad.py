@@ -201,7 +201,7 @@ def interface():
         "ferrite_bars": {"count": BAR["n"], "size": [90, 15, 5], "radius": list(BAR["r"]), "angles": SPOKES, "material": "PC95 or similar MnZn, not verified until measured"},
         "sensor_pocket": {"pan_sensor_eye": {"bore": 2 * HUB[0], "keep_from_winding": 10, "note": "a sensor up to 32 mm across at z 6 or higher keeps 10 mm from the first turn"},
                           "winding_sensor": {"spoke": -41, "bore": 1.8, "wall_to_winding": 2.0, "glass_bead": "104GT-2"}},
-        "no_metal_zone": {"radius": 158, "z": [-82, 17], "note": "The nearest metal the inductance study included (enclosure R43): seat ring at r 158, base at z -82. Metal closer than this is outside the calculation. Boards stay 155 or more from the axis, as in the bench layout"},
+        "no_metal_zone": {"radius": 158, "z": [-82, 17], "note": "The nearest metal the inductance study included (enclosure R43): seat ring at r 158, base at z -82. Closer metal is allowed only as solved in ../enclosure/stack_field.txt: the earthed flat shield 21 below the bars, and the heatsink beside the coil at 144"},
         "electrical": {"live": "all of it, including the ferrite bars and both leads", "coil_volts_rms_max": 393, "coil_volts_peak_max": 850, "winding_heat_max_W": 105, "winding_limit_C": 130}}
 
 
