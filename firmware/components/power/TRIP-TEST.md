@@ -79,7 +79,7 @@ If not, rent the probe. **Without the probe, ask for 200 A wherever this page sa
    The monitor must never read over 98 V.
 2. BENCH-S57's start sequence, ending in `bench start 200 CONFIRM`. **After a trip the console says `refused` and the fault is `hardware`. That is the expected answer: the shot was fired. Do not repeat the command.**
 3. Supply B off. Save the scope's samples. Write down: bus voltage, which trip was active, which way the current went, highest current, time from the trip's highest allowed level to the gate falling, highest transistor voltage.
-4. Supply P off as well, both unplugged, bus under 5 V. No transistor shorted: over 1 kΩ, meter + on the first point of each pair (C6.1 to Q2.3 and Q5.3; Q2.3 and Q5.3 to Q3.3). Then the next shot.
+4. Supply P off as well, both unplugged, bus under 5 V. No transistor shorted: over 1 kΩ, meter + on the first point of each pair (C6.1 to Q2.3 and Q5.3; Q2.3 and Q5.3 to Q3.3). **At C6.1 use the bus lead's soldered tail, not the bus monitor's socket:** that has 100 kΩ in it and would hide a short. Then the next shot.
 
 The outputs are released at a random point of the 50 kHz cycle. So the first pulse may be cut short, the trip may come in the second, and the direction varies from shot to shot.
 **The gate and the voltage kick can be judged only on the low transistor that was carrying the current:** Q6 when the current flows from sw_a to sw_b, Q3 the other way. The other one shows a gate already off and a diode's drop; count that shot for its current only.
@@ -90,7 +90,7 @@ Go to the next row only if every shot in the row passed. Before each row, prove 
 
 | # | Active | Bus | Shots | Must show |
 |---|---|---|---|---|
-| 1 | **neither**: both blinded. Trigger on Q6's gate | 40 V | 2 | **120 to 190 A,** and `diag power` afterwards shows no BUS_FAULT trip. No current means nothing was tested |
+| 1 | **neither**: both blinded. Trigger on Q6's gate | 40 V | 2 | **120 to 190 A,** and `diag power`, read **before supply P goes off,** shows BUS_FAULT 0 and no fault. No current means nothing was tested |
 | 2 | shunt trip; coil trip blinded | 55 V, then 65, 75, 85. Trigger on BUS_FAULT | 2 each | trips every time |
 | 3 | the same | 100 V, or less once 180 A is passed | until 3 each way are over 180 A and pass rule 6 is met, 24 at most | the result for the shunt trip |
 | 4 | coil trip; shunt trip blinded | 40 V, then 55, 65, 75, 85 | 2 each | trips every time |
@@ -107,10 +107,9 @@ Those shots prove the switch-off at 180 A; the shots at the normal level, which 
 
 1. Rows 2 to 6: BUS_FAULT rises, the gate of the transistor carrying the current falls, and nothing starts again.
 2. At the normal levels, **from the trip's highest allowed level (119 A shunt, 79 A coil) to the gate off: 2.27 µs at most.** All stress figures for this board assume it. If the current never reached that level, it passes.
-3. Three shots in each direction over 180 A for each trip alone. `trip_test_a` is the third-highest current of the worst of the four sets (two trips, two directions), whole amps, rounded down.
+3. Three shots in each direction over 180 A for each trip alone. `trip_test_a` is the third-highest current of the worst of the four sets (two trips, two directions), whole amps, rounded down. **Measured without the probe, divide it by 1.1 first.**
 4. The kick at switch-off no more than 230 V above the bus, on Q3 and on Q6, at 180 to 260 A. With the bus at its over-voltage trip, 288 V, that leaves 80 % of the 650 V rating.
 5. Afterwards: no transistor shorted, about 10 kΩ from each gate to its source, BENCH-S57 **D2, D3 and D4** unchanged, and **F1's first session and F2** as before: 15.0 mV per amp proves R39 and R42 are as they were.
-
 6. For each trip, on Q3 and on Q6: at least two shots that show the gate falling, and two that show the kick, each with that transistor carrying the current.
 
 **Stop at once** if a shot in rows 2 to 6 does not trip, if BUS_FAULT rises but a gate stays on, or if a figure is past its limit. Do not repeat a failed shot to see if it passes.
