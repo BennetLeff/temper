@@ -2,7 +2,7 @@
 
 All expected values are calculated. Write down what you measure. Nothing here is connected to mains.
 
-**Make the practice coil first** (steps 1 to 8, plain stranded wire, taped, not glued). If it reads 84 to 96 µH, buy the Litz wire and the G11 former and repeat.
+**Make the practice coil first** (steps 1 to 8, plain stranded wire, taped, not glued). If it reads 85 to 96 µH, buy the Litz wire and the G11 former and repeat.
 
 1. **Jig.** Glue two battens under a 900 x 300 x 18 mm board. Drill 6.5 mm for the pivot, 150 mm from one end on the centre line, and 8.5 mm for the rod, 620 mm further along.
    Bolt the pivot down with the nylon M6. Stick eight 16 mm felt pads under the platter: four in the middle of the sides, four just beside the corner screw holes. Wax the board.
@@ -27,7 +27,7 @@ All expected values are calculated. Write down what you measure. Nothing here is
 | Check | Expect | Accept |
 |---|---|---|
 | Notches | 208 full | all |
-| Inductance, no pan, 10 to 100 kHz | 89.9 µH | **87 to 96**; 84 to 87 with one more capacitor |
+| Inductance, no pan, 10 to 100 kHz | 89.9 µH | **87 to 96**; 85 to 87 with one more capacitor |
 | With the cast-iron pan, at 100 kHz (the DE-5000 cannot read near 40) | below its 40 kHz value, which should be about 50 µH (43 to 67) | 41.5 or more at 100 kHz passes. Lower: measure near 40 kHz by resonance with a known capacitor before rejecting |
 | With the pan ÷ no pan, both at 100 kHz | about 0.5 | 0.4 to 0.77; outside that, measure near 40 kHz |
 | DC resistance, four-wire, 25 °C | 92 mΩ | 100 or less |
@@ -40,10 +40,10 @@ All expected values are calculated. Write down what you measure. Nothing here is
 |---|---|
 | Far low, and resistance reads high at 40 kHz | Suspect two turns shorted. Find it; do not use the coil |
 | About 7 or 9 low | Suspect a missed inner or outer turn, or a missing or cracked bar |
-| 84 to 87 (79 to 82 in the box) | Keep the coil and fit one eighth capacitor, in the empty place C218. Calculated: full power as before, 94 to 96 % of pans reach 1200 W, 2 % trip |
+| 85 to 87 (80 to 82 in the box) | Keep the coil and fit one eighth capacitor, in the empty place C218. Calculated: full power as before, 94 to 96 % of pans reach 1200 W, 2 % trip |
 | 87 to 91 | Nothing: seven parts in each group |
 | 91 to 96 | Usable, but the reference pan reaches 1710 W less often. Unwinding half a turn from the outside takes off about 4.4 µH |
 | Over 96 | Unwind half a turn from the outside (-4.4 µH) and measure again |
-| Under 84 | Do not use it. No more turns fit; check the bars, then ask for a new design |
+| Under 85 | Do not use it. No more turns fit; check the bars, then ask for a new design |
 
 First power: 17.5 A limit, stop at 130 °C on the winding, no aluminium pans, and only through the procedures in `firmware/components/power/`.

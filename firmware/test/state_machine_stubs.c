@@ -679,6 +679,8 @@ uint8_t thermal_power_cap_pct(void) {
     return mock_sm_state.thermal_cap_pct;
 }
 
+const char *thermal_blower_refusal(void) { return mock_sm_state.fan_running ? "NO BLOWER PWR" : "A FAN HAS STOPPED"; }
+
 bool thermal_blower_start_permitted(void) {
     return mock_sm_state.blower_start_permitted;
 }

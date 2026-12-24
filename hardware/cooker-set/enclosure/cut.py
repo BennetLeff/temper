@@ -61,7 +61,7 @@ for q in F["PILLARS"].values():                                    # the post bl
 parts["cover"] = (cover, [(M3, incover(F["STACK"]), "M3 stacks"), (M4, incover(F["POSTS"]), "M4 posts")], "G10 1.6 mm")
 J = F["jet"]
 ts = F["THERMO"]["coil air thermostat"]
-parts["jet_plate"] = (soft(rect(F["JET"]).difference(rect(F["CORNERS"][0]))), [(J["d"], J["holes"], "jets"), (12, J["leads"], "coil leads"), (12, [(AX, AY)], "coil sensor lead"), (M3, J["lugs"], "coil former, nylon"), (3.2, [(ts[0] + 3.5, (ts[2] + ts[3]) / 2)], "thermostat, nylon"), (M4, D.HANG, "up to the seat strips; countersink to 9.0 from BELOW, heads flush")], "G10 3.2 mm")
+parts["jet_plate"] = (soft(rect(F["JET"]).difference(rect(F["CORNERS"][0]))).difference(box(AX - 4, AY + 13.5, AX + 4, AY + 21).buffer(-2).buffer(2, 24)), [(J["d"], J["holes"], "jets"), (12, J["leads"], "coil leads"), (5, [J["sensor"]], "coil sensor lead"), (M3, J["lugs"], "coil former, nylon"), (3.2, [(ts[0] + 3.5, (ts[2] + ts[3]) / 2)], "thermostat, nylon"), (M4, D.HANG, "up to the seat strips; countersink 90 deg to 9.0 from BELOW, heads flush")], "G10 3.2 mm")
 b = (F["IN"][0] - F["WALL"], F["IN"][1] + F["WALL"], F["IN"][2] - F["WALL"], F["IN"][3] + F["WALL"])
 base = rect(b).buffer(-8).buffer(8, 24)
 for w in WINDOWS:

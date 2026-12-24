@@ -162,7 +162,7 @@ folder("6-glass", "Ready to buy as it is, once approved. Buy it first: other par
 folder("7-coil-made-here", "Ready to print and wind the practice coil. Buy the litz wire only after it measures right.", "Coil: wound at home", [("coil/ORDER.md", "BUY.md"), ("coil/BUILD.md", "BUILD.md")], """
 1. Print the seven STL files in `coil-jig.zip`, flat side down, PLA or PETG, no supports.
 2. Buy the "First" table in `BUY.md`. Wind the practice coil by `BUILD.md`.
-3. Only if it reads 84 to 96 uH, buy the "Second" table. The G11 former is in folder 3.
+3. Only if it reads 85 to 96 uH, buy the "Second" table. The G11 former is in folder 3.
 
 **Ferrite bars:** one listing with the right size was found (`BUY.md`); check the page and measure the bars.
 """, "", (), ("coil-jig.zip", [("coil/print/" + f, f) for f in sorted(os.listdir(os.path.join(HERE, "coil/print"))) if f.endswith(".stl")]))

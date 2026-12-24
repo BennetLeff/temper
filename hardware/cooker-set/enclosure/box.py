@@ -353,11 +353,10 @@ def drip_rim():
 
 
 def sensor_dish():
-    """Sits in the coil former's middle on the jet plate and holds a 16 mm disc of soft silicone sponge that presses the pan sensor to the glass. Wires go down the slot, under the floor and out through the jet plate's middle hole."""
+    """Sits in the coil former's middle on the jet plate and holds a 30 mm disc of extra-soft silicone foam that presses the pan sensor and the rim bead to the glass. Wires drop down the notch at its edge and straight on through the jet plate's slot."""
     z = PLATE
-    s = (C(AX, AY, z, z + 3.2, 21.5) + C(AX, AY, z, z + 9.5, 10.2)) - C(AX, AY, z + 3.2, z + 12, 8.4)
-    s = s + (C(AX, AY, z, z + 5, 21.5) - C(AX, AY, z - 1, z + 6, 19.7))
-    return s.cut(B(AX - 3, AX + 3, AY, AY + 18, z - 1, z + 2.0), B(AX - 3, AX + 3, AY + 11.5, AY + 18, z - 1, z + 4), B(AX - 3, AX + 3, AY + 6, AY + 12, z + 6.5, z + 12))
+    s = C(AX, AY, z, z + 3.2, 21.5) + C(AX, AY, z, z + 9.5, 17.2) - C(AX, AY, z + 3.2, z + 12, 15.4)
+    return s.cut(B(AX - 3.5, AX + 3.5, AY + 14.2, AY + 19.8, z - 1, z + 12))
 
 
 def loose():
@@ -429,11 +428,12 @@ def bought():
     out["clamp_bar"] = bd.Plane((yb + 9.525, machined.BAR_X1, machined.BAR_Z0), x_dir=(0, -1, 0), z_dir=(-1, 0, 0)) * machined.clamp_bar()
     out["bar_screws"] = bd.Compound([Cy(x0 + u, z0 + v + 0.1, y0 + 65.7, yb, 4) for u, v in ((5, 14.2), (127.5, 14.2))] + [Cy(x0 + u, z0 + v + 0.1, yb + 9.6, yb + 14.5, 4.5) for u, v in ((5, 14.2), (127.5, 14.2))])
     out["hang_screws"] = bd.Compound([C(*q, PLATE - 3.2, PLATE - 0.85, 4.2, 2.0) + C(*q, PLATE - 3.2, D.SZ + (2.4 if abs(q[0] - AX) < D.GY / 2 else 4.4), 1.6) for q in D.HANG])
-    out["sink_feet"] = bd.Compound([C(*q, -7, 21.5, 2) for q in F["SINK_FEET"]] + [C(*q, a, a + 1.5, 10) - C(*q, -9, 30, 2) for q in F["SINK_FEET"] for a in (-4.7, 0)])
+    out["sink_feet"] = bd.Compound([C(*q, -5.2, 24.8, 2) for q in F["SINK_FEET"]]      # M4 x 30, 2 mm of washers under the head
+                                    + [C(*q, a, a + 1.5, 10) - C(*q, -9, 30, 2) for q in F["SINK_FEET"] for a in (-4.7, 0)])
     gx, gy = D.GX, D.GY
     out["glass"] = B(AX - gy / 2, AX + gy / 2, AY - gx / 2, AY + gx / 2, D.GZ, D.GZ + D.GT)
-    out["pan_sensor"] = C(AX, AY, D.GZ - 1.0, D.GZ, 8)
-    out["sensor_sponge"] = C(AX, AY, PLATE + 3.2, D.GZ - 1.0, 8)      # 12.7 thick, squeezed to 8.8
+    out["pan_sensor"] = B(AX - 9.5, AX + 9.5, AY - 12.5, AY + 12.5, D.GZ - 0.3, D.GZ)      # Omega SA1-RTD pad
+    out["sensor_sponge"] = C(AX, AY, PLATE + 3.2, D.GZ - 0.3, 15) - B(AX - 4, AX + 4, AY + 14, AY + 16, 0, 200)      # 12.7 thick, squeezed to 9.5
     out["silicone"] = B(AX - gy / 2, AX + gy / 2, AY - gx / 2, AY + gx / 2, D.GZ - 1.6, D.GZ) - B(AX - 127.5, AX + 127.5, AY - 127.5, AY + 127.5, 0, 200)
     coil = bd.import_step(os.path.join(HERE, "../coil/step/former_g11.step"))
     out["coil_former"] = bd.Pos(AY, AX, PLATE) * bd.Rot(0, 0, 180) * coil

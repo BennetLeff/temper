@@ -271,6 +271,7 @@ for n in ("heatsink fan", "heatsink", "panel"):
 # ---------------------------------------------------------------- 6. leads
 print("6. Coil leads (straight distance x 1.3, plus rises)")
 BARE = 1.8 + NEED["tank"]
+COIL_SENSOR = (60.1, -69.7)              # in the gap ring, where the coil sensor's bore in the former points
 LEAD_HOLES = [C["lead_exits"][k]["xy"] for k in ("outer_lead_J2", "centre_lead_J5")]
 drop_out, drop_mid = ((AX - y, AY - x) for x, y in LEAD_HOLES)       # turned a quarter: the holes face the rear
 J2, J5 = PILLARS["J2"], PILLARS["J5"]
@@ -318,7 +319,7 @@ for i in range(-n, n + 1):
         a = (math.degrees(math.atan2(y, x)) + 113) % 36               # bars at -113 + 36 k degrees
         a = min(a, 36 - a)
         if (30 < r < 81.5 or 94.5 < r < 117.5) and r * math.sin(math.radians(a)) > SPOKE / 2 + HD / 2:
-            if min(math.dist((x, y), p) for p in LEAD_HOLES) > 10:
+            if min(math.dist((x, y), p) for p in [*LEAD_HOLES, COIL_SENSOR]) > 6 + 4 * (min(math.dist((x, y), p) for p in LEAD_HOLES) < 10):
                 holes.append((x, y))
 a_jet = len(holes) * math.pi / 4 * HD ** 2 * 1e-6
 a_open = len(holes) * PITCH ** 2 * 1e-6                                # winding underside that jets reach
@@ -597,7 +598,7 @@ open(os.path.join(HERE, "jet_plate.svg"), "w").write("\n".join(t) + "\n")
 FRAME = dict(DECK_Z=DECK_Z, DECK_T=DECK_T, PLATE=PLATE, GLASS=(GLASS_X, GLASS_Y, GLASS_T, GLASS_Z), SEAT=(SEAT_IN, SEAT, strip_z, STRIP), RAIL=RAIL, INLET=INLET, GRILLES=GRILLES, BOX={n: b for n, (_, b) in BOX.items()}, POST_UP=POST_UP, BLOCK=BLOCK, COLLAR=COLLAR,
              AXIS=(AX, AY), IN=IN, WALL=WALL, BASE=BASE, RECESS=RECESS, SHIELD=SHIELD, LINING=LINING, SLOT=SLOT, NOTCH=NOTCH, SNOTCH=SNOTCH, INOTCH=INOTCH, LNOTCH=LNOTCH, HNOTCH=HNOTCH, CORNERS=CORNERS, PILLARS=PILLARS, HOLE_R=HOLE_R, FAN_HOLE=FAN_HOLE,
              HOLE_FLAT=HOLE_FLAT, COVER=COVER, JET=JET, STACK=STACK, POSTS=POSTS, ONMETAL=sorted(ONMETAL), STUD=STUD, SINK_FEET=SINK_FEET, QX=QX, THERMO=THERMO, CUTOFF=CUTOFF, HEATSINK=BOX["heatsink"][1], COIL_FAN=BOX["coil fan"][1],
-             jet=dict(d=HD, holes=[turn(*q) for q in holes], leads=[turn(*q) for q in LEAD_HOLES], lugs=[turn(127 * math.cos(math.radians(a)), 127 * math.sin(math.radians(a))) for a in (45, 135, 225, 315)]),
+             jet=dict(d=HD, holes=[turn(*q) for q in holes], leads=[turn(*q) for q in LEAD_HOLES], sensor=turn(*COIL_SENSOR), lugs=[turn(127 * math.cos(math.radians(a)), 127 * math.sin(math.radians(a))) for a in (45, 135, 225, 315)]),
              board_holes={f.GetReference(): (f.GetPosition().x / 1e6, f.GetPosition().y / 1e6) for f in pb.GetFootprints() if re.fullmatch(r"H\d+", f.GetReference())})
 if not BREAK:
     json.dump(FRAME, open(os.path.join(HERE, "cut/frame.json"), "w"), indent=1, default=lambda v: round(v, 4))

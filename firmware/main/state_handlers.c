@@ -72,7 +72,9 @@ extern uint8_t thermal_power_cap_pct(void);
 /* Stage 16 start interlock (DECISIONS C33, thermal_io.c): false while the blower supply PS3 is
  * reported absent (BLW_PG low, debounced and plausible). Unknown BLW_PG does not block. */
 extern bool thermal_blower_start_permitted(void);
-#define MSG_NO_BLOWER_SUPPLY (is_fan_running() ? "NO BLOWER PWR" : "A FAN HAS STOPPED")
+/* Why it is false, for the panel. */
+extern const char *thermal_blower_refusal(void);
+#define MSG_NO_BLOWER_SUPPLY thermal_blower_refusal()
 /* Power board BIAS_GOOD read-back on J4.1 (OPEN-ITEMS B13 H2, option P: BIAS_GOOD = bias_ok AND
  * PERMIT). Check 2 is the binding's start sequence (n21_binding.c): it raises RUN_EN with the pads
  * forced low and requires BIAS_GOOD high BIAS_GOOD_PERMIT_RISE_MS later. power_bias_start_refused():

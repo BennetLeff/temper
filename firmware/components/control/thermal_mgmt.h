@@ -366,6 +366,12 @@ typedef enum {
     BLOWER_DIAG_BLOWER_FAILED, /* stalled with BLW_PG = 1: supply present, blower or FG failed */
 } blower_diag_t;
 
+/* Why heating may not start, for the panel. Asked only when the start is refused. */
+static inline const char *blower_refusal_text(bool supply_permits_start, blower_diag_t d)
+{
+    return !supply_permits_start || d == BLOWER_DIAG_PS3_ABSENT ? "NO BLOWER PWR" : "A FAN HAS STOPPED";
+}
+
 /* BLW_PG plausibility: BLW_PG = 0 while the tach shows the blower turning (>= BLOWER_STALL_RPM) for
  * longer than this is a BLW_PG sense fault (divider, harness or expander input), latched until MCU
  * reset; BLW_PG is then ignored (UNKNOWN) and the blower falls back to the stall path. It does not

@@ -309,6 +309,11 @@ bool thermal_blower_start_permitted(void)
     return s_start_permitted;
 }
 
+const char *thermal_blower_refusal(void)
+{
+    return blower_refusal_text(s_start_permitted, s_blower_diag);
+}
+
 /* Bench cooker: three fans cool the power board. J10 reads the speed of the first and J15 that of the last; J15's stop ends
  * heating as FAN FAILED, so heating never resumes by itself. The coil fan (powered from J15) and the heatsink fan have no speed
  * signal here: the coil and heatsink temperature limits cover them. */

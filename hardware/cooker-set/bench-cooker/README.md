@@ -107,6 +107,8 @@ The 15 V adapter plugs in straight after the stop switch.
 | MAINS OFF OR POWER BOARD FAULT | the switch; then fuse F1; then F3 on the board, which opens if K1 fails: the board then stays dead |
 | COIL OR HEATSINK SENSOR | a plug off, or a coil colder than about 8 °C, at worst 22: warm the room or the coil |
 | SENSOR OPEN OR TOO HOT | coil, heatsink or pan sensor over its limit or unplugged |
+| NO BLOWER PWR | the fans' 12 V supply on the controller, or J13 |
+| PWM NOT RUNNING, SETTINGS MEMORY | the controller itself: `diag status` |
 | A FAN IS NOT TURNING, A FAN HAS STOPPED | any board fan, or the stop detector K09 and its plugs |
 | NO PAN SENSOR READING | J3 |
 | PANEL NOT ANSWERING, or a blank panel | the J7 cable: some are sold reversed |
@@ -124,7 +126,7 @@ stops there too: set `coil_max_c` in `bringup.py`. The saturation test (98 A) is
 |---|---|---|
 | Coil, J1 | on the winding between two turns, in PTFE tube inside a silicone-glass sleeve | it is a low-voltage part touching a mains part. The reviewer must accept this insulation |
 | Heatsink, J2 | screwed to the sink as in `bench-sink-r1` | |
-| Pan, J3 | flat Pt100 pressed up against the glass by a 16 mm disc of soft silicone sponge in the printed `sensor_dish`, which sits in the coil's eye | keep 10 mm or more from the winding |
+| Pan, J3 | flat Pt100 pressed up against the glass by a 30 mm disc of extra-soft silicone foam in the printed `sensor_dish`, which sits in the coil's eye | keep 10 mm or more from the winding |
 | Rim, J12 | glass bead beside the Pt100, against the glass | reads `cold/open` below about 92 °C: normal |
 
 All four must be real parts: the firmware will not switch without a fresh cooling proof. The board and coil fans must have a speed wire; both are taken to give two pulses per turn,
