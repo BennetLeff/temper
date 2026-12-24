@@ -10,6 +10,13 @@
 #ifndef WALL_A
 #define WALL_A 13.5f
 #endif
+#ifndef HALVES
+#define HALVES 2400                         /* half line cycles: 20 s. The first half of them, 120 s at most, is not averaged */
+#endif
+#ifndef OUTSIDE_A
+#define OUTSIDE_A 0.0                       /* what the firmware adds for the 15 V adapter, which its sensor cannot see: 0.52 on s59 */
+#endif
+#define SKIP (HALVES / 2 < 14400 ? HALVES / 2 : 14400)
 #define NP 128
 static double F[NP], PZ[NP], IT[NP], PE[NP], PT[NP], PK[NP];
 static uint64_t S = 88172645463325252ULL;
@@ -39,7 +46,7 @@ int main(void)
         tank_freq_limits_t lim = {.ceiling_a = (float)I, .inlet_max_a = WALL_A, .peak_trip_a = tank_peak_trip_for((float)I), .request_w = 1e6f};
         tank_freq_t t; tank_freq_reset(&t, &c);
         double imax = 0, sp = 0, sf = 0; int trip = 0, n, ns = 0; uint32_t f = 0; tank_freq_reason_t r = TF_DOWN;
-        for (n = 0; n < 2400; n++) {
+        for (n = 0; n < HALVES; n++) {
             f = t.f_hz;
             double g = 1 + sig * gauss();
             double phi = itp(PZ, npts, f);
@@ -48,14 +55,14 @@ int main(void)
             double pt = itp(PT, npts, f) * s * s;
             double ipk = itp(PK, npts, f) * s;
 #ifdef WALL_SENSOR                          /* reads the true wall current, plus this fraction */
-            double inlet = (pt / 0.93 / V + 0.17) * (1 + WALL_SENSOR);
+            double inlet = (pt / 0.93 / V + 0.17 + OUTSIDE_A) * (1 + WALL_SENSOR);
 #else
             double inlet = pe / 0.93 / V * 1.10 + aux;
 #endif
             if (i > imax) imax = i;
             if (i > tank_rms_trip_for((float)I) || ipk > lim.peak_trip_a) { trip = 1; break; }
             if (inlet > WALL_A / 0.9) { trip = 4; break; }
-            if (n >= 1200) { sp += pt; sf += f; ns++; }
+            if (n >= SKIP) { sp += pt; sf += f; ns++; }
             double pk = fmax(2.17 * i, fmax(1.41421356 * 1.05 * 1.41421356 * i, ipk));
             tank_freq_obs_t o = {.valid = true, .phase_valid = true, .fit_ok = true, .f_hz = f, .f_fit_hz = (float)f, .phi_rad = (float)phi,
                 .tank_rms_a = (float)i, .inlet_a = (float)inlet, .peak_a = (float)pk, .p_inv_w = (float)pe,

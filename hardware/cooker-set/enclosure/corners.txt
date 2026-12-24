@@ -1,0 +1,19 @@
+28 A in the coil without end. ! is past the limit. Board: heat transfer there is, over what is needed
+
+                                                                 | coil 130 | board 1 | transistors 125
+  as designed                                                    |     99 C  |   1.30   |    114 C 
+  only kitchen, C: 40 for 35                                     |    104 C  |   1.14   |    120 C 
+  only warm air coming round again, C: 10 for 5                  |    104 C  |   1.14   |    120 C 
+  only fans against a line between their two figures: 0.55 for 0.7 |    104 C  |   1.23   |    119 C 
+  only jets, uneven flow: 0.6 for 1.0                            |    128 C  |   1.30   |    121 C 
+  only heat of coil, board, heatsink: 1.1 for 1.0                |    105 C  |   1.18   |    122 C 
+  only openings: 0.7 for 1.0                                     |    102 C  |   1.19   |    116 C 
+  kitchen at 25, the rest as designed                            |     89 C  |   1.34   |    102 C 
+  kitchen at 25, everything else bad                             |    144 C! |   1.06   |    135 C!
+  everything bad                                                 |    159 C! |   0.81!  |    153 C!
+
+400 draws between good and bad, most often near the design's value:
+  coil         within its limit in 100 %; middle 101.4, worst twentieth 117.1
+  board        within its limit in 100 %; middle 1.292, worst twentieth 1.108
+  transistors  within its limit in  95 %; middle 112.8, worst twentieth 125.2
+  all three     95 %

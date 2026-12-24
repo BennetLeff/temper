@@ -299,12 +299,12 @@ CFM = 4.719e-4
 ROOM = 35.0                                # a hot kitchen
 
 
-def flow(p0, q0, loss):
-    """Flow (m3/s) where 70 % of the fan line meets the loss."""
+def flow(p0, q0, loss, share=0.7):
+    """Flow (m3/s) where that share of the fan line meets the loss."""
     lo, hi = 0.0, q0 * CFM
     for _ in range(60):
         q = (lo + hi) / 2
-        lo, hi = (q, hi) if 0.7 * p0 * (1 - q / (q0 * CFM)) > loss(q) else (lo, q)
+        lo, hi = (q, hi) if share * p0 * (1 - q / (q0 * CFM)) > loss(q) else (lo, q)
     return lo
 
 
@@ -386,13 +386,13 @@ def at_pressure(fn, p):
     return lo
 
 
-def split(p0, q0):
+def split(p0, q0, share=0.7):
     lo, hi = 0.1, p0
     for _ in range(60):
         p = (lo + hi) / 2
         a, b = at_pressure(under, p), at_pressure(over, p)
         need = p + 1.5 * RHO / 2 * ((a + b) / A_IN) ** 2 + RHO / 2 * ((a + b) / A_OUT) ** 2
-        lo, hi = (p, hi) if 0.7 * p0 * (1 - (a + b) / (q0 * CFM)) > need else (lo, p)
+        lo, hi = (p, hi) if share * p0 * (1 - (a + b) / (q0 * CFM)) > need else (lo, p)
     return p, a, b
 
 
@@ -414,6 +414,8 @@ NEED_H = need_h(warm)
 MARGIN = 1.15                                                         # own rule, for an estimate of this kind
 check((hu + hb) / 2 >= MARGIN * NEED_H, f"power board: air {warm:.0f} C; {hu:.0f} W/m2K below, {hb:.0f} (bare board) to {hp:.0f} (small parts) above; average {(hu + hb) / 2:.0f} to {(hu + hp) / 2:.0f}, need {NEED_H:.0f} at this air and 15 % to spare")
 check((a + b) / A_OUT <= 5, f"openings: {A_IN * 1e4:.0f} cm2 in, {A_OUT * 1e4:.0f} cm2 out, open area; air leaves at {(a + b) / A_OUT:.1f} m/s, own rule 5")
+AIR = dict(HD=HD, PITCH=PITCH, a_jet=a_jet, a_open=a_open, a_out=a_out, a_in=a_in, a_hole=a_hole, a_ring=a_ring, PLENUM=PLENUM, GLASS_Z=GLASS_Z, MICA=MICA, RIM_TOP=RIM_TOP, COIL_W=COIL_W,
+           WIDE=WIDE, LONG=LONG, GAP=GAP, ROOF=ROOF, A_IN=A_IN, A_OUT=A_OUT, HEAT=HEAT)      # for corners.py
 A_IN *= 2 / 3                                                         # a stopped fan's share of the grille is shut with it
 one = split(FAN[1], FAN[2] * 2 / 3)
 h1, t1 = (under(one[1])[1] + over(one[2])[2]) / 2, ROOM + 5 + 110 / (RHO * CP * (one[1] + one[2])) / 2
@@ -618,7 +620,7 @@ t.append(f'<text x="{JET[0] + 5}" y="{JET[2] + 8}">Jet plate {JET[1] - JET[0]:.0
 t.append(f'<text x="{JET[0] + 5}" y="{JET[3] - 10}">Red: 12 mm lead holes. Blue: 38.4 mm middle hole with three notches, 5 mm coil sensor hole, four 3.4 mm lug holes. Screw holes at the edge: cut/jet_plate.dxf.</text><text x="{JET[0] + 5}" y="{JET[3] - 4}">Seal lead and sensor holes with silicone. Grey: spokes; match them to the real former.</text></svg>')
 open(os.path.join(HERE, "jet_plate.svg"), "w").write("\n".join(t) + "\n")
 FRAME = dict(DECK_Z=DECK_Z, DECK_T=DECK_T, PLATE=PLATE, GLASS=(GLASS_X, GLASS_Y, GLASS_T, GLASS_Z), SEAT=(SEAT_IN, SEAT, strip_z, STRIP), RAIL=RAIL, INLET=INLET, GRILLES=GRILLES, BOX={n: b for n, (_, b) in BOX.items()}, POST_UP=POST_UP, BLOCK=BLOCK, COLLAR=COLLAR,
-             AXIS=(AX, AY), IN=IN, WALL=WALL, BASE=BASE, RECESS=RECESS, SHIELD=SHIELD, LINING=LINING, SLOT=SLOT, NOTCH=NOTCH, SNOTCH=SNOTCH, INOTCH=INOTCH, LNOTCH=LNOTCH, HNOTCH=HNOTCH, CORNERS=CORNERS, PILLARS=PILLARS, HOLE_R=HOLE_R, FAN_HOLE=FAN_HOLE,
+             AIR=AIR, AXIS=(AX, AY), IN=IN, WALL=WALL, BASE=BASE, RECESS=RECESS, SHIELD=SHIELD, LINING=LINING, SLOT=SLOT, NOTCH=NOTCH, SNOTCH=SNOTCH, INOTCH=INOTCH, LNOTCH=LNOTCH, HNOTCH=HNOTCH, CORNERS=CORNERS, PILLARS=PILLARS, HOLE_R=HOLE_R, FAN_HOLE=FAN_HOLE,
              HOLE_FLAT=HOLE_FLAT, COVER=COVER, JET=JET, STACK=STACK, POSTS=POSTS, ONMETAL=sorted(ONMETAL), STUD=STUD, SINK_FEET=SINK_FEET, QX=QX, THERMO=THERMO, CUTOFF=CUTOFF, HEATSINK=BOX["heatsink"][1], COIL_FAN=BOX["coil fan"][1],
              jet=dict(d=HD, holes=[turn(*q) for q in holes], leads=[turn(*q) for q in LEAD_HOLES], sensor=turn(*COIL_SENSOR), lugs=[turn(127 * math.cos(math.radians(a)), 127 * math.sin(math.radians(a))) for a in (45, 135, 225, 315)]),
              board_holes={f.GetReference(): (f.GetPosition().x / 1e6, f.GetPosition().y / 1e6) for f in pb.GetFootprints() if re.fullmatch(r"H\d+", f.GetReference())})

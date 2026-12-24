@@ -68,12 +68,14 @@ if [ -x "$cad" ]; then
   if "$cad" -B enclosure/machined.py --check "$t/machined" > /dev/null; then echo "machined.py missed the missing files"; exit 1; fi
   ("$cad" -B enclosure/box.py --check > "$t/solid" 2>&1 && echo yes > "$t/solid.ok") &
   ("$cad" -B sensor-c1/c1.py --check > "$t/c1" 2>&1 && ! "$cad" -B sensor-c1/c1.py --break > /dev/null 2>&1 && echo yes > "$t/c1.ok") &
+  ("$cad" -B enclosure/corners.py > "$t/corners" 2>&1 && cmp -s "$t/corners" enclosure/corners.txt && echo yes > "$t/corners.ok") &
   (if "$cad" -B enclosure/box.py --break > "$t/solid.break" 2>&1; then exit 1; fi; grep -q "^  .*cradle.* share" "$t/solid.break" && echo yes > "$t/solid.break.ok") &
 else echo "SKIPPED box cutting files: no $cad"; fi
 python3 -I inrush.py | cmp - inrush.txt
 echo "PASS plug-in surge calculation"
 values() { awk '$1==88 && $2=="7+7" && $4==30 {f=($9>=90 && $12>=95 && $15>=95)} END {exit !f}' "$@"; }
 python3 -I tank/start_peak.py > "$t/start" && cmp -s "$t/start" tank/start_peak.txt || { echo "FAIL tank/start_peak.txt: aluminium pan at START"; exit 1; }
+python3 tank/ten_minutes.py > "$t/ten" && cmp -s "$t/ten" tank/ten_minutes.txt || { echo "FAIL tank/ten_minutes.txt: 1800 W for ten minutes"; exit 1; }
 python3 -I tank/trip_shot.py > "$t/shot" && cmp -s "$t/shot" tank/trip_shot.txt || { echo "FAIL tank/trip_shot.txt: the trip test"; exit 1; }
 if python3 -I tank/trip_shot.py --break > /dev/null; then echo "trip_shot.py missed too small a coil"; exit 1; fi
 values tank/values_1800.txt || { echo "FAIL tank/values_1800.txt: the chosen coil and capacitors"; exit 1; }
@@ -118,6 +120,7 @@ wait
 echo "PASS s59 rebuilds to the locked board"
 if [ -x "$cad" ]; then
   [ -f "$t/solid.ok" ] || { grep -v ^PASS "$t/solid"; exit 1; }
+  [ -f "$t/corners.ok" ] || { echo "FAIL enclosure/corners.txt: cooling with several things wrong"; exit 1; }
   [ -f "$t/solid.break.ok" ] || { echo "box.py missed a moved part"; exit 1; }
   [ -f "$t/c1.ok" ] || { grep -v ^PASS "$t/c1"; exit 1; }
   echo "PASS sprung sensor C1 fits the box, and a lowered one is caught"

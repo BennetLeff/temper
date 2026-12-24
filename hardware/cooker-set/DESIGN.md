@@ -77,7 +77,7 @@ The reference pan (cast iron, 220 mm flat base), the 5 % and the 10 minutes were
 - **Published:** 500 random draws round five pan types from vendor data, each with a base of 180 and 220 mm. H1's 98 % is 49 of 50 draws round one pan, cast iron at 220 mm.
 - **Simulated:** 24 field solutions of this coil, each with 9 combinations of coil and capacitor tolerance. H2 is 98 % here and 99 % on the published set.
 
-**H1 asks for ten minutes; this script averages the last 10 of 20 seconds.** An outside reviewer ran it for ten minutes with 55 W for the adapter: 1747 W in the middle, still 49 of 50 (not rerun here).
+**H1 asks for ten minutes; this script averages the last 10 of 20 seconds.** Run for ten minutes with 55 W for the adapter it gives 1747 W in the middle, still 49 of 50, at most 14.62 A on the cord (`tank/ten_minutes.txt`; an outside reviewer got the same). The pan does not warm up in this model.
 
 The two sets disagree by up to a factor of two and neither was measured. The shares are of these draws, not probabilities about real pans.
 
@@ -132,6 +132,9 @@ Cooling at a 35 C kitchen, fans taken at 70 % of a straight line between two cat
 | Coil, 143 W (needs a wound coil of 115 mohm or less at 40 kHz, cold) | Sunon 80 mm, 111 jets of 3 mm | 99 C; **128 if the jets are 40 % weaker** | 130 |
 | Board | three Delta 60 x 38 mm | 26 to 41 W/m2K | 20; **exactly 20 with one stopped** |
 | Heatsink | Delta 80 x 38 mm along the fins | 0.38 C/W | 0.44 |
+
+**With several things wrong at once** (`enclosure/corners.txt`; the ranges are guesses): no single fault passes a limit at 35 C. In a 25 C kitchen with everything else bad the coil reaches 144 C and the transistors 135; at 40 C, 159 and 153, and the board gets 0.81 of the air it needs. Of 400 mixed draws 95 % stay inside all limits; the rest fail on the transistors.
+The coil's and the heatsink's sensors stop heating before that. **The board has no temperature sensor:** weak air there is only seen by the thermocouples of `MAINS-S57.md` part 3, or by a fan's speed.
 
 Evidence: `enclosure/README.md`, `sink.txt`, `stack_field.txt`, `heat-1800/result.txt`. `enclosure/box.py` builds every part in 3D and checks overlaps, lift-off and print size; it cannot see wires, glue or warping. The spill protection has no rating. Four of the fans are 52 to 54 dBA each.
 
@@ -192,7 +195,7 @@ Ordered by how much a mistake would cost.
 1. **Switching at 30 degrees of lag and 28 A.** Transistor temperature is only stable with clean switching. The current-direction comparator may have as little as 4.4 mV of signal against 6.2 mV of offset near each mains zero: false trips, or a blind spot? (`OPEN.md` H11.)
 2. **Aluminium pan at START,** 150 to 210 A before any firmware acts. With one trip dead and the other at its highest, the transistors must switch off about 160 A. Do the comparators, blanking and drivers really turn off in time? Nobody has tested it; `TRIP-TEST.md` says how, with an air coil at 100 V or less. Is its safety argument sound?
 3. **Cutoffs, K1 and T2:** the board stays on the mains, a welded K1 is not noticed, and T2 is reinforced insulation by a 4 kV test alone.
-4. **Everything about air.** Three thin margins rest on fan curves guessed from two points.
+4. **Everything about air.** Three thin margins rest on fan curves guessed from two points, and nothing watches the board's own temperature.
 5. **The pan models.** H1 and H2 rest on two sets that disagree.
 6. **The coil's voltage inside its former and past its centre lead,** about 445 V peak to the turns it crosses.
 7. **C1:** glue at 260 C, 0.03 mm glass tolerance, spill past its lip into the space above the shield, and the wave spring 8.1 mm from the ferrite.
