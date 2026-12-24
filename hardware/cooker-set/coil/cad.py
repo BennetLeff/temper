@@ -3,9 +3,10 @@
 
 The coil axis is the origin; z = 0 is the underside of the ferrite bars and of the former, and the top of the jig's platter.
 The winding and the former are ported from branch study/coil-r1 (model/coil_geometry.py, cad/geom.py, cad/former.py). The spare
-outer turn is part of the winding here. step/former_g11.step is that branch's file, unchanged; check.py compares the two.
+outer turn is part of the winding here. step/former_g11.step is that branch's
+former with the sensor's drilled bore turned into a slot, which can be machined; check.py proves nothing else differs.
 
-Run (about 1 min): ~/.local/share/temper/cadenv/bin/python cad.py            writes print/, step/jig.step, interface.json
+Run (about 1 min): ~/.local/share/temper/cadenv/bin/python cad.py            writes print/, step/, interface.json
                    ~/.local/share/temper/cadenv/bin/python cad.py --render   also writes renders/
 """
 import json, math, sys
@@ -27,7 +28,10 @@ ROOF, COMB_TOP, RIM_TOP, GLASS_Z = 6.0, 8.6, 7.4, 13.0
 HUB, RIM, GAP = (22.0, 25.5), (120.0, 123.5), (84.0, 92.0)
 LUGS, LUG_R, LUG_END = (45, 135, 225, 315), 127.0, 134.0
 BAR = dict(n=10, r=(29.5, 119.5), w=15.0, t=5.0)
+SLOT = 2.5                      # the winding sensor's slot: a 2.5 mm end mill from above
 SLEEVE = 3.6                    # largest outside diameter of a sleeved lead
+# most AC resistance at 40 kHz, 25 C, coil alone: 165 mohm when working (105 W at 25.2 A) less 16 for the box, over 1.266 for 100 C copper
+AC_MAX = 115
 # ---- jig
 PLATE, FELT, BOARD = 8.0, 3.0, 18.0
 Z_BOARD = -PLATE - FELT         # top of the board
@@ -91,15 +95,15 @@ def former(wire=WIRE, clearance=0.2):
         add += [radial(a, 27.5, RIM[0] + 0.5, 19.2, 0, 5), radial(a, HUB[1] - 0.5, RIM[0] + 0.5, 19.2, 5, ROOF), comb]
         cut.append(radial(a, BAR["r"][0] - 0.1, BAR["r"][1] + 0.1, BAR["w"] + 0.2, -1, 5))
     # pad for the winding temperature sensor on the -41 degree spoke
-    a, tilt = -41.0, math.radians(20)
+    # A slot milled from above, open at one end: a drilled bore here (the study's) cannot be made, the rim stands in the drill's way 51 mm out
+    a, tilt = -41.0, math.radians(15)
     rc = max(crossings(INNER, a))
     add.append(radial(a, rc + 1.25, GAP[1] - 1, 19.2, ROOF - 0.01, top))
     er, et = Vector(*P(1, a)), Vector(*P(1, a + 90))
     d = et * -math.cos(tilt) + er * math.sin(tilt)
-    c = er * (rc + 1.2 + 2.0 + 0.9 + 2.5 * math.sin(tilt)) + Vector(0, 0, ROOF + wire / 2)
-    side = 9.6 / math.cos(tilt)
-    bore = lambda s0, s1, rad: Solid.make_cylinder(rad, s1 - s0, Plane(origin=c + d * s0, z_dir=d))
-    cut += [bore(-2.5, 2.0, 0.9), bore(2.0, side + 2, 1.25)]
+    c = er * (rc + 1.2 + 2.0 + SLOT / 2 + 2.5 * math.sin(tilt)) + Vector(0, 0, ROOF)
+    line = Plane(origin=c, x_dir=d, z_dir=(0, 0, 1))
+    cut += [line * block(-2.5 + SLOT / 2, 9.6 / math.cos(tilt) + 2, -SLOT / 2, SLOT / 2, 0, 10), line * cyl(-2.5 + SLOT / 2, 0, 0, 10, SLOT)]
     return add[0].fuse(*[s for b in add[1:] for s in b.solids()]).cut(*[s for b in cut for s in b.solids()])
 
 
@@ -200,9 +204,9 @@ def interface():
                        "smallest_bend_radius": 12},
         "ferrite_bars": {"count": BAR["n"], "size": [90, 15, 5], "radius": list(BAR["r"]), "angles": SPOKES, "material": "PC95 or similar MnZn, not verified until measured"},
         "sensor_pocket": {"pan_sensor_eye": {"bore": 2 * HUB[0], "keep_from_winding": 10, "note": "a sensor up to 32 mm across at z 6 or higher keeps 10 mm from the first turn"},
-                          "winding_sensor": {"spoke": -41, "bore": 1.8, "wall_to_winding": 2.0, "glass_bead": "104GT-2"}},
+                          "winding_sensor": {"spoke": -41, "slot": SLOT, "wall_to_winding": 2.0, "glass_bead": "104GT-2"}},
         "no_metal_zone": {"radius": 158, "z": [-82, 17], "note": "The nearest metal the inductance study included (enclosure R43): seat ring at r 158, base at z -82. Closer metal is allowed only as solved in ../enclosure/stack_field.txt: the earthed flat shield 21 below the bars, and the heatsink beside the coil at 144"},
-        "electrical": {"live": "all of it, including the ferrite bars and both leads", "coil_volts_rms_max": 393, "coil_volts_peak_max": 850, "winding_heat_max_W": 105, "winding_limit_C": 130}}
+        "electrical": {"live": "all of it, including the ferrite bars and both leads", "coil_volts_rms_max": 393, "coil_volts_peak_max": 850, "winding_heat_max_W": 143, "ac_resistance_max_mohm": AC_MAX, "winding_limit_C": 130}}
 
 
 # ---- pictures -----------------------------------------------------------------------------------------------------------
@@ -271,6 +275,7 @@ if __name__ == "__main__":
     for k, s in parts.items():
         s.label = k
     export_step(Compound(children=[Compound(children=list(s.solids()), label=k) for k, s in parts.items()], label="winding_jig"), str(HERE / "step/jig.step"))
+    export_step(former(), str(HERE / "step/former_g11.step"))
     (HERE / "interface.json").write_text(json.dumps(interface(), indent=1) + "\n")
     if "--render" in sys.argv:
         render()

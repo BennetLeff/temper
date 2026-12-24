@@ -10,6 +10,9 @@
 <polygon points="133.40,156.97 74.36,224.89 88.85,237.49 147.89,169.56" fill="none" stroke="#999" stroke-width="0.2"/>
 <polygon points="147.87,169.55 140.02,259.21 159.15,260.88 166.99,171.22" fill="none" stroke="#999" stroke-width="0.2"/>
 <polygon points="166.96,171.23 213.32,248.38 229.78,238.49 183.42,161.34" fill="none" stroke="#999" stroke-width="0.2"/>
+<polyline points="155.50,158.90 155.50,162.90 164.50,162.90 164.50,158.90" fill="none" stroke="#357" stroke-width="0.3"/>
+<polyline points="177.75,135.95 181.22,133.95 176.72,126.15 173.25,128.15" fill="none" stroke="#357" stroke-width="0.3"/>
+<polyline points="146.75,128.15 143.28,126.15 138.78,133.95 142.25,135.95" fill="none" stroke="#357" stroke-width="0.3"/>
 <circle cx="169.00" cy="258.00" r="1.5" fill="none" stroke="#000" stroke-width="0.3"/>
 <circle cx="205.00" cy="246.00" r="1.5" fill="none" stroke="#000" stroke-width="0.3"/>
 <circle cx="193.00" cy="246.00" r="1.5" fill="none" stroke="#000" stroke-width="0.3"/>
@@ -123,10 +126,11 @@
 <circle cx="133.00" cy="30.00" r="1.5" fill="none" stroke="#000" stroke-width="0.3"/>
 <circle cx="278.50" cy="150.00" r="6" fill="none" stroke="#c00" stroke-width="0.3"/>
 <circle cx="247.50" cy="150.00" r="6" fill="none" stroke="#c00" stroke-width="0.3"/>
-<circle cx="160.00" cy="141.00" r="6" fill="none" stroke="#357" stroke-width="0.3"/>
+<circle cx="160.00" cy="141.00" r="19.2" fill="none" stroke="#357" stroke-width="0.3"/>
+<circle cx="229.70" cy="80.90" r="2.5" fill="none" stroke="#357" stroke-width="0.3"/>
 <circle cx="70.20" cy="51.20" r="1.7" fill="none" stroke="#357" stroke-width="0.3"/>
 <circle cx="70.20" cy="230.80" r="1.7" fill="none" stroke="#357" stroke-width="0.3"/>
 <circle cx="249.80" cy="230.80" r="1.7" fill="none" stroke="#357" stroke-width="0.3"/>
 <circle cx="249.80" cy="51.20" r="1.7" fill="none" stroke="#357" stroke-width="0.3"/>
 <text x="18.0" y="16.0">Jet plate 296 x 280 x 3.2 G10, seen from above, front of the cooker at the left. Print at 100 %: check the outline. 111 holes of 3.</text>
-<text x="18.0" y="278.0">Red: 12 mm lead holes. Blue: 12 mm sensor lead hole, four 3.4 mm lug holes (nylon screws).</text><text x="18.0" y="284.0">Seal lead and sensor holes with silicone. Grey: spokes; match them to the real former.</text></svg>
+<text x="18.0" y="278.0">Red: 12 mm lead holes. Blue: 38.4 mm middle hole with three notches, 5 mm coil sensor hole, four 3.4 mm lug holes. Screw holes at the edge: cut/jet_plate.dxf.</text><text x="18.0" y="284.0">Seal lead and sensor holes with silicone. Grey: spokes; match them to the real former.</text></svg>

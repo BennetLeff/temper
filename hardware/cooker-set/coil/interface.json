@@ -115,7 +115,7 @@
   },
   "winding_sensor": {
    "spoke": -41,
-   "bore": 1.8,
+   "slot": 2.5,
    "wall_to_winding": 2.0,
    "glass_bead": "104GT-2"
   }
@@ -132,7 +132,8 @@
   "live": "all of it, including the ferrite bars and both leads",
   "coil_volts_rms_max": 393,
   "coil_volts_peak_max": 850,
-  "winding_heat_max_W": 105,
+  "winding_heat_max_W": 143,
+  "ac_resistance_max_mohm": 115,
   "winding_limit_C": 130
  }
 }

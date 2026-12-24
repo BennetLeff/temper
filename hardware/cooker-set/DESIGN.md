@@ -63,7 +63,7 @@ The reference pan (cast iron, 220 mm flat base), the 5 % and the 10 minutes were
 | Transistors | 4 x IPW65R018CFD7 (650 V, 18 mohm) with 2EDR8259X drivers, -2 V off | `power-s59/fab/bom-jlcpcb-order.csv` |
 | Tank | 88 uH nominal (82 to 91 reaches full power), 0.35 uF: seven 100 nF each side of the coil | `tank/values_1800.txt` |
 | Frequency | 35 to 60 kHz, starts at 60 and steps down | `firmware/components/power/include/tank_freq.h` |
-| Coil current ceiling | 28 A; **images start at 17.5 A** | same; `bringup.py` |
+| Coil current ceiling | 28 A; **images start at 17.5 A** and go up by recorded steps | same; `bringup.py` |
 | Capacitor current | 4.2 A each at the 29.4 A trip; maker allows 6.16 [read], house limit 5.2 | `power-s59/circuit.txt` |
 | Coil terminals | 236 V rms to the mains reference; up to about 951 V peak across them at the trip current if everything adds (about 850 at the 28 A limit) | `circuit.txt` |
 | Copper | hottest 101 C, limit 105; only K1, R152 and F1 included as part heat | `power-s59/copper.txt` |
@@ -77,6 +77,8 @@ The reference pan (cast iron, 220 mm flat base), the 5 % and the 10 minutes were
 - **Published:** 500 random draws round five pan types from vendor data, each with a base of 180 and 220 mm. H1's 98 % is 49 of 50 draws round one pan, cast iron at 220 mm.
 - **Simulated:** 24 field solutions of this coil, each with 9 combinations of coil and capacitor tolerance. H2 is 98 % here and 99 % on the published set.
 
+**H1 asks for ten minutes; this script averages the last 10 of 20 seconds.** An outside reviewer ran it for ten minutes with 55 W for the adapter: 1747 W in the middle, still 49 of 50 (not rerun here).
+
 The two sets disagree by up to a factor of two and neither was measured. The shares are of these draws, not probabilities about real pans.
 
 ## 4. Controlling the power
@@ -86,11 +88,11 @@ Each half line cycle the firmware takes the coil current, bus voltage, the lag b
 | Limit | Value | Note |
 |---|---|---|
 | Lag (stay above resonance) | 30 degrees on s59 | **was 45; relaxed for H2.** Also 1.05 x the fitted resonance; a hard stop at 5 degrees underneath |
-| Wall current | regulates at 15 A incl. 0.52 A assumed for the adapter; trips at 16.5 | **was 13.5 and 15; relaxed for H1** |
+| Wall current | regulates at 15 A incl. 0.52 A assumed for the adapter; trips at 16.5. First image: 13.5 and 15 | **was 13.5 and 15; relaxed for H1** |
 | Coil current | 28 A, trip 29.4 A rms | **was 24; relaxed for H1** |
-| No pan proven | 17.5 A at most, then stop | empty coil is recognised; **aluminium or copper is not, and draws about 160 A at START** (`tank/tank_verify.txt`) |
+| No pan proven | 17.5 A at most, then stop | empty coil is recognised; **aluminium or copper is not, and draws 150 to 210 A at START, over 600 at the worst tolerances, if no hardware trip stops it** (`tank/start_peak.txt`) |
 
-Those three relaxations come with one switch, `TEMPER_POWER_WALL_SENSOR`, which the firmware refuses without a working sensor. Low settings are made by bursts (`burst_scheduler.c`).
+Those three relaxations have a switch of their own, `TEMPER_POWER_S59_RAISED`, which the firmware refuses without the sensor and without a trim from a wall meter. `bringup.py` writes it only after the reviewer's second release, and refuses 20 to 28 A until every lower step's temperatures are recorded. **It also refuses any mains heating until the hardware trip has been proved at 180 A.** Low settings are made by bursts (`burst_scheduler.c`).
 
 ## 5. Protection, from fastest to slowest
 
@@ -102,9 +104,9 @@ Those three relaxations come with one switch, `TEMPER_POWER_WALL_SENSOR`, which 
 | Current-direction interlock | loss of zero-voltage switching | sign of the current at the switching edge | yes, latches |
 | BIAS_GOOD, rail monitors, watchdog input | supplies, hung processor | | yes; all gate the PERMIT signal |
 | Firmware | peak and rms current, wall current, lag, stale or implausible sensors | section 4 | no |
-| Temperatures | pan 130 C, coil 105 or 130, heatsink 77 C as read | | no |
+| Temperatures | pan 130 C **as read, so a pan can be far hotter: an empty one reached 193 C in the model**; coil 105 or 130, heatsink 77 C as read | | no |
 | Fans | speeds of board fans 1 and 3; the middle one opens fan 3's speed lead | 6000 rpm | no |
-| Thermal cutoffs in series on J3 | heatsink 85 C, BR1 110 C (one-shot), coil air 90 C | **they remove only the 24 V: gates stop and K1 opens, but the board stays on the mains** | yes |
+| Thermal cutoffs in series on J3, with 82 ohm so that the thermostats switch 2.5 A at most (rated 1.8 A inductive; **no rating for a capacitor load**) | heatsink 85 C, BR1 110 C (one-shot), coil air 90 C | **they remove only the 24 V: gates stop and K1 opens, but the board stays on the mains** | yes |
 | F1 | wiring | 25 A | yes |
 
 A latched fault needs the switch off and on. The bridge starts only after a button press; `START` arms and heats in one press in the bench build (**relaxed:** was two buttons). Lifting the knob stops heating.
@@ -127,7 +129,7 @@ Cooling at a 35 C kitchen, fans taken at 70 % of a straight line between two cat
 
 | Part | Fan | Result | Limit |
 |---|---|---|---|
-| Coil, 143 W | Sunon 80 mm, 111 jets of 3 mm | 99 C; **128 if the jets are 40 % weaker** | 130 |
+| Coil, 143 W (needs a wound coil of 115 mohm or less at 40 kHz, cold) | Sunon 80 mm, 111 jets of 3 mm | 99 C; **128 if the jets are 40 % weaker** | 130 |
 | Board | three Delta 60 x 38 mm | 26 to 41 W/m2K | 20; **exactly 20 with one stopped** |
 | Heatsink | Delta 80 x 38 mm along the fins | 0.38 C/W | 0.44 |
 
@@ -135,23 +137,25 @@ Evidence: `enclosure/README.md`, `sink.txt`, `stack_field.txt`, `heat-1800/resul
 
 ## 7. Sensing the pan
 
-**First build: flat sensor.** A Pt100 pressed under solid glass. It reads 12 to 46 C low and lags 18 s or more [calc], so the target stops at 100 C and the pan reading at 130.
+**First build: flat sensor.** A Pt100 pressed under solid glass. It reads 12 to 46 C low and lags 18 s or more [calc], so the highest **setting** is 100 C and heating stops at a **reading** of 130. **Neither is the pan's highest temperature:** in the model an empty pan reaches 193 C.
 
-**Next: C1, the sprung sensor** (`sensor-c1/README.md`). A silicon nitride disc 8 mm across with a Pt100 under it stands 0.6 mm proud through an 18 mm hole and touches the pan. It mounts in the same jet plate; only the glass changes.
+**Next: C1, the sprung sensor** (`sensor-c1/README.md`). A silicon nitride disc 8 mm across with a Pt100 under it stands 0.6 mm proud through an 18 mm hole and touches the pan. It mounts in the same jet plate. To fit it, the glass is cut free and replaced by a drilled one, and the dish, foam and flat sensor come out.
 
 | Claim | Figure | From |
 |---|---|---|
 | Contact lag over modelled pans | 0.17 to 1.1 s | `sensor-c1/study` |
-| Overshoot, oil and empty pan, 150 to 240 C | 3.5 C at most | `firmware/test/test_bench_cooker.c`, target `test_bench_cooker_hot_only` |
+| Overshoot, oil and empty pan, 150 to 240 C | 3.5 C at most; **the sensor's own study, with a hot ring over the coil, saw 18** | `firmware/test/test_bench_cooker.c`, target `test_bench_cooker_hot_only` |
 | Hold | +0.6 to +1.5 C at 150 to 240; -0.7 to +0.2 at 250 | same |
 | Reads low at 250 C on rough cast iron | 1.6 C | `sensor-c1/summary.txt` |
 | Warmed by the coil's field | 0.6 C, spring at 7.7 mT | `sensor-c1/eye.txt` |
 
+**These assume the sensor keeps touching the pan.** Its study took 19.8 to 20.6 s to confirm a lost contact, against the 15 s it had set itself, with the pan up to 12 C over (`sensor-c1/study/README.md`, B5).
+
 These are the pan's middle in a model made by the same author as the controller. **They must not be compared directly with Breville's "±1 C".**
 
-**Raising the limit** is `TEMPER_BENCH_SPRUNG_MAX_C`, 0 by default. `bringup.py` refuses it without a measured lag of 1.2 s or less, writes it only into the cook image, and drops the reviewer's release each time it changes. The software cannot tell which sensor is fitted: **setting it with the flat sensor would let a pan run far too hot.** The pan stop rises with it, to 250 C as read at most, close to where some oils smoke or ignite.
+**Raising the limit is locked.** The firmware has the setting (`TEMPER_BENCH_SPRUNG_MAX_C`, 0 by default) but `bringup.py` cannot write it. An independent review ran it with faults: with the flat sensor fitted by mistake, or C1's reading frozen, an empty pan passed 390 C with no timely stop, and water set above its boiling point ended in a latched fault. `PARITY.md`, Q5 lists what must be solved.
 
-**What stops C1 today:** no glue chosen for disc to post at 260 C; the chip's glue (Resbond 920) is rated but brittle and not heat-cycled; no confirmed source of drilled glass-ceramic; no part quoted. Replacing C1 means cutting the glass free.
+**What stops C1 today:** its software, above; its seal needs far more force than its spring gives; no glue chosen for disc to post at 260 C; the chip's glue (Resbond 920) is rated but brittle and not heat-cycled; no confirmed source of drilled glass-ceramic; no part quoted. Replacing C1 means cutting the glass free.
 
 ## 8. From parts to cooking
 
@@ -159,7 +163,7 @@ These are the pan's middle in a model made by the same author as the controller.
 2. Assemble by `enclosure/README.md` and `bench-cooker/README.md`.
 3. `bringup.py` records meter readings and builds three images: `inhibited` (cannot heat), `bench` (low voltage), `cook`. The last two are refused until readings and the reviewer's name are in.
 4. `firmware/components/power/BENCH-S57.md`: isolated low-voltage tests with the transistors fitted.
-5. `firmware/components/power/MAINS-S57.md`: first mains at 17.5 A, then 20, 22, 24, 26, 28. **On hold for the reviewer.** It asks for a trip test at 160 A or more, **for which no method exists.**
+5. `firmware/components/power/MAINS-S57.md`: first mains at 17.5 A, then 20, 22, 24, 26, 28. **On hold for the reviewer.** It asks for a trip test at 180 A or more, **for which no method exists.**
 
 ## 9. Against the Control Freak
 
@@ -186,15 +190,15 @@ Theirs, from the [CMC850 sheet](https://savagebros.com/wp-content/uploads/2024/1
 Ordered by how much a mistake would cost.
 
 1. **Switching at 30 degrees of lag and 28 A.** Transistor temperature is only stable with clean switching. The current-direction comparator may have as little as 4.4 mV of signal against 6.2 mV of offset near each mains zero: false trips, or a blind spot? (`OPEN.md` H11.)
-2. **Aluminium pan at START,** about 160 A before any firmware acts. Do the comparators, blanking and drivers really turn off in time? Nobody has tested it.
+2. **Aluminium pan at START,** 150 to 210 A before any firmware acts. With one trip dead and the other at its highest, the transistors must switch off about 160 A. Do the comparators, blanking and drivers really turn off in time? Nobody has tested it.
 3. **Cutoffs, K1 and T2:** the board stays on the mains, a welded K1 is not noticed, and T2 is reinforced insulation by a 4 kV test alone.
 4. **Everything about air.** Three thin margins rest on fan curves guessed from two points.
 5. **The pan models.** H1 and H2 rest on two sets that disagree.
 6. **The coil's voltage inside its former and past its centre lead,** about 445 V peak to the turns it crosses.
 7. **C1:** glue at 260 C, 0.03 mm glass tolerance, spill past its lip into the space above the shield, and the wave spring 8.1 mm from the ferrite.
-8. **Firmware temperature limits above 100 C** with one contact sensor and one slow bead as the only witnesses of the pan.
+8. **The pan at a 100 C setting.** The flat sensor reads low and late, so the pan is hotter than the display says; an empty one much hotter.
 9. **Buildability:** 877 filled vias, parts JLCPCB must buy in, tolerance stack from board to transistor clamp, printed walls 367 mm long.
-10. **Cost:** boards, box, cooker and coil $3,654 to 6,325, mostly estimates, before shipping and with some boards unpriced (`bench-cooker/summary.txt`).
+10. **Cost:** boards, box, cooker and coil $3,665 to 6,380, mostly estimates, before shipping and with some boards unpriced (`bench-cooker/summary.txt`).
 
 `OPEN.md` is the one list of open decisions (D), reviewer questions (R), work (T, F) and measurements (H).
 

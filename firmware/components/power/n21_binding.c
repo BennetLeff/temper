@@ -49,13 +49,17 @@ void n21_config_power_s59(n21_config_t *c)
 {
     c->wall_sensor = true;
     c->wall_outside_a = 0.52f;
-    c->inlet_target_a = 15.0f;
-    c->freq.zvs_lag_deg = 30.0f;
     /* 125 Hz as the study (250 can move the wall current 7 %); fine steps and a 1 % band near a limit, because parking up to
      * 0.5 A under 15 A cost H1's 1710 W. */
     c->freq.step_down_hz = 125u;
     c->freq.step_fine_hz = 100u;
     c->freq.hyst = 0.01f;
+}
+
+void n21_config_s59_raised(n21_config_t *c)
+{
+    c->inlet_target_a = 15.0f;
+    c->freq.zvs_lag_deg = 30.0f;
     (void)n21_config_set_tank_ceiling(c, TANK_CEILING_MAX_A);
 }
 
@@ -135,8 +139,9 @@ static bool config_ok(const n21_config_t *c)
     float ceiling = c->limits.tank_limit_a;
     return c->timer_hz && tank_freq_config_ok(&c->freq) && c->input_deadtime_ns &&
            tank_ceiling_ok(ceiling) &&
-           /* s59's three raised limits stand or fall with its sensor */
-           (c->wall_sensor || (ceiling <= TANK_CEILING_S57_MAX_A && c->freq.zvs_lag_deg >= 45.0f)) &&
+           /* s59's three raised limits stand or fall with its sensor, and that only after it was compared with a meter */
+           ((c->wall_sensor && c->wall_gain_trim > 0) ||
+            (ceiling <= TANK_CEILING_S57_MAX_A && c->freq.zvs_lag_deg >= 45.0f && c->inlet_target_a <= 13.5f)) &&
            isfinite(c->wall_outside_a) && c->wall_outside_a >= 0 && c->wall_outside_a <= 1 &&
            isfinite(c->wall_gain_trim) && (c->wall_gain_trim == 0 || (c->wall_gain_trim >= 0.9f && c->wall_gain_trim <= 1.1f)) &&
            isfinite(c->max_power_w) && c->max_power_w > 0 &&
@@ -235,6 +240,7 @@ static void wall_half(n21_binding_t *b, n21_half_result_t *r)
     float a;
     wall_state_t st = wall_close(&b->wall, &sum, b->cfg.wall_gain_trim, &a);
     b->tm.wall_a = a;
+    b->tm.wall_raw_a = b->cfg.wall_gain_trim > 0 ? a / b->cfg.wall_gain_trim : a;
     b->tm.wall_state = st;
     bool bad = st != WALL_OK;
     if (r && loop_active(b)) {
@@ -674,6 +680,7 @@ n21_init_t n21_binding_init(n21_binding_t *b, const n21_config_t *c, const n21_h
     b->aux_now_a = c->limits.aux_max_a; /* worst case until the blower schedule reports */
     b->tm.aux_a = b->aux_now_a;
     b->tm.wall_a = NAN;
+    b->tm.wall_raw_a = NAN;
     line_zc_init(&b->zc, &c->line_zc);
     if (c->mode == N21_MODE_INHIBITED) {
         /* Telemetry only. Phase/limits still need a sane config to evaluate. */

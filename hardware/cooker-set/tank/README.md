@@ -45,7 +45,7 @@ reserved inlet current for a 32 W blower this cooker does not have (`blower_aux.
 | Heat in the winding | up to 105 W (55 W at 17.5 A, 89 W at 22 A), against 91 to 107 W used for the enclosure's airflow |
 | Current in each power-board capacitor | 0.84 of its limit at 85 °C, so it needs moving air: about 20 and 17 W/m²K on the two faces |
 | Current in each capacitor on the second board | one third of that |
-| Start with an aluminium or copper pan | about 160 A if nothing stopped it. Only the hardware trip acts in time, and it has never been tested at that current: **the transistors may be lost. Never use one** |
+| Start with an aluminium or copper pan | 150 to 210 A on s59 if nothing stopped it, over 600 at the worst tolerances (`start_peak.txt`). Only the hardware trip acts in time, and it has never been tested at that current: **the transistors may be lost. Never use one** |
 
 ## Checks
 

@@ -109,6 +109,13 @@ for ref, side in (("F1A", min), ("F1B", max)):
 if not {"BR1", "RV1"} <= set(placed):
     bad.append("order: BR1 or RV1 has no position")
 
+# ---- what the order files ask for is what the budget counts
+for pid, folder, key in (("W07", "3-laminate-g10-g11", "former_g11.step"), ("B01", "4-metal", "`post`")):
+    row = [ln for ln in open(os.path.join(root, "SEND", folder, "ORDER.md")) if ln.startswith("|") and key in ln]
+    n = re.match(r"\s*(\d+)", row[0].split("|")[2]) if len(row) == 1 else None
+    if not n or int(n[1]) != int(parts[pid]["qty"]) + (1 if BREAK else 0):
+        bad.append(f"parts: {pid} budgets {parts[pid]['qty']}, SEND/{folder} asks for {n[1] if n else '?'}")
+
 # ---- adapter load, 12 V loads through 85 % efficient converters
 load = 0.26 * 15 + 1.89 * 12 / 0.85 + 1.23 * 12 / 0.85
 

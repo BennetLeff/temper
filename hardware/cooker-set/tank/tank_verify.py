@@ -2,6 +2,7 @@
 """Checks the chosen tank three ways: ngspice against the quick model, the first 200 us after a start, and the empty coil.
 
 Chosen: R1 coil with its spare turn (84.6 uH installed), 0.5 uF on the board in series with 1.5 uF on the capacitor board.
+THAT IS THE EARLIER BOARD: s59 has 0.35 uF and about 88 uH, and its aluminium-pan figures are in start_peak.txt.
 Needs numpy and ngspice. About a minute. Run: python3 tank_verify.py > tank_verify.txt
 """
 import os

@@ -4,15 +4,14 @@
     python3 -I scripts/shim_select.py gaps.csv     (from bench-sink-r1/)  -> prints the fit sheet; exit 1 on any reject
 
 gaps.csv columns: ref,g_low,g_up  (mm; feeler gap between the BARE sink face and each package back, clamp OFF, sink pushed
-lightly onto the row, at the two gauge heights bench_tolerance.py prints). Optional row 'BR1,g,' for the BR1 dry fit (gap
-between the strip face and BR1's back with BR1 standing vertical, leads centred in its holes).
+lightly onto the row, at the two gauge heights bench_tolerance.py prints). Row 'BR1,g,' is needed too: from the heatsink's own
+face (beside the 2 mm plate) to BR1's back. BR1 has no screw: soft putty fills its gap. A missing or odd reading is refused.
 The gap is extrapolated to the board line (the device's pivot); the most-proud device gets no shim; shims are rounded to
 the nearest SHIM_STEP. Example input (not a measurement): example-gaps.csv.
 """
 from __future__ import annotations
 
 import csv
-import math
 import sys
 from pathlib import Path
 
@@ -32,7 +31,19 @@ def main(path):
     theta_acc, *_ = TOL.lean_limit(cl, mech, TOL.lean_terms())
     win = TOL.pad_windows(cl)
     z_lo, z_up = TOL.gauge_z()
-    fets = [r for r in P.FET_X if r in rows]
+    fets = list(P.FET_X)
+    odd = []
+    for r, cols in [(r, ("g_low", "g_up")) for r in fets] + [("BR1", ("g_low",))]:
+        for c in cols:
+            try:
+                ok = 0 <= float(rows[r][c]) < 10
+            except (KeyError, TypeError, ValueError):
+                ok = False
+            if not ok:
+                odd.append(f"{r} {c}")
+    if odd:
+        print("RESULT: REJECT: no usable reading for " + ", ".join(odd))
+        return 1
     g0, lean = {}, {}
     for r in fets:
         lo, up = float(rows[r]["g_low"]), float(rows[r]["g_up"])
@@ -58,9 +69,12 @@ def main(path):
         lok = abs(dl) <= theta_acc
         ok &= lok
         print(f"| {r} | {g0[r]:.3f} | {shim:.3f} | {pad} | {f} | {dl:+.4f} | {lok} |")
-    if "BR1" in rows:
-        g = float(rows["BR1"]["g_low"])
-        print(f"BR1 shim {max(0.0, math.floor(g / P.SHIM_STEP) * P.SHIM_STEP):.3f} mm (rounded down: BR1's screw pulls it onto the strip)")
+    g = float(rows["BR1"]["g_low"])        # the strip pushes the heatsink back by its own thickness and then fills that
+    if not 0.3 <= g <= 4.5:
+        ok = False
+        print(f"BR1: {g:.2f} mm for putty, outside 0.3 to 4.5")
+    else:
+        print(f"BR1: {g:.2f} mm of putty" if g <= 3.0 else f"BR1: {g:.2f} mm: put the 1.5 mm aluminium piece in the middle, putty on both its faces, {(g - 1.5) / 2:.2f} mm each")
     print("RESULT:", "fit" if ok else "REJECT: a device leans past the limit or no pad window fits (README section 5)")
     return 0 if ok else 1
 

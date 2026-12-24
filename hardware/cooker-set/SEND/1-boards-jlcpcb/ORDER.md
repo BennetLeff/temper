@@ -14,7 +14,7 @@ Four separate orders. For each: upload the gerbers, then the BOM and the CPL. Se
 | Vias | epoxy filled and capped; see its sheet | **epoxy filled and capped**: 151 of 1326 sit in solder pads | tented | tented |
 | Parts on top / bottom | see its sheet | 343 / 0 | 14 / 33 | 2 / 4 |
 | Assembly type | Standard | Standard | **Standard**, both sides | **Standard**, both sides |
-| Edge rails and fiducials | ask JLCPCB to add them if its form demands them | the same | **needed: let JLCPCB add 5 mm rails** | **needed, and the board is under its 70 x 70 mm minimum:** rails, or a panel of two or more |
+| Edge rails and fiducials | ask JLCPCB to add them if its form demands them | the same | **needed: let JLCPCB add 5 mm rails** | **needed, and rails alone give 74 x 42, under its 70 x 70 mm minimum: ask for a panel of 1 x 2,** 2 mm routed gap, 5 mm rails all round: 74 x 76 |
 | Order | 5 made, 2 of them assembled | the same | the same | the same |
 
 - **Confirm the two layer build-up names in the order form**; they are read from thicknesses in the board files, not from an earlier order.

@@ -1,6 +1,6 @@
 # Sprung pan sensor: several specialist makers
 
-**Ready to ask for a price. NOT ready to make: a glue test and the glass come first.** Nothing here has been sent, uploaded or bought.
+**Ready to ask for a price. NOT ready to make: its seal force, a glue test and the glass come first.** Nothing here has been sent, uploaded or bought.
 
 This sensor is what lets the cooker hold up to 250 °C like the Control Freak. The first build uses a flat sensor under solid glass and stops at 100 °C. **The box needs no other change for it:** the jet plate in folder 3 already has its mount.
 
@@ -19,7 +19,7 @@ This sensor is what lets the cooker hold up to 250 °C like the Control Freak. T
 | `glass_drilled` | 1 a cooker | glass-ceramic, 4 mm, one 18 mm hole | a glass-ceramic shop; folder 6 |
 
 **Two springs, by description:** A-286 compression spring, wire 0.50, middle diameter 8.0, open unground ends whose turns never touch, 1.30 +-0.08 N at 15.60 mm and 1.70 +-0.08 N at 13.40 mm; and an A-286 single-turn gap wave spring, outside 42.8 or less, inside 38.7 or more, 3 to 15 N at 1.0 mm high.
-**Bought:** see `BUY.md` (sensor chip, four-bore tube, manganin wire, seal ring, bead, cable). Leave out its Micro-Fit connector and its strain relief: this box uses its own plugs, and the wires leave sideways.
+**Bought:** see `BUY.md` (sensor chip, four-bore tube, manganin wire, seal ring, bead, cable).
 
 Before anything is made:
 

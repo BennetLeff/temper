@@ -19,4 +19,4 @@
 
 > Please quote the attached parts, quantities as listed. For heatsink_cut we supply the extrusion (Wakefield-Vette 511-6M); please confirm you can cut across the fins and tap M3 and M4 through its 5.6 mm base between fins that are 7.9 mm apart.
 
-Our own guess before any quote: $120 to 400 (`../../bench-cooker/parts.csv`: C04, C29, C34, C35, E17, B01).
+Our own guess before any quote: $130 to 450 (`../../bench-cooker/parts.csv`: C04, C29, C34, C35, E17, B01).

@@ -31,7 +31,7 @@ All expected values are calculated. Write down what you measure. Nothing here is
 | With the cast-iron pan, at 100 kHz (the DE-5000 cannot read near 40) | below its 40 kHz value, which should be about 50 µH (43 to 67) | 41.5 or more at 100 kHz passes. Lower: measure near 40 kHz by resonance with a known capacitor before rejecting |
 | With the pan ÷ no pan, both at 100 kHz | about 0.5 | 0.4 to 0.77; outside that, measure near 40 kHz |
 | DC resistance, four-wire, 25 °C | 92 mΩ | 100 or less |
-| AC resistance at 40 kHz, ring-down | about 96 mΩ | 193 or less |
+| AC resistance at 40 kHz, ring-down | about 96 mΩ | **115 or less,** after taking off the ring-down capacitor's own loss. The cooling was worked out for 165 mΩ hot, and a coil at 115 cold gets there; the old limit of 193 allowed far too much heat. Take that loss from the capacitor's sheet as 22.6 Ω x its loss factor: 0.001 is already 23 mΩ, so use a polypropylene part and state the figure |
 | Winding to bars, 500 V DC | | 100 MΩ or more |
 
 **If the inductance is off.** Every reading here is the coil **alone on a cardboard box**. Over the shield it falls to 0.944 of that (84.9 for 89.9, `../enclosure/stack_field.txt`), and that is the value in `../tank/values_1800.txt`.

@@ -31,8 +31,8 @@ config TEMPER_BENCH_COOKER
     depends on TEMPER_POWER_HW_BINDING
     default n
     help
-        Lowers the limits for hardware/cooker-set/bench-cooker: target at most 100 C, pan sensor and rim cap
-        130 C, heatsink stop 80 C, coil stop TEMPER_BENCH_COIL_MAX_C. Both cooling fans always run at full speed, and a
+        Lowers the limits for hardware/cooker-set/bench-cooker: setting at most 100 C, pan sensor and rim cap
+        130 C as read (more only with TEMPER_BENCH_SPRUNG_MAX_C), heatsink stop 77 C, coil stop TEMPER_BENCH_COIL_MAX_C. Both cooling fans always run at full speed, and a
         stopped board or coil fan ends heating with a fault. The preheat time limit is 45 min instead of 10. The inlet
         allowance is that of its three small fans, and the frequency loop approaches in 125 Hz steps. See
         components/control/bench_cooker.h.
@@ -63,13 +63,20 @@ config TEMPER_POWER_WALL_SENSOR
     depends on TEMPER_POWER_HW_BINDING
     default n
     help
-        Raises three limits together: 15 A from the wall held on the sensor (13.5 A on the estimate without it, trip 16.5
-        instead of 15 A), a 28 A tank ceiling (24 A), and a 30 degree least lag (45). The bridge stops within 0.1 s if the
-        sensor is unplugged, shorted, off its scale, or disagrees with the firmware's own estimate. J14 is then not an air
-        temperature input. hardware/cooker-set/bringup.py turns it on. Never for a board without the sensor (s58 and before).
+        The bridge stops within 0.1 s if the sensor is unplugged, shorted, off its scale, or disagrees with the firmware's
+        own estimate. J14 is then not an air temperature input. Raises no limit by itself. hardware/cooker-set/bringup.py
+        turns it on. Never for a board without the sensor (s58 and before).
+
+config TEMPER_POWER_S59_RAISED
+    bool "Power board s59: the three raised limits (MAINS-S57.md part 3, after the reviewer's second release)"
+    depends on TEMPER_POWER_WALL_SENSOR
+    default n
+    help
+        15 A from the wall held on the sensor (13.5 A without this; trip 16.5 instead of 15 A), up to 28 A in the tank, and
+        a 30 degree least lag (45). Start-up refuses it while the wall sensor's trim is 0.
 
 config TEMPER_POWER_WALL_GAIN_PPM
-    int "Wall sensor gain trim, ppm of 1.0 (0 = nominal; one point against a wall meter)"
+    int "Wall sensor gain trim, ppm of 1.0 (0 = nominal; one point: wall meter over the 'before trim' figure)"
     depends on TEMPER_POWER_WALL_SENSOR
     range 0 1100000
     default 0
@@ -77,7 +84,8 @@ config TEMPER_POWER_WALL_GAIN_PPM
 config TEMPER_POWER_TANK_CEILING_DA
     int "Tank RMS ceiling, 0.1 A (175 = 17.5 A default)"
     depends on TEMPER_POWER_HW_BINDING
-    range 100 280 if TEMPER_POWER_WALL_SENSOR
+    range 100 280 if TEMPER_POWER_S59_RAISED
+    range 100 175 if TEMPER_POWER_WALL_SENSOR
     range 100 240
     default 175
     help

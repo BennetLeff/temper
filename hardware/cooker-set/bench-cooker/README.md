@@ -61,7 +61,7 @@ The meters and supplies cost more than the cooker if bought. Borrow or rent them
    - A 90 °C thermostat in the coil's outgoing air: 72 °C in use, opens at 85 to 95, which is when the air falls to about 57 to 70 % at full power. With no air at all it is slow; the coil's own sensor comes first.
    - The one-shot 110 °C cutoff above BR1: a fire stop, too late for the transistors. Its case is live: polyimide tape 8 mm past the case all round, and sleeves on both leads up to it. **If the 85 °C thermostat ever opens, replace this cutoff:** the plate then passes the 86 °C it may stand for long.
    - **The thermostats reset themselves.** The 24 V then returns, but losing it while armed is a fault that holds until the cooker is switched off and on, and heating needs START.
-   - The thermostats allow 6.3 A for a moment ([Cantherm's F20 sheet](https://www.cantherm.com/wp-content/uploads/2017/05/cantherm_f20e061.pdf)); the supply draws 20 A at switch-on. A plain 33 ohm resistor holds it to 6.0 A at most, hot or cold, and a 2 A ceramic fuse protects the thin wires.
+   - **The thermostats may switch 3.0 A resistive or 1.8 A inductive at 120 V** ([Cantherm's F20 sheet](https://www.cantherm.com/wp-content/uploads/2017/05/cantherm_f20e061.pdf)). Its 6.3 A is a short-circuit figure; an earlier version of this page took it for a surge rating. The supply alone would draw 20 A at switch-on. A plain 82 ohm resistor holds it to 2.5 A at most, under the peak of the 1.8 A rating. **The sheet gives no figure for capacitor loads or how often: ask Cantherm.** A 500 mA slow ceramic fuse protects the loop: a shorted supply now draws only 1.5 A, which the old 2 A fuse would have carried.
 
 ## Wiring rules
 
@@ -82,9 +82,9 @@ Nothing senses a bad contact here, and it would show as a dead transistor betwee
 The bar in this box is `../enclosure/cut/clamp_bar.pdf`. The background is `bench-sink-r1` README, 6.2; **where it differs, this list wins** (no brackets, no BR1 screw, no re-seating with a board heater).
 
 1. Grease the 6 mm plate to the heatsink, screws tight; then the 2 mm plate on it, two M2.5 screws flush. Stand the heatsink on its four screws, loose, lower edge on the 4.5 mm gauge.
-2. **Bare plate, no strip, no bar.** Push the heatsink lightly onto the row. With feelers, measure the gap behind each transistor at 6.5 and 22.5 mm above the board, and write `gaps.csv`.
-3. Run `python3 -I scripts/shim_select.py gaps.csv` there. It gives each transistor's shim and pad, or refuses. **On a refusal send the board back;** do not bend a transistor to fit. **Never tighten the bar over a gap without its shim.**
-4. Shims greased and deburred, then the insulating strip over all four, putty on both faces behind BR1.
+2. **Bare plate, no strip, no bar.** Push the heatsink lightly onto the row. With feelers, measure the gap behind each transistor at 6.5 and 22.5 mm above the board, **and from the heatsink's own face beside the 2 mm plate to BR1's back.** Write all five in `gaps.csv`.
+3. Run `python3 -I scripts/shim_select.py gaps.csv` there. It gives each transistor's shim and pad and says how to fill BR1's gap, or refuses; a missing reading is refused too. **On a refusal send the board back;** do not bend a transistor to fit. **Never tighten the bar over a gap without its shim.**
+4. Shims greased and deburred, then the insulating strip over all four, putty on both faces behind BR1. **If the tool says so (over 3 mm), press the 1.5 mm aluminium piece, 26 x 18 mm, corners rounded, into the middle of the putty between strip and BR1.** It is never on the heatsink's side of the strip. Without it BR1 runs hotter than `br1.txt` says.
 5. Springs and pads in the bar's pockets, pockets toward the transistors, **pockets below the bar's middle**. 12 mm spacers, M4 x 30 with washers, evenly.
 6. Now tighten the heatsink's feet. Check the 4.5 mm edge again, within 0.3.
 7. Measure bar to transistor beside each pad: the four must agree with the fit sheet within 0.3 mm. Then the insulation test, 500 V, 100 MOhm or more.

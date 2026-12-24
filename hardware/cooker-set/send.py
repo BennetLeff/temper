@@ -70,7 +70,7 @@ Four separate orders. For each: upload the gerbers, then the BOM and the CPL. Se
 | Vias | epoxy filled and capped; see its sheet | **epoxy filled and capped**: 151 of 1326 sit in solder pads | tented | tented |
 | Parts on top / bottom | see its sheet | {c[1]} / {c[0]} | {u[1]} / {u[0]} | {t[1]} / {t[0]} |
 | Assembly type | Standard | Standard | **Standard**, both sides | **Standard**, both sides |
-| Edge rails and fiducials | ask JLCPCB to add them if its form demands them | the same | **needed: let JLCPCB add 5 mm rails** | **needed, and the board is under its 70 x 70 mm minimum:** rails, or a panel of two or more |
+| Edge rails and fiducials | ask JLCPCB to add them if its form demands them | the same | **needed: let JLCPCB add 5 mm rails** | **needed, and rails alone give 74 x 42, under its 70 x 70 mm minimum: ask for a panel of 1 x 2,** 2 mm routed gap, 5 mm rails all round: 74 x 76 |
 | Order | 5 made, 2 of them assembled | the same | the same | the same |
 
 - **Confirm the two layer build-up names in the order form**; they are read from thicknesses in the board files, not from an earlier order.
@@ -109,7 +109,7 @@ lam = [("base", 1, "G10/FR4 3.2"), ("jet_plate", 1, "G10/FR4 3.2"), ("seat_front
 folder("3-laminate-g10-g11", "Ready to ask for a price. Release the deck and seat strips only after the glass is measured.", "Glass-epoxy parts: a composites shop with a router", [(E + "cut/deck.pdf", "deck.pdf")],
        "| File | How many | Sheet, mm |\n|---|---|---|\n" + "\n".join(f"| `{n}.dxf` | {q} | {m} |" for n, q, m in lam) + """
 | `deck.step`, `deck.dxf`, `deck.pdf` | 1 | **G11 or FR5, 6.35** |
-| `former_g11.step` | 2, one spare | **G11, 10.0** |
+| `former_g11.step` | 1; price for 2 as well | **G11, 10.0** |
 
 - Drawings are 1:1 in millimetres, seen from above. Layer CUT is cut; NOTE is not. In `deck.dxf` the POCKET layers are milled to the depth in their name and the TAP layers are blind holes; the STEP file governs.
 - `jet_plate`: 111 holes of 3.0 mm. They must be round and clean, or the coil runs hotter.
@@ -188,7 +188,7 @@ Tools, the programming lead (T05), meters and the mains test gear are not in it:
 C1 = "sensor-c1/"
 c1 = [("disc", 1, "silicon nitride, 0.32", "a ceramics shop: laser cut, lapped"), ("post", 1, "Vespel SP-1", "a Vespel machinist"), ("body", 1, "Vespel SP-1", "the same"), ("stop_collar", 1, "Vespel SP-1", "the same"),
       ("wiper", 1, "Kalrez 6230", "a perfluoro-rubber moulder; needs its own mould"), ("seat_cup", 1, "PEEK 450G", "any PEEK machinist"), ("spring_washer", 1, "PEEK 450G", "the same"), ("bottom_plug", 1, "PEEK 450G", "the same")]
-folder("9-later-pan-sensor-C1", "Ready to ask for a price. NOT ready to make: a glue test and the glass come first.", "Sprung pan sensor: several specialist makers", [], """
+folder("9-later-pan-sensor-C1", "Ready to ask for a price. NOT ready to make: its seal force, a glue test and the glass come first.", "Sprung pan sensor: several specialist makers", [], """
 This sensor is what lets the cooker hold up to 250 °C like the Control Freak. The first build uses a flat sensor under solid glass and stops at 100 °C. **The box needs no other change for it:** the jet plate in folder 3 already has its mount.
 
 `sensor-c1-parts.zip` has a STEP file and a drawing of each part. Ask for one, five and twenty of each.
@@ -199,7 +199,7 @@ This sensor is what lets the cooker hold up to 250 °C like the Control Freak. T
 | `glass_drilled` | 1 a cooker | glass-ceramic, 4 mm, one 18 mm hole | a glass-ceramic shop; folder 6 |
 
 **Two springs, by description:** A-286 compression spring, wire 0.50, middle diameter 8.0, open unground ends whose turns never touch, 1.30 +-0.08 N at 15.60 mm and 1.70 +-0.08 N at 13.40 mm; and an A-286 single-turn gap wave spring, outside 42.8 or less, inside 38.7 or more, 3 to 15 N at 1.0 mm high.
-**Bought:** see `BUY.md` (sensor chip, four-bore tube, manganin wire, seal ring, bead, cable). Leave out its Micro-Fit connector and its strain relief: this box uses its own plugs, and the wires leave sideways.
+**Bought:** see `BUY.md` (sensor chip, four-bore tube, manganin wire, seal ring, bead, cable).
 
 Before anything is made:
 
@@ -209,7 +209,7 @@ Before anything is made:
 4. The reviewer's look at its insulation (`../../sensor-c1/README.md`).
 """, """Please quote the attached parts at 1, 5 and 20 off, with the certificates named on the drawings and any tooling as its own line. Please say which tolerance drives the price and what you would accept instead. (To each shop: only its own parts from the table.)""", (),
        ("sensor-c1-parts.zip", [(f"{C1}step/{n}.step", n + ".step") for n in [q[0] for q in c1] + ["glass_drilled", "assembly"]] + [(f"{C1}drawings/{n}.pdf", n + ".pdf") for n in [q[0] for q in c1] + ["glass_drilled"]]))
-shutil.copyfile(os.path.join(HERE, C1, "study/QUOTE-LIST.md"), os.path.join(OUT, "9-later-pan-sensor-C1/BUY.md"))
+shutil.copyfile(os.path.join(HERE, C1, "BUY.md"), os.path.join(OUT, "9-later-pan-sensor-C1/BUY.md"))
 
 lines = "\n".join(f"| [{n}]({n}/ORDER.md) | {w} | {s} | {c or '-'} |" for n, s, w, c in made)
 cook = [p for p in parts if p["group"] in ("boards", "cooker", "box", "coil")]

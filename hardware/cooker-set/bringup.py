@@ -3,6 +3,8 @@
 
   bringup.py show                      what is recorded, what is missing, what comes next
   bringup.py set NAME VALUE            record one reading (names are in `show`)
+  bringup.py step AMPS coil= sink= cap= cap_air= br1= other= under= wall=
+                                       temperatures (C) after five minutes at that coil limit, and the power meter's highest amps
   bringup.py build inhibited|bench|cook
   bringup.py flash inhibited|bench|cook PORT
   bringup.py watch PORT                read `diag power` once a second and print it plainly
@@ -22,7 +24,9 @@ POINTS = (0, 50, 100, 170, 200)
 ZERO_MV, MV_PER_V = 247.77, 4.1667
 MAX_BOUND_UV = 20835
 ROOT_FILES = ("CMakeLists.txt", "config.c", "config.h", "config.yaml", "partitions.csv", "sdkconfig.defaults", "transition_table.yaml")
-WHOLE = ("trips_ok", "sprung_max_c", "ct_zc_inverted", "coil_max_c", "f_max_hz", "vsw_delay_ns", "ct_zc_delay_ns")
+STEPS = (17.5, 20.0, 22.0, 24.0, 26.0, 28.0)                       # tank_a, MAINS-S57.md part 3
+STEP_MAX = {"coil": 120, "sink": 75, "cap": 100, "cap_air": 80, "br1": 123, "other": 100, "under": 45, "wall": 15.0}      # its item 2: C, and A on the power meter
+WHOLE = ("trips_ok", "ct_zc_inverted", "coil_max_c", "f_max_hz", "vsw_delay_ns", "ct_zc_delay_ns")
 BENCH_BY = {
     "coil_max_c": "coil limit: 105 for a bought coil, 130 for a wound one",
     "rms_true_a": "B4: tank current you injected, amps", "rms_read_a": "B4: tank current the board printed, amps",
@@ -38,19 +42,18 @@ COOK_BY = {
     "mains_bound_uv": "the reviewer's bus error bound for mains, uV: at least D1's, with temperature and drift added",
     "vsw_delay_ns": "F1: PWM to switch-node delay, ns",
     "ct_zc_delay_ns": "F1: current zero to CT_ZC delay, ns",
+    "trip_test_a": "highest current the hardware trip was proved to stop, A: 180 or more (OPEN.md R2, tank/start_peak.txt). No method is written yet, so no mains heating yet",
     "reviewer_mains": "the reviewer's name, once they release limited mains",
 }
 EXTRA = {"f_max_hz": "F1, bench image only: start frequency if the resonance map asks for another than 50000, Hz"}
 COOK_EXTRA = {
-    "wall_true_a": "cook image: wall current on a wall meter at 5 A or more", "wall_read_a": "cook image: `wall current` the board printed then",
-    "tank_a": "cook image: coil limit, amps. 17.5 at first; up to 28 once the wall readings and temperatures are in and the reviewer agrees",
-    "sprung_lag_s": "cook image: the slowest pan's lag on the sprung sensor C1 fitted in this cooker, seconds; 1.2 at most. Never with the flat sensor",
-    "sprung_max_c": "cook image: hottest setting with that sensor, C. 150 first, then 200, 230, 250, each after its oil and empty-pan test and a new release",
+    "wall_true_a": "cook image: wall current on a wall meter at 5 A or more", "wall_raw_a": "cook image: the `before trim` amps the board printed then, never the first figure: that one already holds the last trim",
+    "tank_a": "cook image: coil limit, amps: 17.5, then 20, 22, 24, 26, 28, each after `step` for the one before and a new reviewer_mains",
+    "reviewer_raised": "the reviewer's name, once they release 15 A from the wall, 30 degrees of lag and over 17.5 A in the coil (MAINS-S57.md, row 7)",
 }
-RANGE = {"coil_max_c": (80, 130), "ct_zero_mv": (1550, 1750), "meter_error_v": (0.001, 5), "trips_ok": (1, 1), "f_max_hz": (35000, 60000), "mains_bound_uv": (1, MAX_BOUND_UV),
+RANGE = {"coil_max_c": (80, 130), "ct_zero_mv": (1550, 1750), "meter_error_v": (0.001, 5), "trips_ok": (1, 1), "f_max_hz": (35000, 60000), "mains_bound_uv": (1, MAX_BOUND_UV), "trip_test_a": (180, 400),
          "vsw_delay_ns": (0, 2000), "ct_zc_delay_ns": (-2000, 2000), "ct_zc_inverted": (0, 1),
-         "wall_true_a": (5, 16), "wall_read_a": (4, 18), "tank_a": (10, 28), "rms_true_a": (5, 30), "rms_read_a": (5, 30),
-         "sprung_lag_s": (0.05, 1.2), "sprung_max_c": (100, 250)}
+         "wall_true_a": (5, 16), "wall_raw_a": (4, 18), "tank_a": (10, 28), "rms_true_a": (5, 30), "rms_read_a": (5, 30)}
 for p in POINTS:
     RANGE[f"v{p}_meter"] = (p - 5, p + 5)
     RANGE[f"v{p}_mv"] = (ZERO_MV + MV_PER_V * p - 100, ZERO_MV + MV_PER_V * p + 100)
@@ -127,16 +130,24 @@ def settings(image, r):
               f"TEMPER_POWER_CT_MON_ZERO_MV={round(r['ct_zero_mv'])}", f"TEMPER_POWER_VBUS_OFFSET_UV={offset}",
               f"TEMPER_POWER_VBUS_GAIN_PPM={gain}", f"TEMPER_POWER_VBUS_ERROR_BOUND_UV={bound}",
               "TEMPER_POWER_VBUS_TRIPS_VERIFIED=y", "TEMPER_POWER_CT_ZC_INVERTED=" + ("y" if r["ct_zc_inverted"] else "n"), "TEMPER_POWER_F_MAX_HZ=" + ("60000" if image == "cook" else str(int(r.get("f_max_hz", 50000))))]   # cook: every tank check starts at 60 kHz; from 50, 5 to 22 % of pans trip at 17.5 A (tank/noise_check.txt)
-    if image == "cook" and "sprung_max_c" in r:
-        if "sprung_lag_s" not in r:
-            stop("a setting over 100 C needs the sprung sensor's measured lag, sprung_lag_s")
-        lines.append(f"TEMPER_BENCH_SPRUNG_MAX_C={int(r['sprung_max_c'])}")
     if image == "cook":
-        pair = [r.get("wall_true_a"), r.get("wall_read_a")]
+        pair = [r.get("wall_true_a"), r.get("wall_raw_a")]
         if (None in pair) != (pair == [None, None]):
-            stop("the wall sensor needs both wall_true_a and wall_read_a")
-        if amps > 17.5 and None in pair:
-            stop("check the wall sensor against a wall meter before a coil limit over 17.5 A")
+            stop("the wall sensor needs both wall_true_a and wall_raw_a")
+        done = r.get("steps", {})
+        if amps > STEPS[0]:
+            if amps not in STEPS:
+                stop("tank_a goes up in steps: " + ", ".join(f"{a:g}" for a in STEPS))
+            if None in pair:
+                stop("check the wall sensor against a wall meter before a coil limit over 17.5 A")
+            if r.get("reviewer_raised_firmware") != firmware_id() or "reviewer_raised" not in r:
+                stop("over 17.5 A needs reviewer_raised, for this firmware")
+            left = [f"{a:g}" for a in STEPS if a < amps and f"{a:g}" not in done]
+            if left:
+                stop("no temperatures recorded yet at " + ", ".join(left) + " A: `step`")
+            if pair[0] < 12 <= max(s["wall"] for s in done.values()):
+                stop("the wall current has passed 12 A since the wall sensor was compared: compare it again at 12 A or more")
+            lines.append("TEMPER_POWER_S59_RAISED=y")
         wall = 0 if None in pair else round(1e6 * pair[0] / pair[1])
         if wall and not 900000 <= wall <= 1100000:
             stop("the wall sensor is more than 10 % off")
@@ -212,9 +223,9 @@ def plain(line):
         return (f"{m[1]}  fault: {m[2]}  reading {m[3]}  bus {m[5]} V ({m[4]} mV)  current sensor {m[6]} mV  tank {m[7]} A")
     if "current-direction trips" in line and "YES" in line:
         return "    " + line[line.index("current-direction"):].strip()
-    m = re.search(r"wall current (\S+) A rms \((.+?)\)", line)
+    m = re.search(r"wall current (\S+) A rms \((.+?)\)(?:, before trim (\S+) A)?", line)
     if m:
-        return f"    wall {m[1]} A ({m[2]})"
+        return f"    wall {m[1]} A ({m[2]})" + (f", before trim {m[3]} A" if m[3] else "")
     m = re.search(r"PERMIT (\d) BUS_FAULT (\d) latch_ok (\d) rail_ok (\d)", line)
     if m:
         return f"    power allowed: {'YES' if m[1] == '1' else 'no'}  bus fault {m[2]}  latch ok {m[3]}  rail ok {m[4]}"
@@ -235,6 +246,27 @@ def watch(port):
             t = plain(s.readline().decode(errors="replace"))
             if t:
                 print(t)
+
+
+def step(amps, got):
+    """Record one step's temperatures. Refuses a step that is not the present one, is incomplete, or passed a limit."""
+    r = load()
+    if float(amps) != r.get("tank_a", STEPS[0]) or float(amps) not in STEPS:
+        stop(f"the cook image is set to {r.get('tank_a', STEPS[0]):g} A, not {amps}")
+    if set(got) != set(STEP_MAX):
+        stop("give all of: " + ", ".join(f"{k}=" for k in STEP_MAX))
+    try:
+        v = {k: float(x) for k, x in got.items()}
+    except ValueError:
+        stop("those are not numbers")
+    over = [f"{k} {x:g} (most {STEP_MAX[k]})" for k, x in v.items() if not 0 < x <= STEP_MAX[k]]
+    if v["cap"] - v["cap_air"] > 20:
+        over.append("the capacitor is over 20 C above its air")
+    if over:
+        stop("go no higher; lower tank_a: " + ", ".join(over))
+    r.setdefault("steps", {})[f"{float(amps):g}"] = v
+    save(r)
+    print(f"{amps} A recorded")
 
 
 def show():
@@ -265,9 +297,13 @@ def put(name, value):
         for n in ("reviewer_mains",) if name in {**COOK_BY, **COOK_EXTRA} else ("reviewer_bench",) if name in EXTRA else ("reviewer_bench", "reviewer_mains"):  # approved for those numbers only
             if r.pop(n, None):
                 print(f"{n} cleared: a reading changed")
+        if name not in COOK_EXTRA and name not in EXTRA and r.pop("reviewer_raised", None):
+            print("reviewer_raised cleared: a reading changed")
     else:
         if not value.strip():
             stop("the reviewer's name is empty")
+        if name == "reviewer_raised" and not ({"wall_true_a", "wall_raw_a"} <= set(r) and "17.5" in r.get("steps", {})):
+            stop("that release needs MAINS-S57.md part 2's readings first: the wall meter pair and `step 17.5`")
         r[name + "_firmware"] = firmware_id()
     r[name] = value
     save(r)
@@ -280,6 +316,8 @@ if __name__ == "__main__":
         show()
     elif len(a) == 3 and a[0] == "set":
         put(a[1], a[2])
+    elif len(a) > 2 and a[0] == "step" and all("=" in x for x in a[2:]):
+        step(a[1], dict(x.split("=", 1) for x in a[2:]))
     elif len(a) == 2 and a[0] == "build" and a[1] in images:
         build(a[1])
     elif len(a) == 3 and a[0] == "flash" and a[1] in images:

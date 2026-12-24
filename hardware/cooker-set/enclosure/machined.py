@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""3D files of the machined parts, for the shops: heatsink as cut and drilled, its plate, the 2 mm plate, the brass post. Run with ~/.local/share/temper/cadenv/bin/python; writes step/. --check compares volumes and writes nothing.
+"""3D files of the machined parts, for the shops: heatsink as cut and drilled, its plate, the 2 mm plate, the brass post. Run with ~/.local/share/temper/cadenv/bin/python; writes step/. --check [folder] reads the STEP files back, compares them solid for solid and writes nothing.
 Heatsink and plates: X = along the fins from the end at the fan, Y = up in the box, Z = 0 at the face toward the transistors' plate, fins at -Z. Hole places come from cut.py's drawings; the post's from layout.py."""
 import json, os, sys
 sys.dont_write_bytecode = True
@@ -71,8 +71,11 @@ if __name__ == "__main__":
         if "--check" not in sys.argv:
             bd.export_step(s, os.path.join(HERE, "step", n + ".step"))
     if "--check" in sys.argv:
-        ok = json.load(open(f)) == vol
-        print("PASS machined parts are the files on disk" if ok else f"FAIL machined parts differ: {vol}")
+        d = sys.argv[sys.argv.index("--check") + 1] if len(sys.argv) > 2 else os.path.join(HERE, "step")
+        same = lambda p, q: abs(p.volume - q.volume) < 0.01 * abs(q.volume) ** 0.5 and abs(p.volume + q.volume - 2 * sum(s.volume for s in (p & q).solids())) < 1
+        bad = [n for n, make in PARTS.items() if not os.path.exists(q := os.path.join(d, n + ".step")) or not same(bd.import_step(q), make())]      # the files themselves, not a stored number
+        ok = not bad and json.load(open(f)) == vol
+        print("PASS machined parts are the files on disk" if ok else f"FAIL machined parts differ or are missing: {bad} {vol}")
         sys.exit(0 if ok else 1)
     json.dump(vol, open(f, "w"), indent=1); open(f, "a").write("\n")
     print(vol, "post", POST_L, "feet", FEET)

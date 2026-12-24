@@ -13,7 +13,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | P1 | Can the board take the heat? | yes on paper, with 8.7 C to spare if the air at the board is 50 C: `heat-1800` |
 | P2 | Capacitors for 28 A | **done on s59:** two groups of seven, soft start and wall-current sensor on one 290 x 226.5 mm board. The capacitor board and the wired soft start go |
 | P3 | Wall-current sensor | on s59, plugged into the controller's J14 with no controller change; the firmware reads it (P4). The air sensor that used J14 is dropped: it only fed the log. **Still to do:** compare the sensor with a wall meter on the first board |
-| P4 | Firmware: 15 A limit, 28 A ceiling, sensor input, and what happens if the sensor fails | **written and tested on the computer, not on hardware:** `one-board/README.md`. **Each raises a safety limit: the reviewer must agree.** The guided images start at 17.5 A; 28 A needs the sensor checked against a wall meter first |
+| P4 | Firmware: 15 A limit, 28 A ceiling, sensor input, and what happens if the sensor fails | **written and tested on the computer, not on hardware:** `one-board/README.md`. **Each raises a safety limit: the reviewer must agree.** The guided images start at 13.5 A from the wall and 17.5 A in the coil; more needs the sensor checked against a wall meter, a second release, and each step's temperatures recorded |
 | P5 | Cooling at 28 A | **designed, all estimated:** five fans, with the coil's earthed shield as the board's roof, `enclosure/README.md`. For a 35 °C kitchen the board gets 26 to 41 W/m2K against 20 needed; the heatsink 0.38 °C/W against 0.44. With one board fan stopped it is 20 against 20, so any of the three stopping now ends heating (`bench-cooker/fan_chain.py`, on paper). Measure the air first |
 | P6 | Lag limit from 45 to 30 degrees, which H2 needs | bench proof of clean switching first. **Relaxes a safety margin** |
 | P7 | Box for s59 | **redrawn again, stacked:** boards under the coil, 367 x 399 x 122 mm. Every part is drawn, checked in 3D and packed per manufacturer in `SEND/` |
@@ -38,7 +38,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 |---|---|
 | R0 | Sign the table at the top of `firmware/components/power/MAINS-S57.md`, the new and only mains procedure for this set |
 | R1 | Is the bus calibration in BENCH-S57 D1 good enough to set the "verified" switch? |
-| R2 | A full-current trip test before mains. **Now recommended as required, at 160 A or more:** an aluminium or copper pan at START would draw about that, and only the hardware trip acts in the first cycles. **No method exists yet:** it needs a pulse rig (a charged capacitor through a known inductor into the assembled bridge or R5 and T1), to be written with the reviewer |
+| R2 | A full-current trip test before mains. **Now recommended as required, at 180 A or more:** an aluminium or copper pan at START would draw 150 to 210 A, over 600 at the worst tolerances; with one trip dead and the other at its highest the transistors must switch off about 160 (`tank/start_peak.txt`), and only the hardware trip acts in the first cycles. **No method exists yet:** it needs a pulse rig (a charged capacitor through a known inductor into the assembled bridge or R5 and T1), to be written with the reviewer |
 | R3 | Is the coil sensor's insulation acceptable, winding to low voltage? And the glass, between the winding and a pan people touch? |
 | R4 | Are the bench cooker's covers, earth, fuse and stop switch acceptable? |
 | R5 | The listed variable transformer reaches 130 V. Is that enough in place of the 132 V points? |
@@ -63,7 +63,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | T7 | Read a live price for every line in `bench-cooker/parts.csv` that is still an estimate | The total |
 | T8 | Hard-to-get part: the 104GT-2 bead (marked obsolete at Mouser) | Cooker parts order |
 | T9 | Quote the G11 coil former. Ferrite bars: a listing with the exact size was found (`coil/ORDER.md`); open the page before buying | Cooking |
-| T14 | **Chosen:** 85 °C on the heatsink, 90 °C in the coil's air, a 2 A ceramic fuse and a 33 ohm resistor with them on J3 (`bench-cooker/README.md`, item 9). Still to do: the 85 °C one's price; what the 24 V supply really draws, which sets the resistor's heat | First mains |
+| T14 | **Chosen:** 85 °C on the heatsink, 90 °C in the coil's air, a 500 mA ceramic fuse and an 82 ohm resistor with them on J3 (`bench-cooker/README.md`, item 9). Still to do: the 85 °C one's price; what the 24 V supply really draws, which sets the resistor's heat and must stay under 12 W at 100 V; **Cantherm's word on switching a capacitor load of 2.5 A peak** | First mains |
 | T16 | **Book the reviewer and the gear before the boards.** `bringup.py` refuses to build a heating image without bus readings to 200 V, tank-current readings and the reviewer's name; the gear is $3,350 to 16,500 to buy, so rent it. Without both, the finished cooker stays at "SETUP IMAGE: NO HEATING" | First heating |
 | T10 | Confirm the display's pin order against panel J3, and the 10-way cable pin 1 to pin 1 | Panel power-up |
 | T15 | s59 parts JLCPCB must buy in: T2, the 14 coil capacitors, D3 and D17; BR1, RV1 and the clips as before (`power-s59/ORDER.md`) | Power board order |
@@ -77,7 +77,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | F1 | Done: `TEMPER_BENCH_COOKER`. Pan 130 °C as read, target 100 °C, coil 105 or 130 °C, heatsink 77 °C, fans at full speed. Model-tested only |
 | F2 | On paper for all three board fans, for a stop only: a stopped fan cuts power, the middle one by way of K09 on fan 3's speed lead. Not seen: the heatsink and coil fans (their temperature limits stop heating), and any fan that only slows down (fans 1 and 3 fault below 6000 rpm of 9000) |
 | F3 | Trial changes for U18 to U25 are not merged |
-| F4 | Aluminium and copper pans: no detection at START. About 160 A if the hardware trip fails (`tank/tank_verify.txt`): the transistors would be lost. Never use one |
+| F4 | Aluminium and copper pans: no detection at START. 150 to over 600 A if the hardware trip fails (`tank/start_peak.txt`): the transistors would be lost. Never use one |
 | F6 | A big pot that takes over 45 minutes to heat (10 in the main build) ends in a latched thermal fault: 6 kg of water at 650 W does. Raising or replacing that limit is a safety change: `PARITY.md` Q7 |
 | F7 | Lowering the target far below a hot pan can end in the empty-pan stop. Left as it is: it errs towards off |
 | F8 | Food probe: control is written, but no probe is bought and J9 is left empty. Candidate: `PARITY.md`, Q3 |

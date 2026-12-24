@@ -103,12 +103,31 @@ a = td.solve(td.SETS["simulated"], 84.6, 0.375, 24.0), td.solve(td.SETS["publish
 check("tank limits still as used here", max(x["vcoil"].max() for x in a) < 394 and max(x["coil"].max() for x in a) < 106, f"{max(x['vcoil'].max() for x in a):.0f} V rms, {max(x['coil'].max() for x in a):.0f} W in the winding")
 
 # ---- 3. the former with the kept turn
-g11 = (HERE / "step/former_g11.step").read_bytes()
-check("former_g11.step is the study's file", g11 == study("cad/out/former_R1_cnc.step"), "sha256 " + hashlib.sha256(g11).hexdigest()[:12])
+import tempfile
+with tempfile.NamedTemporaryFile(suffix=".step") as f:
+    f.write(study("cad/out/former_R1_cnc.step")); f.flush()
+    theirs = import_step(f.name)
 solid, mine = import_step(str(HERE / "step/former_g11.step")), c.former()
-vol = lambda s: sum(x.volume for x in s.solids()) if s else 0.0
+vol = lambda s: sum(x.volume for w in (s if isinstance(s, list) else [s]) for x in w.solids()) if s else 0.0
 diff = abs(vol(solid) + vol(mine) - 2 * vol(solid.intersect(mine)))
-check("the model here rebuilds it", diff < 1, f"difference {diff:.3f} mm3 of {solid.volume:.0f}")
+check("former_g11.step is this model", diff < 1, f"difference {diff:.3f} mm3 of {solid.volume:.0f}")
+rest = c.ring(0, 200, -1, 20) - c.radial(-41, 81, 93, 26, c.ROOF - 0.1, 20)
+a, b = solid & rest, theirs & rest
+diff = abs(vol(a) + vol(b) - 2 * vol(solid & theirs & rest))
+check("away from the sensor's slot it is the study's former", diff < 1, f"difference {diff:.3f} mm3")
+# can a cutter get to the slot? straight up from its floor nothing may be in the way; the study's bore, along its own axis, was blocked
+from build123d import Plane, Solid, Vector
+er, et, sl = Vector(*c.P(1, -41)), Vector(*c.P(1, 49)), math.radians(15)
+q0 = er * (max(c.crossings(c.INNER, -41)) + 3.2 + c.SLOT / 2 + 2.5 * math.sin(sl)) + Vector(0, 0, c.ROOF + 0.05)
+d = et * -math.cos(sl) + er * math.sin(sl)
+way = [Solid.make_cylinder(c.SLOT / 2 - 0.02, 40, Plane(origin=q0 + d * s, z_dir=(0, 0, 1))) for s in np.linspace(-2.5 + c.SLOT / 2, 9.9, 9)]
+check("a 2.5 mm end mill reaches the whole slot from above", max(vol(solid & w) for w in way) < 0.01)
+sl = math.radians(20)
+d = et * -math.cos(sl) + er * math.sin(sl)
+old = Solid.make_cylinder(1.25, 100, Plane(origin=er * (max(c.crossings(c.INNER, -41)) + 4.1 + 2.5 * math.sin(sl)) + d * 12.4 + Vector(0, 0, 7.2), z_dir=d))
+check("and this test sees that the study's bore could not be drilled", vol(theirs & old) > 5, f"{vol(theirs & old):.1f} mm3 of rim in the drill's way")
+hot = 1.266 * c.AC_MAX + 16                      # copper at 100 C over 25 C and the box's share, coil-r1-tables.md and tank_design.py
+check("a coil at the AC limit makes no more heat than the cooling was worked out for", hot <= 165 and abs(0.165 * 29.4 ** 2 - 143) < 1, f"{hot:.0f} mOhm when hot, {hot * 29.4 ** 2 / 1000:.0f} W at the 29.4 A trip; the old limit of 193 would be {1.266 * 193 + 16:.0f} mOhm and {(1.266 * 193 + 16) * 29.4 ** 2 / 1000:.0f} W")
 tab = [(float(q["spoke_deg"]), q["section"], float(q["r_mm"])) for q in csv.DictReader(io.StringIO(study("cad/out/notch_table_R1.csv").decode()))]
 mineN = c.notches()
 allN = [(p, n, x) for p in c.SPOKES for n, s in (("inner", c.INNER), ("outer", c.OUTER)) for x in c.crossings(s, p)]

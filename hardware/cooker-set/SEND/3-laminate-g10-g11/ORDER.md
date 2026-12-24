@@ -20,7 +20,7 @@
 | `window_cover_7.dxf` | 1 | G10/FR4 1.6 |
 | `post_block.dxf` | 2 | G10/FR4 8 |
 | `deck.step`, `deck.dxf`, `deck.pdf` | 1 | **G11 or FR5, 6.35** |
-| `former_g11.step` | 2, one spare | **G11, 10.0** |
+| `former_g11.step` | 1; price for 2 as well | **G11, 10.0** |
 
 - Drawings are 1:1 in millimetres, seen from above. Layer CUT is cut; NOTE is not. In `deck.dxf` the POCKET layers are milled to the depth in their name and the TAP layers are blind holes; the STEP file governs.
 - `jet_plate`: 111 holes of 3.0 mm. They must be round and clean, or the coil runs hotter.

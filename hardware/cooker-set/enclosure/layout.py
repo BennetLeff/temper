@@ -450,7 +450,7 @@ for n, (x, y) in POSTS.items():
     near = min((gap(q, b), m) for m, (_, b) in BOX.items())
     check(near[0] >= 1.5, f"{n}: {near[0]:.1f} from the {near[1]}")
 hb = BOX["heatsink"][1]
-least = min(math.hypot(*[max(b[0] - x, 0, x - b[1]), max(b[2] - y, 0, y - b[3])][:2]) - 6 for n, (c, b) in BOX.items() if c in NEED for x, y in SINK_FEET)
+least = min(math.hypot(*[max(b[0] - x, 0, x - b[1]), max(b[2] - y, 0, y - b[3])][:2]) - 10 for n, (c, b) in BOX.items() if c in NEED for x, y in SINK_FEET)
 check(all(hb[0] + 10 <= x <= hb[1] - 10 and hb[2] + 8 <= y <= hb[3] - 2 - 6 - 5.6 - 6 for x, y in SINK_FEET) and least >= NEED["mains"], f"heatsink's four screws meet its lowest fin; their washers, earthed, are {least:.0f} from the live boards, need {NEED['mains']:.0f}")
 check(7.9 - 2.0 >= 3.2 + 0.8 + 1, "an M4 nut and washer fit between the lowest two fins (5.9)")
 inside = lambda q, b, m: b[0] + m <= q[0] <= b[1] - m and b[2] + m <= q[1] <= b[3] - m
@@ -496,9 +496,25 @@ air = ROOM + 5 + winding(q, COIL_W, 1.0)[1]
 check(air + 10 <= lo, f"coil air thermostat: {air:.0f} C there at 28 A, opens at {lo:.0f} to {hi:.0f}")
 print(f"  -- at 28 A in a {ROOM:.0f} C room it opens once the coil's air falls to {(air - ROOM - 5) / (hi - ROOM - 5) * 100:.0f} to {(air - ROOM - 5) / (lo - ROOM - 5) * 100:.0f} % of its flow. With no flow at all it is slow: the coil's own sensor is the first guard")
 
-COLD = 33 * 0.95                                                      # plain wirewound resistor, 5 %: the same hot or cold (a thermistor was here; warm, it let 7 to 9 A through)
-surge = 132 * math.sqrt(2) / COLD                                     # nothing counted for the supply's own limiter
-check(surge <= 6.3, f"24 V supply's surge through the thermostats with the 33 ohm resistor: {surge:.1f} A at most, they allow 6.3; without it over 20")
+LOOP_R = 82.0                                                         # plain wirewound resistor, 5 %: the same hot or cold
+RATED = 1.8 * math.sqrt(2)                                            # Cantherm F20-E06, normally closed, 120 V: 3.0 A resistive, 1.8 A inductive. Its 6.3 A is a SHORT-CIRCUIT figure, not a switching one
+surge = 140 * math.sqrt(2) / (LOOP_R * 0.95)                          # nothing counted for the supply's own limiter
+check(surge <= RATED, f"24 V supply's surge through the thermostats with the {LOOP_R:.0f} ohm resistor: {surge:.2f} A at most at 140 V, under the peak of their inductive rating, {RATED:.2f}; the 33 ohm used before gave {140 * math.sqrt(2) / 33 / 0.95:.1f}")
+
+
+def behind(r, vac, watts, c=47e-6 * 0.8):
+    """Lowest voltage on the supply's own capacitor, and the resistor's heat, with the supply drawing constant power."""
+    v, dt, lo, heat, n = vac * math.sqrt(2), 2e-5, 1e9, 0.0, 0
+    for k in range(15000):
+        i = max(0.0, (vac * math.sqrt(2) * abs(math.sin(2 * math.pi * 60 * k * dt)) - 1.4 - v) / r)
+        v += (i - watts / max(v, 30)) * dt / c
+        if k > 10000:
+            lo, heat, n = min(lo, v), heat + i * i * r, n + 1
+    return lo, heat / n
+
+
+(v_loop, w_loop), (v_ok, _) = behind(LOOP_R, 100, 12), behind(1.0, 85, 23.5)
+check(v_loop >= v_ok and w_loop <= 3.3, f"at 100 V and 12 W the supply's capacitor stays above {v_loop:.0f} V; its own rating, 85 V and 20 W out, means {v_ok:.0f}. The resistor gives off {w_loop:.1f} W of its 5. 12 W and 47 uF are assumed: measure")
 
 # ---------------------------------------------------------------- drawings
 def rect(b, style, label="", flip=None, at=(5, 15)):
@@ -590,10 +606,16 @@ for a in C["ferrite_bars"]["angles"]:
     u = (math.cos(math.radians(a)), math.sin(math.radians(a)))
     t.append('<polygon points="' + " ".join("{:.2f},{:.2f}".format(*turn(q * u[0] - w * u[1], q * u[1] + w * u[0])) for q, w in ((29.5, -9.6), (119.5, -9.6), (119.5, 9.6), (29.5, 9.6))) + '" fill="none" stroke="#999" stroke-width="0.2"/>')
 ring = lambda p, r, c: f'<circle cx="{p[0]:.2f}" cy="{p[1]:.2f}" r="{r}" fill="none" stroke="{c}" stroke-width="0.3"/>'
-t += [ring(turn(*p), HD / 2, "#000") for p in holes] + [ring(turn(*p), 6, "#c00") for p in LEAD_HOLES] + [ring((AX, AY), 6, "#357")]
+DIMS = open(os.path.join(HERE, "dims.py")).read()                     # the middle hole is dims.py's
+EYE_R, r0, r1, wide, spin = (float(v) for v in re.search(r"^EYE_R, EYE_NOTCH, EYE_TURN = ([\d.]+), \(([\d.]+), ([\d.]+), ([\d.]+)\), ([-\d.]+)", DIMS, re.M).groups())
+for k in range(3):
+    u = math.radians(spin + 60 + 120 * k)
+    at = [(AX + r * math.sin(u) + s * math.cos(u), AY + r * math.cos(u) - s * math.sin(u)) for r, s in ((r0, -wide / 2), (r1, -wide / 2), (r1, wide / 2), (r0, wide / 2))]
+    t.append('<polyline points="' + " ".join(f"{x:.2f},{y:.2f}" for x, y in at) + '" fill="none" stroke="#357" stroke-width="0.3"/>')
+t += [ring(turn(*p), HD / 2, "#000") for p in holes] + [ring(turn(*p), 6, "#c00") for p in LEAD_HOLES] + [ring((AX, AY), EYE_R, "#357"), ring(turn(*COIL_SENSOR), 2.5, "#357")]
 t += [ring(turn(127 * math.cos(math.radians(a)), 127 * math.sin(math.radians(a))), 1.7, "#357") for a in (45, 135, 225, 315)]
 t.append(f'<text x="{JET[0] + 5}" y="{JET[2] + 8}">Jet plate {JET[1] - JET[0]:.0f} x {JET[3] - JET[2]:.0f} x 3.2 G10, seen from above, front of the cooker at the left. Print at 100 %: check the outline. {len(holes)} holes of {HD:.0f}.</text>')
-t.append(f'<text x="{JET[0] + 5}" y="{JET[3] - 10}">Red: 12 mm lead holes. Blue: 12 mm sensor lead hole, four 3.4 mm lug holes (nylon screws).</text><text x="{JET[0] + 5}" y="{JET[3] - 4}">Seal lead and sensor holes with silicone. Grey: spokes; match them to the real former.</text></svg>')
+t.append(f'<text x="{JET[0] + 5}" y="{JET[3] - 10}">Red: 12 mm lead holes. Blue: 38.4 mm middle hole with three notches, 5 mm coil sensor hole, four 3.4 mm lug holes. Screw holes at the edge: cut/jet_plate.dxf.</text><text x="{JET[0] + 5}" y="{JET[3] - 4}">Seal lead and sensor holes with silicone. Grey: spokes; match them to the real former.</text></svg>')
 open(os.path.join(HERE, "jet_plate.svg"), "w").write("\n".join(t) + "\n")
 FRAME = dict(DECK_Z=DECK_Z, DECK_T=DECK_T, PLATE=PLATE, GLASS=(GLASS_X, GLASS_Y, GLASS_T, GLASS_Z), SEAT=(SEAT_IN, SEAT, strip_z, STRIP), RAIL=RAIL, INLET=INLET, GRILLES=GRILLES, BOX={n: b for n, (_, b) in BOX.items()}, POST_UP=POST_UP, BLOCK=BLOCK, COLLAR=COLLAR,
              AXIS=(AX, AY), IN=IN, WALL=WALL, BASE=BASE, RECESS=RECESS, SHIELD=SHIELD, LINING=LINING, SLOT=SLOT, NOTCH=NOTCH, SNOTCH=SNOTCH, INOTCH=INOTCH, LNOTCH=LNOTCH, HNOTCH=HNOTCH, CORNERS=CORNERS, PILLARS=PILLARS, HOLE_R=HOLE_R, FAN_HOLE=FAN_HOLE,

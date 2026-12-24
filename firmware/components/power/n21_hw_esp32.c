@@ -804,6 +804,9 @@ static n21_config_t config_from_kconfig(void)
 #if CONFIG_TEMPER_POWER_WALL_SENSOR
     n21_config_power_s59(&c);
     c.wall_gain_trim = CONFIG_TEMPER_POWER_WALL_GAIN_PPM * 1e-6f;
+#if CONFIG_TEMPER_POWER_S59_RAISED
+    n21_config_s59_raised(&c);
+#endif
 #endif
     /* Commissioned tank ceiling (COMMISSIONING.md "Raising the commissioned tank ceiling"). Out of
      * range leaves the config invalid, so init refuses it. */

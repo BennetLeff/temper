@@ -505,8 +505,8 @@ static void power_dump(void)
              (double)t.v3v3);
     if (b->cfg.wall_sensor) {
         static const char *const WALL[] = {"no data", "ok", "unplugged or shorted", "off the scale"};
-        ESP_LOGI(TAG, "power: wall current %.2f A rms (%s), own estimate at most %.2f A", (double)t.wall_a,
-                 WALL[t.wall_state], (double)t.last_half.est.inlet_bound_a);
+        ESP_LOGI(TAG, "power: wall current %.2f A rms (%s), before trim %.2f A, own estimate at most %.2f A", (double)t.wall_a,
+                 WALL[t.wall_state], (double)t.wall_raw_a, (double)t.last_half.est.inlet_bound_a);
     }
     if (t.phase_meas_us == 0 || now < t.phase_meas_us)
         ESP_LOGI(TAG, "power: phase n/a (never measured: needs a session and %.1f A rms)", (double)b->cfg.cos_phi_min_current_a);

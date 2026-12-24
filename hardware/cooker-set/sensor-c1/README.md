@@ -16,7 +16,7 @@ A silicon nitride disc, 8 mm across, stands 0.6 mm above the glass on a spring a
 
 - The carrier is now the box's jet plate: 38.4 mm hole, three notches, one blind dimple. It sits 0.2 mm nearer the lugs than the study's carrier did.
 - The body ends 30 mm under the glass, not 32, and is closed by a plain plug. The six wires leave through a slot in its side, potted, toward the front.
-- The key that holds the wave spring's gap is 0.4 mm high, not 1.0: the old one met the plate during the twist. **Ask the spring maker whether 0.4 holds the gap.**
+- The key that holds the wave spring's gap is 0.4 mm high, not 1.0: the old one met the plate during the twist. **Ask the spring maker whether 0.4 holds the gap.** If its ends ever touch, the spring is a closed turn round the coil's field: about 29 W of heat with no pan and 10 W with one (hand estimate), so it must not be able to close.
 
 ## Fitting it
 
@@ -30,6 +30,9 @@ Wires run under the jet plate to the front, out through the skirt's notch, to th
 | Chip glue | Must live at 260 °C. **Candidate: Resbond 920**, 3000 °F in continuous use, 15 BTU in/h ft2 °F = 2.2 W/m K (1.5 needed), 4.5 per million per °F ([maker's sheet](https://www.galindberg.se/storage/9B4E24342E76F3063BE747C88D1E81F204A56E0C6892BDD339C42D1BA4F5FAAA/0bc230cf9f3d4ab59e5d709a4d1e1903/pdf/media/dc88b92335d84d2aad988faf4e77731d/Cotronics%20919%20920.pdf)). It is brittle, 450 psi in bending, and the disc grows less than half as much: heat-cycle it first |
 | Disc to post | Ceramic on polyimide at 260 °C. The mineral glue may not stick to polyimide. Nothing chosen. Epoxies rated 260 °C have no margin at a 250 °C setting, and 30 at 230 |
 | Glass | 4.00 ± 0.03 at the hole. Any other thickness moves the disc by the same amount: remake the post |
+| **Seal against spring** | The rubber ring under the glass needs roughly 60 to 200 N to squeeze as drawn; the wave spring gives 3 to 15 N (handbook estimates). The rim would then not reach the glass and the disc would stand lower than 0.6 mm. Needs a softer seal or a stiffer spring before anything is made |
+| Software | Locked: `../PARITY.md`, Q5 |
+| Its wires | About 142 mm unsupported under the jet plate, in the space the live coil leads cross: tie them, then measure the distance |
 | Leak round it | The 1 mm under its flange lets some of the coil's cooling air past; not in the airflow estimate |
 | For the reviewer | The wave spring is 8.1 mm from the ferrite (in the study 7.4 from the coil's lead): loose metal, touching no wire, 13 mm in two steps. A person's pan touches the disc: ceramic, then chip and wires on the 24 V side |
 | Patents | `../../../output/temper-sensor-r3/PATENTS.md` on the main computer: counsel's items, only if it is ever sold |

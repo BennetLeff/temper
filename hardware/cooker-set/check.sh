@@ -64,13 +64,16 @@ if [ -x "$cad" ]; then
   "$cad" -B enclosure/deck_load.py 15 > /dev/null && "$cad" -B enclosure/deck_load.py 50 > "$t/deck" || { cat "$t/deck"; exit 1; }
   echo "PASS deck under a heavy pot"
   "$cad" -B enclosure/machined.py --check
+  mkdir "$t/machined" && cp enclosure/step/machined.json "$t/machined"                  # no STEP files there: must fail
+  if "$cad" -B enclosure/machined.py --check "$t/machined" > /dev/null; then echo "machined.py missed the missing files"; exit 1; fi
   ("$cad" -B enclosure/box.py --check > "$t/solid" 2>&1 && echo yes > "$t/solid.ok") &
   ("$cad" -B sensor-c1/c1.py --check > "$t/c1" 2>&1 && ! "$cad" -B sensor-c1/c1.py --break > /dev/null 2>&1 && echo yes > "$t/c1.ok") &
-  ("$cad" -B enclosure/box.py --break > "$t/solid.break" 2>&1 || grep -q "^  .*cradle.* share" "$t/solid.break" && echo yes > "$t/solid.break.ok") &
+  (if "$cad" -B enclosure/box.py --break > "$t/solid.break" 2>&1; then exit 1; fi; grep -q "^  .*cradle.* share" "$t/solid.break" && echo yes > "$t/solid.break.ok") &
 else echo "SKIPPED box cutting files: no $cad"; fi
 python3 -I inrush.py | cmp - inrush.txt
 echo "PASS plug-in surge calculation"
 values() { awk '$1==88 && $2=="7+7" && $4==30 {f=($9>=90 && $12>=95 && $15>=95)} END {exit !f}' "$@"; }
+python3 -I tank/start_peak.py > "$t/start" && cmp -s "$t/start" tank/start_peak.txt || { echo "FAIL tank/start_peak.txt: aluminium pan at START"; exit 1; }
 values tank/values_1800.txt || { echo "FAIL tank/values_1800.txt: the chosen coil and capacitors"; exit 1; }
 if sed '/^  88 7+7 0.350  30/s/ 98 %/ 80 %/' tank/values_1800.txt | values; then echo "the values check missed a bad row"; exit 1; fi
 python3 -B one-board/cooling.py | cmp - one-board/cooling.txt
@@ -98,6 +101,11 @@ python3 -I bench-cooker/factory_br1.py | cmp - bench-cooker/br1.txt
 python3 -I bench-cooker/fan_chain.py > "$t/fan" || { cat "$t/fan"; exit 1; }
 if python3 -I bench-cooker/fan_chain.py --break > /dev/null; then echo "fan_chain.py missed a wrong resistor"; exit 1; fi
 echo "PASS middle fan's stop detector"
+sink=../../zapote/power-stage-120v/validation-results/11-candidates/bench-sink-r1
+python3 -I $sink/scripts/shim_select.py $sink/example-gaps.csv > /dev/null
+grep -v Q3 $sink/example-gaps.csv > "$t/gaps.csv"
+if python3 -I $sink/scripts/shim_select.py "$t/gaps.csv" > /dev/null; then echo "shim_select.py took an incomplete set"; exit 1; fi
+echo "PASS transistor shims: all five readings or none"
 python3 -I test_bringup.py
 python3 -I send.py --check
 if python3 -I send.py --break > /dev/null; then echo "send.py missed a spoiled file"; exit 1; fi

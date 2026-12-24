@@ -373,9 +373,13 @@ def air_duct():
                  B(138, 139.6, y0, D.STRIPS["left"][2] - 0.3, PLATE, DZ - 0.4), B(253.4, 255, y0, D.STRIPS["left"][2] - 0.3, PLATE, DZ - 0.4)])
 
 
+def bar_shims():
+    return bd.Compound([bd.Pos(0, 0, D.SZ - 1) * bd.extrude(s.faces().sort_by(bd.Axis.Z)[-1].moved(bd.Pos(0, 0, 1 - D.SZ)), 1) for s in bars().values()])
+
+
 def bars():
-    """8.2 high spacers between jet plate and seat strips; closed bars where the coil's air must not leave."""
-    z0, z1 = PLATE, D.SZ
+    """Spacers between jet plate and seat strips, 1 mm short of the 8.2 there: shims (bar_shims) make up the rest and set the coil's gap. Closed bars where the coil's air must not leave."""
+    z0, z1 = PLATE, D.SZ - 1
     out = {"bar_front": B(14.2, 21.8, 14.5, 287, z0, z1), "bar_right": B(33.5, 298.5, 275.2, 282.8, z0, z1), "bar_rear": B(299.2, 306.8, 192, 267.5, z0, z1),
            "bar_left_front": B(33.5, 137.5, 8.5, 13.5, z0, z1), "bar_left_rear": B(255.5, 286.5, 8.5, 13.5, z0, z1),
            "spacer_rear_1": C(303, 25, z0, z1, 4), "spacer_rear_2": C(303, 141, z0, z1, 4)}
@@ -429,8 +433,11 @@ def bought():
     out["clamp_bar"] = bd.Plane((yb + 9.525, machined.BAR_X1, machined.BAR_Z0), x_dir=(0, -1, 0), z_dir=(-1, 0, 0)) * machined.clamp_bar()
     out["bar_screws"] = bd.Compound([Cy(x0 + u, z0 + v + 0.1, y0 + 65.7, yb, 4) for u, v in ((5, 14.2), (127.5, 14.2))] + [Cy(x0 + u, z0 + v + 0.1, yb + 9.6, yb + 14.5, 4.5) for u, v in ((5, 14.2), (127.5, 14.2))])
     out["hang_screws"] = bd.Compound([C(*q, PLATE - 3.2, PLATE - 0.85, 4.2, 2.0) + C(*q, PLATE - 3.2, D.SZ + (2.4 if abs(q[0] - AX) < D.GY / 2 else 4.4), 1.6) for q in D.HANG])
-    out["sink_feet"] = bd.Compound([C(*q, -5.2, 24.8, 2) for q in F["SINK_FEET"]]      # M4 x 30, 2 mm of washers under the head
-                                    + [C(*q, a, a + 1.5, 10) - C(*q, -9, 30, 2) for q in F["SINK_FEET"] for a in (-4.7, 0)])
+    ringed = lambda q, a, b, r: C(*q, a, b, r) - C(*q, a - 1, b + 1, 2)
+    fin = HS[4] + 2.95 - 1                                                       # underside of the lowest fin
+    out["sink_feet"] = bd.Compound([C(*q, -5.2, 24.8, 2) for q in F["SINK_FEET"]]      # M4 x 30: pan head, 2 mm of washers 20 across, base, one more washer and nut, nut and washer each side of the fin
+                                    + [ringed(q, *h) for q in F["SINK_FEET"] for h in ((-8.0, -5.2, 4), (-5.2, -3.2, 10), (0, 1.5, 10), (1.5, 4.7, 4.05), (fin - 4.0, fin - 0.8, 4.05), (fin - 0.8, fin, 4.5), (fin + 2, fin + 2.8, 4.5), (fin + 2.8, fin + 6.0, 4.05))])
+    out["bar_shims"] = bar_shims()
     gx, gy = D.GX, D.GY
     out["glass"] = B(AX - gy / 2, AX + gy / 2, AY - gx / 2, AY + gx / 2, D.GZ, D.GZ + D.GT)
     out["pan_sensor"] = B(AX - 9.5, AX + 9.5, AY - 12.5, AY + 12.5, D.GZ - 0.3, D.GZ)      # Omega SA1-RTD pad

@@ -213,6 +213,7 @@ typedef struct {
     float shadow_rms_a;
     uint32_t shadow_fs_hz;
     float wall_a;              /* s59 wall-current sensor, A RMS over the last line cycle; NAN without a reading */
+    float wall_raw_a;          /* the same before wall_gain_trim: the only figure a new trim may be worked out from */
     wall_state_t wall_state;
 } n21_telemetry_t;
 
@@ -267,8 +268,11 @@ n21_config_t n21_config_default(void);
 /* Sets the commissioned tank ceiling (TANK_CEILING_MIN_A..TANK_CEILING_MAX_A) and every trip derived
  * from it. Out of range: false, and the config is made invalid (init refuses it). */
 bool n21_config_set_tank_ceiling(n21_config_t *, float ceiling_a);
-/* Power board s59: wall-current sensor on J14, 15 A held on it, 28 A tank ceiling, 30 deg least lag. */
+/* Power board s59: wall-current sensor on J14. Raises nothing: 13.5 A, 45 deg and the ceiling already set stay. */
 void n21_config_power_s59(n21_config_t *);
+/* Its three raised limits, for after the reviewer's second release: 15 A held on the sensor (trip 16.5), 28 A tank
+ * ceiling, 30 deg least lag. Refused at init unless wall_gain_trim is set, that is, compared with a wall meter. */
+void n21_config_s59_raised(n21_config_t *);
 n21_init_t n21_binding_init(n21_binding_t *, const n21_config_t *, const n21_hw_ops_t *,
                             power_binding_t *out);
 void n21_acquire_step(n21_binding_t *);

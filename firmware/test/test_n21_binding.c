@@ -2260,11 +2260,14 @@ static void test_bench_guard(void)
 }
 
 /* ============================================================ power board s59 */
+#define ADAPTER_W 55.0 /* 48 W of load, adapter taken as 88 % efficient */
 static n21_config_t s59_cfg(void)
 {
     n21_config_t c = commissioned_cfg();
     c.freq.f_max_hz = 60000;
     n21_config_power_s59(&c);
+    c.wall_gain_trim = 1.0f;                                     /* compared with a wall meter */
+    n21_config_s59_raised(&c);
     return c;
 }
 /* s59's coil and capacitors with the reference pan at its strongest: 88 uH, 7+7 x 100 nF. */
@@ -2296,6 +2299,53 @@ static void test_s59_limits(void)
     assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_ERROR);
     tests++;
 }
+/* The board as it first sees mains: its sensor is on, and none of the three limits is raised. */
+static void test_s59_starts_with_the_old_limits(void)
+{
+    n21_config_t c = commissioned_cfg();
+    c.freq.f_max_hz = 60000;
+    n21_config_power_s59(&c);
+    assert(c.wall_sensor && c.inlet_target_a == 13.5f && c.limits.tank_limit_a == 17.5f && c.freq.zvs_lag_deg == 45.0f);
+    fake_reset(true);
+    s59_pan(3.6);
+    assert(bind_commissioned(c));
+    run_ms(200);
+    power_set_level(100);
+    run_ms(6000);
+    n21_telemetry_t t;
+    n21_telemetry(&B, &t);
+    assert(F.gate && t.fault == N21_FAULT_NONE && F.wall_max < 13.6 && t.last_half.est.tank_rms_a < 17.6);
+    /* Raised limits need a sensor that was compared with a meter. */
+    n21_config_s59_raised(&c);
+    assert(c.inlet_target_a == 15.0f && c.limits.tank_limit_a == 28.0f && c.freq.zvs_lag_deg == 30.0f);
+    assert(!bind_commissioned(c));
+    c.wall_gain_trim = 1.0f;
+    assert(bind_commissioned(c));
+    tests++;
+}
+/* A sensor that reads 3 % low, trimmed once, then trimmed again from the figure the board prints for that. */
+static void test_s59_trim_taken_twice(void)
+{
+    double trim = 1.0;
+    for (int pass = 0; pass < 3; pass++) {
+        n21_config_t c = s59_cfg();
+        c.wall_gain_trim = (float)trim;
+        fake_reset(true);
+        s59_pan(3.6);
+        F.wall_scale = 0.97;
+        assert(bind_commissioned(c));
+        run_ms(200);
+        power_set_level(100);
+        run_ms(6000);
+        n21_telemetry_t t;
+        n21_telemetry(&B, &t);
+        assert(F.gate && t.fault == N21_FAULT_NONE && NEAR(t.wall_a, t.wall_raw_a * trim, 0.01));
+        if (pass) assert(F.wall_max + ADAPTER_W / 120 < 15.0);
+        trim = wall_true_rms() / t.wall_raw_a;                   /* bringup.py: wall_true_a / wall_raw_a */
+        assert(NEAR(trim, 1 / 0.97, 0.01));
+    }
+    tests++;
+}
 static void run_s59(double ohm, n21_telemetry_t *t)
 {
     fake_reset(true);
@@ -2306,7 +2356,6 @@ static void run_s59(double ohm, n21_telemetry_t *t)
     run_ms(6000);
     n21_telemetry(&B, t);
 }
-#define ADAPTER_W 55.0 /* 48 W of load, adapter taken as 88 % efficient */
 /* Mean true and read wall current over 3 s: once a second the loop probes one step upwards. */
 static void wall_means(double *truth, double *read)
 {
@@ -2472,6 +2521,8 @@ static void test_no_sensor_ignored(void)
 int main(void)
 {
     test_s59_limits();
+    test_s59_starts_with_the_old_limits();
+    test_s59_trim_taken_twice();
     test_s59_holds_15_a();
     test_s59_no_overshoot();
     test_s59_full_power_ignores_estimate();

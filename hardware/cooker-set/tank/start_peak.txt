@@ -1,0 +1,13 @@
+Peak current in the first 200 us, 132 V line, nothing stopping it
+  coil in the box | 0.375 uF (before) | 0.350 uF | 0.350 uF +5 %
+        82.0 uH   |          176 A    |    211 A |    185 A
+        84.6 uH   |          160 A    |    188 A |    167 A
+        88.0 uH   |          143 A    |    164 A |    148 A
+        91.0 uH   |          129 A    |    147 A |    135 A
+Over 82 to 91 uH, capacitors +-5 %, pan share +-15 % (a guess), 108 to 140 V:
+  nothing stops it:                       633 A (at 82 uH, 0.333 uF, pan share 0.26, 140 V)
+  coil trip at its highest, 79.3 A:        119 A (at 82 uH, 0.367 uF, pan share 0.26, 140 V)
+  only the shunt trip, highest, 119 A:   159 A (at 82 uH, 0.350 uF, pan share 0.26, 140 V)
+So a trip test must go past the largest current the transistors would really be asked to switch off with one trip dead,
+159 A plus a tenth: 180 A. Their pulse rating is 495 A; what must be proved is the shutdown, not the transistor's size.
+PASS
