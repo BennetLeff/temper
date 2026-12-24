@@ -42,7 +42,7 @@ COOK_BY = {
     "mains_bound_uv": "the reviewer's bus error bound for mains, uV: at least D1's, with temperature and drift added",
     "vsw_delay_ns": "F1: PWM to switch-node delay, ns",
     "ct_zc_delay_ns": "F1: current zero to CT_ZC delay, ns",
-    "trip_test_a": "highest current the hardware trip was proved to stop, A: 180 or more (OPEN.md R2, tank/start_peak.txt). No method is written yet, so no mains heating yet",
+    "trip_test_a": "TRIP-TEST.md: current each hardware trip alone was proved to stop, A, the lower of the two: 180 or more",
     "reviewer_mains": "the reviewer's name, once they release limited mains",
 }
 EXTRA = {"f_max_hz": "F1, bench image only: start frequency if the resonance map asks for another than 50000, Hz"}

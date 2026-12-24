@@ -93,3 +93,5 @@ B06,box,Heatsink mount: M4 x 30 steel screws; each with 3 nuts and two small was
 K05,cooker,Quick-connect terminals 6.35 mm insulated for 14 and 18 AWG,,1,8,15,estimate,,,Mains inlet
 T10,tools,Ratchet crimper for insulated 6.35 mm and M4 ring terminals,,1,25,45,estimate,,,T01 does signal contacts only
 B12,box,"Aluminium piece 26 x 18 x 1.5 mm, edges and corners rounded",,1,1,5,estimate,,,Only if BR1's gap is over 3 mm (shim_select.py says). Goes in the putty between the insulating strip and BR1
+S04,test-gear,"Trip test: Rogowski current probe, 600 A peak, 10 MHz or faster",TRIP-TEST.md,1,,,none,,Rent or borrow,Not priced. The method also works without it: slope from voltage and coil
+S05,test-gear,"Trip test: 1 kohm 10 W resistor, 10 kohm, 2.5 mm2 solid wire, 40 mm plastic tube",,1,5,20,estimate,,,

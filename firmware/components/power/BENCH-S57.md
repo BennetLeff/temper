@@ -241,8 +241,7 @@ INHIBITED build, so PERMIT stays low throughout. Restart the controller after ev
    Supply P on, same current: TP5 must sit 5.7 mV ± 0.3 mV below its rest value. Remove supply C.
 
 **What D does not prove:** the response to a real 70 to 115 A current, including layout pickup, and T1's ratio. T1 is
-checked in F. The full-current test needs a pulse rig. Whether it must be done before mains is the
-qualified reviewer's decision.
+checked in F. The full-current test is [TRIP-TEST.md](TRIP-TEST.md), after F2; no mains image is built without it.
 
 ## E. Gates switching, bus still dead
 
@@ -292,13 +291,14 @@ wrongly.
    second into a 2000 ms session. It shows how old the measurement is, and needs at least 2 A of tank current: with an empty
    coil at 50 V that may take a lower frequency or a higher voltage.
 2. T1's ratio: compare TP22 with the calibrated probe on the coil lead at 5 A peak or more. 15.0 mV per amp, within 3 %.
+   Then [TRIP-TEST.md](TRIP-TEST.md), before step 3: it needs the bench image and these settings.
 3. Discharge, wait 60 s, confirm under 5 V before touching anything. Set the two bus-record settings back to 0 and off.
 
 ## Not covered here
 
 These COMMISSIONING items stay open for the reviewer: the no-pan stop (it needs a mains line signal), the firmware
 tank trip's hit rate, stopping on a stalled measurement task and on swapped PWM wires (host tests only so far), BIAS_GOOD check 2,
-the measurement sample rates, the tank RMS settling time, and the full-current trip test.
+the measurement sample rates, and the tank RMS settling time.
 
 ## Stop here
 

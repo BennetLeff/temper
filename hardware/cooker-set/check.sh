@@ -74,6 +74,8 @@ python3 -I inrush.py | cmp - inrush.txt
 echo "PASS plug-in surge calculation"
 values() { awk '$1==88 && $2=="7+7" && $4==30 {f=($9>=90 && $12>=95 && $15>=95)} END {exit !f}' "$@"; }
 python3 -I tank/start_peak.py > "$t/start" && cmp -s "$t/start" tank/start_peak.txt || { echo "FAIL tank/start_peak.txt: aluminium pan at START"; exit 1; }
+python3 -I tank/trip_shot.py > "$t/shot" && cmp -s "$t/shot" tank/trip_shot.txt || { echo "FAIL tank/trip_shot.txt: the trip test"; exit 1; }
+if python3 -I tank/trip_shot.py --break > /dev/null; then echo "trip_shot.py missed too small a coil"; exit 1; fi
 values tank/values_1800.txt || { echo "FAIL tank/values_1800.txt: the chosen coil and capacitors"; exit 1; }
 if sed '/^  88 7+7 0.350  30/s/ 98 %/ 80 %/' tank/values_1800.txt | values; then echo "the values check missed a bad row"; exit 1; fi
 python3 -B one-board/cooling.py | cmp - one-board/cooling.txt

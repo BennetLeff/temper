@@ -163,7 +163,7 @@ These are the pan's middle in a model made by the same author as the controller.
 2. Assemble by `enclosure/README.md` and `bench-cooker/README.md`.
 3. `bringup.py` records meter readings and builds three images: `inhibited` (cannot heat), `bench` (low voltage), `cook`. The last two are refused until readings and the reviewer's name are in.
 4. `firmware/components/power/BENCH-S57.md`: isolated low-voltage tests with the transistors fitted.
-5. `firmware/components/power/MAINS-S57.md`: first mains at 17.5 A, then 20, 22, 24, 26, 28. **On hold for the reviewer.** It asks for a trip test at 180 A or more, **for which no method exists.**
+5. `firmware/components/power/MAINS-S57.md`: first mains at 17.5 A, then 20, 22, 24, 26, 28. **On hold for the reviewer.** It asks for a trip test at 180 A or more: `TRIP-TEST.md` beside it, written and never run.
 
 ## 9. Against the Control Freak
 
@@ -190,7 +190,7 @@ Theirs, from the [CMC850 sheet](https://savagebros.com/wp-content/uploads/2024/1
 Ordered by how much a mistake would cost.
 
 1. **Switching at 30 degrees of lag and 28 A.** Transistor temperature is only stable with clean switching. The current-direction comparator may have as little as 4.4 mV of signal against 6.2 mV of offset near each mains zero: false trips, or a blind spot? (`OPEN.md` H11.)
-2. **Aluminium pan at START,** 150 to 210 A before any firmware acts. With one trip dead and the other at its highest, the transistors must switch off about 160 A. Do the comparators, blanking and drivers really turn off in time? Nobody has tested it.
+2. **Aluminium pan at START,** 150 to 210 A before any firmware acts. With one trip dead and the other at its highest, the transistors must switch off about 160 A. Do the comparators, blanking and drivers really turn off in time? Nobody has tested it; `TRIP-TEST.md` says how, with an air coil at 100 V or less. Is its safety argument sound?
 3. **Cutoffs, K1 and T2:** the board stays on the mains, a welded K1 is not noticed, and T2 is reinforced insulation by a 4 kV test alone.
 4. **Everything about air.** Three thin margins rest on fan curves guessed from two points.
 5. **The pan models.** H1 and H2 rest on two sets that disagree.
