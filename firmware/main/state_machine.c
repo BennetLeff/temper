@@ -246,6 +246,12 @@ void state_machine_init(void) {
     sm_ctx.cooking_time_ms = 0;
     sm_ctx.cooking_timer_enabled = false;
     sm_ctx.intensity_level = 10;
+    cook_menu_init(&sm_ctx.menu);
+    sm_ctx.timer_set_ms = 0;
+    sm_ctx.timer_end = COOK_END_STOP;
+    sm_ctx.keep_warm = false;
+    sm_ctx.use_probe = false;
+    probe_loop_init(&sm_ctx.probe);
     
     /* Reset profile */
     profile_init_status(&sm_ctx.profile);
@@ -347,7 +353,7 @@ void state_machine_update(void) {
     sm_ctx.last_update_time_ms = now;
     
     /* Decrement cooking timer if active */
-    if (sm_ctx.cooking_timer_enabled && sm_ctx.cooking_time_ms > 0) {
+    if (sm_ctx.cooking_timer_enabled && sm_ctx.cooking_time_ms > 0 && state_handlers_timer_counts()) {
         if (dt_ms >= sm_ctx.cooking_time_ms) {
             sm_ctx.cooking_time_ms = 0;
         } else {
@@ -404,6 +410,7 @@ const char* state_machine_get_state_string(system_state_t state) {
 void state_machine_set_timer(bool enabled, uint32_t time_ms) {
     sm_ctx.cooking_timer_enabled = enabled;
     sm_ctx.cooking_time_ms = time_ms;
+    sm_ctx.timer_set_ms = enabled ? time_ms : 0u;
 }
 
 void state_machine_set_intensity(uint8_t level) {

@@ -745,3 +745,9 @@ config_t g_config = {
     .thresholds = THRESHOLDS_DEFAULT,
     .runaway = RUNAWAY_DEFAULT,
 };
+
+/* Food probe (food_rtd_esp32.c on the target). */
+static bool s_food_ok;
+static float s_food_c;
+void mock_sm_set_food_probe(bool ok, float t_c) { s_food_ok = ok; s_food_c = t_c; }
+bool read_food_probe(float *t_c) { *t_c = s_food_c; return s_food_ok; }

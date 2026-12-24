@@ -164,6 +164,8 @@ add_executable(test_state_machine_only
     ${UNITY_SOURCES}
     ${CMAKE_CURRENT_SOURCE_DIR}/../main/state_machine.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../main/state_handlers.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/cook_menu.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/probe_loop.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/thermal_mgmt.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/low_temp_control.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/pid_control.c
@@ -190,6 +192,8 @@ add_executable(test_max31865_only
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/rtd_cal.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../main/state_machine.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../main/state_handlers.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/cook_menu.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/probe_loop.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/thermal_mgmt.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/low_temp_control.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/pid_control.c
@@ -321,6 +325,8 @@ add_executable(test_integration_only
     ${UNITY_SOURCES}
     ${CMAKE_CURRENT_SOURCE_DIR}/../main/state_machine.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../main/state_handlers.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/cook_menu.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/probe_loop.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/thermal_mgmt.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/low_temp_control.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/pid_control.c
@@ -498,6 +504,8 @@ add_executable(test_sil_fault_injection
     ${UNITY_SOURCES}
     ${CMAKE_CURRENT_SOURCE_DIR}/../main/state_machine.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../main/state_handlers.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/cook_menu.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/probe_loop.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/thermal_mgmt.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/low_temp_control.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/pid_control.c
@@ -756,6 +764,7 @@ endforeach()
 # main/pan_control.c with the native-21 stage power. The other targets build without it.
 add_executable(test_c1_runtime_only ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES}
     ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
+    ../components/control/cook_menu.c ../components/control/probe_loop.c
     ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
     ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
     state_machine_stubs.c test_c1_runtime.c test_main_c1_runtime.c)
@@ -770,6 +779,7 @@ add_test(NAME c1_runtime_tests COMMAND test_c1_runtime_only)
 # The bench cooker's limits and its single START press, on a modelled pan of water.
 add_executable(test_bench_cooker_only ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES}
     ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
+    ../components/control/cook_menu.c ../components/control/probe_loop.c
     ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
     ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
     state_machine_stubs.c test_bench_cooker.c)
@@ -781,3 +791,11 @@ target_include_directories(test_bench_cooker_only PRIVATE ${INCLUDE_DIRS}
 target_link_libraries(test_bench_cooker_only m)
 add_dependencies(test_bench_cooker_only gen_config gen_fault_list gen_transition_table)
 add_test(NAME bench_cooker_tests COMMAND test_bench_cooker_only)
+
+# The cook's settings menu and the food-probe loop.
+foreach(t cook_menu probe_loop)
+    add_executable(test_${t}_only ${UNITY_SOURCES} ../components/control/${t}.c test_${t}.c)
+    target_include_directories(test_${t}_only PRIVATE ${INCLUDE_DIRS})
+    target_link_libraries(test_${t}_only m)
+    add_test(NAME ${t}_tests COMMAND test_${t}_only)
+endforeach()

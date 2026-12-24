@@ -24,6 +24,8 @@ idf_component_register(
         "../config.c"
         "../components/control/thermal_mgmt.c"
         "../components/control/cascade_pid.c"
+        "../components/control/cook_menu.c"
+        "../components/control/probe_loop.c"
         "../components/control/low_temp_control.c"
         "../components/control/pid_control.c"
         ${legacy_pll}

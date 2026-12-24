@@ -10,6 +10,8 @@
 #include "state_handlers.h"
 #include "config.h"
 #include "../components/control/thermal_mgmt.h"
+#include <string.h>
+#include <stdio.h>
 #include <stddef.h>
 #include <math.h>
 
@@ -332,6 +334,107 @@ void state_init_update(void) {
 }
 
 /* ============================================================================
+ * Cooking settings: timer, what follows it, heating speed, probe control
+ * ============================================================================ */
+extern bool read_food_probe(float *t_c); /* food_rtd_esp32.c: true only with a fresh, good reading */
+static char s_screen[32]; /* the first line as cook_screen() last wrote it; empty after another message */
+
+static void cook_use_probe(bool on) {
+    sm_context_t *c = sm_get_context();
+    if (on != c->use_probe) probe_loop_init(&c->probe);
+    c->use_probe = on;
+}
+
+/* BACK and the knob. True when a setting changed. */
+static bool cook_controls(void) {
+    sm_context_t *c = sm_get_context();
+    const cook_settings_t was = {.target_c = c->target_temperature, .timer_min = c->timer_set_ms / 60000u,
+                                 .end = c->timer_end, .speed = c->intensity_level, .by_probe = c->use_probe};
+    cook_settings_t s = was;
+    const bool up = button_is_pressed(BUTTON_TEMP_UP), down = button_is_pressed(BUTTON_TEMP_DOWN);
+    if (!cook_menu_step(&c->menu, &s, MIN_TEMP, COOK_MAX_TARGET_C, get_time_ms(), button_is_pressed(BUTTON_BACK), up, down)) {
+        return false;
+    }
+    if (s.target_c != was.target_c) c->keep_warm = false;
+    c->target_temperature = s.target_c;
+    if (s.timer_min != was.timer_min) state_machine_set_timer(s.timer_min > 0u, s.timer_min * 60000u); /* starts over */
+    c->timer_end = s.end;
+    c->intensity_level = s.speed;
+    cook_use_probe(s.by_probe);
+    return true;
+}
+
+/* The setting being changed, else base; without a base, how the cook is going. Written only when it changes. */
+static void cook_screen(const char *base) {
+    sm_context_t *c = sm_get_context();
+    char t[sizeof s_screen];
+    if (cook_menu_showing(&c->menu)) {
+        const cook_settings_t s = {.target_c = c->target_temperature, .timer_min = c->timer_set_ms / 60000u,
+                                   .end = c->timer_end, .speed = c->intensity_level, .by_probe = c->use_probe};
+        cook_menu_text(&c->menu, &s, t, sizeof t);
+    } else if (base == NULL && c->cooking_timer_enabled) {
+        cook_time_text(c->cooking_time_ms, t, sizeof t);
+    } else {
+        snprintf(t, sizeof t, "%s", base != NULL ? base : c->keep_warm ? "KEEP WARM" : "HEATING");
+    }
+    if (strcmp(t, s_screen) == 0) return;
+    memcpy(s_screen, t, sizeof t);
+    display_show_message(t);
+}
+
+/* Every cook, however started, begins with a full timer. A profile has its own stage times. */
+static void cook_begin(void) {
+    sm_context_t *c = sm_get_context();
+    c->cooking_timer_enabled = c->timer_set_ms > 0u && !c->profile.active;
+    c->cooking_time_ms = c->timer_set_ms;
+    c->keep_warm = false;
+    probe_loop_init(&c->probe);
+}
+
+bool state_handlers_timer_counts(void) {
+    const sm_context_t *c = sm_get_context();
+    return c->current_state == STATE_HEATING && (!c->use_probe || c->probe.reached);
+}
+
+/* The pan loop's target. False when probe control ended the cook. */
+static bool cook_pan_target(float pan_c, float *target) {
+    sm_context_t *c = sm_get_context();
+    const float want = c->keep_warm ? fminf(c->target_temperature, COOK_KEEP_WARM_C) : c->target_temperature;
+    *target = want;
+    if (!c->use_probe) return true;
+    float probe_c = NAN;
+    const bool ok = read_food_probe(&probe_c);
+    const probe_loop_status_t st = probe_loop_step(&c->probe, want, ok, probe_c, pan_c, MIN_TEMP, COOK_MAX_TARGET_C,
+                                                   get_time_ms(), target);
+    if (st == PROBE_LOOP_OK) return true;
+    power_set_level(0);
+    buzzer_beep(BEEP_PAN_REMOVED_MS);
+    watchdog_feed();
+    show_message_then_transition(st == PROBE_LOOP_LOST ? "PROBE UNPLUGGED" : "IS THE PROBE IN?", STATE_COOLDOWN);
+    return false;
+}
+
+/* True when the end of the timer ended the cook. */
+static bool cook_timer_ended(void) {
+    sm_context_t *c = sm_get_context();
+    if (!c->cooking_timer_enabled || c->cooking_time_ms > 0u) return false;
+    buzzer_beep(BEEP_PAN_REMOVED_MS);
+    if (c->timer_end == COOK_END_REPEAT && c->timer_set_ms > 0u) {
+        c->cooking_time_ms = c->timer_set_ms;
+        return false;
+    }
+    if (c->timer_end == COOK_END_KEEP_WARM || c->timer_end == COOK_END_CONTINUE) {
+        c->cooking_timer_enabled = false;
+        c->keep_warm = c->timer_end == COOK_END_KEEP_WARM;
+        return false;
+    }
+    power_set_level(0);
+    watchdog_feed();
+    show_message_then_transition("COMPLETE", STATE_COOLDOWN);
+    return true;
+}
+
+/* ============================================================================
  * STATE_IDLE Implementation
  * ============================================================================ */
 
@@ -346,6 +449,7 @@ void state_idle_entry(void) {
     /* Visual feedback */
     led_set_pattern(LED_STEADY_GREEN);
     display_show_message("READY");
+    s_screen[0] = '\0';
 
     /* Re-enable start button (disabled in cooldown) */
     button_set_enabled(BUTTON_START, true);
@@ -374,26 +478,19 @@ void state_idle_update(void) {
             watchdog_feed();
             return;
         }
+        float probe_c;
+        if (sm_get_context()->use_probe && !read_food_probe(&probe_c)) {
+            display_show_message("PLUG IN THE PROBE");
+            watchdog_feed();
+            return;
+        }
         transition_to(STATE_PAN_DET);
         return;
     }
 
-    /* Handle temperature adjustment */
-    if (button_is_pressed(BUTTON_TEMP_UP)) {
-        sm_get_context()->target_temperature += 5.0f;
-        if (sm_get_context()->target_temperature > COOK_MAX_TARGET_C) {
-            sm_get_context()->target_temperature = COOK_MAX_TARGET_C;
-        }
-        display_update_temperature(sm_get_context()->target_temperature);
-    }
-
-    if (button_is_pressed(BUTTON_TEMP_DOWN)) {
-        sm_get_context()->target_temperature -= 5.0f;
-        if (sm_get_context()->target_temperature < MIN_TEMP) {
-            sm_get_context()->target_temperature = MIN_TEMP;
-        }
-        display_update_temperature(sm_get_context()->target_temperature);
-    }
+    /* Temperature, timer, speed and probe settings */
+    if (cook_controls()) display_update_temperature(sm_get_context()->target_temperature);
+    cook_screen("READY");
 
     /* Background monitoring */
     (void)read_heatsink_temperature();
@@ -410,6 +507,7 @@ void state_idle_update(void) {
 void state_pan_det_entry(void) {
     /* Wake up from low power */
     peripherals_exit_low_power();
+    cook_begin();
 
     /* Every start path (start button, profile, UI) enters here. Without PS3 there is no cooling
      * (C33): no detection power; state_pan_det_update() returns to IDLE. */
@@ -531,6 +629,7 @@ void state_preheat_entry(void) {
 
     /* Visual feedback */
     display_show_message("PREHEATING");
+    s_screen[0] = '\0';
     led_set_pattern(LED_STEADY_ORANGE);
 
     /* Fan to moderate speed */
@@ -547,7 +646,10 @@ void state_preheat_update(void) {
 
     /* Read current temperature */
     float current_temp = read_pan_temperature();
-    float temp_error = sm_get_context()->target_temperature - current_temp;
+    if (!sm_get_context()->profile.active) (void)cook_controls();
+    float target;
+    if (!cook_pan_target(current_temp, &target)) return;
+    float temp_error = target - current_temp;
 
     /* Check for preheat timeout - safety limit */
     if (sm_get_context()->state_duration > COOK_MAX_PREHEAT_MS) {
@@ -557,13 +659,12 @@ void state_preheat_update(void) {
     
 #ifdef TEMPER_PAN_CONTROL_C1
     {
-        const pan_control_status_t pc = pan_control_step(sm_get_context()->target_temperature,
-                                                         sm_get_context()->intensity_level);
+        const pan_control_status_t pc = pan_control_step(target, sm_get_context()->intensity_level);
         if (pan_control_exit(pc)) return;
         /* Hand over to HEATING on the pan-temperature estimate; the loop
          * keeps running there (same threshold as the legacy temp_error). */
         const float t_hat = pan_control_t_hat();
-        if (isfinite(t_hat) && t_hat >= sm_get_context()->target_temperature - 10.0f) {
+        if (isfinite(t_hat) && t_hat >= target - 10.0f) {
             transition_to(STATE_HEATING);
             return;
         }
@@ -605,6 +706,7 @@ void state_preheat_update(void) {
     }
 
     /* Update display */
+    cook_screen("PREHEATING");
     display_update_temperature(current_temp);
 
     /* Feed watchdog */
@@ -636,6 +738,7 @@ void state_heating_entry(void) {
 
     /* Visual feedback */
     display_show_message("HEATING");
+    s_screen[0] = '\0';
     led_set_pattern(LED_STEADY_GREEN);
 
     /* Fan to automatic control */
@@ -681,24 +784,27 @@ void state_heating_update(void) {
         
         sm_get_context()->target_temperature = p_target;
         sm_get_context()->intensity_level = p_intensity;
-        /* TODO: Handle p_use_probe for cascade control when integrated */
+        cook_use_probe(p_use_probe);
+    } else {
+        (void)cook_controls();
     }
+    float target;
+    if (!cook_pan_target(current_temp, &target)) return;
 
 #ifdef TEMPER_PAN_CONTROL_C1
-    if (pan_control_exit(pan_control_step(sm_get_context()->target_temperature,
-                                          sm_get_context()->intensity_level))) {
+    if (pan_control_exit(pan_control_step(target, sm_get_context()->intensity_level))) {
         return;
     }
 #else
-    if (sm_get_context()->target_temperature < 50.0f) {
+    if (target < 50.0f) {
         /* Run low-temperature burst control */
         /* low_temp_update(current_temp); */
         /* Use standard PID for now */
-        float pid_output = pid_update(sm_get_context()->target_temperature, current_temp);
+        float pid_output = pid_update(target, current_temp);
         power_set_level(state_handlers_apply_thermal_caps((uint8_t)(pid_output * 10), current_temp));
     } else {
         /* Run standard PID controller */
-        float pid_output = pid_update(sm_get_context()->target_temperature, current_temp);
+        float pid_output = pid_update(target, current_temp);
         
         /* Apply intensity limiting */
         float intensity_max[] = {0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1.0f};
@@ -721,7 +827,7 @@ void state_heating_update(void) {
     /* Thermal runaway detection. C1 builds: the supervisor in pan_control_step() replaces this latch
      * (stage 1 holds power 0 above target + 10 K; 2a / 2b latch when the pan still heats). A hot pan
      * placed above target or a lowered target tripped it falsely (sensor-r3 D-RUN). */
-    if (current_temp > (sm_get_context()->target_temperature + 10.0f)) {
+    if (current_temp > (target + 10.0f)) {
         watchdog_feed();
         enter_hardware_latched_fault(FAULT_THERMAL_RUNAWAY);
         return;
@@ -747,26 +853,8 @@ void state_heating_update(void) {
         return;
     }
 
-    if (button_is_pressed(BUTTON_TEMP_UP)) {
-        sm_get_context()->target_temperature += 5.0f;
-        if (sm_get_context()->target_temperature > COOK_MAX_TARGET_C) {
-            sm_get_context()->target_temperature = COOK_MAX_TARGET_C;
-        }
-    }
-
-    if (button_is_pressed(BUTTON_TEMP_DOWN)) {
-        sm_get_context()->target_temperature -= 5.0f;
-        if (sm_get_context()->target_temperature < MIN_TEMP) {
-            sm_get_context()->target_temperature = MIN_TEMP;
-        }
-    }
-
-    /* Timer check */
-    if (sm_get_context()->cooking_timer_enabled && sm_get_context()->cooking_time_ms == 0) {
-        watchdog_feed();
-        show_message_then_transition("COMPLETE", STATE_COOLDOWN);
-        return;
-    }
+    if (cook_timer_ended()) return;
+    cook_screen(NULL);
 
     /* Update display */
     display_update_temperature(current_temp);

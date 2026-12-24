@@ -55,6 +55,12 @@ static bool create(void)
     return true;
 }
 
+/* Copy for the control task, written by the monitor task. */
+static portMUX_TYPE s_pub_mux = portMUX_INITIALIZER_UNLOCKED;
+static bool s_pub_ok;
+static float s_pub_c;
+static uint32_t s_pub_ms;
+
 void food_rtd_tick(void)
 {
     if (!s_ready && !(s_ready = create())) return;
@@ -64,6 +70,23 @@ void food_rtd_tick(void)
         ESP_LOGW(TAG, "food probe state %d -> %d", (int)s_logged, (int)st);
         s_logged = st;
     }
+    float t_c = NAN;
+    const bool ok = rtd_food_service_state(&s_svc, &t_c) == RTD_FOOD_OK && isfinite(t_c);
+    portENTER_CRITICAL(&s_pub_mux);
+    s_pub_ok = ok;
+    s_pub_c = t_c;
+    s_pub_ms = (uint32_t)(esp_timer_get_time() / 1000);
+    portEXIT_CRITICAL(&s_pub_mux);
+}
+
+bool read_food_probe(float *t_c)
+{
+    const uint32_t now = (uint32_t)(esp_timer_get_time() / 1000);
+    portENTER_CRITICAL(&s_pub_mux);
+    const bool ok = s_pub_ok && (int32_t)(now - s_pub_ms) < 1000;
+    *t_c = ok ? s_pub_c : NAN;
+    portEXIT_CRITICAL(&s_pub_mux);
+    return ok;
 }
 
 rtd_food_state_t food_rtd_read(float *t_c)

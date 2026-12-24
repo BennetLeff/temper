@@ -30,10 +30,13 @@ extern void mock_sm_set_arm_reason(const char *r);
 extern void mock_sm_set_fan_running(bool running);
 extern const char *mock_sm_get_last_display_message(void);
 extern void mock_sm_set_coil_temperature(float temp_c);
+extern void mock_sm_set_food_probe(bool ok, float t_c);
 #include "../main/power_arm.h"
 #include "../components/control/thermal_mgmt.h"
 #include "water_pan_sim.h"
 #include <stdio.h>
+#include <stdlib.h>
+#include "../components/control/cook_menu.h"
 
 static rtd_sample_t s_smp;
 static bool s_have;
@@ -333,6 +336,240 @@ static void test_limits(void)
     TEST_ASSERT_EQUAL_INT(FAULT_OVER_TEMP, state_machine_get_fault());
 }
 
+/* ---- Timer, heating speed and probe control: BACK steps through the settings, the knob changes them. */
+static bool s_probe_in = true;
+static float s_probe_c;
+static void cook(int n) /* ticks with the probe in the water, or lying at 25 C */
+{
+    while (n-- > 0) {
+        s_probe_c += ((s_probe_in ? s_pan.t_water : 25.0f) - s_probe_c) * 0.01f / 8.0f; /* 8 s lag: assumed */
+        mock_sm_set_food_probe(true, s_probe_c);
+        tick();
+    }
+}
+static void back(int n) { while (n-- > 0) { press(BUTTON_BACK); ticks(10); } }
+static void knob(int steps) /* one step a quarter second */
+{
+    for (int i = 0; i < abs(steps); i++) {
+        const button_id_t b = steps > 0 ? BUTTON_TEMP_UP : BUTTON_TEMP_DOWN;
+        mock_sm_press_button(b);
+        tick();
+        mock_sm_release_button(b);
+        ticks(25);
+    }
+}
+static void ready(void) /* armed, in IDLE, nothing heating */
+{
+    power_up(1.0f, 1000.0f, 0.0f, 580.0f);
+    mock_sm_set_food_probe(false, NAN);
+    s_probe_in = true;
+    s_probe_c = 25.0f;
+    ticks(50);
+    press(BUTTON_BACK);
+    mock_sm_set_arm(POWER_ARM_READY, false);
+    ticks(200);
+    TEST_ASSERT_EQUAL_INT(STATE_IDLE, state_machine_get_state());
+}
+static void start_and_reach(void)
+{
+    press(BUTTON_START);
+    for (int i = 0; i < 200000 && state_machine_get_state() != STATE_HEATING; i++) cook(1);
+    TEST_ASSERT_EQUAL_INT(STATE_HEATING, state_machine_get_state());
+}
+
+static void test_arming_press_does_not_open_the_menu(void)
+{
+    ready();
+    TEST_ASSERT_EQUAL_STRING("READY", mock_sm_get_last_display_message());
+}
+static void test_menu_shows_and_goes(void)
+{
+    ready();
+    knob(-10);
+    TEST_ASSERT_EQUAL_STRING("SET 90 C", mock_sm_get_last_display_message());
+    back(1);
+    knob(2);
+    TEST_ASSERT_EQUAL_STRING("TIMER 2 MIN", mock_sm_get_last_display_message());
+    ticks(600);
+    TEST_ASSERT_EQUAL_STRING("READY", mock_sm_get_last_display_message());
+    TEST_ASSERT_EQUAL_FLOAT(90.0f, sm_get_context()->target_temperature);
+}
+static void test_knob_stops_at_the_bench_limit(void)
+{
+    ready();
+    knob(3);
+    TEST_ASSERT_EQUAL_FLOAT(100.0f, sm_get_context()->target_temperature);
+}
+static void set_timer(int minutes, cook_end_t end)
+{
+    ready();
+    back(2);
+    knob(minutes);
+    back(1);
+    knob((int)end);
+    ticks(600);
+}
+static void test_timer_starts_at_temperature_and_stops(void)
+{
+    set_timer(2, COOK_END_STOP);
+    start_and_reach(); /* takes minutes: the timer has not started */
+    TEST_ASSERT_TRUE(sm_get_context()->cooking_time_ms > 119000u);
+    ticks(11500);
+    TEST_ASSERT_EQUAL_INT(STATE_HEATING, state_machine_get_state());
+    ticks(1000);
+    TEST_ASSERT_TRUE(state_machine_get_state() != STATE_HEATING);
+    TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
+}
+static void test_timer_is_full_again_next_time(void)
+{
+    set_timer(1, COOK_END_STOP);
+    start_and_reach();
+    ticks(8000);
+    mock_sm_set_heatsink_temperature(25.0f);
+    ticks(1000);
+    TEST_ASSERT_EQUAL_INT(STATE_IDLE, state_machine_get_state());
+    start_and_reach();
+    ticks(3000);
+    TEST_ASSERT_EQUAL_INT(STATE_HEATING, state_machine_get_state());
+}
+static void test_timer_keep_warm(void)
+{
+    set_timer(1, COOK_END_KEEP_WARM);
+    start_and_reach();
+    ticks(360000); /* an hour */
+    TEST_ASSERT_EQUAL_INT(STATE_HEATING, state_machine_get_state());
+    TEST_ASSERT_EQUAL_INT(FAULT_NONE, state_machine_get_fault());
+    TEST_ASSERT_EQUAL_STRING("KEEP WARM", mock_sm_get_last_display_message());
+    printf("keep warm: water %.1f C\n", (double)s_pan.t_water);
+    TEST_ASSERT_FLOAT_WITHIN(8.0f, 65.0f, s_pan.t_water);
+    TEST_ASSERT_EQUAL_FLOAT(100.0f, sm_get_context()->target_temperature); /* the setting is kept for the next cook */
+}
+static void test_keep_warm_never_raises(void)
+{
+    ready();
+    knob(-50);
+    back(1);
+    knob(1);
+    back(1);
+    knob(1);
+    start_and_reach();
+    ticks(120000);
+    TEST_ASSERT_TRUE(s_pan.t_water < 60.0f);
+}
+static void test_timer_continue_and_repeat(void)
+{
+    set_timer(1, COOK_END_CONTINUE);
+    start_and_reach();
+    ticks(30000);
+    TEST_ASSERT_EQUAL_INT(STATE_HEATING, state_machine_get_state());
+    TEST_ASSERT_EQUAL_STRING("HEATING", mock_sm_get_last_display_message());
+    set_timer(1, COOK_END_REPEAT);
+    start_and_reach();
+    ticks(9000);
+    TEST_ASSERT_EQUAL_INT(STATE_HEATING, state_machine_get_state());
+    TEST_ASSERT_TRUE(sm_get_context()->cooking_time_ms > 20000u && sm_get_context()->cooking_time_ms < 40000u);
+}
+static void test_speed_limits_power(void)
+{
+    ready();
+    back(4);
+    knob(-9);
+    TEST_ASSERT_EQUAL_STRING("SPEED 3 OF 10", mock_sm_get_last_display_message());
+    press(BUTTON_START);
+    uint32_t most = 0;
+    for (int i = 0; i < 270000; i++) {
+        tick();
+        if (mock_sm_get_power_level() > most) most = mock_sm_get_power_level();
+    }
+    TEST_ASSERT_TRUE(most > 20u && most <= 30u);
+    TEST_ASSERT_EQUAL_INT(FAULT_NONE, state_machine_get_fault()); /* the slowest speed still gets there in time */
+}
+static void probe_on(int target)
+{
+    knob(target - 100);
+    back(4);
+    knob(1);
+    TEST_ASSERT_EQUAL_STRING("CONTROL: PROBE", mock_sm_get_last_display_message());
+    cook(600);
+}
+/* 1 and 2 kg, both pans, both sensor gaps: the water holds the probe's target. */
+static void test_probe_holds_the_water(void)
+{
+    const float kg[] = {1.0f, 2.0f}, stage[] = {1000.0f, 1800.0f}, gap[] = {0.0f, 0.5f}, pan[] = {580.0f, 1000.0f};
+    float lo = 200.0f, hi = 0.0f, over = 0.0f;
+    for (int i = 0; i < 32; i++) {
+        const float want = i & 16 ? 85.0f : 60.0f;
+        ready();
+        s_pan.water_kg = kg[i & 1];
+        s_pan.stage_w = stage[(i >> 1) & 1];
+        s_pan.gap_mm = gap[(i >> 2) & 1];
+        s_pan.pan_j_k = pan[(i >> 3) & 1];
+        probe_on((int)want);
+        press(BUTTON_START);
+        for (int k = 0; k < 360000; k++) {
+            cook(1);
+            over = fmaxf(over, s_pan.t_water - want);
+            if (k >= 300000) {
+                lo = fminf(lo, s_pan.t_water - want);
+                hi = fmaxf(hi, s_pan.t_water - want);
+            }
+        }
+        TEST_ASSERT_EQUAL_INT(FAULT_NONE, state_machine_get_fault());
+        TEST_ASSERT_EQUAL_INT(STATE_HEATING, state_machine_get_state());
+    }
+    printf("probe control: held %.2f to %+.2f C after 50 min, most over %.2f C\n", (double)lo, (double)hi, (double)over);
+    TEST_ASSERT_TRUE(lo > -1.0f && hi < 1.0f && over < 2.0f);
+}
+static void test_timer_waits_for_the_probe(void)
+{
+    ready();
+    knob(-40);
+    back(1);
+    knob(1);
+    back(3);
+    knob(1);
+    cook(600);
+    press(BUTTON_START);
+    for (int i = 0; i < 300000 && state_machine_get_state() != STATE_COOLDOWN && s_pan.t_water < 58.9f; i++) cook(1);
+    TEST_ASSERT_TRUE(s_pan.t_water >= 58.9f);
+    TEST_ASSERT_TRUE(sm_get_context()->cooking_time_ms >= 60000u);
+}
+static void test_probe_pulled_out_stops(void)
+{
+    ready();
+    probe_on(60);
+    press(BUTTON_START);
+    cook(6000);
+    TEST_ASSERT_TRUE(mock_sm_get_power_level() > 0u);
+    mock_sm_set_food_probe(false, NAN);
+    ticks(250);
+    TEST_ASSERT_EQUAL_STRING("PROBE UNPLUGGED", mock_sm_get_last_display_message());
+    TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
+    ticks(1000);
+    TEST_ASSERT_TRUE(state_machine_get_state() == STATE_COOLDOWN || state_machine_get_state() == STATE_IDLE);
+}
+static void test_no_probe_refuses_to_start(void)
+{
+    ready();
+    probe_on(60);
+    mock_sm_set_food_probe(false, NAN);
+    press(BUTTON_START);
+    ticks(50);
+    TEST_ASSERT_EQUAL_INT(STATE_IDLE, state_machine_get_state());
+    TEST_ASSERT_EQUAL_STRING("PLUG IN THE PROBE", mock_sm_get_last_display_message());
+}
+static void test_probe_left_on_the_counter_stops(void)
+{
+    ready();
+    s_probe_in = false;
+    probe_on(60);
+    press(BUTTON_START);
+    int k = 0;
+    while (k < 120000 && state_machine_get_state() != STATE_COOLDOWN && state_machine_get_state() != STATE_IDLE) { cook(1); k++; }
+    printf("probe on the counter: stopped after %.0f min, water %.0f C\n", k / 6000.0, (double)s_pan.t_water);
+    TEST_ASSERT_TRUE(k > 100 && k < 90000);
+}
+
 void setUp(void) {}
 void tearDown(void) {}
 int main(void)
@@ -347,5 +584,19 @@ int main(void)
     RUN_TEST(test_waits_for_mains);
     RUN_TEST(test_held_start_does_nothing);
     RUN_TEST(test_limits);
+    RUN_TEST(test_arming_press_does_not_open_the_menu);
+    RUN_TEST(test_menu_shows_and_goes);
+    RUN_TEST(test_knob_stops_at_the_bench_limit);
+    RUN_TEST(test_timer_starts_at_temperature_and_stops);
+    RUN_TEST(test_timer_is_full_again_next_time);
+    RUN_TEST(test_timer_keep_warm);
+    RUN_TEST(test_keep_warm_never_raises);
+    RUN_TEST(test_timer_continue_and_repeat);
+    RUN_TEST(test_speed_limits_power);
+    RUN_TEST(test_probe_holds_the_water);
+    RUN_TEST(test_timer_waits_for_the_probe);
+    RUN_TEST(test_probe_pulled_out_stops);
+    RUN_TEST(test_no_probe_refuses_to_start);
+    RUN_TEST(test_probe_left_on_the_counter_stops);
     return UnityEnd();
 }
