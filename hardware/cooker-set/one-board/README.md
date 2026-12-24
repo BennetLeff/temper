@@ -15,8 +15,8 @@
 | Coil current, wall limit | 28 A, 15 A by a wall-current sensor | |
 | Lag limit | 30 degrees on s59, 45 on older boards | H2 needs it. **Relaxes a safety margin** |
 
-**What it gives (firmware's own loop, ideal sensor):** the reference pan makes 1738 W typically and reaches 1710 W in 96 % of cases; 98 % of modelled pans reach 1200 W.
-**H1 is met on paper except at the edge. H2 is not: about 2 % of pans still miss.** At 45 degrees only 59 % of the simulated pans reach 1200 W; at 40 degrees H1 is already as good as at 30.
+**What it gives (firmware's own loop, ideal sensor):** the reference pan makes 1754 W typically and reaches 1710 W in 98 % of cases; 98 to 99 % of modelled pans reach 1200 W.
+**H1 is met on paper except at the edge. H2 is not: about 2 % of pans still miss.** At 45 degrees only 60 % of the simulated pans reach 1200 W; at 40 degrees H1 is already as good as at 30.
 
 ## The board (`../power-s59`)
 
@@ -41,12 +41,11 @@
 - **Safety change for the reviewer:** the two-pole mains relay goes. The thermal cutoffs, in series on J3, instead remove the board's 24 V: the transistors stop and K1 opens, but the board stays connected to the mains.
 - **Gone:** J11, F2, R130, the capacitor board and the wired soft start. The 24 V supply's bench feed, formerly J3.2 and J11.2, becomes J3.2 and J1.2.
 - **Order notes:** T2 must be bought in; JLCPCB had none on 2026-12-23. F3 had 69 there.
-- **The box must change:** the front corner runs to y 190, and the hob's wall is at y 157.
 
 ## Firmware (`firmware/components/power/wall_current.c`, tests in `firmware/test`)
 
 - **One switch,** `TEMPER_POWER_WALL_SENSOR`, turns on the sensor and the three raised limits together: 15 A from the wall (13.5 A before), 28 A in the coil (24 A), 30 degrees of lag (45). Without the sensor the firmware refuses all three. It is off by default; `../bringup.py` turns it on.
-- **Trip:** 16.5 A from the wall, was 15 A. It regulates at 15 A on the sensor plus 2 %, so in the test model it settles at 14.2 to 14.6 A on pans the 15 A limits: about 1700 to 1755 W at 120 V. The tests allow no pan past 15.4 A on the way up; the highest printed was 14.8 A.
+- **Trip:** 16.5 A from the wall, was 15 A. It regulates at 15 A on the sensor plus 2 %, so in the test model it holds 14.4 A on the reference pan. With the 15 V adapter, which the sensor cannot see and the firmware counts as 0.2 A, that is 14.6 A or 1749 W on the cord. The tests allow no pan past 15.4 A on the way up.
 - **It stops within about 0.1 s** if the sensor is unplugged, shorted, silent, or at odds with the firmware's own estimate, and at once if it is off its scale. With the sensor unplugged it never starts.
 - **At the full setting only the wall limit decides.** The firmware's own power estimate may read 10 % high and would otherwise hold 1540 W.
 - **First runs stay at 17.5 A** in the coil. `bringup.py` refuses more until the sensor has been compared with a wall meter and the reviewer agrees.
@@ -56,7 +55,7 @@
 
 - **Board:** 50 C air at 29 W/m2K on both faces leaves 8.7 C on the copper and 12.4 C on the parts. Underneath that takes about 6 m/s in an 8 to 10 mm gap: 19 to 24 CFM at about 40 Pa, plus a similar flow on top.
 - **Heatsink:** needs its own duct. At 0.40 C/W it runs at 75 C and the transistors at 115 C with the present pads. Its maker gives 0.12 C/W at 100 CFM.
-- The air runs from the transistor end to the capacitor end. A 120 x 38 mm fan is the likely size; none is chosen.
+- The air runs from the transistor end to the capacitor end. The fans, the roof and the box are chosen in [`../enclosure`](../enclosure/README.md): cooler air (about 36 C) and less of it (20 W/m2K at the cautious end) than the case above.
 - **If switching is not clean, the transistors overheat without limit at this current.** The lag limit is what protects them, so lowering it needs the bench proof first.
 
 ## Not covered

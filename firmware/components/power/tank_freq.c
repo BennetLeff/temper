@@ -51,6 +51,7 @@ bool tank_freq_config_ok(const tank_freq_cfg_t *c)
     return c && c->f_min_hz >= 35000u && c->f_max_hz <= 60000u && c->f_min_hz < c->f_max_hz &&
            c->step_down_hz >= 50u && c->step_down_hz <= 1000u &&
            c->step_up_hz >= c->step_down_hz && c->step_up_hz <= 2000u &&
+           (c->step_fine_hz == 0 || (c->step_fine_hz >= 100u && c->step_fine_hz <= c->step_down_hz)) &&
            c->fit_sep_hz >= 500u && c->fit_sep_hz <= c->f_max_hz - c->f_min_hz &&
            isfinite(c->f_res_margin) && c->f_res_margin >= 1.05f && c->f_res_margin <= 1.5f &&
            /* (a) proves 1.05 f_res for Q <= 10 from 44.3 deg; at s59's 30 deg for Q <= 5.9, and (b) above that */
@@ -242,7 +243,13 @@ static tank_freq_reason_t loop_step(tank_freq_t *t, const tank_freq_cfg_t *c, co
     t->f_hz = f;
     if (t->block_left) t->block_left--;
     if (o->p_in_w >= (1.0f - c->power_band) * req) return t->reason = TF_HOLD_POWER;
-    uint32_t next = f - c->step_down_hz < floor ? floor : f - c->step_down_hz;
+    uint32_t step = c->step_down_hz;
+    if (c->step_fine_hz && (o->tank_rms_a > 0.93f * ceiling || o->inlet_a > 0.93f * lim->inlet_max_a ||
+                            o->peak_a > 0.93f * peak_max || o->phi_rad < 1.07f * lag_min)) {
+        float rel = (float)f / (float)c->f_max_hz;
+        step = (uint32_t)((float)c->step_fine_hz * rel * rel) + 1u;
+    }
+    uint32_t next = f - step < floor ? floor : f - step;
     if (o->tank_rms_a > k * ceiling || o->inlet_a > k * lim->inlet_max_a || o->peak_a > k * peak_max ||
         o->phi_rad < kx * lag_min || (t->block_left && next <= t->block_hz && next < f))
         return t->reason = TF_HOLD_LIMIT;

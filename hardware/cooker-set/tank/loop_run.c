@@ -33,6 +33,9 @@ int main(void)
         double s = V / 120.0;
         tank_freq_cfg_t c = tank_freq_default();
         c.zvs_lag_deg = (float)lag; c.pan_q_max = (float)q; c.step_down_hz = (uint32_t)step; c.f_max_hz = (uint32_t)fstart;
+#ifdef WALL_SENSOR                          /* n21_config_power_s59 */
+        c.step_fine_hz = 100u; c.hyst = 0.01f;
+#endif
         tank_freq_limits_t lim = {.ceiling_a = (float)I, .inlet_max_a = WALL_A, .peak_trip_a = tank_peak_trip_for((float)I), .request_w = 1e6f};
         tank_freq_t t; tank_freq_reset(&t, &c);
         double imax = 0, sp = 0, sf = 0; int trip = 0, n, ns = 0; uint32_t f = 0; tank_freq_reason_t r = TF_DOWN;

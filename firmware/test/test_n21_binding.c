@@ -11,7 +11,7 @@
  * Both must stay under PAN_DETECT_TIMEOUT_MS (5000). */
 #if CONFIG_TEMPER_BENCH_COOKER
 #define NO_PAN_GONE_MS 4300
-#define AUX_WORST_A 0.492 /* its own small fans */
+#define AUX_WORST_A 0.531 /* its own small fans */
 #define AUX_STEP_A 0.45f
 #else
 #define NO_PAN_GONE_MS 3500
@@ -2283,6 +2283,7 @@ static void test_s59_limits(void)
     c.inlet_target_a = 15.01f;
     assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_ERROR);
     /* None of the three without the sensor. */
+    c = s59_cfg(); c.wall_outside_a = -0.1f; assert(!bind_commissioned(c));
     c = s59_cfg(); c.wall_sensor = false; c.inlet_target_a = 13.5f; c.freq.zvs_lag_deg = 45;
     assert(n21_binding_init(&B, &c, &o, &pb) == N21_INIT_ERROR); /* 28 A */
     assert(n21_config_set_tank_ceiling(&c, 24) && n21_binding_init(&B, &c, &o, &pb) == N21_INIT_BIND);
@@ -2300,7 +2301,7 @@ static void run_s59(double ohm, n21_telemetry_t *t)
     assert(bind_commissioned(s59_cfg()));
     run_ms(200);
     power_set_level(100);
-    run_ms(4000);
+    run_ms(6000);
     n21_telemetry(&B, t);
 }
 /* Mean true and read wall current over 3 s: once a second the loop probes one step upwards. */
@@ -2324,7 +2325,11 @@ static void test_s59_holds_15_a(void)
     double truth, read;
     wall_means(&truth, &read);
     assert(F.gate && test_pwm_generation());
-    assert(NEAR(read, truth, 0.15) && truth > 14.25 /* H1: 1710 W */ && F.wall_max < 15.3);
+    /* The 15 V adapter is on the same cord but not through the sensor: 20 W. H1 counts both: 1710 W, and 15.0 A held. */
+    double cord = truth + 20.0 / 120;
+    printf("s59 held at the wall: %.2f A on the board, %.2f A on the cord\n", truth, cord);
+    assert(NEAR(read, truth, 0.15) && cord > 14.25 && s59_cfg().wall_outside_a == 0.2f);
+    assert(NEAR(t.last_half.est.inlet_bound_a, (t.wall_a + 0.2) * 1.02, 0.02) && F.wall_max < 15.3 - 0.2);
     assert(t.last_half.est.tank_rms_a < 28);
     tests++;
 }

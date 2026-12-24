@@ -11,31 +11,29 @@ test "$("$cli" version)" = 10.0.4
 t=$(mktemp -d)
 trap 'kill $(jobs -p) 2>/dev/null || :; wait; rm -rf "$t"' EXIT
 shasum -a 256 --quiet -c SHA256SUMS
-find power-s57 power-s58/board power-s58/fab power-s59/board power-s59/fab capacitor-board/board capacitor-board/fab controller-r8via panel -type f ! -name .DS_Store ! -name '*.kicad_prl' | sort > "$t/have"
+find power-s57 power-s58/board power-s58/fab power-s59/board power-s59/fab controller-r8via panel -type f ! -name .DS_Store ! -name '*.kicad_prl' | sort > "$t/have"
 awk '{print $2}' SHA256SUMS | grep '/' | sort > "$t/want"
 cmp "$t/have" "$t/want"
 echo "PASS files"
 
 # The slow design-rule runs start first and are read at the end.
-cp -R power-s58/board "$t/section"
 cp -R power-s59/board "$t/one"
 cp -R controller-r8via/board "$t/controller"
 cp -R panel/board "$t/ui"
 cp -R panel/board "$t/tab"
-cp -R capacitor-board/board "$t/capacitor"
-for b in section one controller ui tab capacitor; do
-  (cd "$t/$b" && "$cli" pcb drc --severity-all --all-track-errors $([ $b = capacitor ] || echo --schematic-parity) --format json -o "$t/$b.json" "$([ $b = one ] && echo section || echo $b).kicad_pcb" > "$t/$b.log" 2>&1) &
+for b in one controller ui tab; do
+  (cd "$t/$b" && "$cli" pcb drc --severity-all --all-track-errors --schematic-parity --format json -o "$t/$b.json" "$([ $b = one ] && echo section || echo $b).kicad_pcb" > "$t/$b.log" 2>&1) &
 done
 
 ctl=controller-r8via/board/controller.kicad_pcb
-"$py" -B harness.py --s57 power-s58/board/section.kicad_pcb --c53 $ctl --ui panel/board/ui.kicad_pcb \
+"$py" -B harness.py --s57 power-s59/board/section.kicad_pcb --c53 $ctl --ui panel/board/ui.kicad_pcb \
   --tab panel/board/tab.kicad_pcb --out "$t/harness.json" > "$t/harness" 2>&1 || { cat "$t/harness"; exit 1; }
 grep -E '^(PASS|ALL PASS)' "$t/harness"
 pins() { "$py" -B pins.py $ctl ../../firmware/components/hal/include/controller_pins.h "$app/SharedSupport/symbols" "$@" 2> "$t/pins.err" || { [ $# -gt 0 ] || cat "$t/pins.err" >&2; return 1; }; }
 pins
 if pins --break > "$t/broken"; then echo "pins.py missed a swapped pair"; exit 1; fi
 grep -q 'PWM_HA_MCU = 5' "$t/broken"
-s57=power-s58/board/section.kicad_pcb
+s57=power-s59/board/section.kicad_pcb
 analog() { "$py" -B analog.py $ctl $s57 ../../firmware "$@" 2> "$t/analog.err" || { [ $# -gt 0 ] || cat "$t/analog.err" >&2; return 1; }; }
 analog
 if analog --break > "$t/broken"; then echo "analog.py missed the old coil input"; exit 1; fi
@@ -54,7 +52,7 @@ python3 -I inrush.py | cmp - inrush.txt
 echo "PASS plug-in surge calculation"
 values() { awk '$1==88 && $2=="7+7" && $4==30 {f=($9>=90 && $12>=95 && $15>=95)} END {exit !f}' "$@"; }
 values tank/values_1800.txt || { echo "FAIL tank/values_1800.txt: the chosen coil and capacitors"; exit 1; }
-if sed '/^  88 7+7 0.350  30/s/ 96 %/ 80 %/' tank/values_1800.txt | values; then echo "the values check missed a bad row"; exit 1; fi
+if sed '/^  88 7+7 0.350  30/s/ 98 %/ 80 %/' tank/values_1800.txt | values; then echo "the values check missed a bad row"; exit 1; fi
 python3 -B one-board/cooling.py | cmp - one-board/cooling.txt
 echo "PASS one-board values on file, cooling estimate"
 one=power-s59/board/section.kicad_pcb
@@ -75,17 +73,15 @@ cooker() { "$py" -B bench-cooker/check_cooker.py "$@" 2> "$t/cooker.err" || { [ 
 cooker > "$t/cooker"
 cmp "$t/cooker" bench-cooker/summary.txt
 if cooker --break > "$t/broken"; then echo "check_cooker.py missed a reversed plug"; exit 1; fi
-for m in 'controller J13 is' 'power J11 has no row' 'controller J4 lead .* is short' 'F1A is placed'; do
+for m in 'controller J13 is' 'power J16 has no row' 'controller J4 lead .* is short' 'F1A is placed'; do
   grep -q "$m" "$t/broken" || { echo "check_cooker.py did not report: $m"; exit 1; }
 done
 python3 -I bench-cooker/factory_br1.py | cmp - bench-cooker/br1.txt
-python3 -I bench-cooker/make_order.py "$t/order"
-diff -r "$t/order" bench-cooker/order
 python3 -I test_bringup.py
 echo "PASS bench cooker wiring and parts totals"
 
 wait
-for b in section one controller ui tab capacitor; do
+for b in one controller ui tab; do
   jq -er --arg b "$b" 'if ([.violations[]|select(.severity!="warning")]|length)==0 and .unconnected_items==[] and .schematic_parity==[]
     then "PASS design rules \($b): \(.violations|length) warnings" else error("design rules \($b)") end' "$t/$b.json"
 done

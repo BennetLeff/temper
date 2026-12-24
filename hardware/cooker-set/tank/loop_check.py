@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import tank_design as t
 P = t.HERE.parents[2] / "firmware/components/power"
-AUX = 0.49                       # A, firmware's allowance with CONFIG_TEMPER_BENCH_COOKER (blower_aux.c); the product blower's is 0.89
+AUX = 0.53                       # A, firmware's allowance with CONFIG_TEMPER_BENCH_COOKER (blower_aux.c); the product blower's is 0.89
 FG, NH, TH = np.arange(35000, 60001, 250.0), np.arange(1, 42, 2), np.linspace(0, np.pi, 721)
 
 

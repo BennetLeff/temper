@@ -12,7 +12,7 @@ All expected values are calculated. Write down what you measure. Nothing here is
 3. **Wire and bars.** Measure the wire in five places: up to 2.45 mm fits. Over 2.5 mm, stop and have the former re-cut. Each bar must be 15.0 x 5.0 mm within 0.15.
    Glue the bars in from below with 200 °C silicone and let it cure (tape for practice).
 4. **Mount.** Drop the former on: it seats one way only. Fit four nylon M3 screws, then the C-shaped ring.
-5. **Start.** Leave **600 mm** of lead (480 needed). Wrap it backwards round the boss, about four times, and pinch the end in the slot. Lay the wire where the ring's guide begins, heading counter-clockwise.
+5. **Start.** Leave **600 mm** of lead (430 needed). Wrap it backwards round the boss, about four times, and pinch the end in the slot. Lay the wire where the ring's guide begins, heading counter-clockwise.
    Work on the right-hand side of the platter, where the wire arrives.
    Put tape on the board beside the platter's arrow.
 6. **Inner section.** Turn the platter clockwise. Press the wire home beside each comb with the fork, never a fingernail. Tape every second spoke.
@@ -21,7 +21,7 @@ All expected values are calculated. Write down what you measure. Nothing here is
 8. **Measure on the jig**, at 10 to 100 kHz, tools and phone 300 mm away. Compare with the table.
 9. **Glue.** A dab of 200 °C silicone at every comb and along the first turn. No glue or tape in the spaces between spokes: air must pass there. Cure, remove all tape, lift the ring off, undo the screws, lift the coil out.
 10. **Leads.** Sleeve both (200 °C, rated 1.5 kV or more, at most 3.6 mm outside). Centre lead: back 30°, out over the inner turns, down in the gap. Outer lead: down just inside the rim.
-    Bends 12 mm or gentler. Cut to reach the terminals: about **480 mm** for the centre lead and 290 mm for the outer, from the winding. Strip in the solder pot, crimp M4 rings. Test the method on two 1 m scraps first: each at most 9.9 mΩ.
+    Bends 12 mm or gentler. Cut to reach the terminals: about **430 mm** for the centre lead and 300 mm for the outer, from the winding. Strip in the solder pot, crimp M4 rings. Test the method on two 1 m scraps first: each at most 9.9 mΩ.
 11. **Accept.** Coil on a cardboard box, 300 mm from metal, then with the pan on 4 mm glass held 13 mm above the underside of the bars.
 
 | Check | Expect | Accept |
@@ -40,8 +40,9 @@ All expected values are calculated. Write down what you measure. Nothing here is
 |---|---|
 | Far low, and resistance reads high at 40 kHz | Suspect two turns shorted. Find it; do not use the coil |
 | About 7 or 9 low | Suspect a missed inner or outer turn, or a missing or cracked bar |
-| 81 to 85 | Keep the coil and the 15 capacitors: almost the same power, and 1 pan in 25 may not be seen (`../tank/loop_check.txt`) |
-| 85 to 96 | Nothing: 15 parts |
+| 81 to 85 | Keep the coil and fit one eighth capacitor, in the empty place C218: `../tank/values_1800.txt` |
+| 85 to 91 | Nothing: seven parts in each group |
+| 91 to 96 | Usable, but the reference pan reaches 1710 W less often. Unwinding half a turn from the outside takes off about 4.4 µH |
 | Over 96 | Unwind half a turn from the outside (-4.4 µH) and measure again |
 | Under 81 | Do not use it. No more turns fit; check the bars, then ask for a new design |
 

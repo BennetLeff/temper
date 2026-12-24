@@ -2,22 +2,11 @@
 
 Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. Nothing here is released for ordering or mains.
 
-**The one power board for 1800 W is laid out: s59** (`power-s59`, described in `one-board`). It passes the design rules and its checks, the firmware is written, and the independent review's findings are fixed; a second look at those fixes, the pre-mortem, cooling and the new box are still to come. Until those are done the bench documents below still describe s58, whose parent s57 had an L1 that did not fit. s57 must never be ordered. An independent reviewer found no copper change needed on s58 and three on the capacitor board, now made; a second look at those three and at the firmware changes is still to come.
-
-## The power board revision s58, and what goes with it
-
-| # | Change | State |
-|---|---|---|
-| N1 | L1's pin rows 25.0 to 19.5 mm, holes 3.0 mm | done |
-| N2 | C126 to C129 from 6.3 V to 16 V parts (16SVPK220M) | done; the outside reviewer's 12 to 15 V fault case was not reproduced here |
-| N3 | Larger holes for PS2 (1.9), J1 (1.5), J6 (1.6); RV1's second hole moved 2.75 mm to where its lead is | done |
-| N4 | Soft start and mains cut-off from bought parts, off the board: `soft-start` | calculated; bus peak about 210 V instead of 290 to 390 V |
-| N5 | Power: see [REQUIREMENTS.md](REQUIREMENTS.md). s58 as it stands was designed for 1200 W, not the required 1800 W | **not met;** plan below |
-| N6 | Every part's pads compared with its maker's drawing: `lands`, run by `check.sh` | done, all 374 fit; lead forming is not measured |
+**There is one power board, s59** (`power-s59`, described in `one-board`). It passes the design rules and its checks, one independent review's findings are fixed, and the firmware, box, cooling, wiring and test documents now all describe it. A second look at the fixes and a pre-mortem are under way. s57 and s58 are only its sources and must never be ordered.
 
 ## Getting to 1800 W
 
-**Hold the quotes, the costly coil wire and the box until P2 to P5 are settled.** `tank/power_1800.txt` shows what each step buys.
+**Hold the quotes, the costly coil wire and the box until the second look and the pre-mortem are closed.** `tank/values_1800.txt` shows what the values give.
 
 | # | Step | State |
 |---|---|---|
@@ -25,10 +14,10 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | P2 | Capacitors for 28 A | **done on s59:** two groups of seven, soft start and wall-current sensor on one 290 x 226.5 mm board. The capacitor board and the wired soft start go |
 | P3 | Wall-current sensor | on s59, plugged into the controller's J14 with no controller change; the firmware reads it (P4). The air sensor that used J14 is dropped: it only fed the log. **Still to do:** compare the sensor with a wall meter on the first board |
 | P4 | Firmware: 15 A limit, 28 A ceiling, sensor input, and what happens if the sensor fails | **written and tested on the computer, not on hardware:** `one-board/README.md`. **Each raises a safety limit: the reviewer must agree.** The guided images start at 17.5 A; 28 A needs the sensor checked against a wall meter first |
-| P5 | Cooling: ducted fan over and under the board, ducted heatsink, coil at 28 A | needs estimated in `one-board/cooling.txt`; fan and ducts not chosen |
+| P5 | Cooling at 28 A | **designed, all estimated:** three fans and a sheet roof, `enclosure/README.md`. The board has the least margin: 20 W/m2K against about 19 needed. Measure the air first |
 | P6 | Lag limit from 45 to 30 degrees, which H2 needs | bench proof of clean switching first. **Relaxes a safety margin** |
-| P7 | Box: the new board corner runs into the hob wall | redraw with P5 |
-| P8 | Then: independent review, pre-mortem, quotes | |
+| P7 | Box for s59 | **redrawn:** 570 x 725 mm, `enclosure/layout.svg` |
+| P8 | Then: close the second look and the pre-mortem, quotes, one total price | |
 
 ## Your decisions
 
@@ -53,7 +42,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | R4 | Are the bench cooker's covers, earth, fuse and stop switch acceptable? |
 | R5 | The listed variable transformer reaches 130 V. Is that enough in place of the 132 V points? |
 | R6 | The remaining COMMISSIONING items that BENCH-S57 lists as not covered |
-| R10 | The soft start: its resistor, fuse and relays; and the capacitor board at up to 850 V peak. Acceptable? |
+| R10 | The soft start on the board: F3, R147 and the one-pole relay K1. The cutoffs only remove the 24 V, a K1 that welds shut goes unnoticed, and T2 is the insulation between the mains lead and low voltage. Acceptable? |
 | R11 | The coil's G11 former and its centre lead, up to about 445 V peak to the turns it crosses. Acceptable? |
 | R9 | BENCH-S57 step E blinds the current-direction protection with a stand-in signal, because it cannot pass with a dead bus. Acceptable for that step? |
 | R7 | **Loosened for the bench cooker:** START now also resets the power stage's interlock after power-up, so one press both arms and heats (it was BACK, then START). A held button still does nothing. Acceptable? |
@@ -68,25 +57,25 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | T3 | Quote s59 (290 x 226.5 mm, 877 filled vias). The old quote ($590.09 plus about $411 to $562 of parts JLC did not price) was for s57 | The total |
 | T4 | Settle the magnetic knob: magnet, size and holder that the panel tab accepts. Heating cannot start without it | First heating |
 | T5 | Transistor spacing (S34): written acceptance that the metal gap is at least 3.20 mm, or a fixture | Power board order |
-| T6 | Drain-copper and fuse (S33): bench uses the 20 A CCMR020; whether F2 opens before it is unproven | Product, not bench |
+| T6 | Drain-copper and fuse (S33): bench uses the 20 A CCMR020. Whether it opens before the copper is hurt is unproven | Product, not bench |
 | T7 | Read a live price for every line in `bench-cooker/parts.csv` that is still an estimate | The total |
 | T8 | Hard-to-get part: the 104GT-2 bead (marked obsolete at Mouser) | Cooker parts order |
 | T9 | Quote the G11 coil former; find a seller of 90 x 15 x 5 mm PC95 ferrite bars with a confirmed size | Cooking |
-| T14 | Choose the soft start's two thermostats, and confirm the 33 ohm resistor is stocked | First mains |
+| T14 | Choose the two thermostats in series with the thermal cutoff on J3 | First mains |
 | T10 | Confirm the display's pin order against panel J3, and the 10-way cable pin 1 to pin 1 | Panel power-up |
 | T15 | s59 parts JLCPCB must buy in: T2, the 14 coil capacitors, D3 and D17; BR1, RV1 and the clips as before (`power-s59/ORDER.md`) | Power board order |
-| T12 | Clips F1A and F1B: the ear goes to the outer end of each (`power-s58/ORDER.md`). Littelfuse's sheet shows the ear but not which way it faces. Confirm in the preview | Power board order |
-| T11 | Ask JLCPCB to accept BR1, RV1 and the two fuse clips from `bench-cooker/order`, and check their positions in its preview. Use the remark in `power-s58/ORDER.md`, not s57's, which says to leave them off | Power board order |
+| T12 | Clips F1A and F1B: the ear goes to the outer end of each (`power-s59/ORDER.md`). Littelfuse's sheet shows the ear but not which way it faces. Confirm in the preview | Power board order |
+| T11 | Ask JLCPCB to accept BR1, RV1 and the two fuse clips, and check their positions in its preview. Use the remark in `power-s59/ORDER.md` | Power board order |
 
 ## To do in firmware before mains
 
 | # | Item |
 |---|---|
 | F1 | Done: `TEMPER_BENCH_COOKER`. Pan 130 °C as read, target 100 °C, coil 105 or 130 °C, heatsink 80 °C, fans at full speed. Model-tested only |
-| F2 | Done for the board fan: five seconds stopped cuts power. The heatsink fan's speed is still not seen |
+| F2 | Done for the board and coil fans: a stopped fan cuts power. The heatsink fan's speed is still not seen |
 | F3 | Trial changes for U18 to U25 are not merged |
 | F4 | Aluminium and copper pans: no detection at START. About 160 A if the hardware trip fails (`tank/tank_verify.txt`): the transistors would be lost. Never use one |
-| F5 | Done, for the reviewer to know: with `TEMPER_BENCH_COOKER` the inlet allowance is 0.49 A for three small fans, not 0.89 A for the product blower; the loop approaches in 125 Hz steps; the cook image always starts at 60 kHz |
+| F5 | Done, for the reviewer to know: with `TEMPER_BENCH_COOKER` the inlet allowance is 0.53 A for three fans, not 0.89 A for the product blower; the cook image always starts at 60 kHz. **The wall sensor cannot see the 15 V adapter, so the firmware adds 0.2 A for it.** Near a limit the loop now takes small steps, which wins back the power that costs |
 
 ## To measure on real hardware
 
@@ -94,11 +83,11 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 |---|---|
 | H1 | The coil sensor cannot tell a cold coil from a broken wire below about 8 °C, or 17 to 22 °C at worst. Measure it on the first controllers |
 | H2 | How often a loose plug while heating stops the cooker until it is unplugged |
-| H3 | Resonant capacitor temperature at 17.5 A with the board fan running (S25). Reaching 24 A also takes the four steps in COMMISSIONING.md's ladder: about 33 hours of ten-minute runs and a power analyser. Air under the board is estimated at 7 to 11 W/m2K against 17 wanted at 24 A: **no step above 17.5 A until this is measured** |
-| H12 | The wound coil: inductance, resistance, and its temperature over the jet plate. 86 to 111 °C was estimated at 24 A, but the pre-mortem expects less air (7 to 8 CFM), so the 130 °C stop may act at 22 to 24 A. Measure the air at first assembly; the stronger fan is Sunon GF80251B1-000U-SC9, 60 CFM and 102 Pa, $29.44, but check that it has a speed wire |
-| H13 | Line noise in the current reading: at 1.5 % per half cycle about 1 % of pans trip the current limit for no good reason, at 2 % about 10 % (`tank/noise_check.txt`) |
-| H4 | Coil temperature at 17.5 A with the 80 mm fan, and that both fans' speeds read correctly |
-| H5 | Heatsink and air temperature under the closed cover with both fans on. The 72.8 °C estimate is for open air at 30 °C; about 36 °C around the sink already brings it to 80 °C without a fan |
+| H3 | Coil capacitor temperature at each step up to 28 A with the board fan running (S25), and the air under the board: `MAINS-S57.md` part 3 |
+| H12 | The wound coil: inductance, resistance, and its temperature over the jet plate. 89 to 115 °C estimated at 28 A against a 130 °C stop. Measure the air at first assembly |
+| H13 | Line noise in the current reading: up to 2 % per half cycle trips no extra pans on s59 in the model (`tank/noise_check.txt`) |
+| H4 | That both fans' speeds read correctly, and Sunon's PWM input at the controller's levels: its data sheet was not read |
+| H5 | Heatsink and air temperature under the closed cover with all fans on. About 0.29 °C/W estimated with the hood, 0.40 needed at 28 A |
 | H9 | A coil sensor that has come off the winding reads cool and never trips. Tie it down mechanically, and keep the separate thermocouple on the coil |
 | H10 | The fan controller does not ease power before the 80 °C heatsink stop (its set point is 88.6 °C). A stop there is a nuisance, not a danger |
 | H11 | How close the current-direction detector is to a false trip near zero tank current: look at it in BENCH-S57 F |

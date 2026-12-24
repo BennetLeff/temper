@@ -9,9 +9,8 @@ coil value below is calculated or taken from earlier design work. No part has be
 |---|---|
 | `parts.csv` | the one parts list: every price has a basis (quote, read or estimate), a date and a source |
 | `wiring.csv` | every board connector, contact by contact, with its mating part and lead length |
-| `check_cooker.py` | checks the wiring and lead lengths against the five boards, adds up the parts; result in `summary.txt` |
+| `check_cooker.py` | checks the wiring and lead lengths against the four boards, adds up the parts; result in `summary.txt` |
 | `factory_br1.py` | how the heatsink fits when the factory solders BR1; answer in `br1.txt` |
-| `make_order.py` | writes `order/`: the power board's order files with BR1, RV1 and the fuse clips added |
 | `../bringup.py` | keeps your readings, works out the settings, builds and flashes each firmware image |
 | [`../OPEN.md`](../OPEN.md) | what is still open and who decides |
 
@@ -29,52 +28,51 @@ A pan that boils dry, or starts empty, settles near the 100 °C target and peaks
 
 ## Cost
 
-See `summary.txt` for the totals. Four lines have no price: the fuse clips, the controller, the panel with its knob tab, and shipping with duty. The capacitor board and s58 have not been quoted.
+See `summary.txt` for the totals. Three lines have no price: the controller, the panel with its knob tab, and shipping with duty. s59 has not been quoted: its line is a guess from s57's quote.
 The meters and supplies cost more than the cooker if bought. Borrow or rent them.
 
 ## Decisions, 2026-12-22
 
 1. **Coil: wound here** (owner, 2026-12-23; no donor cooktop). [`../coil`](../coil/README.md) has the printed jig, the build sheet and the numbers to accept it by. A practice coil
-   in ordinary wire comes first. Fifteen capacitors on [`../capacitor-board`](../capacitor-board/README.md) go in its outer lead. Why: [`../tank`](../tank/README.md).
+   in ordinary wire comes first. Its capacitors are on the power board. Why these values: [`../one-board`](../one-board/README.md).
 2. **Pan sensor: under undrilled glass for now.** The product's sprung sensor through an 18 mm hole needs custom parts and drilled
    glass-ceramic. The bench uses a flat Pt100 pressed up against the glass in the coil's eye. It is slow and reads low
    (`output/temper-r33-studies/08-undrilled-glass-sensor` in the main checkout: 12 to 46 °C low at 200 °C). **So: water only, no oil, no frying.**
    It can prove boiling and simmering. It cannot prove temperature control or frying.
    The bench image (`TEMPER_BENCH_COOKER`) holds the target at 100 °C or less and stops at 130 °C as read.
 3. **Heatsink: `bench-sink-r1` plus the plate in item 4**, in `zapote/power-stage-120v/validation-results/11-candidates`. It is calculated to hold
-   17.5 A by natural convection up to 30 °C room temperature. Its old steps that tie hv_ret to earth, or leave BR1 off for the low-voltage tests, are replaced by
+   17.5 A by natural convection up to 30 °C room temperature. **28 A needs its own hooded fan** (item 5). Its old steps that tie hv_ret to earth, or leave BR1 off for the low-voltage tests, are replaced by
    `BENCH-S57.md`.
-4. **BR1, RV1 and the fuse clips: JLCPCB fits them**, using the files in `order/`. BR1 could not be factory-fitted before because it could stop
+4. **BR1, RV1 and the fuse clips: JLCPCB fits them**, using the files in `../power-s59/fab`. BR1 could not be factory-fitted before because it could stop
    the heatsink short of the transistors. A 2 mm aluminium plate behind the transistors only, and thermal putty behind BR1 and on both faces of the strip there, removes that:
    the putty gap is 0.47 to 4.46 mm, so BR1 never touches first, and BR1 is calculated at 130 °C or less with the heatsink at its 80 °C
    limit (`br1.txt`). You then solder nothing permanent on the power board, and need no board preheater. If JLCPCB declines a part, it goes back to you.
-5. **Three small fans, always at full speed.** One blows across both faces of the power board, because at 17.5 A the resonant capacitors
-   are at their self-heating limit in still air. One blows on the heatsink fins from 40 mm behind. An 80 mm fan at the front blows under the glass
-   on the coil; it replaces a blower that is hard to buy. If the board fan or coil fan stops, heating ends with a fault and does not resume by itself. It cannot see the heatsink
-   fan, which plugs into the board fan; the 80 °C heatsink limit covers that, and BR1 is calculated at that limit. Whether 80 mm is enough for the coil is unmeasured; the coil limit covers that.
-6. **15 V from a plug-in adapter after the stop switch, not from the power board.** This removes the mains lead to J11, the supply under the cover,
+5. **Three fans, always at full speed, chosen for 28 A.** The strong one (Delta AFB1212VHE-F00, 120 x 38 mm, on J10) pushes air over and under the power board below its
+   sheet roof. A 120 mm Arctic P12 blows into the heatsink through a printed hood. An 80 mm Sunon GF80251B1 on J15 feeds the coil's jet plate. **It is loud: the board fan alone moves 130 CFM.**
+   If the board fan or coil fan stops, heating ends with a fault and does not resume by itself. The firmware cannot see the heatsink
+   fan, which shares the coil fan's supply; the 80 °C heatsink limit covers that, and BR1 is calculated at that limit. The calculation: `../enclosure/layout.py`, part 7.
+6. **15 V from a plug-in adapter after the stop switch, not from the power board.** This removes a mains lead, the supply under the cover,
    and the bench supply for the controller after the first power-up. One switch
-   controls everything, so switching off and on also clears a latched trip.
-7. **Tank current starts at 17.5 A**: about 0.6 to 1.35 kW depending on the pan, calculated. 22 and 24 A follow only after the capacitor, coil and transistor temperatures
-   are measured. 24 A is what gives 1200 W or more with most pans; the most is about 1370 W.
+   controls everything, so switching off and on also clears a latched trip. Its 20 W do not pass the wall-current sensor, so the firmware adds 0.2 A for them.
+7. **Coil current starts at 17.5 A** and goes up in steps to 28 A, which 1800 W needs, as the temperatures are measured: `MAINS-S57.md` part 3.
 8. **Food probe (J9) stays empty.** Its plug also fits J3, so label J3's lead.
 
 ## Wiring rules
 
 The box, glass, spacings and airflow are in [`../enclosure`](../enclosure/README.md). Position everything from the power board's rear left corner.
 
-- **Red parts are at mains potential whenever power is on, including the coil, its leads, the capacitor board and their terminals.** Resonance puts up to
-  about 850 V on the coil and the capacitor board. The heatsink is earthed.
-- The coil's outer lead goes to the capacitor board's J2; its J1 goes to the power board's J2. The centre lead goes to J5.
-- **J3 (thermal cutoff) and J11 take the same plug, and the cutoff on J11 shorts the mains.** Glue an empty housing into J11, which is live
-  and unused. Keep the cutoff's lead too short to reach it.
+- **Red parts are at mains potential whenever power is on, including the coil, its leads and their terminals.** Resonance puts up to
+  about 950 V between the coil's two terminals. The heatsink is earthed.
+- The coil's outer lead goes to the power board's J2, the centre lead to J5.
+- **The live mains lead goes through T2's hole and then into J1 pin 1 (L). The neutral does not go through.** Each has its own insulating sleeve and is tied down.
+- The J14 to J16 cable is low voltage and ends in the mains corner: run it over the roof sheet, away from every mains and coil lead.
 - Coil and sensor leads leave the coil on opposite sides. The sensor leads drop straight down through the eye.
-- Earth: one stud at the rear of the base. The cord's earth, J6 and the heatsink go there. Nothing on the mains side is ever tied to it.
+- Earth: one stud at the rear of the base. The cord's earth, J6, J17 and the heatsink go there, each on its own wire. Nothing on the mains side is ever tied to it.
 - The adapter's jack is at the left edge, away from the mains side. The panel stands on 30 mm supports, because its J7 plug is underneath.
 
 ## Mains path (only after the qualified review)
 
-20 A outlet → 20 A GFCI → stop switch → isolation transformer → variable transformer → lamp limiter → power meter → box inlet → [soft start](../soft-start/README.md) → J1.
+20 A outlet → 20 A GFCI → stop switch → isolation transformer → variable transformer → lamp limiter → power meter → box inlet → J1. The soft start is on the board.
 The 15 V adapter plugs in straight after the stop switch.
 
 - The stop switch breaks both wires and sits at the front edge, away from the pan.
@@ -95,9 +93,8 @@ stops there too: set `coil_max_c` in `bringup.py`. The saturation test (98 A) is
 | Heatsink, J2 | screwed to the sink as in `bench-sink-r1` | |
 | Pan, J3 | flat Pt100 pressed up against the glass by a non-metal spring post in the coil's eye | keep 10 mm or more from the winding |
 | Rim, J12 | glass bead beside the Pt100, against the glass | reads `cold/open` below about 92 °C: normal |
-| Air, J14 | glass bead under the tall cover, at its front left | |
 
-All five must be real parts: the firmware will not switch without a fresh cooling proof. The coil fan must have a tachometer wire; PC fans give two pulses per turn,
+All four must be real parts: the firmware will not switch without a fresh cooling proof. The board and coil fans must have a speed wire; both are taken to give two pulses per turn,
 which is what `firmware/config.yaml` has.
 
 ## Build order
@@ -105,7 +102,7 @@ which is what `firmware/config.yaml` has.
 1. Now, while the boards are made: print the jig, wind the practice coil, then the real one. Buy and measure the glass.
 2. Build the box (`../enclosure`, steps 1 to 5). Dry-fit the boards, heatsink, coil and glass.
 3. Crimp and label the leads. Check every contact against `wiring.csv` with a meter, plugs off the boards. The fan and ready-made
-   cables do not come in these boards' pin order. J10, J13 and J15 can destroy parts if reversed.
+   cables do not come in these boards' pin order. J1, J10, J13 and J15 can destroy parts if reversed.
 4. Follow `firmware/components/power/BENCH-S57.md` from A to F: low voltage only. A.3 covers the test leads, the board, the heatsink and the sensors.
    Cut its seven base windows in step 2, or the test leads cannot come off later without undoing the heatsink.
    At B.2 warm the coil sensor alone, then the heatsink sensor alone, and see the right reading move: the two plugs are the same and both sensors read alike when cold.

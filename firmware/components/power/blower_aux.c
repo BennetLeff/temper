@@ -18,9 +18,9 @@ blower_aux_cfg_t blower_aux_native21(void)
         .vout_max_v = 12.40f, .vout_slope_min_v = 6.57f,
         /* Delta BFB1012VH-F00 spec p.1 (enclosure R33 study 10): 12 V, 2.70 A / 32.40 W maximum. */
 #if CONFIG_TEMPER_BENCH_COOKER
-        /* No such blower: three small fans on the 15 V adapter, 0.69 A at 12 V = 8.3 W, taken as 12 W. The adapter is not on
+        /* No such blower: three fans on the 15 V adapter: board 0.68 A, coil 0.33 A, heatsink 0.12 A, 13.6 W, taken as 14 W. The adapter is not on
          * J1 but shares the cord, so it still counts against the inlet limit. base_a already holds the logic supply. */
-        .v_rated_v = 12.0f, .p_rated_max_w = 12.0f, .fan_law_exp = 3.0f,
+        .v_rated_v = 12.0f, .p_rated_max_w = 14.0f, .fan_law_exp = 3.0f,
 #else
         .v_rated_v = 12.0f, .p_rated_max_w = 32.4f, .fan_law_exp = 3.0f,
 #endif

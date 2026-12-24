@@ -72,8 +72,8 @@
    "hole_in_support": 7
   },
   "length_from_winding": {
-   "outer": 290,
-   "centre": 480,
+   "outer": 300,
+   "centre": 430,
    "source": "../enclosure/layout.py"
   },
   "leave_when_winding": {

@@ -10,7 +10,7 @@ $K -B check.py BOARD.kicad_pcb --self-test 2>/dev/null         # 3 seconds, chan
 ```
 
 Exit 0: everything fits. Exit 2: only unverified lines are left. Exit 1: a misfit, a marginal hole or a part without a line.
-Parts are found through the order BOM (default `../bench-cooker/order/bom.csv`), so a new part number fails until it has lines.
+Parts are found through the order BOM (default `../power-s59/fab/bom-jlcpcb-order.csv`), so a new part number fails until it has lines.
 A renamed net fails its "pins and nets" line: look at the pins again, then update the line.
 
 ## Result on s57 (2026-12-23): exit 1, do not order
@@ -32,7 +32,7 @@ J2 and J5 (Würth 7466004R) were opened later the same day: hole 5.2 and land 8.
 
 ## Fits, but know this
 
-- **R130, D3, D17:** `check.py` does not measure lead forming. R130 stands upright and its return lead needs 28 to 31 mm, more than a taped part gives; D3 and D17 bend within about 1.1 mm of the body. In `../power-s58/ORDER.md`.
+- **D3, D17:** `check.py` does not measure lead forming.
 - **J3, J11:** the 1.14 mm square post clears the smallest 1.7 mm hole by 0.01 mm. 1.7 is inside JST's range (1.65 +0.1/-0). JST offers the version with two posts in three places by a note, not a drawing.
 - **Q2, Q3, Q5, Q6:** 1.8 mm holes take the largest lead. The drawing also lets each lead sit 0.25 mm off; I left that out because the leads are long and bend.
 - **D3, D17:** the bends start about 0.5 mm from the body. Use a jig.

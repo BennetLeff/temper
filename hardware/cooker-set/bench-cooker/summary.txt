@@ -1,15 +1,15 @@
 Bench cooker check. Prices are dated reads and estimates in USD, before tax and shipping.
 
-Wiring: 26 connectors, 147 contacts match the five boards.
-15 V adapter: worst load 14 W of 60 W, with the coil fan at 0.19 A and the other two at 0.5 A together.
+Wiring: 25 connectors, 147 contacts match the four boards.
+15 V adapter: worst load 20 W of 60 W, with the board fan at 0.68 A, the coil and heatsink fans at 0.45 A together.
 
 group          low    high  of high, estimated  no price yet
-boards        1153    1460                 245  P04 P05 P06 P08
-cooker         831    1533                 911  -
+boards        1193    1800                1175  P05 P06 P08
+cooker         794    1414                 814  -
 coil           598    1010                 748  -
 tools          597    1453                1277  -
 mains         1544    7085                6310  -
 test-gear     2550   10500               10500  -
 box            521     521                 345  -
-cooker: boards + cooker + box + coil: 3103 to 4525, plus the lines with no price
-everything, all tools and test gear bought: 7794 to 23563, plus the lines with no price
+cooker: boards + cooker + box + coil: 3106 to 4745, plus the lines with no price
+everything, all tools and test gear bought: 7797 to 23783, plus the lines with no price

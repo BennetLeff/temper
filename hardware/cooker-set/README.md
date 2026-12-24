@@ -1,24 +1,22 @@
 # Cooker board set
 
-**What it must do: [REQUIREMENTS.md](REQUIREMENTS.md). 1800 W is required and this set does not reach it yet.**
+**What it must do: [REQUIREMENTS.md](REQUIREMENTS.md). On paper s59 reaches 1800 W; nothing has been built or measured.**
 
 The boards and firmware that belong together for the 120 V bench cooker. Power board changed 2026-12-23. **Not released for ordering or for mains.**
 
 | Part | Folder | Board file SHA-256 |
 |---|---|---|
-| Power board for 1800 W **s59**, laid out, not reviewed | `power-s59` | `48c6df95d5b101d9…` |
-| Power board **s58**, being replaced | `power-s58` | `1f2519476ca3b7b1…` |
-| Capacitor board | `capacitor-board` | `010046e2d95bded7…` |
+| Power board for 1800 W **s59**, reviewed once | `power-s59` | `48c6df95d5b101d9…` |
+| Power board s58, only the base s59 is built from; never order it | `power-s58` | `1f2519476ca3b7b1…` |
 | Controller R8-VIA | `controller-r8via` | `6dc18e60b5d52bc0…` |
 | Panel (K3 buttons) | `panel/board/ui.kicad_pcb` | `6c56d55e49aab57f…` |
 | Knob sensor tab (A1-Q1 sensor) | `panel/board/tab.kicad_pcb` | `5893738d9b5d4676…` |
-| Soft start (bought parts, no board) | `soft-start` | |
 | Coil: jig, former, acceptance | `coil` | |
 | Box and glass | `enclosure` | |
 | Firmware | `../../firmware`, this branch | the commit you have checked out |
 
-**Decision:** s58 is the cooker's power board. It is s57 (`power-s57`, kept as its source and never to be ordered) with the parts that did not fit corrected; `power-s58/edit.py` lists every change and `sh boards.sh FOLDER` rebuilds s59.
-**Power:** calculated 1200 W or more with 60 to 80 % of pans at 24 A, about 1370 W at most; see `tank`. It starts at 17.5 A, about 0.6 to 1.35 kW depending on the pan, until measurements allow more. The stage 15b board (`9a9c43c6…`) is not part of this set and must never be plugged into this controller: its J4.1 is a 15 V supply, and R8-VIA expects the BIAS_GOOD logic signal there. s58 has BIAS_GOOD on J4.1 through R146.
+**Decision:** s59 is the cooker's one power board ([one-board](one-board/README.md)): capacitors, soft start and wall-current sensor included. s57 and s58 are its sources and must never be ordered. `power-s59/edit.py` lists every change and `sh boards.sh FOLDER` rebuilds it.
+**Power:** calculated 1754 W typically with the reference pan and 1200 W or more with 98 to 99 % of pans, at 28 A in the coil. It starts at 17.5 A until measurements allow more. The stage 15b board (`9a9c43c6…`) is not part of this set and must never be plugged into this controller: its J4.1 is a 15 V supply, and R8-VIA expects the BIAS_GOOD logic signal there. s59 has BIAS_GOOD on J4.1 through R146.
 
 **Parts lists:** the controller, panel and tab lists come from the quotation archive `8e496ef32ef5…`, not from the board folders. The controller folder's own list still had the older R23, R24, R47 and R152. The archive has the Vishay 0.1 %, 25 ppm parts. The controller also needs every 0.300 mm hole filled and capped (POFV), see `QUOTE-ONLY.md` in the archive.
 
@@ -34,15 +32,15 @@ The boards and firmware that belong together for the 120 V bench cooker. Power b
 - the box: fit, distances from live parts, the coil's metal-free zone, lead lengths, airflow estimates;
 - every probe point and trip limit in the low-voltage test method against the power board;
 - the plug-in surge calculation;
-- the bench cooker's wiring table, added order lines and parts totals, and that a reversed plug is caught;
+- the bench cooker's wiring table, added order lines' positions and parts totals, and that a reversed plug is caught;
 - the arithmetic and refusals in `bringup.py`;
-- KiCad design rules on all six boards: no errors, no unconnected items, no schematic mismatches.
+- KiCad design rules on all four boards: no errors, no unconnected items, no schematic mismatches.
 
 It does not check the crimped cables themselves, stock, thermal behaviour, or anything on real hardware.
 
 ## Decisions, 2026-12-22
 
-**Plug-in surge: no limiter, no board change** (*replaced 2026-12-23 by `soft-start`; the figures below are the case without it*). The bus has only 18.4 µF of film capacitor. Worst calculated case, plugged in at
+**Plug-in surge: no limiter, no board change** (*replaced 2026-12-23 by the soft start on s59; the figures below are the case without it*). The bus has only 18.4 µF of film capacitor. Worst calculated case, plugged in at
 the crest of 140 V through a very stiff source: 623 A for about 20 µs, 3.9 A²s. That is 41 % of the capacitors' pulse
 rating, about 16 % of the rectifier's rating scaled to so short a pulse, 1.7 % of the 25 A fuse's melting energy, and 7 % of the
 lowest estimate for the 20 A bench fuse. Ordinary outlets give about 100 A. See `inrush.txt`.
@@ -61,8 +59,7 @@ connections, not values, so the first version of this set missed it. `analog.py`
 isolated low-current DC supplies, with no mains on the board. It does not prove the response to a real 70 to 115 A fault.
 
 **Rectifier BR1, RV1 and the fuse clips: the factory fits them.** This reverses the same-day decision to leave them to you. A 2 mm plate on the bench heatsink
-makes room for a factory-soldered BR1 (`bench-cooker/br1.txt`). The files in `power-s58/fab` still leave them off:
-order the bench cooker's board from `bench-cooker/order`.
+makes room for a factory-soldered BR1 (`bench-cooker/br1.txt`). The files in `power-s59/fab` include them.
 
 **Still open:** see [OPEN.md](OPEN.md), the one list of decisions and work left. A build starts INHIBITED (no power) until calibration.
 

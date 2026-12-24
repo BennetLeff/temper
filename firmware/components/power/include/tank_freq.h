@@ -152,6 +152,8 @@ bool tank_ceiling_ok(float ceiling_a); /* finite, TANK_CEILING_MIN_A..TANK_CEILI
 typedef struct {
     uint32_t f_min_hz, f_max_hz;  /* 35000 / 60000; bridge_plan_cycle's window */
     uint32_t step_down_hz;        /* approach step per closed half, 50..1000 */
+    uint32_t step_fine_hz;        /* 0: none. Approach step within 7 % of a limit, as at f_max; it shrinks with f^2 as one timer
+                                   * tick does (90 Hz at 60 kHz, 40 at 40 kHz), so a step always moves the period */
     uint32_t step_up_hz;          /* retreat step per closed half, step_down..2000 */
     uint32_t fit_sep_hz;          /* min spacing of the two lags in an f_res fit */
     float f_res_margin;           /* >= 1.05 */

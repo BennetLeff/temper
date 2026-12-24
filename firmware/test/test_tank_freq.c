@@ -466,6 +466,27 @@ static const tank_t PAN = {.L = 55e-6, .C = 0.5e-6, .R = 1.4, .v1 = 108}; /* 120
 
 static bool in_band(float p, float req) { return p >= (1 - C.power_band) * req && p <= (1 + C.power_band) * req; }
 
+/* step_fine_hz: small steps near a limit, never under one 80 MHz up-down timer tick, full steps elsewhere. */
+static void test_fine_steps(void)
+{
+    tank_freq_cfg_t c = C;
+    c.step_down_hz = 125; c.step_fine_hz = 99; assert(!tank_freq_config_ok(&c));
+    c.step_fine_hz = 126; assert(!tank_freq_config_ok(&c));
+    c.step_fine_hz = 100; assert(tank_freq_config_ok(&c));
+    tank_t k = {.L = 60e-6, .C = 0.5e-6, .R = 2.0, .v1 = 108};
+    tank_freq_limits_t lim = limits(24);
+    for (uint32_t f = 38000; f <= 60000; f += 1000) {
+        tank_freq_obs_t o = observe(&k, f);
+        o.phi_rad = 1.2f; o.peak_a = 5; o.tank_rms_a = 10;
+        o.inlet_a = 0.90f * lim.inlet_max_a;
+        tank_freq_reset(&T, &c);
+        assert(tank_freq_step(&T, &c, &lim, &o) == TF_DOWN && T.f_hz == f - 125);
+        o.inlet_a = 0.95f * lim.inlet_max_a;
+        tank_freq_reset(&T, &c);
+        assert(tank_freq_step(&T, &c, &lim, &o) == TF_DOWN && f - T.f_hz <= 101 && f - T.f_hz > (double)f * f / 40e6);
+    }
+    tests++;
+}
 static void test_power_tracking(void)
 {
     tank_freq_limits_t lim = limits(22);
@@ -1003,6 +1024,7 @@ int main(void)
     test_up_on_violation();
     test_fault_inputs();
     test_no_pan_clamp();
+    test_fine_steps();
     test_power_tracking();
     test_power_steps();
     test_power_no_chatter();

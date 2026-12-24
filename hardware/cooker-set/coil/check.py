@@ -71,7 +71,7 @@ nominal = 0.017241 / area * 1.0197
 rdc = [1e3 * x * (length + leads) + 1 for x in (nominal, sheet)]
 prox = [x for x in kept["rac"] if x["T_C"] == 25 and x["f_kHz"] == 40][0]
 check("winding length", abs(length - 9.98) < 0.15, f"{length:.2f} m wound + {leads:.2f} m of leads = {length + leads:.2f} m finished; {cut:.2f} m used with the spare")
-check("spare on both leads", lead["leave_when_winding"]["centre"] - 480 >= 100 and lead["leave_when_winding"]["outer"] - 290 >= 100)
+check("spare on both leads", lead["leave_when_winding"]["centre"] - 430 >= 100 and lead["leave_when_winding"]["outer"] - 300 >= 100)
 note(f"DC resistance with 260/38 wire at 25 C: {rdc[0]:.0f} mOhm from copper area, {rdc[1]:.0f} at the maker's maximum; limit 100. AC at 40 kHz adds {prox['R_ac_mohm'] - prox['R_dc_mohm']:.0f}")
 check("DC resistance as expected is inside 100 mOhm", rdc[0] < 100, f"{rdc[0]:.0f} mOhm; wire at the maker's maximum would not pass" if rdc[1] > 100 else "")
 trim = {(x["state"], x["pan"]): x for x in json.loads(study("model/results/trim_heating.json"))["rows"]}

@@ -22,3 +22,9 @@ if __name__ == "__main__":
         return f"{I:5.1f} A  {s}  {f}  {100 * n:3.1f} %          | {r}"
     with ThreadPoolExecutor(6) as ex:
         print("\n".join(ex.map(job, jobs)))
+    exe = lc.build("-DWALL_A=15.0f", "-DWALL_SENSOR=0.02")
+    T = {"published": lc.tables(lc.PUB, 88, 0.35), "simulated": lc.tables(t.SETS["simulated"], 88, 0.35)}
+    print("\npower board s59: 88 uH, 0.35 uF, 30 degrees, 15 A at the wall, fine steps near the limits")
+    with ThreadPoolExecutor(6) as ex:
+        for n, r in zip((0.0, 0.01, 0.015, 0.02), ex.map(lambda n: [lc.run(exe, tab, 28, 30, noise=n) for tab in T.values()], (0.0, 0.01, 0.015, 0.02))):
+            print(f" 28.0 A  noise {100 * n:3.1f} %: trips, % of pans | " + "  ".join(f"{100 * np.mean(x[:, 0] > 0):5.1f}" for x in r))

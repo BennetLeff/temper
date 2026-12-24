@@ -1,4 +1,4 @@
-"""Access points and limits used by firmware/components/power/BENCH-S57.md, read from the power board (s58).
+"""Access points and limits used by firmware/components/power/BENCH-S57.md, read from the power board (s59).
 Run with KiCad's Python. usage: bench.py section.kicad_pcb BENCH-S57.md [--break]"""
 import re, sys
 import pcbnew
@@ -18,10 +18,10 @@ rows = re.findall(r"^\| ([A-Z]+\d+\.\d+) \| ([\w.-]+) \| (top|bottom|through) \|
 assert len(rows) >= 40, len(rows)
 bad = [f"{r}: document {n} {s}, board {pads.get(r)}" for r, n, s in rows if pads.get(r) != (n, s)]
 
-# With J1, F1 and the J3 loop empty, l_filt must have no source but the 66 k LINE_ZC chain and X / Y capacitors.
+# With J1.1, F1 and the J3 loop empty, l_filt must have no source but the 66 k LINE_ZC chain and X / Y capacitors.
 on = lambda net: {k.split(".")[0] for k, (n, _) in pads.items() if n == net}
-if on("tco_l") != {"PS2", "J3"} or on("l_filt") != {"C2", "F2", "J3", "BR1", "C3", "R67", "L1"}:
-    bad.append("auxiliary feed: tco_l or l_filt has other parts on it")
+if on("tco_l") != {"PS2", "J3"} or on("l_filt") != {"C2", "J3", "BR1", "C3", "R67", "L1"} or on("ac_l_in") != {"J1", "F1"}:
+    bad.append("auxiliary feed: tco_l, l_filt or ac_l_in has other parts on it")
 
 
 def r(ref):
@@ -41,5 +41,5 @@ want = dict((k, float(v)) for k, v in re.findall(r"^\| ([a-z]+ [\w ]+?) \| ([\d.
 for k, v in got.items():
     if k not in want or abs(want[k] - v) > 0.006 * v:
         bad.append(f"{k}: document {want.get(k)}, board {v:.4g}")
-print("\n".join(bad) or f"PASS bench method: {len(rows)} access points and {len(got)} limits match s58")
+print("\n".join(bad) or f"PASS bench method: {len(rows)} access points and {len(got)} limits match s59")
 sys.exit(bool(bad))

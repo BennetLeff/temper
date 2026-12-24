@@ -196,7 +196,7 @@ def interface():
         "mounting_holes": {"count": 4, "diameter": 3.4, "radius": LUG_R, "angles": list(LUGS), "lug_z": [0, 2], "lug_width": 12, "screw": "M3, nylon on the bench; the lug underside is flush with the bar undersides"},
         "lead_exits": {"outer_lead_J2": {"xy": list(J2), "winding_ends_at": [round(OUTER[1], 2), round((OUT_END + 180) % 360 - 180, 1)], "goes": "down just inside the rim", "hole_in_support": 7},
                        "centre_lead_J5": {"xy": list(J5), "goes": "back from -95 to -125 degrees, out over the inner winding, along the gap ring, down", "hole_in_support": 7},
-                       "length_from_winding": {"outer": 290, "centre": 480, "source": "../enclosure/layout.py"}, "leave_when_winding": {"outer": 400, "centre": 600},
+                       "length_from_winding": {"outer": 300, "centre": 430, "source": "../enclosure/layout.py"}, "leave_when_winding": {"outer": 400, "centre": 600},
                        "smallest_bend_radius": 12},
         "ferrite_bars": {"count": BAR["n"], "size": [90, 15, 5], "radius": list(BAR["r"]), "angles": SPOKES, "material": "PC95 or similar MnZn, not verified until measured"},
         "sensor_pocket": {"pan_sensor_eye": {"bore": 2 * HUB[0], "keep_from_winding": 10, "note": "a sensor up to 32 mm across at z 6 or higher keeps 10 mm from the first turn"},

@@ -63,16 +63,16 @@ The former stands on the enclosure's G10 plate, whose 111 holes of 3 mm blow at 
 - **The air can leave.** Each gap between two spokes is a closed pocket, so the air must go up between the turns: about 99 cm² of gaps against 7.8 cm² of jets.
   About 30 cm² of that is the open ring between the sections, so some air will slip out there without cooling much.
 - **Keep it so:** glue only at the combs, never across the space between spokes. Tape left between turns blocks air; remove it.
-- This checks the openings only. The temperature is the enclosure's estimate, 86 to 111 °C, not checked here.
+- This checks the openings only. The temperature is the enclosure's estimate, 89 to 115 °C at 28 A, not checked here.
 
 ## Not settled
 
-1. **Coil temperature at 24 A (105 W) is only the enclosure's estimate.** Start at 17.5 A with a thermocouple on the winding.
+1. **Coil temperature at 28 A (143 W) is only the enclosure's estimate,** 89 to 115 °C. Start at 17.5 A with a thermocouple on the winding.
 2. **The 41.5 µH pan limit was derived for 0.50 µF.** The same rule at 0.375 µF asks for 55 µH, and this coil should read about 50.
    The evidence that it still works is the firmware-loop run in `../tank/loop_check.txt`, not that rule. The specification needs re-deriving.
 3. **Insulation of the centre lead:** up to about 445 V peak to the turns it crosses. The reviewer must accept the sleeve. The coil's sensor also touches a live part.
 4. **G11 tracks easily when dirty** (Gund lists a typical index of 180 V). Keep food and water off; the reviewer should see this.
-5. **Stock wire resistance:** 92 mΩ expected with the 480 and 290 mm leads, 102 at the maker's worst, limit 100.
+5. **Stock wire resistance:** 92 mΩ expected with the 430 and 300 mm leads, 102 at the maker's worst, limit 100.
 6. **The bars' material is unproven** until measured. No seller of the exact size was confirmed.
-7. **A coil that reads 81 to 85 µH** works with the same 15 capacitors; more of them did not help (`../tank/loop_check.txt`).
-8. `../bench-cooker/` still tries a donor coil first, its 63 to 88 µH test would reject this coil, and its 305 mm centre lead is too short: it is now 480 mm.
+7. **A coil that reads 81 to 85 µH** works with one eighth capacitor, in C218 (`../tank/values_1800.txt`).
+8. The capacitors are now on the power board s59, 0.35 µF in all. The coil itself is unchanged.
