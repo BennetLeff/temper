@@ -10,7 +10,7 @@ P07,boards,Display module for panel J3: 256 x 64 SSD1322 with 1 x 20 header,NHD-
 P08,boards,Shipping and duty for all boards,,1,,,none,,JLCPCB,
 C01,cooker,"Heatsink, 6 in long",Wakefield-Vette 511-6M,1,58.74,63.96,estimate,,,Price from an undated search listing. To be cut by a metal shop: 77 mm across the fins and 133 mm along them
 C34,cooker,Cutting the heatsink to 77 x 133 mm and deburring,,1,30,100,estimate,,,77 across the fins (keep the middle ten) and 133 along them. No tapped holes near the fins: the devices bolt to C35
-C35,cooker,Aluminium plate 133 x 77 x 6 mm between heatsink and devices; tapped to bench-sink-r1 drill table,,1,15,60,estimate,,,Greased to the heatsink; four countersunk M4 screws into it between the fins. Drawing not made: the table must be shifted 6 mm forward
+C35,cooker,Aluminium plate 133 x 77 x 6 mm between heatsink and devices; drilled and tapped,../enclosure/cut/sink_plate.dxf,1,15,60,estimate,,,Greased to the heatsink; six countersunk M4 screws into it between the fins
 C02,cooker,Insulating pad sheet,Bergquist SP2000-0.010-00-1212,1,171.85,214.61,read,2026-12-22,DigiKey; Sager,29 at DigiKey; one strip of 114.5 x 30 mm is used
 C03,cooker,Clamp spring,Lee LC 055E 03 S,6,8.04,8.04,read,2026-10-18,Lee Spring,Four used
 C04,cooker,Clamp bar and FR-4 pressure pads,bench-sink-r1 fab files,1,30,90,estimate,,JLCCNC; JLCPCB,Not quoted
@@ -81,13 +81,13 @@ E10,box,Polycarbonate sheet 24 x 24 x 3/16 in,U.S. Plastic 42234,2,44.33,44.33,e
 E13,box,Mains inlet C20 with screw flange,IO Audio IO-C20SP-63,1,2.53,2.53,read,2026-12-23,https://www.digikey.com/en/products/detail/io-audio-technologies/IO-C20SP-63/21379590,16 A 250 V as listed; 33 in stock. Cut-out 32.3 x 24.3; screws 42 apart; 24 mm deep inside a 4.7 mm wall before its plugs. Agency approval not read: the reviewer may want a Schurter part
 E14,box,Mains cord C19 to 5-15 plug 14 AWG 15 A,,1,20,20,estimate,,,
 E15,box,Printed parts: grilles and louvres at least 65 % open; heatsink fan hood; fan guides to the board edge; a flap for each board fan; collars; rail; jet-plate; seat-strip and panel supports; four 100 mm props for the raised top; notch bushing and drain tube fitting; drill guides,own printer,1,15,15,estimate,,,Flame-retardant or PC filament for anything in the tall bay or hob; no PLA
-E16,box,"Nylon M3 screws and nuts, standoffs 10 and 15 mm; dowels; wood glue; brass wood screws",,1,30,30,estimate,,,No metal within 158 mm of the coil axis
-E17,box,Shield: 5052 aluminium 294 x 293 x 1.5 mm; one 110 x 115 opening; one 66 mm fan hole with a flat side; two corners cut back; cut to order,,1,25,60,estimate,,,Drawing not made yet; an earth stud goes on it
-E18,box,Base: G10 367 x 399 x 3.2 mm with seven windows and G10 covers; cut to order,,1,70,160,estimate,,,Drawing not made yet. Nylon screws at the windows
+E16,box,Nylon M3 and M4 screws and nuts; hexagon standoffs: 10 and 15 mm; M3 x 50.4 mm stacks x 7 and M4 x 62 mm posts x 5 for the tray; dowels; wood glue; brass wood screws,,1,30,30,estimate,,,"No metal within 158 mm of the coil axis. Cut the stacks and posts to one height, 62 mm above the base, plus or minus 0.3"
+E17,box,Shield: 5052 aluminium 294 x 293 x 1.5 mm; one 110 x 115 opening; one 66 mm fan hole with a flat side; two corners cut back; cut to order,../enclosure/cut/shield.dxf,1,25,60,estimate,,,An earth stud goes on it. Order only after the total price is agreed
+E18,box,Base: G10 367 x 399 x 3.2 mm with seven windows and G10 covers; cut to order,../enclosure/cut/base.dxf,1,70,160,estimate,,,Nylon screws at the windows. Holes for wall supports and heatsink brackets are not on it yet
 B01,box,Brass hexagon posts M4 8 mm across flats; about 60 mm; with M4 brass screws,,2,3,8,estimate,,,Cut so the top stands 12.5 mm above the lining. Measure J2 first
 B02,box,In-line plugs for three sensor leads: 2-way x 2 and 4-way,JST SM class,1,8,20,estimate,,,Unplugged when the top comes off
-B03,box,Polycarbonate sheet 1.5 mm; 340 x 326; lining,,1,12,30,estimate,,,One piece. Ask for UL 94 rating and dielectric strength
-B04,box,G10 sheet 1.6 mm over the shield opening and under both leads,,1,8,20,estimate,,,178 x 155 with two holes for the post blocks; edge and blocks sealed with silicone. Two G10 blocks 30 x 30 x 8 mm with a close hole: they hold the posts; each floats in the sheet and is fixed with two nylon screws in slots only after the tray is seated. Two nylon clips for the leads
+B03,box,Polycarbonate sheet 1.5 mm; 340 x 326; lining,../enclosure/cut/lining.dxf,1,12,30,estimate,,,One piece. Ask for UL 94 rating and dielectric strength
+B04,box,G10 sheet 1.6 mm over the shield opening and under both leads,../enclosure/cut/cover.dxf,1,8,20,estimate,,,178 x 155 with two holes for the post blocks; edge and blocks sealed with silicone. Two G10 blocks 30 x 30 x 8 mm with a close hole: they hold the posts; each floats in the sheet and is fixed with two nylon screws in slots only after the tray is seated. Two nylon clips for the leads
 B05,box,Clear polycarbonate window for the display and silicone gasket,,1,5,15,estimate,,,Glued and sealed from below
 B06,box,Heatsink brackets,,2,8,40,estimate,,,Drawing not made; they carry the cut heatsink
 K05,cooker,Quick-connect terminals 6.35 mm insulated for 14 and 18 AWG,,1,8,15,estimate,,,Mains inlet

@@ -76,6 +76,9 @@ THERMO = {                                 # Cantherm F20A: 17.8 x 9.2 x 5.4, sc
     "coil air thermostat": (266, 283.8, 40, 49.2, PLATE, PLATE + 5.4),  # on the jet plate, in the air on its way out
 }
 CUTOFF = (88.7, 99.7, 1.6, 7, 49.6, 53.6)  # one-shot cutoff above BR1, where bench-sink-r1 puts it (its z 40 is 51.6 here); its metal is LIVE: two layers of polyimide tape and a cushioned clamp
+STACK = {"H1": (283.5, 181.5), "H2": (217.5, -32.0), "H3": (6.0, 180.0), "H5": (24.0, 74.0), "H6": (88.0, 100.0), "H9": (142.0, 4.0), "H13": (285.0, 141.0)}   # nylon M3 stacks up through the power board's own holes carry the tray
+POSTS = {"P1": (-20, 14), "P2": (-20, 198.5), "P3": (110, 198.5), "P4": (300, 40), "P5": (205, 270)}      # nylon M4 posts from the base do the rest
+STUD = (301, 60)                           # the shield's earth stud, off the end of the power board
 OPENS = {"heatsink thermostat": 85.0, "coil air thermostat": 90.0}   # C, each +-5; the cutoff 105 to 110, not above 86 in use
 INLET = (266, 312, -67, -7, 67, 95)        # mains inlet in the rear wall, left corner, above the board outlet; its drawing: 31.8 long, 24 of it inside the wall; 22 more for plugs and the bend of the wires
 GRILLES = {                                # name: plane point box
@@ -424,6 +427,33 @@ for k, v in FANS_A.items():
 print(f"  -- fan power: {12 * sum(FANS_A.values()):.0f} W at 12 V")
 
 
+# ---------------------------------------------------------------- tray supports and what cut.py draws from
+print("7b. The tray's supports")
+pb = pcbnew.LoadBoard(BOARD)
+for n, q in STACK.items():
+    f = pb.FindFootprintByReference(n).GetPosition()
+    near = min((math.hypot(max(b.GetLeft() / 1e6 - q[0], 0, q[0] - b.GetRight() / 1e6), max(b.GetTop() / 1e6 - q[1], 0, q[1] - b.GetBottom() / 1e6)), o.GetReference())
+               for o in pb.GetFootprints() if o.GetReference() != n for b in [o.GetBoundingBox(False)])
+    check(math.dist(q, (f.x / 1e6, f.y / 1e6)) < 0.05 and near[0] >= 4.0, f"{n}'s stack stands on the board's hole, {near[0]:.1f} from {near[1]}; a 6 mm nylon hexagon needs 4")
+for n, (x, y) in POSTS.items():
+    q = (x - 4.7, x + 4.7, y - 4.7, y + 4.7, 0, LINING[4])
+    near = min((gap(q, b), m) for m, (_, b) in BOX.items())
+    check(near[0] >= 1.5, f"{n}: {near[0]:.1f} from the {near[1]}")
+inside = lambda q, b, m: b[0] + m <= q[0] <= b[1] - m and b[2] + m <= q[1] <= b[3] - m
+cut = lambda q, b, m: gap((q[0], q[0], q[1], q[1], 0, 0), (*b[:4], 0, 0)) < m
+SUP = {**STACK, **POSTS}
+check(all(inside(q, LINING, 4.5) and not any(cut(q, c, 4.5) for c in (NOTCH, LNOTCH)) for q in SUP.values()), "all their holes lie 4.5 or more inside the lining")
+ONMETAL = {n: q for n, q in SUP.items() if inside(q, SHIELD, 5) and not any(cut(q, c, 5) for c in (SNOTCH, INOTCH, SLOT))}
+rest = [n for n, q in SUP.items() if n not in ONMETAL and inside(q, SHIELD, -5) and not any(inside(q, c, 5) for c in (SNOTCH, INOTCH, SLOT))]
+check(len(ONMETAL) >= 6 and not rest, f"{len(ONMETAL)} hold the metal too: {', '.join(ONMETAL)}; none meets its edge" + (" but " + ", ".join(rest) if rest else ""))
+far = max(min(math.dist((x, y), q) for q in SUP.values()) for x in range(LINING[0], LINING[1], 5) for y in range(LINING[2], LINING[3], 5)
+          if not inside((x, y), NOTCH, 0) and not inside((x, y), LNOTCH, 0) and y < 284)
+check(far <= 115, f"no point of the tray is more than {far:.0f} from a support, but for the right edge, which a ledge on the wall carries")
+near = min((math.sqrt(max(b.GetLeft() / 1e6 - STUD[0] - 4, 0, STUD[0] - 4 - b.GetRight() / 1e6) ** 2 + max(b.GetTop() / 1e6 - STUD[1] - 4, 0, STUD[1] - 4 - b.GetBottom() / 1e6) ** 2), o.GetReference())
+           for o in pb.GetFootprints() for b in [o.GetBoundingBox(False)] if len(list(o.Pads())))
+check(near[0] >= NEED["mains"], f"earth stud's head under the lining: {near[0]:.1f} beside the nearest part ({near[1]}), need {NEED['mains']:.0f}")
+check(math.dist(STUD, (AX, AY)) >= 158, f"earth stud {math.dist(STUD, (AX, AY)):.0f} from the coil's axis, own rule 158")
+
 # ---------------------------------------------------------------- 8. cutoffs in the 24 V supply's mains lead (J3)
 print("8. Thermostats and cutoff (they stop the board's 24 V if the firmware does not stop first)")
 SRC = open(os.path.join(HERE, "sink.py")).read()
@@ -551,5 +581,12 @@ t += [ring(turn(127 * math.cos(math.radians(a)), 127 * math.sin(math.radians(a))
 t.append(f'<text x="{JET[0] + 5}" y="{JET[2] + 8}">Jet plate {JET[1] - JET[0]:.0f} x {JET[3] - JET[2]:.0f} x 3.2 G10, seen from above, front of the cooker at the left. Print at 100 %: check the outline. {len(holes)} holes of {HD:.0f}.</text>')
 t.append(f'<text x="{JET[0] + 5}" y="{JET[3] - 10}">Red: 12 mm lead holes. Blue: 12 mm sensor lead hole, four 3.4 mm lug holes (nylon screws).</text><text x="{JET[0] + 5}" y="{JET[3] - 4}">Seal lead and sensor holes with silicone. Grey: spokes; match them to the real former.</text></svg>')
 open(os.path.join(HERE, "jet_plate.svg"), "w").write("\n".join(t) + "\n")
+FRAME = dict(AXIS=(AX, AY), IN=IN, WALL=WALL, BASE=BASE, SHIELD=SHIELD, LINING=LINING, SLOT=SLOT, NOTCH=NOTCH, SNOTCH=SNOTCH, INOTCH=INOTCH, LNOTCH=LNOTCH, PILLARS=PILLARS, HOLE_R=HOLE_R, FAN_HOLE=FAN_HOLE,
+             HOLE_FLAT=HOLE_FLAT, COVER=COVER, JET=JET, STACK=STACK, POSTS=POSTS, ONMETAL=sorted(ONMETAL), STUD=STUD, THERMO=THERMO, CUTOFF=CUTOFF, HEATSINK=BOX["heatsink"][1], COIL_FAN=BOX["coil fan"][1],
+             jet=dict(d=HD, holes=[turn(*q) for q in holes], leads=[turn(*q) for q in LEAD_HOLES], lugs=[turn(127 * math.cos(math.radians(a)), 127 * math.sin(math.radians(a))) for a in (45, 135, 225, 315)]),
+             board_holes={f.GetReference(): (f.GetPosition().x / 1e6, f.GetPosition().y / 1e6) for f in pb.GetFootprints() if re.fullmatch(r"H\d+", f.GetReference())})
+if not BREAK:
+    json.dump(FRAME, open(os.path.join(HERE, "cut/frame.json"), "w"), indent=1, default=lambda v: round(v, 4))
+    open(os.path.join(HERE, "cut/frame.json"), "a").write("\n")
 print("RESULT: " + ("PASS" if not fails else f"{fails} FAIL"))
 sys.exit(1 if fails else 0)

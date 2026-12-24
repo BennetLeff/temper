@@ -35,7 +35,8 @@ Without changing a board or a requirement, less than 10 mm is left in any direct
 
 **The coil's two terminals come up on brass posts** that end 12.5 mm above the lining. A G10 block on the lining, 8 mm thick with a close hole, holds each post. **Fix the blocks last:** they float until the tray is seated, then two nylon screws in slots hold each. Fixed first, a block 0.1 mm out would bend the terminal harder than its rated 1.2 N·m. The blocks are there because J2 and J5 are soldered terminals and must not take a sideways pull. No screw can fall on the live board.
 To open it, mains unplugged and 10 minutes waited: raise the top 100 mm onto its four props, unplug the three sensor plugs and the panel's cable, hold each post with a spanner and undo its screw, take the top away. The panel and knob tab hang from the top and go with it.
-The lining and shield then lift straight up as one tray, once the shield's earth wire is unplugged.
+The lining and shield then lift straight up as one tray, once the shield's earth wire is unplugged and the twelve nylon nuts on its supports are off.
+**The tray stands on twelve nylon supports,** all 62 mm above the base: seven stacks go up through the power board's own mounting holes, five posts beside it, and a ledge on the right-hand wall. No point is more than about 105 mm from one, but for that edge.
 **The leads are live at up to about 850 V peak and pass over the earthed shield's opening.** They are cut to 310 mm (J2) and 290 mm (J5), 40 mm more than the raised top needs, so it never hangs on the posts, sleeved for 1.5 kV or more, clipped to the jet plate and by two nylon clips to the G10 sheet, and tied together, so slack never lies on the bare shield. A 1.6 mm G10 sheet closes the opening round the blocks and lies between both leads and the metal. Seal its edge and both blocks with silicone: spilled water reaches this level, and the lugs stand 9 mm above it.
 
 **Why the shield is safe for the coil** (`stack_field.txt`, the coil study's own solver, 20 s): 21 mm under the ferrite it leaves 84.9 µH, against the 84.6 µH the coil was designed for; as small as its shortest side, 85.4.
@@ -88,7 +89,7 @@ These are for a 35 °C kitchen (40 °C at the heatsink), with fans taken at 70 %
 
 - **The heatsink limit is 0.44, not the 0.40 used before.** 0.40 was the figure for a 75 °C face. 0.44 is an 80 °C face, where the transistors reach 122 °C against an aim of 125 (`../one-board/cooling.txt`). With its grille only 45 % open it reaches 0.41.
 - **An earlier sum claimed 0.40 with a smaller fan and no plate. It was wrong:** it left out how poorly heat spreads up a 5.6 mm base. That would have been about 0.49. `sink.py` is the reviewer's own model, with the change from smooth to turbulent air blended in: before, a 2 % drop in air made it jump.
-- **Heatsink parts:** the 6 in version of the present one, cut to 77 x 133 mm, plus a 6 mm aluminium plate. The devices bolt to the plate, because tapped holes would break into fins, which stand 7.9 mm apart. Its drawing and brackets are still to be made.
+- **Heatsink parts:** the 6 in version of the present one, cut to 77 x 133 mm, plus a 6 mm aluminium plate. The devices bolt to the plate, because tapped holes would break into fins, which stand 7.9 mm apart. `cut/sink_plate.dxf`; the brackets are still to be drawn.
 - **Cutoffs** (yellow in the drawing): a thermostat on the heatsink above Q5, the one-shot cutoff above BR1, and a thermostat on the jet plate in the rear left corner, screwed down with nylon. Part 8 checks their places and temperatures.
 - **Its sensor reads about 5 °C low,** so the firmware stops at 77 °C read: 82 °C at the hottest device, its transistor at 125 °C. It was 80 °C before 2026-12-23.
 - **[Delta PFB0612EHE-F00](https://www.digikey.com/en/products/detail/delta-electronics/PFB0612EHE-F00/5799813)** for the board: 50.4 CFM, 300 Pa, 0.63 A, 54 dBA, $25.40, 1,950 in stock (read 2026-12-23). **Together the fans are loud:** near 60 dBA.
@@ -114,5 +115,7 @@ These are for a 35 °C kitchen (40 °C at the heatsink), with fans taken at 70 %
 - The glass's thickness, flatness and holes. Every temperature and airflow figure. Strength of the plastic, and its fire rating (ask for UL 94).
 - L1 is 41 mm at most (TDK 2012 sheet), within the 45 allowed.
 - Hot air leaves at the rear, the coil's at about 70 °C at full power, and on the left. The fans draw at the front, so the noise is there too.
-- The base, lining, shield, louvres and heatsink brackets have no drawings yet. The mains inlet needs 46 mm: 24 by its drawing, the rest allowed for plugs and wire bends.
+- **Cutting files are in `cut/`** (DXF, 1:1, seen from above): base, lining, shield, its cover, jet plate, and the heatsink's plate. `cut.py` draws them from `layout.py`'s numbers and reads them back. **Do not order from them yet:** the total price is not agreed and nobody else has reviewed them.
+- No drawings yet: louvres, walls, deck, heatsink brackets, post blocks, printed supports. The base has no holes yet for the walls or the brackets.
+- The mains inlet needs 46 mm: 24 by its drawing, the rest allowed for plugs and wire bends.
 - Prices: in `../bench-cooker/parts.csv`, most of them estimates. No shipping or tax.

@@ -48,6 +48,12 @@ grep -q 'MISFIT.*L1' "$t/broken"
 echo "PASS every part's pads against its maker's drawing"
 (cd enclosure && "$py" -B layout.py > "$t/box" 2> /dev/null) || { grep FAIL "$t/box"; exit 1; }
 echo "PASS box layout"
+cad="$HOME/.local/share/temper/cadenv/bin/python"
+if [ -x "$cad" ]; then
+  "$cad" -B enclosure/cut.py --check > "$t/cut" || { grep FAIL "$t/cut"; exit 1; }
+  if "$cad" -B enclosure/cut.py --break > /dev/null; then echo "cut.py missed a moved hole"; exit 1; fi
+  echo "PASS box cutting files"
+else echo "SKIPPED box cutting files: no $cad"; fi
 python3 -I inrush.py | cmp - inrush.txt
 echo "PASS plug-in surge calculation"
 values() { awk '$1==88 && $2=="7+7" && $4==30 {f=($9>=90 && $12>=95 && $15>=95)} END {exit !f}' "$@"; }
