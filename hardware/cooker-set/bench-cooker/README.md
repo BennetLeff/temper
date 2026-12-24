@@ -45,11 +45,11 @@ The meters and supplies cost more than the cooker if bought. Borrow or rent them
    `BENCH-S57.md`.
 4. **BR1, RV1 and the fuse clips: JLCPCB fits them**, using the files in `../power-s59/fab`. BR1 could not be factory-fitted before because it could stop
    the heatsink short of the transistors. A 2 mm aluminium plate behind the transistors only, and thermal putty behind BR1 and on both faces of the strip there, removes that:
-   the putty gap is 0.47 to 4.46 mm, so BR1 never touches first, and BR1 is calculated at 130 °C or less with the heatsink at its 80 °C
+   the putty gap is 0.47 to 4.46 mm, so BR1 never touches first, and BR1 is calculated at 130 °C or less with the heatsink at its 77 °C
    limit (`br1.txt`). You then solder nothing permanent on the power board, and need no board preheater. If JLCPCB declines a part, it goes back to you.
 5. **Five fans, always at full speed, chosen for 28 A.** Three Delta PFB0612EHE-F00 (60 x 38 mm, on J10) push air over and under the power board. A Delta FFB0812EHE-F00 (80 x 38 mm) blows
    along the heatsink's fins and an 80 mm Sunon GF80251B1 feeds the coil's jet plate, both on J15. **They are loud,** near 60 dBA together. Before the first power-up, check that both supplies start all their fans from cold.
-   Heating ends with a fault if board fan 1 or 3 falls below 6000 rpm. The firmware cannot see the middle one, the heatsink fan or the coil fan stop: the 80 °C heatsink limit and the coil's
+   Heating ends with a fault if board fan 1 or 3 falls below 6000 rpm. The firmware cannot see the middle one, the heatsink fan or the coil fan stop: the 77 °C heatsink limit and the coil's
    temperature limit cover the last two; look at the middle one yourself. The calculation: `../enclosure/layout.py`, part 7.
 6. **15 V from a plug-in adapter after the stop switch, not from the power board.** This removes a mains lead, the supply under the cover,
    and the bench supply for the controller after the first power-up. One switch
@@ -68,7 +68,7 @@ The box, glass, spacings and airflow are in [`../enclosure`](../enclosure/README
 - The J14 to J16 cable is low voltage and ends in the mains corner: clip it along the board's rear edge under the lining, never over the shield: the coil's field is there.
 - Coil and sensor leads leave the coil on opposite sides. The sensor leads go from the eye over the shield to its right-hand edge, twisted, then down to the controller. Never through the shield above the power board.
 - Earth: one stud on a bracket at the rear, beside the mains inlet; the base is plastic. The shield has its own wire to it. The cord's earth, J6, J17 and the heatsink go there, each on its own wire. Nothing on the mains side is ever tied to it.
-- The adapter's jack is in the right-hand wall, away from the mains side. The panel stands on 30 mm supports, because its J7 plug is underneath.
+- The adapter's jack is in the right-hand wall, away from the mains side. The panel and knob tab hang from the top on 30 mm supports, because the J7 plug is underneath, and lift off with it.
 
 ## Mains path (only after the qualified review)
 

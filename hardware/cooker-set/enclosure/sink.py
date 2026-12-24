@@ -22,9 +22,12 @@ def h_channel(q):
     v = q / A_FREE; re = v * DH / NU
     gz = re * PR * DH / 0.133
     lam = 7.54 + 0.03 * gz / (1 + 0.016 * gz ** (2 / 3))          # developing laminar, parallel plates
-    f = (0.79 * math.log(max(re, 3000)) - 1.64) ** -2
-    tur = (f / 8 * (re - 1000) * PR / (1 + 12.7 * math.sqrt(f / 8) * (PR ** (2 / 3) - 1))) * (1 + (DH / 0.133) ** (2 / 3)) if re > 3000 else 0
-    return max(lam, tur) * KA / DH, v, re
+    def gni(r):
+        f = (0.79 * math.log(r) - 1.64) ** -2
+        return f / 8 * (r - 1000) * PR / (1 + 12.7 * math.sqrt(f / 8) * (PR ** (2 / 3) - 1)) * (1 + (DH / 0.133) ** (2 / 3))
+    w = min(max((re - 2300) / 1700, 0), 1)                        # between laminar and turbulent: a straight blend from Re 2300 to 4000, no jump
+    nu = lam if w == 0 else (1 - w) * lam + w * max(lam, gni(max(re, 4000)))
+    return nu * KA / DH, v, re
 
 def solve(q, t_in=40.0, plate=False, uneven=1.0, src_scale=1.0, verbose=True):
     h, v, re = h_channel(q)
@@ -117,4 +120,6 @@ if __name__ == "__main__":
                 out, ntc, mean = solve(q, plate=plate or False, uneven=0.8)
                 R[name[:2], plate, grille] = (q / CFM, (max(out.values()) - 40) / 88.35, max(out.values()) - ntc)
     a, b = R["80", 0.006, 0.65], R["80", 0.006, 0.45]
-    print(f"\ncfm = {a[0]:.0f}\nrth = {a[1]:.3f}\nrth_closed = {b[1]:.3f}\nntc_below = {b[2]:.1f}")
+    print("80 mm, +6 mm plate, grille 65 % open, a tenth less air")
+    weak, *_ = solve(0.9 * a[0] * CFM, plate=0.006, uneven=0.8)
+    print(f"\ncfm = {a[0]:.0f}\nrth = {a[1]:.3f}\nrth_closed = {b[1]:.3f}\nrth_weak = {(max(weak.values()) - 40) / 88.35:.3f}\nntc_below = {b[2]:.1f}")

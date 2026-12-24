@@ -72,7 +72,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 
 | # | Item |
 |---|---|
-| F1 | Done: `TEMPER_BENCH_COOKER`. Pan 130 °C as read, target 100 °C, coil 105 or 130 °C, heatsink 80 °C, fans at full speed. Model-tested only |
+| F1 | Done: `TEMPER_BENCH_COOKER`. Pan 130 °C as read, target 100 °C, coil 105 or 130 °C, heatsink 77 °C, fans at full speed. Model-tested only |
 | F2 | Done for board fans 1 and 3: a stopped fan cuts power. Not seen: the middle one (the other two suffice on paper), the heatsink and coil fans (their temperature limits stop heating), and any fan that only slows down (fans 1 and 3 fault below 6000 rpm of 9000) |
 | F3 | Trial changes for U18 to U25 are not merged |
 | F4 | Aluminium and copper pans: no detection at START. About 160 A if the hardware trip fails (`tank/tank_verify.txt`): the transistors would be lost. Never use one |
@@ -92,12 +92,13 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | H14 | Current on the cord while the loop hunts. H1 allows 15.0 A; the model holds 14.6 A but peaks near 15.3 A for moments, and on odd pans up to 15.4 A on the board alone. The breaker does not mind; the requirement as written does. Measure, then lower the set point if needed |
 | H15 | Insulation from the power board to the shield, with the lining in: test voltage to be set by the reviewer |
 | H16 | Cold start of the fans: three on J10 and two on J15 may draw several times their running current. Both supplies are 3 A parts and the adapter 4 A |
+| H18 | The coil's stray field through the shield's opening: up to 1.8 mT at the power board with no pan, about 45 mV in each cm2 of loop. Look at the current and voltage readings with the coil in place and again with it moved away |
 | H17 | How open the printed louvres really are, and whether a flap closes on a stopped board fan |
 | H13 | Line noise in the current reading: up to 2 % per half cycle trips no extra pans on s59 in the model (`tank/noise_check.txt`) |
 | H4 | That the speeds of board fans 1 and 3 read correctly, and Sunon's PWM input at the controller's levels: its data sheet was not read |
-| H5 | Heatsink and air temperature under the closed cover with all fans on. About 0.40 °C/W estimated with the fins along the air, 0.45 at most at 28 A |
+| H5 | Heatsink and air temperature under the closed cover with all fans on. About 0.38 °C/W estimated with the fins along the air, 0.44 at most at 28 A |
 | H9 | A coil sensor that has come off the winding reads cool and never trips. Tie it down mechanically, and keep the separate thermocouple on the coil |
-| H10 | The fan controller does not ease power before the 80 °C heatsink stop (its set point is 88.6 °C). A stop there is a nuisance, not a danger |
+| H10 | The fan controller does not ease power before the 77 °C heatsink stop (its set point is 88.6 °C). A stop there is a nuisance, not a danger |
 | H11 | How close the current-direction detector is to a false trip near zero tank current: look at it in BENCH-S57 F |
 | H7 | After 30 minutes off, the first START writes to flash, which may stall the bus readings long enough to trip. A second try would work. Look for it |
 | H8 | How often the armed cooker trips while idle on a line dip or missed reading; it then needs the switch off and on |

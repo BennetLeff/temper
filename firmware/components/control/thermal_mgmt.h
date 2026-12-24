@@ -304,10 +304,11 @@ float blower_tach_update(blower_tach_t *t, bool count_ok, uint16_t count, uint32
 /* ---------------------------------------------------------------- blower stall (L3, C28) */
 #if CONFIG_TEMPER_BENCH_COOKER
 #define BLOWER_STALL_RPM         6000.0f /* its 9000 rpm board fan, always at full speed */
+#define BLOWER_STALL_TIME_MS     5000u   /* it must reach 6000 rpm from rest before arming calls it stopped */
 #else
 #define BLOWER_STALL_RPM         300.0f /* PROVISIONAL: below this while driven = stalled */
-#endif
 #define BLOWER_STALL_TIME_MS      1000u /* R32 / C28: > 1 s */
+#endif
 #define BLOWER_STALL_POWER_CAP_PCT  10u /* "derate tank power at once"; 10 % per power-stage h10-stall study (25 % left U42 2.6 K over at h 10) */
 #define BLOWER_STALL_RISE_K        2.0f /* PROVISIONAL: "stop if the sink or coil keeps rising" */
 

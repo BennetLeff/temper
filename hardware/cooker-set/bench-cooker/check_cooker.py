@@ -39,7 +39,7 @@ FAR = {("controller", "J1"): (160, 141 + 119), ("controller", "J2"): (78, -8), (
        ("controller", "J14"): ("power", "J16"), ("power", "J16"): ("controller", "J14"), ("controller", "J10"): (-49, 112), ("power", "J3"): (300, 146),   # by way of the heatsink
        ("power", "J6"): STUD, ("power", "J17"): STUD, ("power", "J1"): (300, -37), ("controller", "J4"): ("power", "J4"), ("controller", "J7"): ("panel", "J7"),
        ("panel", "J8"): ("tab", "J9")}
-COIL_LEADS = {"J2": 270.0, "J5": 250.0}        # developed lengths, ../enclosure/layout.py section 6
+COIL_LEADS = {"J2": 310.0, "J5": 290.0}        # developed lengths, ../enclosure/layout.py section 6
 
 # ---- wiring against the boards
 parts = {}

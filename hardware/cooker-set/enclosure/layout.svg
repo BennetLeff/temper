@@ -16,9 +16,10 @@
 <rect x="206.0" y="38.0" width="64.0" height="32.0" fill="#cfe3f3" stroke="#357"/><text x="211" y="53">knob tab</text>
 <rect x="22.0" y="-7.0" width="170.0" height="81.0" fill="#cfe3f3" stroke="#357" fill-opacity="0.55"/><text x="27" y="8">panel</text>
 <rect x="-5.0" y="-306.0" width="293.0" height="294.0" fill="none" stroke="#393" stroke-width="2" stroke-dasharray="10 4"/>
-<rect x="-37.0" y="-124.0" width="40.0" height="153.0" fill="none" stroke="#393" stroke-width="0.5" stroke-dasharray="3 2"/>
-<rect x="-5.0" y="-135.0" width="19.0" height="123.0" fill="none" stroke="#393" stroke-width="0.5" stroke-dasharray="3 2"/>
+<rect x="-37.0" y="-124.0" width="43.5" height="153.0" fill="none" stroke="#393" stroke-width="0.5" stroke-dasharray="3 2"/>
+<rect x="-5.0" y="-135.0" width="22.5" height="123.0" fill="none" stroke="#393" stroke-width="0.5" stroke-dasharray="3 2"/>
 <rect x="-5.0" y="-306.0" width="11.0" height="44.0" fill="none" stroke="#393" stroke-width="0.5" stroke-dasharray="3 2"/>
+<rect x="-37.0" y="-311.0" width="34.0" height="37.0" fill="none" stroke="#393" stroke-width="0.5" stroke-dasharray="3 2"/>
 <rect x="-37.0" y="-311.0" width="326.0" height="340.0" fill="none" stroke="#393" stroke-width="0.7"/>
 <circle cx="252" cy="-272" r="25" fill="none" stroke="#393"/>
 <rect x="-67.0" y="-312.0" width="60.0" height="34.0" fill="#f8d3c8" stroke="#a33"/><text x="-62" y="-297">inlet</text>

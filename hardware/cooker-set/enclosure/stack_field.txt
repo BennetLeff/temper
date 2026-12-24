@@ -13,6 +13,7 @@ Coil in 28 A rms. sheet gap mm, metal ring at mm (0 none), pan, kHz, sheet radiu
  21    0 cast iron 220 60 175 |  46.6 |   2.0 |   0.0 | 0.02 | 0.09 | 0.07
  21    0 no pan        40 146 |  85.4 |  11.4 |   0.0 | 0.16 | 0.29 | 0.48
  21    0 cast iron 220 40 146 |  50.8 |   2.2 |   0.0 | 0.05 | 0.09 | 0.17
+200    0 no pan        40 175 |  89.9 |   0.0 |   0.0 | 1.79 | 0.32 | 0.51
 
 sheet_gap = 21
 ring_r = 145
@@ -26,3 +27,5 @@ mT_knob = 0.34
 small_r = 146
 L_small = 85.4
 W_small = 11.4
+mT_open = 1.79
+L_open = 89.9

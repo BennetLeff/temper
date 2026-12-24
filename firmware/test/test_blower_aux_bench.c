@@ -16,6 +16,7 @@ int main(void)
     assert(worst > 0.26f + 37.4f / 0.9f / (0.875f * 0.67f * 108.0f) && worst < 1.03f);
     /* The board fans turn at 9000 rpm: one that drops below two thirds of that counts as stopped, on both speed inputs. */
     assert(BLOWER_STALL_RPM == 6000.0f && 7864320u / BOARD_FAN_COUNT_MAX >= 6000u && 7864320u / 9000u < BOARD_FAN_COUNT_MAX);
+    assert(BLOWER_STALL_TIME_MS == 5000u); /* time to reach 6000 rpm from rest before the self-test calls it stopped */
     printf("bench cooker inlet allowance: %.3f A\n", (double)worst);
     return 0;
 }

@@ -14,7 +14,7 @@
 #if CONFIG_TEMPER_BENCH_COOKER
 #define COOK_MAX_TARGET_C        100.0f    /* the sensor reads low: 100 C there still boils water, and holds a dry pan */
 #define COOK_PAN_CAP_C           130.0f    /* as read, on the pan sensor and the rim bead */
-#define COOK_SINK_TRIP_C          80.0f    /* below the 86 C hold of the thermal cutoff */
+#define COOK_SINK_TRIP_C          77.0f    /* read about 5 C low: the hottest device face is then at 82 C, its transistor at 125 C */
 #define COOK_COIL_TRIP_C         ((float)CONFIG_TEMPER_BENCH_COIL_MAX_C)
 #define COOK_MAX_PREHEAT_MS      (45u * 60u * 1000u) /* 2 kg of water at 650 W takes about 25 min in the model */
 #define COOK_FULL_BLOWER         1

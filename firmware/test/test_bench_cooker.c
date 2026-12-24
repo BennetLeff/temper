@@ -317,6 +317,7 @@ static void test_held_start_does_nothing(void)
 static void test_limits(void)
 {
     TEST_ASSERT_TRUE(COOK_MAX_TARGET_C <= MAX_TEMP && COOK_SINK_TRIP_C <= OVER_TEMP_THRESHOLD && COOK_PAN_CAP_C <= 250.0f);
+    TEST_ASSERT_TRUE(COOK_SINK_TRIP_C <= 77.0f); /* the sensor reads about 5 C below the hottest device face: ../enclosure/sink.txt */
     TEST_ASSERT_EQUAL_FLOAT(105.0f, COIL_FW_TRIP_C);
     TEST_ASSERT_EQUAL_INT(100, coil_tank_cap_pct(90.0f));
     TEST_ASSERT_EQUAL_INT(0, coil_tank_cap_pct(100.0f));

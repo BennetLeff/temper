@@ -17,11 +17,11 @@ All expected values are calculated. Write down what you measure. Nothing here is
    Put tape on the board beside the platter's arrow.
 6. **Inner section.** Turn the platter clockwise. Press the wire home beside each comb with the fork, never a fingernail. Tape every second spoke.
    Move the peg each time the arrow passes the tape. After 14 passes and about half a turn, every inner notch is full.
-7. **Cross over and finish.** Curve gently out from the last inner notch to the first outer one at the next spoke. Fill every outer notch: 21 passes and nearly a full turn. Leave **400 mm** of lead (290 needed).
+7. **Cross over and finish.** Curve gently out from the last inner notch to the first outer one at the next spoke. Fill every outer notch: 21 passes and nearly a full turn. Leave **400 mm** of lead (310 needed).
 8. **Measure on the jig**, at 10 to 100 kHz, tools and phone 300 mm away. Compare with the table.
 9. **Glue.** A dab of 200 °C silicone at every comb and along the first turn. No glue or tape in the spaces between spokes: air must pass there. Cure, remove all tape, lift the ring off, undo the screws, lift the coil out.
 10. **Leads.** Sleeve both (200 °C, rated 1.5 kV or more, at most 3.6 mm outside). Centre lead: back 30°, out over the inner turns, down in the gap. Outer lead: down just inside the rim.
-    Bends 12 mm or gentler. Cut to reach the terminals: about **250 mm** for the centre lead and 270 mm for the outer in the stacked box (`../enclosure/layout.py`, part 6); cut them only against the finished box. Strip in the solder pot, crimp M4 rings. Test the method on two 1 m scraps first: each at most 9.9 mΩ.
+    Bends 12 mm or gentler. Cut to reach the terminals: about **290 mm** for the centre lead and 310 mm for the outer in the stacked box (`../enclosure/layout.py`, part 6); cut them only against the finished box. Strip in the solder pot, crimp M4 rings. Test the method on two 1 m scraps first: each at most 9.9 mΩ.
 11. **Accept.** Coil on a cardboard box, 300 mm from metal, then with the pan on 4 mm glass held 13 mm above the underside of the bars.
 
 | Check | Expect | Accept |

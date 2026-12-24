@@ -19,7 +19,7 @@ C06,cooker,Thermal grease,Wakefield 120-SA,1,5.55,5.55,read,2026-10-18,DigiKey,
 C07,cooker,Thermal cutoff 110 C,Cantherm SDF DF110S,5,0.87,0.87,read,2026-10-18,DigiKey,One used; 10 A rating; feeds PS2 only
 C08,cooker,Heatsink sensor,Vishay NTCALUG01A104GA,2,2.19,2.85,read,2026-12-22,DigiKey; Mouser,Mouser price is for the suffix G; check before substituting
 C09,cooker,Polyimide tape,3M 5413,1,33.04,33.04,read,2026-10-18,DigiKey,
-C10,cooker,Shim stock; aluminium angle; M3 and M4 fasteners; nylon standoffs,bench-sink-r1 BOM 14 and 17-19,1,50,120,estimate,,McMaster class,all 13 board holes: nylon screws; washers; 10 mm standoffs; bar screws M4 x 30 with washers
+C10,cooker,Shim stock; aluminium angle; M3 and M4 fasteners; nylon standoffs,bench-sink-r1 BOM 14 and 17-19,1,50,120,estimate,,McMaster class,all 13 board holes: nylon screws; washers; 10 mm standoffs; bar screws M4 x 25 with washers (30 would bottom in the 6 mm plate)
 C11,cooker,Board fans 60 x 38 mm 12 V with a speed wire,Delta PFB0612EHE-F00,3,25.40,25.40,read,2026-12-23,https://www.digikey.com/en/products/detail/delta-electronics/PFB0612EHE-F00/5799813,50.4 CFM; 300 Pa; 0.63 A; 54 dBA. 1950 in stock. The maker's page prints 0.63 A but 18 W: confirm on its data sheet
 C12,cooker,Heatsink fan 80 x 38 mm 12 V,Delta FFB0812EHE-F00,1,15,35,estimate,,https://www.digikey.ca/en/products/detail/delta-electronics/FFB0812EHE-F00/1014389,80.2 CFM; 0.812 in H2O; 0.90 A; 52.5 dBA; from search listings. One seller prints 1.35 A. Price and stock not read
 C33,cooker,Coil fan 80 x 25 mm 12 V 4-wire,Sunon GF80251B1-000U-SC9,1,29.44,29.44,read,2026-12-23,https://www.digikey.com/en/products/detail/sunon-fans/GF80251B1-000U-SC9/5285613,60 CFM; 102 Pa; 0.33 A. The jet plate needs this pressure; the quieter Arctic P8 Max does not have it
@@ -75,14 +75,14 @@ E09,box,Hardwood trim about 10 x 45 mm; 2 m,,1,15,15,estimate,,,Lip round the gl
 E10,box,Polycarbonate sheet 24 x 24 x 3/16 in,U.S. Plastic 42234,2,44.33,44.33,estimate,,https://www.usplastic.com/catalog/item.aspx?itemid=42234,Price seen in a search result only. Page failed to load. Walls; partitions round the coil air space. Ask for the UL 94 rating
 E13,box,Mains inlet C20 with screw flange,IO Audio IO-C20SP-63,1,2.53,2.53,read,2026-12-23,https://www.digikey.com/en/products/detail/io-audio-technologies/IO-C20SP-63/21379590,16 A 250 V as listed; 33 in stock. Agency approval not read: the reviewer may want a Schurter part
 E14,box,Mains cord C19 to 5-15 plug 14 AWG 15 A,,1,20,20,estimate,,,
-E15,box,Printed parts: grilles and louvres at least 65 % open; heatsink fan hood; fan guides to the board edge; a flap for each board fan; collars; rail; jet-plate; seat-strip and panel supports; drill guides,own printer,1,15,15,estimate,,,Flame-retardant or PC filament for anything in the tall bay or hob; no PLA
+E15,box,Printed parts: grilles and louvres at least 65 % open; heatsink fan hood; fan guides to the board edge; a flap for each board fan; collars; rail; jet-plate; seat-strip and panel supports; four 100 mm props for the raised top; notch bushing and drain tube fitting; drill guides,own printer,1,15,15,estimate,,,Flame-retardant or PC filament for anything in the tall bay or hob; no PLA
 E16,box,"Nylon M3 screws and nuts, standoffs 10 and 15 mm; dowels; wood glue; brass wood screws",,1,30,30,estimate,,,No metal within 158 mm of the coil axis
 E17,box,Shield: 5052 aluminium 294 x 293 x 1.5 mm; one 110 x 115 opening; one 50 mm fan hole; two corners cut back; cut to order,,1,25,60,estimate,,,Drawing not made yet; an earth stud goes on it
 E18,box,Base: G10 367 x 399 x 3.2 mm with seven windows and G10 covers; cut to order,,1,70,160,estimate,,,Drawing not made yet. Nylon screws at the windows
-B01,box,Brass hexagon posts M4 8 mm across flats; about 45 mm; with M4 brass screws,,2,3,8,estimate,,,Cut so the top stands 3 mm above the lining. Measure J2 first
+B01,box,Brass hexagon posts M4 8 mm across flats; about 60 mm; with M4 brass screws,,2,3,8,estimate,,,Cut so the top stands 12.5 mm above the lining. Measure J2 first
 B02,box,In-line plugs for three sensor leads: 2-way x 2 and 4-way,JST SM class,1,8,20,estimate,,,Unplugged when the top comes off
 B03,box,Polycarbonate sheet 1.5 mm; 340 x 326; lining,,1,12,30,estimate,,,One piece. Ask for UL 94 rating and dielectric strength
-B04,box,G10 sheet 1.6 mm over the shield opening and under both leads,,1,8,20,estimate,,,178 x 155 with two post holes; silicone washer round each post
+B04,box,G10 sheet 1.6 mm over the shield opening and under both leads,,1,8,20,estimate,,,178 x 155 with two holes for the post blocks; edge and blocks sealed with silicone. Two G10 blocks 30 x 30 x 8 mm with a close hole: they hold the posts
 B05,box,Clear polycarbonate window for the display and silicone gasket,,1,5,15,estimate,,,Glued and sealed from below
 B06,box,Heatsink brackets,,2,8,40,estimate,,,Drawing not made; they carry the cut heatsink
 K05,cooker,Quick-connect terminals 6.35 mm insulated for 14 and 18 AWG,,1,8,15,estimate,,,Thermostats and mains inlet
