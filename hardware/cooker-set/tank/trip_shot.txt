@@ -11,7 +11,9 @@ the coil: 1.0 uH measured in place, never above 100 V
 
 At the limits (true bus 102 V, 0.9 uH in place, capacitors + 10 %): 483 A at most, rated 495
 Raised, for a quick board: shunt trip, 120 kohm from TP52 to TP5: trips at 185 A; at 100 V switch-off 222, 277, 364 A (least, expected, most)
+    at 65 V: 189, 224, 262 A
 Raised, for a quick board: coil trip, 2.0 ohm across R39: trips at 183 A; at 100 V switch-off 231, 276, 357 A (least, expected, most)
+    at 65 V: 196, 223, 260 A
 Shunt trip blinded by 10 kohm from TP52 to TP5: TP5 rests at 1.50 V and would need 1204 A to trip
 R39 reads 15.0 mV per amp through a 0.3 us filter: work back with i = (v + 0.3 us x dv/dt) / 15.0 mV; with 2.0 ohm across it, 0.12 us and 6.0 mV
 PASS

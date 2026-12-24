@@ -70,6 +70,8 @@ if cap > PULSE:
 for n, lv in (("shunt trip, 120 kohm from TP52 to TP5", SHUNT_UP), ("coil trip, 2.0 ohm across R39", CT_UP)):
     a = [shot(100, 1.1e-6, C / CTOL, lv[0], DELAY[0]), shot(100, 1e-6, C, lv[1], DELAY[1]), shot(100, 0.9e-6, C * CTOL, lv[2], DELAY[2])]
     print(f"Raised, for a quick board: {n}: trips at {lv[1]:.0f} A; at 100 V switch-off {', '.join(f'{q[0]:.0f}' if q[1] else 'no trip' for q in a)} A (least, expected, most)")
+    b = [shot(65, 1.1e-6, C / CTOL, lv[0], DELAY[0]), shot(65, 1e-6, C, lv[1], DELAY[1]), shot(65, 0.9e-6, C * CTOL, lv[2], DELAY[2])]
+    print(f"    at 65 V: {', '.join(f'{q[0]:.0f}' if q[1] else 'no trip' for q in b)} A")
     if not all(q[1] for q in a) or a[0][0] < GOAL:
         bad.append(f"raised {n}: does not reach {GOAL:.0f} A")
 rise = [1.4286 * 4286 / (4286 + 1e4), 1e4 / 14286]          # 10 kohm from TP52 (2.5 V) to TP5
