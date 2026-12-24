@@ -68,8 +68,8 @@ for t in (s["ts"], SINK_LIMIT):
     j, f = t + rise + diode, fet + t - s["ts"]
     need(j <= 135, f"heatsink {t:.1f} C: BR1 junction {j:.0f} C (part limit {P.TJ_MAX_BR1:.0f}, 135 accepted here), "
                    f"hottest transistor {f:.0f} C (limit {P.TJ_MAX_FET:.0f})")
-print(f"Plate {PLATE_X[1] - PLATE_X[0]:.1f} x {PLATE_Z[1] - PLATE_Z[0]:.0f} x {PLATE_T:.0f} mm, lower edge {PLATE_Z[0]:.0f} mm above the board. Two countersunk M3 screws into the heatsink, heads flush,")
-print(f"at x 19 and 59, 28.5 mm above the board: they hold the plate and earth it. Bar spacers {P.SPACER_L + PLATE_T:.0f} mm; bar screws M4 x 30 with washers.")
+print(f"Plate {PLATE_X[1] - PLATE_X[0]:.1f} x {PLATE_Z[1] - PLATE_Z[0]:.0f} x {PLATE_T:.0f} mm, lower edge {PLATE_Z[0]:.0f} mm above the board. Two countersunk M2.5 screws into the heatsink, heads flush,")
+print(f"at x 19 and 59, 28 mm above the board: they hold the plate and earth it. Bar spacers {P.SPACER_L + PLATE_T:.0f} mm; bar screws M4 x 30 with washers.")
 print(f"If the measured gap is over {PUTTY_MAX:.0f} mm, put a 1.5 mm aluminium piece in it, with putty on both sides.")
 print("Assumes: the strip lies over the plate and down its right edge in one piece; putty covers all of BR1's back and both faces of the strip;")
 case = SINK_LIMIT + rise

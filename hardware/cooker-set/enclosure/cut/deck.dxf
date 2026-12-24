@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461399.027013889
+2461399.0347337965
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461399.027013889
+2461399.0347337965
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{7F89035B-3DAE-4F1E-B723-5841E9F0881A}
+{974C9E13-5183-4AA3-A080-C55524E5AAAD}
   9
 $VERSIONGUID
   2
-{44DF001E-FB22-42DD-A217-94261B49EF46}
+{33E10F43-0834-48C2-82BB-EE0399BE0E3C}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -4123,7 +4123,7 @@ AcDbText
  40
 5.0
   1
-Deck: 399.4 x 367.4, G11 (or FR5) 6.35 mm, cut edges sealed with epoxy. 1 off. mm. Seen from above, front at the left. Not released: first measure the glass and agree the total price.
+Deck: 399.4 x 367.4, G11 (or FR5) 6.35 mm, cut edges sealed with epoxy. 1 off. mm. Seen from above, front at the left. For quotation.
  11
 -82.7
  21
@@ -5345,7 +5345,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:38:54.205806+00:00
+1.4.5 @ 2026-12-24T06:50:01.408207+00:00
   0
 DICTIONARYVAR
   5
@@ -5357,7 +5357,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:38:54.207724+00:00
+1.4.5 @ 2026-12-24T06:50:01.410120+00:00
   0
 ENDSEC
   0

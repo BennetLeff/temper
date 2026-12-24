@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461399.027013889
+2461399.0347337965
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461399.027013889
+2461399.0347337965
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{BE46F2ED-EB0A-4602-AF0B-FAB295EB01C1}
+{7B9DC735-7A2C-4242-96AD-EEC6B1911755}
   9
 $VERSIONGUID
   2
-{4B70CD17-29F1-43FB-80E8-1D5367FB76EA}
+{1A55867F-8803-4F4A-81C5-0C7CAFB94A51}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -2143,7 +2143,7 @@ AcDbText
  40
 5.0
   1
-Mica sheet under the glass: 280.0 x 285.0, phlogopite mica 0.5 mm. 1 off. mm. Seen from above, front at the left. Not released: first measure the glass and agree the total price.
+Mica sheet under the glass: 280.0 x 285.0, phlogopite mica 0.5 mm. 1 off. mm. Seen from above, front at the left. For quotation.
  11
 -140.0
  21
@@ -3185,7 +3185,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:38:54.253517+00:00
+1.4.5 @ 2026-12-24T06:50:01.468578+00:00
   0
 DICTIONARYVAR
   5
@@ -3197,7 +3197,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:38:54.254020+00:00
+1.4.5 @ 2026-12-24T06:50:01.469091+00:00
   0
 ENDSEC
   0

@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461399.027013889
+2461399.0347337965
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461399.027013889
+2461399.0347337965
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{72D694B3-A50C-4BF4-9EDE-575D2F592ED3}
+{3A0E118D-5DD3-4E33-A5DA-63E052B64801}
   9
 $VERSIONGUID
   2
-{794A2274-AC16-4E3D-92E2-A46457680A2F}
+{BB98159C-55F9-4C7C-9FBD-1D55227A7799}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -4163,9 +4163,9 @@ CUT
 100
 AcDbCircle
  10
--20.0
+-1.5
  20
--198.5
+-197.5
  30
 0.0
  40
@@ -4249,7 +4249,7 @@ AcDbCircle
  30
 0.0
  40
-4.5
+6.0
   0
 CIRCLE
   5
@@ -4269,7 +4269,7 @@ AcDbCircle
  30
 0.0
  40
-4.5
+6.0
   0
 CIRCLE
   5
@@ -4411,7 +4411,7 @@ AcDbText
  40
 5.0
   1
-Lining: 340.0 x 326.0, polycarbonate 1.5 mm, UL 94 V-0 or V-2. 1 off. mm. Seen from above, front at the left. Not released: first measure the glass and agree the total price.
+Lining: 340.0 x 326.0, polycarbonate 1.5 mm, UL 94 V-0 or V-2. 1 off. mm. Seen from above, front at the left. For quotation.
  11
 -29.0
  21
@@ -4501,7 +4501,7 @@ AcDbText
  40
 5.0
   1
-2 of 9.0 mm: brass posts
+2 of 12.0 mm: brass posts
  11
 -29.0
  21
@@ -5603,7 +5603,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:38:54.124993+00:00
+1.4.5 @ 2026-12-24T06:50:01.325396+00:00
   0
 DICTIONARYVAR
   5
@@ -5615,7 +5615,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:38:54.127574+00:00
+1.4.5 @ 2026-12-24T06:50:01.327970+00:00
   0
 ENDSEC
   0

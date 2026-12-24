@@ -1,0 +1,36 @@
+# Glass-epoxy parts: a composites shop with a router
+
+**Ready to ask for a price. Release the deck and seat strips only after the glass is measured.** Nothing here has been sent, uploaded or bought.
+
+| File | How many | Sheet, mm |
+|---|---|---|
+| `base.dxf` | 1 | G10/FR4 3.2 |
+| `jet_plate.dxf` | 1 | G10/FR4 3.2 |
+| `seat_front.dxf` | 1 | G10/FR4 3.2 |
+| `seat_rear.dxf` | 1 | G10/FR4 3.2 |
+| `seat_left.dxf` | 1 | G10/FR4 3.2 |
+| `seat_right.dxf` | 1 | G10/FR4 3.2 |
+| `cover.dxf` | 1 | G10/FR4 1.6 |
+| `window_cover_1.dxf` | 1 | G10/FR4 1.6 |
+| `window_cover_2.dxf` | 1 | G10/FR4 1.6 |
+| `window_cover_3.dxf` | 1 | G10/FR4 1.6 |
+| `window_cover_4.dxf` | 1 | G10/FR4 1.6 |
+| `window_cover_5.dxf` | 1 | G10/FR4 1.6 |
+| `window_cover_6.dxf` | 1 | G10/FR4 1.6 |
+| `window_cover_7.dxf` | 1 | G10/FR4 1.6 |
+| `post_block.dxf` | 2 | G10/FR4 8 |
+| `deck.step`, `deck.dxf`, `deck.pdf` | 1 | **G11 or FR5, 6.35** |
+| `former_g11.step` | 2, one spare | **G11, 10.0** |
+
+- Drawings are 1:1 in millimetres, seen from above. Layer CUT is cut; NOTE is not. In `deck.dxf` the POCKET layers are milled to the depth in their name and the TAP layers are blind holes; the STEP file governs.
+- `jet_plate`: 111 holes of 3.0 mm. They must be round and clean, or the coil runs hotter.
+- `deck`: the pocket over the knob's sensor leaves 2.0 mm. Keep that within 0.1 mm.
+- **Ask for the material's data sheet:** the deck and former need 155 °C or more in continuous use. One listing of G-11 said 140.
+- Outline tolerance 0.2 mm. Seal the deck's cut edges with epoxy.
+- **Hold back `deck` and the four `seat` strips** until the glass is here: 0.5 mm of glass size moves the opening.
+
+## Request to paste
+
+> Please quote the attached parts in NEMA G10/FR4 (base, jet_plate, seat strips, covers, post_block) and G11 or FR5 (deck 6.35 mm, former 10 mm), quantities as listed. Please send the data sheet of the G11 or FR5 you would use, with its continuous temperature and UL listing. The deck has a pocket that leaves 2.0 +0/-0.1 mm and blind tapped holes. Tell us if you prefer other sheet thicknesses.
+
+Our own guess before any quote: $348 to 690 (`../../bench-cooker/parts.csv`: E03, E06, E18, B04).

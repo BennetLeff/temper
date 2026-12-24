@@ -41,7 +41,7 @@ SHIELD = (12, 306, -5, 288, 63.5, 65)      # 1.5 mm aluminium, earthed; cut back
 LINING = (-29, 311, -37, 289, 62, 63.5)    # 1.5 mm polycarbonate under it, one piece: insulation and the board's roof
 SLOT = (148, 258, 83, 198)                 # one opening in the metal over J2 and J5: in separate holes the metal between would heat up
 PILLARS = {"J2": (174, 171.2), "J5": (232, 109)}     # brass posts carry both terminals up through the lining
-PILLAR_R, HOLE_R = 4.0, 4.5                # 8 mm hexagon across flats is 9.2 across corners: turned round where it passes the lining
+PILLAR_R, HOLE_R = 4.0, 6.0                # round 8 mm brass rod, two flats filed near its top; the tray lifts off over it
 NOTCH = (-29, 124, -37, 6.5)               # cut out of the lining for the heatsink, no more
 SNOTCH = (12, 135, -5, 17.5)                # cut out of the metal: it stands 11 back from the lining's edge there
 INOTCH = (250, 306, -5, 6)                 # and at the mains inlet
@@ -55,7 +55,7 @@ COLLAR, HUB = 10.0, 19.0                   # collar round the hole keeps a spill
 BOX = {                                    # class: tank, mains, selv, earth
     "power board": ("tank", (0, 290, 0, 190, 10, 57)),
     "board back": ("mains", (130, 290, -36.5, 0, 10, 45)),
-    "heatsink": ("earth", (-12, 121, -64, 1.6, 16, 93)),
+    "heatsink": ("earth", (-12, 121, -66.1, 1.6, 16, 93)),
     "board fan 1": ("selv", (-68, -30, 20, 80, 1.5, 61.5)),
     "board fan 2": ("selv", (-68, -30, 82, 142, 1.5, 61.5)),
     "board fan 3": ("selv", (-68, -30, 144, 204, 1.5, 61.5)),
@@ -70,18 +70,19 @@ DECK_Z, DECK_T = GLASS_Z - 1.6, 6.35       # the deck lies on the walls; the sea
 IN = (-78, 312, -68, 290, 0, DECK_Z)       # inside of the walls, up to the deck
 BASE, FEET, RAIL = 3.2, 8.0, 7.0           # G10 base: no metal under the live board; rail on the three sides with grilles, 3 on the right
 LOW = (25, 7.5, 32)                         # power board in front of x 25 and beyond y 7.5, where the transistors end: nothing taller than z 32 (film capacitor C41, taken as 20 tall)
+RECESS = 1.5                               # cut into the left wall, inside, beside the heatsink
 WALL = 4.7                                 # polycarbonate
 GAP, ROOF = 0.010, 0.050                   # m: under the board; from the board to its roof
 PLENUM = PLATE - 3.2 - SHIELD[5]           # air space between shield and jet plate
 SILL, OUTLET = 1.7, 10.3                                 # the coil's air outlet starts this far above the jet plate: a spill stops there
 THERMO = {                                 # Cantherm F20A: 17.8 x 9.2 x 5.4, screwed down by its tab
-    "heatsink thermostat": (-10, 8, 1.6, 7, 47, 56.2),       # on the heatsink's plate, above the transistors
+    "heatsink thermostat": (-10, 8, -0.4, 5, 47, 56.2),       # on the heatsink's plate, above the transistors
     "coil air thermostat": (266, 283.8, 40, 49.2, PLATE, PLATE + 5.4),  # on the jet plate, in the air on its way out
 }
-CUTOFF = (88.7, 99.7, 1.6, 7, 49.6, 53.6)  # one-shot cutoff above BR1, where bench-sink-r1 puts it (its z 40 is 51.6 here); its metal is LIVE: two layers of polyimide tape and a cushioned clamp
+CUTOFF = (88.7, 99.7, -0.4, 5, 49.6, 53.6)  # one-shot cutoff above BR1, where bench-sink-r1 puts it (its z 40 is 51.6 here); its metal is LIVE: two layers of polyimide tape and a cushioned clamp
 STACK = {"H1": (283.5, 181.5), "H2": (217.5, -32.0), "H3": (6.0, 180.0), "H5": (24.0, 74.0), "H6": (88.0, 100.0), "H9": (142.0, 4.0), "H13": (285.0, 141.0)}   # nylon M3 stacks up through the power board's own holes carry the tray
-POSTS = {"P1": (-20, 30), "P2": (-20, 198.5), "P3": (110, 198.5), "P4": (300, 40), "P5": (205, 270)}      # nylon M4 posts from the base do the rest
-SINK_FEET = [(5, -18), (5, -52), (104, -18), (104, -52)]                                # four M4 screws up through the base into the heatsink's lowest fin; 8 mm holes let it float while it is clamped
+POSTS = {"P1": (-20, 30), "P2": (-1.5, 197.5), "P3": (110, 198.5), "P4": (300, 40), "P5": (205, 270)}      # nylon M4 posts from the base do the rest
+SINK_FEET = [(5, -20), (5, -53), (104, -20), (104, -53)]                                # four M4 screws up through the base into the heatsink's lowest fin; 8 mm holes let it float while it is clamped
 STUD = (301, 60)                           # the shield's earth stud, off the end of the power board
 OPENS = {"heatsink thermostat": 85.0, "coil air thermostat": 90.0}   # C, each +-5; the cutoff 105 to 110, not above 86 in use
 INLET = (266, 312, -67, -7, 67, 95)        # mains inlet in the rear wall, left corner, above the board outlet; its drawing: 31.8 long, 24 of it inside the wall; 22 more for plugs and the bend of the wires
@@ -135,6 +136,7 @@ hits = [f"{a} / {b}" for i, a in enumerate(names) for b in names[i + 1:]
         if gap(BOX[a][1], BOX[b][1]) == 0 and {a, b} not in ({"heatsink", "power board"}, {"board back", "power board"})]
 check(not hits, "no two parts overlap" + ("" if not hits else ": " + ", ".join(hits)))
 side = {n: min(b[0] - IN[0], IN[1] - b[1], b[2] - IN[2], IN[3] - b[3]) for n, (_, b) in BOX.items()}
+side["heatsink"] += RECESS                                            # its fins stand opposite a shallow recess in the wall
 check(min(side.values()) >= 3, f"all parts inside the walls; least side room {min(side.values()):.0f} ({min(side, key=side.get)})")
 hit = [n for n, (_, b) in BOX.items() if n not in ("heatsink", "heatsink fan") and gap(b, LINING) == 0]   # both are notched for these two
 check(not hit, "no part cuts the shield or its lining" + "".join(": " + n for n in hit))
@@ -445,7 +447,7 @@ for n, (x, y) in POSTS.items():
     check(near[0] >= 1.5, f"{n}: {near[0]:.1f} from the {near[1]}")
 hb = BOX["heatsink"][1]
 least = min(math.hypot(*[max(b[0] - x, 0, x - b[1]), max(b[2] - y, 0, y - b[3])][:2]) - 6 for n, (c, b) in BOX.items() if c in NEED for x, y in SINK_FEET)
-check(all(hb[0] + 10 <= x <= hb[1] - 10 and hb[2] + 8 <= y <= hb[3] - 6 - 5.6 - 6 for x, y in SINK_FEET) and least >= NEED["mains"], f"heatsink's four screws meet its lowest fin; their washers, earthed, are {least:.0f} from the live boards, need {NEED['mains']:.0f}")
+check(all(hb[0] + 10 <= x <= hb[1] - 10 and hb[2] + 8 <= y <= hb[3] - 2 - 6 - 5.6 - 6 for x, y in SINK_FEET) and least >= NEED["mains"], f"heatsink's four screws meet its lowest fin; their washers, earthed, are {least:.0f} from the live boards, need {NEED['mains']:.0f}")
 check(7.9 - 2.0 >= 3.2 + 0.8 + 1, "an M4 nut and washer fit between the lowest two fins (5.9)")
 inside = lambda q, b, m: b[0] + m <= q[0] <= b[1] - m and b[2] + m <= q[1] <= b[3] - m
 cut = lambda q, b, m: gap((q[0], q[0], q[1], q[1], 0, 0), (*b[:4], 0, 0)) < m
@@ -490,9 +492,9 @@ air = ROOM + 5 + winding(q, COIL_W, 1.0)[1]
 check(air + 10 <= lo, f"coil air thermostat: {air:.0f} C there at 28 A, opens at {lo:.0f} to {hi:.0f}")
 print(f"  -- at 28 A in a {ROOM:.0f} C room it opens once the coil's air falls to {(air - ROOM - 5) / (hi - ROOM - 5) * 100:.0f} to {(air - ROOM - 5) / (lo - ROOM - 5) * 100:.0f} % of its flow. With no flow at all it is slow: the coil's own sensor is the first guard")
 
-COLD = 50 * 0.75 * 0.65                                               # SL10 50002 at its low tolerance; 0.65 for a 40 C start is an estimate, its curve was not read
-surge = 132 * math.sqrt(2) / (COLD + 163 / 20)                        # MPM-20: 20 A at 115 V from cold, so about 8 ohm of its own
-check(surge <= 6.3, f"24 V supply's surge through the thermostats with the 50 ohm limiter: {surge:.1f} A, they allow 6.3; without it over 20")
+COLD = 33 * 0.95                                                      # plain wirewound resistor, 5 %: the same hot or cold (a thermistor was here; warm, it let 7 to 9 A through)
+surge = 132 * math.sqrt(2) / COLD                                     # nothing counted for the supply's own limiter
+check(surge <= 6.3, f"24 V supply's surge through the thermostats with the 33 ohm resistor: {surge:.1f} A at most, they allow 6.3; without it over 20")
 
 # ---------------------------------------------------------------- drawings
 def rect(b, style, label="", flip=None, at=(5, 15)):
@@ -590,7 +592,7 @@ t.append(f'<text x="{JET[0] + 5}" y="{JET[2] + 8}">Jet plate {JET[1] - JET[0]:.0
 t.append(f'<text x="{JET[0] + 5}" y="{JET[3] - 10}">Red: 12 mm lead holes. Blue: 12 mm sensor lead hole, four 3.4 mm lug holes (nylon screws).</text><text x="{JET[0] + 5}" y="{JET[3] - 4}">Seal lead and sensor holes with silicone. Grey: spokes; match them to the real former.</text></svg>')
 open(os.path.join(HERE, "jet_plate.svg"), "w").write("\n".join(t) + "\n")
 FRAME = dict(DECK_Z=DECK_Z, DECK_T=DECK_T, PLATE=PLATE, GLASS=(GLASS_X, GLASS_Y, GLASS_T, GLASS_Z), SEAT=(SEAT_IN, SEAT, strip_z, STRIP), RAIL=RAIL, INLET=INLET, GRILLES=GRILLES, BOX={n: b for n, (_, b) in BOX.items()}, POST_UP=POST_UP, BLOCK=BLOCK, COLLAR=COLLAR,
-             AXIS=(AX, AY), IN=IN, WALL=WALL, BASE=BASE, SHIELD=SHIELD, LINING=LINING, SLOT=SLOT, NOTCH=NOTCH, SNOTCH=SNOTCH, INOTCH=INOTCH, LNOTCH=LNOTCH, HNOTCH=HNOTCH, CORNERS=CORNERS, PILLARS=PILLARS, HOLE_R=HOLE_R, FAN_HOLE=FAN_HOLE,
+             AXIS=(AX, AY), IN=IN, WALL=WALL, BASE=BASE, RECESS=RECESS, SHIELD=SHIELD, LINING=LINING, SLOT=SLOT, NOTCH=NOTCH, SNOTCH=SNOTCH, INOTCH=INOTCH, LNOTCH=LNOTCH, HNOTCH=HNOTCH, CORNERS=CORNERS, PILLARS=PILLARS, HOLE_R=HOLE_R, FAN_HOLE=FAN_HOLE,
              HOLE_FLAT=HOLE_FLAT, COVER=COVER, JET=JET, STACK=STACK, POSTS=POSTS, ONMETAL=sorted(ONMETAL), STUD=STUD, SINK_FEET=SINK_FEET, THERMO=THERMO, CUTOFF=CUTOFF, HEATSINK=BOX["heatsink"][1], COIL_FAN=BOX["coil fan"][1],
              jet=dict(d=HD, holes=[turn(*q) for q in holes], leads=[turn(*q) for q in LEAD_HOLES], lugs=[turn(127 * math.cos(math.radians(a)), 127 * math.sin(math.radians(a))) for a in (45, 135, 225, 315)]),
              board_holes={f.GetReference(): (f.GetPosition().x / 1e6, f.GetPosition().y / 1e6) for f in pb.GetFootprints() if re.fullmatch(r"H\d+", f.GetReference())})

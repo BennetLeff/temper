@@ -11,7 +11,7 @@
 <rect x="20.0" y="30.0" width="60.0" height="38.0" fill="#cfe3f3" stroke="#357"/><text x="23" y="64">board fan 1</text>
 <rect x="82.0" y="30.0" width="60.0" height="38.0" fill="#cfe3f3" stroke="#357"/><text x="85" y="64">board fan 2</text>
 <rect x="144.0" y="30.0" width="60.0" height="38.0" fill="#cfe3f3" stroke="#357"/><text x="147" y="64">board fan 3</text>
-<rect x="-64.0" y="-121.0" width="65.6" height="133.0" fill="#d8e8d0" stroke="#475"/><text x="-56" y="-61">heatsink</text>
+<rect x="-66.1" y="-121.0" width="67.7" height="133.0" fill="#d8e8d0" stroke="#475"/><text x="-58.099999999999994" y="-61">heatsink</text>
 <rect x="-62.0" y="30.0" width="80.0" height="38.0" fill="#cfe3f3" stroke="#357"/><text x="-59" y="64">heatsink fan</text>
 <rect x="22.0" y="-7.0" width="170.0" height="81.0" fill="#cfe3f3" stroke="#357" fill-opacity="0.55"/><text x="27" y="8">panel</text>
 <rect x="206.0" y="30.0" width="64.0" height="32.0" fill="#cfe3f3" stroke="#357"/><text x="211" y="45">knob tab</text>
@@ -31,9 +31,9 @@
 <text x="101.0" y="-110.0">coil 239</text><text x="101.0" y="-98.0">glass 279 x 274</text>
 <circle cx="150.0" cy="-278.5" r="3" fill="#c00"/>
 <circle cx="150.0" cy="-247.5" r="3" fill="#c00"/>
-<rect x="1.6" y="-8.0" width="5.4" height="18.0" fill="#ffd400" stroke="#640"/>
+<rect x="-0.4" y="-8.0" width="5.4" height="18.0" fill="#ffd400" stroke="#640"/>
 <rect x="40.0" y="-283.8" width="9.2" height="17.8" fill="#ffd400" stroke="#640"/>
-<rect x="1.6" y="-99.7" width="5.4" height="11.0" fill="#ffd400" stroke="#640"/>
+<rect x="-0.4" y="-99.7" width="5.4" height="11.0" fill="#ffd400" stroke="#640"/>
 <line x1="-22" y1="96.7" x2="-22" y2="74.7" stroke="#08a" stroke-width="3"/><circle cx="-22" cy="74.7" r="4" fill="#08a"/><text x="-14" y="94.7" fill="#068">in</text>
 <line x1="112" y1="96.7" x2="112" y2="74.7" stroke="#08a" stroke-width="3"/><circle cx="112" cy="74.7" r="4" fill="#08a"/><text x="120" y="94.7" fill="#068">in</text>
 <line x1="60" y1="-308.7" x2="60" y2="-330.7" stroke="#08a" stroke-width="3"/><circle cx="60" cy="-330.7" r="4" fill="#08a"/><text x="68" y="-324.7" fill="#068">out: board</text>

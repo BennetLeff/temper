@@ -8,6 +8,7 @@ fails = 0
 SOL = {}
 # pairs that touch or go into each other on purpose, with the most they may share (mm3)
 MEANT = {
+    ("board_power", "back_plate"): 100,             # four tabs 0.09 into it as modelled: the soft insulating strip and the leads' play take that up
     ("board_power", "sink_plate"): 1e9,             # the transistors' tabs lie on the plate; board and plate edges were checked in layout.py
     ("board_power", "board_standoffs"): 200, ("board_power", "tray_stacks"): 200, ("board_power", "post_J2"): 1e9, ("board_power", "post_J5"): 1e9,
     ("board_panel", "display"): 1e9,                # its pin row goes through the display's board
@@ -120,7 +121,7 @@ def run(custom, printed, bought, CHECK, BREAK, here):
                 late.append(f"{a} against {b} at {h}")
                 break
     check(not late, "the top lifts straight off" + "".join("; " + q for q in late))
-    lo = [n for n in ("lining", "shield", "cover", "fan_collar", "earth_stud")]
+    lo = ["lining", "shield", "cover", "fan_collar", "earth_stud", "drip_rim"]
     stay = [n for n in names if n not in top and n not in lo and not n.startswith("rail") and n not in ("knob", "knob_ring", "knob_plug", "magnet", "tray_stacks", "tray_posts", "post_block_J2", "post_block_J5", "drain", "post_J2", "post_J5")]
     late = []
     for a in lo:
@@ -135,7 +136,7 @@ def run(custom, printed, bought, CHECK, BREAK, here):
     x0, x1, y0, y1 = OUT
     print(f"  -- outside {y1 - y0:.0f} wide x {x1 - x0:.0f} deep; the inlet's flange adds 3 at the rear; printed parts {sum(s.volume for s in printed.values()) / 1000:.0f} cm3")
 
-    vol = {n: round(s.volume, 0) for n, s in {**custom, **printed}.items()}
+    vol = {n: round(s.volume, 0) for n, s in {**custom, **printed, **M.loose()}.items()}
     path = os.path.join(here, "print/volumes.json")
     if CHECK:
         old = json.load(open(path)) if os.path.exists(path) else {}
@@ -143,6 +144,9 @@ def run(custom, printed, bought, CHECK, BREAK, here):
         check(not off, "the files on disk are these parts" + "".join(": " + n for n in off))
     elif not BREAK and not fails:
         for n, s in printed.items():
+            bd.export_stl(s, os.path.join(here, "print", n + ".stl"), tolerance=0.03, angular_tolerance=0.2)
+            bd.export_step(s, os.path.join(here, "step", n + ".step"))
+        for n, s in M.loose().items():
             bd.export_stl(s, os.path.join(here, "print", n + ".stl"), tolerance=0.03, angular_tolerance=0.2)
             bd.export_step(s, os.path.join(here, "step", n + ".step"))
         for n in ("deck",):

@@ -63,6 +63,7 @@ if [ -x "$cad" ]; then
   echo "PASS box cutting files"
   "$cad" -B enclosure/deck_load.py 15 > /dev/null && "$cad" -B enclosure/deck_load.py 50 > "$t/deck" || { cat "$t/deck"; exit 1; }
   echo "PASS deck under a heavy pot"
+  "$cad" -B enclosure/machined.py --check
   ("$cad" -B enclosure/box.py --check > "$t/solid" 2>&1 && echo yes > "$t/solid.ok") &
   ("$cad" -B enclosure/box.py --break > "$t/solid.break" 2>&1 || grep -q "^  .*cradle.* share" "$t/solid.break" && echo yes > "$t/solid.break.ok") &
 else echo "SKIPPED box cutting files: no $cad"; fi
@@ -97,6 +98,8 @@ python3 -I bench-cooker/fan_chain.py > "$t/fan" || { cat "$t/fan"; exit 1; }
 if python3 -I bench-cooker/fan_chain.py --break > /dev/null; then echo "fan_chain.py missed a wrong resistor"; exit 1; fi
 echo "PASS middle fan's stop detector"
 python3 -I test_bringup.py
+python3 -I send.py --check
+if python3 -I send.py --break > /dev/null; then echo "send.py missed a spoiled file"; exit 1; fi
 echo "PASS bench cooker wiring and parts totals"
 
 wait

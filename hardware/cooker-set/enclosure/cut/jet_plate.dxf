@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461399.027013889
+2461399.0347337965
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461399.027013889
+2461399.0347337965
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{D8E241A2-2422-48F4-AC06-BD0228D375EB}
+{65AA0502-ACA2-4C09-8CAB-30FAFF516395}
   9
 $VERSIONGUID
   2
-{AE2E60BA-C0D8-436C-B1DB-243969115F99}
+{F24FFA89-4D8F-4231-9D25-1C2BE7C7D511}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -4827,7 +4827,7 @@ AcDbText
  40
 5.0
   1
-Jet plate: 296.0 x 280.0, G10 3.2 mm. 1 off. mm. Seen from above, front at the left. Not released: first measure the glass and agree the total price.
+Jet plate: 296.0 x 280.0, G10 3.2 mm. 1 off. mm. Seen from above, front at the left. For quotation.
  11
 13.0
  21
@@ -6019,7 +6019,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:38:54.159226+00:00
+1.4.5 @ 2026-12-24T06:50:01.361383+00:00
   0
 DICTIONARYVAR
   5
@@ -6031,7 +6031,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:38:54.161130+00:00
+1.4.5 @ 2026-12-24T06:50:01.363300+00:00
   0
 ENDSEC
   0

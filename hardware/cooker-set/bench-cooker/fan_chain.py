@@ -2,11 +2,15 @@
 """Middle board fan's stop detector, worked out over its worst corners. Run: python3 fan_chain.py [--break]. Exit 1 on any FAIL; --break puts a 10k in R2's place and must fail.
 
 The controller has two speed inputs and three board fans. This little circuit opens board fan 3's speed lead when board fan 2 stops,
-so the firmware sees "fan 3 stopped" and cuts power. No firmware change. Any broken wire or part that starves the gate also reads as stopped.
+so the firmware sees "fan 3 stopped" and cuts power. No firmware change. A broken wire or joint that starves the gate also reads as stopped.
+
+IT CAN FAIL SILENT: Q1 fitted backwards or shorted, or R2 open, leaves fan 3's speed readable with fan 2 stopped. Nothing but the test finds that:
+open fan 2's + lead on the FINAL harness, after the last soldering, and see heating end (OPEN.md, H19).
 
   +12 V (J10.1) -- R1 10k --+-- fan 2 speed lead (open collector)
                             +-- R3 4.7k -- C1 22n --+-- D2 -->|-- G        G -- C2 100n -- J10.2,  G -- R2 1M -- J10.2
                      J10.2 -->|-- D1 ---------------+
+  C3 1n from fan 2's speed lead to J10.2: keeps 40 kHz pickup on a broken lead from passing for speed (not in the sum below: its 10 us is short beside a half turn)
   Q1 2N7000: gate G, source = board fan 3's speed lead, drain = J15.3 (10k to 3.3 V on the controller)
 
 NOT READ: the speed output's limits on Delta's own sheet for PFB0612EHE; 13.2 V and 5 mA are from sheets of its sister fans. Two pulses a turn is assumed, as in the firmware.

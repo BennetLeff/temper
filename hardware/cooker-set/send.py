@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+"""Puts together SEND/: one folder for each manufacturer, with what they need and an order sheet. Nothing is sent. python3 -I send.py [--check] [--break]
+Files are copied from where they are made; --check compares SEND/ with a fresh copy and writes nothing; --break spoils one file first and must fail."""
+import csv, filecmp, hashlib, io, os, shutil, sys, tempfile, zipfile
+sys.dont_write_bytecode = True
+HERE = os.path.dirname(os.path.abspath(__file__))
+CHECK, BREAK = "--check" in sys.argv or "--break" in sys.argv, "--break" in sys.argv
+OUT = tempfile.mkdtemp() if CHECK else os.path.join(HERE, "SEND")
+SINK = "../../zapote/power-stage-120v/validation-results/11-candidates/bench-sink-r1/fab/"
+E = "enclosure/"
+parts = list(csv.DictReader(open(os.path.join(HERE, "bench-cooker/parts.csv"))))
+P = {p["id"]: p for p in parts}
+made = []
+
+
+def money(*ids):
+    lo = sum(float(P[i]["qty"]) * float(P[i]["unit_low"]) for i in ids if P[i]["unit_low"]); hi = sum(float(P[i]["qty"]) * float(P[i]["unit_high"]) for i in ids if P[i]["unit_high"])
+    miss = [i for i in ids if not P[i]["unit_high"]]
+    return f"${lo:.0f} to {hi:.0f}" + (f", and no price yet for {', '.join(miss)}" if miss else "")
+
+
+def folder(name, status, what, files, sheet, ask, ids=(), pack=None):
+    """files: [(source, name to give)]; pack: name of a zip that holds [(source, name)] as well."""
+    d = os.path.join(OUT, name); os.makedirs(d, exist_ok=True)
+    for src, to in files:
+        shutil.copyfile(os.path.join(HERE, src), os.path.join(d, to))
+    if pack:
+        with zipfile.ZipFile(os.path.join(d, pack[0]), "w", zipfile.ZIP_DEFLATED) as z:
+            for src, to in sorted(pack[1], key=lambda q: q[1]):
+                i = zipfile.ZipInfo(to, (2026, 12, 24, 0, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; i.external_attr = 0o644 << 16
+                z.writestr(i, open(os.path.join(HERE, src), "rb").read())
+    cost = money(*ids) if ids else ""
+    text = f"# {what}\n\n**{status}** Nothing here has been sent, uploaded or bought.\n\n{sheet.strip()}\n"
+    if ask:
+        text += "\n## Request to paste\n\n> " + "\n> ".join(ask.strip().split("\n")) + "\n"
+    if cost:
+        text += f"\nOur own guess before any quote: {cost} (`../../bench-cooker/parts.csv`: {', '.join(ids)}).\n"
+    open(os.path.join(d, "ORDER.md"), "w").write(text)
+    made.append((name, status, what, cost))
+
+
+def boards(cpl):
+    rows = open(os.path.join(HERE, cpl)).read().lower().splitlines()[1:]
+    return sum("bottom" in r for r in rows), sum("top" in r for r in rows)
+
+
+# ------------------------------------------------ circuit boards
+c, u, t = (boards(f) for f in ("controller-r8via/fab/REVIEW-cpl.csv", "panel/fab/ui/REVIEW-ui-cpl.csv", "panel/fab/tab/REVIEW-tab-cpl.csv"))
+folder("1-boards-jlcpcb", "Ready to upload for a price.", "Circuit boards: JLCPCB, made and assembled",
+       [("power-s59/fab/gerbers.zip", "1-power-gerbers.zip"), ("power-s59/fab/bom-jlcpcb-order.csv", "1-power-bom.csv"), ("power-s59/fab/cpl-jlcpcb-order.csv", "1-power-cpl.csv"), ("power-s59/ORDER.md", "1-power-SETTINGS.md"),
+        ("controller-r8via/fab/REVIEW-gerbers.zip", "2-controller-gerbers.zip"), ("controller-r8via/fab/REVIEW-bom.csv", "2-controller-bom.csv"), ("controller-r8via/fab/REVIEW-cpl.csv", "2-controller-cpl.csv"), ("controller-r8via/fab/REVIEW-assembly.pdf", "2-controller-assembly.pdf"),
+        ("panel/fab/ui/REVIEW-ui.zip", "3-panel-gerbers.zip"), ("panel/fab/ui/REVIEW-ui-bom.csv", "3-panel-bom.csv"), ("panel/fab/ui/REVIEW-ui-cpl.csv", "3-panel-cpl.csv"),
+        ("panel/fab/tab/REVIEW-tab.zip", "4-knob-tab-gerbers.zip"), ("panel/fab/tab/REVIEW-tab-bom.csv", "4-knob-tab-bom.csv"), ("panel/fab/tab/REVIEW-tab-cpl.csv", "4-knob-tab-cpl.csv")], f"""
+Four separate orders. For each: upload the gerbers, then the BOM and the CPL. Settings below come from the board files. For the power board use `1-power-SETTINGS.md`; it wins over this page.
+
+| | 1 Power board s59 | 2 Controller | 3 Panel | 4 Knob tab |
+|---|---|---|---|---|
+| Size, mm | 290 x 226.5, L-shaped | 206 x 76 | 170 x 81 | 64 x 32 |
+| Layers, thickness | 4, 1.6 | 6, 1.6 | 4, 1.6 | 4, 1.6 |
+| Copper outside / inside | 2 oz / 2 oz | 1 oz / 0.5 oz | 1 oz / 0.5 oz | 1 oz / 0.5 oz |
+| Layer build-up | JLC041622-7628 | 3313 outer layers, as `JLC06161H-3313` | 7628, as `JLC04161H-7628` | as the panel |
+| Finish | ENIG | ENIG | lead-free HASL | lead-free HASL |
+| Vias | epoxy filled and capped; see its sheet | **epoxy filled and capped**: 151 of 1326 sit in solder pads | tented | tented |
+| Parts on top / bottom | see its sheet | {c[1]} / {c[0]} | {u[1]} / {u[0]} | {t[1]} / {t[0]} |
+| Order | 5 made, 2 of them assembled | the same | the same | the same |
+
+- **Confirm the two layer build-up names in the order form**; they are read from thicknesses in the board files, not from an earlier order.
+- **Order controller, panel and tab first**, then the power board (`OPEN.md`, D4).
+- **Short of parts on 2026-12-23** for the power board: L1, the four transistors and others (`OPEN.md`, T1). JLCPCB must buy them in, or the order waits.
+- Turn on "confirm parts placement". Check the preview for each board against its list before paying.
+- Remove the maker's order number from the boards, or have it printed where they like: both are fine.
+""", "", ("P01", "P02", "P09", "P05", "P06"))
+
+# ------------------------------------------------ prints
+prints = sorted(f[:-4] for f in os.listdir(os.path.join(HERE, E, "print")) if f.endswith(".stl"))
+folder("2-printed-parts-mjf", "Ready to upload for a price; print one wall first.", "Printed parts: a powder-printing service (JLC3DP, or any HP Multi Jet Fusion shop)", [],
+       f"""
+`printed-parts.zip` holds {len(prints)} STEP files, millimetres. Make **one of each, and four of `prop`**.
+
+| Setting | Value |
+|---|---|
+| Process, material | HP Multi Jet Fusion, PA12. **PA 12 FR (flame-retardant) if offered**; ask its UL 94 class at 1.2, 2.5 and 4.7 mm |
+| Finish | dyed black, bead-blasted |
+| Largest part | the front wall, 367 mm: needs a 380 x 284 x 380 printer, and JLC3DP states 370 x 276 x 360 for what fits one |
+| Tolerance | plus or minus 0.3 mm, or 0.4 % on long parts |
+| Thinnest | louvre slats 1.2 mm; two duct edges 1.0 mm |
+
+- **The walls are long and may bow.** Order `wall_front` alone first, lay it on glass, and accept 1 mm. Glued into a ring with the base and deck screwed on, a small bow pulls straight.
+- **Check on that first wall:** the slots are open (a 2.5 mm rod passes, a 3.5 mm one does not) and the insert holes are 5.6 mm.
+- The checks for thin walls and gaps were general printing rules, not this shop's own.
+- Brass inserts go in afterwards with a soldering iron.
+""", "Please quote the attached parts in MJF PA12, dyed black, one of each and four of \"prop\". Please also quote PA 12 FR or another flame-retardant grade, with its UL 94 rating by thickness. Please say if wall_front (367 mm) or any 1.2 mm slat is a problem for you.", ("E15",),
+       ("printed-parts.zip", [(f"{E}step/{n}.step", n + ".step") for n in prints]))
+
+# ------------------------------------------------ laminate
+lam = [("base", 1, "G10/FR4 3.2"), ("jet_plate", 1, "G10/FR4 3.2"), ("seat_front", 1, "G10/FR4 3.2"), ("seat_rear", 1, "G10/FR4 3.2"), ("seat_left", 1, "G10/FR4 3.2"), ("seat_right", 1, "G10/FR4 3.2"), ("cover", 1, "G10/FR4 1.6")] + [(f"window_cover_{i}", 1, "G10/FR4 1.6") for i in range(1, 8)] + [("post_block", 2, "G10/FR4 8")]
+folder("3-laminate-g10-g11", "Ready to ask for a price. Release the deck and seat strips only after the glass is measured.", "Glass-epoxy parts: a composites shop with a router", [(E + "cut/deck.pdf", "deck.pdf")],
+       "| File | How many | Sheet, mm |\n|---|---|---|\n" + "\n".join(f"| `{n}.dxf` | {q} | {m} |" for n, q, m in lam) + """
+| `deck.step`, `deck.dxf`, `deck.pdf` | 1 | **G11 or FR5, 6.35** |
+| `former_g11.step` | 2, one spare | **G11, 10.0** |
+
+- Drawings are 1:1 in millimetres, seen from above. Layer CUT is cut; NOTE is not. In `deck.dxf` the POCKET layers are milled to the depth in their name and the TAP layers are blind holes; the STEP file governs.
+- `jet_plate`: 111 holes of 3.0 mm. They must be round and clean, or the coil runs hotter.
+- `deck`: the pocket over the knob's sensor leaves 2.0 mm. Keep that within 0.1 mm.
+- **Ask for the material's data sheet:** the deck and former need 155 °C or more in continuous use. One listing of G-11 said 140.
+- Outline tolerance 0.2 mm. Seal the deck's cut edges with epoxy.
+- **Hold back `deck` and the four `seat` strips** until the glass is here: 0.5 mm of glass size moves the opening.
+""", "Please quote the attached parts in NEMA G10/FR4 (base, jet_plate, seat strips, covers, post_block) and G11 or FR5 (deck 6.35 mm, former 10 mm), quantities as listed. Please send the data sheet of the G11 or FR5 you would use, with its continuous temperature and UL listing. The deck has a pocket that leaves 2.0 +0/-0.1 mm and blind tapped holes. Tell us if you prefer other sheet thicknesses.", tuple(i for i in ("E03", "E06", "E18", "B04") if i in P),
+       ("laminate-parts.zip", [(f"{E}cut/{n}.dxf", n + ".dxf") for n, _, _ in lam] + [(E + "cut/deck.dxf", "deck.dxf"), (E + "step/deck.step", "deck.step"), ("coil/step/former_g11.step", "former_g11.step")]))
+
+# ------------------------------------------------ metal
+folder("4-metal", "Ready to ask for a price.", "Metal parts: a sheet and CNC shop", [(E + "cut/heatsink_cut.pdf", "heatsink_cut.pdf"), (E + "cut/sink_plate.pdf", "sink_plate.pdf"), (E + "cut/post.pdf", "post.pdf"), (SINK + "clamp-bar/bench-clamp-bar-r1.pdf", "clamp_bar.pdf")], """
+| Part | How many | Made from |
+|---|---|---|
+| `shield.dxf` | 1 | aluminium 5052, 1.5 mm, laser or waterjet, deburred both sides |
+| `sink_plate` (step, dxf, pdf) | 1 | aluminium 6061, 6 mm, both faces flat to 0.1; tapped and countersunk |
+| `back_plate` (step, dxf) | 1 | aluminium 6061 or 5052, 2.0 +-0.1 mm; two M2.5 countersinks |
+| `heatsink_cut` (step, pdf) | 1 | **our own blank:** Wakefield-Vette 511-6M, sent to the shop. Cut, tapped and drilled |
+| `clamp_bar` (step, pdf) | 1 | as its drawing |
+| `post` (step, pdf) | 4, two spare | brass, 8 mm round, turned |
+
+- **Buy the heatsink first** and send it to the shop, or ask them to buy it.
+- **Post length** rests on a terminal height of 5.0 mm from a distributor's listing. Measure J2 on the assembled power board before the posts are made.
+- Pads for the clamp bar are small circuit boards (`bench-pads-*.zip`): add them to a JLCPCB order, 0.8 and 1.6 mm thick, bare.
+""", "Please quote the attached parts, quantities as listed. For heatsink_cut we supply the extrusion (Wakefield-Vette 511-6M); please confirm you can cut across the fins and tap M3 and M4 through its 5.6 mm base between fins that are 7.9 mm apart.", tuple(i for i in ("C04", "C29", "C34", "C35", "E17", "B01") if i in P),
+       ("metal-parts.zip", [(E + "cut/shield.dxf", "shield.dxf"), (E + "cut/sink_plate.dxf", "sink_plate.dxf"), (E + "cut/back_plate.dxf", "back_plate.dxf")] + [(f"{E}step/{n}.step", n + ".step") for n in ("sink_plate", "back_plate", "heatsink_cut", "post")]
+        + [(SINK + "clamp-bar/bench-clamp-bar-r1.step", "clamp_bar.step"), (SINK + "pads/bench-pads-0.8mm-r1.zip", "bench-pads-0.8mm.zip"), (SINK + "pads/bench-pads-1.6mm-r1.zip", "bench-pads-1.6mm.zip")]))
+
+# ------------------------------------------------ clear plastic, mica, film
+folder("5-plastic-mica-film", "Ready to ask for a price.", "Clear plastic, mica and film: a plastics shop, or cut by hand", [(f"{E}cut/{n}.dxf", n + ".dxf") for n in ("lining", "lens", "mica", "flap")], """
+| File | How many | Sheet |
+|---|---|---|
+| `lining.dxf` | 1, and 1 spare | polycarbonate 1.5 mm, UL 94 V-0 or V-2, with its dielectric strength on the data sheet |
+| `lens.dxf` | 2, one spare | clear polycarbonate 3 mm, hard-coated on the outside |
+| `mica.dxf` | 1 | phlogopite mica 0.5 mm: knife and ruler |
+| `flap.dxf` | 9 | polyimide film 0.125 mm: scissors |
+
+- **The lining is insulation between mains parts and the earthed shield.** No scratches, no crazing, no solvent. Router or drill only: no laser on polycarbonate.
+""", "Please quote the attached polycarbonate parts, routed, not laser-cut: lining 1.5 mm (2 off) and lens 3 mm hard-coated clear (2 off). Please send the data sheet with UL 94 class and dielectric strength.", tuple(i for i in ("B03", "E10", "E02") if i in P))
+
+# ------------------------------------------------ glass
+folder("6-glass", "Ready to buy as it is, once approved. Buy it first: other parts wait for its size.", "Glass: a stock part", [], """
+**Vollrath 59500P5-1, two.** Undrilled ceramic glass, 11 x 10.8 in, the maker's top for a 120 V 1800 W induction range. Where and at what price: `../../enclosure/README.md`, "Glass to order".
+
+- Measure on arrival: size to 0.1 mm, thickness at eight points, flatness. Take 3.8 to 4.3 mm; reject chips and holes.
+- Then set `GLASS_X` and `GLASS_Y` in `enclosure/layout.py`, rerun, and release the deck and seat strips.
+- **For later, the sprung pan sensor** needs the same glass with one 18 mm hole in the middle. No ready source was found. The question to ask a glass-ceramic shop is below.
+""", "Do you supply cooktop glass-ceramic (SCHOTT CERAN, NeoCeram or equal), 279.4 x 274.3 x 4 mm, edges ground, with one 18.0 mm through hole in the middle, ground and chamfered? Two or three pieces. What thermal-shock and impact figures hold for the drilled piece?", ("E01",))
+
+# ------------------------------------------------ the coil, made here
+folder("7-coil-made-here", "Ready to print and wind the practice coil. Buy the litz wire only after it measures right.", "Coil: wound at home", [("coil/ORDER.md", "BUY.md"), ("coil/BUILD.md", "BUILD.md")], """
+1. Print the seven STL files in `coil-jig.zip`, flat side down, PLA or PETG, no supports.
+2. Buy the "First" table in `BUY.md`. Wind the practice coil by `BUILD.md`.
+3. Only if it reads 85 to 96 uH, buy the "Second" table. The G11 former is in folder 3.
+
+**Open:** no seller of 90 x 15 x 5 mm PC95 ferrite bars with a confirmed size was found.
+""", "", (), ("coil-jig.zip", [("coil/print/" + f, f) for f in sorted(os.listdir(os.path.join(HERE, "coil/print"))) if f.endswith(".stl")]))
+
+# ------------------------------------------------ bought parts
+IN = {"E15", "E06", "E18", "B04", "C04", "C29", "C34", "C35", "E17", "B01", "B03", "E10", "E01"}
+buy = [p for p in parts if p["group"] in ("cooker", "box") and p["id"] not in IN] + [p for p in parts if p["group"] == "boards" and p["id"] == "P07"]
+b = io.StringIO(); w = csv.writer(b, lineterminator="\n"); w.writerow(["id", "item", "part_number", "qty", "unit_low", "unit_high", "basis", "date", "source", "note"])
+for p in sorted(buy, key=lambda p: (("digikey" not in p["source"].lower()), p["source"].lower()[:24], p["id"])):
+    w.writerow([p[k] for k in ("id", "item", "part_number", "qty", "unit_low", "unit_high", "basis", "date", "source", "note")])
+os.makedirs(os.path.join(OUT, "8-bought-parts"), exist_ok=True)
+open(os.path.join(OUT, "8-bought-parts/buy-list.csv"), "w").write(b.getvalue())
+est = sum(p["basis"] == "estimate" for p in buy)
+folder("8-bought-parts", "A shopping list, not yet a cart.", "Bought parts: DigiKey and others", [], f"""
+`buy-list.csv`: {len(buy)} lines, DigiKey first, then by shop. {est} of them still carry an estimated price, and some have no exact part number: settle those before paying.
+
+Tools, meters and the mains test gear are not in it: `../../bench-cooker/parts.csv`, groups `tools`, `mains` and `test-gear`.
+""", "", tuple(p["id"] for p in buy))
+
+# ------------------------------------------------ C1
+folder("9-later-pan-sensor-C1", "NOT ready to send. The first cooker does not use it.", "Sprung pan sensor: several specialist makers", [], """
+This sensor is what lets the cooker hold 30 to 250 °C like the Control Freak. The first build uses a flat sensor under solid glass and stops at 100 °C.
+
+Its drawings and quote list are in the main checkout, `output/temper-sensor-r3/cad` (`DRAWINGS.md`, `QUOTE-LIST.md`, `DECISIONS.md`). Before they can go out:
+
+1. A glue for the sensor chip rated 260 °C or more in continuous use, confirmed in writing by its maker.
+2. A sideways exit for its six wires: in this box only 2 mm are left under its body.
+3. A mount on the jet plate and a hole of about 44 mm in it, with the coil's cooling worked out again.
+4. Its field and heat checks repeated with this box's shield.
+5. Glass with an 18 mm hole (folder 6).
+""", "")
+
+lines = "\n".join(f"| [{n}]({n}/ORDER.md) | {w} | {s} | {c or '-'} |" for n, s, w, c in made)
+cook = [p for p in parts if p["group"] in ("boards", "cooker", "box", "coil")]
+lo, hi = (sum(float(p["qty"]) * float(p[k]) for p in cook if p[k]) for k in ("unit_low", "unit_high"))
+none = [p["id"] for p in cook if not p["unit_high"]]
+open(os.path.join(OUT, "README.md"), "w").write(f"""# What goes to each manufacturer
+
+Made by `../send.py`. **Nothing has been sent, uploaded or bought. Each needs the owner's yes.**
+Sending these out for a price is safe. **Mains is not:** a qualified person must approve the cooker first (`../OPEN.md`, R1 to R12).
+
+| Folder | Who and what | State | Our guess before quotes |
+|---|---|---|---|
+{lines}
+
+**One cooker, everything above: ${lo:.0f} to {hi:.0f}**, plus {len(none)} lines with no price ({', '.join(none)}). It is mostly estimates, before tax and shipping. It counts two assembled sets of boards, because JLCPCB assembles two at least.
+
+## Order of things
+
+1. Glass, and the jig for the practice coil.
+2. Prices for folders 1 to 5. Then one decision on the total.
+3. Controller, panel, knob tab, one printed wall. Then the power board.
+4. Measure glass, J2's height and the first wall. Release the deck, seat strips, posts and the other prints.
+
+## What only a real build or a qualified person can settle
+
+- Air: every temperature rests on estimated airflow. The coil has 1 degree to spare if the jets are 40 % weaker, and one stopped board fan leaves no margin.
+- Whether prints fit without warping, whether spilled water stays out, and how loud five fans are.
+- The questions R1 to R12 in `../OPEN.md`, among them the insulation, the cutoffs, and working above 100 °C.
+""")
+with open(os.path.join(OUT, "SHA256SUMS"), "w") as f:
+    for r, _, fs in sorted(os.walk(OUT)):
+        for n in sorted(fs):
+            if n not in ("SHA256SUMS", ".DS_Store"):
+                q = os.path.join(r, n); f.write(f"{hashlib.sha256(open(q, 'rb').read()).hexdigest()}  {os.path.relpath(q, OUT)}\n")
+if CHECK:
+    if BREAK:
+        open(os.path.join(OUT, "4-metal/ORDER.md"), "a").write("x")
+    have = os.path.join(HERE, "SEND")
+    lst = lambda d: sorted(os.path.relpath(os.path.join(r, n), d) for r, _, fs in os.walk(d) for n in fs if n != ".DS_Store")
+    a, z = lst(OUT), lst(have)
+    off = sorted(set(a) ^ set(z)) + [n for n in a if n in z and not filecmp.cmp(os.path.join(OUT, n), os.path.join(have, n), shallow=False)]
+    shutil.rmtree(OUT)
+    print("PASS SEND/ holds the present files" if not off else "FAIL SEND/ is out of date: " + ", ".join(off))
+    sys.exit(1 if off else 0)
+print(f"{len(made)} folders written")

@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461399.027013889
+2461399.0347337965
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461399.027013889
+2461399.0347337965
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{EC0D2BE6-799D-4846-B0E9-5F26CA0754B8}
+{F8B498D4-FFFB-413C-9221-BC0CB059932A}
   9
 $VERSIONGUID
   2
-{ACB4F8F3-4F9E-4E13-B928-1806FAD7CAD9}
+{48F07927-347B-4A7B-86A1-FBF93CE6E45B}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -4359,7 +4359,7 @@ AcDbText
  40
 5.0
   1
-Shield: 294.0 x 293.0, aluminium 5052 1.5 mm, deburred both sides. 1 off. mm. Seen from above, front at the left. Not released: first measure the glass and agree the total price.
+Shield: 294.0 x 293.0, aluminium 5052 1.5 mm, deburred both sides. 1 off. mm. Seen from above, front at the left. For quotation.
  11
 12.0
  21
@@ -5491,7 +5491,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:38:54.138943+00:00
+1.4.5 @ 2026-12-24T06:50:01.339555+00:00
   0
 DICTIONARYVAR
   5
@@ -5503,7 +5503,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:38:54.141230+00:00
+1.4.5 @ 2026-12-24T06:50:01.341784+00:00
   0
 ENDSEC
   0

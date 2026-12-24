@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461399.027013889
+2461399.0347337965
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461399.027013889
+2461399.0347337965
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{EC2AAED4-7F5D-4C55-86D2-4871FBC57128}
+{D5C59A66-33D6-44D3-897E-AECA19A86D87}
   9
 $VERSIONGUID
   2
-{75D3CBE8-D200-4C2B-849A-7864AA8C6555}
+{F58EB2AE-F085-47A7-98F1-26994779BA40}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -2203,7 +2203,7 @@ AcDbText
  40
 5.0
   1
-Seat strip, rear: 20.0 x 260.0, G10 3.2 mm. 1 off. mm. Seen from above, front at the left. Not released: first measure the glass and agree the total price.
+Seat strip, rear: 20.0 x 260.0, G10 3.2 mm. 1 off. mm. Seen from above, front at the left. For quotation.
  11
 287.0
  21
@@ -3245,7 +3245,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:38:54.231458+00:00
+1.4.5 @ 2026-12-24T06:50:01.433736+00:00
   0
 DICTIONARYVAR
   5
@@ -3257,7 +3257,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:38:54.231991+00:00
+1.4.5 @ 2026-12-24T06:50:01.434256+00:00
   0
 ENDSEC
   0

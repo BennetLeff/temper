@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461399.027013889
+2461399.0347337965
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461399.027013889
+2461399.0347337965
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{B099CE12-7ED9-4A19-98A9-77C3AA280616}
+{7EF85314-E422-444B-8B61-1737BA86AA1A}
   9
 $VERSIONGUID
   2
-{C76B3BC2-8D40-46DF-BBAF-060CE850740C}
+{1B467908-B885-4198-9D46-F4DBB99B78FE}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -2163,7 +2163,7 @@ AcDbText
  40
 5.0
   1
-Cover for base window 2: 39.0 x 20.0, G10 1.6 mm. 1 off. mm. Seen from above, front at the left. Not released: first measure the glass and agree the total price.
+Cover for base window 2: 39.0 x 20.0, G10 1.6 mm. 1 off. mm. Seen from above, front at the left. For quotation.
  11
 -11.0
  21
@@ -3205,7 +3205,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:38:54.274198+00:00
+1.4.5 @ 2026-12-24T06:50:01.489847+00:00
   0
 DICTIONARYVAR
   5
@@ -3217,7 +3217,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:38:54.274707+00:00
+1.4.5 @ 2026-12-24T06:50:01.490418+00:00
   0
 ENDSEC
   0

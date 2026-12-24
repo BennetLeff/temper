@@ -167,6 +167,7 @@ def walls():
     cuts["rear"] += [bd.Pos(iy, X1 + W / 2, iz) * bd.Rot(90, 0, 0) * bd.extrude(bd.RectangleRounded(32.5, 24.5, 3), W, both=True)]
     cuts["rear"] += [Cx(iy + s * 21, iz, X1 - 1, OUT[1] + 1, 1.75) for s in (-1, 1)]
     cuts["right"].append(Cy(*D.JACK_XZ, Y1 - 1, OUT[3] + 1, 5.75))
+    cuts["left"].append(B(HS[0] - 2, HS[1] + 2, Y0 - F["RECESS"], Y0 + 1, HS[4] - 2, HS[5] - 6))
     py, pz = D.PROBE_YZ
     cuts["front"].append(Cx(py, pz, X0 - W - 1, X0 + 1, 3.2))
     out = {}
@@ -346,6 +347,17 @@ def skirt():
     return bd.extrude(bd.Pos(0, 0, 68.5) * ring, PLATE - 3.2 - 68.5)
 
 
+def drip_rim():
+    """Glued on the lining along its open edge at the heatsink, so water that leaves the shield there does not fall on the transistors' leads."""
+    return fuse([wallpath([(-27, 22), (-9.5, 22), (-9.5, 9), (126.5, 9), (126.5, -36)], 1.6, 63.5, 68.5), B(-9, 126, 9, 15.5, 63.5, 65)])
+
+
+def loose():
+    """Made with the rest but not part of the box: four props that stand on the walls' tops and hold the raised top 100 mm up while its two lead screws are undone."""
+    p = B(0, 28, 0, 28, 0, 110) - B(2.5, 25.5, 2.5, 25.5, 14, 111) - B(11.4, 16.6, -1, 29, -1, 10)
+    return {"prop": p}
+
+
 def air_duct():
     """Takes the coil's warm air from the jet plate's left edge to the left wall, above everything else."""
     y0, y1 = Y0 + 0.5, 13.4
@@ -403,7 +415,11 @@ def bought():
     fins = [B(x0, x1, y0, y0 + 54.2, z0 + 2.95 + 7.9 * n - 1, z0 + 2.95 + 7.9 * n + 1) for n in range(10)]
     s = fuse([B(x0, x1, y0 + 54.1, y0 + 59.7, z0, z1)] + fins)
     out["heatsink"] = s.cut(*[C(*q, 10, 20, 2.25) for q in F["SINK_FEET"]])
-    out["sink_plate"] = B(x0, x1, y0 + 59.7, y1, z0, z1)
+    out["sink_plate"] = B(x0, x1, y0 + 59.7, y0 + 65.7, z0, z1)
+    out["back_plate"] = B(-2.5, 77, y0 + 65.7, y1, 16.6, 42.6)
+    yb = y0 + 65.7 + 12
+    out["clamp_bar"] = B(-11, 119.5, yb, yb + 9.525, 17.6, 43)
+    out["bar_screws"] = bd.Compound([Cy(x0 + u, z0 + v + 0.1, y0 + 65.7, yb, 4) for u, v in ((5, 14.2), (127.5, 14.2))] + [Cy(x0 + u, z0 + v + 0.1, yb + 9.6, yb + 14.5, 4.5) for u, v in ((5, 14.2), (127.5, 14.2))])
     out["sink_feet"] = bd.Compound([C(*q, -7, 21.5, 2) for q in F["SINK_FEET"]] + [C(*q, a, a + 1.5, 10) - C(*q, -9, 30, 2) for q in F["SINK_FEET"] for a in (-4.7, 0)])
     gx, gy = D.GX, D.GY
     out["glass"] = B(AX - gy / 2, AX + gy / 2, AY - gx / 2, AY + gx / 2, D.GZ, D.GZ + D.GT)
@@ -415,7 +431,7 @@ def bought():
     th = [B(*b) for b in F["THERMO"].values()]
     out["thermo_sink"], out["thermo_coil"] = bd.Compound([th[0], B(*F["CUTOFF"])]), th[1]
     for n, (x, y) in F["PILLARS"].items():
-        out["post_" + n] = C(x, y, 20, 63.5 + F["POST_UP"], 4.0)
+        out["post_" + n] = C(x, y, 16.7, 63.5 + F["POST_UP"], 4.0)
         out["lug_" + n] = C(x, y, 63.5 + F["POST_UP"], 63.5 + F["POST_UP"] + 5, 5)
     nut = lambda q, r: C(*q, 65, 69, r)
     st, po = F["STACK"], F["POSTS"]
@@ -459,14 +475,14 @@ def custom():
     x0, x1, y0, y1 = D.LENS
     out["lens"] = B(x0 + 0.2, x1 - 0.2, y0 + 0.2, y1 - 0.2, TOP - 3.1, TOP - 0.1)
     for n, (x, y) in F["PILLARS"].items():
-        out["post_block_" + n] = bd.Pos(y, x) * flat("post_block", 66.6, F["BLOCK"] - 0.1)
+        out["post_block_" + n] = bd.Pos(y, x) * flat("post_block", 63.5, F["BLOCK"])
     out["deck"] = deck()
     return out
 
 
 def printed():
     out = walls()
-    out.update(**{f"rail_{a}_{b}": rail(a == "right", b == "rear") for a in ("left", "right") for b in ("front", "rear")}, hood=hood(), duct=duct(), dam=dam(), cradle=cradle(), fan_stand=fan_stand(), fan_collar=fan_collar(), skirt=skirt(), air_duct=air_duct())
+    out.update(**{f"rail_{a}_{b}": rail(a == "right", b == "rear") for a in ("left", "right") for b in ("front", "rear")}, hood=hood(), duct=duct(), dam=dam(), cradle=cradle(), fan_stand=fan_stand(), fan_collar=fan_collar(), skirt=skirt(), drip_rim=drip_rim(), air_duct=air_duct())
     out.update(bars()); out.update(panel_parts())
     return out
 

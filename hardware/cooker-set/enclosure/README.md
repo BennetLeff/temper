@@ -2,11 +2,14 @@
 
 2026-12-23. **Designed and checked on paper, not built. A qualified person must approve it before mains. Nothing here claims compliance.**
 
+![The box](pictures/closed.png)
 ![Plan and side view](layout.svg)
+
+More pictures of the 3D model are in `pictures/`: rear, open, inside, and the underside of the top.
 
 ## Decision
 
-**Stacked, and turned a quarter turn round the power board: 367 mm wide, 399 mm deep, 123 mm tall with its feet.** The Control Freak it is measured against is 350 x 470 x 110: ours is 17 wider, 71 less deep, 13 taller, and covers 11 % less counter.
+**Stacked, and turned a quarter turn round the power board: 367 mm wide, 399 mm deep, 122 mm tall with its feet.** The Control Freak it is measured against is 350 x 470 x 110: ours is 17 wider, 71 less deep, 12 taller, and covers 11 % less counter.
 The owner asked for a smaller box on 2026-12-23. No board, fan or electrical value changed for it, and no requirement was lowered.
 
 | Drawing | Width x depth | Counter |
@@ -26,17 +29,17 @@ Without changing a board or a requirement, less than 10 mm is left in any direct
 |---|---|---|
 | Base | 3.2 mm G10, nylon screws; seven windows with G10 covers | live leads end 7 mm above it, so no metal there. The windows are `BENCH-S57.md`'s |
 | Boards | fans at the front under the panel, power board behind them, controller on its right, heatsink on its left | |
-| Lining | 1.5 mm polycarbonate, one piece, cut out only for the heatsink | insulates the shield from the live parts and guides the board's air |
+| Lining | 1.5 mm polycarbonate, one piece, cut out only for the heatsink; a printed rim along that edge keeps water off the transistors' leads | insulates the shield from the live parts and guides the board's air |
 | **Shield** | 1.5 mm aluminium, earthed | keeps the coil's field off the boards |
 | Air space, 18 mm | closed all round | the coil fan fills it; the air leaves up through the jet plate |
 | Jet plate, coil, glass | G10, then as below | |
-| Deck round the glass | fibre-cement board, sealed, with a rail round its edge: 7 mm on the three sides with grilles, 3 mm on the right | hot pans hang over it. No metal: it is close to the winding |
-| Walls | 4.7 mm polycarbonate | |
+| Deck round the glass | 6.35 mm G11 or FR5 laminate, milled, edges sealed (`step/deck.step`), with a printed rail round its edge: 7 mm on the three sides with grilles, 3 mm on the right | hot pans hang over it. No metal: it is close to the winding. **15 kg on the glass bends it 0.4 mm, 50 kg 1.3 mm at 7 MPa** (`deck_load.py`), far below its strength |
+| Walls | 4.7 mm printed nylon PA12 (MJF), four pieces lapped and glued, louvres in one piece with them | flame-retardant grade if the shop has it; the fire rating of plain PA12 is for the reviewer |
 
-**The coil's two terminals come up on brass posts** that end 12.5 mm above the lining. A G10 block on the lining, 8 mm thick with a close hole, holds each post. **Fix the blocks last:** they float until the tray is seated, then two nylon screws in slots hold each. Fixed first, a block 0.1 mm out would bend the terminal harder than its rated 1.2 N·m. The blocks are there because J2 and J5 are soldered terminals and must not take a sideways pull. No screw can fall on the live board.
-To open it, mains unplugged and 10 minutes waited: raise the top 100 mm onto its four props, unplug the three sensor plugs and the panel's cable, hold each post with a spanner and undo its screw, take the top away. The panel and knob tab hang from the top and go with it.
+**The coil's two terminals come up on brass posts** that end 12.5 mm above the lining. They are round, 8 mm, so the tray lifts off over them, with two flats filed at the top. A G10 block, 8 mm thick with a close hole, stands on the lining inside a square opening of the cover and holds each post. **Fix the blocks last:** they float until the tray is seated, then two nylon screws in slots hold each. Fixed first, a block 0.1 mm out would bend the terminal harder than its rated 1.2 N·m. The blocks are there because J2 and J5 are soldered terminals and must not take a sideways pull. No screw can fall on the live board.
+To open it, mains unplugged and 10 minutes waited: undo the nine screws of the deck, raise the top 100 mm onto its four props, which stand on the walls, unplug the three sensor plugs and the panel's cable, hold each post with a spanner and undo its screw, take the top away. The panel and knob tab hang from the top and go with it.
 The lining and shield then lift straight up as one tray, once the shield's earth wire is unplugged and the twelve nylon nuts on its supports are off.
-**The tray stands on twelve nylon supports,** all 62 mm above the base: seven stacks go up through the power board's own mounting holes, five posts beside it, and a ledge on the right-hand wall. No point is more than about 105 mm from one, but for that edge.
+**The tray stands on twelve nylon supports,** all 62 mm above the base: seven stacks go up through the power board's own mounting holes, five posts beside it, and a ledge on the right-hand wall. No point is more than about 106 mm from one, but for that edge.
 **The leads are live at up to about 850 V peak and pass over the earthed shield's opening.** They are cut to 310 mm (J2) and 290 mm (J5), 40 mm more than the raised top needs, so it never hangs on the posts, sleeved for 1.5 kV or more, clipped to the jet plate and by two nylon clips to the G10 sheet, and tied together, so slack never lies on the bare shield. A 1.6 mm G10 sheet closes the opening round the blocks and lies between both leads and the metal. Seal its edge and both blocks with silicone: spilled water reaches this level, and the lugs stand 9 mm above it.
 
 **Why the shield is safe for the coil** (`stack_field.txt`, the coil study's own solver, 20 s): 21 mm under the ferrite it leaves 84.9 µH, against the 84.6 µH the coil was designed for; as small as its shortest side, 85.4.
@@ -46,7 +49,7 @@ The field under it is 0.16 mT at most, and 0.48 mT below its nearest edge. **Und
 - **Both posts pass through one opening,** 110 x 115 mm. In separate holes the metal between them would heat.
 - **Not solved:** the opening, which is now under the winding, the fan hole, the two cut corners, and how much the board's current sensor T1 picks up. Check T1 against a clamp meter with the coil in place.
 
-**Spills.** The deck holds about 0.7 litre up to its lowest rail **only when level**; half a degree of tilt puts it over the low side. The rail is 7 mm on the front, left and rear, where the grilles are: the front fans would pull falling drops inward and blow them across the live board. Every grille is a louvre facing down, set back into the 4.7 mm wall under a drip groove; the box has no overhang.
+**Spills.** The deck holds about 0.7 litre up to its lowest rail **only when level**; half a degree of tilt puts it over the low side. The rail is 7 mm on the front, left and rear, where the grilles are: the front fans would pull falling drops inward and blow them across the live board. Every grille is a louvre facing down, inside the 4.7 mm wall; the box has no overhang.
 An overflow notch in the right-hand rail, where the wall has no grille, cut down to the deck, is where it should run first. Water that gets past the glass falls through the jet plate onto the shield, which drains at its right edge through a tube to the base.
 The posts have sealed blocks, the fan hole a 10 mm collar, the display a glued window. **This is a design, not a tested rating:** do the pour test before power, with the fans running from a bench supply, level and tilted 1 degree to each side.
 
@@ -89,12 +92,12 @@ These are for a 35 °C kitchen (40 °C at the heatsink), with fans taken at 70 %
 
 - **The heatsink limit is 0.44, not the 0.40 used before.** 0.40 was the figure for a 75 °C face. 0.44 is an 80 °C face, where the transistors reach 122 °C against an aim of 125 (`../one-board/cooling.txt`). With its grille only 45 % open it reaches 0.41.
 - **An earlier sum claimed 0.40 with a smaller fan and no plate. It was wrong:** it left out how poorly heat spreads up a 5.6 mm base. That would have been about 0.49. `sink.py` is the reviewer's own model, with the change from smooth to turbulent air blended in: before, a 2 % drop in air made it jump.
-- **Heatsink parts:** the 6 in version of the present one, cut to 77 x 133 mm, plus a 6 mm aluminium plate. The devices bolt to the plate, because tapped holes would break into fins, which stand 7.9 mm apart. `cut/sink_plate.dxf`; it needs no brackets now: see below.
-- **Heatsink mount:** four M4 x 40 screws come up through 8 mm holes in the base into its lowest fin, which lies flat 16 mm above the base. A nut under the fin and one on it set height and tilt; wide washers let it float up to 2 mm sideways. Set the 4.5 mm gauge, clamp the transistors, then tighten. Drill the fin 4.5 mm at 17 and 116 mm from its front end, 18 and 52 mm behind the plate's face; the screws are earthed with it, 12 mm or more from the live boards.
-- **Cutoffs** (yellow in the drawing): a thermostat on the heatsink above Q5, the one-shot cutoff above BR1, and a thermostat on the jet plate in the rear left corner, screwed down with nylon. Part 8 checks their places and temperatures.
+- **Heatsink parts:** the 6 in version of the present one, cut to 77 x 133 mm, plus a 6 mm aluminium plate. The devices bolt to the plate, because tapped holes would break into fins, which stand 7.9 mm apart. `cut/sink_plate.dxf`. A 2 mm plate goes between it and the transistors (`cut/back_plate.dxf`), and the bar screws are M4 x 30 into two 3 mm dimples in the heatsink. It needs no brackets now: see below.
+- **Heatsink mount:** four M4 x 40 screws come up through 8 mm holes in the base into its lowest fin, which lies flat 16 mm above the base. A nut under the fin and one on it set height and tilt; wide washers let it float up to 2 mm sideways. Set the 4.5 mm gauge, clamp the transistors, then tighten. Drill the fin 4.5 mm at 17 and 116 mm from its front end, 19.6 and 52.6 mm behind the plate's face; the screws are earthed with it, 12 mm or more from the live boards.
+- **Cutoffs** (yellow in the drawing): a thermostat on the heatsink above Q5, the one-shot cutoff above BR1, and a thermostat on the jet plate in the rear left corner, screwed down with nylon. The two lever connectors of its wires are clipped under the jet plate beside it, openings down, out of the way of spills. Part 8 checks their places and temperatures.
 - **Its sensor reads about 5 °C low,** so the firmware stops at 77 °C read: 82 °C at the hottest device, its transistor at 125 °C. It was 80 °C before 2026-12-23.
 - **[Delta PFB0612EHE-F00](https://www.digikey.com/en/products/detail/delta-electronics/PFB0612EHE-F00/5799813)** for the board: 50.4 CFM, 300 Pa, 0.63 A, 54 dBA, $25.40, 1,950 in stock (read 2026-12-23). **Together the fans are loud:** near 60 dBA.
-- **If one board fan stops,** the other two give 20 where 20 is needed, **no margin**, and only if a flap closes behind it. The outer two have their speed read and must keep above 6000 rpm. The middle one's stop opens fan 3's speed lead (`../bench-cooker/fan_chain.py`), so all three end heating.
+- **If one board fan stops,** the other two give 20 where 20 is needed, **no margin**, and only if a flap closes behind it. The outer two have their speed read and must keep above 6000 rpm. The middle one's stop opens fan 3's speed lead (`../bench-cooker/fan_chain.py`), so on paper all three end heating when they stop; one that only slows down is caught on the outer two alone.
 - **The grilles must be 65 % open.** With inlets and outlets at 45 % the board still gets 24 with every fan running, and not enough with one stopped. Measure the printed louvre before making all of them.
 - **The jet plate is not optional,** and neither is the strong coil fan. **Its hole must be 66 mm, over the fan's own centre:** an earlier 50 mm hole would have choked it. The coil's air leaves by slots at the rear and the left; the rear one stops 20 mm short of the fan's own intake, and a skirt under the rear edge keeps hot air from coming round. Each 5 °C of returned air adds 5 °C, and only about 2 are to spare.
 - **The gap under the board is exactly 10 mm.** Guides lead the fans' air to the board's edge; a partition closes the front, one separates the heatsink's duct from the board, and one its outlet from the board's.
@@ -102,10 +105,10 @@ These are for a 35 °C kitchen (40 °C at the heatsink), with fans taken at 70 %
 
 ## Build order
 
-1. Order glass, mica, G10 and sheet. Dry-fit the boards on a full-size print of the plan.
-2. When the glass arrives, measure it. Then draw and order the base, lining and shield.
-3. Drill the jet plate. Fit the coil with nylon screws; seal the lead and sensor holes.
-4. Set the seat with a 13 mm gauge from jet plate to glass. Check the mica does not touch the centre lead.
+1. Order the glass first and measure it: the deck's opening and the seat depend on it. Then the rest.
+2. Glue the four walls into a ring on the base, square to 0.5 mm. Set the brass inserts with a soldering iron. Glue the seat strips under the deck, then drill and tap through them with the jet plate as the guide.
+3. Fit the coil with nylon screws; seal the lead and sensor holes.
+4. Cut every transistor lead to 3 mm below the power board before it goes in. Set the seat with a 13 mm gauge from jet plate to glass. Check the mica does not touch the centre lead.
 5. Fit boards, partitions, fans, lining and shield in the base. Earth the heatsink and the shield, each on its own wire.
 6. Before power: load the glass with 15 kg, pour 1 litre over it and look for water inside, try every slot with a 3 mm rod, lock each fan in turn, then do the earth and insulation tests, including power board to shield.
 7. `BENCH-S57.md` with the top off, then the review, then mains.
@@ -117,6 +120,7 @@ These are for a 35 °C kitchen (40 °C at the heatsink), with fans taken at 70 %
 - L1 is 41 mm at most (TDK 2012 sheet), within the 45 allowed.
 - Hot air leaves at the rear, the coil's at about 70 °C at full power, and on the left. The fans draw at the front, so the noise is there too.
 - **Cutting files are in `cut/`** (DXF, 1:1, seen from above): base, lining, shield, its cover, jet plate, and the heatsink's plate. `cut.py` draws them from `layout.py`'s numbers and reads them back. **Do not order from them yet:** the total price is not agreed and nobody else has reviewed them.
-- No drawings yet: louvres, walls, deck, post blocks, printed supports. The base has no holes yet for the walls.
+- **The 3D files are in `step/` and `print/`:** `box.py` builds every part, places it with the boards and bought parts, and checks that no two overlap, that the top and then the tray lift straight off, that each print fits the printer, and that the louvres are at least 62 % open seen square to their slats.
+  It cannot see wires, plugs on the boards, glue, or how a print warps. J3 and F3 have no 3D model.
 - The mains inlet needs 46 mm: 24 by its drawing, the rest allowed for plugs and wire bends.
 - Prices: in `../bench-cooker/parts.csv`, most of them estimates. No shipping or tax.

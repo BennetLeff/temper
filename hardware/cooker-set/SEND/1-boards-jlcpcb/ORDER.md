@@ -1,0 +1,24 @@
+# Circuit boards: JLCPCB, made and assembled
+
+**Ready to upload for a price.** Nothing here has been sent, uploaded or bought.
+
+Four separate orders. For each: upload the gerbers, then the BOM and the CPL. Settings below come from the board files. For the power board use `1-power-SETTINGS.md`; it wins over this page.
+
+| | 1 Power board s59 | 2 Controller | 3 Panel | 4 Knob tab |
+|---|---|---|---|---|
+| Size, mm | 290 x 226.5, L-shaped | 206 x 76 | 170 x 81 | 64 x 32 |
+| Layers, thickness | 4, 1.6 | 6, 1.6 | 4, 1.6 | 4, 1.6 |
+| Copper outside / inside | 2 oz / 2 oz | 1 oz / 0.5 oz | 1 oz / 0.5 oz | 1 oz / 0.5 oz |
+| Layer build-up | JLC041622-7628 | 3313 outer layers, as `JLC06161H-3313` | 7628, as `JLC04161H-7628` | as the panel |
+| Finish | ENIG | ENIG | lead-free HASL | lead-free HASL |
+| Vias | epoxy filled and capped; see its sheet | **epoxy filled and capped**: 151 of 1326 sit in solder pads | tented | tented |
+| Parts on top / bottom | see its sheet | 343 / 0 | 14 / 33 | 2 / 4 |
+| Order | 5 made, 2 of them assembled | the same | the same | the same |
+
+- **Confirm the two layer build-up names in the order form**; they are read from thicknesses in the board files, not from an earlier order.
+- **Order controller, panel and tab first**, then the power board (`OPEN.md`, D4).
+- **Short of parts on 2026-12-23** for the power board: L1, the four transistors and others (`OPEN.md`, T1). JLCPCB must buy them in, or the order waits.
+- Turn on "confirm parts placement". Check the preview for each board against its list before paying.
+- Remove the maker's order number from the boards, or have it printed where they like: both are fine.
+
+Our own guess before any quote: $1151 to 1692, and no price yet for P05, P06 (`../../bench-cooker/parts.csv`: P01, P02, P09, P05, P06).

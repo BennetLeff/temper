@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461399.027013889
+2461399.0347337965
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461399.027013889
+2461399.0347337965
   9
 $TDUUPDATE
  40
@@ -549,7 +549,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-45
+49
   9
 $SURFTAB1
  70
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{4B87FB9F-4D81-4DFE-83BD-8DF0230627A3}
+{706BE715-BA8B-487E-885B-1FA57073652F}
   9
 $VERSIONGUID
   2
-{02F3453B-0522-454B-8A8E-FA891F20D5B3}
+{4502B583-33F6-46FB-B0AB-52336924E224}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1749,7 +1749,7 @@ ACAD
   0
 APPID
   5
-42
+46
 330
 3
 100
@@ -1763,7 +1763,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-43
+47
 330
 3
 100
@@ -2175,6 +2175,46 @@ CUT
 100
 AcDbCircle
  10
+31.0
+ 20
+23.5
+ 30
+0.0
+ 40
+1.025
+  0
+CIRCLE
+  5
+36
+330
+17
+100
+AcDbEntity
+  8
+CUT
+100
+AcDbCircle
+ 10
+71.0
+ 20
+23.5
+ 30
+0.0
+ 40
+1.025
+  0
+CIRCLE
+  5
+37
+330
+17
+100
+AcDbEntity
+  8
+CUT
+100
+AcDbCircle
+ 10
 5.0
  20
 14.2
@@ -2185,7 +2225,7 @@ AcDbCircle
   0
 CIRCLE
   5
-36
+38
 330
 17
 100
@@ -2205,7 +2245,7 @@ AcDbCircle
   0
 CIRCLE
   5
-37
+39
 330
 17
 100
@@ -2225,7 +2265,7 @@ AcDbCircle
   0
 CIRCLE
   5
-38
+3A
 330
 17
 100
@@ -2241,11 +2281,11 @@ AcDbCircle
  30
 0.0
  40
-2.25
+1.7
   0
 CIRCLE
   5
-39
+3B
 330
 17
 100
@@ -2261,47 +2301,7 @@ AcDbCircle
  30
 0.0
  40
-2.25
-  0
-CIRCLE
-  5
-3A
-330
-17
-100
-AcDbEntity
-  8
-CUT
-100
-AcDbCircle
- 10
-28.0
- 20
-38.5
- 30
-0.0
- 40
-2.25
-  0
-CIRCLE
-  5
-3B
-330
-17
-100
-AcDbEntity
-  8
-CUT
-100
-AcDbCircle
- 10
-64.0
- 20
-38.5
- 30
-0.0
- 40
-2.25
+1.7
   0
 CIRCLE
   5
@@ -2315,7 +2315,7 @@ CUT
 100
 AcDbCircle
  10
-118.0
+28.0
  20
 38.5
  30
@@ -2337,6 +2337,46 @@ AcDbCircle
  10
 64.0
  20
+38.5
+ 30
+0.0
+ 40
+2.25
+  0
+CIRCLE
+  5
+3E
+330
+17
+100
+AcDbEntity
+  8
+CUT
+100
+AcDbCircle
+ 10
+126.0
+ 20
+38.5
+ 30
+0.0
+ 40
+2.25
+  0
+CIRCLE
+  5
+3F
+330
+17
+100
+AcDbEntity
+  8
+CUT
+100
+AcDbCircle
+ 10
+64.0
+ 20
 62.2
  30
 0.0
@@ -2345,7 +2385,7 @@ AcDbCircle
   0
 TEXT
   5
-3E
+40
 330
 17
 100
@@ -2363,7 +2403,7 @@ AcDbText
  40
 5.0
   1
-Heatsink plate: 133.0 x 77.0, aluminium 6061 6 mm, device side flat to 0.1. 1 off. mm. Seen from the devices. Not released: first measure the glass and agree the total price.
+Heatsink plate: 133.0 x 77.0, aluminium 6061 6 mm, device side flat to 0.1. 1 off. mm. Seen from the devices. For quotation.
  11
 0.0
  21
@@ -2375,7 +2415,7 @@ AcDbText
   0
 TEXT
   5
-3F
+41
 330
 17
 100
@@ -2405,7 +2445,7 @@ AcDbText
   0
 TEXT
   5
-40
+42
 330
 17
 100
@@ -2423,7 +2463,7 @@ AcDbText
  40
 5.0
   1
-3 of 3.3 mm: tap M4: two bar screws, earth
+2 of 2.05 mm: tap M2.5: the 2 mm plate
  11
 0.0
  21
@@ -2435,7 +2475,7 @@ AcDbText
   0
 TEXT
   5
-41
+43
 330
 17
 100
@@ -2453,11 +2493,71 @@ AcDbText
  40
 5.0
   1
-6 of 4.5 mm: countersink M4 on the device side; tap the heatsink M4 below
+3 of 3.3 mm: tap M4: two bar screws, earth
  11
 0.0
  21
 -36.0
+ 31
+0.0
+100
+AcDbText
+  0
+TEXT
+  5
+44
+330
+17
+100
+AcDbEntity
+  8
+NOTE
+100
+AcDbText
+ 10
+0.0
+ 20
+-44.0
+ 30
+0.0
+ 40
+5.0
+  1
+2 of 3.4 mm: countersink M3 on the device side; tap the heatsink M3 below
+ 11
+0.0
+ 21
+-44.0
+ 31
+0.0
+100
+AcDbText
+  0
+TEXT
+  5
+45
+330
+17
+100
+AcDbEntity
+  8
+NOTE
+100
+AcDbText
+ 10
+0.0
+ 20
+-52.0
+ 30
+0.0
+ 40
+5.0
+  1
+4 of 4.5 mm: countersink M4 on the device side; tap the heatsink M4 below
+ 11
+0.0
+ 21
+-52.0
  31
 0.0
 100
@@ -3453,7 +3553,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-44
+48
   0
 DICTIONARYVAR
   5
@@ -3465,11 +3565,11 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:38:54.198371+00:00
+1.4.5 @ 2026-12-24T06:50:01.400541+00:00
   0
 DICTIONARYVAR
   5
-44
+48
 330
 2D
 100
@@ -3477,7 +3577,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:38:54.199044+00:00
+1.4.5 @ 2026-12-24T06:50:01.401238+00:00
   0
 ENDSEC
   0

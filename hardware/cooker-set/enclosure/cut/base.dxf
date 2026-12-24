@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461399.027013889
+2461399.0347337965
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461399.027013889
+2461399.0347337965
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{7E6A01C7-1566-4150-8353-AE7C5E09D96B}
+{54CC5265-F419-406F-9587-7CE3A460F016}
   9
 $VERSIONGUID
   2
-{21919751-9C3A-4C6E-A8A7-BB9805565B19}
+{4E1AD819-CB2D-4979-8440-25CFA91A6F3F}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -7147,9 +7147,9 @@ CUT
 100
 AcDbCircle
  10
--20.0
+-1.5
  20
--198.5
+-197.5
  30
 0.0
  40
@@ -7589,7 +7589,7 @@ AcDbCircle
  10
 5.0
  20
-18.0
+20.0
  30
 0.0
  40
@@ -7609,7 +7609,7 @@ AcDbCircle
  10
 5.0
  20
-52.0
+53.0
  30
 0.0
  40
@@ -7629,7 +7629,7 @@ AcDbCircle
  10
 104.0
  20
-18.0
+20.0
  30
 0.0
  40
@@ -7649,7 +7649,7 @@ AcDbCircle
  10
 104.0
  20
-52.0
+53.0
  30
 0.0
  40
@@ -8115,7 +8115,7 @@ AcDbText
  40
 5.0
   1
-Base: 399.4 x 367.4, G10 3.2 mm. 1 off. mm. Seen from above, front at the left. Not released: first measure the glass and agree the total price.
+Base: 399.4 x 367.4, G10 3.2 mm. 1 off. mm. Seen from above, front at the left. For quotation.
  11
 -82.7
  21
@@ -9367,7 +9367,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:38:54.174715+00:00
+1.4.5 @ 2026-12-24T06:50:01.376916+00:00
   0
 DICTIONARYVAR
   5
@@ -9379,7 +9379,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:38:54.179361+00:00
+1.4.5 @ 2026-12-24T06:50:01.381537+00:00
   0
 ENDSEC
   0

@@ -56,7 +56,9 @@ shield = soft(soft(rect(F["SHIELD"]).difference(unary_union([rect(F["SNOTCH"]), 
 parts["shield"] = (shield, [(M3, on(F["STACK"]), "M3 stacks"), (M4, on(F["POSTS"]), "M4 posts"), (M4, [F["STUD"]], "earth stud"), (10, [D.DRAIN], "drain bush")], "aluminium 5052 1.5 mm, deburred both sides")
 cover = rect(F["COVER"])
 incover = lambda d: [tuple(q) for q in d.values() if cover.buffer(-4).contains(Point(q))]
-parts["cover"] = (cover, [(14, list(F["PILLARS"].values()), "brass posts"), (M3, bolts, "post blocks"), (M3, incover(F["STACK"]), "M3 stacks"), (M4, incover(F["POSTS"]), "M4 posts")], "G10 1.6 mm")
+for q in F["PILLARS"].values():                                    # the post blocks stand on the lining, inside these
+    cover = cover.difference(Point(q).buffer(16, cap_style=3).buffer(-1).buffer(1, 24))
+parts["cover"] = (cover, [(M3, incover(F["STACK"]), "M3 stacks"), (M4, incover(F["POSTS"]), "M4 posts")], "G10 1.6 mm")
 J = F["jet"]
 ts = F["THERMO"]["coil air thermostat"]
 parts["jet_plate"] = (soft(rect(F["JET"]).difference(rect(F["CORNERS"][0]))), [(J["d"], J["holes"], "jets"), (12, J["leads"], "coil leads"), (12, [(AX, AY)], "coil sensor lead"), (M3, J["lugs"], "coil former, nylon"), (3.2, [(ts[0] + 3.5, (ts[2] + ts[3]) / 2)], "thermostat, nylon"), (M4, D.HANG, "spacer bars, up to the seat")], "G10 3.2 mm")
@@ -73,8 +75,9 @@ hs = F["HEATSINK"]
 uv = lambda x, z: (x - hs[0], z - 11.6 - 4.5)
 t0, z0 = F["THERMO"]["heatsink thermostat"], F["THERMO"]["heatsink thermostat"][4:]
 sinkm3 = [(89.8, 35.5), (106.2, 42.5), uv(t0[0] + 3.5, (z0[0] + z0[1]) / 2)]
-TOSINK = [(4.5, 6.9), (128.5, 6.9), (28, 38.5), (64, 38.5), (118, 38.5), (64, 62.2)]                  # between fins: 2.95 + 7.9 n are the fins' middles
-parts["sink_plate"] = (box(0, 0, 133, 77), [(2.5, sinkm3, "tap M3: sensor, cutoff clamp, thermostat"), (3.3, [(5, 14.2), (127.5, 14.2), (122, 67.5)], "tap M4: two bar screws, earth"), (M4, TOSINK, "countersink M4 on the device side; tap the heatsink M4 below")], "aluminium 6061 6 mm, device side flat to 0.1")
+TOSINK = [(28, 38.5), (64, 38.5), (126, 38.5), (64, 62.2)]
+ENDS, BACKING, BAR = [(4.5, 6.9), (128.5, 6.9)], [(31, 23.5), (71, 23.5)], [(5, 14.2), (127.5, 14.2)]   # M3 at the ends: an M4 head would break out of the edge                  # between fins: 2.95 + 7.9 n are the fins' middles
+parts["sink_plate"] = (box(0, 0, 133, 77), [(2.5, sinkm3, "tap M3: sensor, cutoff clamp, thermostat"), (2.05, BACKING, "tap M2.5: the 2 mm plate"), (3.3, BAR + [(122, 67.5)], "tap M4: two bar screws, earth"), (M3, ENDS, "countersink M3 on the device side; tap the heatsink M3 below"), (M4, TOSINK, "countersink M4 on the device side; tap the heatsink M4 below")], "aluminium 6061 6 mm, device side flat to 0.1")
 # deck: pockets are drawn on their own layers; the STEP file has the depths
 dk = rect(D.OUT)
 dk = dk.buffer(-8).buffer(8, 24).difference(rect(D.OPENING).buffer(-3).buffer(3, 24)).difference(rect(D.WINDOW).buffer(-2).buffer(2, 24))
@@ -86,6 +89,8 @@ for n, q in D.STRIPS.items():
     parts["seat_" + n] = (rect(q), [(3.3, [p for p in D.HANG if rect(q).contains(Point(p))], "tap M4")] if any(rect(q).contains(Point(p)) for p in D.HANG) else [], "G10 3.2 mm")
 slot = lambda x, y: Point(x, y).buffer(1.7, 24).union(Point(x + 0, y - 1.5).buffer(1.7, 24)).union(Point(x, y + 1.5).buffer(1.7, 24)).convex_hull
 parts["post_block"] = (box(-15, -15, 15, 15).difference(unary_union([slot(-11, 0), slot(11, 0)])), [(8.1, [(0, 0)], "brass post: ream to fit it")], "G10 8 mm; 2 off")
+parts["back_plate"] = (box(0, 0, 79.5, 26), [(2.7, [(21.5, 23), (61.5, 23)], "countersink M2.5, heads flush")], "aluminium 6061 or 5052 2.0 +-0.1 mm, flat, deburred")
+parts["flap"] = (box(0, 0, 58, 21), [], "polyimide film 0.125 mm; 9 off, three behind each board fan, taped by the long edge to the bar above")
 parts["mica"] = (box(-140, -142.5, 140, 142.5), [(32, [(0, 0)], "pan sensor")], "phlogopite mica 0.5 mm")
 parts["lens"] = (box(-16.6, -46.4, 16.6, 46.4).buffer(-2).buffer(2, 24), [], "clear polycarbonate 3 mm, hard-coated")
 for i, w in enumerate(WINDOWS):
@@ -93,8 +98,11 @@ for i, w in enumerate(WINDOWS):
 if BREAK:
     parts["shield"][1][0][1][0] = (150.0, 90.0)
 
-TITLES = {"lining": "Lining", "shield": "Shield", "cover": "Cover over the shield's opening", "jet_plate": "Jet plate", "base": "Base", "sink_plate": "Heatsink plate", "deck": "Deck", "post_block": "Post block", "mica": "Mica sheet under the glass", "lens": "Display window",
+TITLES = {"lining": "Lining", "shield": "Shield", "cover": "Cover over the shield's opening", "jet_plate": "Jet plate", "base": "Base", "sink_plate": "Heatsink plate", "deck": "Deck", "post_block": "Post block", "back_plate": "Plate behind the four transistors", "flap": "Fan flap", "mica": "Mica sheet under the glass", "lens": "Display window",
           **{"seat_" + n: f"Seat strip, {n}" for n in D.STRIPS}, **{f"window_cover_{i + 1}": f"Cover for base window {i + 1}" for i in range(len(WINDOWS))}}
+
+
+OFF = {"post_block": 2, "flap": 9}
 
 
 def up(name):
@@ -129,7 +137,7 @@ def dump(path, name):
             msp.add_circle((round(x, 4), round(-y, 4)), d / 2, dxfattribs={"layer": layer})
     x0, y0, x1, y1 = poly.bounds
     foot = min(y0 * up(name), y1 * up(name))
-    text = [f"{TITLES[name]}: {x1 - x0:.1f} x {y1 - y0:.1f}, {stuff}. 1 off. mm. " + ("Seen from the devices" if up(name) > 0 else "Seen from above, front at the left") + ". Not released: first measure the glass and agree the total price."]
+    text = [f"{TITLES[name]}: {x1 - x0:.1f} x {y1 - y0:.1f}, {stuff}. {OFF.get(name, 1)} off. mm. " + ("Seen from the devices" if up(name) > 0 else "Seen from above, front at the left") + ". For quotation."]
     text += [f"{len(at)} of {d} mm: {what}" for d, at, what in rounds + BLIND.get(name, [])] + [f"{layer.replace('_', ' ').lower()}: {q.bounds[2] - q.bounds[0]:.1f} x {q.bounds[3] - q.bounds[1]:.1f}" for layer, q in POCKETS.get(name, [])]
     for i, t in enumerate(text):
         msp.add_text(t, height=5, dxfattribs={"layer": "NOTE"}).set_placement((x0, foot - 12 - 8 * i))
@@ -184,9 +192,13 @@ over = metal.difference(lin.buffer(0.01)).area
 check(over < 1, f"every part of the metal has lining under it ({over:.0f} mm2 without)")
 both = [c for c in made["shield"][1] if min(math.dist(c[:2], q[:2]) for q in made["lining"][1]) < 0.01]
 check(len(both) == len(made["shield"][1]), "each of the shield's holes has its twin in the lining")
-fin = [round((v - 2.95) / 7.9 % 1, 2) for _, v in TOSINK]
+fin = [round((v - 2.95) / 7.9 % 1, 2) for _, v in TOSINK + ENDS]
 check(all(0.4 <= q <= 0.6 for q in fin), "the plate's screws meet the heatsink between fins")
 strip = box(9, -2.5, 123.5, 27.5)
 check(all(strip.distance(Point(q)) >= 4 for q in TOSINK), "their heads clear the insulating strip")
+cf = F["CUTOFF"]
+live = rect((cf[0] - hs[0], cf[1] - hs[0], cf[4] - 16.1, cf[5] - 16.1))
+d = min(live.distance(Point(q)) for q in TOSINK) - 4.2
+check(d >= 8, f"the one-shot cutoff's live case to the nearest screw head: {d:.1f}, need 8")
 print("RESULT: " + ("PASS" if not fails else f"{fails} FAIL"))
 sys.exit(1 if fails else 0)
