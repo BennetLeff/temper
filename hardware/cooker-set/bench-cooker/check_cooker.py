@@ -26,18 +26,20 @@ def rows(name):
 
 
 # ---- where things stand: ../enclosure/layout.py checks the box itself
-AXIS = (118.0, 146.0)                         # coil
-STUD = (200, -52)                            # earth stud
+AXIS = (160.0, 141.0)                         # coil
+STUD = (222, -52)                            # earth stud
 # where each board's (0, 0) sits on the base
-ORIGIN = {"power": (0, 0), "controller": (-55 - 20, 212 - 20), "panel": (5 - 20, 300 - 20), "tab": (238 - 204, 320 - 47)}
+ORIGIN = {"power": (0, 0), "controller": (-25 - 20, 207 - 20)}
+# the panel and the knob tab face the cook, who stands at low x: a quarter turn, their left edge at low y
+TURNED = {"panel": (7, 22, 20, 20), "tab": (-38, 206, 204, 47)}          # rear edge x, left edge y; the board's own corner
 if BREAK:
     ORIGIN["controller"] = (400, 400)
-FAR = {("controller", "J1"): (118, 146 + 119), ("controller", "J2"): (78, -8), ("controller", "J3"): AXIS,
-       ("controller", "J12"): AXIS, ("controller", "J15"): (263, 248), ("controller", "J13"): (-78, 250),   # the adapter's jack, at the left edge
-       ("controller", "J14"): ("power", "J16"), ("power", "J16"): ("controller", "J14"), ("controller", "J10"): (-49, 95), ("power", "J3"): (300, 146),   # by way of the heatsink
-       ("power", "J6"): STUD, ("power", "J17"): STUD, ("power", "J1"): (245, -40), ("controller", "J4"): ("power", "J4"), ("controller", "J7"): ("panel", "J7"),
+FAR = {("controller", "J1"): (160, 141 + 119), ("controller", "J2"): (78, -8), ("controller", "J3"): AXIS,
+       ("controller", "J12"): AXIS, ("controller", "J15"): (-49, -22), ("controller", "J13"): (60, 290),   # the adapter's jack, in the right-hand wall
+       ("controller", "J14"): ("power", "J16"), ("power", "J16"): ("controller", "J14"), ("controller", "J10"): (-49, 112), ("power", "J3"): (300, 146),   # by way of the heatsink
+       ("power", "J6"): STUD, ("power", "J17"): STUD, ("power", "J1"): (300, -37), ("controller", "J4"): ("power", "J4"), ("controller", "J7"): ("panel", "J7"),
        ("panel", "J8"): ("tab", "J9")}
-COIL_LEADS = {"J2": 220.0, "J5": 270.0}        # developed lengths, ../enclosure/layout.py section 6
+COIL_LEADS = {"J2": 270.0, "J5": 250.0}        # developed lengths, ../enclosure/layout.py section 6
 
 # ---- wiring against the boards
 parts = {}
@@ -58,8 +60,12 @@ for name, path in BOARDS.items():
         if not re.fullmatch(r"J\d+|F1", ref):
             continue
         need.add(ref)
-        o = ORIGIN[name]
-        where[name, ref] = (f.GetPosition().x / MM + o[0], f.GetPosition().y / MM + o[1])
+        px, py = f.GetPosition().x / MM, f.GetPosition().y / MM
+        if name in TURNED:
+            rear, left, cx, cy = TURNED[name]
+            where[name, ref] = (rear - (py - cy), left + (px - cx))
+        else:
+            where[name, ref] = (px + ORIGIN[name][0], py + ORIGIN[name][1])
         real = {p.GetNumber(): p.GetNetname() for p in f.Pads() if p.GetNumber() not in ("", "MP")}
         w = wires.get((name, ref))
         if not w:

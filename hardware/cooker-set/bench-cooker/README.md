@@ -59,16 +59,16 @@ The meters and supplies cost more than the cooker if bought. Borrow or rent them
 
 ## Wiring rules
 
-The box, glass, spacings and airflow are in [`../enclosure`](../enclosure/README.md). Position everything from the power board's rear left corner.
+The box, glass, spacings and airflow are in [`../enclosure`](../enclosure/README.md). The box is turned a quarter turn round the power board: the cook stands at the board's fan end. `layout.svg` shows it from the cook's side; `layout.py` and the bench test documents use the board's own x and y.
 
 - **Red parts are at mains potential whenever power is on, including the coil, its leads and their terminals.** Resonance puts up to
   about 950 V between the coil's two terminals. The heatsink is earthed.
 - The coil's outer lead goes to the power board's J2, the centre lead to J5.
 - **The live mains lead goes through T2's hole and then into J1 pin 1 (L). The neutral does not go through.** Each has its own insulating sleeve and is tied down.
-- The J14 to J16 cable is low voltage and ends in the mains corner: clip it along the right-hand wall under the shield, never over the shield: the coil's field is there.
-- Coil and sensor leads leave the coil on opposite sides. The sensor leads go from the eye over the shield to its front edge, twisted, then down to the controller. Never through the shield above the power board.
+- The J14 to J16 cable is low voltage and ends in the mains corner: clip it along the board's rear edge under the lining, never over the shield: the coil's field is there.
+- Coil and sensor leads leave the coil on opposite sides. The sensor leads go from the eye over the shield to its right-hand edge, twisted, then down to the controller. Never through the shield above the power board.
 - Earth: one stud on a bracket at the rear, beside the mains inlet; the base is plastic. The shield has its own wire to it. The cord's earth, J6, J17 and the heatsink go there, each on its own wire. Nothing on the mains side is ever tied to it.
-- The adapter's jack is at the left edge, away from the mains side. The panel stands on 30 mm supports, because its J7 plug is underneath.
+- The adapter's jack is in the right-hand wall, away from the mains side. The panel stands on 30 mm supports, because its J7 plug is underneath.
 
 ## Mains path (only after the qualified review)
 

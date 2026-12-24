@@ -16,7 +16,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | P4 | Firmware: 15 A limit, 28 A ceiling, sensor input, and what happens if the sensor fails | **written and tested on the computer, not on hardware:** `one-board/README.md`. **Each raises a safety limit: the reviewer must agree.** The guided images start at 17.5 A; 28 A needs the sensor checked against a wall meter first |
 | P5 | Cooling at 28 A | **designed, all estimated:** five fans, with the coil's earthed shield as the board's roof, `enclosure/README.md`. For a 35 °C kitchen the board gets 26 to 41 W/m2K against 20 needed; the heatsink 0.40 °C/W against 0.45. A stopped middle board fan goes unnoticed and leaves 21 against 20. Measure the air first |
 | P6 | Lag limit from 45 to 30 degrees, which H2 needs | bench proof of clean switching first. **Relaxes a safety margin** |
-| P7 | Box for s59 | **redrawn again, stacked:** boards under the coil, 407 x 474 x 123 mm over the deck, `enclosure/layout.svg` |
+| P7 | Box for s59 | **redrawn again, stacked:** boards under the coil, 367 x 399 x 123 mm, turned round the board, `enclosure/layout.svg` |
 | P9 | Parity with a Control Freak | `PARITY.md` has the gaps and the order of work |
 | P8 | Then: quotes, one total price | |
 

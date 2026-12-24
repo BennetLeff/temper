@@ -9,7 +9,7 @@ Theirs: [CMC850 spec sheet](https://savagebros.com/wp-content/uploads/2024/10/Br
 | | Control Freak | Ours today | Gap |
 |---|---|---|---|
 | Power | 100 to 1800 W, 120 V | 1754 W typical on paper | **none on paper** |
-| Size, W x D x H | 350 x 470 x 110 mm | 407 x 474 x 123 mm over the deck (`enclosure`): 4 mm deeper, 57 wider, 13 taller | near |
+| Size, W x D x H | 350 x 470 x 110 mm | 367 x 399 x 123 mm (`enclosure`): 17 wider, 71 less deep, 13 taller | near |
 | Set temperature | 30 to 250 °C, 1 °C steps | main firmware 30 to 250; the bench build stops at **100** | **large: needs the sprung sensor** |
 | Pan sensor | through the glass; the pan must touch it (manual) | flat sensor under solid glass: 12 to 46 °C low, 18 s or slower | **large** |
 | Holds within | ±1 °C, "temperature stability" | C1 sensor in the model: within 3 °C of the pan's centre in 15 of 16 cases | medium; the two figures are not measured alike |

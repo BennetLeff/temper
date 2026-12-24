@@ -66,7 +66,7 @@ W04,coil,Winding jig hardware and practice wire,../coil/ORDER.md first list,1,65
 K04,cooker,Thermostat normally closed 250 V self-resetting,,2,5,15,estimate,,,Heatsink and hob air outlet; in series with C07 on J3; never on the coil; temperatures not chosen
 E01,box,"Glass: induction range top, 11 x 10.8 in, undrilled",Vollrath 59500P5-1,2,50.49,50.49,read,2026-12-23,https://www.webstaurantstore.com/vollrath-59500p5-1-mirage-pro-ceramic-glass/92259500P51.html,"One spare. Not stocked in the seller's own warehouse; may not be cancellable. Parts Town: $66.00 and out of stock, read live"
 E02,box,Mica sheet 23 x 39 in x 0.020 in,McMaster 85955K25,1,40,40,estimate,,https://www.mcmaster.com/products/phlogopite-mica-film/,"Part, size, 508 V/mil and 1275 F read live; price not shown. Cut one 285 x 280 piece per build"
-E03,box,G10/FR4 plate 12 x 24 x 1/8 in,Rock West G10-125-1224,1,59.99,59.99,read,2026-12-23,https://www.rockwestcomposites.com/g10-125-1224.html,"Jet plate 333 x 281 and four seat strips 290 x 20. 140 C continuous, 94V-0. Holiday shipping pause 24 Dec to 4 Jan"
+E03,box,G10/FR4 plate 12 x 24 x 1/8 in,Rock West G10-125-1224,1,59.99,59.99,read,2026-12-23,https://www.rockwestcomposites.com/g10-125-1224.html,"Jet plate 296 x 280 and four seat strips 290 x 20. 140 C continuous, 94V-0. Holiday shipping pause 24 Dec to 4 Jan"
 E04,box,Silicone strip 1/16 x 1/2 in x 10 ft 60A,Zoro BULK-RS-S60-58,1,15,15,estimate,,https://www.zoro.com/zoro-select-silicone-rubber-strip-no-adhesive-60a-116t-x-12w-x-10-ft-l-bulk-rs-s60-58/i/G2416594,Page refused to load; the 1/8 in size showed $16.25 in search. Confirm 400 F or more
 E05,box,High-temperature silicone sealant 2.8 oz,American Sealants 190SILC3HT,2,5.79,5.79,read,2026-12-23,https://www.webstaurantstore.com/2-8-oz-red-finish-high-temperature-rtv-silicone-sealant/190SILC3HT.html,500 F constant. Food approval not stated: keep food off the joint
 E06,box,Fibre-cement board 1/4 in x 3 x 5 ft,HardieBacker 220022,1,12.46,12.46,estimate,,https://www.homedepot.com/p/100183556,Price seen in a search result only. Page refused to load. The deck round the glass. ICC-ES ESR-2280 calls it noncombustible (search result)
@@ -77,12 +77,12 @@ E13,box,Mains inlet C20 with screw flange,IO Audio IO-C20SP-63,1,2.53,2.53,read,
 E14,box,Mains cord C19 to 5-15 plug 14 AWG 15 A,,1,20,20,estimate,,,
 E15,box,Printed parts: grilles and louvres at least 65 % open; heatsink fan hood; fan guides to the board edge; a flap for each board fan; collars; rail; jet-plate; seat-strip and panel supports; drill guides,own printer,1,15,15,estimate,,,Flame-retardant or PC filament for anything in the tall bay or hob; no PLA
 E16,box,"Nylon M3 screws and nuts, standoffs 10 and 15 mm; dowels; wood glue; brass wood screws",,1,30,30,estimate,,,No metal within 158 mm of the coil axis
-E17,box,Shield: 5052 aluminium 323 x 314 x 1.5 mm; one 110 x 115 opening; one 60 mm fan hole; corner cut out for the heatsink; cut to order,,1,25,60,estimate,,,Drawing not made yet; an earth stud goes on it
-E18,box,Base: G10 399 x 466 x 3.2 mm with seven windows and G10 covers; cut to order,,1,70,160,estimate,,,Drawing not made yet. Nylon screws at the windows
+E17,box,Shield: 5052 aluminium 294 x 293 x 1.5 mm; one 110 x 115 opening; one 50 mm fan hole; two corners cut back; cut to order,,1,25,60,estimate,,,Drawing not made yet; an earth stud goes on it
+E18,box,Base: G10 367 x 399 x 3.2 mm with seven windows and G10 covers; cut to order,,1,70,160,estimate,,,Drawing not made yet. Nylon screws at the windows
 B01,box,Brass hexagon posts M4 8 mm across flats; about 45 mm; with M4 brass screws,,2,3,8,estimate,,,Cut so the top stands 3 mm above the lining. Measure J2 first
 B02,box,In-line plugs for three sensor leads: 2-way x 2 and 4-way,JST SM class,1,8,20,estimate,,,Unplugged when the top comes off
-B03,box,Polycarbonate sheet 1.5 mm; 356 x 348; lining,,1,12,30,estimate,,,One piece. Ask for UL 94 rating and dielectric strength
-B04,box,G10 cover 1.6 mm over the shield opening,,1,8,20,estimate,,,140 x 145 with two post holes; silicone washer round each post
+B03,box,Polycarbonate sheet 1.5 mm; 340 x 326; lining,,1,12,30,estimate,,,One piece. Ask for UL 94 rating and dielectric strength
+B04,box,G10 sheet 1.6 mm over the shield opening and under both leads,,1,8,20,estimate,,,178 x 155 with two post holes; silicone washer round each post
 B05,box,Clear polycarbonate window for the display and silicone gasket,,1,5,15,estimate,,,Glued and sealed from below
 B06,box,Heatsink brackets,,2,8,40,estimate,,,Drawing not made; they carry the cut heatsink
 K05,cooker,Quick-connect terminals 6.35 mm insulated for 14 and 18 AWG,,1,8,15,estimate,,,Thermostats and mains inlet

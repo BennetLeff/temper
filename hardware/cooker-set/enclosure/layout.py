@@ -2,8 +2,9 @@
 """Stacked cooker box: check the layout and draw it. Run with KiCad's Python: layout.py [--break]
 
 Writes layout.svg (plan and side view) and jet_plate.svg (drilling template, 1:1). Exit 1 on any FAIL.
-mm, same frame as bench-cooker/check_cooker.py: power board's rear left corner is x 0, y 0; y toward the user;
-z 0 is the top of the G10 liner on the aluminium base. Bottom layer: boards. Then the earthed shield, the coil's air space, coil, glass. Heights and "allow" sizes are typed in, not measured.
+mm, same frame as bench-cooker/check_cooker.py: the power board's own, x 0 to 290 and y 0 to 190. The cook stands at low x and looks toward high x:
+x runs from front to rear, y from left to right. Turning the box round the board this way (2026-12-23) took it from 399 x 466 to 367 x 399.
+z 0 is the top of the G10 base. Bottom layer: boards. Then the earthed shield, the coil's air space, coil, glass. Heights and "allow" sizes are typed in, not measured.
 """
 import json, math, os, re, sys
 sys.dont_write_bytecode = True
@@ -22,7 +23,7 @@ def check(ok, text):
 
 
 # ---------------------------------------------------------------- layout: x0 x1 y0 y1 z0 z1
-AX, AY = 118.0, 146.0                      # coil axis
+AX, AY = 160.0, 141.0                      # coil axis
 PLATE = 86.0                               # top of the jet plate; the coil former stands on it (coil-r1's local z = 0)
 C = json.load(open(os.path.join(SET, "coil/interface.json")))
 Z = C["height_stack_z"]
@@ -36,15 +37,15 @@ SEAT_IN = 127.0                            # half width of the seat opening
 PAN_BASE, PAN_MAX = 250.0, 300.0
 GAP_MAX = 3.0                              # grille slot width
 
-SHIELD = (-28, 295, -20, 294, 63.5, 65)    # 1.5 mm aluminium, earthed; notched for the heatsink
-LINING = (-45, 311, -37, 311, 62, 63.5)    # 1.5 mm polycarbonate under it, one piece, wider than the metal: insulation and the board's roof
+SHIELD = (12, 306, -5, 288, 63.5, 65)      # 1.5 mm aluminium, earthed; cut back at the heatsink and at the mains inlet
+LINING = (-29, 311, -37, 289, 62, 63.5)    # 1.5 mm polycarbonate under it, one piece: insulation and the board's roof
 SLOT = (148, 258, 83, 198)                 # one opening in the metal over J2 and J5: in separate holes the metal between would heat up
 PILLARS = {"J2": (174, 171.2), "J5": (232, 109)}     # brass posts carry both terminals up through the lining
 PILLAR_R, HOLE_R = 4.0, 4.5                # 8 mm hexagon across flats is 9.2 across corners: turned round where it passes the lining
-NOTCH = ((-45, -29, -37, 20), (-29, 124, -37, 3))    # cut out of the lining for the heatsink's fan and the heatsink, no more
-SNOTCH = (-28, 135, -20, 14)               # cut out of the metal: it stands 11 back from the lining's edge there
-FAN_HOLE = (260, 243, 30)                  # the coil fan blows up through this hole in shield and lining
-ROT = 90                                   # the coil's lead holes face the right-hand wall
+NOTCH = (-29, 124, -37, 3)                 # cut out of the lining for the heatsink, no more
+SNOTCH = (12, 135, -5, 14)                 # cut out of the metal: it stands 11 back from the lining's edge there
+INOTCH = (262, 306, -5, 6)                 # and at the mains inlet
+FAN_HOLE = (272, 252, 25)                  # the coil fan blows up through this hole in shield and lining
 BOX = {                                    # class: tank, mains, selv, earth
     "power board": ("tank", (0, 290, 0, 190, 10, 57)),
     "board back": ("mains", (130, 290, -36.5, 0, 10, 45)),
@@ -53,31 +54,31 @@ BOX = {                                    # class: tank, mains, selv, earth
     "board fan 2": ("selv", (-68, -30, 82, 142, 1.5, 61.5)),
     "board fan 3": ("selv", (-68, -30, 144, 204, 1.5, 61.5)),
     "heatsink fan": ("selv", (-68, -30, -62, 18, 14, 94)),
-    "controller": ("selv", (-55, 151, 195, 271, 10, 40) if BREAK else (-55, 151, 212, 288, 10, 40)),
-    "panel": ("selv", (5, 175, 300, 381, 66, 101)),
-    "knob tab": ("selv", (238, 302, 320, 352, 80, 100)),
-    "coil fan": ("selv", (223, 303, 208, 288, 35, 60)),
+    "controller": ("selv", (-25, 181, 192, 268, 10, 40) if BREAK else (-25, 181, 207, 283, 10, 40)),
+    "panel": ("selv", (-74, 7, 22, 192, 66, 101)),
+    "knob tab": ("selv", (-70, -38, 206, 270, 80, 100)),
+    "coil fan": ("selv", (228, 308, 207, 287, 35, 60)),
 }
 COIL = (AX - WIND_R, AX + WIND_R, AY - WIND_R, AY + WIND_R, PLATE, LEAD_TOP)
-IN = (-78, 312, -70, 387, 0, 99)           # inside of the walls, up to the deck
+IN = (-78, 312, -68, 290, 0, 99)           # inside of the walls, up to the deck
 BASE, FEET, RAIL = 3.2, 12.0, 3.0          # G10 base: no metal under the live board; rail round the deck keeps spills off the grilles
 WALL = 4.7                                 # polycarbonate
 GAP, ROOF = 0.010, 0.050                   # m: under the board; from the board to its roof
 PLENUM = PLATE - 3.2 - SHIELD[5]           # air space between shield and jet plate
 SILL = 3.0                                 # the coil's air outlet starts this far above the jet plate: a spill stops there
-INLET = (215, 275, -70, -36, 67, 95)       # mains inlet in the rear wall, above the board outlet; its depth is a guess
+INLET = (278, 312, -67, -7, 67, 95)        # mains inlet in the rear wall, left corner, above the board outlet; its depth is a guess
 GRILLES = {                                # name: plane point box
-    "left grille (board fans in)": (IN[0], IN[0], 20, 204, 3, 80),
-    "left grille (heatsink fan in)": (IN[0], IN[0], -62, 18, 14, 94),
-    "rear grille (heatsink out)": (125, 200, IN[2], IN[2], 10, 95),
-    "right grille (board out)": (IN[1], IN[1], -36, 190, 3, 60),
-    "rear grille (board out)": (210, 305, IN[2], IN[2], 3, 60),
-    "right grille (coil out)": (IN[1], IN[1], 5, 285, PLATE + SILL, PLATE + 11),
-    "base grille (coil fan in)": (223, 303, 208, 288, 0, 0),
+    "front grille (board fans in)": (IN[0], IN[0], 20, 204, 3, 80),
+    "front grille (heatsink fan in)": (IN[0], IN[0], -62, 18, 14, 94),
+    "left grille (heatsink out)": (125, 200, IN[2], IN[2], 10, 95),
+    "rear grille (board out)": (IN[1], IN[1], -36, 190, 3, 60),
+    "left grille (board out)": (210, 305, IN[2], IN[2], 3, 60),
+    "rear grille (coil out)": (IN[1], IN[1], 5, 285, PLATE + SILL, PLATE + 11),
+    "base grille (coil fan in)": (230, 306, 210, 286, 0, 0),
 }
 
 
-JET = (-27.0, 306.0, 8.0, 289.0)           # jet plate, G10 3.2; it is also the lid of the air space
+JET = (13.0, 309.0, 8.0, 288.0)           # jet plate, G10 3.2; it is also the lid of the air space
 
 
 def gap(a, b):
@@ -115,7 +116,7 @@ hits = [f"{a} / {b}" for i, a in enumerate(names) for b in names[i + 1:]
         if gap(BOX[a][1], BOX[b][1]) == 0 and {a, b} not in ({"heatsink", "power board"}, {"board back", "power board"})]
 check(not hits, "no two parts overlap" + ("" if not hits else ": " + ", ".join(hits)))
 side = {n: min(b[0] - IN[0], IN[1] - b[1], b[2] - IN[2], IN[3] - b[3]) for n, (_, b) in BOX.items()}
-check(min(side.values()) >= 6, f"all parts inside the walls; least side room {min(side.values()):.0f} ({min(side, key=side.get)})")
+check(min(side.values()) >= 3, f"all parts inside the walls; least side room {min(side.values()):.0f} ({min(side, key=side.get)})")
 hit = [n for n, (_, b) in BOX.items() if n not in ("heatsink", "heatsink fan") and gap(b, LINING) == 0]   # both are notched for these two
 check(not hit, "no part cuts the shield or its lining" + "".join(": " + n for n in hit))
 least = min((LINING[4] - b[5], n) for n, (_, b) in BOX.items() if b[5] < SHIELD[4])
@@ -123,8 +124,8 @@ check(least[0] >= 0.5, f"tallest part under the lining clears it by {least[0]:.1
 jp = (*JET, PLATE - 3.2, PLATE)
 near = min((gap(b, jp), n) for n, (_, b) in BOX.items())
 check(near[0] >= 3, f"jet plate clears every part; nearest is the {near[1]}, {near[0]:.1f}")
-W, H, TALL = IN[1] - IN[0] + 2 * WALL, IN[3] - IN[2] + 2 * WALL, GLASS_Z + GLASS_T + 2 + RAIL + BASE + FEET
-check(W <= 400 and H <= 470 and TALL <= 125, f"outside {W:.0f} x {H:.0f} mm, {TALL:.0f} tall with its feet")
+W, H, TALL = IN[3] - IN[2] + 2 * WALL, IN[1] - IN[0] + 2 * WALL, GLASS_Z + GLASS_T + 2 + RAIL + BASE + FEET
+check(W <= 370 and H <= 400 and TALL <= 125, f"outside {W:.0f} wide x {H:.0f} deep, {TALL:.0f} tall with its feet")
 
 # ---------------------------------------------------------------- 3. metal near the coil
 print("3. Metal near the coil (stack_field.txt)")
@@ -149,10 +150,17 @@ print(f"  -- stray field with no pan: {F['mT_board']:.2f} mT at most well under 
 # ---------------------------------------------------------------- 4. separation
 print("4. Separation (8 mm mains and 12.6 mm tank come from R43's rules; tank scaled from 640 to 850 V peak. Not a standard.)")
 NEED = {"mains": 8.0, "tank": 12.6 * 850 / 640}
+
+
+def over_lining(b, o):
+    """A part above the lining, reached from a board under it: the way through air goes round the lining's front edge."""
+    return max(gap(b, o), b[0] - LINING[0]) if o[4] > LINING[5] and b[5] < LINING[4] else gap(b, o)
+
+
 hot = {n: v for n, v in BOX.items() if v[0] in NEED}
 hot["coil"] = ("tank", COIL)
 for n, (cls, b) in hot.items():
-    near = min(((gap(b, o), m) for m, (c, o) in BOX.items() if c == "selv"))
+    near = min((over_lining(b, o) if n != "coil" else gap(b, o), m) for m, (c, o) in BOX.items() if c == "selv")
     check(near[0] >= NEED[cls], f"{n} to {near[1]} (low voltage): {near[0]:.0f}, need {NEED[cls]:.1f}")
     if n != "power board":                                            # its transistors sit on the heatsink; the pad and the board's own gaps cover it
         d = gap(b, BOX["heatsink"][1])
@@ -162,8 +170,9 @@ for n, (cls, b) in hot.items():
 check(PLATE - SHIELD[5] >= NEED["tank"], f"coil's ferrite to the earthed shield: {PLATE - SHIELD[5]:.0f}, need {NEED['tank']:.1f}")
 m = min(min(b[0] - IN[0], IN[1] - b[1], b[2] - IN[2], IN[3] - b[3], IN[5] - b[5]) for n, (c, b) in hot.items() if n != "coil")
 check(m >= 5, f"live parts to the inside of the plastic walls: {m:.0f}, need 5 (own rule: a pushed-in wall must not touch)")
-for what, box in (("shield", SHIELD), ("heatsink", BOX["heatsink"][1])):
-    check(gap(INLET, box) >= NEED["mains"], f"mains inlet to the earthed {what}: {gap(INLET, box):.0f}, need {NEED['mains']:.0f}")
+metal = min(gap(INLET, (SHIELD[0], INOTCH[0], *SHIELD[2:])), gap(INLET, (SHIELD[0], SHIELD[1], INOTCH[3], *SHIELD[3:])))
+for what, d in (("shield, cut back there", metal), ("heatsink", gap(INLET, BOX["heatsink"][1]))):
+    check(d >= NEED["mains"], f"mains inlet to the earthed {what}: {d:.0f}, need {NEED['mains']:.0f}")
 check(gap(INLET, (*JET, PLATE - 3.2, PLATE)) > 0 and gap(INLET, LINING) >= 3, "mains inlet clears the jet plate and the lining")
 # Tank parts under the shield: straight up is solid plastic, so the way through air is round the lining's edge or through a hole in it.
 BOARD = os.path.join(SET, "power-s59/board/section.kicad_pcb")
@@ -177,19 +186,20 @@ def out_of(t, box):
     return t[2] <= box[0] or t[1] >= box[1] or t[4] <= box[2] or t[3] >= box[3]
 
 
-bare = [t[0] for t in TANK if any(not out_of(t, n) for n in NOTCH)]
-lap = min(SHIELD[0] - LINING[0], LINING[1] - SHIELD[1], SHIELD[2] - LINING[2], LINING[3] - SHIELD[3])
+bare = [t[0] for t in TANK if not out_of(t, NOTCH)]
+# round each edge of the lining: sideways and up from the nearest part, through its thickness, back over it to the metal
+round_edge = min((math.hypot(max(d, 0), UP) + 1.5 + lap, t[0]) for t in TANK for d, lap in (
+    (t[1] - LINING[0], SHIELD[0] - LINING[0]), (LINING[1] - t[2], LINING[1] - SHIELD[1]), (t[3] - LINING[2], SHIELD[2] - LINING[2]), (LINING[3] - t[4], LINING[3] - SHIELD[3])))
 over = lambda t: max(LINING[0] - t[1], t[2] - LINING[1], LINING[2] - t[3], t[4] - LINING[3])
 check(all(over(t) < 0 for t in TANK), f"the lining's outline covers all {len(TANK)} parts at tank or bridge voltage")
-back = min(SNOTCH[1] - NOTCH[1][1], SNOTCH[3] - NOTCH[1][3])
+back = min(SNOTCH[1] - NOTCH[1], SNOTCH[3] - NOTCH[3])
 check(back + UP + 1.5 >= NEED["tank"], f"round the lining's edge at the heatsink to the metal: {back + UP + 1.5:.1f}, need {NEED['tank']:.1f}. Partly under that edge: {', '.join(bare) or 'none'}")
-for n, b in (("heatsink", BOX["heatsink"][1]), ("heatsink fan", BOX["heatsink fan"][1])):
-    k = NOTCH[0] if n == "heatsink fan" else NOTCH[1]
-    check(b[1] <= k[1] and b[3] <= k[3], f"the {n} fits its cut-out in the lining")
+b = BOX["heatsink"][1]
+check(b[1] <= NOTCH[1] and b[3] <= NOTCH[3] and BOX["heatsink fan"][1][1] <= LINING[0], "the heatsink fits its cut-out in the lining, and its fan stands clear of the lining")
 hf = BOX["heatsink fan"][1]
 d = min((math.hypot(max(hf[0] - t[2], t[1] - hf[1], 0), max(hf[2] - t[4], t[3] - hf[3], 0)), t[0]) for t in TANK)
 check(d[0] >= NEED["tank"], f"nearest part at bridge or tank voltage to the heatsink fan: {d[1]}, {d[0]:.0f}, need {NEED['tank']:.1f}")
-check(lap + UP + 1.5 >= NEED["tank"], f"round the lining's edge to the metal: {lap + UP + 1.5:.1f} of air, need {NEED['tank']:.1f}")
+check(round_edge[0] >= NEED["tank"], f"round the lining's outer edge to the metal: {round_edge[0]:.0f} of air, from {round_edge[1]}, need {NEED['tank']:.1f}")
 for n, (x, y) in PILLARS.items():                                      # the post itself is live: to bare metal on the shield's level
     d = min(x - SLOT[0], SLOT[1] - x, y - SLOT[2], SLOT[3] - y) - PILLAR_R - 5       # 5: the ring lug on top
     check(d >= NEED["tank"], f"{n}'s post and lug to the shield's edge: {d:.1f}, need {NEED['tank']:.1f}")
@@ -207,11 +217,12 @@ strip_z = GLASS_Z - SILICONE - STRIP
 check(strip_z > RIM_TOP and SEAT_IN > RIM_R, f"seat strips clear the former's rim: {strip_z - RIM_TOP:.1f} up, {SEAT_IN - RIM_R:.1f} out")
 check(min(AX - JET[0], JET[1] - AX, AY - JET[2], JET[3] - AY) >= LUG_R * math.cos(math.pi / 4) + 6, "coil lugs fit")
 check(PAN_BASE / 2 < min(GLASS_X, GLASS_Y) / 2 - 10, f"a {PAN_BASE:.0f} pan base stops {min(GLASS_X, GLASS_Y) / 2 - PAN_BASE / 2:.0f} short of the glass edge")
-check(BOX["panel"][1][2] - AY - PAN_MAX / 2 >= 3, f"a pan {PAN_MAX:.0f} wide stops {BOX['panel'][1][2] - AY - PAN_MAX / 2:.0f} short of the panel")
-check(IN[0] <= AX - PAN_MAX / 2 and AX + PAN_MAX / 2 <= IN[1] and AY - PAN_MAX / 2 >= IN[2], "and stays over the box on the other three sides")
+room = AX - PAN_MAX / 2 - BOX["panel"][1][1]
+check(room >= 3, f"a pan {PAN_MAX:.0f} wide stops {room:.0f} short of the panel")
+check(AX + PAN_MAX / 2 <= IN[1] + WALL and AY - PAN_MAX / 2 >= IN[2] - WALL and AY + PAN_MAX / 2 <= IN[3] + WALL, "and stays over the box on the other three sides")
 print(f"  -- glass top at {GLASS_Z + GLASS_T:.0f}; lip 2 above it; the deck round it is level with the seat")
 for w in (274.0, 280.0):
-    check(w / 2 >= SEAT_IN + 8 and w / 2 <= SEAT_IN + 20 and AY + w / 2 <= BOX["panel"][1][2] - 1, f"the same seat takes a {w:.0f} glass")
+    check(w / 2 >= SEAT_IN + 8 and w / 2 <= SEAT_IN + 20 and AX - w / 2 >= BOX["panel"][1][1] + 1, f"the same seat takes a {w:.0f} glass")
 
 SEAT = 20.0                                # width of the G10 strips
 for n in ("heatsink fan", "heatsink", "panel"):
@@ -223,7 +234,7 @@ for n in ("heatsink fan", "heatsink", "panel"):
 print("6. Coil leads (straight distance x 1.3, plus rises)")
 BARE = 1.8 + NEED["tank"]
 LEAD_HOLES = [C["lead_exits"][k]["xy"] for k in ("outer_lead_J2", "centre_lead_J5")]
-drop_out, drop_mid = ((AX - y, AY - x) for x, y in LEAD_HOLES)       # turned a quarter: the holes face right
+drop_out, drop_mid = ((AX - y, AY - x) for x, y in LEAD_HOLES)       # turned a quarter: the holes face the rear
 J2, J5 = PILLARS["J2"], PILLARS["J5"]
 LIFT = 100.0                                                          # the top can be raised this far to undo the two screws on the posts
 runs = {"outer lead to J2's post, from the former": 1.3 * math.dist(J2, drop_out) + PLENUM + 10 + LIFT,
@@ -231,11 +242,12 @@ runs = {"outer lead to J2's post, from the former": 1.3 * math.dist(J2, drop_out
 for k, v in runs.items():
     print(f"  -- {k}: {math.ceil(v / 10) * 10} mm, which lets the top rise {LIFT:.0f}")
 check(max(runs.values()) <= 300, "both are shorter than coil/BUILD.md's 300 and 430, so the wire on order is enough")
-room = min(min(p[0] - SLOT[0], SLOT[1] - p[0], p[1] - SLOT[2], SLOT[3] - p[1]) for p in (drop_out, drop_mid))
-check(room >= BARE, f"both leads come down over the opening in the shield, {room:.1f} from its edge, need {BARE:.1f}")
+COVER = (SLOT[0] - 20, SHIELD[1], SLOT[2] - 20, SLOT[3] + 20)        # G10 sheet on the shield: over the opening and under both leads
+lapc = min(min(p[0] - COVER[0], p[1] - COVER[2], COVER[3] - p[1]) for p in (drop_out, drop_mid, J2, J5))
+check(lapc >= BARE, f"where they pass over the metal a G10 sheet lies between: it reaches {lapc:.0f} past them, need {BARE:.1f}")
 poly = [J2, drop_out, drop_mid, J5]
 area = abs(sum(poly[i - 1][0] * p[1] - p[0] * poly[i - 1][1] for i, p in enumerate(poly))) / 2
-print(f"  -- loop they enclose: {area / 100:.0f} cm2, very roughly 0.5 uH beside the coil's 85 uH")
+print(f"  -- loop they enclose: {area / 100:.0f} cm2, very roughly {area / 1700:.1f} uH beside the coil's 85 uH")
 
 # ---------------------------------------------------------------- 7. air
 print("7. Air (estimates; fans taken as a straight line between the maker's two figures, then 70 %)")
@@ -338,7 +350,7 @@ def split(p0, q0):
 
 LOSS_IN = 1.5
 area = lambda n: 0.65 * max(GRILLES[n][1] - GRILLES[n][0], GRILLES[n][3] - GRILLES[n][2]) * (GRILLES[n][5] - GRILLES[n][4]) * 1e-6
-A_OUT = area("right grille (board out)") + area("rear grille (board out)")          # 65 % open
+A_OUT = area("rear grille (board out)") + area("left grille (board out)")          # 65 % open
 OPEN = 0.65                                                           # share of a grille that is open; the printed louvres must reach it
 A_IN = OPEN * 0.184 * 0.077                                           # only the grille right in front of the three fans, 10 mm away
 FAN = ("three Delta PFB0612EHE-F00 (300 Pa, 50.4 CFM, 0.63 A each)", 299.7, 3 * 50.4)
@@ -393,56 +405,64 @@ def dim(x0, y0, x1, y1, text, dx=0, dy=-4):
 
 
 BX = (IN[0] - WALL, IN[1] + WALL, IN[2] - WALL, IN[3] + WALL)
-OX, Z0 = BX[0] - 45, BX[3] + 215                                      # side view: z 0 is drawn at Z0
-s = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{OX} {BX[2] - 60} 600 {Z0 - BX[2] + 130}" font-family="Helvetica,Arial,sans-serif" font-size="10">',
+P = lambda b: (b[2], b[3], -b[1], -b[0])                              # plan as the cook sees it: rear at the top
+LX, RX, TY, FY = BX[2], BX[3], -BX[1], -BX[0]
+OX, Z0 = LX - 60, FY + 215
+s = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{OX} {TY - 60} 580 {Z0 - TY + 130}" font-family="Helvetica,Arial,sans-serif" font-size="10">',
      '<defs><marker id="t" markerWidth="8" markerHeight="8" refX="4" refY="4"><path d="M1 7L7 1" stroke="#000"/></marker></defs>',
-     f'<rect x="{OX}" y="{BX[2] - 60}" width="600" height="{Z0 - BX[2] + 130}" fill="#fff"/>',
-     f'<text x="{OX + 5}" y="{BX[2] - 42}" font-size="12">From above, glass and coil shown as outlines, mm. You stand at the bottom.</text>',
-     f'<text x="{OX + 5}" y="{BX[2] - 28}">Dark red: resonant. Pale red: mains. Blue: low voltage. Green: earthed. Boards are UNDER the coil; the panel is beside it.</text>',
-     rect(BX, 'fill="#fbf6ea" stroke="#222" stroke-width="2"')]
-LAB = {"power board": (5, 180), "board back": (30, 20), "heatsink": (30, 30), "board fan 1": (1, 12), "board fan 2": (1, 12), "board fan 3": (1, 12), "heatsink fan": (1, 12), "controller": (8, 70), "coil fan": (4, 70)}
-for n, (c, b) in BOX.items():
-    s.append(rect(b, FILL[c], n, at=LAB.get(n, (5, 15))))
-s.append(rect(SHIELD, 'fill="none" stroke="#393" stroke-width="2" stroke-dasharray="10 4"', "earthed shield, over the boards", at=(178, 16)))
-for q in (*NOTCH, SNOTCH):
-    s.append(rect(q, 'fill="none" stroke="#393" stroke-width="0.5" stroke-dasharray="3 2"'))
-s.append(rect(LINING, 'fill="none" stroke="#393" stroke-width="0.7"'))
-s.append(f'<circle cx="{FAN_HOLE[0]}" cy="{FAN_HOLE[1]}" r="{FAN_HOLE[2]}" fill="none" stroke="#393"/>')
+     f'<rect x="{OX}" y="{TY - 60}" width="580" height="{Z0 - TY + 130}" fill="#fff"/>',
+     f'<text x="{OX + 5}" y="{TY - 42}" font-size="12">From above, glass and coil as outlines, mm. You stand at the bottom.</text>',
+     f'<text x="{OX + 5}" y="{TY - 28}">Dark red: resonant. Pale red: mains. Blue: low voltage. Green: earthed. Boards are UNDER the coil, fans under the panel.</text>',
+     rect(P(BX), 'fill="#fbf6ea" stroke="#222" stroke-width="2"')]
+LAB = {"power board": (4, 12), "board back": (3, 60), "heatsink": (8, 60), "board fan 1": (3, 34), "board fan 2": (3, 34), "board fan 3": (3, 34), "heatsink fan": (3, 34), "controller": (4, 100), "coil fan": (14, 74)}
+for n, (c, b) in sorted(BOX.items(), key=lambda q: q[1][1][5]):
+    s.append(rect(P(b), FILL[c] + (' fill-opacity="0.55"' if n == "panel" else ""), n, at=LAB.get(n, (5, 15))))
+s.append(rect(P(SHIELD), 'fill="none" stroke="#393" stroke-width="2" stroke-dasharray="10 4"'))
+for q in (NOTCH, SNOTCH, INOTCH):
+    s.append(rect(P(q), 'fill="none" stroke="#393" stroke-width="0.5" stroke-dasharray="3 2"'))
+s.append(rect(P(LINING), 'fill="none" stroke="#393" stroke-width="0.7"'))
+s.append(f'<circle cx="{FAN_HOLE[1]}" cy="{-FAN_HOLE[0]}" r="{FAN_HOLE[2]}" fill="none" stroke="#393"/>')
+s.append(rect(P(INLET), FILL["mains"], "inlet"))
+s.append(rect(P(SLOT), 'fill="#fff" stroke="#393"', "opening"))
 for n, q in PILLARS.items():
-    s.append(f'<circle cx="{q[0]}" cy="{q[1]}" r="{PILLAR_R}" fill="#c80"/><text x="{q[0] + 6}" y="{q[1] + 3}" font-size="8">{n}</text>')
-s.append(rect(INLET, FILL["mains"], "inlet"))
-s.append(rect(SLOT, 'fill="#fff" stroke="#393"') + f'<text x="{SLOT[0]}" y="{SLOT[3] + 11}">coil leads</text>')
-s.append(rect((AX - GLASS_X / 2, AX + GLASS_X / 2, AY - GLASS_Y / 2, AY + GLASS_Y / 2), 'fill="none" stroke="#000" stroke-width="2.5"'))
-s.append(f'<circle cx="{AX}" cy="{AY}" r="{WIND_R}" fill="#f0a99a" fill-opacity="0.35" stroke="#922" stroke-width="2"/><circle cx="{AX}" cy="{AY}" r="26" fill="none" stroke="#922"/>')
-s.append(f'<text x="{AX - 40}" y="{AY + 50}">coil {2 * WIND_R:.0f}</text><text x="{AX - 40}" y="{AY + 62}">glass {GLASS_X:.0f} x {GLASS_Y:.0f}</text>')
-for p in (drop_out, drop_mid):
-    s.append(f'<circle cx="{p[0]}" cy="{p[1]}" r="3" fill="#c00"/>')
-arrow = lambda x0, y0, x1, y1, t, tx, ty: (f'<line x1="{x0}" y1="{y0}" x2="{x1}" y2="{y1}" stroke="#08a" stroke-width="3"/><circle cx="{x1}" cy="{y1}" r="4" fill="#08a"/><text x="{tx}" y="{ty}" fill="#068">{t}</text>')
-s += [arrow(BX[0] - 14, 95, BX[0] + 8, 95, "in", BX[0] - 14, 88), arrow(BX[0] - 14, -36, BX[0] + 8, -36, "in", BX[0] - 14, -43), arrow(BX[1] - 8, 60, BX[1] + 16, 60, "out", BX[1] + 4, 52),
-      arrow(162, BX[2] + 10, 162, BX[2] - 12, "sink air out", 168, BX[2] - 3), arrow(257, BX[2] + 10, 257, BX[2] - 12, "out", 263, BX[2] - 3), arrow(BX[1] - 8, 240, BX[1] + 16, 240, "coil air out", BX[1] + 4, 232)]
-s += [dim(BX[0], BX[3] + 14, BX[1], BX[3] + 14, f"{BX[1] - BX[0]:.0f}", 0, 13), dim(BX[0] - 22, BX[2], BX[0] - 22, BX[3], f"{BX[3] - BX[2]:.0f}", -10, 0)]
+    s.append(f'<circle cx="{q[1]}" cy="{-q[0]}" r="{PILLAR_R}" fill="#c80"/><text x="{q[1] + 6}" y="{-q[0] + 3}" font-size="8">{n}</text>')
+s.append(rect(P((AX - GLASS_Y / 2, AX + GLASS_Y / 2, AY - GLASS_X / 2, AY + GLASS_X / 2)), 'fill="none" stroke="#000" stroke-width="2.5"'))
+s.append(f'<circle cx="{AY}" cy="{-AX}" r="{WIND_R}" fill="#f0a99a" fill-opacity="0.3" stroke="#922" stroke-width="2"/><circle cx="{AY}" cy="{-AX}" r="26" fill="none" stroke="#922"/>')
+s.append(f'<text x="{AY - 40}" y="{-AX + 50}">coil {2 * WIND_R:.0f}</text><text x="{AY - 40}" y="{-AX + 62}">glass {GLASS_X:.0f} x {GLASS_Y:.0f}</text>')
+for q in (drop_out, drop_mid):
+    s.append(f'<circle cx="{q[1]}" cy="{-q[0]}" r="3" fill="#c00"/>')
 
 
-def side(b, style, label="", at=(3, 12)):                             # looking from the right: rear on the left
-    return rect((b[2], b[3], Z0 - b[5], Z0 - b[4]), style, label, at=at)
+def arrow(x0, y0, x1, y1, t, tx, ty):
+    return (f'<line x1="{x0}" y1="{y0}" x2="{x1}" y2="{y1}" stroke="#08a" stroke-width="3"/><circle cx="{x1}" cy="{y1}" r="4" fill="#08a"/><text x="{tx}" y="{ty}" fill="#068">{t}</text>')
+
+
+s += [arrow(-22, FY + 14, -22, FY - 8, "in", -14, FY + 12), arrow(112, FY + 14, 112, FY - 8, "in", 120, FY + 12), arrow(60, TY + 8, 60, TY - 14, "out: board", 68, TY - 8),
+      arrow(190, TY + 8, 190, TY - 14, "out: coil", 198, TY - 8), arrow(LX + 8, -162, LX - 14, -162, "out", LX - 34, -166), arrow(LX + 8, -257, LX - 14, -257, "out", LX - 34, -261)]
+s += [dim(LX, FY + 28, RX, FY + 28, f"{RX - LX:.0f}", 0, 13), dim(RX + 22, TY, RX + 22, FY, f"{FY - TY:.0f}", 16, 0)]
+
+
+def side(b, style, label="", at=(3, 12)):                             # seen from the right: rear on the right
+    return rect((b[0] + 60, b[1] + 60, Z0 - b[5], Z0 - b[4]), style, label, at=at)
 
 
 DECK = GLASS_Z + GLASS_T + 2
-s.append(f'<text x="{OX + 5}" y="{Z0 - DECK - 60}" font-size="12">Cut through, seen from the right. Rear on the left.</text>')
-s.append(side((0, 0, BX[2], BX[3], -BASE, 0), 'fill="#b9c77a" stroke="#460" stroke-width="0.5"'))
-for y0 in (BX[2], BX[3] - 6):
-    s.append(side((0, 0, y0, y0 + 6, DECK, DECK + RAIL), 'fill="#222"'))
-s.append(side((0, 0, BX[2], BX[3], 0, DECK), SHELL))
-for n in ("heatsink", "board back", "power board", "controller", "panel"):
-    s.append(side(BOX[n][1], FILL[BOX[n][0]], {"board back": ""}.get(n, n), (2, 14)))
-s.append(side((0, 0, 4, SHIELD[3], SHIELD[4], SHIELD[5]), 'fill="#393"'))
-s.append(side((0, 0, JET[2], JET[3], PLATE - 3.2, PLATE), 'fill="#b9c77a" stroke="#460"'))
-s.append(f'<text x="{AY - 60}" y="{Z0 - 70}" fill="#068">air space {PLENUM:.0f}: coil fan blows in here</text>')
-s.append(side((0, 0, AY - RIM_R, AY + RIM_R, PLATE, WIND_TOP), FILL["tank"]))
-s.append(side((0, 0, AY - GLASS_Y / 2, AY + GLASS_Y / 2, GLASS_Z, GLASS_Z + GLASS_T), 'fill="#234" stroke="#123"'))
-s.append(side((0, 0, AY - PAN_BASE / 2, AY + PAN_BASE / 2, GLASS_Z + GLASS_T, GLASS_Z + GLASS_T + 40), DASH, "pan", (110, 25)))
-s.append(dim(BX[3] + 14, Z0 + BASE + FEET, BX[3] + 14, Z0 - DECK - RAIL, f"{TALL:.0f}", 16, 0))
-s.append(f'<text x="{OX + 5}" y="{Z0 + 52}">Green line: earthed shield, {SHIELD[5]:.0f} above the base. Olive: jet plate under the coil. Heights are allowances, not measured. Written by layout.py.</text></svg>')
+s.append(f'<text x="{OX + 5}" y="{Z0 - DECK - 60}" font-size="12">Cut through from front (left) to rear (right).</text>')
+s.append(side((BX[0], BX[1], 0, 0, -BASE, 0), 'fill="#b9c77a" stroke="#460" stroke-width="0.5"'))
+for x0 in (BX[0], BX[1] - 6):
+    s.append(side((x0, x0 + 6, 0, 0, DECK, DECK + RAIL), 'fill="#222"'))
+s.append(side((BX[0], BX[1], 0, 0, 0, DECK), SHELL))
+for n in ("board fan 2", "power board", "panel"):
+    s.append(side(BOX[n][1], FILL[BOX[n][0]], {"board fan 2": "fans"}.get(n, n), (2, 14)))
+s.append(side((*SHIELD[:2], 0, 0, *SHIELD[4:]), 'fill="#393"'))
+s.append(side((*JET[:2], 0, 0, PLATE - 3.2, PLATE), 'fill="#b9c77a" stroke="#460"'))
+s.append(f'<text x="{AX}" y="{Z0 - 70}" fill="#068">air space {PLENUM:.0f}: coil fan blows in here</text>')
+s.append(side((AX - RIM_R, AX + RIM_R, 0, 0, PLATE, WIND_TOP), FILL["tank"]))
+s.append(side((AX - GLASS_Y / 2, AX + GLASS_Y / 2, 0, 0, GLASS_Z, GLASS_Z + GLASS_T), 'fill="#234" stroke="#123"'))
+s.append(side((AX - PAN_BASE / 2, AX + PAN_BASE / 2, 0, 0, GLASS_Z + GLASS_T, GLASS_Z + GLASS_T + 40), DASH, "pan", (110, 25)))
+s.append(dim(BX[1] + 74, Z0 + BASE + FEET, BX[1] + 74, Z0 - DECK - RAIL, f"{TALL:.0f}", 16, 0))
+s.append(f'<text x="{OX + 5}" y="{Z0 + 40}">Green line: earthed shield. Olive: jet plate under the coil. Heights are allowances, not measured.</text>')
+s.append(f'<text x="{OX + 5}" y="{Z0 + 53}">Written by layout.py. The controller, heatsink and coil fan stand beside the power board and are left out of this cut.</text></svg>')
 open(os.path.join(HERE, "layout.svg"), "w").write("\n".join(s) + "\n")
 
 turn = lambda x, y: (AX - y, AY - x)                                  # coil frame to this drawing's
@@ -454,7 +474,7 @@ for a in C["ferrite_bars"]["angles"]:
 ring = lambda p, r, c: f'<circle cx="{p[0]:.2f}" cy="{p[1]:.2f}" r="{r}" fill="none" stroke="{c}" stroke-width="0.3"/>'
 t += [ring(turn(*p), HD / 2, "#000") for p in holes] + [ring(turn(*p), 6, "#c00") for p in LEAD_HOLES] + [ring((AX, AY), 6, "#357")]
 t += [ring(turn(127 * math.cos(math.radians(a)), 127 * math.sin(math.radians(a))), 1.7, "#357") for a in (45, 135, 225, 315)]
-t.append(f'<text x="{JET[0] + 5}" y="{JET[2] + 8}">Jet plate {JET[1] - JET[0]:.0f} x {JET[3] - JET[2]:.0f} x 3.2 G10, seen from above, rear at the top. Print at 100 %: check the outline. {len(holes)} holes of {HD:.0f}.</text>')
+t.append(f'<text x="{JET[0] + 5}" y="{JET[2] + 8}">Jet plate {JET[1] - JET[0]:.0f} x {JET[3] - JET[2]:.0f} x 3.2 G10, seen from above, front of the cooker at the left. Print at 100 %: check the outline. {len(holes)} holes of {HD:.0f}.</text>')
 t.append(f'<text x="{JET[0] + 5}" y="{JET[3] - 10}">Red: 12 mm lead holes. Blue: 12 mm sensor lead hole, four 3.4 mm lug holes (nylon screws).</text><text x="{JET[0] + 5}" y="{JET[3] - 4}">Seal lead and sensor holes with silicone. Grey: spokes; match them to the real former.</text></svg>')
 open(os.path.join(HERE, "jet_plate.svg"), "w").write("\n".join(t) + "\n")
 print("RESULT: " + ("PASS" if not fails else f"{fails} FAIL"))

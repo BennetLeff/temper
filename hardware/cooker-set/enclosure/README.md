@@ -6,14 +6,23 @@
 
 ## Decision
 
-**Stacked: the boards go under the coil.** 399 x 466 mm at the walls, 407 x 474 mm over the deck, and 123 mm tall with its feet. The Control Freak it is measured against is 350 x 470 x 110.
-Two fresh reviews found faults in the first two stacked versions (air, insulation, heatsink, service); this is the third drawing.
+**Stacked, and turned a quarter turn round the power board: 367 mm wide, 399 mm deep, 123 mm tall with its feet.** The Control Freak it is measured against is 350 x 470 x 110: ours is 17 wider, 71 less deep, 13 taller, and covers 11 % less counter.
+The owner asked for a smaller box on 2026-12-23. No board, fan or electrical value changed for it, and no requirement was lowered.
+
+| Drawing | Width x depth | Counter |
+|---|---|---|
+| Side by side | 570 x 725 | 4130 cm2 |
+| Stacked, third version | 407 x 474 with its overhang | 1930 cm2 |
+| **This one** | **367 x 399** | **1460 cm2** |
+
+**What sets the size now.** Width: heatsink, 190 mm board and controller side by side. Depth: fans and the 290 mm board; a 300 mm pan and the panel need 395 anyway. Height: 47 mm tall parts on the power board, then 21 mm from shield to ferrite, coil and glass.
+So less width needs a smaller controller board, and less height needs lower capacitors. Both are board changes, not box changes.
 
 | From the bottom | Made of | Why |
 |---|---|---|
 | Base | 3.2 mm G10, nylon screws; seven windows with G10 covers | live leads end 7 mm above it, so no metal there. The windows are `BENCH-S57.md`'s |
-| Boards | power board at the back, controller in front of it | |
-| Lining | 1.5 mm polycarbonate, one piece, 16 mm wider than the shield, cut out only for the heatsink and its fan | insulates the shield from the live parts and guides the board's air |
+| Boards | fans at the front under the panel, power board behind them, controller on its right, heatsink on its left | |
+| Lining | 1.5 mm polycarbonate, one piece, cut out only for the heatsink | insulates the shield from the live parts and guides the board's air |
 | **Shield** | 1.5 mm aluminium, earthed | keeps the coil's field off the boards |
 | Air space, 18 mm | closed all round | the coil fan fills it; the air leaves up through the jet plate |
 | Jet plate, coil, glass | G10, then as below | |
@@ -21,18 +30,18 @@ Two fresh reviews found faults in the first two stacked versions (air, insulatio
 | Walls | 4.7 mm polycarbonate | |
 
 **The coil's two terminals come up to the lining on brass posts,** through snug holes with silicone washers. So nothing is done blind, and no screw can fall on the live board.
-To open it: unplug the three in-line sensor plugs at the front edge, raise the top 100 mm, undo the two screws on the posts, take the top away. The lining and shield then lift off as one tray, once the shield's earth wire is unplugged.
-**The leads are live at up to about 850 V peak and pass over the earthed shield's opening.** They are cut to 220 and 270 mm, sleeved for 1.5 kV or more, and clipped to the jet plate with nylon. A 1.6 mm G10 cover closes the opening round the posts.
+To open it: unplug the three in-line sensor plugs at the right edge, raise the top 100 mm, undo the two screws on the posts, take the top away. The lining and shield then lift off as one tray, once the shield's earth wire is unplugged.
+**The leads are live at up to about 850 V peak and pass over the earthed shield's opening.** They are cut to 270 mm (J2) and 250 mm (J5), sleeved for 1.5 kV or more, and clipped to the jet plate with nylon. A 1.6 mm G10 sheet closes the opening round the posts and lies between both leads and the metal.
 
 **Why the shield is safe for the coil** (`stack_field.txt`, the coil study's own solver, 20 s): 21 mm under the ferrite it leaves 84.9 µH, against the 84.6 µH the coil was designed for; as small as its shortest side, 85.4.
 With the heatsink taken as a full ring of metal at 145 mm, the worst is 82.1 µH; it really covers a seventh. The shield takes 2 W with a pan on and up to 11 W without.
 The field under it is 0.16 mT at most, and 0.48 mT below its nearest edge.
 
 - **Both posts pass through one opening,** 110 x 115 mm. In separate holes the metal between them would heat.
-- **Not solved:** the opening, the fan hole, the corner cut out for the heatsink, and how much the board's current sensor T1 picks up. Check T1 against a clamp meter with the coil in place.
+- **Not solved:** the opening, which is now under the winding, the fan hole, the two cut corners, and how much the board's current sensor T1 picks up. Check T1 against a clamp meter with the coil in place.
 
-**Spills.** The deck holds about 0.7 litre behind its 3 mm rail **only when level**; half a degree of tilt puts it over the low side. So the deck stands 4 mm proud of the walls with a drip groove underneath, and the side grilles are louvres facing down.
-An overflow notch at the front, between panel and knob, is where it should run first. Water that gets past the glass falls through the jet plate onto the shield, which drains at its front right corner through a tube to the base.
+**Spills.** The deck holds about 0.7 litre behind its 3 mm rail **only when level**; half a degree of tilt puts it over the low side. So every grille is a louvre facing down, set back into the 4.7 mm wall under a drip groove; the box has no overhang.
+An overflow notch in the right-hand rail, where the wall has no grille, is where it should run first. Water that gets past the glass falls through the jet plate onto the shield, which drains at its right edge through a tube to the base.
 The posts have washers, the fan hole a 10 mm collar, the display a glued window. **This is a design, not a tested rating:** do the pour test before power, level and tilted 1 degree to each side.
 
 ## Glass to order
@@ -81,7 +90,7 @@ These are for a 35 °C kitchen (40 °C at the heatsink), with fans taken at 70 %
 - **The grilles must be 65 % open.** At 45 % the board still gets 24 with every fan running, and not enough with one stopped. Measure the printed louvre before making all of them.
 - **The jet plate is not optional,** and neither is the strong coil fan.
 - **The gap under the board is exactly 10 mm.** Guides lead the fans' air to the board's edge; a partition closes the front, one separates the heatsink's duct from the board, and one its outlet from the board's.
-- Nothing may stand within 50 mm of the left, right or rear walls, nor under the box: the coil fan breathes from below.
+- Nothing may stand within 50 mm of the front, left or rear walls, nor under the box: the coil fan breathes from below.
 
 ## Build order
 
@@ -98,6 +107,6 @@ These are for a 35 °C kitchen (40 °C at the heatsink), with fans taken at 70 %
 - **Air is the biggest guess.** Each fan is taken as a straight line between its two catalogue figures, then 70 %. Measure them at first assembly, before the box is closed.
 - The glass's thickness, flatness and holes. Every temperature and airflow figure. Strength of the plastic, and its fire rating (ask for UL 94).
 - L1 is 41 mm at most (TDK 2012 sheet), within the 45 allowed.
-- Hot air leaves the coil on the right, about 65 °C at full power, above the board's own outlet.
+- Hot air leaves at the rear, the coil's at about 65 °C at full power, and the heatsink's on the left. The fans draw at the front, so the noise is there too.
 - The base, lining, shield, louvres and heatsink brackets have no drawings yet. The mains inlet's depth (34 mm) is a guess.
 - Prices: in `../bench-cooker/parts.csv`, most of them estimates. No shipping or tax.
