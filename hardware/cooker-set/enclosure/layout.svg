@@ -13,8 +13,8 @@
 <rect x="144.0" y="30.0" width="60.0" height="38.0" fill="#cfe3f3" stroke="#357"/><text x="147" y="64">board fan 3</text>
 <rect x="-64.0" y="-121.0" width="65.6" height="133.0" fill="#d8e8d0" stroke="#475"/><text x="-56" y="-61">heatsink</text>
 <rect x="-62.0" y="30.0" width="80.0" height="38.0" fill="#cfe3f3" stroke="#357"/><text x="-59" y="64">heatsink fan</text>
-<rect x="206.0" y="38.0" width="64.0" height="32.0" fill="#cfe3f3" stroke="#357"/><text x="211" y="53">knob tab</text>
 <rect x="22.0" y="-7.0" width="170.0" height="81.0" fill="#cfe3f3" stroke="#357" fill-opacity="0.55"/><text x="27" y="8">panel</text>
+<rect x="206.0" y="30.0" width="64.0" height="32.0" fill="#cfe3f3" stroke="#357"/><text x="211" y="45">knob tab</text>
 <rect x="-5.0" y="-306.0" width="293.0" height="294.0" fill="none" stroke="#393" stroke-width="2" stroke-dasharray="10 4"/>
 <rect x="-37.0" y="-124.0" width="43.5" height="153.0" fill="none" stroke="#393" stroke-width="0.5" stroke-dasharray="3 2"/>
 <rect x="-5.0" y="-135.0" width="22.5" height="123.0" fill="none" stroke="#393" stroke-width="0.5" stroke-dasharray="3 2"/>
@@ -42,20 +42,20 @@
 <line x1="-64.7" y1="-257" x2="-86.7" y2="-257" stroke="#08a" stroke-width="3"/><circle cx="-86.7" cy="-257" r="4" fill="#08a"/><text x="-106.7" y="-261" fill="#068">out</text>
 <line x1="-72.7" y1="110.7" x2="294.7" y2="110.7" stroke="#000" marker-start="url(#t)" marker-end="url(#t)"/><text x="111.0" y="123.7" text-anchor="middle">367</text>
 <line x1="316.7" y1="-316.7" x2="316.7" y2="82.7" stroke="#000" marker-start="url(#t)" marker-end="url(#t)"/><text x="332.7" y="-117.0" text-anchor="middle">399</text>
-<text x="-127.69999999999999" y="132.7" font-size="12">Cut through from front (left) to rear (right).</text>
+<text x="-127.69999999999999" y="133.95" font-size="12">Cut through from front (left) to rear (right).</text>
 <rect x="-22.7" y="297.7" width="399.4" height="3.2" fill="#b9c77a" stroke="#460" stroke-width="0.5"/>
-<rect x="-22.7" y="185.7" width="6.0" height="7.0" fill="#222"/>
-<rect x="370.7" y="185.7" width="6.0" height="7.0" fill="#222"/>
-<rect x="-22.7" y="192.7" width="399.4" height="105.0" fill="none" stroke="#222" stroke-width="2"/>
+<rect x="-22.7" y="186.9" width="6.0" height="7.0" fill="#222"/>
+<rect x="370.7" y="186.9" width="6.0" height="7.0" fill="#222"/>
+<rect x="-22.7" y="193.9" width="399.4" height="103.8" fill="none" stroke="#222" stroke-width="2"/>
 <rect x="-8.0" y="236.2" width="38.0" height="60.0" fill="#cfe3f3" stroke="#357"/><text x="-6" y="250.2">fans</text>
 <rect x="60.0" y="240.7" width="290.0" height="47.0" fill="#f0a99a" stroke="#922"/><text x="62" y="254.7">power board</text>
-<rect x="-14.0" y="196.7" width="81.0" height="35.0" fill="#cfe3f3" stroke="#357"/><text x="-12" y="210.7">panel</text>
+<rect x="-14.0" y="200.5" width="81.0" height="24.2" fill="#cfe3f3" stroke="#357"/><text x="-12" y="214.5">panel</text>
 <rect x="72.0" y="232.7" width="294.0" height="1.5" fill="#393"/>
 <rect x="73.0" y="211.7" width="296.0" height="3.2" fill="#b9c77a" stroke="#460"/>
 <text x="160.0" y="227.7" fill="#068">air space 18: coil fan blows in here</text>
 <rect x="96.5" y="203.3" width="247.0" height="8.4" fill="#f0a99a" stroke="#922"/>
 <rect x="82.8" y="194.7" width="274.3" height="4.0" fill="#234" stroke="#123"/>
 <rect x="95.0" y="154.7" width="250.0" height="40.0" fill="none" stroke="#555" stroke-dasharray="6 4"/><text x="205.0" y="179.7">pan</text>
-<line x1="390.7" y1="308.9" x2="390.7" y2="185.7" stroke="#000" marker-start="url(#t)" marker-end="url(#t)"/><text x="406.7" y="247.29999999999998" text-anchor="middle">123</text>
+<line x1="390.7" y1="308.9" x2="390.7" y2="186.95" stroke="#000" marker-start="url(#t)" marker-end="url(#t)"/><text x="406.7" y="247.92499999999998" text-anchor="middle">122</text>
 <text x="-127.69999999999999" y="337.7">Green line: earthed shield. Olive: jet plate under the coil. Heights are allowances, not measured.</text>
 <text x="-127.69999999999999" y="350.7">Written by layout.py. The controller, heatsink and coil fan stand beside the power board and are left out of this cut.</text></svg>

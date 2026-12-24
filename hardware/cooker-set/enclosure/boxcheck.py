@@ -1,0 +1,153 @@
+"""Checks for box.py: every pair of parts, exact solids. Then the files."""
+import itertools, json, math, os, sys
+import build123d as bd
+import dims as D
+from dims import F, X0, X1, Y0, Y1, OUT, DZ, TOP
+
+fails = 0
+SOL = {}
+# pairs that touch or go into each other on purpose, with the most they may share (mm3)
+MEANT = {
+    ("board_power", "sink_plate"): 1e9,             # the transistors' tabs lie on the plate; board and plate edges were checked in layout.py
+    ("board_power", "board_standoffs"): 200, ("board_power", "tray_stacks"): 200, ("board_power", "post_J2"): 1e9, ("board_power", "post_J5"): 1e9,
+    ("board_panel", "display"): 1e9,                # its pin row goes through the display's board
+    ("knob", "knob_plug"): 5, ("coil_former", "winding"): 1e9, ("sink_plate", "thermo_sink"): 5, ("tray_stacks", "earth_stud"): 5,
+    ("board_power", "thermo_sink"): 1e9, ("base", "board_power"): 40,   # the transistors' leads, before they are cut off 3 under the board
+}
+
+
+def check(ok, text):
+    global fails
+    fails += not ok
+    print(("PASS " if ok else "FAIL ") + text)
+
+
+BOX6 = {}
+
+
+def six(q):
+    """Bounding box of a solid, kept: asking twice is slow."""
+    k = id(q)
+    if k not in BOX6:
+        b = q.bounding_box()
+        BOX6[k] = (q, (b.min.X, b.max.X, b.min.Y, b.max.Y, b.min.Z, b.max.Z))
+    return BOX6[k][1]
+
+
+def shared(a, b, lift=0.0):
+    """Volume two parts share, the first one raised by lift."""
+    v = 0.0
+    for p in SOL[a]:
+        i = six(p)
+        for q in SOL[b]:
+            j = six(q)
+            if any(min(i[k + 1] + (lift if k == 4 else 0), j[k + 1]) - max(i[k] + (lift if k == 4 else 0), j[k]) < 0.02 for k in (0, 2, 4)):
+                continue
+            c = (bd.Pos(0, 0, lift) * p if lift else p) & q
+            if c is not None:
+                v += sum(s.volume for w in (c if isinstance(c, list) else [c]) for s in w.solids())
+    return v
+
+
+def run(custom, printed, bought, CHECK, BREAK, here):
+    import box as M
+    print("1. Each part")
+    parts = {**custom, **printed, **bought}
+    odd = [n for n, s in {**custom, **printed}.items() if len(s.solids()) != 1]
+    check(not odd, "every cut or printed part is one piece" + "".join(": " + n for n in odd))
+    bad = [n for n, s in {**custom, **printed}.items() if not all(q.is_valid for q in s.solids())]
+    check(not bad, "every one is a sound solid" + "".join(": " + n for n in bad))
+    big = {n: sorted((s.bounding_box().size.X, s.bounding_box().size.Y, s.bounding_box().size.Z)) for n, s in printed.items()}
+    over = [n for n, q in big.items() if any(a > b for a, b in zip(q, (276, 360, 370)))]
+    check(not over, f"every printed part fits a 370 x 276 x 360 powder printer; longest {max(q[2] for q in big.values()):.0f}" + "".join(": " + n for n in over))
+
+    print("2. No two parts in the same place")
+    for n, s in parts.items():
+        SOL[n] = [q for q in s.solids()]
+    names = list(parts)
+    bbs = {n: parts[n].bounding_box() for n in names}
+    near = [(a, b) for a, b in itertools.combinations(names, 2)
+            if all(min(getattr(bbs[a].max, k), getattr(bbs[b].max, k)) - max(getattr(bbs[a].min, k), getattr(bbs[b].min, k)) > 0.02 for k in "XYZ")]
+    near.sort(key=lambda q: -len(SOL[q[0]]) * len(SOL[q[1]]))
+    res = [(a, b, shared(a, b)) for a, b in near]
+    hits = []
+    for a, b, v in res:
+        lim = max(MEANT.get((a, b), 0), MEANT.get((b, a), 0), 0.5)
+        if v > lim:
+            hits.append((v, a, b))
+    for v, a, b in sorted(hits, reverse=True):
+        print(f"  {a} and {b} share {v:.1f} mm3")
+    check(not hits, f"{len(parts)} parts, {len(near)} pairs near enough to touch, {len(near) - len(hits)} clear")
+
+    print("3. Grilles, screws and lifting")
+    for side, vents in M.VENTS.items():
+        for v in vents:
+            wall = printed["wall_" + side]
+            # look straight along the slats: share of the opening that is not solid, on a slice in the wall's middle
+            a0, a1, z0, z1 = v
+            n = sum(q.volume for q in wall.solids())
+            c = {"front": X0 - 2.35, "rear": X1 + 2.35, "left": Y0 - 2.35, "right": Y1 + 2.35}[side]
+            slab = M.B(c - 0.05, c + 0.05, a0, a1, z0, z1) if side in ("front", "rear") else M.B(a0, a1, c - 0.05, c + 0.05, z0, z1)
+            cut = wall & slab
+            solid = sum(s.volume for w in (cut if isinstance(cut, list) else [cut]) for s in w.solids())
+            face = 1 - solid / slab.volume                                       # along the wall's face
+            open_ = face - (1 - math.cos(math.radians(M.TILT))) * (face + 0.05)   # square to the slats
+            check(open_ >= 0.62, f"{side} grille {a1 - a0:.0f} x {z1 - z0:.0f}: {100 * open_:.0f} % open square to its slats, slots {M.SLOT:.1f}")
+    from shapely.geometry import Point, box as sbox
+    deck_under = [(x, y) for x, y in D.DECK_SCREWS]
+    check(all(math.dist(q, (D.AX, D.AY)) >= 158 for q in deck_under) and all(math.dist((*q, 8), (D.AX, D.AY, D.PLATE)) >= 158 for q in D.WALL_FEET), "every brass insert is 158 or more from the coil's middle; those in the feet are under the shield too")
+    live = [F["BOX"]["power board"], F["BOX"]["board back"]]
+    d = min((max(b[0] - x, 0, x - b[1]) ** 2 + max(b[2] - y, 0, y - b[3]) ** 2) ** 0.5 - 2.8 for x, y in D.WALL_FEET for b in live)
+    check(d >= 8, f"inserts in the walls' feet are {d:.0f} or more from the live board's edge, need 8")
+    f = [(x, y, w) for x, y, w in D.FLOOR if w != "dam"]
+    d = min((max(b[0] - x, 0, x - b[1]) ** 2 + max(b[2] - y, 0, y - b[3]) ** 2) ** 0.5 - 2 for x, y, w in f for b in live)
+    check(d >= 8, f"so are the M3 inserts of duct and cradle: {d:.0f}. The dam's three are nylon screws in plain holes")
+    # what comes up with the top: straight up, nothing may be in its way
+    top = ["deck", "glass", "silicone", "mica", "lens", "thermo_coil", "jet_plate", "skirt", "air_duct", "coil_former", "winding", "display", "board_panel", "board_tab", "tab_bracket", "lug_J2", "lug_J5"] + [n for n in custom if n.startswith("seat_")] + [n for n in printed if n.startswith(("bar_", "spacer_", "panel_post", "button_"))]
+    rest = [n for n in names if n not in top and not n.startswith(("rail", "knob", "magnet"))]
+    up = []
+    for a in top:
+        sw = bbs[a]
+        for b in rest:
+            q = bbs[b]
+            if min(sw.max.X, q.max.X) - max(sw.min.X, q.min.X) > 0.02 and min(sw.max.Y, q.max.Y) - max(sw.min.Y, q.min.Y) > 0.02 and q.max.Z > sw.min.Z + 0.02:
+                up.append((a, b))
+    late = []
+    for a, b in up:                                                              # boxes overlap seen from above: look closer in steps
+        for h in (3, 8, 15, 25, 40):
+            v = shared(a, b, h)
+            if v > max(0.5, MEANT.get((a, b), 0), MEANT.get((b, a), 0)):
+                late.append(f"{a} against {b} at {h}")
+                break
+    check(not late, "the top lifts straight off" + "".join("; " + q for q in late))
+    lo = [n for n in ("lining", "shield", "cover", "fan_collar", "earth_stud")]
+    stay = [n for n in names if n not in top and n not in lo and not n.startswith("rail") and n not in ("knob", "knob_ring", "knob_plug", "magnet", "tray_stacks", "tray_posts", "post_block_J2", "post_block_J5", "drain", "post_J2", "post_J5")]
+    late = []
+    for a in lo:
+        for b in stay:
+            p, q = bbs[a], bbs[b]
+            if min(p.max.X, q.max.X) - max(p.min.X, q.min.X) > 0.02 and min(p.max.Y, q.max.Y) - max(p.min.Y, q.min.Y) > 0.02 and q.max.Z > p.min.Z + 0.02:
+                for h in (4, 12, 24, 34):
+                    if shared(a, b, h) > 0.5:
+                        late.append(f"{a} against {b} at {h}")
+                        break
+    check(not late, "then the tray lifts straight out" + "".join("; " + q for q in late))
+    x0, x1, y0, y1 = OUT
+    print(f"  -- outside {y1 - y0:.0f} wide x {x1 - x0:.0f} deep; the inlet's flange adds 3 at the rear; printed parts {sum(s.volume for s in printed.values()) / 1000:.0f} cm3")
+
+    vol = {n: round(s.volume, 0) for n, s in {**custom, **printed}.items()}
+    path = os.path.join(here, "print/volumes.json")
+    if CHECK:
+        old = json.load(open(path)) if os.path.exists(path) else {}
+        off = [n for n in set(old) | set(vol) if abs(old.get(n, 0) - vol.get(n, 0)) > 2 + 2e-5 * vol.get(n, 0)]
+        check(not off, "the files on disk are these parts" + "".join(": " + n for n in off))
+    elif not BREAK and not fails:
+        for n, s in printed.items():
+            bd.export_stl(s, os.path.join(here, "print", n + ".stl"), tolerance=0.03, angular_tolerance=0.2)
+            bd.export_step(s, os.path.join(here, "step", n + ".step"))
+        for n in ("deck",):
+            bd.export_step(custom[n], os.path.join(here, "step", n + ".step"))
+        json.dump(vol, open(path, "w"), indent=1, sort_keys=True); open(path, "a").write("\n")
+        print("  -- files written")
+    print("RESULT: " + ("PASS" if not fails else f"{fails} FAIL"))
+    return 1 if fails else 0

@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461399.004027778
+2461399.027013889
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461399.004027778
+2461399.027013889
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{7C175624-8803-4D73-98ED-272AAD67DF0E}
+{D73B929F-5BFE-4830-8122-74F218722185}
   9
 $VERSIONGUID
   2
-{86192E26-9791-41AC-BC1D-60FBCBB8AD6F}
+{7895AFF0-B0FB-4334-852B-7BA251DAAD60}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -2087,17 +2087,17 @@ AcDbPolyline
  70
 1
  10
-306.0
+298.0
  20
 -63.0
  10
-306.0
+298.0
  20
--218.0
+-212.0
  10
 128.0
  20
--218.0
+-212.0
  10
 128.0
  20
@@ -2277,17 +2277,17 @@ AcDbText
  10
 128.0
  20
--230.0
+-224.0
  30
 0.0
  40
 5.0
   1
-Cover over the shield's opening: 178.0 x 155.0, G10 1.6 mm. 1 off. mm. Seen from above, front at the left. Not released: first measure the glass and agree the total price.
+Cover over the shield's opening: 170.0 x 149.0, G10 1.6 mm. 1 off. mm. Seen from above, front at the left. Not released: first measure the glass and agree the total price.
  11
 128.0
  21
--230.0
+-224.0
  31
 0.0
 100
@@ -2307,7 +2307,7 @@ AcDbText
  10
 128.0
  20
--238.0
+-232.0
  30
 0.0
  40
@@ -2317,7 +2317,7 @@ AcDbText
  11
 128.0
  21
--238.0
+-232.0
  31
 0.0
 100
@@ -2337,7 +2337,7 @@ AcDbText
  10
 128.0
  20
--246.0
+-240.0
  30
 0.0
  40
@@ -2347,7 +2347,7 @@ AcDbText
  11
 128.0
  21
--246.0
+-240.0
  31
 0.0
 100
@@ -2367,7 +2367,7 @@ AcDbText
  10
 128.0
  20
--254.0
+-248.0
  30
 0.0
  40
@@ -2377,7 +2377,7 @@ AcDbText
  11
 128.0
  21
--254.0
+-248.0
  31
 0.0
 100
@@ -2397,7 +2397,7 @@ AcDbText
  10
 128.0
  20
--262.0
+-256.0
  30
 0.0
  40
@@ -2407,7 +2407,7 @@ AcDbText
  11
 128.0
  21
--262.0
+-256.0
  31
 0.0
 100
@@ -3415,7 +3415,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:05:48.516354+00:00
+1.4.5 @ 2026-12-24T06:38:54.151659+00:00
   0
 DICTIONARYVAR
   5
@@ -3427,7 +3427,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:05:48.517034+00:00
+1.4.5 @ 2026-12-24T06:38:54.152344+00:00
   0
 ENDSEC
   0

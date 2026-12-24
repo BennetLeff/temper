@@ -61,6 +61,10 @@ if [ -x "$cad" ]; then
   "$cad" -B enclosure/cut.py --check > "$t/cut" || { grep FAIL "$t/cut"; exit 1; }
   if "$cad" -B enclosure/cut.py --break > /dev/null; then echo "cut.py missed a moved hole"; exit 1; fi
   echo "PASS box cutting files"
+  "$cad" -B enclosure/deck_load.py 15 > /dev/null && "$cad" -B enclosure/deck_load.py 50 > "$t/deck" || { cat "$t/deck"; exit 1; }
+  echo "PASS deck under a heavy pot"
+  ("$cad" -B enclosure/box.py --check > "$t/solid" 2>&1 && echo yes > "$t/solid.ok") &
+  ("$cad" -B enclosure/box.py --break > "$t/solid.break" 2>&1 || grep -q "^  .*cradle.* share" "$t/solid.break" && echo yes > "$t/solid.break.ok") &
 else echo "SKIPPED box cutting files: no $cad"; fi
 python3 -I inrush.py | cmp - inrush.txt
 echo "PASS plug-in surge calculation"
@@ -98,6 +102,11 @@ echo "PASS bench cooker wiring and parts totals"
 wait
 [ -f "$t/rebuild.ok" ] || { echo "FAIL s59 does not rebuild to the locked board"; exit 1; }
 echo "PASS s59 rebuilds to the locked board"
+if [ -x "$cad" ]; then
+  [ -f "$t/solid.ok" ] || { grep -v ^PASS "$t/solid"; exit 1; }
+  [ -f "$t/solid.break.ok" ] || { echo "box.py missed a moved part"; exit 1; }
+  echo "PASS box in 3D: every part placed, none overlap, the top lifts off"
+fi
 for b in one controller ui tab; do
   jq -er --arg b "$b" 'if ([.violations[]|select(.severity!="warning")]|length)==0 and .unconnected_items==[] and .schematic_parity==[]
     then "PASS design rules \($b): \(.violations|length) warnings" else error("design rules \($b)") end' "$t/$b.json"
