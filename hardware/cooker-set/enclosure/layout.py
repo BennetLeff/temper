@@ -63,7 +63,7 @@ BOX = {                                    # class: tank, mains, selv, earth
     "controller": ("selv", (-25, 181, 192, 268, 10, 40) if BREAK else (-25, 181, 207, 283, 10, 40)),
     "panel": ("selv", (-74, 7, 22, 192, 73, 97.2)),       # board top at z 88, its display right under the deck, the J7 plug below
     "knob tab": ("selv", (-62, -30, 206, 270, 90, 101.8)),   # in a pocket under the deck, which is 2.0 thick there
-    "coil fan": ("selv", (228, 308, 207, 287, 35, 60)),
+    "coil fan": ("selv", (228, 308, 207, 287, 33, 58)),
 }
 COIL = (AX - WIND_R, AX + WIND_R, AY - WIND_R, AY + WIND_R, PLATE, LEAD_TOP)
 DECK_Z, DECK_T = GLASS_Z - 1.6, 6.35       # the deck lies on the walls; the seat strips are glued and screwed under its edge
@@ -82,6 +82,7 @@ THERMO = {                                 # Cantherm F20A: 17.8 x 9.2 x 5.4, sc
 CUTOFF = (88.7, 99.7, -0.4, 5, 49.6, 53.6)  # one-shot cutoff above BR1, where bench-sink-r1 puts it (its z 40 is 51.6 here); its metal is LIVE: two layers of polyimide tape and a cushioned clamp
 STACK = {"H1": (283.5, 181.5), "H2": (217.5, -32.0), "H3": (6.0, 180.0), "H5": (24.0, 74.0), "H6": (88.0, 100.0), "H9": (142.0, 4.0), "H13": (285.0, 141.0)}   # nylon M3 stacks up through the power board's own holes carry the tray
 POSTS = {"P1": (-20, 30), "P2": (-1.5, 197.5), "P3": (110, 198.5), "P4": (300, 40), "P5": (205, 270)}      # nylon M4 posts from the base do the rest
+QX = (9.95, 27.95, 50.05, 68.05)           # middles of Q5, Q6, Q3, Q2
 SINK_FEET = [(5, -20), (5, -53), (104, -20), (104, -53)]                                # four M4 screws up through the base into the heatsink's lowest fin; 8 mm holes let it float while it is clamped
 STUD = (301, 60)                           # the shield's earth stud, off the end of the power board
 OPENS = {"heatsink thermostat": 85.0, "coil air thermostat": 90.0}   # C, each +-5; the cutoff 105 to 110, not above 86 in use
@@ -126,6 +127,8 @@ for path, want in sizes.items():
     if path.startswith("power"):
         at = {r: b.FindFootprintByReference(r).GetPosition() for r in ("J1", "J2", "J5", "J6", "J17")}
         at = {r: (p.x / 1e6, p.y / 1e6) for r, p in at.items()}
+        q = {r: next(p.GetPosition().x / 1e6 for p in b.FindFootprintByReference(r).Pads() if p.GetNumber() == "2") for r in ("Q5", "Q6", "Q3", "Q2")}
+        check(all(abs(a - w) < 0.05 for a, w in zip(q.values(), QX)), f"{path}: the four transistors stand where the clamp bar's springs press")
         want_at = {"J1": (274.6, 9.2), "J2": (174, 171.2), "J5": (232, 109), "J6": (109.4, 179), "J17": (136, -32.5)}
         check(all(math.dist(at[r], want_at[r]) < 0.2 for r in at), f"{path}: J1, J2, J5, J6, J17 where the leads expect them")
 
@@ -593,7 +596,7 @@ t.append(f'<text x="{JET[0] + 5}" y="{JET[3] - 10}">Red: 12 mm lead holes. Blue:
 open(os.path.join(HERE, "jet_plate.svg"), "w").write("\n".join(t) + "\n")
 FRAME = dict(DECK_Z=DECK_Z, DECK_T=DECK_T, PLATE=PLATE, GLASS=(GLASS_X, GLASS_Y, GLASS_T, GLASS_Z), SEAT=(SEAT_IN, SEAT, strip_z, STRIP), RAIL=RAIL, INLET=INLET, GRILLES=GRILLES, BOX={n: b for n, (_, b) in BOX.items()}, POST_UP=POST_UP, BLOCK=BLOCK, COLLAR=COLLAR,
              AXIS=(AX, AY), IN=IN, WALL=WALL, BASE=BASE, RECESS=RECESS, SHIELD=SHIELD, LINING=LINING, SLOT=SLOT, NOTCH=NOTCH, SNOTCH=SNOTCH, INOTCH=INOTCH, LNOTCH=LNOTCH, HNOTCH=HNOTCH, CORNERS=CORNERS, PILLARS=PILLARS, HOLE_R=HOLE_R, FAN_HOLE=FAN_HOLE,
-             HOLE_FLAT=HOLE_FLAT, COVER=COVER, JET=JET, STACK=STACK, POSTS=POSTS, ONMETAL=sorted(ONMETAL), STUD=STUD, SINK_FEET=SINK_FEET, THERMO=THERMO, CUTOFF=CUTOFF, HEATSINK=BOX["heatsink"][1], COIL_FAN=BOX["coil fan"][1],
+             HOLE_FLAT=HOLE_FLAT, COVER=COVER, JET=JET, STACK=STACK, POSTS=POSTS, ONMETAL=sorted(ONMETAL), STUD=STUD, SINK_FEET=SINK_FEET, QX=QX, THERMO=THERMO, CUTOFF=CUTOFF, HEATSINK=BOX["heatsink"][1], COIL_FAN=BOX["coil fan"][1],
              jet=dict(d=HD, holes=[turn(*q) for q in holes], leads=[turn(*q) for q in LEAD_HOLES], lugs=[turn(127 * math.cos(math.radians(a)), 127 * math.sin(math.radians(a))) for a in (45, 135, 225, 315)]),
              board_holes={f.GetReference(): (f.GetPosition().x / 1e6, f.GetPosition().y / 1e6) for f in pb.GetFootprints() if re.fullmatch(r"H\d+", f.GetReference())})
 if not BREAK:

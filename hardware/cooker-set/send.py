@@ -24,6 +24,12 @@ def folder(name, status, what, files, sheet, ask, ids=(), pack=None):
     d = os.path.join(OUT, name); os.makedirs(d, exist_ok=True)
     for src, to in files:
         shutil.copyfile(os.path.join(HERE, src), os.path.join(d, to))
+        if to == "1-power-SETTINGS.md":                                       # the names used in this folder
+            t = open(os.path.join(d, to)).read()
+            for a, b in (("fab/gerbers.zip", "1-power-gerbers.zip"), ("fab/bom-jlcpcb-order.csv", "1-power-bom.csv"), ("fab/cpl-jlcpcb-order.csv", "1-power-cpl.csv")):
+                assert a in t, a
+                t = t.replace(a, b)
+            open(os.path.join(d, to), "w").write(t)
     if pack:
         with zipfile.ZipFile(os.path.join(d, pack[0]), "w", zipfile.ZIP_DEFLATED) as z:
             for src, to in sorted(pack[1], key=lambda q: q[1]):
@@ -50,7 +56,8 @@ folder("1-boards-jlcpcb", "Ready to upload for a price.", "Circuit boards: JLCPC
        [("power-s59/fab/gerbers.zip", "1-power-gerbers.zip"), ("power-s59/fab/bom-jlcpcb-order.csv", "1-power-bom.csv"), ("power-s59/fab/cpl-jlcpcb-order.csv", "1-power-cpl.csv"), ("power-s59/ORDER.md", "1-power-SETTINGS.md"),
         ("controller-r8via/fab/REVIEW-gerbers.zip", "2-controller-gerbers.zip"), ("controller-r8via/fab/REVIEW-bom.csv", "2-controller-bom.csv"), ("controller-r8via/fab/REVIEW-cpl.csv", "2-controller-cpl.csv"), ("controller-r8via/fab/REVIEW-assembly.pdf", "2-controller-assembly.pdf"),
         ("panel/fab/ui/REVIEW-ui.zip", "3-panel-gerbers.zip"), ("panel/fab/ui/REVIEW-ui-bom.csv", "3-panel-bom.csv"), ("panel/fab/ui/REVIEW-ui-cpl.csv", "3-panel-cpl.csv"),
-        ("panel/fab/tab/REVIEW-tab.zip", "4-knob-tab-gerbers.zip"), ("panel/fab/tab/REVIEW-tab-bom.csv", "4-knob-tab-bom.csv"), ("panel/fab/tab/REVIEW-tab-cpl.csv", "4-knob-tab-cpl.csv")], f"""
+        ("panel/fab/tab/REVIEW-tab.zip", "4-knob-tab-gerbers.zip"), ("panel/fab/tab/REVIEW-tab-bom.csv", "4-knob-tab-bom.csv"), ("panel/fab/tab/REVIEW-tab-cpl.csv", "4-knob-tab-cpl.csv"),
+        (SINK + "pads/bench-pads-0.8mm-r1.zip", "5-clamp-pads-0.8mm.zip"), (SINK + "pads/bench-pads-1.6mm-r1.zip", "5-clamp-pads-1.6mm.zip")], f"""
 Four separate orders. For each: upload the gerbers, then the BOM and the CPL. Settings below come from the board files. For the power board use `1-power-SETTINGS.md`; it wins over this page.
 
 | | 1 Power board s59 | 2 Controller | 3 Panel | 4 Knob tab |
@@ -62,11 +69,16 @@ Four separate orders. For each: upload the gerbers, then the BOM and the CPL. Se
 | Finish | ENIG | ENIG | lead-free HASL | lead-free HASL |
 | Vias | epoxy filled and capped; see its sheet | **epoxy filled and capped**: 151 of 1326 sit in solder pads | tented | tented |
 | Parts on top / bottom | see its sheet | {c[1]} / {c[0]} | {u[1]} / {u[0]} | {t[1]} / {t[0]} |
+| Assembly type | Standard | Standard | **Standard**, both sides | **Standard**, both sides |
+| Edge rails and fiducials | ask JLCPCB to add them if its form demands them | the same | **needed: let JLCPCB add 5 mm rails** | **needed, and the board is under its 70 x 70 mm minimum:** rails, or a panel of two or more |
 | Order | 5 made, 2 of them assembled | the same | the same | the same |
 
 - **Confirm the two layer build-up names in the order form**; they are read from thicknesses in the board files, not from an earlier order.
 - **Order controller, panel and tab first**, then the power board (`OPEN.md`, D4).
 - **Short of parts on 2026-12-23** for the power board: L1, the four transistors and others (`OPEN.md`, T1). JLCPCB must buy them in, or the order waits.
+- **Rails come attached.** Ask for them to be cut off, or snap and file them flush: panel and tab fit the box to 0.5 mm. The limits are from [JLCPCB's assembly page](https://jlcpcb.com/capabilities/pcb-assembly-capabilities), which changes: go by the order form.
+- **The panel list differs from the board file on purpose:** SW1 to SW3 are KSC321GLFS and R4 to R6 are 1 kOhm, a matched pair chosen because the gold-contact button was out of stock. Change all six or none.
+- **The clamp pads** (`5-clamp-pads-*.zip`) are two tiny bare boards, 0.8 and 1.6 mm thick, no copper: add them to any order.
 - Turn on "confirm parts placement". Check the preview for each board against its list before paying.
 - Remove the maker's order number from the boards, or have it printed where they like: both are fine.
 """, "", ("P01", "P02", "P09", "P05", "P06"))
@@ -109,22 +121,21 @@ folder("3-laminate-g10-g11", "Ready to ask for a price. Release the deck and sea
        ("laminate-parts.zip", [(f"{E}cut/{n}.dxf", n + ".dxf") for n, _, _ in lam] + [(E + "cut/deck.dxf", "deck.dxf"), (E + "step/deck.step", "deck.step"), ("coil/step/former_g11.step", "former_g11.step")]))
 
 # ------------------------------------------------ metal
-folder("4-metal", "Ready to ask for a price.", "Metal parts: a sheet and CNC shop", [(E + "cut/heatsink_cut.pdf", "heatsink_cut.pdf"), (E + "cut/sink_plate.pdf", "sink_plate.pdf"), (E + "cut/post.pdf", "post.pdf"), (SINK + "clamp-bar/bench-clamp-bar-r1.pdf", "clamp_bar.pdf")], """
+folder("4-metal", "Ready to ask for a price.", "Metal parts: a sheet and CNC shop", [(E + "cut/heatsink_cut.pdf", "heatsink_cut.pdf"), (E + "cut/sink_plate.pdf", "sink_plate.pdf"), (E + "cut/post.pdf", "post.pdf"), (E + "cut/clamp_bar.pdf", "clamp_bar.pdf")], """
 | Part | How many | Made from |
 |---|---|---|
 | `shield.dxf` | 1 | aluminium 5052, 1.5 mm, laser or waterjet, deburred both sides |
 | `sink_plate` (step, dxf, pdf) | 1 | aluminium 6061, 6 mm, both faces flat to 0.1; tapped and countersunk |
-| `back_plate` (step, dxf) | 1 | aluminium 6061 or 5052, 2.0 +-0.1 mm; two M2.5 countersinks |
+| `back_plate` (step, dxf) | 1 | aluminium 6061 or 5052, 2.0 +-0.1 mm; two M2.5 countersinks, on the face shown in the DXF; the STEP governs |
 | `heatsink_cut` (step, pdf) | 1 | **our own blank:** Wakefield-Vette 511-6M, sent to the shop. Cut, tapped and drilled |
 | `clamp_bar` (step, pdf) | 1 | as its drawing |
 | `post` (step, pdf) | 4, two spare | brass, 8 mm round, turned |
 
 - **Buy the heatsink first** and send it to the shop, or ask them to buy it.
 - **Post length** rests on a terminal height of 5.0 mm from a distributor's listing. Measure J2 on the assembled power board before the posts are made.
-- Pads for the clamp bar are small circuit boards (`bench-pads-*.zip`): add them to a JLCPCB order, 0.8 and 1.6 mm thick, bare.
+- **The clamp bar is not symmetrical.** An older drawing of it, `bench-clamp-bar-r1`, is its mirror image: never use that one.
 """, "Please quote the attached parts, quantities as listed. For heatsink_cut we supply the extrusion (Wakefield-Vette 511-6M); please confirm you can cut across the fins and tap M3 and M4 through its 5.6 mm base between fins that are 7.9 mm apart.", tuple(i for i in ("C04", "C29", "C34", "C35", "E17", "B01") if i in P),
-       ("metal-parts.zip", [(E + "cut/shield.dxf", "shield.dxf"), (E + "cut/sink_plate.dxf", "sink_plate.dxf"), (E + "cut/back_plate.dxf", "back_plate.dxf")] + [(f"{E}step/{n}.step", n + ".step") for n in ("sink_plate", "back_plate", "heatsink_cut", "post")]
-        + [(SINK + "clamp-bar/bench-clamp-bar-r1.step", "clamp_bar.step"), (SINK + "pads/bench-pads-0.8mm-r1.zip", "bench-pads-0.8mm.zip"), (SINK + "pads/bench-pads-1.6mm-r1.zip", "bench-pads-1.6mm.zip")]))
+       ("metal-parts.zip", [(E + "cut/shield.dxf", "shield.dxf"), (E + "cut/sink_plate.dxf", "sink_plate.dxf"), (E + "cut/back_plate.dxf", "back_plate.dxf")] + [(f"{E}step/{n}.step", n + ".step") for n in ("sink_plate", "back_plate", "heatsink_cut", "post", "clamp_bar")]))
 
 # ------------------------------------------------ clear plastic, mica, film
 folder("5-plastic-mica-film", "Ready to ask for a price.", "Clear plastic, mica and film: a plastics shop, or cut by hand", [(f"{E}cut/{n}.dxf", n + ".dxf") for n in ("lining", "lens", "mica", "flap")], """
@@ -151,14 +162,14 @@ folder("6-glass", "Ready to buy as it is, once approved. Buy it first: other par
 folder("7-coil-made-here", "Ready to print and wind the practice coil. Buy the litz wire only after it measures right.", "Coil: wound at home", [("coil/ORDER.md", "BUY.md"), ("coil/BUILD.md", "BUILD.md")], """
 1. Print the seven STL files in `coil-jig.zip`, flat side down, PLA or PETG, no supports.
 2. Buy the "First" table in `BUY.md`. Wind the practice coil by `BUILD.md`.
-3. Only if it reads 85 to 96 uH, buy the "Second" table. The G11 former is in folder 3.
+3. Only if it reads 84 to 96 uH, buy the "Second" table. The G11 former is in folder 3.
 
 **Ferrite bars:** one listing with the right size was found (`BUY.md`); check the page and measure the bars.
 """, "", (), ("coil-jig.zip", [("coil/print/" + f, f) for f in sorted(os.listdir(os.path.join(HERE, "coil/print"))) if f.endswith(".stl")]))
 
 # ------------------------------------------------ bought parts
-IN = {"E15", "E06", "E18", "B04", "C04", "C29", "C34", "C35", "E17", "B01", "B03", "E10", "E01"}
-buy = [p for p in parts if p["group"] in ("cooker", "box") and p["id"] not in IN] + [p for p in parts if p["group"] == "boards" and p["id"] == "P07"]
+IN = {"E15", "E06", "E18", "B04", "C04", "C29", "C34", "C35", "E17", "B01", "B03", "E10", "E01", "E03", "E02"}
+buy = [p for p in parts if p["group"] in ("cooker", "box") and p["id"] not in IN] + [p for p in parts if p["group"] == "boards" and p["id"] in ("P07", "P03", "P10")]
 b = io.StringIO(); w = csv.writer(b, lineterminator="\n"); w.writerow(["id", "item", "part_number", "qty", "unit_low", "unit_high", "basis", "date", "source", "note"])
 for p in sorted(buy, key=lambda p: (("digikey" not in p["source"].lower()), p["source"].lower()[:24], p["id"])):
     w.writerow([p[k] for k in ("id", "item", "part_number", "qty", "unit_low", "unit_high", "basis", "date", "source", "note")])
@@ -168,7 +179,9 @@ est = sum(p["basis"] == "estimate" for p in buy)
 folder("8-bought-parts", "A shopping list, not yet a cart.", "Bought parts: DigiKey and others", [], f"""
 `buy-list.csv`: {len(buy)} lines, DigiKey first, then by shop. {est} of them still carry an estimated price, and some have no exact part number: settle those before paying.
 
-Tools, meters and the mains test gear are not in it: `../../bench-cooker/parts.csv`, groups `tools`, `mains` and `test-gear`.
+**The main fuse (P03) is here because JLCPCB fits only its clips.** Without it the cooker is dead.
+
+Tools, the programming lead (T05), meters and the mains test gear are not in it: `../../bench-cooker/parts.csv`, groups `tools`, `mains` and `test-gear`.
 """, "", tuple(p["id"] for p in buy))
 
 # ------------------------------------------------ C1

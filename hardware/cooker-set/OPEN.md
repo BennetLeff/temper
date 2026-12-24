@@ -16,7 +16,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | P4 | Firmware: 15 A limit, 28 A ceiling, sensor input, and what happens if the sensor fails | **written and tested on the computer, not on hardware:** `one-board/README.md`. **Each raises a safety limit: the reviewer must agree.** The guided images start at 17.5 A; 28 A needs the sensor checked against a wall meter first |
 | P5 | Cooling at 28 A | **designed, all estimated:** five fans, with the coil's earthed shield as the board's roof, `enclosure/README.md`. For a 35 °C kitchen the board gets 26 to 41 W/m2K against 20 needed; the heatsink 0.38 °C/W against 0.44. With one board fan stopped it is 20 against 20, so any of the three stopping now ends heating (`bench-cooker/fan_chain.py`, on paper). Measure the air first |
 | P6 | Lag limit from 45 to 30 degrees, which H2 needs | bench proof of clean switching first. **Relaxes a safety margin** |
-| P7 | Box for s59 | **redrawn again, stacked:** boards under the coil, 367 x 399 x 123 mm, turned round the board, `enclosure/layout.svg`. Cutting files for six flat parts are in `enclosure/cut`; walls, deck, louvres and brackets are not drawn |
+| P7 | Box for s59 | **redrawn again, stacked:** boards under the coil, 367 x 399 x 122 mm. Every part is drawn, checked in 3D and packed per manufacturer in `SEND/` |
 | P9 | Parity with a Control Freak | `PARITY.md` has the gaps and the order of work |
 | P8 | Then: quotes, one total price | |
 
@@ -64,6 +64,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | T8 | Hard-to-get part: the 104GT-2 bead (marked obsolete at Mouser) | Cooker parts order |
 | T9 | Quote the G11 coil former. Ferrite bars: a listing with the exact size was found (`coil/ORDER.md`); open the page before buying | Cooking |
 | T14 | **Chosen:** 85 °C on the heatsink, 90 °C in the coil's air, a 2 A ceramic fuse and a 33 ohm resistor with them on J3 (`bench-cooker/README.md`, item 9). Still to do: the 85 °C one's price; what the 24 V supply really draws, which sets the resistor's heat | First mains |
+| T16 | **Book the reviewer and the gear before the boards.** `bringup.py` refuses to build a heating image without bus readings to 200 V, tank-current readings and the reviewer's name; the gear is $3,350 to 16,500 to buy, so rent it. Without both, the finished cooker stays at "SETUP IMAGE: NO HEATING" | First heating |
 | T10 | Confirm the display's pin order against panel J3, and the 10-way cable pin 1 to pin 1 | Panel power-up |
 | T15 | s59 parts JLCPCB must buy in: T2, the 14 coil capacitors, D3 and D17; BR1, RV1 and the clips as before (`power-s59/ORDER.md`) | Power board order |
 | T12 | Clips F1A and F1B: the ear goes to the outer end of each (`power-s59/ORDER.md`). Littelfuse's sheet shows the ear but not which way it faces. Confirm in the preview | Power board order |
@@ -101,7 +102,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | H5 | Heatsink and air temperature under the closed cover with all fans on. About 0.38 °C/W estimated with the fins along the air, 0.44 at most at 28 A |
 | H9 | A coil sensor that has come off the winding reads cool and never trips. Tie it down mechanically, and keep the separate thermocouple on the coil |
 | H10 | The fan controller does not ease power before the 77 °C heatsink stop (its set point is 88.6 °C). A stop there is a nuisance, not a danger |
-| H11 | How close the current-direction detector is to a false trip near zero tank current: look at it in BENCH-S57 F |
+| H11 | **How close the current-direction detector is to a false trip near each zero of the mains.** The pre-mortem's sum, not measured: 7 to 11 mV at the comparator with cast iron, but 4.4 to 4.8 mV with pans that run at the 30 degree limit, against up to 6.2 mV of offset and hysteresis. A trip there needs the switch off and on. Scope TP21 against TP13 through a zero in BENCH-S57 F and at every current step; if thin, a firmware hold below about 20 V of bus is the likely cure |
 | H7 | After 30 minutes off, the first START writes to flash, which may stall the bus readings long enough to trip. A second try would work. Look for it |
 | H8 | How often the armed cooker trips while idle on a line dip or missed reading; it then needs the switch off and on |
 | H6 | Calibration: every build starts with power off until it is done |

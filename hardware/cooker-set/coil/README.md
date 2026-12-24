@@ -74,5 +74,5 @@ The former stands on the enclosure's G10 plate, whose 111 holes of 3 mm blow at 
 4. **G11 tracks easily when dirty** (Gund lists a typical index of 180 V). Keep food and water off; the reviewer should see this.
 5. **Stock wire resistance:** 92 mΩ expected with the 430 and 300 mm leads, 102 at the maker's worst, limit 100.
 6. **The bars' material is unproven** until measured. No seller of the exact size was confirmed.
-7. **A coil that reads 81 to 85 µH** works with one eighth capacitor, in C218 (`../tank/values_1800.txt`).
+7. **A coil that reads 84 to 87 µH on its own** works with one eighth capacitor, in C218 (`../tank/values_1800.txt`).
 8. The capacitors are now on the power board s59, 0.35 µF in all. The coil itself is unchanged.

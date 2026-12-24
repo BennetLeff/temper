@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461399.041134259
+2461399.0668171295
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461399.041134259
+2461399.0668171295
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{CD2AB21F-D688-4F4A-901A-FF16C52E30BC}
+{A2A3BBBA-B4C0-428C-B920-8C01ECBCD7B5}
   9
 $VERSIONGUID
   2
-{BF861156-6A94-4CAB-B94A-47CF22FCBFBE}
+{B16D9230-AE3F-46BB-BC32-52349BD4EF97}
   9
 $EXTNAMES
 290
@@ -2403,7 +2403,7 @@ AcDbText
  40
 5.0
   1
-Heatsink plate: 133.0 x 77.0, aluminium 6061 6 mm, device side flat to 0.1. 1 off. mm. Seen from the devices. For quotation.
+Heatsink plate: 133.0 x 77.0, aluminium 6061 6 mm, device side flat to 0.1. 1 off. mm. Seen from the transistors. For quotation.
  11
 0.0
  21
@@ -3565,7 +3565,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:59:14.197969+00:00
+1.4.5 @ 2026-12-24T07:36:13.639819+00:00
   0
 DICTIONARYVAR
   5
@@ -3577,7 +3577,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:59:14.198705+00:00
+1.4.5 @ 2026-12-24T07:36:13.640843+00:00
   0
 ENDSEC
   0

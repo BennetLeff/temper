@@ -57,7 +57,8 @@ for r in sorted(set(want) - {"F1A", "F1B"}):
     if r in cpl: rot = float(cpl[r]["Rotation"]) + rot - was[r].GetOrientationDegrees()          # keep s58's checked offset
     elif r in ("D10", "J17", "R150", "C182"):                                                              # and that of the part it copies
         k = {"D10": "D6", "J17": "J6", "R150": "R134", "C182": "C27"}[r]; rot += float(cpl[k]["Rotation"]) - was[k].GetOrientationDegrees()
-    lines.append([r, f"{x:.3f}mm", f"{-y:.3f}mm", "Top", f"{(rot + 180) % 360 - 180:.0f}", want[r][5]])
+    elif r == "J16": rot += 180                                                                    # JLCPCB's part has pin 1 on the other side, as the controller's J14 already allows for
+    lines.append([r, f"{x:.3f}mm", f"{-y:.3f}mm", "Top", f"{180 - (180 - rot) % 360:.0f}", want[r][5]])
 lines += [["F1A", "230.870mm", "-7.250mm", "Top", "0", "THT"], ["F1B", "261.830mm", "-7.250mm", "Top", "180", "THT"]]   # each clip's two slots, centred
 lines.sort(key=lambda q: (q[0].rstrip("0123456789"), int("".join(c for c in q[0] if c.isdigit()))))
 with (out / "cpl-jlcpcb-order.csv").open("w", newline="") as f:

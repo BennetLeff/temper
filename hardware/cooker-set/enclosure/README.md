@@ -70,7 +70,7 @@ The posts have sealed blocks, the fan hole a 10 mm collar, the display a glued w
 | Gap, winding top to glass | 4.6 mm, set by the seat. The centre lead crosses 3.6 mm above the winding, so never less |
 | Between them | one 0.5 mm mica sheet against the glass, cut round the pan sensor (32 mm at most) |
 | Seat | 3.2 mm G10 strips, four of 290 x 20 mm laid like a pinwheel, then 1.6 mm silicone. The glass bears on 10 mm all round |
-| Spill lip | deck 2 mm above the glass, joint filled with 500 °F silicone |
+| Spill lip | deck 0.75 mm above a 4.0 mm glass (0.45 to 0.95 for 4.3 to 3.8), the rail 3 to 7 mm above that; joint filled with 500 °F silicone |
 | Pans | base 250 mm or less, widest part 300 mm or less, centred |
 
 **Glass alone is not the insulation.** One [NeoCeram data sheet](https://interglas.dk/images/varegrupper/glas-enkeltlag/datablade/Neoceram-datablad2011-03-09.pdf) shows its resistance falling a millionfold by 250 °C. The air gap and mica matter, and a cracked glass means switch off and stop.
@@ -93,7 +93,7 @@ These are for a 35 °C kitchen (40 °C at the heatsink), with fans taken at 70 %
 - **The heatsink limit is 0.44, not the 0.40 used before.** 0.40 was the figure for a 75 °C face. 0.44 is an 80 °C face, where the transistors reach 122 °C against an aim of 125 (`../one-board/cooling.txt`). With its grille only 45 % open it reaches 0.41.
 - **An earlier sum claimed 0.40 with a smaller fan and no plate. It was wrong:** it left out how poorly heat spreads up a 5.6 mm base. That would have been about 0.49. `sink.py` is the reviewer's own model, with the change from smooth to turbulent air blended in: before, a 2 % drop in air made it jump.
 - **Heatsink parts:** the 6 in version of the present one, cut to 77 x 133 mm, plus a 6 mm aluminium plate. The devices bolt to the plate, because tapped holes would break into fins, which stand 7.9 mm apart. `cut/sink_plate.dxf`. A 2 mm plate goes between it and the transistors (`cut/back_plate.dxf`), and the bar screws are M4 x 30 into two 3 mm dimples in the heatsink. It needs no brackets now: see below.
-- **Heatsink mount:** four M4 x 40 screws come up through 8 mm holes in the base into its lowest fin, which lies flat 16 mm above the base. A nut under the fin and one on it set height and tilt; wide washers let it float up to 2 mm sideways. Set the 4.5 mm gauge, clamp the transistors, then tighten. Drill the fin 4.5 mm at 17 and 116 mm from its front end, 19.6 and 52.6 mm behind the plate's face; the screws are earthed with it, 12 mm or more from the live boards.
+- **Heatsink mount:** four M4 x 30 screws come up through 8 mm holes in the base into its lowest fin, which lies flat 16 mm above the base. A nut under the fin and one on it set height and tilt; wide washers let it float up to 2 mm sideways. Set the 4.5 mm gauge, clamp the transistors, then tighten. Drill the fin 4.5 mm at 17 and 116 mm from its front end, 19.6 and 52.6 mm behind the plate's face; the screws are earthed with it, 12 mm or more from the live boards.
 - **Cutoffs** (yellow in the drawing): a thermostat on the heatsink above Q5, the one-shot cutoff above BR1, and a thermostat on the jet plate in the rear left corner, screwed down with nylon. The two lever connectors of its wires are clipped under the jet plate beside it, openings down, out of the way of spills. Part 8 checks their places and temperatures.
 - **Its sensor reads about 5 °C low,** so the firmware stops at 77 °C read: 82 °C at the hottest device, its transistor at 125 °C. It was 80 °C before 2026-12-23.
 - **[Delta PFB0612EHE-F00](https://www.digikey.com/en/products/detail/delta-electronics/PFB0612EHE-F00/5799813)** for the board: 50.4 CFM, 300 Pa, 0.63 A, 54 dBA, $25.40, 1,950 in stock (read 2026-12-23). **Together the fans are loud:** near 60 dBA.
@@ -106,10 +106,10 @@ These are for a 35 °C kitchen (40 °C at the heatsink), with fans taken at 70 %
 ## Build order
 
 1. Order the glass first and measure it: the deck's opening and the seat depend on it. Then the rest.
-2. Glue the four walls into a ring on the base, square to 0.5 mm. Set the brass inserts with a soldering iron. Glue the seat strips under the deck, then drill and tap through them with the jet plate as the guide.
-3. Fit the coil with nylon screws; seal the lead and sensor holes.
-4. Cut every transistor lead to 3 mm below the power board before it goes in. Set the seat with a 13 mm gauge from jet plate to glass. Check the mica does not touch the centre lead.
-5. Fit boards, partitions, fans, lining and shield in the base. Earth the heatsink and the shield, each on its own wire.
+2. Glue the four walls into a ring on the base, square to 0.5 mm. Set the brass inserts with a soldering iron. Epoxy the nylon nuts for the post blocks under the lining, and the skirt to the shield with silicone. Glue the seat strips under the deck, then tap their holes through the jet plate as the guide. The display is held by its solder joints to the panel and four silicone dabs under the deck; clean its window first, because it cannot come off again without a soldering iron.
+3. Fit the coil with nylon screws, lay the pan sensor and rim bead on the sponge in the `sensor_dish`, wires down its slot, and set it in the coil's eye; seal the lead and sensor holes. Dab the mica to the glass.
+4. Cut every transistor lead to 3 mm below the power board before it goes in. Set the coil gap with a 13.0 mm gauge from jet plate to glass: the parts can add up to 1 mm either way, so put shims between the spacer bars and the seat strips until it reads 13.0 to 13.5. **Check the mica does not touch the centre lead:** only 0.5 mm is planned there.
+5. Clamp the transistors by `../bench-cooker/README.md`. The coil fan stands on four M4 x 12 from below and takes four M4 x 30 from above; the collar is bonded under the lining. Fit boards, partitions, fans, lining and shield in the base. Earth the heatsink and the shield, each on its own wire.
 6. Before power: load the glass with 15 kg, pour 1 litre over it and look for water inside, try every slot with a 3 mm rod, lock each fan in turn, then do the earth and insulation tests, including power board to shield.
 7. `BENCH-S57.md` with the top off, then the review, then mains.
 
@@ -119,7 +119,7 @@ These are for a 35 °C kitchen (40 °C at the heatsink), with fans taken at 70 %
 - The glass's thickness, flatness and holes. Every temperature and airflow figure. Strength of the plastic, and its fire rating (ask for UL 94).
 - L1 is 41 mm at most (TDK 2012 sheet), within the 45 allowed.
 - Hot air leaves at the rear, the coil's at about 70 °C at full power, and on the left. The fans draw at the front, so the noise is there too.
-- **Cutting files are in `cut/`** (DXF, 1:1, seen from above): base, lining, shield, its cover, jet plate, and the heatsink's plate. `cut.py` draws them from `layout.py`'s numbers and reads them back. **Do not order from them yet:** the total price is not agreed and nobody else has reviewed them.
+- **Cutting files are in `cut/`** (DXF, 1:1, seen from above): base, lining, shield, its cover, jet plate, and the rest. `cut.py` draws them from `layout.py`'s numbers and reads them back. **Do not order from them yet:** the total price is not agreed. An independent review on 2026-12-24 found the set would not have gone together (mirrored clamp bar, screws into the skirt, wrong lengths, no pan sensor holder); those are fixed.
 - **The 3D files are in `step/` and `print/`:** `box.py` builds every part, places it with the boards and bought parts, and checks that no two overlap, that the top and then the tray lift straight off, that each print fits the printer, and that the louvres are at least 65 % open, as the cooling sums assume, seen square to their slats.
   It cannot see wires, plugs on the boards, glue, or how a print warps. J3 and F3 have no 3D model.
 - The mains inlet needs 46 mm: 24 by its drawing, the rest allowed for plugs and wire bends.

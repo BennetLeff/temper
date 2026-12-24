@@ -61,7 +61,7 @@ for q in F["PILLARS"].values():                                    # the post bl
 parts["cover"] = (cover, [(M3, incover(F["STACK"]), "M3 stacks"), (M4, incover(F["POSTS"]), "M4 posts")], "G10 1.6 mm")
 J = F["jet"]
 ts = F["THERMO"]["coil air thermostat"]
-parts["jet_plate"] = (soft(rect(F["JET"]).difference(rect(F["CORNERS"][0]))), [(J["d"], J["holes"], "jets"), (12, J["leads"], "coil leads"), (12, [(AX, AY)], "coil sensor lead"), (M3, J["lugs"], "coil former, nylon"), (3.2, [(ts[0] + 3.5, (ts[2] + ts[3]) / 2)], "thermostat, nylon"), (M4, D.HANG, "spacer bars, up to the seat")], "G10 3.2 mm")
+parts["jet_plate"] = (soft(rect(F["JET"]).difference(rect(F["CORNERS"][0]))), [(J["d"], J["holes"], "jets"), (12, J["leads"], "coil leads"), (12, [(AX, AY)], "coil sensor lead"), (M3, J["lugs"], "coil former, nylon"), (3.2, [(ts[0] + 3.5, (ts[2] + ts[3]) / 2)], "thermostat, nylon"), (M4, D.HANG, "up to the seat strips; countersink to 9.0 from BELOW, heads flush")], "G10 3.2 mm")
 b = (F["IN"][0] - F["WALL"], F["IN"][1] + F["WALL"], F["IN"][2] - F["WALL"], F["IN"][3] + F["WALL"])
 base = rect(b).buffer(-8).buffer(8, 24)
 for w in WINDOWS:
@@ -84,15 +84,15 @@ dk = dk.buffer(-8).buffer(8, 24).difference(rect(D.OPENING).buffer(-3).buffer(3,
 under = lambda q: not rect(D.OPENING).buffer(3).contains(Point(q))
 parts["deck"] = (dk, [(M4, D.DECK_SCREWS, "countersunk from above, to the walls"), (13, D.BUTTONS, "buttons")], "G11 (or FR5) 6.35 mm, cut edges sealed with epoxy")
 POCKETS = {"deck": [("POCKET_ABOVE_3.2_DEEP", rect(D.LENS)), ("POCKET_BELOW_4.35_DEEP", rect(D.TAB_POCKET))]}
-BLIND = {"deck": [(3.3, [q for q in D.HANG if under(q)], "tap M4 5 deep from below"), (2.5, [q[:2] for q in D.UI_POSTS] + D.TAB_SCREWS, "tap M3 5 deep from below"), (2.05, D.OLED_HOLES, "tap M2.5 5 deep from below")]}
+BLIND = {"deck": [(3.3, [q for q in D.HANG if under(q)], "tap M4 5 deep from below"), (2.5, [q[:2] for q in D.UI_POSTS] + D.TAB_SCREWS, "tap M3 5 deep from below")]}
 for n, q in D.STRIPS.items():
     parts["seat_" + n] = (rect(q), [(3.3, [p for p in D.HANG if rect(q).contains(Point(p))], "tap M4")] if any(rect(q).contains(Point(p)) for p in D.HANG) else [], "G10 3.2 mm")
 slot = lambda x, y: Point(x, y).buffer(1.7, 24).union(Point(x + 0, y - 1.5).buffer(1.7, 24)).union(Point(x, y + 1.5).buffer(1.7, 24)).convex_hull
 parts["post_block"] = (box(-15, -15, 15, 15).difference(unary_union([slot(-11, 0), slot(11, 0)])), [(8.1, [(0, 0)], "brass post: ream to fit it")], "G10 8 mm; 2 off")
-parts["back_plate"] = (box(0, 0, 79.5, 26), [(2.7, [(21.5, 23), (61.5, 23)], "countersink M2.5, heads flush")], "aluminium 6061 or 5052 2.0 +-0.1 mm, flat, deburred")
+parts["back_plate"] = (box(0, 0, 79.5, 26), [(2.7, [(21.5, 23), (61.5, 23)], "countersink M2.5 on the face shown, heads flush")], "aluminium 6061 or 5052 2.0 +-0.1 mm, flat, deburred")
 parts["flap"] = (box(0, 0, 58, 21), [], "polyimide film 0.125 mm; 9 off, three behind each board fan, taped by the long edge to the bar above")
-parts["mica"] = (box(-140, -142.5, 140, 142.5), [(32, [(0, 0)], "pan sensor")], "phlogopite mica 0.5 mm")
-parts["lens"] = (box(-16.6, -46.4, 16.6, 46.4).buffer(-2).buffer(2, 24), [], "clear polycarbonate 3 mm, hard-coated")
+parts["mica"] = (box(-126.5, -126.5, 126.5, 126.5), [(32, [(0, 0)], "pan sensor")], "phlogopite mica 0.5 mm")
+parts["lens"] = (box(-16.3, -46.3, 16.3, 46.3).buffer(-2).buffer(2, 24), [], "clear polycarbonate 3 mm, hard-coated")
 for i, w in enumerate(WINDOWS):
     parts[f"window_cover_{i + 1}"] = (box(w[0] - 10, w[2] - 4, w[1] + 10, w[3] + 4), [(M3, [(w[0] - 6, (w[2] + w[3]) / 2), (w[1] + 6, (w[2] + w[3]) / 2)], "to the base")], "G10 1.6 mm")
 if BREAK:
@@ -106,7 +106,7 @@ OFF = {"post_block": 2, "flap": 9}
 
 
 def up(name):
-    return 1 if name == "sink_plate" else -1
+    return 1 if name in ("sink_plate", "back_plate") else -1
 
 
 def ring(msp, pts, k):
@@ -137,7 +137,7 @@ def dump(path, name):
             msp.add_circle((round(x, 4), round(-y, 4)), d / 2, dxfattribs={"layer": layer})
     x0, y0, x1, y1 = poly.bounds
     foot = min(y0 * up(name), y1 * up(name))
-    text = [f"{TITLES[name]}: {x1 - x0:.1f} x {y1 - y0:.1f}, {stuff}. {OFF.get(name, 1)} off. mm. " + ("Seen from the devices" if up(name) > 0 else "Seen from above, front at the left") + ". For quotation."]
+    text = [f"{TITLES[name]}: {x1 - x0:.1f} x {y1 - y0:.1f}, {stuff}. {OFF.get(name, 1)} off. mm. " + ("Seen from the transistors" if up(name) > 0 else "Seen from above, front at the left") + ". For quotation."]
     text += [f"{len(at)} of {d} mm: {what}" for d, at, what in rounds + BLIND.get(name, [])] + [f"{layer.replace('_', ' ').lower()}: {q.bounds[2] - q.bounds[0]:.1f} x {q.bounds[3] - q.bounds[1]:.1f}" for layer, q in POCKETS.get(name, [])]
     for i, t in enumerate(text):
         msp.add_text(t, height=5, dxfattribs={"layer": "NOTE"}).set_placement((x0, foot - 12 - 8 * i))

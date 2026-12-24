@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461399.041134259
+2461399.0668171295
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461399.041134259
+2461399.0668171295
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{BF1F7149-AFD7-42D2-9849-4022BEED4C1D}
+{60D0E6DB-5173-493C-A580-E70E3DE5B63B}
   9
 $VERSIONGUID
   2
-{FB07F863-7FAE-4F26-91EC-0E24560C4B2D}
+{F2280221-C099-427F-B827-D1725E82FA95}
   9
 $EXTNAMES
 290
@@ -2087,21 +2087,21 @@ AcDbPolyline
  70
 1
  10
-140.0
+126.5
  20
-142.5
+126.5
  10
-140.0
+126.5
  20
--142.5
+-126.5
  10
--140.0
+-126.5
  20
--142.5
+-126.5
  10
--140.0
+-126.5
  20
-142.5
+126.5
   0
 CIRCLE
   5
@@ -2135,19 +2135,19 @@ NOTE
 100
 AcDbText
  10
--140.0
+-126.5
  20
--154.5
+-138.5
  30
 0.0
  40
 5.0
   1
-Mica sheet under the glass: 280.0 x 285.0, phlogopite mica 0.5 mm. 1 off. mm. Seen from above, front at the left. For quotation.
+Mica sheet under the glass: 253.0 x 253.0, phlogopite mica 0.5 mm. 1 off. mm. Seen from above, front at the left. For quotation.
  11
--140.0
+-126.5
  21
--154.5
+-138.5
  31
 0.0
 100
@@ -2165,9 +2165,9 @@ NOTE
 100
 AcDbText
  10
--140.0
+-126.5
  20
--162.5
+-146.5
  30
 0.0
  40
@@ -2175,9 +2175,9 @@ AcDbText
   1
 1 of 32 mm: pan sensor
  11
--140.0
+-126.5
  21
--162.5
+-146.5
  31
 0.0
 100
@@ -3185,7 +3185,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:59:14.269791+00:00
+1.4.5 @ 2026-12-24T07:36:13.721135+00:00
   0
 DICTIONARYVAR
   5
@@ -3197,7 +3197,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:59:14.270331+00:00
+1.4.5 @ 2026-12-24T07:36:13.721854+00:00
   0
 ENDSEC
   0

@@ -6,14 +6,14 @@
 |---|---|---|
 | `shield.dxf` | 1 | aluminium 5052, 1.5 mm, laser or waterjet, deburred both sides |
 | `sink_plate` (step, dxf, pdf) | 1 | aluminium 6061, 6 mm, both faces flat to 0.1; tapped and countersunk |
-| `back_plate` (step, dxf) | 1 | aluminium 6061 or 5052, 2.0 +-0.1 mm; two M2.5 countersinks |
+| `back_plate` (step, dxf) | 1 | aluminium 6061 or 5052, 2.0 +-0.1 mm; two M2.5 countersinks, on the face shown in the DXF; the STEP governs |
 | `heatsink_cut` (step, pdf) | 1 | **our own blank:** Wakefield-Vette 511-6M, sent to the shop. Cut, tapped and drilled |
 | `clamp_bar` (step, pdf) | 1 | as its drawing |
 | `post` (step, pdf) | 4, two spare | brass, 8 mm round, turned |
 
 - **Buy the heatsink first** and send it to the shop, or ask them to buy it.
 - **Post length** rests on a terminal height of 5.0 mm from a distributor's listing. Measure J2 on the assembled power board before the posts are made.
-- Pads for the clamp bar are small circuit boards (`bench-pads-*.zip`): add them to a JLCPCB order, 0.8 and 1.6 mm thick, bare.
+- **The clamp bar is not symmetrical.** An older drawing of it, `bench-clamp-bar-r1`, is its mirror image: never use that one.
 
 ## Request to paste
 

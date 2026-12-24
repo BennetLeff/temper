@@ -10,6 +10,7 @@ sys.dont_write_bytecode = True
 import build123d as bd
 import ezdxf
 import dims as D
+import machined
 from dims import F, AX, AY, X0, X1, Y0, Y1, W, OUT, DZ, DT, TOP, PLATE
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -199,8 +200,6 @@ def deck():
         s -= C(x, y, DZ - 0.1, DZ + 5, 1.65)
     for x, y in [q[:2] for q in D.UI_POSTS] + D.TAB_SCREWS:
         s -= C(x, y, DZ - 0.1, DZ + 5, 1.25)
-    for x, y in D.OLED_HOLES:
-        s -= C(x, y, DZ - 0.1, DZ + 5, 1.025)
     return s
 
 
@@ -213,7 +212,7 @@ def rail(right, rear):
     s = outer - inner
     m = AY
     s = s & (B(x0, x1, m + 0.1, y1, TOP, TOP + 9) if right else B(x0, x1, y0, m - 0.1, TOP, TOP + 9))
-    s = s - bd.Compound([C(*q, TOP - 1, TOP + 2.0, 5.0) for q in D.DECK_SCREWS])
+    s = s - bd.Compound([C(*q, TOP - 1, TOP + 9, 5.0) for q in D.DECK_SCREWS])      # scallops: the screws come out with the rail on
     a, b = D.NOTCH_RAIL if right else (109.9, 110.1)
     return s & (B(b, x1, y0, y1, TOP, TOP + 9) if rear else B(x0, a, y0, y1, TOP, TOP + 9))
 
@@ -276,7 +275,7 @@ def dam():
     for x, y, who in D.FLOOR:
         if who == "dam":
             s.append(B(x - 5, x + 5, min(y, -38) - 5 if y < -20 else y - 5, -2.8 if y > -20 else -37.9, 0, 8))
-    return fuse(s).cut(*[C(x, y, -1, 7, 2.0) for x, y, who in D.FLOOR if who == "dam"])
+    return fuse(s).cut(*[C(x, y, -1, 7, 1.25) for x, y, who in D.FLOOR if who == "dam"])      # tapped M3: no brass this near the live board
 
 
 CB = F["BOX"]["controller"]                         # the board's edges: x -25..181, y 207..283
@@ -318,38 +317,47 @@ def fan_stand():
     s = [C(FX, FY, 0, z, 40.0) - C(FX, FY, -1, z + 1, 38.0), B(x0, x1, y0, y1, z - 2.5, z) - C(FX, FY, 0, z + 1, 38.5)]
     for a in (-1, 1):
         for b in (-1, 1):
-            s.append((C(FX + a * 35.75, FY + b * 35.75, 0, z, 4.2)) - C(FX, FY, -1, z + 1, 38.0))
+            s.append((C(FX + a * 35.75, FY + b * 35.75, 0, z, 5.0) & B(X0 + 0.4, X1 - 0.4, Y0 + 0.4, Y1 - 0.4, 0, z)) - C(FX, FY, -1, z + 1, 38.0))
     for i in range(-8, 9):
         q = i * 4.5
         h = math.sqrt(39 ** 2 - q * q)
         s.append(B(FX + q - 0.75, FX + q + 0.75, FY - h, FY + h, 0, 3))
     s.append(B(FX - 39, FX + 39, FY - 1, FY + 1, 0, 3))
-    return fuse(s).cut(*[C(FX + a * 35.75, FY + b * 35.75, -1, z + 1, 2.2) for a in (-1, 1) for b in (-1, 1)])
+    return fuse(s).cut(*[C(FX + a * 35.75, FY + b * 35.75, q0, q1, 2.8) for a in (-1, 1) for b in (-1, 1) for q0, q1 in ((-1, 8.5), (z - 8.5, z + 1))], *[B(x - 6, x + 6, y - 5.8, y + 5.8, -1, 14.4) for x, y in D.WALL_FEET])   # brass inserts at both ends; clear of the walls' feet
 
 
 def fan_collar():
     """From the coil fan up through the lining and the shield, and 10 mm above it, so a spill does not run into the fan."""
-    z = CF[5]
+    z = 62 - 1.8                                        # its plate is bonded under the lining; a foam strip on the fan closes the gap
     tube = (C(FX, FY, z, 75, FR - 0.3) & halfplane(F["HOLE_FLAT"] + 0.3, z, 75)) - (C(FX, FY, z - 1, 76, FR - 1.5) & halfplane(F["HOLE_FLAT"] + 1.5, z - 1, 76))
     plate = (B(CF[0], CF[1], CF[2], CF[3], z, z + 1.8)) - (C(FX, FY, z - 1, z + 3, FR - 1.5) & halfplane(F["HOLE_FLAT"] + 1.5, z - 1, z + 3))
     s = tube + plate - B(299.5, 311, 277.5, 290, z - 1, z + 3)
-    return s.cut(*[C(FX + a * 35.75, FY + b * 35.75, z - 1, z + 3, 2.2) for a in (-1, 1) for b in (-1, 1)], C(*D.DRAIN, z - 1, z + 3, 5.5))
+    return s.cut(*[C(FX + a * 35.75, FY + b * 35.75, z - 1, z + 3, 4.6) for a in (-1, 1) for b in (-1, 1)], *[B(*sorted((FX + a * 34, FX + a * 45)), *sorted((FY + b * 34, FY + b * 45)), z - 1, z + 3) for a in (-1, 1) for b in (-1, 1)], C(*D.DRAIN, z - 1, z + 3, 5.5))
 
 
 SKIRT = [(15.7, 20.2), (15.7, 285.6), (290, 285.6), (303.8, 272), (303.8, 92), (292.8, 84), (292.8, 20.2), (15.7, 20.2)]
 
 
 def skirt():
-    """Closes the air space between shield and jet plate; bonded under the jet plate, a foam strip under it."""
+    """Closes the air space between shield and jet plate and keeps spilled water on the shield, over its drain. Sealed to the shield with silicone; a 5 mm foam strip on top, squeezed to 3.5 by the jet plate."""
     pts = [(y, x) for x, y in SKIRT[:-1]]
     f = bd.make_face(bd.Polyline(*pts, close=True))
     ring = bd.offset(f, 1.2, kind=bd.Kind.INTERSECTION) - bd.offset(f, -1.2, kind=bd.Kind.INTERSECTION)
-    return bd.extrude(bd.Pos(0, 0, 68.5) * ring, PLATE - 3.2 - 68.5)
+    c = F["COVER"]
+    return bd.extrude(bd.Pos(0, 0, 65.05) * ring, PLATE - 3.2 - 3.5 - 65.05).cut(B(c[0] - 0.5, c[1] + 0.5, c[2] - 0.5, c[3] + 0.5, 64, 66.7), C(*D.DRAIN, 64, 66.8, 7.5))
 
 
 def drip_rim():
     """Glued on the lining along its open edge at the heatsink, so water that leaves the shield there does not fall on the transistors' leads."""
     return fuse([wallpath([(-27, 22), (-9.5, 22), (-9.5, 9), (126.5, 9), (126.5, -36)], 1.6, 63.5, 68.5), B(-9, 126, 9, 15.5, 63.5, 65)])
+
+
+def sensor_dish():
+    """Sits in the coil former's middle on the jet plate and holds a 16 mm disc of soft silicone sponge that presses the pan sensor to the glass. Wires go down the slot, under the floor and out through the jet plate's middle hole."""
+    z = PLATE
+    s = (C(AX, AY, z, z + 3.2, 21.5) + C(AX, AY, z, z + 9.5, 10.2)) - C(AX, AY, z + 3.2, z + 12, 8.4)
+    s = s + (C(AX, AY, z, z + 5, 21.5) - C(AX, AY, z - 1, z + 6, 19.7))
+    return s.cut(B(AX - 3, AX + 3, AY, AY + 18, z - 1, z + 2.0), B(AX - 3, AX + 3, AY + 11.5, AY + 18, z - 1, z + 4), B(AX - 3, AX + 3, AY + 6, AY + 12, z + 6.5, z + 12))
 
 
 def loose():
@@ -418,11 +426,14 @@ def bought():
     out["sink_plate"] = B(x0, x1, y0 + 59.7, y0 + 65.7, z0, z1)
     out["back_plate"] = B(-2.5, 77, y0 + 65.7, y1, 16.6, 42.6)
     yb = y0 + 65.7 + 12
-    out["clamp_bar"] = B(-11, 119.5, yb, yb + 9.525, 17.6, 43)
+    out["clamp_bar"] = bd.Plane((yb + 9.525, machined.BAR_X1, machined.BAR_Z0), x_dir=(0, -1, 0), z_dir=(-1, 0, 0)) * machined.clamp_bar()
     out["bar_screws"] = bd.Compound([Cy(x0 + u, z0 + v + 0.1, y0 + 65.7, yb, 4) for u, v in ((5, 14.2), (127.5, 14.2))] + [Cy(x0 + u, z0 + v + 0.1, yb + 9.6, yb + 14.5, 4.5) for u, v in ((5, 14.2), (127.5, 14.2))])
+    out["hang_screws"] = bd.Compound([C(*q, PLATE - 3.2, PLATE - 0.85, 4.2, 2.0) + C(*q, PLATE - 3.2, D.SZ + (2.4 if abs(q[0] - AX) < D.GY / 2 else 4.4), 1.6) for q in D.HANG])
     out["sink_feet"] = bd.Compound([C(*q, -7, 21.5, 2) for q in F["SINK_FEET"]] + [C(*q, a, a + 1.5, 10) - C(*q, -9, 30, 2) for q in F["SINK_FEET"] for a in (-4.7, 0)])
     gx, gy = D.GX, D.GY
     out["glass"] = B(AX - gy / 2, AX + gy / 2, AY - gx / 2, AY + gx / 2, D.GZ, D.GZ + D.GT)
+    out["pan_sensor"] = C(AX, AY, D.GZ - 1.0, D.GZ, 8)
+    out["sensor_sponge"] = C(AX, AY, PLATE + 3.2, D.GZ - 1.0, 8)      # 12.7 thick, squeezed to 8.8
     out["silicone"] = B(AX - gy / 2, AX + gy / 2, AY - gx / 2, AY + gx / 2, D.GZ - 1.6, D.GZ) - B(AX - 127.5, AX + 127.5, AY - 127.5, AY + 127.5, 0, 200)
     coil = bd.import_step(os.path.join(HERE, "../coil/step/former_g11.step"))
     out["coil_former"] = bd.Pos(AY, AX, PLATE) * bd.Rot(0, 0, 180) * coil
@@ -470,6 +481,7 @@ FLATS = {"base": (-3.2, 3.2), "lining": (62, 1.5), "shield": (63.5, 1.5), "cover
 
 def custom():
     out = {n: flat(n, *q) for n, q in FLATS.items()}
+    out["jet_plate"] = out["jet_plate"].cut(*[C(*q, PLATE - 3.21, PLATE - 0.8, 4.5, 2.25) for q in D.HANG])      # heads flush below
     x, y = AX, AY
     out["mica"] = bd.Pos(y, x) * bd.Rot(0, 0, 0) * flat("mica", D.GZ - 0.5, 0.5) if False else (B(AX - 126.5, AX + 126.5, AY - 126.5, AY + 126.5, D.GZ - 0.5, D.GZ) - C(AX, AY, 0, 200, 16))
     x0, x1, y0, y1 = D.LENS
@@ -482,7 +494,7 @@ def custom():
 
 def printed():
     out = walls()
-    out.update(**{f"rail_{a}_{b}": rail(a == "right", b == "rear") for a in ("left", "right") for b in ("front", "rear")}, hood=hood(), duct=duct(), dam=dam(), cradle=cradle(), fan_stand=fan_stand(), fan_collar=fan_collar(), skirt=skirt(), drip_rim=drip_rim(), air_duct=air_duct())
+    out.update(**{f"rail_{a}_{b}": rail(a == "right", b == "rear") for a in ("left", "right") for b in ("front", "rear")}, hood=hood(), duct=duct(), dam=dam(), cradle=cradle(), fan_stand=fan_stand(), fan_collar=fan_collar(), skirt=skirt(), drip_rim=drip_rim(), air_duct=air_duct(), sensor_dish=sensor_dish())
     out.update(bars()); out.update(panel_parts())
     return out
 

@@ -104,7 +104,7 @@ def run(custom, printed, bought, CHECK, BREAK, here):
     d = min((max(b[0] - x, 0, x - b[1]) ** 2 + max(b[2] - y, 0, y - b[3]) ** 2) ** 0.5 - 2 for x, y, w in f for b in live)
     check(d >= 8, f"so are the M3 inserts of duct and cradle: {d:.0f}. The dam's three are nylon screws in plain holes")
     # what comes up with the top: straight up, nothing may be in its way
-    top = ["deck", "glass", "silicone", "mica", "lens", "thermo_coil", "jet_plate", "skirt", "air_duct", "coil_former", "winding", "display", "board_panel", "board_tab", "tab_bracket", "lug_J2", "lug_J5"] + [n for n in custom if n.startswith("seat_")] + [n for n in printed if n.startswith(("bar_", "spacer_", "panel_post", "button_"))]
+    top = ["deck", "glass", "silicone", "mica", "lens", "thermo_coil", "jet_plate", "hang_screws", "sensor_dish", "sensor_sponge", "pan_sensor", "air_duct", "coil_former", "winding", "display", "board_panel", "board_tab", "tab_bracket", "lug_J2", "lug_J5"] + [n for n in custom if n.startswith("seat_")] + [n for n in printed if n.startswith(("bar_", "spacer_", "panel_post", "button_"))]
     rest = [n for n in names if n not in top and not n.startswith(("rail", "knob", "magnet"))]
     up = []
     for a in top:
@@ -121,7 +121,7 @@ def run(custom, printed, bought, CHECK, BREAK, here):
                 late.append(f"{a} against {b} at {h}")
                 break
     check(not late, "the top lifts straight off" + "".join("; " + q for q in late))
-    lo = ["lining", "shield", "cover", "fan_collar", "earth_stud", "drip_rim"]
+    lo = ["lining", "shield", "cover", "skirt", "fan_collar", "earth_stud", "drip_rim"]
     stay = [n for n in names if n not in top and n not in lo and not n.startswith("rail") and n not in ("knob", "knob_ring", "knob_plug", "magnet", "tray_stacks", "tray_posts", "post_block_J2", "post_block_J5", "drain", "post_J2", "post_J5")]
     late = []
     for a in lo:

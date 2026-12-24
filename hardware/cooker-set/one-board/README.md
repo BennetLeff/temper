@@ -8,7 +8,7 @@
 
 | Item | Value | Why |
 |---|---|---|
-| Coil | 88 uH with no pan, 85 to 91 accepted | the coil already designed, expected near 85 uH over the shield in the stacked box; 82 to 91 reaches full power |
+| Coil | 88 uH in the box with no pan; accepted on its own: 87 to 96 | the coil already designed, expected near 85 uH over the shield in the stacked box; 82 to 91 reaches full power |
 | Capacitors | 0.35 uF: two groups of seven B32643H8104J000 in series, one group each side of the coil | best mix of H1 and H2 in `../tank/values_1800.txt` |
 | Per capacitor | 4.2 A at the trip current | the maker allows 6.16 A; the house limit is 5.2 A |
 | Spare places | one in each group | add one if the coil measures under 85 uH, leave one out of group A if over 91 uH |

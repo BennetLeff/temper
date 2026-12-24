@@ -13,11 +13,16 @@ Four separate orders. For each: upload the gerbers, then the BOM and the CPL. Se
 | Finish | ENIG | ENIG | lead-free HASL | lead-free HASL |
 | Vias | epoxy filled and capped; see its sheet | **epoxy filled and capped**: 151 of 1326 sit in solder pads | tented | tented |
 | Parts on top / bottom | see its sheet | 343 / 0 | 14 / 33 | 2 / 4 |
+| Assembly type | Standard | Standard | **Standard**, both sides | **Standard**, both sides |
+| Edge rails and fiducials | ask JLCPCB to add them if its form demands them | the same | **needed: let JLCPCB add 5 mm rails** | **needed, and the board is under its 70 x 70 mm minimum:** rails, or a panel of two or more |
 | Order | 5 made, 2 of them assembled | the same | the same | the same |
 
 - **Confirm the two layer build-up names in the order form**; they are read from thicknesses in the board files, not from an earlier order.
 - **Order controller, panel and tab first**, then the power board (`OPEN.md`, D4).
 - **Short of parts on 2026-12-23** for the power board: L1, the four transistors and others (`OPEN.md`, T1). JLCPCB must buy them in, or the order waits.
+- **Rails come attached.** Ask for them to be cut off, or snap and file them flush: panel and tab fit the box to 0.5 mm. The limits are from [JLCPCB's assembly page](https://jlcpcb.com/capabilities/pcb-assembly-capabilities), which changes: go by the order form.
+- **The panel list differs from the board file on purpose:** SW1 to SW3 are KSC321GLFS and R4 to R6 are 1 kOhm, a matched pair chosen because the gold-contact button was out of stock. Change all six or none.
+- **The clamp pads** (`5-clamp-pads-*.zip`) are two tiny bare boards, 0.8 and 1.6 mm thick, no copper: add them to any order.
 - Turn on "confirm parts placement". Check the preview for each board against its list before paying.
 - Remove the maker's order number from the boards, or have it printed where they like: both are fine.
 

@@ -13,13 +13,13 @@ C34,cooker,Cutting the heatsink to 77 x 133 mm and deburring,,1,30,100,estimate,
 C35,cooker,Aluminium plate 133 x 77 x 6 mm between heatsink and devices; drilled and tapped,../enclosure/cut/sink_plate.dxf,1,15,60,estimate,,,Greased to the heatsink; six countersunk M4 screws into it between the fins
 C02,cooker,Insulating pad sheet,Bergquist SP2000-0.010-00-1212,1,171.85,214.61,read,2026-12-22,DigiKey; Sager,29 at DigiKey; one strip of 114.5 x 30 mm is used
 C03,cooker,Clamp spring,Lee LC 055E 03 S,6,8.04,8.04,read,2026-10-18,Lee Spring,Four used
-C04,cooker,Clamp bar and FR-4 pressure pads,bench-sink-r1 fab files,1,30,90,estimate,,JLCCNC; JLCPCB,Not quoted
+C04,cooker,Clamp bar and FR-4 pressure pads,../enclosure/cut/clamp_bar.pdf; bench-sink-r1 pads,1,30,90,estimate,,JLCCNC; JLCPCB,Not quoted. The bar was redrawn 2026-12-24: the older drawing was its mirror image
 C05,cooker,Spacer M4 x 12 mm,RAF M05xx class,4,1.29,2.00,estimate,,DigiKey,12 mm because of the plate; part number not read
 C06,cooker,Thermal grease,Wakefield 120-SA,1,5.55,5.55,read,2026-10-18,DigiKey,
 C07,cooker,Thermal cutoff 110 C,Cantherm SDF DF110S,5,0.87,0.87,read,2026-10-18,DigiKey,One used; 10 A rating; feeds PS2 only. On the heatsink above BR1. Its metal is live: two layers of C09 and a cushioned clamp
 C08,cooker,Heatsink sensor,Vishay NTCALUG01A104GA,2,2.19,2.85,read,2026-12-22,DigiKey; Mouser,Mouser price is for the suffix G; check before substituting
 C09,cooker,Polyimide tape,3M 5413,1,33.04,33.04,read,2026-10-18,DigiKey,
-C10,cooker,Shim stock; aluminium angle; M3 and M4 fasteners; nylon standoffs,bench-sink-r1 BOM 14 and 17-19,1,50,120,estimate,,McMaster class,all 13 board holes: nylon screws; washers; 10 mm standoffs; bar screws M4 x 30 with washers (they end in 3 mm dimples in the heatsink behind the plate); two M2.5 countersunk for the 2 mm plate
+C10,cooker,Shim stock 0.025 to 0.5 mm; M3 and M4 fasteners,bench-sink-r1 BOM 14 and 17-19,1,50,120,estimate,,McMaster class,Bar screws M4 x 30 with washers (they end in 3 mm dimples in the heatsink behind the plate); two M2.5 countersunk for the 2 mm plate; six countersunk M4 and M3 for the 6 mm plate
 C11,cooker,Board fans 60 x 38 mm 12 V with a speed wire,Delta PFB0612EHE-F00,3,25.40,25.40,read,2026-12-23,https://www.digikey.com/en/products/detail/delta-electronics/PFB0612EHE-F00/5799813,50.4 CFM; 300 Pa; 0.63 A; 54 dBA. 1950 in stock. The maker's page prints 0.63 A but 18 W: confirm on its data sheet
 C12,cooker,Heatsink fan 80 x 38 mm 12 V,Delta FFB0812EHE-F00,1,15,35,estimate,,https://www.digikey.ca/en/products/detail/delta-electronics/FFB0812EHE-F00/1014389,80.2 CFM; 0.812 in H2O; 0.90 A; 52.5 dBA; from search listings. One seller prints 1.35 A. Price and stock not read
 C33,cooker,Coil fan 80 x 25 mm 12 V 4-wire,Sunon GF80251B1-000U-SC9,1,29.44,29.44,read,2026-12-23,https://www.digikey.com/en/products/detail/sunon-fans/GF80251B1-000U-SC9/5285613,60 CFM; 102 Pa; 0.33 A. The jet plate needs this pressure; the quieter Arctic P8 Max does not have it
@@ -32,22 +32,22 @@ C19,cooker,Micro-Fit housings and contacts for J4,Molex 43025-1600 x 2; 43030-00
 C20,cooker,Panel to knob tab cable 10-way 1.0 mm 200 mm,JST SH female to female,2,1.79,1.79,read,2026-12-22,Abra Electronics,Meter pin 1 to pin 1 before use; seller gives no pinout
 C22,cooker,14 and 18 AWG wire; 22 AWG for the fans; 24 AWG signal wire; PTFE-insulated 28 AWG for sensors; PE stud and ring lugs; conduit,,1,60,120,estimate,,,XH; PH and Micro-Fit contacts take the thin wire only
 C26,cooker,Flat cast-iron pan 230 to 260 mm base,,1,30,50,estimate,,,Reference pan; keep the same one
-C27,cooker,Nylon standoffs 10 mm for the power board (13); nylon M3 screws for panel and tab,,1,10,20,estimate,,,Panel and tab hang from printed posts; the controller slides into a printed cradle
+C27,cooker,Nylon M3 screws and washers and 10 mm nylon standoffs for the power board (13),,1,10,20,estimate,,,"All 13 holes nylon. Also nylon M3 screws for panel and tab, which hang from printed posts; the controller slides into a printed cradle"
 C28,cooker,Knob magnet: NdFeB disc 10 x 5 mm magnetised across its diameter,N42 class,2,2,8,estimate,,https://www.umagnets.com/?p=41215,One spare. Pressed and glued into the printed knob. Heating cannot start without a seated knob
 C29,cooker,Aluminium plate 79.5 x 26 x 2 mm behind the transistors,../enclosure/cut/back_plate.dxf,1,10,40,estimate,,JLCCNC or cut from sheet,Flat and deburred; two M2.5 countersinks; lets the factory fit BR1
 C30,cooker,Thermal putty 5.6 W/mK or more; 50 g or more,Laird Tputty SF560 class,1,20,60,estimate,,,Behind BR1. Buy on a maker data sheet; not a seller claim
 C31,cooker,Panel jack 5.5 x 2.1 mm for the adapter,,1,3,8,estimate,,,Matches the adapter P1J plug
 C32,cooker,Ready-made 12-way XH cable 400 mm; female both ends,,1,5,15,estimate,,eBay class,Controller J7 to panel J7. Meter pin 1 to pin 1; some are sold reversed
-W01,coil,Litz wire 260 x 38 AWG 1 lb,Remington 260/38LITZ1,1,262.99,262.99,read,2026-12-22,Zoro,One coil; three test pieces; practice
-W02,coil,Ferrite bars 90 x 15 x 5 mm PC95,,15,1.50,3.50,estimate,,eBay,Exact size not confirmed
-W05,coil,Lugs; heat-shrink; lead sleeve; silicone,coil-r1 ORDER-LIST section 5,1,100,200,estimate,,,Sleeve 200 C; rated 1.5 kV or more; 3.6 mm outside at most. Sleeve 3.6 mm outside at most; Preferred Panduit lug was out of stock
+W01,coil,Litz wire 260 x 38 AWG 1 lb,Remington 260/38LITZ1,1,262.99,262.99,read,2026-12-22,Zoro,One pound winds one coil. A failed coil means a second pound
+W02,coil,Ferrite bars 90 x 15 x 5 mm PC95,,15,1.50,3.50,estimate,,eBay,Listing with this size: coil/ORDER.md. Measure them
+W05,coil,Lugs; heat-shrink; lead sleeve; silicone,coil-r1 ORDER-LIST section 5,1,100,200,estimate,,,Sleeve 200 C; rated 1.5 kV or more; 3.6 mm outside at most. Preferred Panduit lug was out of stock
 W06,coil,Solder pot to 420 C,,1,40,80,estimate,,,
 W07,coil,CNC former in G11 for sustained heating,../coil/step/former_g11.step,1,100,300,estimate,,,Not quoted
 T01,tools,Crimp tools for XH; PH; VH and Micro-Fit,Engineer PA-09 class plus a larger one,1,80,130,estimate,,,PA-09 alone read at 46.53 to 53.17
 T02,tools,Feeler gauges; torque driver; calipers,,1,60,140,estimate,,,
 M07,mains,Switched outlet box after the stop switch for the 15 V adapter,,1,15,40,estimate,,,15 V adapter stops with the cooker
 T04,tools,Insulation tester 500 V,,1,100,400,estimate,,,
-T05,tools,TC2050 programming lead and clip; USB isolator,TC2050-IDC-NL; TC2050-CLIP,1,70,130,estimate,,,VBUS wire open
+T05,tools,TC2050 programming lead and clip; 10-way ribbon breakout; USB cable to cut or USB breakout; USB isolator,TC2050-IDC-NL; TC2050-CLIP,1,70,130,estimate,,,"The controller has no USB socket. USB D- is pad 6 and D+ pad 7 of J11: find them at the breakout with a meter, the ribbon numbers differ. VBUS wire open. Power J13 first"
 T06,tools,LCR meter to 100 kHz,DER EE DE-5000,1,97.78,176.00,read,2026-12-22,eBay; Amazon,Reads 10 and 100 kHz; not 40 kHz
 T07,tools,Isolated thermocouple logger; glass-fibre type K wires,,1,100,300,estimate,,,
 T08,tools,Discharge resistor tool; labels; fire extinguisher,,1,60,120,estimate,,,
@@ -70,24 +70,25 @@ K08,cooker,Fuse 2 A 250 V slow 5 x 20 mm CERAMIC and insulated in-line holder,Li
 K09,cooker,"Middle fan's stop detector: 2N7000; two 1N4148; 10k; 4.7k; 1M; 1 nF, 22 nF and 100 nF film; scrap of stripboard",fan_chain.py,1,2,8,estimate,,,Through-hole; soldered and heat-shrunk at the fans' splice
 K10,cooker,Two-way lever connector for mains wire,WAGO 221-412 class,4,0.5,1.5,estimate,,,Two free the coil air thermostat when the top comes off
 E01,box,"Glass: induction range top, 11 x 10.8 in, undrilled",Vollrath 59500P5-1,2,50.49,50.49,read,2026-12-23,https://www.webstaurantstore.com/vollrath-59500p5-1-mirage-pro-ceramic-glass/92259500P51.html,"One spare. Not stocked in the seller's own warehouse; may not be cancellable. Parts Town: $66.00 and out of stock, read live"
-E02,box,Mica sheet 23 x 39 in x 0.020 in,McMaster 85955K25,1,40,40,estimate,,https://www.mcmaster.com/products/phlogopite-mica-film/,"Part, size, 508 V/mil and 1275 F read live; price not shown. Cut one 285 x 280 piece per build"
+E02,box,Mica sheet 23 x 39 in x 0.020 in,McMaster 85955K25,1,40,40,estimate,,https://www.mcmaster.com/products/phlogopite-mica-film/,"Part, size, 508 V/mil and 1275 F read live; price not shown. Cut one 253 x 253 piece per build, with a 32 mm hole; four dabs of E05 hold it to the glass"
 E03,box,G10/FR4 plate 12 x 24 x 1/8 in,Rock West G10-125-1224,1,59.99,59.99,read,2026-12-23,https://www.rockwestcomposites.com/g10-125-1224.html,"Jet plate 296 x 280 and four seat strips 290 x 20. 140 C continuous, 94V-0. Holiday shipping pause 24 Dec to 4 Jan"
 E04,box,Silicone strip 1/16 x 1/2 in x 10 ft 60A,Zoro BULK-RS-S60-58,1,15,15,estimate,,https://www.zoro.com/zoro-select-silicone-rubber-strip-no-adhesive-60a-116t-x-12w-x-10-ft-l-bulk-rs-s60-58/i/G2416594,Page refused to load; the 1/8 in size showed $16.25 in search. Confirm 400 F or more
 E05,box,High-temperature silicone sealant 2.8 oz,American Sealants 190SILC3HT,2,5.79,5.79,read,2026-12-23,https://www.webstaurantstore.com/2-8-oz-red-finish-high-temperature-rtv-silicone-sealant/190SILC3HT.html,500 F constant. Food approval not stated: keep food off the joint
 E06,box,Deck: G11 or FR5 laminate 367 x 399 x 6.35 mm; milled; cut to order,../enclosure/step/deck.step,1,210,450,estimate,,https://www.zoro.com/i/G7922921/,A 24 x 24 in sheet alone was $209.99 in a search listing. Ask for a temperature rating of 155 C or more: one listing says 140
-E08,box,Stick-on rubber feet 8 mm high x 4; closed-cell silicone foam strip 5 x 5 mm x 2 m,,1,10,20,estimate,,,Feet at the corners. Foam: under the skirt and across the base behind the coil fan
-E09,box,Brass heat-set inserts M4 x 8 mm (20) and M3 x 5 mm (12); nylon M4 x 16 countersunk (9) and M4 x 12 (11); nylon M4 x 25 (9); nylon M2.5 x 5 (4),,1,20,35,estimate,,,Holes in the prints are 5.6 mm for M4 and 4.0 mm for M3: match the inserts to them
-E10,box,Display window: hard-coated clear polycarbonate 3 mm; 33.2 x 92.8,../enclosure/cut/lens.dxf,1,8,25,estimate,,,Glued and sealed in the deck
+E08,box,"Stick-on rubber feet 8 mm high x 4; closed-cell silicone foam strip 5 x 5 mm x 3 m; soft silicone SPONGE sheet 12.7 mm, one 16 mm disc",,1,10,20,estimate,,,"Feet at the corners. Foam: on top of the skirt; across the base behind the coil fan; 2.5 mm slice between coil fan and collar. Sponge: soft grade, 200 C or more; presses the pan sensor to the glass"
+E09,box,Brass heat-set inserts M4 x 8 mm (32) and M3 x 5 mm (12); nylon M4 x 12 countersunk (9); nylon M4 x 12 with washers (15); nylon M4 x 16 countersunk (9); nylon M4 x 30 (4),,1,20,35,estimate,,,"Deck 9 x 12 countersunk. Walls 11 and fan stand 4 x 12, each with a 1 mm washer. Jet plate 9 x 16 countersunk; cut the two at the left and right strips to 14. Coil fan 4 x 30. Holes in the prints are 5.6 mm for M4 and 4.0 for M3: match the inserts. The dam takes nylon M3 x 8 straight into tapped 2.5 mm holes"
+E10,box,Display window: hard-coated clear polycarbonate 3 mm; 32.6 x 92.6,../enclosure/cut/lens.dxf,1,8,25,estimate,,,Glued and sealed in the deck
 E13,box,Mains inlet C20 with screw flange,IO Audio IO-C20SP-63,1,2.53,2.53,read,2026-12-23,https://www.digikey.com/en/products/detail/io-audio-technologies/IO-C20SP-63/21379590,16 A 250 V as listed; 33 in stock. Cut-out 32.3 x 24.3; screws 42 apart; 24 mm deep inside a 4.7 mm wall before its plugs. Agency approval not read: the reviewer may want a Schurter part
 E14,box,Mains cord C19 to 5-15 plug 14 AWG 15 A,,1,20,20,estimate,,,
-E15,box,"Printed parts, 33 of them, about 880 cm3, MJF nylon PA12, flame-retardant grade if offered",../enclosure/print,1,250,700,estimate,,,Walls; louvres; hood; fan duct; air guides; cradle; rail; knob; buttons; four props. No price asked. JLC3DP prints up to 370 x 276 x 360 mm
-E16,box,Nylon M3 and M4 screws and nuts; hexagon standoffs: 10 and 15 mm; M3 x 50.4 mm stacks x 7 and M4 x 62 mm posts x 5 for the tray; dowels; wood glue; brass wood screws,,1,30,30,estimate,,,"No metal within 158 mm of the coil axis. Cut the stacks and posts to one height, 62 mm above the base, plus or minus 0.3"
+E15,box,"Printed parts, 37 kinds and four props, about 880 cm3, MJF nylon PA12, flame-retardant grade if offered",../enclosure/print,1,250,700,estimate,,,Walls; louvres; hood; fan duct; air guides; cradle; rail; knob; buttons; sensor dish; four props. No price asked. JLC3DP prints up to 370 x 276 x 360 mm
+E16,box,Nylon M3 and M4 screws and nuts; M3 x 50.4 mm stacks x 7 and M4 x 62 mm posts x 5 for the tray; two-part toughened epoxy; shims,,1,30,30,estimate,,,"No metal within 158 mm of the coil axis. Cut the stacks and posts to one height, 62 mm above the base, plus or minus 0.3. Epoxy: a toughened grade whose maker lists nylon and glass-epoxy, 80 C or more; sand both faces first. It holds walls, rails, seat strips, skirt, drip rim, knob ring and the nuts under the lining. Shims: polyimide or G10 0.25 and 0.5 mm, for the coil gap"
 E17,box,Shield: 5052 aluminium 294 x 293 x 1.5 mm; one 110 x 115 opening; one 66 mm fan hole with a flat side; two corners cut back; cut to order,../enclosure/cut/shield.dxf,1,25,60,estimate,,,An earth stud goes on it. Order only after the total price is agreed
 E18,box,Base: G10 367 x 399 x 3.2 mm with seven windows and G10 covers; cut to order,../enclosure/cut/base.dxf,1,70,160,estimate,,,Nylon screws at the windows and wall feet. The seven window covers are cut from the same sheet as the 1.6 mm cover
+E19,box,"Drain tube 9 mm outside, 300 mm, silicone, with its flanged bush; six nylon stick-on lead clips",,1,5,12,estimate,,,Shield drain to below the base; coil lead clips on jet plate and cover
 B01,box,"Brass rod posts, 8 mm round, M4 both ends, two 7 mm flats; with M4 brass screws",../enclosure/cut/post.pdf,2,5,25,estimate,,,Turned. Top stands 12.5 mm above the lining. Measure J2 before ordering
 B02,box,In-line plugs for three sensor leads: 2-way x 2 and 4-way,JST SM class,1,8,20,estimate,,,Unplugged when the top comes off
 B03,box,Polycarbonate sheet 1.5 mm; 340 x 326; lining,../enclosure/cut/lining.dxf,1,12,30,estimate,,,One piece. Ask for UL 94 rating and dielectric strength
 B04,box,G10 sheet 1.6 mm over the shield opening and under both leads,../enclosure/cut/cover.dxf,1,8,20,estimate,,,"178 x 155 with two 32 mm square openings. Two G10 blocks 30 x 30 x 8 mm, 8.1 mm hole, stand on the lining inside them and hold the posts; two nylon screws each, in slots, tightened only after the tray is seated. Edges and blocks sealed with silicone. Two nylon clips for the leads"
-B06,box,Heatsink mount: M4 x 40 steel screws; 3 nuts and two 20 mm washers each,,4,0.5,1.5,estimate,,,Through 8 mm holes in the base into the lowest fin; no brackets
+B06,box,Heatsink mount: M4 x 30 steel screws; 3 nuts and two 20 mm washers each,,4,0.5,1.5,estimate,,,Through 8 mm holes in the base into the lowest fin; no brackets. M4 x 40 would hit the second fin
 K05,cooker,Quick-connect terminals 6.35 mm insulated for 14 and 18 AWG,,1,8,15,estimate,,,Mains inlet
 T10,tools,Ratchet crimper for insulated 6.35 mm and M4 ring terminals,,1,25,45,estimate,,,T01 does signal contacts only

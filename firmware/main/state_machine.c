@@ -432,28 +432,29 @@ void state_machine_force_state(system_state_t new_state) {
  * Helper Functions
  * ============================================================================ */
 
+static const char *s_self_test_why;
+
+const char *self_test_failure(void) { return s_self_test_why; }
+
 bool run_self_test(void) {
-    bool passed = true;
-
-    passed &= test_adc_calibration();
-    if (!passed) return false;
+    static const struct { bool (*run)(void); const char *fails; } TESTS[] = {
+        {test_adc_calibration, "COIL OR HEATSINK SENSOR"}, /* open, shorted, or a coil in a cold room */
 #if CONFIG_TEMPER_POWER_MODE_BENCH
-    passed &= bench_pwm_qualified(); /* measured pad captures with RUN_EN low */
+        {bench_pwm_qualified, "PWM PADS NOT QUALIFIED"}, /* measured pad captures with RUN_EN low */
 #else
-    passed &= test_pwm_generation();
+        {test_pwm_generation, "PWM NOT RUNNING"},
 #endif
-    if (!passed) return false;
-    passed &= test_fan_operation();
-    if (!passed) return false;
-    passed &= test_hardware_comparators();
-    if (!passed) return false;
-    passed &= test_rtd_sensor();
-    if (!passed) return false;
-    passed &= test_display_communication();
-    if (!passed) return false;
-    passed &= test_eeprom_read();
-    if (!passed) return false;
-
+        {test_fan_operation, "A FAN IS NOT TURNING"},
+        {test_hardware_comparators, "SENSOR OPEN OR TOO HOT"},
+        {test_rtd_sensor, "NO PAN SENSOR READING"},
+        {test_display_communication, "PANEL NOT ANSWERING"},
+        {test_eeprom_read, "SETTINGS MEMORY"},
+    };
+    for (unsigned i = 0; i < sizeof TESTS / sizeof TESTS[0]; i++) {
+        s_self_test_why = TESTS[i].fails;
+        if (!TESTS[i].run()) return false;
+    }
+    s_self_test_why = NULL;
     return true;
 }
 

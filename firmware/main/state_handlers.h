@@ -107,6 +107,8 @@ void state_runaway_fault_update(void);
 void transition_to(system_state_t new_state);
 void enter_hardware_latched_fault(fault_code_t fault);
 bool run_self_test(void);
+/* What the last self-test failed on, for the panel; NULL if it passed or has not run. */
+const char *self_test_failure(void);
 bool check_safety_interlocks(void);
 bool fault_cleared(void);
 void show_message_then_transition(const char *msg, system_state_t next_state);

@@ -130,6 +130,7 @@ add("R151", "R7", 275.0, -34.3, 0, {"1": "wall_m", "2": "wall_gnd"}, "RC0603FR-0
 add("C180", "C8", 270.6, -34.3, 0, {"1": "wall_m", "2": "wall_gnd"}, "CL21A106KAYNNNE")
 add("C181", "C8", 270.6, -31.4, 0, {"1": "wall_m", "2": "wall_gnd"}, "CL21A106KAYNNNE")
 add("J16", ("Connector_JST", "JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical"), 256.2, -33.0, 0, {"1": "wall_sense", "2": "wall_gnd"}, "B2B-PH-K-S(LF)(SN)")
+for q in part("J16").Pads(): q.SetSize(V(1.28, 1.75))                                  # 0.265 ring: JLCPCB asks 0.254 on 2 oz
 add("C182", "C27", 5.0, 128.97, 90, {"1": "line_zc_raw", "2": "selv_gnd"}, "C0603C102J5GACTU")   # the line sensor's light leads are 200 mm long now
 add("J17", "J6", 136.0, -32.5, 90, {"1": "pe_f", "2": "pe_f"}, "1704004")
 

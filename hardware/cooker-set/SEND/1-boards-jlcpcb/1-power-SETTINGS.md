@@ -1,6 +1,6 @@
 # Ordering the power board s59
 
-**Not released. An order needs the owner's yes.** Upload `fab/gerbers.zip`, then `fab/bom-jlcpcb-order.csv` and `fab/cpl-jlcpcb-order.csv`. They already include BR1, RV1 and the fuse clips.
+**Not released. An order needs the owner's yes.** Upload `1-power-gerbers.zip`, then `1-power-bom.csv` and `1-power-cpl.csv`. They already include BR1, RV1 and the fuse clips.
 
 | Setting | Value |
 |---|---|
@@ -22,4 +22,11 @@
 
 **When the board arrives:** all 13 holes take nylon screws, washers and standoffs only. The live lead goes through T2 and then into J1 pin L; the neutral goes straight to N. Put an insulating sleeve over each, and tie both down so they cannot rest on the parts beside J16.
 
-The remaining assembly rules are still in `../power-s57/fab/FAB-NOTE.md`; where they differ, this page wins.
+**Other rules, brought here so this page stands alone:**
+
+- U41/U42 are RECOM **R24C2T25/R-R** (C9900245652). JLCPCB's matcher offers C22466894 "R24C2T25-R": reject it. Moisture level 3: have them baked.
+- D3/D17 are **Good-Ark** 30KPA150CA; C19111562 is another maker's part.
+- Q2, Q3, Q5, Q6: one lot of IPW65R018CFD7 for the whole order, four per assembled board plus four spare.
+- J2/J5: solder paste in quadrants round the 5.2 mm hole; keep the hole clear.
+- First board, before power: look for solder bridges under C8, C10, C11, C15, C17 and C145 to C148 beside the gate drivers.
+- J16's holes have a 0.265 mm ring, over the 0.254 mm JLCPCB asks for on 2 oz copper; its placement angle is 180, as the controller's J14.

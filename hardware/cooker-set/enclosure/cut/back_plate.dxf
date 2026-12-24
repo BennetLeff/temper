@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461399.041134259
+2461399.0668171295
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461399.041134259
+2461399.0668171295
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{F3485D9A-4B54-42B4-BDB1-F9AAA167BB41}
+{1F36C1CF-1CD0-4657-88C0-A30F654C212E}
   9
 $VERSIONGUID
   2
-{91212DC9-B2FA-4599-B762-534FA066C36F}
+{C7AC19A8-C27A-446A-A293-4DEDD2A5C255}
   9
 $EXTNAMES
 290
@@ -2089,19 +2089,19 @@ AcDbPolyline
  10
 79.5
  20
--0.0
+0.0
  10
 79.5
  20
--26.0
+26.0
  10
 0.0
  20
--26.0
+26.0
  10
 0.0
  20
--0.0
+0.0
   0
 CIRCLE
   5
@@ -2117,7 +2117,7 @@ AcDbCircle
  10
 21.5
  20
--23.0
+23.0
  30
 0.0
  40
@@ -2137,7 +2137,7 @@ AcDbCircle
  10
 61.5
  20
--23.0
+23.0
  30
 0.0
  40
@@ -2157,17 +2157,17 @@ AcDbText
  10
 0.0
  20
--38.0
+-12.0
  30
 0.0
  40
 5.0
   1
-Plate behind the four transistors: 79.5 x 26.0, aluminium 6061 or 5052 2.0 +-0.1 mm, flat, deburred. 1 off. mm. Seen from above, front at the left. For quotation.
+Plate behind the four transistors: 79.5 x 26.0, aluminium 6061 or 5052 2.0 +-0.1 mm, flat, deburred. 1 off. mm. Seen from the transistors. For quotation.
  11
 0.0
  21
--38.0
+-12.0
  31
 0.0
 100
@@ -2187,17 +2187,17 @@ AcDbText
  10
 0.0
  20
--46.0
+-20.0
  30
 0.0
  40
 5.0
   1
-2 of 2.7 mm: countersink M2.5, heads flush
+2 of 2.7 mm: countersink M2.5 on the face shown, heads flush
  11
 0.0
  21
--46.0
+-20.0
  31
 0.0
 100
@@ -3205,7 +3205,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:59:14.256125+00:00
+1.4.5 @ 2026-12-24T07:36:13.706343+00:00
   0
 DICTIONARYVAR
   5
@@ -3217,7 +3217,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T06:59:14.256725+00:00
+1.4.5 @ 2026-12-24T07:36:13.707000+00:00
   0
 ENDSEC
   0

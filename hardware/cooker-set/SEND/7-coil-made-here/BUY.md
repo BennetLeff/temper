@@ -17,7 +17,7 @@ Nothing has been bought. **"Read" = seen on 2026-12-23. Everything else is old o
 | Ferrite bars 90 x 15 x 5 mm, PC95 | 10 + 5 spare | **Size found 2026-12-24 in a search listing:** [eBay 135111122358](https://www.ebay.com/itm/135111122358) offers "90*15*5mm x 10Pcs" from $16.74, unbranded, sold as PC95. The page itself was not opened. Buy 20 and measure them: size, and the practice coil's inductance, which shows whether the ferrite is good. Backup: TDK PC95SP100X100X5 plates cut wet; stock figure old |
 | Inductance meter, 10 kHz or higher | 1 | not priced here |
 
-## Second: only after the practice coil reads 85 to 96 µH
+## Second: only after the practice coil reads 84 to 96 µH
 
 | Item | Qty | Price or stock |
 |---|---|---|

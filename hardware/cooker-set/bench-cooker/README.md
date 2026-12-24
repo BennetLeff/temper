@@ -73,8 +73,22 @@ The box, glass, spacings and airflow are in [`../enclosure`](../enclosure/README
 - **The live mains lead goes through T2's hole and then into J1 pin 1 (L). The neutral does not go through.** Each has its own insulating sleeve and is tied down.
 - The J14 to J16 cable is low voltage and ends in the mains corner: clip it along the board's rear edge under the lining, never over the shield: the coil's field is there.
 - Coil and sensor leads leave the coil on opposite sides. The sensor leads go from the eye over the shield to its right-hand edge, twisted, then down to the controller. Never through the shield above the power board.
-- Earth: one stud on a bracket at the rear, beside the mains inlet; the base is plastic. The shield has its own wire to it. The cord's earth, J6, J17 and the heatsink go there, each on its own wire. Nothing on the mains side is ever tied to it.
+- Earth: one stud on a bracket at the rear, beside the mains inlet; the base is plastic. The shield has its own wire to it. The cord's earth, J6, J17 and the heatsink go there, each on its own wire. Nothing on the mains side is ever tied to it. Heatsink and shield wires: 14 AWG green and yellow, M4 ring lugs, cut to fit; the heatsink's goes to the M4 hole near its rear top corner, the shield's has an insulated push-on connector (K05) so the tray can lift off.
 - The adapter's jack is in the right-hand wall, away from the mains side. The panel and knob tab hang from the deck on printed posts, because the J7 plug is underneath, and lift off with it.
+
+## Clamping the transistors
+
+Nothing senses a bad contact here, and it would show as a dead transistor between 22 and 28 A. Take the time.
+The bar in this box is `../enclosure/cut/clamp_bar.pdf`. The background is `bench-sink-r1` README, 6.2; **where it differs, this list wins** (no brackets, no BR1 screw, no re-seating with a board heater).
+
+1. Grease the 6 mm plate to the heatsink, screws tight; then the 2 mm plate on it, two M2.5 screws flush. Stand the heatsink on its four screws, loose, lower edge on the 4.5 mm gauge.
+2. **Bare plate, no strip, no bar.** Push the heatsink lightly onto the row. With feelers, measure the gap behind each transistor at 6.5 and 22.5 mm above the board, and write `gaps.csv`.
+3. Run `python3 -I scripts/shim_select.py gaps.csv` there. It gives each transistor's shim and pad, or refuses. **On a refusal send the board back;** do not bend a transistor to fit. **Never tighten the bar over a gap without its shim.**
+4. Shims greased and deburred, then the insulating strip over all four, putty on both faces behind BR1.
+5. Springs and pads in the bar's pockets, pockets toward the transistors, **pockets below the bar's middle**. 12 mm spacers, M4 x 30 with washers, evenly.
+6. Now tighten the heatsink's feet. Check the 4.5 mm edge again, within 0.3.
+7. Measure bar to transistor beside each pad: the four must agree with the fit sheet within 0.3 mm. Then the insulation test, 500 V, 100 MOhm or more.
+8. Tape a thin thermocouple to **each** transistor's front for the first heats. At every current step the four must lie within 8 °C of each other; one hotter than the rest means a bad contact: stop. (The 0.3 mm and 8 °C are my own judgement, not a data sheet's.)
 
 ## Mains path (only after the qualified review)
 
@@ -85,6 +99,19 @@ The 15 V adapter plugs in straight after the stop switch.
 - **The transformer listed needs a 20 A outlet (5-20).** Never change its plug. Confirm that its output is not bonded to earth.
 - The GFCI does not protect anyone from the cooker, because it is ahead of the isolation transformer.
 - The listed variable transformer stops at 130 V, so COMMISSIONING's 132 V points need another one or a smaller claim.
+
+## What the panel says when it will not heat
+
+| Words | Look at |
+|---|---|
+| MAINS OFF OR POWER BOARD FAULT | the switch; then fuse F1; then F3 on the board, which opens if K1 fails: the board then stays dead |
+| COIL OR HEATSINK SENSOR | a plug off, or a coil colder than about 8 °C, at worst 22: warm the room or the coil |
+| SENSOR OPEN OR TOO HOT | coil, heatsink or pan sensor over its limit or unplugged |
+| A FAN IS NOT TURNING, A FAN HAS STOPPED | any board fan, or the stop detector K09 and its plugs |
+| NO PAN SENSOR READING | J3 |
+| PANEL NOT ANSWERING, or a blank panel | the J7 cable: some are sold reversed |
+| PUT THE KNOB ON, with the knob on | the magnet: it must be magnetised across its diameter. A compass needle swings round once as you turn it |
+| THERMAL RUNAWAY after 45 minutes | the pan never came within 10 °C of its target as read; the sensor reads low through the glass. Set a lower target or use less water |
 
 ## Coil test, before any board is connected
 
@@ -97,7 +124,7 @@ stops there too: set `coil_max_c` in `bringup.py`. The saturation test (98 A) is
 |---|---|---|
 | Coil, J1 | on the winding between two turns, in PTFE tube inside a silicone-glass sleeve | it is a low-voltage part touching a mains part. The reviewer must accept this insulation |
 | Heatsink, J2 | screwed to the sink as in `bench-sink-r1` | |
-| Pan, J3 | flat Pt100 pressed up against the glass by a non-metal spring post in the coil's eye | keep 10 mm or more from the winding |
+| Pan, J3 | flat Pt100 pressed up against the glass by a 16 mm disc of soft silicone sponge in the printed `sensor_dish`, which sits in the coil's eye | keep 10 mm or more from the winding |
 | Rim, J12 | glass bead beside the Pt100, against the glass | reads `cold/open` below about 92 °C: normal |
 
 All four must be real parts: the firmware will not switch without a fresh cooling proof. The board and coil fans must have a speed wire; both are taken to give two pulses per turn,

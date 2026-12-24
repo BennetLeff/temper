@@ -28,7 +28,7 @@ def job(a):
 
 if __name__ == "__main__":
     exe = lc.build("-DWALL_A=15.0f", "-DWALL_SENSOR=0.02")
-    jobs = [(exe, L, c, 30) for L in (82, 85, 88, 91, 94) for c in CAPS] + [(exe, 88, (7, 7), g) for g in (45, 40, 35, 25)]
+    jobs = [(exe, L, c, 30) for L in (79, 82, 85, 88, 91, 94) for c in CAPS] + [(exe, 88, (7, 7), g) for g in (45, 40, 35, 25)]
     print("coil uH, parts, uF, lag | reference pan: lowest tenth, median, share >= 1710 W | >= 1200 W: published, simulated pans | trips | most | per part at 29.4 A")
     with ProcessPoolExecutor(5) as ex:
         print("\n".join(ex.map(job, jobs)))

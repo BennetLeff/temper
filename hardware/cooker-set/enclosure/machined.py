@@ -44,7 +44,7 @@ def sink_plate():
 def back_plate():
     s = bd.Pos(39.75, 13, 1) * bd.Box(79.5, 26, 2)
     q = holes("back_plate")
-    return s.cut(*[cyl(x, -y, -1, 3, d) for x, y, d in q], *[cyl(x, -y, 0.85, 2.001, 2.7, 5.0) for x, y, d in q])
+    return s.cut(*[cyl(x, y, -1, 3, d) for x, y, d in q], *[cyl(x, y, 0.85, 2.001, 2.7, 5.0) for x, y, d in q])
 
 
 def post():
@@ -53,7 +53,14 @@ def post():
     return s.cut(cyl(0, 0, -1, 10, 3.3), cyl(0, 0, POST_L - 12, POST_L + 1, 3.3))
 
 
-PARTS = {"heatsink_cut": heatsink, "sink_plate": sink_plate, "back_plate": back_plate, "post": post}
+def clamp_bar():
+    """X, Y as seen on the face with the pockets (Z = 9.525), which looks at the transistors: from there the box's x runs to the LEFT. The older drawing in bench-sink-r1 is this part's mirror image."""
+    s = bd.Pos(65.25, 12.7, 9.525 / 2) * bd.Box(130.5, 25.4, 9.525)
+    return s.cut(*[cyl(u, 12.7, -1, 11, 4.5) for u in (4, 126.5)], *[cyl(BAR_X1 - q, 9.0, 2.525, 11, 9.53) for q in D.F["QX"]])
+
+
+BAR_X1, BAR_Z0 = 119.5, 17.6                                          # the bar in the box: its end at the rear, its lower edge
+PARTS = {"clamp_bar": clamp_bar, "heatsink_cut": heatsink, "sink_plate": sink_plate, "back_plate": back_plate, "post": post}
 if __name__ == "__main__":
     f = os.path.join(HERE, "step/machined.json")
     vol = {}

@@ -72,7 +72,7 @@ extern uint8_t thermal_power_cap_pct(void);
 /* Stage 16 start interlock (DECISIONS C33, thermal_io.c): false while the blower supply PS3 is
  * reported absent (BLW_PG low, debounced and plausible). Unknown BLW_PG does not block. */
 extern bool thermal_blower_start_permitted(void);
-#define MSG_NO_BLOWER_SUPPLY "NO BLOWER PWR"
+#define MSG_NO_BLOWER_SUPPLY (is_fan_running() ? "NO BLOWER PWR" : "A FAN HAS STOPPED")
 /* Power board BIAS_GOOD read-back on J4.1 (OPEN-ITEMS B13 H2, option P: BIAS_GOOD = bias_ok AND
  * PERMIT). Check 2 is the binding's start sequence (n21_binding.c): it raises RUN_EN with the pads
  * forced low and requires BIAS_GOOD high BIAS_GOOD_PERMIT_RISE_MS later. power_bias_start_refused():
@@ -1078,6 +1078,7 @@ void state_fault_update(void) {
 
     /* Display fault info */
     const char *why = sm_get_context()->fault_code == FAULT_SELF_TEST_FAILED ? power_arm_reason() : NULL;
+    if (sm_get_context()->fault_code == FAULT_SELF_TEST_FAILED && (why == NULL || !strcmp(why, "SELF TEST"))) why = self_test_failure();
     display_show_message(why ? why : state_machine_get_fault_string(sm_get_context()->fault_code));
 
     /* Check for user reset */
