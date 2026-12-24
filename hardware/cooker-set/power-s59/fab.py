@@ -12,6 +12,7 @@ for r in ("F2", "R130"):
 row("J3")[1] = "J3"
 q = row("C21"); q[1] = ",".join(f"C{n}" for n in (*range(201, 208), *range(211, 218))); q[2] = "Bank_Film_P22.5_Radial"
 q[6] = "JLC (Extended), Global Sourcing; no public JLC number: select the private-library stock at the BOM step; JLC hand-solders. C208 and C218 stay empty"
+q = row("R125"); assert q[1] == "R125"; rows.remove(q); row("R124")[1] += ",R125"      # 33 k to 10 k
 row("J6")[1] = "J6,J17"; row("D6")[1] += ",D10"; row("R134")[1] += ",R150"; row("C27")[1] += ",C182"
 rows += [["HF105F-1/012D-1HSTF", "K1", "Relay_Hongfa_HF105F-1_1A", "C5312067", "HF105F-1/012D-1HSTF", "THT", "JLC (Extended); 365 in stock 2026-12-23; JLC hand-solders"],
          ["RC2512FK-7W120RL", "R152", "R_2512_6332Metric", "C7276687", "RC2512FK-7W120RL", "SMD", "JLC (Extended); the 2 W type (7W), not the 1 W one"],

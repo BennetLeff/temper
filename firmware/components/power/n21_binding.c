@@ -15,7 +15,7 @@ n21_config_t n21_config_default(void)
         .max_power_w = 1800.0f, .inlet_target_a = 13.5f, .auxiliary_reserve_w = 156.0f,
         .limits = input_limits_native21(),
         .vsw_delay_ns = 100, .ct_zc_delay_ns = 0, .ct_zc_inverted = false, .min_lag_deg = 5.0f,
-        .line_zc = {.min_width_us = 300, .max_width_us = 4000, .min_half_us = 7833,
+        .line_zc = {.min_width_us = 120, .max_width_us = 4000, .min_half_us = 7833,
                     .max_half_us = 8834, .cal_offset_us = 0},
         .rectifier_drop_v = 0.0f, .startup_budget_w = 300.0f,
         .cos_phi_min_current_a = 2.0f,
@@ -246,8 +246,11 @@ static void wall_half(n21_binding_t *b, n21_half_result_t *r)
             r->est.inlet_bound_a = fmaxf(est, WALL_CLIPPED_A); /* over the trip: the adapter stops on it */
         }
     }
+    if (st == WALL_OK) b->wall_seen = true;
     b->wall_bad_n = bad ? b->wall_bad_n + 1u : 0u;
-    if (b->wall_bad_n >= WALL_FAULT_HALVES) latch(b, N21_FAULT_WALL_SENSOR);
+    /* At switch-on the sensor's capacitors charge for about 0.9 s. Until its first good reading nothing can arm
+     * (service pre-arm), so wait for it; still nothing after WALL_SETTLE_US is a fault. */
+    if (b->wall_bad_n >= WALL_FAULT_HALVES && (b->wall_seen || now_us(b) - b->init_us > WALL_SETTLE_US)) latch(b, N21_FAULT_WALL_SENSOR);
 }
 
 /* Once per half line cycle, r == NULL when the half failed to close (stale or broken samples). */
@@ -486,7 +489,7 @@ static bool sample(void *ctx, uint32_t *now32, bridge_feedback_t *f, bool *line,
     } else if (!b->armed_line) {
         /* Pre-arm: the adapter has no line record, so power_service never reaches apply and the
          * pads stay low. Readback and invalid-sample conditions only delay arming here. */
-        if (adc_ready(b, now) && interlock_healthy(b, &s) && line_ready(b, now)) {
+        if (adc_ready(b, now) && interlock_healthy(b, &s) && line_ready(b, now) && (b->wall_seen || !b->cfg.wall_sensor)) {
             if (!b->pads_live) {
                 /* With the run gate low the drivers stay disabled (hardware gap H1 otherwise,
                  * where init has already refused to bind). */
@@ -667,6 +670,7 @@ n21_init_t n21_binding_init(n21_binding_t *b, const n21_config_t *c, const n21_h
     b->cfg = *c;
     b->mode = c->mode;
     b->pan_model_w = c->max_power_w;
+    b->init_us = ops->now_us(ops->ctx);
     b->aux_now_a = c->limits.aux_max_a; /* worst case until the blower schedule reports */
     b->tm.aux_a = b->aux_now_a;
     b->tm.wall_a = NAN;

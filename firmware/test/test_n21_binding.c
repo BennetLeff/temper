@@ -65,7 +65,7 @@ typedef struct {
     uint64_t gate_rise_us;
     unsigned bias_reads, delays;
     /* Wall sensor of s59: true wall current from the RLC pan's power; the reading is scaled, unplugged or missing. */
-    double wall_scale, wall_idle_mv, wall_max;
+    double wall_scale, wall_idle_mv, wall_max, wall_settle_s;
     bool wall_none;
     wall_sum_t wall;
 } fake_t;
@@ -300,7 +300,9 @@ static void wall_sample(void)
     double a = wall_true_rms();
     if (a > F.wall_max) F.wall_max = a;
     if (F.wall_none) return;
-    double mv = F.wall_idle_mv + F.wall_scale * 45.0 * a * sqrt(2) * sin(6.283185307179586 * 60e-6 * (double)(F.now - 1003000));
+    double idle = F.wall_idle_mv;
+    if (F.wall_settle_s > 0) idle -= 1468 * exp(-(double)(F.now - 1000000) * 1e-6 / F.wall_settle_s); /* its 20 uF charge */
+    double mv = idle + F.wall_scale * 45.0 * a * sqrt(2) * sin(6.283185307179586 * 60e-6 * (double)(F.now - 1003000));
     wall_sum_add(&F.wall, (float)fmin(fmax(mv, 0), 3100));
 }
 static void f_wall(void *c, wall_sum_t *s)
@@ -2403,11 +2405,37 @@ static void test_s59_unplugged_at_start(void)
     run_ms(500);
     n21_telemetry_t t;
     n21_telemetry(&B, &t);
+    assert(!t.armed_line && F.gate_on_calls == 0);               /* refused at once, latched after 3 s */
+    run_ms(3000);
+    n21_telemetry(&B, &t);
     assert(t.fault == N21_FAULT_WALL_SENSOR && inhibited() && F.gate_on_calls == 0);
     assert(!strcmp(n21_fault_name(N21_FAULT_WALL_SENSOR), "wall sensor"));
     tests++;
 }
 /* The filter capacitors' plug-in surge clips the sensor for a moment: no fault. */
+/* At a cold switch-on the sensor's 20 uF take most of a second to charge: wait for it, do not latch. */
+static void test_s59_sensor_settles_at_switch_on(void)
+{
+    static const double tau[] = {0.35, 0.44, 0.55};
+    for (unsigned k = 0; k < 3; k++) {
+        fake_reset(true);
+        s59_pan(3.6);
+        F.wall_settle_s = tau[k];
+        assert(bind_commissioned(s59_cfg()));
+        n21_telemetry_t t;
+        run_ms(400);
+        n21_telemetry(&B, &t);
+        assert(t.fault == N21_FAULT_NONE && !t.armed_line);
+        run_ms(1600);
+        power_set_level(100);
+        run_ms(500);
+        n21_telemetry(&B, &t);
+        assert(t.fault == N21_FAULT_NONE && t.armed_line && F.gate);
+    }
+    n21_config_t c = s59_cfg();
+    assert(c.line_zc.min_width_us == 120);
+    tests++;
+}
 static void test_s59_surge_at_idle(void)
 {
     fake_reset(true);
@@ -2448,6 +2476,7 @@ int main(void)
     test_s59_full_power_ignores_estimate();
     test_s59_sensor_faults_while_running();
     test_s59_unplugged_at_start();
+    test_s59_sensor_settles_at_switch_on();
     test_s59_surge_at_idle();
     test_no_sensor_ignored();
     test_hardware_capture_clock();

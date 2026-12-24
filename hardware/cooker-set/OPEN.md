@@ -2,11 +2,11 @@
 
 Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. Nothing here is released for ordering or mains.
 
-**There is one power board, s59** (`power-s59`, described in `one-board`). It passes the design rules and its checks, one independent review's findings are fixed, and the firmware, box, cooling, wiring and test documents now all describe it. A second look at the fixes and a pre-mortem are under way. s57 and s58 are only its sources and must never be ordered.
+**There is one power board, s59** (`power-s59`, described in `one-board`). It passes the design rules and its checks, one independent review's findings are fixed, and the firmware, box, cooling, wiring and test documents now all describe it. The pre-mortem's two faults and the second look's findings are fixed; the firmware, box and wiring changes made since have had no independent review. s57 and s58 are only its sources and must never be ordered.
 
 ## Getting to 1800 W
 
-**Hold the quotes, the costly coil wire and the box until the second look and the pre-mortem are closed.** `tank/values_1800.txt` shows what the values give.
+**Hold the quotes, the costly coil wire and the box until the total price is agreed.** `tank/values_1800.txt` shows what the values give.
 
 | # | Step | State |
 |---|---|---|
@@ -17,7 +17,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | P5 | Cooling at 28 A | **designed, all estimated:** three fans and a sheet roof, `enclosure/README.md`. The board has the least margin: 20 W/m2K against about 19 needed. Measure the air first |
 | P6 | Lag limit from 45 to 30 degrees, which H2 needs | bench proof of clean switching first. **Relaxes a safety margin** |
 | P7 | Box for s59 | **redrawn:** 570 x 725 mm, `enclosure/layout.svg` |
-| P8 | Then: close the second look and the pre-mortem, quotes, one total price | |
+| P8 | Then: quotes, one total price | |
 
 ## Your decisions
 

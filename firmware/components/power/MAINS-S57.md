@@ -33,6 +33,8 @@ Do not rely on `diag power` for this: the controller goes off with the same swit
    connected. J14 to J16 cable in. Meter from F1's clip nearest the heatsink to RV1's lead nearest J1: 33 to 45 Ω, or K1 is welded: stop.
 2. Lamp in circuit, variable transformer at zero, pan with water on. Switch on. The panel says `SETUP IMAGE: NO HEATING`.
 3. Raise slowly to 120 V. The relay K1 clicks once, somewhere under 100 V, when the 24 V comes up. It must not chatter: if it does, switch off. The lamp may flash, then goes dark. If it stays lit: switch off.
+   **Then, before any START,** with the isolated meter: 24 V present (TP4 to TP26, 22.8 to 25.2 V) and under 0.1 V AC and DC across R147. More means K1 has not closed, and
+   the first heating would open F3, which is soldered. No 24 V with 170 V on the bus means the cutoff loop on J3 is open.
 4. `diag power` within 5 V of the meter on the bus monitor pair (add 2 % for its resistors), near 170 V; BUS_FAULT 0. The meter shows only standby power.
 5. With an isolated probe, measure the line zero against the LINE_ZC pulse centre: within 250 µs. Enter nothing if it is; otherwise stop, because
    `bringup.py` does not set that offset.
@@ -48,7 +50,7 @@ So bypass the lamp and set 120 V **before** the controller's first arming.
 0. **Iron or magnetic steel pans only. Never aluminium or copper, at any step:** about 160 A at the first cycles, with only the hardware trip to save the transistors.
 1. **Empty glass.** Press START. It must stop by itself within about 6 seconds and report no pan. Meter: no sustained power.
 2. **Pan with 1 litre.** Press START, let it run 10 seconds, press STOP. Tank current 17.5 A or less, wall current 15 A or less, no fault.
-   `diag power` must call the wall current `ok`. Record it and the power meter's current together at 5 A or more: they are `wall_read_a` and `wall_true_a`.
+   `diag power` must call the wall current `ok`. Record it and the power meter's current together at the highest current this step reaches: they are `wall_read_a` and `wall_true_a`.
    A trip at once: read `diag power`. A current-direction trip means C1 of BENCH-S57 was wrong; stop.
 3. **Each stop, once, while heating:** STOP; lift the pan; lift the knob; open the board fan's tach switch; open the
    coil fan's tach switch (the bench switches, reused; no hands near plugs). Then the stop switch, last.
@@ -65,7 +67,7 @@ When 5 passes, the bench cooker does its first job: switch on, press START, boil
 Only with row 7 signed, `wall_true_a` and `wall_read_a` recorded, and the bench proof that switching stays clean at 30 degrees of lag (BENCH-S57 F1).
 The first run at each step has the second person at the stop switch.
 
-1. Set `tank_a` to 20, build and flash the cook image, and repeat 2.4: five minutes, then every temperature. Then 22, 24, 26 and 28.
+1. The wall-sensor trim must be taken again whenever the wall current passes 12 A for the first time; a trim at low current is worth less. Set `tank_a` to 20, build and flash the cook image, and repeat 2.4: five minutes, then every temperature. Then 22, 24, 26 and 28.
 2. At each step stop, and go no higher, if: the coil is over 120 °C; the heatsink over 75 °C; any capacitor over 100 °C, or 20 °C above its air;
    BR1's back edge over 123 °C; K1, F1's clips, J1 or any board copper over 100 °C; the air under the board over 45 °C; the power meter over 15.0 A at any time.
 3. **H1:** at 28 A with the reference pan and 3 litres of water, ten minutes. The meter before the box, **with the 15 V adapter on the same meter**, must hold 1710 W or more and never pass 15.0 A.

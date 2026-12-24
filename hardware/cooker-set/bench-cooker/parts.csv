@@ -3,6 +3,7 @@ P01,boards,Power board s59: 5 made and 2 assembled,power-s59/ORDER.md,1,650,950,
 P02,boards,Power board parts JLC did not price,FETs; gate parts; bank; coil terminals; BR1; RV1,1,411,562,read,2026-12-06,distributors,Roll-up made for s57; some lines were out of stock on 11-12 December
 P09,boards,What s59 adds on two boards: 18 more capacitors B32643H8104J000; T2 (Talema AC1020); K1; F3; R147; R152,power-s59/fab,1,90,180,estimate,,,Not quoted. T2 and the capacitors must be bought in
 P03,boards,Bench fuse 20 A Class CC,Littelfuse CCMR020.TXP,2,10.99,31.70,read,2026-12-22,allfuses.com; RS,F1 on the bench; do not fit KLDR025
+P10,boards,Spare soft-start fuse 250 mA,Schurter 3403.0160.11,3,1,3,estimate,,LCSC C3156959,F3 is soldered; it opens if heating starts while K1 is open
 P05,boards,Controller R8-VIA: made and assembled,quotation archive 8e496ef3,1,,,none,,JLCPCB,Needs filled and capped 0.300 mm holes
 P06,boards,Panel and knob sensor tab: made and assembled,quotation archive 8e496ef3,1,,,none,,JLCPCB,
 P07,boards,Display module for panel J3: 256 x 64 SSD1322 with 1 x 20 header,NHD-3.12-25664UCW2 class,1,20,45,estimate,,,Confirm pin order against panel J3

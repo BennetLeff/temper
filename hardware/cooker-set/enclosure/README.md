@@ -51,7 +51,7 @@ Cooling is designed for 28 A in the coil. **All of it is estimated.** The parts 
 | What | Air | Result | Limit |
 |---|---|---|---|
 | Coil, 143 W | Sunon GF80251B1 through a G10 jet plate, 111 holes of 3 mm (`jet_plate.svg`, print at 1:1) | 89 °C, or 115 °C if the jets are 40 % weaker | 130 °C |
-| Power board | Delta AFB1212VHE-F00: 23 CFM through a 10 mm gap underneath, 51 CFM under a roof 50 mm above the board | 20 to 34 W/m²K in air near 36 °C | 19 needed at 40 °C air (interpolated from `../heat-1800`) |
+| Power board | Delta AFB1212VHE-F00: 23 CFM through a 10 mm gap underneath, 51 CFM under a roof 50 mm above the board | 20 to 34 W/m²K in air near 36 °C | 19 is the least that passes at 40 °C air, with nothing to spare; 20 leaves 2.5 °C (`../heat-1800/result.txt`) |
 | Heatsink | Arctic P12 through a printed hood | about 0.29 °C/W | 0.40 °C/W |
 
 - **The jet plate is not optional,** and neither is the strong coil fan: the quieter Arctic P8 Max would leave 138 °C with weak jets.

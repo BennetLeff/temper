@@ -6,7 +6,7 @@ The boards and firmware that belong together for the 120 V bench cooker. Power b
 
 | Part | Folder | Board file SHA-256 |
 |---|---|---|
-| Power board for 1800 W **s59**, reviewed once | `power-s59` | `48c6df95d5b101d9…` |
+| Power board for 1800 W **s59**, reviewed once | `power-s59` | `7b880d16a438dc34…` |
 | Power board s58, only the base s59 is built from; never order it | `power-s58` | `1f2519476ca3b7b1…` |
 | Controller R8-VIA | `controller-r8via` | `6dc18e60b5d52bc0…` |
 | Panel (K3 buttons) | `panel/board/ui.kicad_pcb` | `6c56d55e49aab57f…` |

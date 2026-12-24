@@ -1,6 +1,6 @@
 # One power board for 1800 W: values, circuit, layout, cooling
 
-2026-12-23. **Laid out, passing the design rules, reviewed once, and the review's findings fixed. Not ordered, nothing measured.** It replaces s58, the separate capacitor board and the wired soft start.
+2026-12-23. **Laid out, passing the design rules, reviewed twice and pre-mortemed, findings fixed. Not ordered, nothing measured.** It replaces s58, the separate capacitor board and the wired soft start.
 
 ![The board from above](board.png)
 
@@ -53,7 +53,7 @@
 
 ## Cooling (`cooling.txt`, `../heat-1800`)
 
-- **Board:** 50 C air at 29 W/m2K on both faces leaves 8.7 C on the copper and 12.4 C on the parts. Underneath that takes about 6 m/s in an 8 to 10 mm gap: 19 to 24 CFM at about 40 Pa, plus a similar flow on top.
+- **Board:** 50 C air at 29 W/m2K on both faces left 8.7 C on the copper of the older board; s59's own copper has 3.7 C (`../power-s59/copper.txt`). Underneath that takes about 6 m/s in an 8 to 10 mm gap: 19 to 24 CFM at about 40 Pa, plus a similar flow on top.
 - **Heatsink:** needs its own duct. At 0.40 C/W it runs at 75 C and the transistors at 115 C with the present pads. Its maker gives 0.12 C/W at 100 CFM.
 - The air runs from the transistor end to the capacitor end. The fans, the roof and the box are chosen in [`../enclosure`](../enclosure/README.md): cooler air (about 36 C) and less of it (20 W/m2K at the cautious end) than the case above.
 - **If switching is not clean, the transistors overheat without limit at this current.** The lag limit is what protects them, so lowering it needs the bench proof first.
@@ -64,7 +64,11 @@ Heat from parts other than K1, R152 and F1; the coil at 28 A in the box; stock o
 
 ## The independent review, 2026-12-23
 
-It found no wrong connection, pad or spacing. Fixed: K1's coil, the sensor scale, three more screws, a 1 nF filter (C182) on the line sensor's long run, inner copper at K1 and F1, the current return in `copper.py`, 8 mm at U36, and the print. A second look at these fixes is still to come.
+It found no wrong connection, pad or spacing. Fixed: K1's coil, the sensor scale, three more screws, a 1 nF filter (C182) on the line sensor's long run, inner copper at K1 and F1, the current return in `copper.py`, 8 mm at U36, and the print. **A second look** at those fixes found no blocker; its small findings (print over the edge, a fuller check of K1's coil temperature) are fixed too.
+
+**The pre-mortem, same day,** found two faults that would have stopped the board at its first mains power-up. Both are fixed, copper unchanged:
+- The wall sensor needs about a second after switch-on, and the firmware called that a broken sensor and latched. It now waits up to 3 s and cannot start before the first good reading.
+- The line sensor's pulse could be as short as 182 us against the firmware's 300 us minimum. R125 goes from 33 k to 10 k (566 us or more), and the minimum to 120 us. `circuit.txt` now checks both.
 
 **Left for the qualified reviewer:**
 - The thermal cutoffs only remove the 24 V, and nothing notices a K1 that has welded shut.

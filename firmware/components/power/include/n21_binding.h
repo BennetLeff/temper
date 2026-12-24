@@ -257,6 +257,8 @@ typedef struct {
     atomic_uint_least32_t gate_rises;
     bool half_live;             /* pads live at every sample of the open half */
     wall_t wall;
+    bool wall_seen;             /* one believable wall reading since init: needed to arm */
+    uint64_t init_us;
     uint32_t wall_bad_n;        /* consecutive halves without a believable wall reading */
     uint32_t rms_implaus_n;     /* consecutive stuck-low halves (tank_rms_implausible) */
 } n21_binding_t;

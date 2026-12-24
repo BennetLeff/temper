@@ -365,10 +365,14 @@ text("J16 TO J14", 252.7, -28.5, 0.8, rot=90); text("L", 274.6, -0.3); text("N",
 for r, x, y in (("H1", 283.5, 177.0), ("H2", 217.5, -27.6), ("H8", 189.5, 176.0), ("H10", 148.5, 146.0), ("H11", 262.0, -4.6), ("H12", 213.0, 101.4), ("H13", 284.0, 145.4)): text("NYLON", x, y, 0.9)
 part("J16").Reference().SetVisible(False)
 for r, x, y in (("K1", 228.7, -21.5), ("H2", 221.0, -34.8), ("H11", 267.4, -9.0), ("T2", 257.5, -16.4)): part(r).Reference().SetPosition(V(x, y))
+for r in [f"H{n}" for n in range(1, 14)] + ["R148", "C180", "R151", "R150", "C182"]: part(r).Reference().SetVisible(False)   # over the edge or on other print
 text("SPARE", 169, 158.2); text("SPARE", 249, 170.5); text("DANGER: HIGH VOLTAGE", 200, 187)
 for d in b.GetDrawings():
     if isinstance(d, p.PCB_TEXT) and d.GetText().startswith("H2-H10"): d.SetText(d.GetText().replace("H2-H10", "H1-H13"))
     if isinstance(d, p.PCB_TEXT) and d.GetText().startswith("DANGER: MAINS AND"): d.SetText("DANGER: MAINS, 400 V DC, 850 V PEAK\nAT THE COIL. HOT SIDE IS NOT EARTHED")
+
+PULL = ("0603WAF3302T5E", "0603WAF1002T5E")               # R125, the line sensor's pull-up, 33 k to 10 k: at 33 k the pulse could be under 300 us
+part("R125").SetValue(PULL[1]); part("R125").SetField("MPN", PULL[1])
 
 b.BuildConnectivity()
 for z in b.Zones(): z.HatchBorder()
@@ -384,5 +388,7 @@ def fresh(m):
 
 path.write_text(re.sub(r'\(uuid "([^"]+)"\)', fresh, path.read_text()))
 s, lib = sch.schematic(Path("section.kicad_sch").read_text(), Path("native21.kicad_sym").read_text(), DROP, RENET, new)
+assert s.count(PULL[0]) == 2                              # R125's symbol and its one instance
+s, lib = s.replace(*PULL), lib.replace(*PULL)
 Path("section.kicad_sch").write_text(s); Path("native21.kicad_sym").write_text(lib)
 print("s59 written:", len(b.GetFootprints()), "parts")

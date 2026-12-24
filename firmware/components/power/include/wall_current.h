@@ -25,6 +25,7 @@
 #define WALL_ERROR        0.02f    /* after the one-point gain trim; 3 % before it */
 #define WALL_CLIPPED_A    23.0f    /* what an off-scale reading means at least: 33 A peak */
 #define WALL_FAULT_HALVES 12u      /* 100 ms of a missing, wrong or disagreeing sensor */
+#define WALL_SETTLE_US    3000000u /* after init: its 20 uF bias capacitors charge with 0.44 s */
 
 typedef struct { double sum, sumsq; uint32_t n; float lo, hi; bool invalid; } wall_sum_t;
 typedef struct {

@@ -2,9 +2,10 @@
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
-static const line_zc_config_t CFG = {.min_width_us = 300, .max_width_us = 4000,
+static const line_zc_config_t CFG = {.min_width_us = 120, .max_width_us = 4000,
                                      .min_half_us = 7833, .max_half_us = 8834, .cal_offset_us = 0};
 /* Feed pulses centred on true zeros of a line at freq_hz, with +/-jit_us edge jitter. */
+static int half_width_us = 1000;
 static int run(double freq_hz, int jit_us, int pulses, int drop_at, uint64_t *max_err_us)
 {
     line_zc_t z; line_zc_init(&z, &CFG);
@@ -16,7 +17,7 @@ static int run(double freq_hz, int jit_us, int pulses, int drop_at, uint64_t *ma
         if (k == drop_at) continue;
         int jr = jit_us ? (rand() % (2 * jit_us + 1)) - jit_us : 0;
         int jf = jit_us ? (rand() % (2 * jit_us + 1)) - jit_us : 0;
-        uint64_t rise = (uint64_t)(zero - 1000 + jr), fall = (uint64_t)(zero + 1000 + jf);
+        uint64_t rise = (uint64_t)(zero - half_width_us + jr), fall = (uint64_t)(zero + half_width_us + jf);
         for (; now < fall + (uint64_t)half - 2200; now += 10) {
             if (now == rise - rise % 10) line_zc_edge(&z, rise, true);
             if (now == fall - fall % 10) line_zc_edge(&z, fall, false);
@@ -42,6 +43,10 @@ int main(void)
     ev = run(60.0, 50, 200, -1, &err);
     printf("60 Hz +/-50 us edge jitter: %d events, max error %llu us\n", ev, (unsigned long long)err);
     assert(ev >= 180 && err <= 150);
+    /* A strong opto and high line leave 210 us (hardware/cooker-set/power-s59/circuit.txt). */
+    half_width_us = 105;
+    ev = run(60.0, 10, 40, -1, &err); assert(ev >= 30 && err <= 40);
+    half_width_us = 1000;
     ev = run(59.5, 0, 40, -1, &err); assert(ev >= 30 && err <= 40);
     ev = run(60.5, 0, 40, -1, &err); assert(ev >= 30 && err <= 40);
     ev = run(50.0, 0, 40, -1, &err); assert(ev == 0);                 /* 10 ms half-period: refused */

@@ -264,7 +264,8 @@ const char *power_arm_reason(void)
     if (t.sample_invalid || t.sample_us == 0) return "NO BUS VOLTAGE READING";
     if (!s.latch_ok) return NULL;
     if (t.bus_v < 141.0f || t.bus_v > 198.0f) return "MAINS VOLTAGE NOT 100-140 V"; /* idle bus = line peak */
-    return t.zc_locked ? "SELF TEST" : "NO MAINS TIMING SIGNAL";
+    if (!t.zc_locked) return "NO MAINS TIMING SIGNAL";
+    return b->cfg.wall_sensor && !b->wall_seen ? "WAITING FOR WALL SENSOR" : "SELF TEST";
 #endif
 }
 

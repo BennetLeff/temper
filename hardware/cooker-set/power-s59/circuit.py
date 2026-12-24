@@ -23,6 +23,7 @@ def pins(text, **want):
 
 
 def ohms(v):
+    if (m := re.search(r"WAF(\d{3})(\d)T5E$", v)): return float(m[1]) * 10 ** int(m[2])
     m = re.search(r"-(?:07|7W)(\d+)([RK])(\d*)L$", v)
     return float(f"{m[1]}.{m[2 + 1] or 0}") * (1e3 if m[2] == "K" else 1)
 
@@ -56,11 +57,15 @@ print(f"     a 24 V coil would need {18 * hot(50 + 55):.1f} V at 50 C air after 
 need = max(9 / c * (c * hot(50 + 75) + r * 1.01) for c in (155 * .9, 155, 155 * 1.1))      # 75 C rise: 60 for this coil's power, 12 to 15 from 15 A in the contact
 check(V["K1"] == "HF105F-1/012D-1HSTF" and need < 24 * .95 * .92, f"K1 (12 V, 155 ohm) with R152 {r:.0f} ohm pulls in at {need:.1f} V at worst, coil at 125 C in 50 C air; the supply gives at least {24 * .95:.1f} V")
 cold = max(25.2 * c / (c + r) for c in (155 * .9, 155, 155 * 1.1))
-check(cold < 15.6, f"most the coil sees, cold: {cold:.1f} V of its 15.6 V; hot it takes {(24 / (155 * hot(110) + r)) ** 2 * 155 * hot(110):.1f} W")
+check(cold < 15.6, f"most the coil sees, cold and for a short time: {cold:.1f} V of its 15.6 V")
+worst = 125                                                # C; its data sheet's curve gives about 125 at 1.14 W and 15 A in 50 C air: 66 K per W
+for _ in range(50):
+    rc = 155 * 1.1 * hot(worst); watts = (25.2 / (rc + r * .99)) ** 2 * rc; worst = 50 + 66 * watts
+check(worst < 155 - 15, f"K1's coil settles at {worst:.0f} C and {watts:.2f} W at worst (25.2 V, + 10 % coil), over its rated 0.93 W but under its 155 C class. Its pins sit on warm copper: measure it")
 check(25.2 ** 2 / (155 * .9 + r) ** 2 * r < 2 * .6, f"R152 takes at most {25.2 ** 2 / (155 * .9 + r) ** 2 * r:.1f} W of its 2 W; the two draw {24 / (155 + r) * 1e3:.0f} mA cold")
 
 print("Wall sensor into the controller's J14 (47 k to 3.3 V, 10 k and 100 nF)")
-rb = 1 / (1 / ohms(V["R148"]) + 1 / ohms(V["R149"])); idle = 3.3 * ohms(V["R151"]) / (ohms(V["R151"]) + 47e3)
+rb = 1 / (1 / ohms(V["R148"]) + 1 / ohms(V["R149"])); idle = 3.3 - 3.3 * 47e3 / (ohms(V["R151"]) + 48e3)
 
 
 def scale(c):
@@ -76,6 +81,30 @@ check(abs(float(h[1]) / per / 1e3 - 1) < .002, f"the firmware divides by {h[1]} 
 check(idle - 15 * 1.1 * 2 ** .5 * per > .3 and idle + 15 * 1.1 * 2 ** .5 * per < 3.0, f"idle {idle:.2f} V; 16.5 A swings {idle - 16.5 * 2 ** .5 * per:.2f} to {idle + 16.5 * 2 ** .5 * per:.2f} V; it clips at {min(idle, 3.1 - idle) / per:.0f} A peak")
 check(idle < 2.5, "unplugged reads 3.3 V, shorted reads 0 V: both far from idle, so firmware can stop on either")
 
+hdr = (Path(__file__).resolve().parents[3] / "firmware/components/power/include/wall_current.h").read_text()
+tau = 22e-6 / (1 / 48e3 + 1 / ohms(V["R151"])); low = 3.3 * 1e3 / 48e3                       # C180 and C181 at + 10 % charge through 48 k
+settle = tau * math.log((idle - low) / (float(re.search(r"WALL_IDLE_TOL_MV\s+([\d.]+)f", hdr)[1]) / 1e3 - (1.54 - idle)))
+wait = int(re.search(r"WALL_SETTLE_US\s+(\d+)u", hdr)[1]) / 1e6
+check(2 * settle < wait, f"after switch-on the reading is believable in {settle:.1f} s; the firmware waits up to {wait:.0f} s for it")
+
+
+def pulse(ctr, line, miller):
+    """Width in us of the line sensor's pulse round each zero, at U24's output: LED chain, transistor against R125 and C182, U24 switching at
+    1.75 V up and 1.0 V down. ctr: at 1 mA, falling with current ^ 0.6 below it. miller: extra F at the collector (guessed, 0 to 6 nF)."""
+    chain = sum(ohms(V[r]) for r in ("R67", "R68", "R69", "R70")); pull = ohms(V["R125"])
+    x, v, out, rise, w, dt = 0.0, 0.1, False, 0.0, 0.0, 2e-6
+    for n in range(int(3 / 120 / dt)):
+        i = max(0.0, (abs(line * 2 ** .5 * math.sin(2 * math.pi * 60 * n * dt)) - 1.05) / chain)
+        x += (ctr * i * min(1.0, i / 1e-3) ** .6 - x) * dt / 45e-6
+        v = min(3.3, max(0.1, v + ((3.3 - v) / pull - x) * dt / (1e-9 + miller)))
+        if not out and v > 1.75: out, rise = True, n * dt
+        elif out and v < 1.0: out, w = False, n * dt - rise
+    return w * 1e6
+
+
+W = [pulse(c, l, m) for c in (0.63, 1.25) for l in (100, 140) for m in (0, 6e-9)] + [pulse(0.63 / 2, 100, 0)]   # last: a part worn to half
+lim = re.search(r"min_width_us = (\d+), .max_width_us = (\d+)", (Path(__file__).resolve().parents[3] / "firmware/components/power/n21_binding.c").read_text())
+check(min(W) > 2 * int(lim[1]) and 2 * max(W) < int(lim[2]), f"line sensor pulse {min(W):.0f} to {max(W):.0f} us at 100 to 140 V, any part of its grade; the firmware takes {lim[1]} to {lim[2]}")
 print("Coil circuit at 29.4 A (28 A trip + 5 %), 35 kHz, 132 V line; levels are over the whole line cycle")
 f, I, Cg = 35e3, 29.4, 7 * 100e-9; X = 1 / (2 * math.pi * f * Cg); sw = 132 * .45; lag = math.radians(30)
 node = math.hypot(math.hypot(sw + I * X * math.sin(lag), I * X * math.cos(lag)), 66)
