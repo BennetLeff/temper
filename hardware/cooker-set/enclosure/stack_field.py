@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Coil over an earthed aluminium sheet, with the coil study's own field solver (git branch study/coil-r1). About 20 s.
 Run: ~/.local/share/temper/cadenv/bin/python stack_field.py > stack_field.txt
-The solver is round: a sheet of radius 175 stands for the shield, and a full ring of metal from the sheet to 7 above the ferrite's underside
+The solver is round: a sheet of radius 175, and one of 146 (its shortest reach), stand for the shield, and a full ring of metal from the sheet to 7 above the ferrite's underside
 stands for the heatsink, which really covers about a seventh of the circle. Its 2D numbers carry the study's 3D correction factors."""
 import io, json, math, os, subprocess, sys, tarfile, tempfile
 from concurrent.futures import ProcessPoolExecutor
@@ -16,11 +16,11 @@ import numpy as np
 import coil_geometry as G, coil_model as CM, materials as M
 K = json.load(open(T + "/output/temper-coil-r1/model/results/compare_3d.json"))["factors"]
 W, grid, I = G.with_spare(G.R1), CM.make_grid, 28 * math.sqrt(2)
-RAD, RING, GAP = 175, 145, 21                     # mm; GAP from the ferrite's underside (z 93 in the study) to the sheet
+RING, GAP, SMALL = 145, 21, 146                   # mm; GAP from the ferrite's underside (z 93 in the study) to the sheet
 
 
 def case(a):
-    gap, ring, pan, f = a
+    gap, ring, pan, f, RAD = a
     top = 93 - gap
 
     def mg(lo, hi, reg, hmax, growth, mandatory=()):
@@ -45,17 +45,18 @@ def case(a):
     def b(rr, z):
         rr = np.asarray(rr, float)
         x, y = m.B_at(rr / 1e3, np.full_like(rr, z / 1e3)); return np.hypot(abs(x), abs(y)) * I * 1e3
-    board = float(b(np.linspace(5, 145, 60), top - 1.5 - 10).max())
+    board = float(b(np.linspace(5, RAD - 30, 60), top - 1.5 - 10).max())
+    edge = float(b([RAD - 5], top - 1.5 - 10)[0])
     knob = float(b([200], 97)[0])
-    return a, r["L"] * 1e6 * K["k_L_pan" if pan else "k_free"], r["losses"]["sheet"] * I * I, r["losses"].get("ring", 0) * I * I, board, knob
+    return a, r["L"] * 1e6 * K["k_L_pan" if pan else "k_free"], r["losses"]["sheet"] * I * I, r["losses"].get("ring", 0) * I * I, board, knob, edge
 
 
 if __name__ == "__main__":
-    jobs = [(g, 0, p, 40e3) for g in (10, 15, GAP, 30) for p in (0, 1)] + [(GAP, RING, p, 40e3) for p in (0, 1)] + [(GAP, 0, 1, 35e3), (GAP, 0, 1, 60e3)]
+    jobs = [(g, 0, p, 40e3, 175) for g in (10, 15, GAP, 30) for p in (0, 1)] + [(GAP, RING, p, 40e3, 175) for p in (0, 1)] + [(GAP, 0, 1, 35e3, 175), (GAP, 0, 1, 60e3, 175)] + [(GAP, 0, p, 40e3, SMALL) for p in (0, 1)]
     with ProcessPoolExecutor(6) as ex:
         R = {x[0]: x[1:] for x in ex.map(case, jobs)}
-    print("Coil in 28 A rms. sheet gap mm, metal ring at mm (0 none), pan, kHz | coil uH | sheet W | ring W, whole circle | peak mT 10 mm under the sheet inside r 145 | at r 200, panel height")
+    print("Coil in 28 A rms. sheet gap mm, metal ring at mm (0 none), pan, kHz, sheet radius | coil uH | sheet W | ring W, whole circle | peak mT 10 mm under the sheet, 30 or more inside its edge | at r 200, panel height | 10 under the sheet, 5 inside its edge")
     for a, v in R.items():
-        print(f"{a[0]:3d} {a[1]:4d} {'cast iron 220' if a[2] else 'no pan       '} {a[3] / 1e3:.0f} | {v[0]:5.1f} | {v[1]:5.1f} | {v[2]:5.1f} | {v[3]:.2f} | {v[4]:.2f}")
-    o, p, g = R[GAP, 0, 0, 40e3], R[GAP, 0, 1, 40e3], R[GAP, RING, 0, 40e3]
-    print(f"\nsheet_gap = {GAP}\nring_r = {RING}\nL_free = {o[0]:.1f}\nL_ring = {g[0]:.1f}\nW_free = {o[1]:.1f}\nW_pan = {p[1]:.1f}\nmT_board = {max(o[3], p[3]):.2f}\nmT_knob = {max(o[4], p[4]):.2f}")
+        print(f"{a[0]:3d} {a[1]:4d} {'cast iron 220' if a[2] else 'no pan       '} {a[3] / 1e3:.0f} {a[4]} | {v[0]:5.1f} | {v[1]:5.1f} | {v[2]:5.1f} | {v[3]:.2f} | {v[4]:.2f} | {v[5]:.2f}")
+    o, p, g, m = R[GAP, 0, 0, 40e3, 175], R[GAP, 0, 1, 40e3, 175], R[GAP, RING, 0, 40e3, 175], R[GAP, 0, 0, 40e3, SMALL]
+    print(f"\nsheet_gap = {GAP}\nring_r = {RING}\nL_free = {o[0]:.1f}\nL_ring = {g[0]:.1f}\nW_free = {o[1]:.1f}\nW_pan = {p[1]:.1f}\nmT_board = {max(o[3], p[3], m[3]):.2f}\nmT_edge = {m[5]:.2f}\nmT_knob = {max(o[4], p[4], m[4]):.2f}\nsmall_r = {SMALL}\nL_small = {m[0]:.1f}\nW_small = {m[1]:.1f}")

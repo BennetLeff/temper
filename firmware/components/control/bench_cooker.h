@@ -30,8 +30,8 @@ _Static_assert(CONFIG_TEMPER_BENCH_COIL_MAX_C <= 130, "bench coil limit only goe
 #define COOK_START_ARMS          0
 #endif
 
-/* Coil fan on J15 (EMC2301); the names below are from when it cooled the board. At the driver's default range (32.768 kHz tach clock, 2 pulses per turn, multiplier 2)
- * rpm = 3932160 x 2 / count: 7864 is 1000 rpm, and a stopped fan reads near full scale. A 1800 rpm fan reads about 4400. */
+/* Board fan 3, its speed read on J15 (EMC2301). At the driver's default range (32.768 kHz tach clock, 2 pulses per turn, multiplier 2)
+ * rpm = 3932160 x 2 / count: 7864 is 1000 rpm, and a stopped fan reads near full scale. The 9000 rpm fan reads about 870. */
 #define BOARD_FAN_COUNT_MAX 7864u
 #define BOARD_FAN_BAD_S     5u /* one check a second */
 #endif

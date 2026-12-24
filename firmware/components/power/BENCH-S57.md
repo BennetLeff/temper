@@ -38,10 +38,10 @@ and P's terminals covered, an insulated knob on the TP5 resistor may be turned; 
 | PS2 test lead | + is a 3-way VH housing with **one contact**, landing on board pad J3.2. − is a ferrule in screw terminal J1.2 (N). J1.1 stays empty. In-line fuse, 1 A, rated for 250 V DC, and a DC-rated switch |
 | TP5 resistor | 47 kΩ in series with a ten-turn 100 kΩ, insulated knob, from TP5 to TP27; plus a DC-isolated switch that puts in 47 kΩ alone |
 | Stand-in for the current signal | 1 kΩ from J4.5 to the controller side of J4.13, and 1 nF from there to J4.2, on the breakout, with a clear tag "STEP E ONLY" |
-| Breakout switches | J4.10 (opens), the board fan tach at J10 (opens) and the coil fan tach at J15 (opens), wired out so nobody reaches into the setup |
+| Breakout switches | J4.10 (opens), the board fan 1 tach at J10 (opens) and the board fan 3 tach at J15 (opens), wired out so nobody reaches into the setup |
 | Bus monitor | shrouded safety sockets on two leads from C6.1 and C6.3, each with 100 kΩ (600 V or higher rating) at the C6 end. A 10 MΩ meter then reads 2 % low. This pair **stays on** for mains |
 | Bus lead | 10 kΩ 10 W resistor, two soldered tails at C6, and a shrouded connector for supply B |
-| Real parts | coil, coil sensor, heatsink and its sensor, pan sensor, rim sensor, all three fans, panel, and the J14 to J16 cable. **Not** resistor stand-ins: the firmware will not switch without a fresh cooling proof |
+| Real parts | coil, coil sensor, heatsink and its sensor, pan sensor, rim sensor, all five fans, panel, and the J14 to J16 cable. **Not** resistor stand-ins: the firmware will not switch without a fresh cooling proof |
 
 ## Access points
 
@@ -268,7 +268,7 @@ Any trip also puts the controller in a fault state: power-cycle it before the ne
    pairs R10.1 / R12.1 and R18.1 / R20.1: driver dead time 340 to 600 ns on every edge, including the first and last. Then the
    gates themselves, at the transistor leads: no moment with both gates of a leg above 2 V.
 3. **Stops.** One 2000 ms session each, using the wired-out switches: open J4.10; `bench stop`; reset the controller over
-   USB; open the board fan tach; open the coil fan tach (stops after 5 s, so it outlasts a session: hold it open before the start instead, which must be refused); open supply P's switch. Each must drop PERMIT and all four gates. Record the delays. If a session
+   USB; open the board fan 1 tach; open the board fan 3 tach (stops after 5 s, so it outlasts a session: hold it open before the start instead, which must be refused); open supply P's switch. Each must drop PERMIT and all four gates. Record the delays. If a session
    ends on its own time limit first, the case did not pass: write down that it takes longer than the session.
 4. **Trip delay.** During a session switch in the 47 kΩ from TP5 to TP27 (about 89 mV, past every limit). Scope TP5,
    BUS_FAULT, TP18 and a gate. This is the hardware path alone; the firmware does not see that signal. Then the same with one 100 ms

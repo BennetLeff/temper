@@ -9,7 +9,7 @@ Theirs: [CMC850 spec sheet](https://savagebros.com/wp-content/uploads/2024/10/Br
 | | Control Freak | Ours today | Gap |
 |---|---|---|---|
 | Power | 100 to 1800 W, 120 V | 1754 W typical on paper | **none on paper** |
-| Size, W x D x H | 350 x 470 x 110 mm | 399 x 501 x 121 mm (`enclosure`) | near |
+| Size, W x D x H | 350 x 470 x 110 mm | 399 x 462 x 123 mm (`enclosure`): 8 mm less deep, 49 wider, 13 taller | near |
 | Set temperature | 30 to 250 °C, 1 °C steps | main firmware 30 to 250; the bench build stops at **100** | **large: needs the sprung sensor** |
 | Pan sensor | through the glass; the pan must touch it (manual) | flat sensor under solid glass: 12 to 46 °C low, 18 s or slower | **large** |
 | Holds within | ±1 °C, "temperature stability" | C1 sensor in the model: within 3 °C of the pan's centre in 15 of 16 cases | medium; the two figures are not measured alike |
@@ -18,8 +18,8 @@ Theirs: [CMC850 spec sheet](https://savagebros.com/wp-content/uploads/2024/10/Br
 | Timer | 72 h, then repeat, continue, keep warm or stop | 72 h, starts once at temperature, same four endings | none on paper |
 | Stored settings | yes | none kept; profiles exist inside the firmware with no way to reach them | firmware |
 | Display and controls | colour screen, two knobs | 256 x 64 screen, three buttons, magnetic knob | acceptable |
-| Water | IPX3 | not designed for a rating | medium |
-| Noise | not published | loud: a 110 CFM fan | **large, unmeasured** |
+| Water | IPX3 | rail, louvres and collars drawn; no rating, not tested | medium |
+| Noise | not published | loud: four small fans of 54 dBA each | **large, unmeasured** |
 | Certified | UL, NSF | none; needs a qualified reviewer even to switch on | not a goal unless the owner sells it |
 
 ## Order of work
@@ -40,5 +40,6 @@ Theirs: [CMC850 spec sheet](https://savagebros.com/wp-content/uploads/2024/10/Br
    - **Breville's own parts, at a UK dealer:** the [sensor](https://www.sousvidetools.com/spare-part-s/the-control-freaktm-induction-hob-spare-parts-accessories) is £35 and out of stock; the whole 120 V top with glass and sensor is £450, listed in stock. Worth having only to measure against.
 5. **Q5 Limits above 100 °C.** Only with Q4 working: raise the bench limits step by step to 250 °C, with the oil and empty-pan tests in the reviewer's hands.
 6. **Q6 Noise.** Measure on the first build, then slow the fans at low power. The fans now run flat out by choice.
+7. **Q7 Heat-up time limit.** A pan that takes over 45 minutes to reach its target (10 in the main build) ends in a latched thermal fault. In the model 6 kg of water at 650 W does that. A Control Freak would not. Judging progress instead of time is a safety change, so it goes to the reviewer with Q5.
 
 Q2 and Q3 change no safety limit. **Q5 does,** and is the reviewer's and the owner's to approve.

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="333.0mm" height="286.0mm" viewBox="-27.0 3.0 333.0 286.0" font-family="Helvetica,Arial,sans-serif" font-size="5">
-<rect x="-27.0" y="3.0" width="333.0" height="286.0" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="333.0mm" height="281.0mm" viewBox="-27.0 8.0 333.0 281.0" font-family="Helvetica,Arial,sans-serif" font-size="5">
+<rect x="-27.0" y="8.0" width="333.0" height="281.0" fill="#fff" stroke="#000" stroke-width="0.3"/>
 <polygon points="141.40,166.36 224.25,201.53 231.75,183.86 148.91,148.69" fill="none" stroke="#999" stroke-width="0.2"/>
 <polygon points="148.90,148.72 236.60,128.47 232.28,109.76 144.58,130.01" fill="none" stroke="#999" stroke-width="0.2"/>
 <polygon points="144.60,130.03 203.64,62.11 189.15,49.51 130.11,117.44" fill="none" stroke="#999" stroke-width="0.2"/>
@@ -128,5 +128,5 @@
 <circle cx="28.20" cy="235.80" r="1.7" fill="none" stroke="#357" stroke-width="0.3"/>
 <circle cx="207.80" cy="235.80" r="1.7" fill="none" stroke="#357" stroke-width="0.3"/>
 <circle cx="207.80" cy="56.20" r="1.7" fill="none" stroke="#357" stroke-width="0.3"/>
-<text x="-22.0" y="11.0">Jet plate 333 x 286 x 3.2 G10, seen from above, rear at the top. Print at 100 %: check the outline. 111 holes of 3.</text>
+<text x="-22.0" y="16.0">Jet plate 333 x 281 x 3.2 G10, seen from above, rear at the top. Print at 100 %: check the outline. 111 holes of 3.</text>
 <text x="-22.0" y="279.0">Red: 12 mm lead holes. Blue: 12 mm sensor lead hole, four 3.4 mm lug holes (nylon screws).</text><text x="-22.0" y="285.0">Seal lead and sensor holes with silicone. Grey: spokes; match them to the real former.</text></svg>

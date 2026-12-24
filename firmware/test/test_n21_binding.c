@@ -11,7 +11,7 @@
  * Both must stay under PAN_DETECT_TIMEOUT_MS (5000). */
 #if CONFIG_TEMPER_BENCH_COOKER
 #define NO_PAN_GONE_MS 4300
-#define AUX_WORST_A 0.667 /* its own small fans */
+#define AUX_WORST_A 0.938 /* its own small fans */
 #define AUX_STEP_A 0.45f
 #else
 #define NO_PAN_GONE_MS 3500
@@ -2306,6 +2306,7 @@ static void run_s59(double ohm, n21_telemetry_t *t)
     run_ms(6000);
     n21_telemetry(&B, t);
 }
+#define ADAPTER_W 50.0 /* 44 W of load, adapter taken as 88 % efficient */
 /* Mean true and read wall current over 3 s: once a second the loop probes one step upwards. */
 static void wall_means(double *truth, double *read)
 {
@@ -2327,11 +2328,11 @@ static void test_s59_holds_15_a(void)
     double truth, read;
     wall_means(&truth, &read);
     assert(F.gate && test_pwm_generation());
-    /* The 15 V adapter is on the same cord but not through the sensor: 28 W. H1 counts both: 1710 W, and 15.0 A held. */
-    double cord = truth + 28.0 / 120;
+    /* The 15 V adapter is on the same cord but not through the sensor. H1 counts both: 1710 W, and 15.0 A held. */
+    double cord = truth + ADAPTER_W / 120;
     printf("s59 held at the wall: %.2f A on the board, %.2f A on the cord\n", truth, cord);
-    assert(NEAR(read, truth, 0.15) && cord > 14.25 && s59_cfg().wall_outside_a == 0.28f);
-    assert(NEAR(t.last_half.est.inlet_bound_a, (t.wall_a + 0.28) * 1.02, 0.02) && F.wall_max < 15.3 - 0.28);
+    assert(NEAR(read, truth, 0.15) && cord > 14.25 && s59_cfg().wall_outside_a == 0.46f);
+    assert(NEAR(t.last_half.est.inlet_bound_a, (t.wall_a + 0.46) * 1.02, 0.02) && F.wall_max < 15.3 - 0.46);
     assert(t.last_half.est.tank_rms_a < 28);
     tests++;
 }
@@ -2360,7 +2361,7 @@ static void test_s59_full_power_ignores_estimate(void)
     run_ms(4000);
     double truth, read;
     wall_means(&truth, &read);
-    assert(F.gate && truth > 14.25 /* H1: 1710 W */ && F.wall_max < 15.4);
+    assert(F.gate && truth + ADAPTER_W / 120 > 14.25 /* H1: 1710 W from the wall, adapter included */ && F.wall_max < 15.4);
     power_set_level(50);
     run_ms(2000);
     n21_telemetry(&B, &t);

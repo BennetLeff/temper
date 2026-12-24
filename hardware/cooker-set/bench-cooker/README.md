@@ -41,19 +41,19 @@ The meters and supplies cost more than the cooker if bought. Borrow or rent them
    It can prove boiling and simmering. It cannot prove temperature control or frying.
    The bench image (`TEMPER_BENCH_COOKER`) holds the target at 100 °C or less and stops at 130 °C as read.
 3. **Heatsink: `bench-sink-r1` plus the plate in item 4**, in `zapote/power-stage-120v/validation-results/11-candidates`. It is calculated to hold
-   17.5 A by natural convection up to 30 °C room temperature. **28 A needs its own hooded fan** (item 5). Its old steps that tie hv_ret to earth, or leave BR1 off for the low-voltage tests, are replaced by
+   17.5 A by natural convection up to 30 °C room temperature. **28 A needs its own hooded fan (item 5) and the 6 in version, cut so the fins lie along the air;** the face and its holes stay, the end brackets change. Its old steps that tie hv_ret to earth, or leave BR1 off for the low-voltage tests, are replaced by
    `BENCH-S57.md`.
 4. **BR1, RV1 and the fuse clips: JLCPCB fits them**, using the files in `../power-s59/fab`. BR1 could not be factory-fitted before because it could stop
    the heatsink short of the transistors. A 2 mm aluminium plate behind the transistors only, and thermal putty behind BR1 and on both faces of the strip there, removes that:
    the putty gap is 0.47 to 4.46 mm, so BR1 never touches first, and BR1 is calculated at 130 °C or less with the heatsink at its 80 °C
    limit (`br1.txt`). You then solder nothing permanent on the power board, and need no board preheater. If JLCPCB declines a part, it goes back to you.
-5. **Three fans, always at full speed, chosen for 28 A.** The strong one (Delta FFB0912EHE-F00, 92 x 38 mm, on J10) pushes air over and under the power board below the shield.
-   A 92 mm Arctic P9 Max blows into the heatsink from J10 too. An 80 mm Sunon GF80251B1 on J15 feeds the coil's jet plate. **It is loud: the board fan alone is rated 110 CFM.**
-   If the board fan or coil fan stops, heating ends with a fault and does not resume by itself. The firmware cannot see the heatsink
-   fan, which shares the board fan's supply; the 80 °C heatsink limit covers that, and BR1 is calculated at that limit. The calculation: `../enclosure/layout.py`, part 7.
+5. **Five fans, always at full speed, chosen for 28 A.** Three Delta PFB0612EHE-F00 (60 x 38 mm) side by side push air over and under the power board, and a fourth blows along the
+   heatsink's fins; all four run from J10. An 80 mm Sunon GF80251B1 on J15 feeds the coil's jet plate. **They are loud,** near 60 dBA together.
+   Heating ends with a fault if board fan 1 or 3 stops. The firmware cannot see the middle one, the heatsink fan or the coil fan stop: the 80 °C heatsink limit and the coil's
+   temperature limit cover the last two. The calculation: `../enclosure/layout.py`, part 7.
 6. **15 V from a plug-in adapter after the stop switch, not from the power board.** This removes a mains lead, the supply under the cover,
    and the bench supply for the controller after the first power-up. One switch
-   controls everything, so switching off and on also clears a latched trip. Its 28 W do not pass the wall-current sensor, so the firmware adds 0.28 A for them.
+   controls everything, so switching off and on also clears a latched trip. Its 50 W or so do not pass the wall-current sensor, so the firmware adds 0.46 A for them.
 7. **Coil current starts at 17.5 A** and goes up in steps to 28 A, which 1800 W needs, as the temperatures are measured: `MAINS-S57.md` part 3.
 8. **Food probe (J9) stays empty.** Its plug also fits J3, so label J3's lead.
 
@@ -67,7 +67,7 @@ The box, glass, spacings and airflow are in [`../enclosure`](../enclosure/README
 - **The live mains lead goes through T2's hole and then into J1 pin 1 (L). The neutral does not go through.** Each has its own insulating sleeve and is tied down.
 - The J14 to J16 cable is low voltage and ends in the mains corner: clip it along the right-hand wall under the shield, never over the shield: the coil's field is there.
 - Coil and sensor leads leave the coil on opposite sides. The sensor leads go from the eye over the shield to its front edge, twisted, then down to the controller. Never through the shield above the power board.
-- Earth: one stud at the rear of the metal base; the shield has its own wire to it. The cord's earth, J6, J17 and the heatsink go there, each on its own wire. Nothing on the mains side is ever tied to it.
+- Earth: one stud on a bracket at the rear, beside the mains inlet; the base is plastic. The shield has its own wire to it. The cord's earth, J6, J17 and the heatsink go there, each on its own wire. Nothing on the mains side is ever tied to it.
 - The adapter's jack is at the left edge, away from the mains side. The panel stands on 30 mm supports, because its J7 plug is underneath.
 
 ## Mains path (only after the qualified review)

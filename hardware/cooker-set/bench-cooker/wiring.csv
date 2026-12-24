@@ -14,12 +14,12 @@ controller,J3,1=rtd_force_p 2=rtd_sense_p_ext 3=rtd_sense_n_ext 4=rtd_force_n,Pt
 controller,J4,1=bias_good_j4 2=selv_gnd 3=v3v3 4=selv_gnd 5=pwm_ha 6=pwm_la 7=pwm_hb 8=pwm_lb 9=permit 10=bus_fault 11=vbus_p 12=vbus_n 13=ct_zc 14=ct_mon 15=selv_gnd 16=line_zc,power J4 pin to pin,43025-1600,C19,350
 controller,J7,1=V5_UI 2=v3v3 3=selv_gnd 4=J7_SCK 5=selv_gnd 6=J7_MOSI 7=J7_MISO 8=selv_gnd 9=J7_CS_OLED_N 10=J7_DC 11=selv_gnd 12=J7_CS_EXP_N,panel J7 pin to pin,XHP-12,C32,300
 controller,J9,1=rtd2_force_p 2=rtd2_sense_p_ext 3=rtd2_sense_n_ext 4=rtd2_force_n,EMPTY: food probe later; never plug J3's lead here,none,,0
-controller,J10,1=V_BLOWER 2=selv_gnd 3=J10_FG,board fan: 1 to its + lead; 2 to its - lead; 3 to its speed lead. The heatsink fan's + and - join contacts 1 and 2; its speed wire is cut back. Check the colours on Delta's sheet,XHP-3,C11 C12 C18 C22,400
+controller,J10,1=V_BLOWER 2=selv_gnd 3=J10_FG,board fan 1: 1 to its + lead; 2 to its - lead; 3 to its speed lead. The + and - of board fans 2 and 3 and of the heatsink fan join contacts 1 and 2 at a splice (2.52 A in all). Speed wires: fan 3's goes to J15; fan 2's and the heatsink fan's are cut back. Check the colours on Delta's sheet,XHP-3,C11 C12 C18 C22,400
 controller,J11,1=v3v3 2=MCU_EN 3=I2C_SCL_BOOT 4=UART0_TX 5=selv_gnd 6=USB_DN 7=USB_DP 8=selv_gnd 9=p9 10=p10,programming lead through the USB isolator,TC2050-IDC-NL,T05,0
 controller,J12,1=RIM_SENSE 2=selv_gnd 3=selv_gnd,rim sensor on 1 and 2; 3 empty,XHP-3,C16 C18 C22,500
 controller,J13,1=V15_BLW 2=selv_gnd,adapter jack: 1 is the +15 V centre pin,VHR-2N,C13 C31 C18 C22,300
 controller,J14,1=bay_node 2=selv_gnd,power J16 pin to pin: the wall-current sensor; twisted; clipped along the right-hand wall under the shield; never over the shield,PHR-2; label WALL,C18 C22,650
-controller,J15,1=selv_gnd 2=V12_FAN2 3=J15_FG 4=J15_PWM 5=selv_gnd,coil fan: 1 return; 2 +12 V; 3 speed; 4 PWM,XHP-5,C18 C22 C33,350
+controller,J15,1=selv_gnd 2=V12_FAN2 3=J15_FG 4=J15_PWM 5=selv_gnd,coil fan: 1 return; 2 +12 V; 4 PWM. Contact 3 takes the speed lead of BOARD FAN 3; not the coil fan's: its temperature sensor watches it,XHP-5,C18 C22 C33,350
 panel,J3,1=GND 2=V3V3 3=p3 4=J7_DC 5=GND 6=GND 7=J7_SCK 8=J7_MOSI 9=p9 10=GND 11=GND 12=GND 13=GND 14=GND 15=p15 16=OLED_RES_N 17=J7_CS_OLED_N 18=p18 19=GND 20=GND,display module,header,P07,0
 panel,J7,1=V5_UI 2=V3V3 3=GND 4=J7_SCK 5=GND 6=J7_MOSI 7=J7_MISO 8=GND 9=J7_CS_OLED_N 10=J7_DC 11=GND 12=J7_CS_EXP_N,controller J7 pin to pin,XHP-12,C32,300
 panel,J8,1=CS_TMAG_N 2=GND 3=J7_SCK 4=GND 5=J7_MOSI 6=GND 7=MISO_LOCAL 8=GND 9=GP4_TMAG_ALERT 10=V3V3,tab J9 pin to pin,SHR-10V-S-B,C20,200

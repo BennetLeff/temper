@@ -45,7 +45,7 @@
 ## Firmware (`firmware/components/power/wall_current.c`, tests in `firmware/test`)
 
 - **One switch,** `TEMPER_POWER_WALL_SENSOR`, turns on the sensor and the three raised limits together: 15 A from the wall (13.5 A before), 28 A in the coil (24 A), 30 degrees of lag (45). Without the sensor the firmware refuses all three. It is off by default; `../bringup.py` turns it on.
-- **Trip:** 16.5 A from the wall, was 15 A. It regulates at 15 A on the sensor plus 2 %, so in the test model it holds 14.4 A on the reference pan. With the 15 V adapter, which the sensor cannot see and the firmware counts as 0.28 A, that is 14.6 A or 1749 W on the cord. The tests allow no pan past 15.4 A on the way up.
+- **Trip:** 16.5 A from the wall, was 15 A. It regulates at 15 A on the sensor plus 2 %, so in the test model it holds 14.2 A on the reference pan. With the 15 V adapter, which the sensor cannot see and the firmware counts as 0.46 A, that is 14.6 A or about 1750 W on the cord. Five fans leave the pan about 25 W less than three did. The tests allow no pan past 15.4 A on the way up.
 - **It stops within about 0.1 s** if the sensor is unplugged, shorted, silent, or at odds with the firmware's own estimate, and at once if it is off its scale. With the sensor unplugged it never starts.
 - **At the full setting only the wall limit decides.** The firmware's own power estimate may read 10 % high and would otherwise hold 1540 W.
 - **First runs stay at 17.5 A** in the coil. `bringup.py` refuses more until the sensor has been compared with a wall meter and the reviewer agrees.
