@@ -64,7 +64,7 @@ for w in WINDOWS:
     base = base.difference(rect(w).buffer(-2).buffer(2, 24))
 base = base.difference(Point(fx, fy).buffer(38, 90))
 lugs = [(q, (w[2] + w[3]) / 2) for w in WINDOWS for q in (w[0] - 6, w[1] + 6)]
-parts["base"] = (base, [(M3, list(F["board_holes"].values()), "power board"), (M4, list(F["POSTS"].values()), "tray posts"), (M4, [(fx + s * 35.75, fy + t * 35.75) for s in (-1, 1) for t in (-1, 1)], "coil fan"), (M3, lugs, "window covers")], "G10 3.2 mm")
+parts["base"] = (base, [(M3, list(F["board_holes"].values()), "power board"), (M4, list(F["POSTS"].values()), "tray posts"), (M4, [(fx + s * 35.75, fy + t * 35.75) for s in (-1, 1) for t in (-1, 1)], "coil fan"), (M3, lugs, "window covers"), (8, F["SINK_FEET"], "heatsink, floating")], "G10 3.2 mm")
 # the heatsink's plate, seen from the devices: u from its left end (board x -12), v from its lower edge (bench-sink-r1's drill table)
 hs = F["HEATSINK"]
 uv = lambda x, z: (x - hs[0], z - 11.6 - 4.5)

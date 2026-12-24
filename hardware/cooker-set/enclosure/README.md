@@ -89,7 +89,8 @@ These are for a 35 °C kitchen (40 °C at the heatsink), with fans taken at 70 %
 
 - **The heatsink limit is 0.44, not the 0.40 used before.** 0.40 was the figure for a 75 °C face. 0.44 is an 80 °C face, where the transistors reach 122 °C against an aim of 125 (`../one-board/cooling.txt`). With its grille only 45 % open it reaches 0.41.
 - **An earlier sum claimed 0.40 with a smaller fan and no plate. It was wrong:** it left out how poorly heat spreads up a 5.6 mm base. That would have been about 0.49. `sink.py` is the reviewer's own model, with the change from smooth to turbulent air blended in: before, a 2 % drop in air made it jump.
-- **Heatsink parts:** the 6 in version of the present one, cut to 77 x 133 mm, plus a 6 mm aluminium plate. The devices bolt to the plate, because tapped holes would break into fins, which stand 7.9 mm apart. `cut/sink_plate.dxf`; the brackets are still to be drawn.
+- **Heatsink parts:** the 6 in version of the present one, cut to 77 x 133 mm, plus a 6 mm aluminium plate. The devices bolt to the plate, because tapped holes would break into fins, which stand 7.9 mm apart. `cut/sink_plate.dxf`; it needs no brackets now: see below.
+- **Heatsink mount:** four M4 x 40 screws come up through 8 mm holes in the base into its lowest fin, which lies flat 16 mm above the base. A nut under the fin and one on it set height and tilt; wide washers let it float up to 2 mm sideways. Set the 4.5 mm gauge, clamp the transistors, then tighten. Drill the fin 4.5 mm at 17 and 116 mm from its front end, 18 and 52 mm behind the plate's face; the screws are earthed with it, 12 mm or more from the live boards.
 - **Cutoffs** (yellow in the drawing): a thermostat on the heatsink above Q5, the one-shot cutoff above BR1, and a thermostat on the jet plate in the rear left corner, screwed down with nylon. Part 8 checks their places and temperatures.
 - **Its sensor reads about 5 °C low,** so the firmware stops at 77 °C read: 82 °C at the hottest device, its transistor at 125 °C. It was 80 °C before 2026-12-23.
 - **[Delta PFB0612EHE-F00](https://www.digikey.com/en/products/detail/delta-electronics/PFB0612EHE-F00/5799813)** for the board: 50.4 CFM, 300 Pa, 0.63 A, 54 dBA, $25.40, 1,950 in stock (read 2026-12-23). **Together the fans are loud:** near 60 dBA.
@@ -116,6 +117,6 @@ These are for a 35 °C kitchen (40 °C at the heatsink), with fans taken at 70 %
 - L1 is 41 mm at most (TDK 2012 sheet), within the 45 allowed.
 - Hot air leaves at the rear, the coil's at about 70 °C at full power, and on the left. The fans draw at the front, so the noise is there too.
 - **Cutting files are in `cut/`** (DXF, 1:1, seen from above): base, lining, shield, its cover, jet plate, and the heatsink's plate. `cut.py` draws them from `layout.py`'s numbers and reads them back. **Do not order from them yet:** the total price is not agreed and nobody else has reviewed them.
-- No drawings yet: louvres, walls, deck, heatsink brackets, post blocks, printed supports. The base has no holes yet for the walls or the brackets.
+- No drawings yet: louvres, walls, deck, post blocks, printed supports. The base has no holes yet for the walls.
 - The mains inlet needs 46 mm: 24 by its drawing, the rest allowed for plugs and wire bends.
 - Prices: in `../bench-cooker/parts.csv`, most of them estimates. No shipping or tax.

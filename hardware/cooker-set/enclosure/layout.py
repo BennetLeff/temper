@@ -78,6 +78,7 @@ THERMO = {                                 # Cantherm F20A: 17.8 x 9.2 x 5.4, sc
 CUTOFF = (88.7, 99.7, 1.6, 7, 49.6, 53.6)  # one-shot cutoff above BR1, where bench-sink-r1 puts it (its z 40 is 51.6 here); its metal is LIVE: two layers of polyimide tape and a cushioned clamp
 STACK = {"H1": (283.5, 181.5), "H2": (217.5, -32.0), "H3": (6.0, 180.0), "H5": (24.0, 74.0), "H6": (88.0, 100.0), "H9": (142.0, 4.0), "H13": (285.0, 141.0)}   # nylon M3 stacks up through the power board's own holes carry the tray
 POSTS = {"P1": (-20, 14), "P2": (-20, 198.5), "P3": (110, 198.5), "P4": (300, 40), "P5": (205, 270)}      # nylon M4 posts from the base do the rest
+SINK_FEET = [(5, -18), (5, -52), (104, -18), (104, -52)]                                # four M4 screws up through the base into the heatsink's lowest fin; 8 mm holes let it float while it is clamped
 STUD = (301, 60)                           # the shield's earth stud, off the end of the power board
 OPENS = {"heatsink thermostat": 85.0, "coil air thermostat": 90.0}   # C, each +-5; the cutoff 105 to 110, not above 86 in use
 INLET = (266, 312, -67, -7, 67, 95)        # mains inlet in the rear wall, left corner, above the board outlet; its drawing: 31.8 long, 24 of it inside the wall; 22 more for plugs and the bend of the wires
@@ -439,6 +440,10 @@ for n, (x, y) in POSTS.items():
     q = (x - 4.7, x + 4.7, y - 4.7, y + 4.7, 0, LINING[4])
     near = min((gap(q, b), m) for m, (_, b) in BOX.items())
     check(near[0] >= 1.5, f"{n}: {near[0]:.1f} from the {near[1]}")
+hb = BOX["heatsink"][1]
+least = min(math.hypot(*[max(b[0] - x, 0, x - b[1]), max(b[2] - y, 0, y - b[3])][:2]) - 6 for n, (c, b) in BOX.items() if c in NEED for x, y in SINK_FEET)
+check(all(hb[0] + 10 <= x <= hb[1] - 10 and hb[2] + 8 <= y <= hb[3] - 6 - 5.6 - 6 for x, y in SINK_FEET) and least >= NEED["mains"], f"heatsink's four screws meet its lowest fin; their washers, earthed, are {least:.0f} from the live boards, need {NEED['mains']:.0f}")
+check(7.9 - 2.0 >= 3.2 + 0.8 + 1, "an M4 nut and washer fit between the lowest two fins (5.9)")
 inside = lambda q, b, m: b[0] + m <= q[0] <= b[1] - m and b[2] + m <= q[1] <= b[3] - m
 cut = lambda q, b, m: gap((q[0], q[0], q[1], q[1], 0, 0), (*b[:4], 0, 0)) < m
 SUP = {**STACK, **POSTS}
@@ -582,7 +587,7 @@ t.append(f'<text x="{JET[0] + 5}" y="{JET[2] + 8}">Jet plate {JET[1] - JET[0]:.0
 t.append(f'<text x="{JET[0] + 5}" y="{JET[3] - 10}">Red: 12 mm lead holes. Blue: 12 mm sensor lead hole, four 3.4 mm lug holes (nylon screws).</text><text x="{JET[0] + 5}" y="{JET[3] - 4}">Seal lead and sensor holes with silicone. Grey: spokes; match them to the real former.</text></svg>')
 open(os.path.join(HERE, "jet_plate.svg"), "w").write("\n".join(t) + "\n")
 FRAME = dict(AXIS=(AX, AY), IN=IN, WALL=WALL, BASE=BASE, SHIELD=SHIELD, LINING=LINING, SLOT=SLOT, NOTCH=NOTCH, SNOTCH=SNOTCH, INOTCH=INOTCH, LNOTCH=LNOTCH, PILLARS=PILLARS, HOLE_R=HOLE_R, FAN_HOLE=FAN_HOLE,
-             HOLE_FLAT=HOLE_FLAT, COVER=COVER, JET=JET, STACK=STACK, POSTS=POSTS, ONMETAL=sorted(ONMETAL), STUD=STUD, THERMO=THERMO, CUTOFF=CUTOFF, HEATSINK=BOX["heatsink"][1], COIL_FAN=BOX["coil fan"][1],
+             HOLE_FLAT=HOLE_FLAT, COVER=COVER, JET=JET, STACK=STACK, POSTS=POSTS, ONMETAL=sorted(ONMETAL), STUD=STUD, SINK_FEET=SINK_FEET, THERMO=THERMO, CUTOFF=CUTOFF, HEATSINK=BOX["heatsink"][1], COIL_FAN=BOX["coil fan"][1],
              jet=dict(d=HD, holes=[turn(*q) for q in holes], leads=[turn(*q) for q in LEAD_HOLES], lugs=[turn(127 * math.cos(math.radians(a)), 127 * math.sin(math.radians(a))) for a in (45, 135, 225, 315)]),
              board_holes={f.GetReference(): (f.GetPosition().x / 1e6, f.GetPosition().y / 1e6) for f in pb.GetFootprints() if re.fullmatch(r"H\d+", f.GetReference())})
 if not BREAK:

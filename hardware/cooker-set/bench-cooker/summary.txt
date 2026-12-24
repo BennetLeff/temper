@@ -10,6 +10,6 @@ coil           598    1010                 748  -
 tools          597    1453                1277  -
 mains         1544    7085                6310  -
 test-gear     2550   10500               10500  -
-box            591     842                 667  -
-cooker: boards + cooker + box + coil: 3339 to 5346, plus the lines with no price
-everything, all tools and test gear bought: 8029 to 24383, plus the lines with no price
+box            577     768                 593  -
+cooker: boards + cooker + box + coil: 3325 to 5272, plus the lines with no price
+everything, all tools and test gear bought: 8015 to 24309, plus the lines with no price

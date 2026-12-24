@@ -25,6 +25,14 @@ for b in one controller ui tab; do
   (cd "$t/$b" && "$cli" pcb drc --severity-all --all-track-errors --schematic-parity --format json -o "$t/$b.json" "$([ $b = one ] && echo section || echo $b).kicad_pcb" > "$t/$b.log" 2>&1) &
 done
 
+# So does the rebuild of s59. KiCad's fill draws the corners of the k1_coil pour in one of two ways, about one build in five the rarer one: up to three tries.
+mkdir "$t/rebuilt"
+(for n in 1 2 3; do
+  sh power-s59/build.sh "$t/rebuilt" > /dev/null || exit 1
+  same=1; for f in kicad_pcb kicad_sch kicad_dru; do cmp -s "$t/rebuilt/board/section.$f" power-s59/board/section.$f || same=0; done
+  [ $same = 1 ] && { echo yes > "$t/rebuild.ok"; exit 0; }
+done) &
+
 ctl=controller-r8via/board/controller.kicad_pcb
 "$py" -B harness.py --s57 power-s59/board/section.kicad_pcb --c53 $ctl --ui panel/board/ui.kicad_pcb \
   --tab panel/board/tab.kicad_pcb --out "$t/harness.json" > "$t/harness" 2>&1 || { cat "$t/harness"; exit 1; }
@@ -69,17 +77,10 @@ grep -q 'FAIL soft start.*K1.4' "$t/broken" && grep -q 'FAIL burden' "$t/broken"
 "$py" -B lands/check.py --bom power-s59/fab/bom-jlcpcb-order.csv $one > "$t/lands" 2> /dev/null || { cat "$t/lands"; exit 1; }
 "$py" -B power-s59/copper.py --dump $one "$t/copper.json" 2> /dev/null
 python3 -B power-s59/copper.py "$t/copper.json" | cmp - power-s59/copper.txt
-mkdir "$t/fab" "$t/rebuilt"
+mkdir "$t/fab"
 "$py" -B power-s59/fab.py power-s58/fab $one "$t/fab" > /dev/null 2>&1
 for f in bom cpl; do cmp "$t/fab/$f-jlcpcb-order.csv" power-s59/fab/$f-jlcpcb-order.csv; done
-# KiCad's fill draws the corners of the k1_coil pour in one of two ways, about one build in five the rarer one: up to three tries.
-for n in 1 2 3; do
-  sh power-s59/build.sh "$t/rebuilt" > /dev/null
-  same=1; for f in kicad_pcb kicad_sch kicad_dru; do cmp -s "$t/rebuilt/board/section.$f" power-s59/board/section.$f || same=0; done
-  [ $same = 1 ] && break
-done
-[ $same = 1 ] || { echo "FAIL s59 does not rebuild to the locked board"; exit 1; }
-echo "PASS one power board s59: rebuild, circuit, pads, copper heat, order files"
+echo "PASS one power board s59: circuit, pads, copper heat, order files"
 cooker() { "$py" -B bench-cooker/check_cooker.py "$@" 2> "$t/cooker.err" || { [ $# -gt 0 ] || cat "$t/cooker.err" >&2; return 1; }; }
 cooker > "$t/cooker"
 cmp "$t/cooker" bench-cooker/summary.txt
@@ -95,6 +96,8 @@ python3 -I test_bringup.py
 echo "PASS bench cooker wiring and parts totals"
 
 wait
+[ -f "$t/rebuild.ok" ] || { echo "FAIL s59 does not rebuild to the locked board"; exit 1; }
+echo "PASS s59 rebuilds to the locked board"
 for b in one controller ui tab; do
   jq -er --arg b "$b" 'if ([.violations[]|select(.severity!="warning")]|length)==0 and .unconnected_items==[] and .schematic_parity==[]
     then "PASS design rules \($b): \(.violations|length) warnings" else error("design rules \($b)") end' "$t/$b.json"
