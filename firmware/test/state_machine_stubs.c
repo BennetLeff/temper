@@ -420,11 +420,17 @@ void buzzer_stop(void) {
 }
 
 /* Buttons */
+/* Knob steps the UI task has counted and nobody has read yet: one per read, as on the target. */
+static int s_queued_up;
+void mock_sm_queue_knob_up(int n) { s_queued_up = n; }
+
 bool button_is_pressed(button_id_t button) {
     switch (button) {
         case BUTTON_START: return mock_sm_state.button_start_pressed && mock_sm_state.button_start_enabled;
         case BUTTON_STOP: return mock_sm_state.button_stop_pressed;
-        case BUTTON_TEMP_UP: return mock_sm_state.button_temp_up_pressed;
+        case BUTTON_TEMP_UP:
+            if (s_queued_up > 0) { s_queued_up--; return true; }
+            return mock_sm_state.button_temp_up_pressed;
         case BUTTON_TEMP_DOWN: return mock_sm_state.button_temp_down_pressed;
         case BUTTON_BACK: return mock_sm_state.button_back_pressed;
         default: return false;

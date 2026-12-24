@@ -80,7 +80,10 @@ static void test_slow_pot_is_not_stopped(void)
 }
 static void test_boil_below_target_is_not_stopped(void)
 {   /* water boils at 95 C on a mountain: target 100 is never reached */
-    TEST_ASSERT_EQUAL_INT(PROBE_LOOP_OK, run(900, 100.0f, true, 95.0f, 110.0f, 250.0f));
+    TEST_ASSERT_EQUAL_INT(PROBE_LOOP_OK, run(290, 100.0f, true, 95.0f, 110.0f, 250.0f));
+    TEST_ASSERT_FALSE(p.reached);
+    TEST_ASSERT_EQUAL_INT(PROBE_LOOP_OK, run(610, 100.0f, true, 95.0f, 110.0f, 250.0f));
+    TEST_ASSERT_TRUE(p.reached); /* as warm as it gets: the timer runs */
 }
 static void test_reached_latches(void)
 {

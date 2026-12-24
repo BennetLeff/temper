@@ -31,6 +31,7 @@ extern void mock_sm_set_fan_running(bool running);
 extern const char *mock_sm_get_last_display_message(void);
 extern void mock_sm_set_coil_temperature(float temp_c);
 extern void mock_sm_set_food_probe(bool ok, float t_c);
+extern void mock_sm_queue_knob_up(int n);
 #include "../main/power_arm.h"
 #include "../components/control/thermal_mgmt.h"
 #include "water_pan_sim.h"
@@ -558,6 +559,86 @@ static void test_no_probe_refuses_to_start(void)
     TEST_ASSERT_EQUAL_INT(STATE_IDLE, state_machine_get_state());
     TEST_ASSERT_EQUAL_STRING("PLUG IN THE PROBE", mock_sm_get_last_display_message());
 }
+/* The probe reads 2 C low, or water boils below the target: the timer must still start and end the cook. */
+static void test_timer_ends_though_target_is_never_reached(void)
+{
+    ready();
+    back(2);
+    knob(1);
+    back(3);
+    knob(1);
+    TEST_ASSERT_EQUAL_STRING("CONTROL: PROBE", mock_sm_get_last_display_message());
+    mock_sm_set_food_probe(true, 23.0f);
+    press(BUTTON_START);
+    int k = 0;
+    while (k < 360000 && state_machine_get_state() != STATE_COOLDOWN && state_machine_get_state() != STATE_IDLE) {
+        mock_sm_set_food_probe(true, s_pan.t_water - 2.0f);
+        tick();
+        k++;
+    }
+    printf("probe 2 C low, 1 min timer: ended after %.0f min\n", k / 6000.0);
+    TEST_ASSERT_TRUE(k > 6000 && k < 180000);
+    TEST_ASSERT_EQUAL_INT(FAULT_NONE, state_machine_get_fault());
+}
+/* In KEEP WARM the knob sets the keep-warm temperature; going back to cooking takes STOP and START. */
+static void test_knob_in_keep_warm_does_not_reheat(void)
+{
+    set_timer(1, COOK_END_KEEP_WARM);
+    start_and_reach();
+    ticks(120000);
+    knob(2);
+    TEST_ASSERT_EQUAL_STRING("SET 65 C", mock_sm_get_last_display_message());
+    knob(-5);
+    TEST_ASSERT_EQUAL_STRING("SET 60 C", mock_sm_get_last_display_message());
+    ticks(60000);
+    TEST_ASSERT_TRUE(s_pan.t_water < 72.0f);
+    TEST_ASSERT_EQUAL_STRING("KEEP WARM", mock_sm_get_last_display_message());
+    TEST_ASSERT_EQUAL_FLOAT(100.0f, sm_get_context()->target_temperature);
+}
+/* Clicks made while nobody reads the knob are dropped, not applied later. */
+static void test_clicks_during_cooldown_are_dropped(void)
+{
+    ready();
+    knob(-50);
+    press(BUTTON_START);
+    ticks(500);
+    mock_sm_set_heatsink_temperature(60.0f);
+    press(BUTTON_STOP);
+    ticks(100);
+    TEST_ASSERT_EQUAL_INT(STATE_COOLDOWN, state_machine_get_state());
+    mock_sm_queue_knob_up(10);
+    mock_sm_set_heatsink_temperature(25.0f);
+    ticks(300);
+    TEST_ASSERT_EQUAL_INT(STATE_IDLE, state_machine_get_state());
+    TEST_ASSERT_EQUAL_FLOAT(50.0f, sm_get_context()->target_temperature);
+}
+/* Preheating ends at the same pan temperature whether the pan or the probe is in charge. */
+static void test_probe_does_not_stretch_preheat(void)
+{
+    ready();
+    s_pan.water_kg = 4.0f;
+    s_pan.stage_w = 650.0f;
+    probe_on(60);
+    press(BUTTON_START);
+    int k = 0;
+    while (k < 100000 && state_machine_get_state() != STATE_HEATING) { cook(1); k++; }
+    TEST_ASSERT_TRUE(k < 45000);
+}
+static void test_probe_lifted_out_is_caught_before_boiling(void)
+{
+    ready();
+    s_pan.water_kg = 2.0f;
+    probe_on(60);
+    press(BUTTON_START);
+    cook(180000);
+    TEST_ASSERT_EQUAL_INT(STATE_HEATING, state_machine_get_state());
+    s_probe_in = false;
+    int k = 0;
+    while (k < 60000 && state_machine_get_state() == STATE_HEATING) { cook(1); k++; }
+    ticks(300);
+    printf("probe lifted out: stopped after %.1f min, water %.0f C\n", k / 6000.0, (double)s_pan.t_water);
+    TEST_ASSERT_TRUE(k < 20000 && s_pan.t_water < 80.0f);
+}
 static void test_probe_left_on_the_counter_stops(void)
 {
     ready();
@@ -598,5 +679,10 @@ int main(void)
     RUN_TEST(test_probe_pulled_out_stops);
     RUN_TEST(test_no_probe_refuses_to_start);
     RUN_TEST(test_probe_left_on_the_counter_stops);
+    RUN_TEST(test_timer_ends_though_target_is_never_reached);
+    RUN_TEST(test_knob_in_keep_warm_does_not_reheat);
+    RUN_TEST(test_clicks_during_cooldown_are_dropped);
+    RUN_TEST(test_probe_does_not_stretch_preheat);
+    RUN_TEST(test_probe_lifted_out_is_caught_before_boiling);
     return UnityEnd();
 }

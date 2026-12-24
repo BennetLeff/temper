@@ -309,8 +309,9 @@ bool thermal_blower_start_permitted(void)
     return s_start_permitted;
 }
 
-/* Bench cooker: the capacitor bank depends on the first J15 fan. Stopped, it ends heating as FAN FAILED, so heating never
- * resumes by itself. The heatsink fan plugs into the first one and has no speed signal here: the heatsink limit covers it. */
+/* Bench cooker: the J15 fan cools the coil (stacked box). Stopped, it ends heating as FAN FAILED, so heating never resumes
+ * by itself. The power board's fan is on J10, watched by the blower check; the heatsink fan shares J10 and has no speed
+ * signal here: the heatsink limit covers it. */
 void thermal_board_fan_note(bool turning)
 {
 #if CONFIG_TEMPER_BENCH_COOKER

@@ -13,6 +13,7 @@
 #define PROBE_PAN_OVER_C     50.0f    /* the pan may be this much above the liquid's target */
 #define PROBE_LOST_MS        2000u
 #define PROBE_IDLE_MS        300000u  /* hot pan, liquid far off, and the probe rose less than PROBE_IDLE_RISE_C */
+#define PROBE_IDLE_REACHED_MS 120000u /* sooner once the liquid has been at its target: the probe was lifted out */
 #define PROBE_IDLE_RISE_C    1.0f
 #define PROBE_REACHED_C      1.0f
 

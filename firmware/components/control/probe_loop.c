@@ -53,13 +53,17 @@ probe_loop_status_t probe_loop_step(probe_loop_t *p, float target_c, bool probe_
     p->pan_sp_c = fmaxf(fminf(target_c + KP * (e - rise_k) + p->integ_k, top), pan_min_c);
     *pan_sp_c = p->pan_sp_c;
 
-    const bool idle = e > IDLE_FAR_K && pan_c > probe_c + IDLE_HOT_K && probe_c < p->idle_ref_c + PROBE_IDLE_RISE_C;
-    if (!idle) {
+    /* The probe has stopped rising short of the target. Far off beside a hot pan: it is not in the food. Otherwise this
+     * is as warm as it gets (water boils lower here, or the probe reads low), and the timer may start. */
+    if (e <= PROBE_REACHED_C || probe_c >= p->idle_ref_c + PROBE_IDLE_RISE_C || probe_c < p->idle_ref_c - PROBE_IDLE_RISE_C) {
         p->idle_since_ms = now_ms;
         p->idle_ref_c = probe_c;
-    } else if ((uint32_t)(now_ms - p->idle_since_ms) > PROBE_IDLE_MS) {
-        *pan_sp_c = NAN;
-        return PROBE_LOOP_NOT_IN_FOOD;
+    } else if ((uint32_t)(now_ms - p->idle_since_ms) > (p->reached ? PROBE_IDLE_REACHED_MS : PROBE_IDLE_MS)) {
+        if (e > IDLE_FAR_K && pan_c > probe_c + IDLE_HOT_K) {
+            *pan_sp_c = NAN;
+            return PROBE_LOOP_NOT_IN_FOOD;
+        }
+        if (e <= IDLE_FAR_K) p->reached = true;
     }
     return PROBE_LOOP_OK;
 }

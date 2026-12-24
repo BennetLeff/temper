@@ -43,6 +43,7 @@ typedef struct {
     cook_menu_t menu;
     uint32_t timer_set_ms;   /* what each cook starts with; cooking_time_ms is what is left */
     cook_end_t timer_end;
+    float warm_c;            /* the target while keep_warm; the knob sets it, never above COOK_KEEP_WARM_C */
     bool keep_warm;          /* this cook's timer ended in KEEP WARM */
     bool use_probe;          /* target_temperature is the liquid's */
     probe_loop_t probe;
@@ -69,6 +70,8 @@ typedef struct {
 sm_context_t *sm_get_context(void);
 /* The timer runs once the pan (or with probe control the liquid) has reached its target, and stands still otherwise. */
 bool state_handlers_timer_counts(void);
+/* A message the cooking screen leaves up for 5 s. */
+void state_handlers_notice(const char *msg);
 
 /* ---- State handler functions (16 total) ---- */
 void state_init_entry(void);

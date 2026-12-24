@@ -208,7 +208,7 @@ void state_machine_report_latched_fault(fault_code_t fault) {
 void state_machine_report_pan_contact_lost(void) {
     /* EVENT_CONTACT_LOST: a self-loop in PREHEAT and HEATING; D1 holds the power at 0. */
     if (sm_ctx.current_state == STATE_PREHEAT || sm_ctx.current_state == STATE_HEATING) {
-        display_show_message("PAN MUST TOUCH SENSOR");
+        state_handlers_notice("PAN MUST TOUCH SENSOR");
         buzzer_beep(BEEP_PAN_REMOVED_MS);
     }
 }
@@ -250,6 +250,7 @@ void state_machine_init(void) {
     sm_ctx.timer_set_ms = 0;
     sm_ctx.timer_end = COOK_END_STOP;
     sm_ctx.keep_warm = false;
+    sm_ctx.warm_c = COOK_KEEP_WARM_C;
     sm_ctx.use_probe = false;
     probe_loop_init(&sm_ctx.probe);
     
