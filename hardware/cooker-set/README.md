@@ -44,6 +44,12 @@ The boards and firmware that belong together for the 120 V bench cooker. Power b
 
 It does not check the crimped cables themselves, stock, thermal behaviour, or anything on real hardware.
 
+## Decisions, 2026-12-25
+
+**Glass for the first cooker: the stock Vollrath 59500P5-1, undrilled.** The owner agreed to it for the prototype; it is not bought, and purchases stay on hold. One piece is enough to start, the second is a spare.
+Drilled glass, and so the sprung sensor, waits until the first cooker has boiled water and its power, cooling and controls are tested: a custom quote must not hold those up. Until then H1 stays unfinished for pots that start hot, and settings stop at 100 °C.
+Measure the glass before the deck is ordered: its thickness is not published.
+
 ## Decisions, 2026-12-24
 
 All figures are calculated or from computer models. Nothing here is built or measured.

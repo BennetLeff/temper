@@ -26,7 +26,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 |---|---|---|---|
 | D1 | Who is the qualified reviewer? | An electrical engineer with mains power-converter experience | BENCH-S57 step E, and all mains work |
 | D2 | Print the jig and wind a practice coil now? About $75 to $115 plus an LCR meter ($98 to $176) and ferrite bars | Yes, jig and practice coil only; the turn count may change (N5), so hold the costly wire. It is the longest job, needs no board, and settles the coil before the costly wire ($263) and the G11 former ($100 to $300, not quoted) are bought | Coil, then the glass height |
-| D7 | Buy the glass now? Two at $50.49 | Yes: its thickness is not published, and the box is cut round it | Box |
+| D7 | Buy the glass now? $50.49 each; one is enough to start, two gives a spare. **The owner agreed to this glass for the prototype, 2026-12-25; the purchase is still to be approved** | Yes: its thickness is not published, and the box is cut round it | Box |
 | D3 | Borrow, rent or buy the test gear? | Borrow or rent; bought new it can exceed $10,000 | BENCH-S57 steps B to F |
 | D4 | Order the controller and panel first, then the power board? | Yes, as in the plan, once step 5 gives the full total | Everything after |
 | D5 | Is a 20 A outlet available for the isolation transformer? | If not, choose a transformer with a 15 A plug. Either way confirm its output is not bonded to earth | First mains |
