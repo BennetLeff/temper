@@ -150,12 +150,17 @@ static bool s_blower_write_ok; /* last LEDC / FAN_OFF write took effect; false u
 /* Cross-core handoff. Until the first tick the cap is zero. */
 static _Atomic uint8_t s_power_cap_pct;
 static atomic_bool s_blower_failed;
-static atomic_bool s_board_fan_bad;
 #if CONFIG_TEMPER_BENCH_COOKER
-static atomic_bool s_board_fan_seen; /* no start before the first good speed reading */
-static box_fans_t s_box_fans = {.speed = 1.0f};
+static box_fan_watch_t s_right_fan, s_left_fan; /* J15 and J10: no good reading, no start; a stale one ends heating */
+static bool both_fans(bool (*ok)(const box_fan_watch_t *, int64_t))
+{
+    int64_t now = esp_timer_get_time() / 1000;
+    return ok(&s_right_fan, now) && ok(&s_left_fan, now);
+}
+static box_fans_t s_box_fans = {.speed = 1.0f, .judged = BOX_FAN_MIN};
 
-float thermal_box_fan_speed(void) { return s_box_fans.speed; } /* monitor task only */
+float thermal_box_fan_speed(void) { return s_box_fans.speed; }   /* both: monitor task only */
+float thermal_box_fan_judged(void) { return s_box_fans.judged; }
 
 /* Coil and wall current for the fans: 0 with the gates off, NaN when heating and no half cycle has closed since the last tick. */
 static void box_fan_currents(float *tank_a, float *wall_a)
@@ -278,10 +283,14 @@ void thermal_blower_tick(void)
 #if CONFIG_TEMPER_BENCH_COOKER
     float tank_a, wall_a;
     box_fan_currents(&tank_a, &wall_a);
-    s_blower.stall.min_rpm = box_fans_min_rpm(box_fans_step(&s_box_fans, tank_a, wall_a, sink_c, coil_c, COOK_COIL_TRIP_C, fault, BLOWER_TICK_S));
+    (void)box_fans_step(&s_box_fans, tank_a, wall_a, sink_c, coil_c, COOK_COIL_TRIP_C, fault, BLOWER_TICK_S);
+    s_blower.stall.min_rpm = box_fans_min_rpm(s_box_fans.judged);
 #endif
     blower_ctrl_finish(&s_blower, &cmd, ao.on, sink_c, coil_c, tach_ok, count, now_ms,
                        BLOWER_TACH_PULSES_PER_REV);
+#if CONFIG_TEMPER_BENCH_COOKER
+    box_fan_note(&s_left_fan, tach_ok && box_fans_rpm_ok(s_blower.tach.rpm, s_box_fans.judged), esp_timer_get_time() / 1000);
+#endif
     /* BLW_PG (C33): debounced by the expander poll; a failed or stale read is UNKNOWN. */
     ctrl_blw_pg_t pg = ctrl_exp_blw_pg(&c, (uint64_t)esp_timer_get_time(), CTRL_EXP_MAX_AGE_US);
     blower_supply_t supply = pg == CTRL_BLW_PG_PRESENT ? BLOWER_SUPPLY_PRESENT
@@ -334,7 +343,7 @@ blower_diag_t thermal_blower_diag(void)
 bool thermal_blower_start_permitted(void)
 {
 #if CONFIG_TEMPER_BENCH_COOKER
-    if (!s_board_fan_seen || s_board_fan_bad || thermal_blower_diag() != BLOWER_DIAG_OK) return false;
+    if (!both_fans(box_fan_may_start) || thermal_blower_diag() != BLOWER_DIAG_OK) return false;
 #endif
     return s_start_permitted;
 }
@@ -349,15 +358,10 @@ const char *thermal_blower_refusal(void)
 void thermal_board_fan_note(bool turning)
 {
 #if CONFIG_TEMPER_BENCH_COOKER
-    static uint8_t s_bad;
-    if (turning) {
-        s_bad = 0;
-        s_board_fan_seen = true;
-    }
-    else if (s_bad < BOARD_FAN_BAD_S) s_bad++;
-    bool bad = s_bad >= BOARD_FAN_BAD_S;
-    if (bad != s_board_fan_bad) ESP_LOGE(TAG, "right fan (J15) %s", bad ? "STOPPED: no heating" : "turning again");
-    s_board_fan_bad = bad;
+    static bool was = true;
+    box_fan_note(&s_right_fan, turning, esp_timer_get_time() / 1000);
+    if (turning != was) ESP_LOGW(TAG, "right fan (J15): %s", turning ? "turning" : "no good reading");
+    was = turning;
 #else
     (void)turning;
 #endif
@@ -365,13 +369,16 @@ void thermal_board_fan_note(bool turning)
 
 uint8_t thermal_power_cap_pct(void)
 {
-    return s_board_fan_bad ? 0u : s_power_cap_pct;
+#if CONFIG_TEMPER_BENCH_COOKER
+    if (!both_fans(box_fan_turning)) return 0u;
+#endif
+    return s_power_cap_pct;
 }
 
 bool is_fan_running(void)
 {
 #if CONFIG_TEMPER_BENCH_COOKER
-    if (s_board_fan_bad || thermal_blower_diag() != BLOWER_DIAG_OK) return false; /* any stop, not only a stop with heat rising */
+    if (!both_fans(box_fan_turning) || thermal_blower_diag() != BLOWER_DIAG_OK) return false; /* any stop, not only a stop with heat rising */
 #endif
     return !s_blower_failed;
 }

@@ -62,10 +62,17 @@ void ptl_step(ptl_t *l, const ptl_input_t *in, ptl_output_t *out)
      * the one after the previous step, as in the Python reference). */
     const bool cs_allow = (!p->detector_enabled || l->cc.state == CC_NORMAL) && g.verdict == PSG_OK;
     const bool cs_steady = (l->tick - l->settled_tick) >= (uint32_t)lroundf(p->steady_s / p->est.dt_s);
+    float y_c = in->t_pt100_c;
+    if (p->middle_of_three && g.sample_valid) {
+        const float b = l->started ? l->last_y[0] : y_c, c = l->started ? l->last_y[1] : y_c;
+        l->last_y[1] = b;
+        l->last_y[0] = in->t_pt100_c;
+        y_c = fmaxf(fminf(y_c, b), fminf(fmaxf(y_c, b), c));
+    }
     csw_output_t cso = {0};
     float t_hat;
     if (g.sample_valid) {
-        csw_step(&l->csw, &l->est, in->t_pt100_c, in->t_rim_c, in->power_applied_w, cs_allow, cs_steady, &cso);
+        csw_step(&l->csw, &l->est, y_c, in->t_rim_c, in->power_applied_w, cs_allow, cs_steady, &cso);
         t_hat = cso.t_hat_c;
     } else {
         if (l->csw.win) {
@@ -128,7 +135,7 @@ void ptl_step(ptl_t *l, const ptl_input_t *in, ptl_output_t *out)
     out->xcheck_suspect = g.suspect;
     if (p->detector_enabled) {
         cc_output_t co;
-        cc_step(&l->cc, t_hat, in->t_pt100_c, in->power_applied_w, a, in->t_rim_c, &co);
+        cc_step(&l->cc, t_hat, y_c, in->power_applied_w, a, in->t_rim_c, &co);
         if (co.reset_integrator) {
             prp_reset_integrator(&l->pid);
         }

@@ -37,6 +37,7 @@ bool read_stage_power(pan_stage_power_t *out)
     /* About 12 half cycles close per 100 ms control period; none means the estimate is stale. */
     out->valid = platform_stage_power(t.have_half, t.halves_ok, &s_halves, t.last_half.est.tank_rms_a,
                                       t.last_half.est.p_inv_w, &out->p_inv_w);
+    if (t.wall_state == WALL_OK) out->wall_w = t.wall_a * t.last_half.line_rms_v * PAN_WALL_PART;
 #endif
     return out->valid;
 }

@@ -44,21 +44,27 @@ assert "TEMPER_POWER_F_MAX_HZ=60000" in B.settings("cook", {**B.load(), "f_max_h
 assert "TEMPER_POWER_CALIBRATED=y" in cook and "TEMPER_BENCH_COOKER=y" in cook
 # s59: the wall sensor is always on; the coil limit starts at 17.5 A and rises only with a new release
 assert "TEMPER_POWER_WALL_SENSOR=y" in cook and "TEMPER_POWER_WALL_SENSOR=y" in B.settings("inhibited", {})
-assert "TEMPER_POWER_TANK_CEILING_DA=175" in cook and "TEMPER_POWER_WALL_GAIN_PPM=0" in cook
+assert "TEMPER_POWER_TANK_CEILING_DA=175" in cook and "TEMPER_POWER_WALL_TRIM_PPM=0" in cook
 assert not any("S59_RAISED" in s for s in cook + bench)                     # 13.5 A and 45 degrees until the second release
 good = dict(coil=110, sink=70, cap=80, cap_air=65, br1=100, other=90, under=40, wall=13.0)
 steps = {f"{a:g}": good for a in B.STEPS[:-1]}
-r2 = {**B.load(), "tank_a": 28.0, "wall_true_a": 12.5, "wall_raw_a": 12.25, "steps": steps, "reviewer_raised": "A", "reviewer_raised_firmware": B.firmware_id()}
+r2 = {**B.load(), "tank_a": 28.0, "wall_meter_a": 12.5, "wall_untrimmed_a": 12.25, "wall_drift": 1.004, "steps": steps, "reviewer_raised": "A", "reviewer_raised_firmware": B.firmware_id()}
 assert "TEMPER_POWER_S59_RAISED=y" in B.settings("cook", r2)
 refused(B.settings, "cook", {**r2, "steps": {k: v for k, v in steps.items() if k != "24"}})     # a step skipped
 refused(B.settings, "cook", {k: v for k, v in r2.items() if k != "reviewer_raised"})
-refused(B.settings, "cook", {**r2, "wall_true_a": 10.0, "wall_raw_a": 9.8})                     # trimmed below 12 A, and more has flowed since
+refused(B.settings, "cook", {**r2, "wall_meter_a": 10.0, "wall_untrimmed_a": 9.8})                     # trimmed below 12 A, and more has flowed since
 refused(B.settings, "cook", {**r2, "tank_a": 21.0})
-assert {"TEMPER_POWER_TANK_CEILING_DA=280", "TEMPER_POWER_WALL_GAIN_PPM=1020408"} <= set(B.settings("cook", r2))
+assert {"TEMPER_POWER_TANK_CEILING_DA=280", "TEMPER_POWER_WALL_TRIM_PPM=1020408"} <= set(B.settings("cook", r2))
 assert "TEMPER_POWER_TANK_CEILING_DA=175" in B.settings("bench", r2)       # bench sessions stay low
-refused(B.settings, "cook", {**r2, "wall_raw_a": 8.0})
-refused(B.settings, "cook", {k: v for k, v in r2.items() if k != "wall_raw_a"})
+refused(B.settings, "cook", {**r2, "wall_untrimmed_a": 8.0})
+refused(B.settings, "cook", {k: v for k, v in r2.items() if k != "wall_untrimmed_a"})
 refused(B.settings, "cook", {k: v for k, v in r2.items() if not k.startswith("wall")})  # over 17.5 A only on a checked sensor
+refused(B.settings, "cook", {k: v for k, v in r2.items() if k != "wall_drift"})                 # 15 A only after the cold and hot comparison
+# a trim from before the firmware undid the sensor's input filter is under the old names: it must count for nothing
+old = {**B.load(), "wall_true_a": 12.5, "wall_raw_a": 12.25}
+assert "TEMPER_POWER_WALL_TRIM_PPM=0" in B.settings("cook", old) and not any("WALL_GAIN" in x for x in B.settings("cook", r2))
+refused(B.settings, "cook", {**{k: v for k, v in r2.items() if not k.startswith("wall")}, "wall_true_a": 12.5, "wall_raw_a": 12.25})
+refused(B.put, "wall_true_a", "12.5")
 refused(B.put, "tank_a", "28.1")
 B.put("tank_a", "20")
 assert "reviewer_bench" in B.load() and "reviewer_mains" not in B.load()
@@ -69,12 +75,19 @@ refused(B.step, "17.5", {k: str(v) for k, v in {**good, "coil": 121}.items()})
 refused(B.step, "17.5", {k: str(v) for k, v in {**good, "cap": 90}.items()})      # over 20 above its air
 refused(B.step, "17.5", {k: str(v) for k, v in good.items() if k != "br1"})
 B.step("17.5", {k: str(v) for k, v in good.items()})
-B.put("wall_true_a", "10"); B.put("wall_raw_a", "9.8"); B.put("reviewer_raised", "A")
+B.put("wall_meter_a", "10"); B.put("wall_untrimmed_a", "9.8")
+refused(B.put, "reviewer_raised", "A")                             # no cold and hot comparison yet
+refused(B.put, "wall_drift", "1.011")                              # and one that fails is not recorded
+assert "wall_drift" not in B.load()
+B.put("wall_drift", "1.010"); B.put("reviewer_raised", "A")
 B.put("tank_a", "20")
 assert "reviewer_raised" in B.load() and "reviewer_mains" not in B.load()                    # each step still needs its own release
 B.put("reviewer_mains", "A")
 refused(B.settings, "cook", B.load())                              # that step passed 12 A on the wall: trim again
-B.put("wall_true_a", "12.5"); B.put("wall_raw_a", "12.25"); B.put("reviewer_mains", "A")
+B.put("wall_meter_a", "12.5"); B.put("wall_untrimmed_a", "12.25"); B.put("reviewer_mains", "A")
+assert "wall_drift" not in B.load()                                # it belonged to the trim before
+refused(B.settings, "cook", B.load())
+B.put("wall_drift", "0.998"); B.put("reviewer_mains", "A")
 assert "TEMPER_POWER_TANK_CEILING_DA=200" in B.settings("cook", B.load())
 B.put("tank_a", "17.5"); B.put("reviewer_mains", "A")
 B.put("vsw_delay_ns", "91")                                       # mains approval goes, bench approval stays

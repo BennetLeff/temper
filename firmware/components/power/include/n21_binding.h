@@ -85,8 +85,8 @@ typedef struct {
     uint32_t input_deadtime_ns;/* MCU input non-overlap, 200 ns (DECISIONS 2026-10-03 O07) */
     float max_power_w, inlet_target_a, auxiliary_reserve_w;
     bool wall_sensor;          /* s59's wall-current sensor is on J14 (n21_config_power_s59) */
-    float wall_outside_a;     /* current on the same cord that the sensor cannot see: the 15 V adapter, about 55 W, 0.52 A at 108 V */
-    float wall_gain_trim;      /* 0 => 1.0; bench: wall meter vs reading, one point */
+    float wall_outside_a;     /* current on the same cord that the sensor cannot see: the 15 V adapter: what it adds to the rms at up to 55 W from the wall */
+    float wall_gain_trim;      /* 0 => 1.0 and the untrimmed error; bench: wall meter vs reading, one point */
     input_limits_cfg_t limits; /* input_limits_native21(); est_error from the bench */
     n21_analog_cal_t analog;
     uint32_t vbus_error_bound_uv; /* measured 12 dB residual at ADC input, 0 = unknown */
@@ -155,7 +155,7 @@ typedef struct {
      * ADC clock it ran at, and is told the commanded bridge frequency for the next half's clock
      * choice (rms_shadow.h). The result goes into telemetry only; it never reaches a limit or trip. */
     bool (*shadow_half)(void *, uint32_t next_f_hz, float *rms_a, uint32_t *fs_hz);
-    /* Required with cfg.wall_sensor: hands over and clears the sum of the J14 samples since the last call. Called once
+    /* Required with cfg.wall_sensor: hands over and clears the sum (wall_sum_add) of the J14 samples since the last call. Called once
      * per line half in the acquisition context. */
     void (*wall_half)(void *, wall_sum_t *);
     void *ctx;

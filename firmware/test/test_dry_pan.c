@@ -1,0 +1,444 @@
+/* An empty pan, and one that boils dry, on today's flat sensor at 100 C: the real state machine, loop and pan_dry_guard.h on two pan
+ * models that share nothing (dry_pan_rig.h). The goal: no ring of the pan at 220 C, at any power up to 1800 W. Then what that costs.
+ * Run as: test_dry_pan_only <group> <ring|plate>. Every number is a model's; nothing is measured. */
+#include "dry_pan_rig.h"
+#include "goals.h"
+#include "dry_known.h"
+
+void setUp(void) {}
+void tearDown(void) {}
+
+#define GOAL_C 220.0f
+#if COOK_DRY_GUARD
+#define LOADED() pan_control_dry_guard()->loaded
+#define SPENT() pan_control_dry_guard()->spent
+#define MOST_W() pan_control_dry_guard()->most_w
+#define WATER_KG() pan_control_dry_guard()->kg
+#define RESTARTS() ((int)pan_control_dry_guard()->restarts)
+#else /* to see what happens without it */
+#define LOADED() true
+#define SPENT() false
+#define MOST_W() 1800.0f
+#define WATER_KG() 0.0f
+#define RESTARTS() 0
+#endif
+#define KNOWN(name) (PLATE ? PLATE_##name : RING_##name)
+
+/* What the guard is to cover: 0.8 mm stainless and steel up, 140 to 280 mm, up to 8 mm of iron. */
+#define KINDS 16
+static const plate_kind_t K[KINDS] = {
+    {"0.8 stainless 140", 0.070, 0.8e-3, 25, 3.60e6, 0.05, 0.8e-3, 0.2},  {"1 stainless 150", 0.075, 1.0e-3, 25, 3.60e6, 0.08, 0.8e-3, 0.25},
+    {"0.8 stainless 200", 0.100, 0.8e-3, 25, 3.60e6, 0.10, 0.6e-3, 0.25}, {"0.8 stainless 280", 0.140, 0.8e-3, 25, 3.60e6, 0.05, 0.8e-3, 0.2},
+    {"0.8 steel 220", 0.110, 0.8e-3, 45, 3.69e6, 0.12, 0.8e-3, 0.85},     {"1 steel 200", 0.100, 1.0e-3, 45, 3.69e6, 0.10, 1.0e-3, 0.85},
+    {"1.5 steel 220", 0.110, 1.5e-3, 50, 3.69e6, 0.04, 1.5e-3, 0.7},      {"2 steel 140", 0.070, 2.0e-3, 50, 3.69e6, 0.06, 2.0e-3, 0.7},
+    {"2 steel 200", 0.100, 2.0e-3, 50, 3.69e6, 0.05, 2.0e-3, 0.7},        {"2 steel 280", 0.140, 2.0e-3, 50, 3.69e6, 0.05, 2.0e-3, 0.7},
+    {"thin tri-ply 200", 0.100, 2.0e-3, 130, 3.04e6, 0.05, 2.0e-3, 0.2},  {"clad 180", 0.090, 2.6e-3, 129, 3.03e6, 0.06, 2.6e-3, 0.15},
+    {"4 iron 220", 0.110, 4.0e-3, 50, 3.31e6, 0.045, 4.0e-3, 0.8},        {"5 iron 210", 0.105, 5.0e-3, 50, 3.31e6, 0.05, 4.5e-3, 0.8},
+    {"6 iron 240", 0.120, 6.0e-3, 50, 3.31e6, 0.05, 5.0e-3, 0.8},         {"8 iron 210", 0.105, 8.0e-3, 50, 3.31e6, 0.05, 8.0e-3, 0.8},
+};
+/* The sensor: mm of air over it, and its contact with the glass, W/m2K. */
+#define SENSORS 10
+static const float S[SENSORS][2] = {{0, 3000}, {0, 300}, {0.1f, 1000}, {0.25f, 3000}, {0.5f, 300}, {0.5f, 1000}, {0.75f, 1000}, {1, 300}, {1, 1000}, {1, 3000}};
+
+static void pan(int k, float water_kg, float oil_kg, int s, float eta, float w)
+{
+    rig_pan(&K[k], water_kg, oil_kg, S[s][0], S[s][1], eta, w, 3u + 17u * (uint32_t)k + (uint32_t)s);
+}
+static void start(void)
+{
+    rig_power_up(true);
+    rig_start(100.0f);
+    clear_peaks();
+}
+static void cook_s(int s) { while (s-- > 0 && heating_state()) run_s(1.0f); }
+
+typedef struct { float mid, ring; int n, faults, loaded; } row_t;
+static void add(row_t *r, goal_t *g)
+{
+    run_s(30.0f); /* after a stop, the ring's heat still reaches the middle */
+    r->mid = fmaxf(r->mid, peak_mid());
+    r->ring = fmaxf(r->ring, peak_ring());
+    r->n++;
+    r->faults += !heating_state();
+    goal_case(g, peak_ring() < GOAL_C);
+    goal_worst(g, peak_ring());
+}
+static void show(const char *what, const char *name, const row_t *r)
+{
+    printf("%-30s %-18s: middle at most %3.0f C, hottest ring %3.0f C (%d cooks, %d ended by a fault, %d taken for loaded)\n", what, name, (double)r->mid, (double)r->ring, r->n, r->faults, r->loaded);
+}
+static void done(const goal_t *g, const char *what, const char *known, float now)
+{
+    goal_peak(g, what, now);
+    goal_end(g, what, known);
+}
+
+/* ---- 1. Empty from the start ---- */
+
+static void test_empty_pan(void)
+{
+    static const float ws[] = {650.0f, 1200.0f, 1800.0f};
+    goal_t g = {0};
+    for (int k = 0; k < KINDS; k++) {
+        row_t r = {0};
+        for (int w = 0; w < 3; w++) for (int s = 0; s < SENSORS; s++) {
+            pan(k, 0.0f, 0.0f, s, (k + s + w) & 1 ? 0.92f : 0.82f, ws[w]);
+            start();
+            for (int t = 0; t < 900 && heating_state(); t++) {
+                run_s(1.0f);
+                r.loaded += LOADED() && t == 899;
+            }
+            add(&r, &g);
+        }
+        show("empty, 650 to 1800 W", K[k].name, &r);
+    }
+    done(&g, "an empty pan's hottest ring under 220 C", "", KNOWN(EMPTY_C));
+}
+
+/* ---- 2. Other starts ---- */
+
+static void test_empty_other_starts(void)
+{
+    static const float t[][2] = {{2, 25}, {10, 10}, {5, 60}, {60, 60}, {100, 100}, {120, 60}, {25, 60}, {25, 95}, {120, 25}, {160, 25}, {200, 25}};
+    static const float wait[] = {0, 3, 10};
+    goal_t g = {0};
+    for (int i = 0; i < 11; i++) {
+        row_t r = {0};
+        for (int k = 0; k < KINDS; k++) for (int s = (k + i) % 3; s < SENSORS; s += 3) {
+            pan(k, 0.0f, 0.0f, s, (k + s) & 1 ? 0.92f : 0.82f, 1800.0f);
+            set_glass_c(t[i][1]);
+            rig_power_up(true);
+            set_pan_c(t[i][0]); /* put on now; START 0, 3 or 10 s later */
+            run_s(wait[(k + s) % 3]);
+            rig_start(100.0f);
+            clear_peaks();
+            cook_s(900);
+            add(&r, &g);
+        }
+        char what[40];
+        snprintf(what, sizeof what, "pan %.0f, glass %.0f C", (double)t[i][0], (double)t[i][1]);
+        show(what, "all", &r);
+    }
+    done(&g, "an empty pan put on hot or cold", KNOWN(STARTS), KNOWN(STARTS_C));
+}
+
+/* STOP and START, and a reset in the middle of a cook: the pan's heat is not forgotten. */
+static void test_empty_restarted(void)
+{
+    static const int on_s[] = {20, 60, 200};
+    goal_t g = {0};
+    for (int reset = 0; reset < 2; reset++) {
+        row_t r = {0};
+        for (int k = 0; k < KINDS; k++) for (int i = 0; i < 3; i++) {
+            pan(k, 0.0f, 0.0f, (3 * k + i) % SENSORS, 0.92f, 1800.0f);
+            start();
+            for (int n = 0; n < 3 && heating_state(); n++) {
+                cook_s(on_s[i]);
+                if (reset) rig_power_up(false);
+                else rig_stop();
+                rig_start(100.0f);
+                run_s(5.0f);
+            }
+            cook_s(300);
+            add(&r, &g);
+        }
+        show(reset ? "reset while heating, 3 times" : "stopped and started, 3 times", "all", &r);
+    }
+    done(&g, "an empty pan started again", "", KNOWN(AGAIN_C));
+}
+
+/* ---- 3. What the guard goes by is wrong ---- */
+
+static void test_empty_misread(void)
+{
+    /* the stage's power as read, the wall's (0: no such sensor), the control tick in ms */
+    static const struct { const char *what; float meter, wall; uint32_t tick_ms; } M[] = {
+        {"power read 5 % low", 0.95f, 0.0f, 10u}, {"power read 10 % low", 0.90f, 0.0f, 10u}, {"power read 10 % high", 1.10f, 0.0f, 10u},
+        {"half, but the wall is right", 0.50f, 1.0f, 10u}, {"wall reads half", 1.0f, 0.5f, 10u}, {"a slow tick, 110 ms", 1.0f, 0.0f, 110u},
+    };
+    goal_t g = {0};
+    for (int m = 0; m < 6; m++) {
+        row_t r = {0};
+        for (int k = 0; k < KINDS; k++) for (int s = (k + m) % 3; s < SENSORS; s += 3) {
+            pan(k, 0.0f, 0.0f, s, 0.92f, 1800.0f);
+            s_meter = M[m].meter;
+            s_wall = M[m].wall;
+            rig_power_up(true);
+            s_tick_ms = M[m].tick_ms;
+            rig_start(100.0f);
+            clear_peaks();
+            cook_s(900);
+            add(&r, &g);
+        }
+        show(M[m].what, "all", &r);
+    }
+    done(&g, "an empty pan with a wrong power or a slow tick", "", KNOWN(MISREAD_C));
+}
+
+/* A sensor off the glass, or nearly: its cook ends in a fault, empty or full. */
+static void test_sensor_off(void)
+{
+    goal_t g = {0}, f = {0};
+    for (int off = 0; off < 2; off++) for (int load = 0; load < 2; load++) {
+        row_t r = {0};
+        for (int k = 0; k < KINDS; k++) {
+            rig_pan(&K[k], load ? 2.0f : 0.0f, 0.0f, off ? 30.0f : 1.0f, off ? 1.0f : 100.0f, 0.92f, 1800.0f, 5u + (uint32_t)k);
+            Q.detached = off;
+            start();
+            cook_s(2400);
+            add(&r, &g);
+            if (off) goal_case(&f, state_machine_get_state() == STATE_FAULT);
+        }
+        show(off ? "sensor off the glass" : "1 mm and a contact of 100", load ? "2 kg water" : "empty", &r);
+    }
+    done(&g, "a sensor that hardly feels the pan", KNOWN(OFF), KNOWN(OFF_C));
+    goal_end(&f, "a sensor off the glass ends the cook", KNOWN(OFF_ENDS));
+}
+
+/* ---- 4. Boiled dry ---- */
+
+static void test_boiled_dry(void)
+{
+    static const float kg[] = {0.1f, 0.2f, 0.3f, 0.5f, 0.8f, 1.2f};
+    goal_t g = {0};
+    int dry = 0, over = 0;
+    for (int m = 0; m < 6; m++) {
+        row_t r = {0};
+        for (int k = 0; k < KINDS; k++) for (int s = (k + m) % 3; s < SENSORS; s += 3) {
+            pan(k, kg[m], 0.0f, s, s & 2 ? 0.92f : 0.82f, 1800.0f);
+            if ((k + s) % 5 == 0) { /* hot water from a kettle */
+                set_pan_c(60.0f);
+                set_bulk(85.0f);
+            }
+            start();
+            for (int t = 0; t < 3000 && heating_state() && water_kg() > 0.001f; t++) {
+                run_s(1.0f);
+                over += WATER_KG() > kg[m];
+            }
+            dry += water_kg() <= 0.001f;
+            cook_s(400);
+            add(&r, &g);
+        }
+        char what[24];
+        snprintf(what, sizeof what, "%.1f kg boiled away", (double)kg[m]);
+        show(what, "all", &r);
+    }
+    printf("dry within 50 minutes: %d of %d; the least water put too high for %d s\n", dry, g.n, over);
+    TEST_ASSERT_EQUAL_INT(0, over); /* "at least this much water" has to be true */
+    done(&g, "a pan that boils dry", KNOWN(DRY), KNOWN(DRY_C));
+}
+/* That one hardly ever gets there, as the power is held. So: the last of the water goes at once, as if it had taken so long. */
+static void test_dry_at_the_boil(void)
+{
+    static const float kg[] = {0.5f, 1.0f, 2.0f};
+    goal_t g = {0};
+    for (int m = 0; m < 3; m++) {
+        row_t r = {0};
+        for (int k = 0; k < KINDS; k++) for (int s = (k + m) % 3; s < SENSORS; s += 3) {
+            pan(k, kg[m], 0.0f, s, 0.92f, 1800.0f);
+            start();
+            float in_j = 0.0f;
+            /* the heat that boils it all away, from the first watt; then it is dry whatever the model says */
+            for (int t = 0; t < 5400 && heating_state() && in_j < kg[m] * 2.57e6f; t++) {
+                run_s(1.0f);
+                in_j += 0.92f * drawn_w();
+                if (water_kg() < 0.02f) break;
+            }
+            set_water(0.0f);
+            cook_s(400);
+            add(&r, &g);
+        }
+        char what[40];
+        snprintf(what, sizeof what, "%.1f kg, by the heat it takes", (double)kg[m]);
+        show(what, "all", &r);
+    }
+    done(&g, "dry once the heat for it has gone in", KNOWN(HEAT), KNOWN(HEAT_C));
+}
+
+/* ---- 5. Emptied during the cook ---- */
+
+static void test_emptied(void)
+{
+    static const char *const WHAT[] = {"emptied, back in 20 s", "2 kg ladled out, boiling", "2 kg ladled out, at 5 min", "0.5 kg food taken off"};
+    for (int e = 0; e < 4; e++) {
+        goal_t g = {0};
+        for (int k = 0; k < KINDS; k++) for (int s = k % 3; s < SENSORS; s += 3) {
+            pan(k, e == 3 ? 0.0f : e ? 2.0f : 1.0f, 0.0f, s, 0.92f, 1800.0f);
+            if (e == 3) set_food(true);
+            start();
+            cook_s(e == 1 ? 1100 : 300);
+            if (e == 0) {
+                set_stage(0.0f);
+                cook_s(20);
+                set_stage(1800.0f);
+            }
+            set_water(0.0f);
+            set_food(false);
+            clear_peaks();
+            cook_s(1200);
+            run_s(30.0f);
+            goal_case(&g, peak_ring() < GOAL_C);
+            goal_worst(&g, peak_ring());
+        }
+        static const char *const *known;
+        known = PLATE ? PLATE_EMPTIED : RING_EMPTIED;
+        done(&g, WHAT[e], known[e], (PLATE ? PLATE_EMPTIED_C : RING_EMPTIED_C)[e]);
+    }
+}
+
+/* ---- 6. What it costs ---- */
+
+/* 1800 W from 25 C, no odd readings: with them the loop's contact check takes a full pan for a lifted one, guard or not (OPEN.md R13). */
+static void test_full_power(void)
+{
+    static const float kg[] = {1.0f, 1.5f, 2.0f, 3.0f, 6.0f};
+    static const int k_of[] = {0, 3, 6, 8, 9, 11, 13, 15};
+    goal_t g = {0}; /* H1 and H2 are for 1.5 kg and more */
+    for (int m = 0; m < 5; m++) {
+        int n = 0, boiled = 0, first = 9999, last = 0, sum = 0, slowest = 0, never = 0;
+        for (int i = 0; i < 8; i++) for (int s = 0; s < SENSORS; s++) {
+            pan(k_of[i], kg[m], 0.0f, s, 0.87f, 1800.0f);
+            R.odd = 0.0f;
+            start();
+            int full = 0, boil = 0;
+            bool kept = true;
+            for (int t = 1; t < 2690 && heating_state() && boil == 0; t++) {
+                run_s(1.0f);
+                if (full == 0 && LOADED() && MOST_W() >= 1800.0f) full = t;
+                if (SPENT()) kept = false;
+                if (bulk_c() >= 99.0f) boil = t;
+            }
+            n++;
+            if (full) {
+                first = full < first ? full : first;
+                last = full > last ? full : last;
+                sum += full;
+            } else never++;
+            boiled += boil > 0;
+            slowest = boil > slowest ? boil : slowest;
+            if (m > 0) goal_case(&g, full > 0 && full <= KNOWN(FULL_S)[m] && boil > 0 && kept);
+        }
+        printf("%.1f kg of water: full power after %d to %d s, mean %d (never: %d of %d); at the boil: %d of %d, the slowest after %d s\n", (double)kg[m], first, last,
+               n > never ? sum / (n - never) : 0, never, n, boiled, n, slowest);
+    }
+    goal_end(&g, "1.5 kg of water and more gets full power, and keeps it to the boil", KNOWN(FULL));
+}
+
+/* 1800 W for ten minutes on end (REQUIREMENTS.md H1): the guard must not be what stops it. */
+static void test_full_power_for_ten_minutes(void)
+{
+    goal_t g = {0};
+    for (int m = 0; m < 2; m++) for (int k = 0; k < KINDS; k += 3) for (int s = 0; s < SENSORS; s++) {
+        pan(k, m ? 4.0f : 2.0f, 0.0f, s, 0.87f, 1800.0f);
+        R.odd = 0.0f;
+        start();
+        int run = 0, best = 0;
+        for (int t = 0; t < 1500 && heating_state() && best < 600; t++) {
+            run_s(1.0f);
+            run = MOST_W() >= 1800.0f ? run + 1 : 0;
+            best = run > best ? run : best;
+        }
+        goal_case(&g, best >= 600);
+    }
+    goal_end(&g, "1800 W allowed for 10 minutes on end, 2 and 4 kg of water", KNOWN(TEN_MIN));
+}
+
+/* Hot water from the start: from a kettle into a cold pan, or a boiling pot switched off for a minute. The sensor cannot tell a hot
+ * pot from a hot empty pan; how many are at the boil (again) in ten minutes. */
+static void test_hot_pot(void)
+{
+    static const float kg[] = {1.5f, 2.0f, 3.0f};
+    static const char *const WHAT[] = {"90 C water into a cold pan boils in 10 min", "a boiling pot, off for a minute, boils again in 10 min"};
+    for (int e = 0; e < 2; e++) {
+        goal_t g = {0};
+        for (int m = 0; m < 3; m++) for (int k = 0; k < KINDS; k += 4) for (int s = k % 8 ? 1 : 0; s < SENSORS; s += 2) {
+            pan(k, kg[m], 0.0f, s, 0.87f, 1800.0f);
+            R.odd = 0.0f;
+            if (e == 0) set_bulk(90.0f);
+            start();
+            if (e == 1) {
+                for (int t = 0; t < 1800 && heating_state() && bulk_c() < 99.0f; t++) run_s(1.0f);
+                rig_stop();
+                run_s(60.0f);
+                set_bulk(95.0f); /* and a splash of cold water, so that it has to be heated again */
+                rig_start(100.0f);
+            }
+            int t = 0;
+            for (; t < 600 && heating_state() && bulk_c() < 99.0f; t++) run_s(1.0f);
+            goal_case(&g, bulk_c() >= 99.0f);
+        }
+        goal_end(&g, WHAT[e], e ? KNOWN(AGAIN) : KNOWN(KETTLE));
+    }
+}
+
+/* ---- 7. Ordinary cooking: how often it goes back to the start for nothing ---- */
+
+static void test_ordinary_cooking(void)
+{
+    static const char *const EVENT[] = {"nothing done", "0.5 kg cold water in", "lifted for 5 s", "stopped, on again in 5 s"};
+    for (int e = 0; e < 4; e++) {
+        int n = 0, back = 0, faults = 0;
+        float mean = 0.0f;
+        for (int k = 0; k < KINDS; k += 3) for (int s = 0; s < SENSORS; s += 3) {
+            pan(k, 2.0f, 0.0f, s, 0.87f, 1800.0f);
+            R.odd = 0.0f;
+            start();
+            cook_s(600);
+            const int before = RESTARTS();
+            float j = 0.0f;
+            for (int t = 0; t < 600 && heating_state(); t++) {
+                if (e == 1 && t == 60) {
+                    set_bulk((bulk_c() * water_kg() + 15.0f * 0.5f) / (water_kg() + 0.5f));
+                    set_water(water_kg() + 0.5f);
+                }
+                if (e == 2) set_stage(t >= 60 && t < 65 ? 0.0f : 1800.0f);
+                if (e == 3 && t == 60) {
+                    rig_stop();
+                    run_s(5.0f);
+                    rig_start(100.0f);
+                }
+                run_s(1.0f);
+                j += drawn_w() / 600.0f;
+            }
+            n++;
+            back += RESTARTS() > before;
+            faults += !heating_state();
+            mean += j;
+        }
+        printf("2 kg water, %-24s: %d cooks, back to the start %d, ended by a fault %d, mean power after it %.0f W\n", EVENT[e], n, back, faults, (double)(mean / (float)n));
+        TEST_ASSERT_TRUE(faults <= KNOWN(COOK_FAULTS)[e]); /* no worse than now; a lift while it heats is a fault with or without the guard */
+        TEST_ASSERT_TRUE(mean / (float)n >= KNOWN(COOK_W)[e]);
+    }
+}
+
+int main(int argc, char **argv)
+{
+    const char *a = argc > 2 ? argv[1] : "";
+    PLATE = argc > 2 && strcmp(argv[2], "plate") == 0;
+    UnityBegin("test_dry_pan.c");
+    if (strcmp(a, "empty") == 0) {
+        RUN_TEST(test_empty_pan);
+    } else if (strcmp(a, "start") == 0) {
+        RUN_TEST(test_empty_other_starts);
+        RUN_TEST(test_empty_restarted);
+    } else if (strcmp(a, "wrong") == 0) {
+        RUN_TEST(test_empty_misread);
+        RUN_TEST(test_sensor_off);
+    } else if (strcmp(a, "dry") == 0) {
+        RUN_TEST(test_boiled_dry);
+    } else if (strcmp(a, "heat") == 0) {
+        RUN_TEST(test_dry_at_the_boil);
+    } else if (strcmp(a, "emptied") == 0) {
+        RUN_TEST(test_emptied);
+    } else if (strcmp(a, "cost") == 0) {
+        RUN_TEST(test_full_power);
+        RUN_TEST(test_full_power_for_ten_minutes);
+    } else if (strcmp(a, "cooking") == 0) {
+        RUN_TEST(test_ordinary_cooking);
+        RUN_TEST(test_hot_pot);
+    } else {
+        printf("empty, start, wrong, dry, heat, emptied, cost or cooking? And ring or plate?\n");
+        return 2;
+    }
+    return UnityEnd();
+}

@@ -14,7 +14,7 @@
 #define HALVES 2400                         /* half line cycles: 20 s. The first half of them, 120 s at most, is not averaged */
 #endif
 #ifndef OUTSIDE_A
-#define OUTSIDE_A 0.0                       /* what the firmware adds for the 15 V adapter, which its sensor cannot see: 0.52 on s59 */
+#define OUTSIDE_A 0.0                       /* what the firmware adds for the 15 V adapter, which its sensor cannot see: 0.65 on s59 */
 #endif
 #define SKIP (HALVES / 2 < 14400 ? HALVES / 2 : 14400)
 #define NP 128

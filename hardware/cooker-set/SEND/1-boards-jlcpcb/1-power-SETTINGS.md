@@ -8,7 +8,7 @@
 | Copper | **2 oz outer and 2 oz inner** |
 | Material | KB6164 TG135 |
 | Finish, colour | ENIG; green with white print; remove the order number |
-| Vias | epoxy filled and capped (877: 745 of 0.3 mm, 127 of 0.4, 5 of 0.5); the ten 0.8 mm ones tented |
+| Vias | epoxy filled and capped (937: 785 of 0.3 mm, 147 of 0.4, 5 of 0.5); the ten 0.8 mm ones tented |
 | Board remark | "Material KB-6164 core with KB-6064 prepreg throughout; please state the laminate on the shipment documents" |
 
 **Assembly remark, to paste:**

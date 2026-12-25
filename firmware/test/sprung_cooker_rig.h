@@ -15,6 +15,7 @@
 #include "ring_pan_sim.h"
 
 extern void mock_sm_reset(void);
+extern void mock_soak_nvs_put(uint32_t v);
 extern void mock_sm_advance_time(uint32_t ms);
 extern void mock_sm_set_pan_status(int status);
 extern uint32_t mock_sm_get_power_level(void);
@@ -30,6 +31,7 @@ static bool s_have;
 static float s_rim, s_stage_w;
 static ring_pan_t P;
 static uint32_t s_ms;
+static float s_meter = 1.0f; /* the stage's measured power, times this */
 
 bool rtd_service_latest_sample(rtd_sample_t *out)
 {
@@ -51,7 +53,7 @@ static bool rim_read_node(void *ctx, rim_atten_t atten, float *mv)
 static bool rim_read_rail(void *ctx, float *mv) { (void)ctx; *mv = 3300.0f; return true; }
 static const rim_ntc_hal_t s_rim_hal = {.read_node_mv = rim_read_node, .read_v3v3_mv = rim_read_rail, .ctx = NULL};
 const rim_ntc_hal_t *rim_ntc_board_hal(void) { return &s_rim_hal; }
-bool read_stage_power(pan_stage_power_t *out) { out->p_inv_w = s_stage_w; out->valid = true; return true; }
+bool read_stage_power(pan_stage_power_t *out) { out->p_inv_w = s_stage_w * s_meter; out->valid = true; return true; }
 
 static void reading(void)
 {
@@ -87,6 +89,7 @@ static void run_s(float s) { for (int n = (int)(s * 100.0f); n > 0; n--) tick();
 static void rig_power_up(void)
 {
     mock_sm_reset();
+    mock_soak_nvs_put(PSS_TOKEN_OFF_S); /* off for 15 minutes before */
     memset(&s_smp, 0, sizeof s_smp);
     s_ms = 0u;
     P.missed = 200.0f;

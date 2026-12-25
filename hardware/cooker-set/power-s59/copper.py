@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Current and heat in the power copper of a board, from its own pours. Two steps in one file:
   KiCad's python:  copper.py --dump BOARD OUT.json
-  python3 (numpy, scipy, matplotlib):  copper.py OUT.json
+  python3 (numpy, scipy, matplotlib):  copper.py OUT.json            the check, one h on both faces
+                                       copper.py --map OUT.json MAP.npz BOARD   heat and copper on its own cells, for ../enclosure/board.py's real air
 Each power net is solved as a resistive sheet on every layer (0.5 mm grid, vias as plated barrels, soldered leads tying the
 layers), then all the heat goes into one sheet cooled from both faces. Copper at 105 C resistance.
 Left out: heat from parts except the relay, its resistor and the fuse, the crowding of high-frequency current (AC_FACTOR stands in for it), contact resistance."""
@@ -11,7 +12,7 @@ WALL, COIL = 16.5, 29.4             # A rms: 15 A limit + 10 %; 28 A x 1.05 trip
 AIR, H = 50.0, 29.0                 # C, W/m2K on each face (../heat-1800, the design point)
 AC_FACTOR = 1.2                     # assumption: extra coil-frequency loss in 61 to 70 um copper (skin depth 0.3 mm), edge crowding
 LIMIT = 105.0                       # C, copper: 25 C under the 130 C laminate rating
-COIL_W, R152_W = 1.2, 1.1           # K1's coil and its resistor (circuit.txt)
+COIL_W, R152_W = 1.25, 0.9          # K1's coil and its resistor, warm: 25.2 V, coil 10 % low and at 90 C or more. The 1.1 W of circuit.txt is with a cold coil, for its first minutes
 CONTACT = 0.005                     # ohm, K1. Not printed. Its curve: 15 A warms the coil 12 K more, the coil's own 0.9 W 43 K, so 1 mohm if all the
                                     # contact's heat reached the coil, 3 if a third did. The maker allows 50 to 100 mohm new, measured at a small load
 FUSE_W = 2.75 * (16.5 / 25) ** 2    # Littelfuse prints 2.3 W for the 20 A and 2.75 W for the 30 A KLDR at full current; 25 A is not listed
@@ -44,7 +45,7 @@ def dump(board, out):
     json.dump(d, open(out, "w"))
 
 
-def solve(path):
+def solve(path, map_file=None, board_file=None):
     import numpy as np, scipy.sparse as sp
     from scipy.sparse.linalg import spsolve
     from matplotlib.path import Path as P
@@ -83,7 +84,7 @@ def solve(path):
     else: jobs += [("l_sw", WALL, pad_on("l_sw", "F1"), pad_on("l_sw", "K1")), ("l_f", WALL, pad_on("l_f", "K1"), pad_on("l_f", "L1")),
                    ("coil_feed", COIL, pad_on("coil_feed", "T1"), pad_on("coil_feed", *A7)), ("coil_out", COIL, pad_on("coil_out", *A7), pad_on("coil_out", "J2")),
                    ("coil_ret", COIL, pad_on("coil_ret", "J5"), pad_on("coil_ret", *B7)), ("sw_b", COIL, pad_on("sw_b", *B7), pad_on("sw_b", "Q5", "Q6"))]
-    heat = np.zeros((ny, nx)); rows = []
+    heat = np.zeros((ny, nx)); rows = []; share = {k: np.zeros((ny, nx)) for k in ("wall", "coil", "contact", "fuse", "fixed")}      # which current each watt follows
 
     def cells(n, thru):
         o = []
@@ -131,17 +132,22 @@ def solve(path):
         ac = AC_FACTOR if amps not in (WALL,) else 1.0
         pw = w * (v[a] - v[c]) ** 2 * ac
         node = np.bincount(a, pw / 2, N) + np.bincount(c, pw / 2, N)
-        where = np.argwhere(m); np.add.at(heat, (where[:, 1], where[:, 2]), node[:n])
+        where = np.argwhere(m); np.add.at(heat, (where[:, 1], where[:, 2]), node[:n]); np.add.at(share["wall" if amps == WALL else "coil"], (where[:, 1], where[:, 2]), node[:n])
         rows.append((net, amps, float(q @ v) / amps ** 2 * 1e3, float(pw.sum())))
     if not old:
-        for c, w in ((cells("K1.3", 1) + cells("K1.4", 1), WALL ** 2 * CONTACT), (cells("F1.1", 1) + cells("F1.2", 1), FUSE_W), (cells("R152.1", 1) + cells("R152.2", 1), R152_W)):
-            for k, j, i in c: heat[j, i] += w / len(c)
+        for c, w, s in ((cells("K1.3", 1) + cells("K1.4", 1), WALL ** 2 * CONTACT, "contact"), (cells("F1.1", 1) + cells("F1.2", 1), FUSE_W, "fuse"), (cells("R152.1", 1) + cells("R152.2", 1), R152_W, "fixed")):
+            for k, j, i in c: heat[j, i] += w / len(c); share[s][j, i] += w / len(c)
         c = [(j, i) for j in range(ny) for i in range(nx) if 226 < x0 + i * G < 253 and -34 < y0 + j * G < -3]
-        for j, i in c: heat[j, i] += COIL_W / len(c)
+        for j, i in c: heat[j, i] += COIL_W / len(c); share["fixed"][j, i] += COIL_W / len(c)
     kt = 390 * sum(any_cu[k] * T[k] for k in range(4)) + 0.4 * 1.5e-3
     board = np.zeros((ny, nx), bool)
     X, Y = np.meshgrid(x0 + (np.arange(nx) + .5) * G, y0 + (np.arange(ny) + .5) * G)
     board[:] = ~((Y < 0) & (X < 130)) if not old else ~((X > 0) & (Y > 140) & (X > 91))
+    if map_file:
+        import hashlib
+        np.savez_compressed(map_file, kt=kt.astype("f4"), board=board, grid=g, x0=x0, y0=y0, wall=WALL, coil=COIL, contact_ohm=CONTACT, limit=LIMIT,
+                            sha256=hashlib.sha256(open(board_file, "rb").read()).hexdigest(), **{"w_" + k: v.astype("f4") for k, v in share.items()})
+        return 0
     id_ = -np.ones((ny, nx), int); id_[board] = np.arange(board.sum()); N = int(board.sum()); I, J, W = [], [], []
     for sl in (((slice(None), slice(None, -1)), (slice(None), slice(1, None))), ((slice(None, -1), slice(None)), (slice(1, None), slice(None)))):
         a, c = id_[sl[0]], id_[sl[1]]; ok = (a >= 0) & (c >= 0); u, w = kt[sl[0]][ok], kt[sl[1]][ok]
@@ -162,4 +168,5 @@ def solve(path):
 
 
 if sys.argv[1] == "--dump": dump(sys.argv[2], sys.argv[3])
+elif sys.argv[1] == "--map": solve(sys.argv[2], sys.argv[3], sys.argv[4])
 else: sys.exit(int(solve(sys.argv[1])))

@@ -68,6 +68,7 @@ typedef struct {
     double wall_scale, wall_idle_mv, wall_max, wall_settle_s;
     bool wall_none;
     wall_sum_t wall;
+    wall_unfilter_t wall_unfilter;
 } fake_t;
 static fake_t F;
 static n21_binding_t B;
@@ -302,8 +303,8 @@ static void wall_sample(void)
     if (F.wall_none) return;
     double idle = F.wall_idle_mv;
     if (F.wall_settle_s > 0) idle -= 1468 * exp(-(double)(F.now - 1000000) * 1e-6 / F.wall_settle_s); /* its 20 uF charge */
-    double mv = idle + F.wall_scale * 45.0 * a * sqrt(2) * sin(6.283185307179586 * 60e-6 * (double)(F.now - 1003000));
-    wall_sum_add(&F.wall, (float)fmin(fmax(mv, 0), 3100));
+    double mv = idle + F.wall_scale * 45.0 * a * sqrt(2) * sin(6.283185307179586 * 60e-6 * (double)(F.now - 1003000) - 0.394); /* the input filter's lag */
+    wall_sum_add(&F.wall, &F.wall_unfilter, (float)fmin(fmax(mv, 0), 3100));
 }
 static void f_wall(void *c, wall_sum_t *s)
 {
@@ -346,6 +347,7 @@ static void fake_reset(bool with_gate)
     F.bias_rise_us = 530;
     F.wall_scale = 1;
     F.wall_idle_mv = 1540;
+    F.wall_unfilter.fs_hz = 8000; /* run_ms steps 125 us */
 }
 static n21_hw_ops_t ops(void)
 {
@@ -2315,6 +2317,8 @@ static void test_s59_starts_with_the_old_limits(void)
     n21_telemetry_t t;
     n21_telemetry(&B, &t);
     assert(F.gate && t.fault == N21_FAULT_NONE && F.wall_max < 13.6 && t.last_half.est.tank_rms_a < 17.6);
+    /* Never compared with a meter: it counts as 3 % wrong, not as 2 %. */
+    assert(NEAR(t.last_half.est.inlet_bound_a, (t.wall_a + 0.65) * 1.03, 0.005));
     /* Raised limits need a sensor that was compared with a meter. */
     n21_config_s59_raised(&c);
     assert(c.inlet_target_a == 15.0f && c.limits.tank_limit_a == 28.0f && c.freq.zvs_lag_deg == 30.0f);
@@ -2380,8 +2384,8 @@ static void test_s59_holds_15_a(void)
     /* The 15 V adapter is on the same cord but not through the sensor. H1 counts both: 1710 W, and 15.0 A held. */
     double cord = truth + ADAPTER_W / 120;
     printf("s59 held at the wall: %.2f A on the board, %.2f A on the cord\n", truth, cord);
-    assert(NEAR(read, truth, 0.15) && cord > 14.25 && s59_cfg().wall_outside_a == 0.52f);
-    assert(NEAR(t.last_half.est.inlet_bound_a, (t.wall_a + 0.52) * 1.02, 0.02) && F.wall_max < 15.3 - 0.52);
+    assert(NEAR(read, truth, 0.15) && cord > 14.25 && s59_cfg().wall_outside_a == 0.65f);
+    assert(NEAR(t.last_half.est.inlet_bound_a, (t.wall_a + 0.65) * 1.02, 0.02) && F.wall_max < 15.3 - 0.65);
     assert(t.last_half.est.tank_rms_a < 28);
     tests++;
 }

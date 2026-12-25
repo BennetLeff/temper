@@ -293,13 +293,14 @@ def lane_rail():
 
 
 def dam():
-    """Keeps the board's air and the heatsink's apart: under the heatsink's edge, round its rear end and along the board's left side. Its lip reaches 1.2 under the board, 0.6 below it, and closes the lane; the pins start at 1.97."""
+    """Keeps the board's air and the heatsink's apart: under the heatsink's edge, round its rear end and along the board's left side. Its lip reaches 1.2 under the board, 0.6 below it, and closes the lane; the pins start at 1.97.
+    The window in its rear wall is for the spanner on the heatsink's inner rear foot, both nuts; tape over it afterwards."""
     low = wallpath([(-27, 19.3), (-11.5, -2.8), (125.8, -2.8)], 1.6, 0, 13.8)
     s = [low, B(-9.5, 125, -2.4, 1.2, 7.8, 9.4), B(125, 126.6, -38.6, -1.4, 0, 61.5), B(125, 203.8, -38.6, -37.2, 0, 61.5)]
     for x, y, who in D.FLOOR:
         if who == "dam":
             s.append(B(x - 5, x + 5, min(y, -38) - 5 if y < -20 else y - 5, -2.8 if y > -20 else -37.9, 0, 8))
-    return fuse(s).cut(*[C(x, y, -1, 7, 1.25) for x, y, who in D.FLOOR if who == "dam"])      # tapped M3: no brass this near the live board
+    return fuse(s).cut(*[C(x, y, -1, 7, 1.25) for x, y, who in D.FLOOR if who == "dam"], B(124, 128, -35, -5, 12.5, 26.5))      # tapped M3: no brass this near the live board
 
 
 CB = F["BOX"]["controller"]                         # the board's edges: x -25..181, y 207..283

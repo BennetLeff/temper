@@ -77,7 +77,7 @@ The reference pan (cast iron, 220 mm flat base), the 5 % and the 10 minutes were
 - **Published:** 500 random draws round five pan types from vendor data, each with a base of 180 and 220 mm. H1's 98 % is 49 of 50 draws round one pan, cast iron at 220 mm.
 - **Simulated:** 24 field solutions of this coil, each with 9 combinations of coil and capacitor tolerance. H2 is 98 % here and 99 % on the published set.
 
-**H1 asks for ten minutes; this script averages the last 10 of 20 seconds.** Run for ten minutes with 55 W for the adapter it gives 1747 W in the middle, still 49 of 50, at most 14.62 A on the cord (`tank/ten_minutes.txt`; an outside reviewer got the same). The pan does not warm up in this model.
+**H1 asks for ten minutes; this script averages the last 10 of 20 seconds.** Run for ten minutes with 55 W for the adapter it gives 1732 W in the middle, still 49 of 50, at most 14.50 A on the cord (`tank/ten_minutes.txt`; 1747 W before 2026-12-24, when the allowance for the adapter went from 0.52 to 0.65 A). The pan does not warm up in this model.
 
 The two sets disagree by up to a factor of two and neither was measured. The shares are of these draws, not probabilities about real pans.
 
@@ -88,7 +88,7 @@ Each half line cycle the firmware takes the coil current, bus voltage, the lag b
 | Limit | Value | Note |
 |---|---|---|
 | Lag (stay above resonance) | 30 degrees on s59 | **was 45; relaxed for H2.** Also 1.05 x the fitted resonance; a hard stop at 5 degrees underneath |
-| Wall current | regulates at 15 A incl. 0.52 A assumed for the adapter; trips at 16.5. First image: 13.5 and 15 | **was 13.5 and 15; relaxed for H1** |
+| Wall current | regulates at 15 A true rms incl. 0.65 A calculated for the adapter at up to 55 W (`tank/wall_wave.txt`); trips at 16.5. First image: 13.5 and 15 | **was 13.5 and 15; relaxed for H1** |
 | Coil current | 28 A, trip 29.4 A rms | **was 24; relaxed for H1** |
 | No pan proven | 17.5 A at most, then stop | empty coil is recognised; **aluminium or copper is not, and draws 150 to 210 A at START, over 600 at the worst tolerances, if no hardware trip stops it** (`tank/start_peak.txt`) |
 
@@ -105,7 +105,7 @@ Those three relaxations have a switch of their own, `TEMPER_POWER_S59_RAISED`, w
 | BIAS_GOOD, rail monitors, watchdog input | supplies, hung processor | | yes; all gate the PERMIT signal |
 | Firmware | peak and rms current, wall current, lag, stale or implausible sensors | section 4 | no |
 | Temperatures | pan 130 C **as read, so a pan can be far hotter: an empty one reached 193 C in the model**; coil 105 or 130, heatsink 77 C as read | | no |
-| Fans | speeds of both | 55 % of the ordered speed, for 5 s | no |
+| Fans | speeds of both | 80 % of the speed they can have reached, or over 12600 rpm (a loose lead), for 5.5 s | no |
 | Thermal cutoffs in series on J3, with 82 ohm so that the thermostats switch 2.5 A at most (rated 1.8 A inductive; **no rating for a capacitor load**) | heatsink 85 C, BR1 110 C (one-shot), coil air 90 C | **they remove only the 24 V: gates stop and K1 opens, but the board stays on the mains** | yes |
 | F1 | wiring | 25 A | yes |
 
@@ -129,20 +129,23 @@ Cooling at a 35 C kitchen, fans taken at 70 % of a straight line between two cat
 
 | Part | Fan | Result | Limit |
 |---|---|---|---|
-| Coil, 143 W (needs a wound coil of 115 mohm or less at 40 kHz, cold) | right, 111 jets of 3 mm | 100 C at 95 % speed; 127 if the jets are 40 % weaker, at full speed | 130 |
-| Board | right, with a fast lane under the transistors' copper | 6 C to spare at its tightest spot (`heat-1800/lane.txt`) | 0 |
-| Heatsink | left, along the fins | 0.32 C/W | 0.44 |
+| Coil, 143 W (needs a wound coil of 115 mohm or less at 40 kHz, cold) | right, 111 jets of 3 mm | 98 C; 127 if the jets are 40 % weaker | 130 |
+| Board, s59's own copper | right, with a fast lane under the transistors' copper; relay K1 sits where the air under the board leaves | 90 C at 15 and 28 A, 98 at 16.5 and 29.4 A; 103 at most from idle to 28 A in a 40 C kitchen with fans as slow as the firmware accepts (`enclosure/board.txt`). Takes K1's contact as 5 mohm, a guess: at 10 it is 104. **If only half the calculated air reaches K1: 110.** That flow is solved without inertia, so it is the weakest figure here | 105; laminate 130 |
+| Board, with the transistors' leads | the same | 8 C to spare, **on the older stage 55 board** (`heat-1800/lane.txt`) | 0 |
+| Heatsink | left, along the fins | 0.33 C/W | 0.44 |
 
 Two San Ace 9GA0812P1G61, 80 x 38 mm, in place of five fans since 2026-12-24.
 
-**With several things wrong at once** (`enclosure/corners.txt`; the ranges are guesses): the coil and the transistors survive any single fault at 35 C. **The board does not:** fans a fifth weaker than assumed put it 1 C over its 130 C, 10 % more heat puts it 0.4 over. In a 25 C kitchen with everything else bad the coil reaches 148 C and the board is 6 C over; at 40 C, 163, the transistors 139, and the board 21 over. Of 400 mixed draws 91 % stay inside all limits; the rest fail at the board. An earlier version of this page said 100 %: a review on 2026-12-24 found its air sums did not match the drawn parts.
+**With several things wrong at once** (`enclosure/corners.txt`; the ranges are guesses): the coil and the transistors survive any single fault at 35 C. **The board does not:** fans a fifth weaker than assumed put it 1 C over its 130 C, 10 % more heat puts it 0.4 over (the older board's model; s59's copper alone stays under 105 in both; **half the air at K1 puts it at 110**). In a 25 C kitchen with everything else bad the coil reaches 148 C, the board is 6 C over and s59's copper at 128; at 40 C, 163, the transistors 139, the board 21 over and the copper 143. Of 400 mixed draws 91 % stay inside all limits; the rest fail at the board. **The board figure given before the third review of 2026-12-24 came from the older board only:** on s59 itself, K1 would have passed 105 C. Its copper was widened for that.
 The coil's and the heatsink's sensors stop heating before that. **The board has no temperature sensor:** weak air there is only seen by the thermocouples of `MAINS-S57.md` part 3, or by a fan's speed.
 
-Evidence: `enclosure/README.md`, `sink.txt`, `stack_field.txt`, `heat-1800/result.txt`. `enclosure/box.py` builds every part in 3D and checks overlaps, lift-off and print size; it cannot see wires, glue or warping. The spill protection has no rating. Noise, by rule: the two fans together about 62 dBA at 28 A, 54 at 20 A, 48 at half speed, 40 at idle; 63 at full, which is also how they run from switch-on to the first START.
+Evidence: `enclosure/README.md`, `sink.txt`, `stack_field.txt`, `heat-1800/result.txt`. `enclosure/box.py` builds every part in 3D and checks overlaps, lift-off and print size; it cannot see wires, glue or warping. The spill protection has no rating. Noise, by rule: the two fans together about 63 dBA at 28 A or 15 A from the wall (full speed, also from switch-on to the first START), 55 at 20 A, 48 at half speed, 40 at idle.
 
 ## 7. Sensing the pan
 
 **First build: flat sensor.** A Pt100 pressed under solid glass. It reads 12 to 46 C low and lags 18 s or more [calc], so the highest **setting** is 100 C and heating stops at a **reading** of 130. **Neither is the pan's highest temperature:** in the model an empty pan reaches 193 C.
+
+**Empty-pan guard, flat sensor only (`firmware/components/control/pan_dry_guard.h`, 2026-12-24).** Every cook starts as if the pan were empty; full power comes once the reading shows a load, 3 to 9 minutes from cold with 1.5 kg or more [model]. It holds the hottest ring under 220 C in most covered cases. **It does not see** water ladled out while heating (up to 1116 C) or a sensor off the glass (1210 C), and a pot that starts over about 45 C gets about 100 W, so H1 is not met for it. Misses and limits: `OPEN.md` R13.
 
 **Next: C1, the sprung sensor** (`sensor-c1/README.md`). A silicon nitride disc 8 mm across with a Pt100 under it stands 0.6 mm proud through an 18 mm hole and touches the pan. It mounts in the same jet plate. To fit it, the glass is cut free and replaced by a drilled one, and the dish, foam and flat sensor come out.
 
@@ -160,7 +163,7 @@ These are the pan's middle in a model made by the same author as the controller.
 
 **Raising the limit is locked.** The firmware has the setting (`TEMPER_BENCH_SPRUNG_MAX_C`, 0 by default) but `bringup.py` cannot write it. An independent review ran it with faults: with the flat sensor fitted by mistake, or C1's reading frozen, an empty pan passed 390 C with no timely stop, and water set above its boiling point ended in a latched fault. `PARITY.md`, Q5 lists what must be solved.
 
-**What stops C1 today:** its software, above; its seal needs far more force than its spring gives; no glue chosen for disc to post at 260 C; the chip's glue (Resbond 920) is rated but brittle and not heat-cycled; no confirmed source of drilled glass-ceramic; no part quoted. Replacing C1 means cutting the glass free.
+**What stops C1 today:** its software, above; its seal needs far more force than its spring gives (a cast seal is proposed, not drawn); the glue for disc to post, RTV106, has no margin at 260 C and is untried; the chip's glue (Resbond 920) is rated but brittle and not heat-cycled; no confirmed source of drilled glass-ceramic; no part quoted. Replacing C1 means cutting the glass free.
 
 ## 8. From parts to cooking
 
@@ -172,7 +175,7 @@ These are the pan's middle in a model made by the same author as the controller.
 
 ## 9. Against the Control Freak
 
-Full table in `PARITY.md`. On paper near or equal: power, size (17 mm wider, 71 less deep, 12 taller), timer, stored settings, probe control, 1 C steps. **Not equal:** temperature range until C1 is made; noise; spill rating (theirs is IPX3); screen; proof of any kind. The food probe is not chosen. A pan that needs over 45 minutes to heat ends in a fault.
+Full table in `PARITY.md`. On paper near or equal: power, size (17 mm wider, 71 less deep, 12 taller), timer, stored settings, probe control, 1 C steps. **Not equal:** temperature range until C1 is made; noise; spill rating (theirs is IPX3); screen; proof of any kind. The food probe is chosen, not priced. A pan that needs over 45 minutes to heat ends in a fault.
 
 Theirs, from the [CMC850 sheet](https://savagebros.com/wp-content/uploads/2024/10/Breville-ControlFreak-CMC850_USA.pdf): 100 to 1800 W, 30 to 250 C, 350 x 470 x 110 mm.
 

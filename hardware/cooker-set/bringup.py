@@ -46,14 +46,18 @@ COOK_BY = {
     "reviewer_mains": "the reviewer's name, once they release limited mains",
 }
 EXTRA = {"f_max_hz": "F1, bench image only: start frequency if the resonance map asks for another than 50000, Hz"}
+WALL_DRIFT_MAX = 1.010      # of the firmware's 2 %; the rest is for other pans' waveforms and the transformer (tank/wall_wave.txt part 4)
 COOK_EXTRA = {
-    "wall_true_a": "cook image: wall current on a wall meter at 5 A or more", "wall_raw_a": "cook image: the `before trim` amps the board printed then, never the first figure: that one already holds the last trim",
+    # wall_true_a and wall_raw_a until 2026-12-24, when the firmware began to undo the sensor's input filter: a pair from before is no trim for it
+    "wall_meter_a": "cook image: wall current on a true-rms wall meter plus its stated error, at 5 A or more",
+    "wall_untrimmed_a": "cook image: the `before trim` amps the board printed then, never the first figure: that one already holds the last trim",
+    "wall_drift": f"cook image: the highest of (meter plus its error) / (the board's trimmed amps), cold to hot, MAINS-S57.md part 3 item 1: {WALL_DRIFT_MAX:.3f} or less, or no 15 A",
     "tank_a": "cook image: coil limit, amps: 17.5, then 20, 22, 24, 26, 28, each after `step` for the one before and a new reviewer_mains",
     "reviewer_raised": "the reviewer's name, once they release 15 A from the wall, 30 degrees of lag and over 17.5 A in the coil (MAINS-S57.md, row 7)",
 }
 RANGE = {"coil_max_c": (80, 130), "ct_zero_mv": (1550, 1750), "meter_error_v": (0.001, 5), "trips_ok": (1, 1), "f_max_hz": (35000, 60000), "mains_bound_uv": (1, MAX_BOUND_UV), "trip_test_a": (180, 400),
          "vsw_delay_ns": (0, 2000), "ct_zc_delay_ns": (-2000, 2000), "ct_zc_inverted": (0, 1),
-         "wall_true_a": (5, 16), "wall_raw_a": (4, 18), "tank_a": (10, 28), "rms_true_a": (5, 30), "rms_read_a": (5, 30)}
+         "wall_meter_a": (5, 16), "wall_untrimmed_a": (4, 18), "wall_drift": (0.97, WALL_DRIFT_MAX), "tank_a": (10, 28), "rms_true_a": (5, 30), "rms_read_a": (5, 30)}
 for p in POINTS:
     RANGE[f"v{p}_meter"] = (p - 5, p + 5)
     RANGE[f"v{p}_mv"] = (ZERO_MV + MV_PER_V * p - 100, ZERO_MV + MV_PER_V * p + 100)
@@ -131,15 +135,17 @@ def settings(image, r):
               f"TEMPER_POWER_VBUS_GAIN_PPM={gain}", f"TEMPER_POWER_VBUS_ERROR_BOUND_UV={bound}",
               "TEMPER_POWER_VBUS_TRIPS_VERIFIED=y", "TEMPER_POWER_CT_ZC_INVERTED=" + ("y" if r["ct_zc_inverted"] else "n"), "TEMPER_POWER_F_MAX_HZ=" + ("60000" if image == "cook" else str(int(r.get("f_max_hz", 50000))))]   # cook: every tank check starts at 60 kHz; from 50, 5 to 22 % of pans trip at 17.5 A (tank/noise_check.txt)
     if image == "cook":
-        pair = [r.get("wall_true_a"), r.get("wall_raw_a")]
+        pair = [r.get("wall_meter_a"), r.get("wall_untrimmed_a")]
         if (None in pair) != (pair == [None, None]):
-            stop("the wall sensor needs both wall_true_a and wall_raw_a")
+            stop("the wall sensor needs both wall_meter_a and wall_untrimmed_a")
         done = r.get("steps", {})
         if amps > STEPS[0]:
             if amps not in STEPS:
                 stop("tank_a goes up in steps: " + ", ".join(f"{a:g}" for a in STEPS))
             if None in pair:
                 stop("check the wall sensor against a wall meter before a coil limit over 17.5 A")
+            if not RANGE["wall_drift"][0] <= r.get("wall_drift", 0) <= WALL_DRIFT_MAX:
+                stop("over 17.5 A allows 15 A from the wall: compare the wall sensor cold and hot first, `set wall_drift` (MAINS-S57.md part 3 item 1)")
             if r.get("reviewer_raised_firmware") != firmware_id() or "reviewer_raised" not in r:
                 stop("over 17.5 A needs reviewer_raised, for this firmware")
             left = [f"{a:g}" for a in STEPS if a < amps and f"{a:g}" not in done]
@@ -151,7 +157,7 @@ def settings(image, r):
         wall = 0 if None in pair else round(1e6 * pair[0] / pair[1])
         if wall and not 900000 <= wall <= 1100000:
             stop("the wall sensor is more than 10 % off")
-        lines += [f"TEMPER_POWER_WALL_GAIN_PPM={wall}", "TEMPER_POWER_CALIBRATED=y", f"TEMPER_POWER_VSW_DELAY_NS={int(r['vsw_delay_ns'])}",
+        lines += [f"TEMPER_POWER_WALL_TRIM_PPM={wall}", "TEMPER_POWER_CALIBRATED=y", f"TEMPER_POWER_VSW_DELAY_NS={int(r['vsw_delay_ns'])}",
                   f"TEMPER_POWER_CT_ZC_DELAY_NS={int(r['ct_zc_delay_ns'])}"]
     return lines
 
@@ -290,6 +296,8 @@ def put(name, value):
         except ValueError:
             stop("that is not a number")
         lo, hi = RANGE[name]
+        if name == "wall_drift" and value > hi:
+            stop(f"the wall sensor reads {100 * (value - 1):.1f} % low at one temperature; {100 * (hi - 1):.1f} is the most. No 15 A with this board: see OPEN.md H20")
         if not lo <= value <= hi:
             stop(f"{name} must be {lo:g} to {hi:g}; read it again")
         if name in WHOLE and value != int(value):
@@ -297,13 +305,15 @@ def put(name, value):
         for n in ("reviewer_mains",) if name in {**COOK_BY, **COOK_EXTRA} else ("reviewer_bench",) if name in EXTRA else ("reviewer_bench", "reviewer_mains"):  # approved for those numbers only
             if r.pop(n, None):
                 print(f"{n} cleared: a reading changed")
+        if name in ("wall_meter_a", "wall_untrimmed_a") and r.pop("wall_drift", None):
+            print("wall_drift cleared: it belonged to the trim before")
         if name not in COOK_EXTRA and name not in EXTRA and r.pop("reviewer_raised", None):
             print("reviewer_raised cleared: a reading changed")
     else:
         if not value.strip():
             stop("the reviewer's name is empty")
-        if name == "reviewer_raised" and not ({"wall_true_a", "wall_raw_a"} <= set(r) and "17.5" in r.get("steps", {})):
-            stop("that release needs MAINS-S57.md part 2's readings first: the wall meter pair and `step 17.5`")
+        if name == "reviewer_raised" and not ({"wall_meter_a", "wall_untrimmed_a", "wall_drift"} <= set(r) and "17.5" in r.get("steps", {})):
+            stop("that release needs MAINS-S57.md part 2's readings first: the wall meter pair and `step 17.5`, and part 3 item 1's wall_drift")
         r[name + "_firmware"] = firmware_id()
     r[name] = value
     save(r)

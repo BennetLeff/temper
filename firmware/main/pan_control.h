@@ -50,6 +50,9 @@
 #include <stdint.h>
 
 #include "../components/control/bench_cooker.h"
+#if COOK_DRY_GUARD
+#include "../components/control/pan_dry_guard.h"
+#endif
 #if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
 #include "../components/control/pan_heat_watch.h"
 #include "../components/control/pan_sensor_proof.h"
@@ -74,9 +77,11 @@ extern "C" {
  * I > P_cmd / cmd_v_min + 2.5 A is then exactly P > P_cmd + 250 W, and "no current" (0.5 A) is 50 W.
  */
 #define PAN_CONTROL_I_REF_V 100.0f
+#define PAN_WALL_PART 0.9f /* power factor and the stage's own losses */
 typedef struct {
     bool valid;     /**< a half line cycle closed since the last control period */
     float p_inv_w;
+    float wall_w;   /**< the same from the wall: volts x amps x PAN_WALL_PART; 0 or NaN without that sensor */
 } pan_stage_power_t;
 bool read_stage_power(pan_stage_power_t *out);
 
@@ -196,6 +201,10 @@ bool pan_control_rate_sample(float reading_c, uint32_t now_ms);
 /** R1: forget the rise history (state_machine_reset_temp_baseline). */
 void pan_control_rate_reset(void);
 
+#if COOK_DRY_GUARD
+/** The empty-pan guard (pan_dry_guard.h). Read-only diagnostics. */
+const pan_dry_guard_t *pan_control_dry_guard(void);
+#endif
 #if CONFIG_TEMPER_BENCH_PREHEAT_BY_PROGRESS
 /** Holds the power at 0 in the steps that follow, for the preheat test (preheat_progress.h). pan_control_begin() ends it. */
 void pan_control_hold_off(bool off);

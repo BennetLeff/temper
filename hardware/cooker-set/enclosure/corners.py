@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """Cooling with several things wrong at once. Uses air.py (coil, board) and sink.py (heatsink), as layout.py part 7 does.
-The fans run as the firmware runs them at full power: 95 %, and all out once the coil or the heatsink passes the level in WARM.
+The fans run as the firmware runs them at full power: all out. (WARM matters only if air.SPEED is lowered again.)
+Two looks at the board: `board` is C to spare in the older stage 55 model with every part's heat; `copper` the hottest copper of s59 itself, without the transistors' leads.
 The ranges are guesses, wide on purpose; the shares are of these draws, not chances for a real cooker. Nothing here is measured.
-Run: ~/.local/share/temper/cadenv/bin/python -B corners.py > corners.txt   (needs scipy; about 20 s)"""
+Run: ~/.local/share/temper/cadenv/bin/python -B corners.py > corners.txt   (needs scipy; about 30 s, six processes)"""
 import json, math, os, re, sys
 import numpy as np
-import air, sink
+import air, board as s59, sink
 HERE = os.path.dirname(os.path.abspath(__file__))
 F = json.load(open(os.path.join(HERE, "cut/frame.json")))
 #        name                         good, taken, bad
 RANGE = {"room": ("kitchen, C", 20, 35, 40), "back": ("warm air coming round again, C", 3, 5, 10), "fan": ("fans against a line between their two figures", 0.85, 0.7, 0.55),
-         "jets": ("jets, uneven flow", 1.1, 1.0, 0.6), "heat": ("heat of coil, board, heatsink", 0.85, 1.0, 1.1), "open": ("openings", 1.0, 1.0, 0.7)}
+         "jets": ("jets, uneven flow", 1.1, 1.0, 0.6), "heat": ("heat of coil, board, heatsink", 0.85, 1.0, 1.1), "open": ("openings", 1.0, 1.0, 0.7),
+         "k1": ("relay K1's contact, mohm", 3, 5, 8), "strip": ("air at relay K1 against the solved flow", 1.0, 1.0, 0.5)}
 TAKEN = {k: v[2] for k, v in RANGE.items()}
-LIMIT = {"coil": 130.0, "board": 0.0, "transistors": 125.0}
+LIMIT = {"coil": 130.0, "board": 0.0, "copper": 105.0, "transistors": 125.0}
 BOARD_W = 45.0                                          # as layout.py
 WARM = (115.0, 69.6)                                    # coil, and hottest face (the sensor reads 4.6 less): firmware box_fans.h is at full speed there. One signal drives both fans.
 # The coil's is 15 below its stop at 130, the highest that bringup.py sets, and only after calibration; at the first stop of 105 the fans are full from 90 and the coil runs cooler
@@ -50,28 +52,44 @@ def board(v):
     return -99.0 if m is None else m - (v["heat"] - 1) * (130 - warm - m)
 
 
+def copper(v):
+    """Hottest copper of s59, C (board.py). With the choke and K1's contact as drawn."""
+    s = speed(v)
+    return s59.peak(v["room"] + v["back"], right(v, s)[0], heat=v["heat"], mohm=v["k1"], strip=v["strip"])
+
+
 SINK = {}
 
 
-JOBS = {"coil": coil, "board": board, "transistors": transistors}
+JOBS = {"coil": coil, "board": board, "copper": copper, "transistors": transistors}
 ok = lambda n, x: x >= LIMIT[n] if n == "board" else x <= LIMIT[n]
-row = lambda name, v: print(f"  {name:62s} | " + " | ".join(f"{f(v):6.0f} C{' ' if ok(n, f(v)) else '!'}" if n != "board" else f"{f(v):6.1f}{' ' if ok(n, f(v)) else '!'} " for n, f in JOBS.items()))
-print("28 A in the coil without end. ! is past the limit. Board: C to spare at its tightest spot\n")
-print(f"  {'':62s} | coil 130 | board 0 | transistors 125")
-row("as designed", TAKEN)
-for k, (n, good, taken, bad) in RANGE.items():
-    if bad != taken:
-        row(f"only {n}: {bad} for {taken}", {**TAKEN, k: bad})
 cool = {**TAKEN, "room": 25}
-row("kitchen at 25, the rest as designed", cool)
-row("kitchen at 25, everything else bad", {k: 25 if k == "room" else v[3] for k, v in RANGE.items()})
-row("everything bad", {k: v[3] for k, v in RANGE.items()})
-rng = np.random.default_rng(7)
-draws = [{k: float(rng.triangular(*(lambda a: (a[0], min(max(v[2], a[0]), a[1]), a[1]))(sorted((v[1], v[3]))))) for k, v in RANGE.items()} for _ in range(400)]
-got = {n: np.array([f(v) for v in draws]) for n, f in JOBS.items()}
-good = {n: np.array([ok(n, x) for x in g]) for n, g in got.items()}
-print("\n400 draws between good and bad, most often near the design's value:")
-for n in JOBS:
-    g = np.sort(got[n]) if n != "board" else np.sort(got[n])[::-1]
-    print(f"  {n:12s} within its limit in {100 * good[n].mean():3.0f} %; middle {np.median(g):.4g}, worst twentieth {g[380]:.4g}")
-print(f"  all three    {100 * np.mean(np.logical_and.reduce(list(good.values()))):3.0f} %")
+ROWS = [("as designed", TAKEN)] + [(f"only {n}: {bad} for {taken}", {**TAKEN, k: bad}) for k, (n, good, taken, bad) in RANGE.items() if bad != taken] + [
+    ("kitchen at 25, the rest as designed", cool),
+    ("kitchen at 25, everything else bad", {k: 25 if k == "room" else v[3] for k, v in RANGE.items()}),
+    ("everything bad", {k: v[3] for k, v in RANGE.items()})]
+
+
+def one(nv):
+    return JOBS[nv[0]](nv[1])
+
+
+if __name__ == "__main__":
+    import multiprocessing
+    rng = np.random.default_rng(7)
+    draws = [{k: float(rng.triangular(*(lambda a: (a[0], min(max(v[2], a[0]), a[1]), a[1]))(sorted((v[1], v[3]))))) for k, v in RANGE.items()} for _ in range(400)]
+    todo = [v for _, v in ROWS] + draws
+    with multiprocessing.Pool(6) as p:
+        flat = p.map(one, [(n, v) for n in JOBS for v in todo], chunksize=10)
+    all_ = {n: flat[i * len(todo):(i + 1) * len(todo)] for i, n in enumerate(JOBS)}
+    print("28 A in the coil without end. ! is past the limit. Board: C to spare at its tightest spot\n")
+    print(f"  {'':62s} | coil 130 | board 0 | copper 105 | transistors 125")
+    for r, (name, _) in enumerate(ROWS):
+        print(f"  {name:62s} | " + " | ".join(f"{all_[n][r]:6.0f} C{' ' if ok(n, all_[n][r]) else '!'}" if n != "board" else f"{all_[n][r]:6.1f}{' ' if ok(n, all_[n][r]) else '!'} " for n in JOBS))
+    got = {n: np.array(all_[n][len(ROWS):]) for n in JOBS}
+    good = {n: np.array([ok(n, x) for x in g]) for n, g in got.items()}
+    print("\n400 draws between good and bad, most often near the design's value:")
+    for n in JOBS:
+        g = np.sort(got[n]) if n != "board" else np.sort(got[n])[::-1]
+        print(f"  {n:12s} within its limit in {100 * good[n].mean():3.0f} %; middle {np.median(g):.4g}, worst twentieth {g[380]:.4g}")
+    print(f"  all four     {100 * np.mean(np.logical_and.reduce(list(good.values()))):3.0f} %")

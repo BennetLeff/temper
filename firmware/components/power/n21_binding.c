@@ -48,7 +48,9 @@ bool n21_config_set_tank_ceiling(n21_config_t *c, float a)
 void n21_config_power_s59(n21_config_t *c)
 {
     c->wall_sensor = true;
-    c->wall_outside_a = 0.52f;
+    /* The 15 V adapter draws in pulses at the crest. 0.65 A is the most it adds to the cord's rms at up to 55 W from the wall, 108 to
+     * 132 V (tank/wall_wave.txt). NOT enough above that: 0.72 A at 62 W, 0.80 A at 69 W, its full 4 A. Measure it: OPEN.md H21. */
+    c->wall_outside_a = 0.65f;
     /* 125 Hz as the study (250 can move the wall current 7 %); fine steps and a 1 % band near a limit, because parking up to
      * 0.5 A under 15 A cost H1's 1710 W. */
     c->freq.step_down_hz = 125u;
@@ -247,7 +249,7 @@ static void wall_half(n21_binding_t *b, n21_half_result_t *r)
         float est = r->est.inlet_bound_a;
         if (st == WALL_OK) {
             bad = wall_disagrees(a, r->est.i_ps_a, l->aux_min_a, l->est_error, est);
-            r->est.inlet_bound_a = wall_bound(a + b->cfg.wall_outside_a, r->est.i_ps_a, l->aux_min_a, l->est_error);
+            r->est.inlet_bound_a = wall_bound(a + b->cfg.wall_outside_a, b->cfg.wall_gain_trim > 0, r->est.i_ps_a, l->aux_min_a, l->est_error);
         } else if (st == WALL_CLIPPED) {
             r->est.inlet_bound_a = fmaxf(est, WALL_CLIPPED_A); /* over the trip: the adapter stops on it */
         }

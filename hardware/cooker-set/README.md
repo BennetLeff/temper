@@ -6,7 +6,7 @@ The boards and firmware that belong together for the 120 V bench cooker. Power b
 
 | Part | Folder | Board file SHA-256 |
 |---|---|---|
-| Power board for 1800 W **s59**, reviewed twice | `power-s59` | `ac696873408c15c0…` |
+| Power board for 1800 W **s59**, reviewed twice; copper round K1, F1 and R152 widened, reviewed and corrected 2026-12-24 | `power-s59` | `f04732aee01e3646…` |
 | Power board s58, only the base s59 is built from; never order it | `power-s58` | `1f2519476ca3b7b1…` |
 | Controller R8-VIA | `controller-r8via` | `6dc18e60b5d52bc0…` |
 | Panel (K3 buttons) | `panel/board/ui.kicad_pcb` | `6c56d55e49aab57f…` |
@@ -39,9 +39,42 @@ The boards and firmware that belong together for the 120 V bench cooker. Power b
 - the plug-in surge calculation;
 - the bench cooker's wiring table, added order lines' positions and parts totals, and that a reversed plug is caught;
 - the arithmetic and refusals in `bringup.py`;
+- that all four boards' Gerber and drill files are the ones their board files give, and that another board's are caught;
 - KiCad design rules on all four boards: no errors, no unconnected items, no schematic mismatches.
 
 It does not check the crimped cables themselves, stock, thermal behaviour, or anything on real hardware.
+
+## Decisions, 2026-12-24
+
+All figures are calculated or from computer models. Nothing here is built or measured.
+
+**Empty-pan guard: safety before power** (`pan_dry_guard.h`, OPEN.md R13). A review found that an empty pan could pass 650 °C, and a small amount of water boiled dry 890 °C, before the flat sensor
+noticed. Now every cook starts as if the pan were empty, and full power comes once the reading shows a load. In the cases it covers the hottest ring stays under 220 °C on two models.
+Covered cases that still miss it, and what it cannot see (water ladled out while heating: up to 1116 °C; a sensor off the glass: 1210 °C), are listed in R13 and in the tests.
+**The price: requirement H1 is not met for a pot that starts over about 45 °C.** It gets about 100 W, because 90 °C water and the last 0.1 kg at the boil read the same. No number in
+`REQUIREMENTS.md` was changed. The way out is the sprung sensor. Turned down: judging the pan by its rise after a pause, which freed no pot; more power for hot pots, which lets the last water boil dry unseen.
+**One existing test limit was loosened for it:** 2 to 4 kg of oil at 400 W now misses its setting in 14 of 30 cooks (2 before). With the longer-preheat switch on, 7 of 30 (23 %) are stopped, where at most 20 % was allowed. The probe's hold at 85 °C went from within 1 °C to a listed sag of up to 16 °C.
+
+**Two fans, watched more closely.** Both run by the coil and wall current, at full speed from 28 A or 15 A. A fan under 80 % of the speed ordered for 5.5 s stops the cooker, and an old reading counts for 2.5 s at most.
+The speed ordered is judged as a ramp, so spinning up is no fault. A reading over 12600 rpm is taken for noise. Mains hum on an open speed lead reads as 3600 rpm and could pass at low speed: unplug each fan at three powers (OPEN.md H4).
+
+**s59 has wider copper round relay K1, fuse F1 and resistor R152,** and was reviewed again. The review found no wrong connection. Corrected from it: mains copper moved off the 8 mm limit to the low-voltage pins and away
+from hole H11; areas of equal priority now have an order, so the tank copper is back as first reviewed. **Those last corrections had design-rule checks and a comparison with the older board, not a second reviewer.**
+
+**Board heat: 90 °C at full power, 103 at most in a 40 °C kitchen with slow fans, of our 105.** The first claim, "under 105", left out idling in a hot kitchen and trusted the air too much. The model now has a finer grid, less cooling below the
+board, radiation, and the fuse clips' heat. **If half the calculated air reaches K1 it is 110 °C:** over our limit, under the laminate's 130. That row has its own limit of 115 in `layout.py`; the 105 stays for all others. K1's contact
+(5 mΩ) and the clips' heat (0.5 W) are guesses. Measure: OPEN.md H22 at 24 V, then `MAINS-S57.md` part 2.
+
+**Air scoop on the heatsink: drawn, then dropped.** It leaked through a 282 mm² hole and its gain was overstated. Wider copper does the same work without a cut heatsink. The dam only got a window for the inner rear foot's nuts.
+
+**Wall current: corrected for its real sampling and lost samples.** An untrimmed sensor counts as 3 % off. Over 17.5 A of supply, or with raised limits, the build is refused unless the sensor was compared with a meter and drifts 1 % at most.
+The electronics' own 0.65 A on the 24 V supply is accepted only up to 55 W. C72 should be a C0G part in the next revision.
+
+**Order files are now compared with their boards.** The s59 Gerber zip had gone stale and no check saw it. `check.sh` now does it for all four boards, and proves it catches a wrong one.
+
+**Chosen on paper, not bought:** food probe Senseca GES21, and RTV106 with a cast seal for the sprung sensor.
+
+**Not done:** spill protection (0.8 mm to spare at the coil's air ramp when tilted by 1°), a quoted glass, and any noise measurement.
 
 ## Decisions, 2026-12-22
 

@@ -97,6 +97,7 @@ typedef struct {
     n21_ct_snapshot_t ct;
 #if CONFIG_TEMPER_POWER_WALL_SENSOR
     wall_sum_t wall;               /* J14 samples since the last line zero, under adc_mux */
+    volatile uint32_t adc_lost;    /* frames the ADC driver threw away; written by its interrupt only */
 #endif
     /* Bench shadow RMS (CONFIG_TEMPER_POWER_SHADOW_RMS): ADC task accumulates, acquisition closes. */
     rms_shadow_t shadow;
@@ -417,15 +418,15 @@ static bool adc_configure(uint32_t fs_hz);
  * (rms_shadow_hold_fs). adc_continuous_config() needs the stream stopped, so this costs a restart;
  * the half that straddles it is discarded. If the new clock cannot be set, the as-built 80 kS/s is
  * restored; if the stream cannot restart, the ADC snapshot stays invalid and the binding fails safe. */
-static void shadow_apply_clock(void)
+static bool shadow_apply_clock(void) /* true: the stream was restarted */
 {
     uint32_t req;
     portENTER_CRITICAL(&hw.adc_mux);
     req = hw.shadow_fs_req;
     portEXIT_CRITICAL(&hw.adc_mux);
-    if (req == hw.shadow_fs_cur || req == 0) return;
-    uint32_t got = req;
+    if (req == hw.shadow_fs_cur || req == 0) return false;
     bool ok = adc_continuous_stop(hw.adc) == ESP_OK;
+    uint32_t got = ok ? req : hw.shadow_fs_cur; /* not stopped: still at the old clock */
     if (ok && !adc_configure(req)) {
         got = RMS_SHADOW_FS_NOMINAL_HZ;
         (void)adc_configure(got);
@@ -440,12 +441,27 @@ static void shadow_apply_clock(void)
     hw.shadow_fs_cur = got;
     hw.shadow_dirty = true;
     portEXIT_CRITICAL(&hw.adc_mux);
+    return true;
+}
+#endif
+#if CONFIG_TEMPER_POWER_WALL_SENSOR
+/* The driver drops a frame when its pool is full and reports it nowhere else: adc_continuous_read() goes on returning ESP_OK. */
+static bool IRAM_ATTR adc_frame_lost(adc_continuous_handle_t h, const adc_continuous_evt_data_t *e, void *user)
+{
+    (void)h; (void)e; (void)user;
+    hw.adc_lost = hw.adc_lost + 1u;
+    return false;
 }
 #endif
 static void adc_task(void *arg)
 {
     (void)arg;
     uint8_t buf[ADC_FRAME];
+#if CONFIG_TEMPER_POWER_WALL_SENSOR
+    wall_unfilter_t unfilter = {.fs_hz = wall_fs_hz(RMS_SHADOW_FS_NOMINAL_HZ)}; /* runs on across frames and line zeros */
+    wall_gap_t gap = {0};
+    uint32_t stalls = 0; /* holes this task knows of itself: a read that timed out, a restarted stream */
+#endif
     for (;;) {
         uint32_t got = 0;
         if (adc_continuous_read(hw.adc, buf, sizeof buf, &got, 10) != ESP_OK) {
@@ -453,6 +469,9 @@ static void adc_task(void *arg)
             n21_ct_invalidate(&hw.ct);
             hw.thermal_fresh = false;
             portEXIT_CRITICAL(&hw.adc_mux);
+#if CONFIG_TEMPER_POWER_WALL_SENSOR
+            stalls++;
+#endif
             continue;
         }
 #if CONFIG_TEMPER_POWER_SHADOW_RMS
@@ -463,7 +482,10 @@ static void adc_task(void *arg)
         n21_thermal_frame_t thermal[N21_THERMAL_COUNT] = {0};
         n21_ct_frame_t ct = {0};
 #if CONFIG_TEMPER_POWER_WALL_SENSOR
-        wall_sum_t wall = {0};
+        /* A sum with a hole in it reads low: up to 5 % for one frame at the crest. No reading at all is the safe one: the bound
+         * is then the estimate's, and 100 ms of it stops the bridge. */
+        wall_sum_t wall = {.invalid = wall_gap(&gap, hw.adc_lost + stalls)};
+        if (wall.invalid) unfilter.have = 0;
 #endif
         for (uint32_t i = 0; i + SOC_ADC_DIGI_RESULT_BYTES <= got; i += SOC_ADC_DIGI_RESULT_BYTES) {
             const adc_digi_output_data_t *d = (const adc_digi_output_data_t *)&buf[i];
@@ -483,7 +505,7 @@ static void adc_task(void *arg)
 #endif
 #if CONFIG_TEMPER_POWER_WALL_SENSOR
             } else if (d->type2.channel == N21_ADC1_CH_BAY) {
-                wall_sum_add(&wall, valid ? (float)mv : NAN); /* s59: J14 is the wall-current sensor, not a thermistor */
+                wall_sum_add(&wall, &unfilter, valid ? (float)mv : NAN); /* s59: J14 is the wall-current sensor, not a thermistor */
 #endif
             } else {
                 for (unsigned k = 0; k < N21_THERMAL_COUNT; k++)
@@ -509,7 +531,15 @@ static void adc_task(void *arg)
         hw.thermal_fresh = true;
         portEXIT_CRITICAL(&hw.adc_mux);
 #if CONFIG_TEMPER_POWER_SHADOW_RMS
-        shadow_apply_clock();
+        bool restarted = shadow_apply_clock();
+#if CONFIG_TEMPER_POWER_WALL_SENSOR
+        if (restarted) {
+            stalls++;
+            unfilter = (wall_unfilter_t){.fs_hz = wall_fs_hz(hw.shadow_fs_cur)}; /* shadow_fs_cur: written by this task only */
+        }
+#else
+        (void)restarted;
+#endif
 #endif
     }
 }
@@ -541,6 +571,10 @@ static bool adc_create(void)
      * The old nine-slot plan only delivered 17.8 kS/s to CT_MON (20 kS/s required). */
     adc_cali_curve_fitting_config_t c12 = {.unit_id = ADC_UNIT_1, .atten = ADC_ATTEN_DB_12, .bitwidth = ADC_BITWIDTH_DEFAULT};
     hw.shadow_fs_cur = hw.shadow_fs_req = RMS_SHADOW_FS_NOMINAL_HZ;
+#if CONFIG_TEMPER_POWER_WALL_SENSOR
+    adc_continuous_evt_cbs_t cbs = {.on_pool_ovf = adc_frame_lost};
+    if (adc_continuous_register_event_callbacks(hw.adc, &cbs, NULL) != ESP_OK) return false;
+#endif
     if (!adc_configure(RMS_SHADOW_FS_NOMINAL_HZ) ||
         adc_cali_create_scheme_curve_fitting(&c12, &hw.cali_atten3) != ESP_OK ||
         adc_continuous_start(hw.adc) != ESP_OK)
@@ -803,7 +837,7 @@ static n21_config_t config_from_kconfig(void)
     c.freq.pan_r_min_ohm = CONFIG_TEMPER_POWER_PAN_R_MIN_MOHM * 1e-3f;
 #if CONFIG_TEMPER_POWER_WALL_SENSOR
     n21_config_power_s59(&c);
-    c.wall_gain_trim = CONFIG_TEMPER_POWER_WALL_GAIN_PPM * 1e-6f;
+    c.wall_gain_trim = CONFIG_TEMPER_POWER_WALL_TRIM_PPM * 1e-6f;
 #if CONFIG_TEMPER_POWER_S59_RAISED
     n21_config_s59_raised(&c);
 #endif

@@ -1,5 +1,5 @@
 reference pan, 50 draws                          | lowest tenth, median W | 1710 W or more | most A on the cord
 20 s, power board only (values_1800.txt)         |     1749     1754      |       98 %     | 14.68
 10 min, power board only                         |     1749     1754      |       98 %     | 14.68
-10 min, with the adapter on the cord             |     1742     1747      |       98 %     | 14.62
+10 min, with the adapter on the cord             |     1726     1732      |       98 %     | 14.50
 PASS

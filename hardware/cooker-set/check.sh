@@ -68,6 +68,7 @@ if [ -x "$cad" ]; then
   if "$cad" -B enclosure/machined.py --check "$t/machined" > /dev/null; then echo "machined.py missed the missing files"; exit 1; fi
   ("$cad" -B enclosure/box.py --check > "$t/solid" 2>&1 && echo yes > "$t/solid.ok") &
   ("$cad" -B sensor-c1/c1.py --check > "$t/c1" 2>&1 && ! "$cad" -B sensor-c1/c1.py --break > /dev/null 2>&1 && echo yes > "$t/c1.ok") &
+  ("$cad" -B enclosure/board.py > "$t/board" 2>&1 && cmp -s "$t/board" enclosure/board.txt && echo yes > "$t/board.ok") &
   ("$cad" -B enclosure/corners.py > "$t/corners" 2>&1 && cmp -s "$t/corners" enclosure/corners.txt && echo yes > "$t/corners.ok") &
   (if "$cad" -B enclosure/box.py --break > "$t/solid.break" 2>&1; then exit 1; fi; grep -q "^  .*cradle.* share" "$t/solid.break" && echo yes > "$t/solid.break.ok") &
 else echo "SKIPPED box cutting files: no $cad"; fi
@@ -76,6 +77,8 @@ echo "PASS plug-in surge calculation"
 values() { awk '$1==88 && $2=="7+7" && $4==30 {f=($9>=90 && $12>=95 && $15>=95)} END {exit !f}' "$@"; }
 python3 -I tank/start_peak.py > "$t/start" && cmp -s "$t/start" tank/start_peak.txt || { echo "FAIL tank/start_peak.txt: aluminium pan at START"; exit 1; }
 python3 tank/ten_minutes.py > "$t/ten" && cmp -s "$t/ten" tank/ten_minutes.txt || { echo "FAIL tank/ten_minutes.txt: 1800 W for ten minutes"; exit 1; }
+python3 -I tank/wall_wave.py > "$t/wave" && cmp -s "$t/wave" tank/wall_wave.txt || { echo "FAIL tank/wall_wave.txt: the wall current's true rms"; exit 1; }
+if python3 -I tank/wall_wave.py --break > /dev/null; then echo "wall_wave.py missed an uncorrected input filter"; exit 1; fi
 python3 -I tank/trip_shot.py > "$t/shot" && cmp -s "$t/shot" tank/trip_shot.txt || { echo "FAIL tank/trip_shot.txt: the trip test"; exit 1; }
 if python3 -I tank/trip_shot.py --break > /dev/null; then echo "trip_shot.py missed too small a coil"; exit 1; fi
 values tank/values_1800.txt || { echo "FAIL tank/values_1800.txt: the chosen coil and capacitors"; exit 1; }
@@ -90,10 +93,20 @@ grep -q 'FAIL soft start.*K1.4' "$t/broken" && grep -q 'FAIL burden' "$t/broken"
 "$py" -B lands/check.py --bom power-s59/fab/bom-jlcpcb-order.csv $one > "$t/lands" 2> /dev/null || { cat "$t/lands"; exit 1; }
 "$py" -B power-s59/copper.py --dump $one "$t/copper.json" 2> /dev/null
 python3 -B power-s59/copper.py "$t/copper.json" | cmp - power-s59/copper.txt
+python3 -B power-s59/copper.py --map "$t/copper.json" "$t/map.npz" $one                        # the heat map that enclosure/board.py uses is this board's
+same_map() { python3 -I -c 'import sys, numpy as np; a, b = map(np.load, sys.argv[1:3]); sys.exit(sorted(a) != sorted(b) or any(not (np.array_equal(a[k], b[k]) if a[k].dtype.kind in "Ub" else np.allclose(a[k], b[k], rtol=1e-3, atol=1e-7)) for k in a))' "$1" "$2"; }
+same_map "$t/map.npz" enclosure/board_heat.npz || { echo "FAIL enclosure/board_heat.npz is not from this board"; exit 1; }
+python3 -I -c 'import sys, numpy as np; a = dict(np.load(sys.argv[1])); a["w_contact"] = a["w_contact"] * 1.01; np.savez(sys.argv[2], **a)' "$t/map.npz" "$t/map2.npz"
+if same_map "$t/map2.npz" enclosure/board_heat.npz; then echo "the heat map check missed 1 % more heat"; exit 1; fi
 mkdir "$t/fab"
 "$py" -B power-s59/fab.py power-s58/fab $one "$t/fab" > /dev/null 2>&1
 for f in bom cpl; do cmp "$t/fab/$f-jlcpcb-order.csv" power-s59/fab/$f-jlcpcb-order.csv; done
-echo "PASS one power board s59: circuit, pads, copper heat, order files"
+sh power-s59/plot.sh --check $one power-s59/fab/gerbers.zip || { echo "FAIL power-s59/fab/gerbers.zip is not from this board: run plot.sh"; exit 1; }
+for b in controller-r8via/board/controller=controller-r8via/fab/REVIEW-gerbers panel/board/ui=panel/fab/ui/REVIEW-ui panel/board/tab=panel/fab/tab/REVIEW-tab; do
+  SILK=--subtract-soldermask sh power-s59/plot.sh --check "${b%%=*}.kicad_pcb" "${b#*=}.zip" || { echo "FAIL ${b#*=}.zip is not from its board"; exit 1; }
+done
+if sh power-s59/plot.sh --check power-s58/board/section.kicad_pcb power-s59/fab/gerbers.zip > /dev/null 2>&1; then echo "plot.sh missed another board's Gerbers"; exit 1; fi
+echo "PASS one power board s59: circuit, pads, copper heat, order files, Gerbers"
 cooker() { "$py" -B bench-cooker/check_cooker.py "$@" 2> "$t/cooker.err" || { [ $# -gt 0 ] || cat "$t/cooker.err" >&2; return 1; }; }
 cooker > "$t/cooker"
 cmp "$t/cooker" bench-cooker/summary.txt
@@ -117,6 +130,7 @@ wait
 echo "PASS s59 rebuilds to the locked board"
 if [ -x "$cad" ]; then
   [ -f "$t/solid.ok" ] || { grep -v ^PASS "$t/solid"; exit 1; }
+  [ -f "$t/board.ok" ] || { echo "FAIL enclosure/board.txt: s59's copper in the box's air"; exit 1; }
   [ -f "$t/corners.ok" ] || { echo "FAIL enclosure/corners.txt: cooling with several things wrong"; exit 1; }
   [ -f "$t/solid.break.ok" ] || { echo "box.py missed a moved part"; exit 1; }
   [ -f "$t/c1.ok" ] || { grep -v ^PASS "$t/c1"; exit 1; }

@@ -50,24 +50,34 @@ So bypass the lamp and set 120 V **before** the controller's first arming.
 0. **Iron or magnetic steel pans only. Never aluminium or copper, at any step:** 150 to 210 A in the first cycles, more at the worst tolerances (`hardware/cooker-set/tank/start_peak.txt`), with only the hardware trip to save the transistors.
 1. **Empty glass.** Press START. It must stop by itself within about 6 seconds and report no pan. Meter: no sustained power.
 2. **Pan with 1 litre.** Press START, let it run 10 seconds, press STOP. Tank current 17.5 A or less, wall current 15 A or less, no fault.
-   `diag power` must call the wall current `ok`. Record the figure after **"before trim"** and the power meter's current together, at the highest current this step reaches: they are `wall_raw_a` and `wall_true_a`. Never use the first figure: it already holds the last trim, and a second trim worked out from it would undo the first.
+   `diag power` must call the wall current `ok`. Record the figure after **"before trim"** and the power meter's current together, at the highest current this step reaches: they are `wall_untrimmed_a` and `wall_meter_a`. Never use the first figure: it already holds the last trim, and a second trim worked out from it would undo the first.
+   The meter must read **true rms**, harmonics to 1 kHz included, and carry the board's current only (the adapter plugs in ahead of it). **Enter its figure plus its own stated error**: at 12.50 A
+   with a meter good to 0.5 %, 12.56. The firmware's 2 % does not cover the meter. Take the pair again warm, at the end of step 5, and keep that one.
    A trip at once: read `diag power`. A current-direction trip means C1 of BENCH-S57 was wrong; stop.
 3. **Each stop, once, while heating:** STOP; lift the pan; lift the knob; open the left fan's
    speed switch; open the right fan's (the bench switches, reused; no hands near plugs). Then the stop switch, last.
    Each must end heating, within about 6 seconds for the fans. Closing a tach switch again must **not**
    restart it. After a fan fault, switch off and on.
-4. **Five minutes,** then stop and check by thermocouple: coil, heatsink, the back edge of BR1's case (stop above 123 °C), the hottest resonant capacitor, J1's screws. Coil under its limit, heatsink under
+4. **Five minutes,** then stop and check by thermocouple: coil, heatsink, the back edge of BR1's case (stop above 123 °C), the copper beside relay K1's contact pins (stop above 100 °C), the hottest resonant capacitor, J1's screws. Coil under its limit, heatsink under
    80 °C, capacitor no more than 20 °C above the air and under 105 °C, no smell, no discoloration. The readings must agree with `diag status` within 6 °C.
+   **While it runs,** the isolated meter on AC millivolts from F1's clip nearest the heatsink to RV1's lead nearest J1 reads relay K1's contact and a little copper. Over 8 mV for each ampere from the wall (120 mV at 15 A), stop: the copper there is worked out for no more.
 5. **Boil 1 litre,** checking every 5 minutes. Then 2 litres. Record power, time and the temperatures.
 
 When 5 passes, the bench cooker does its first job: switch on, press START, boil water, attended.
 
 ## 3. Up to full power
 
-Only with row 7 signed, `wall_true_a` and `wall_raw_a` recorded, and the bench proof that switching stays clean at 30 degrees of lag (BENCH-S57 F1).
+Only with row 7 signed, `wall_meter_a` and `wall_untrimmed_a` recorded, item 1's cold and hot comparison passed (`wall_drift`), and the bench proof that switching stays clean at 30 degrees of lag (BENCH-S57 F1).
 The first run at each step has the second person at the stop switch.
 
-1. The wall-sensor trim must be taken again whenever the wall current passes 12 A for the first time; a trim at low current is worth less. First record the 17.5 A step: `bringup.py step 17.5 coil= sink= cap= cap_air= br1= other= under= wall=`. Then `reviewer_raised`. Set `tank_a` to 20, have it released (`reviewer_mains`, again at each step), build, flash, repeat 2.4 and record the step. Then 22, 24, 26 and 28. `bringup.py` refuses a skipped step, a passed limit, and a trim taken below 12 A once more has flowed.
+1. **Gate before any run that may reach 15 A: the wall sensor cold and hot.** The capacitor in its input filter (C72) may change by 15 % with temperature; that alone would let the cord carry about 15.3 A.
+   Still at 17.5 A in the coil and 13.5 A from the wall, with the image that holds the trim. Leave the cooker off and open to the room for two hours. Heat the same pan of water at the highest setting and note, at the first
+   steady reading, then after 5, 10, 20 and 30 minutes, the meter's current **plus its stated error** and the board's own trimmed wall current (the first figure of `diag power`), the two together. Divide the first by the second each time.
+   **Pass: every ratio is 1.010 or less.** Enter the highest: `bringup.py set wall_drift`. It refuses a higher one, `reviewer_raised` without it, and every coil limit over 17.5 A without it.
+   **Fail: this board gets no 15 A.** It stays at 13.5 A until C72 is changed (`OPEN.md`, Housekeeping). A new trim does not cure it. A new trim, for any reason, clears `wall_drift`: repeat this at the current step.
+   The wall-sensor trim must be taken again whenever the wall current passes 12 A for the first time; a trim at low current is worth less. First record the 17.5 A step: `bringup.py step 17.5 coil= sink= cap= cap_air= br1= other= under= wall=`. Then `reviewer_raised`. Set `tank_a` to 20, have it released (`reviewer_mains`, again at each step), build, flash, repeat 2.4 and record the step. Then 22, 24, 26 and 28. `bringup.py` refuses a skipped step, a passed limit, and a trim taken below 12 A once more has flowed.
+   **Then check the trim on a second, different load** at 12 A or more: another kind of pan (thin steel after cast iron). The same ratio must be 1.010 or less there and at the end of every step's five minutes. If not, stop: the
+   current's shape or the filter's capacitor is not what `hardware/cooker-set/tank/wall_wave.txt` assumes, and the cord could carry over 15 A.
 2. At each step stop, and go no higher, if: the coil is over 120 °C; the heatsink over 75 °C; any capacitor over 100 °C, or 20 °C above its air;
    BR1's back edge over 123 °C; K1, F1's clips, J1 or any board copper over 100 °C; the air under the board over 45 °C; the power meter over 15.0 A at any time.
 3. **H1:** at 28 A with the reference pan and 3 litres of water, ten minutes. The meter before the box, **with the 15 V adapter on the same meter**, must hold 1710 W or more and never pass 15.0 A.

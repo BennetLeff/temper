@@ -28,6 +28,11 @@ static uint32_t s_proof_ticks;       /* since it was */
 static pan_sensor_proof_t s_proof;  /* is it the fast sensor, touching the pan? Anew in every cook */
 #endif
 
+#if COOK_DRY_GUARD
+static pan_dry_guard_t s_dry;       /* is anything in the pan? */
+const pan_dry_guard_t *pan_control_dry_guard(void) { return &s_dry; }
+#endif
+
 #if CONFIG_TEMPER_BENCH_PREHEAT_BY_PROGRESS
 static bool s_hold_off;
 void pan_control_hold_off(bool off) { s_hold_off = off; }
@@ -101,6 +106,9 @@ static void ensure_init(void)
     soak_store_boot(get_time_ms());
     s_soak_res.verdict = PCS_NONE;
     ptl_default_params(&s_params);
+#if COOK_DRY_GUARD
+    s_params.middle_of_three = true;
+#endif
 #if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
     /* C1 as drawn, off the pan, falls to the glass beside it in about 10 s (sensor-c1/study/thermal-axisym.json: 4.9 mW/K); the
      * study's sensor took 50 s. The fit allows both. Any real power starts a probe, not only 720 W and up, and the probe's heat
@@ -121,6 +129,9 @@ static void ensure_init(void)
     s_params.cc.again_k = 10.0f; /* a touching pan falls 6 K at most */
     s_params.cc.decay_rms_k = 0.8f;
     s_params.cc.decay_min_change_k = 4.0f; /* off the pan it falls 6 K or more in a probe; a heavy pan cooling, less than 4 */
+#endif
+#if COOK_DRY_GUARD
+    pan_dry_guard_init(&s_dry, s_pss.boot_credit_s > 0u);
 #endif
     rim_ntc_params_t rp;
     rim_ntc_default_params(&rp);
@@ -261,6 +272,9 @@ void pan_control_soak_note(uint32_t now_ms)
     if (!coil_active && s_soak_have_note && (uint32_t)(now_ms - s_soak_last_note_ms) < 1000u) {
         return;
     }
+#if COOK_DRY_GUARD
+    if (!coil_active && s_soak_have_note) pan_dry_guard_idle(&s_dry, (float)(uint32_t)(now_ms - s_soak_last_note_ms) / 1000.0f, soak_reading());
+#endif
     s_soak_have_note = true;
     s_soak_last_note_ms = now_ms;
     hs_ntc_reading_t hs;
@@ -281,6 +295,9 @@ void pan_control_soak_restart(void)
     const pcs_params_t p = s_pcs.p;
     (void)pcs_init(&s_pcs, &p, get_time_ms());
     soak_store_boot(get_time_ms());
+#if COOK_DRY_GUARD
+    pan_dry_guard_init(&s_dry, s_pss.boot_credit_s > 0u); /* else the last cook may have been cut off a moment ago */
+#endif
     s_soak_have_note = false;
 }
 
@@ -380,6 +397,9 @@ void pan_control_begin(void)
     s_proof.state = PROOF_FAST;
 #endif
 #endif
+#if COOK_DRY_GUARD
+    pan_dry_guard_begin(&s_dry, latest(&smp) ? smp.t_c : NAN);
+#endif
 #if CONFIG_TEMPER_BENCH_PREHEAT_BY_PROGRESS
     s_hold_off = false;
 #endif
@@ -447,6 +467,9 @@ pan_control_status_t pan_control_step(float setpoint_c, uint8_t intensity_level)
     if ((uint32_t)(now - s_last_ms) < PAN_CONTROL_PERIOD_MS) {
         return PAN_CONTROL_HOLD;
     }
+#if COOK_DRY_GUARD
+    const float step_s = (float)(uint32_t)(now - s_last_ms) / 1000.0f;
+#endif
     s_last_ms = now;
 
     /* Intensity 1..10 limits the loop's power, as the legacy handlers did. */
@@ -463,10 +486,19 @@ pan_control_status_t pan_control_step(float setpoint_c, uint8_t intensity_level)
     const float proof_w = proof_cap_w(have ? smp.t_c : NAN);
     p_lim = fminf(p_lim, fmaxf(proof_w, 0.01f * PAN_CONTROL_P_MAX_W)); /* 1 %, as above */
 #endif
-    ptl_set_power_limit(&s_loop, p_lim);
     /* The stage over the period that just ended, under s_p_applied_w. */
     pan_stage_power_t stage = {0};
     const bool stage_ok = read_stage_power(&stage);
+#if COOK_DRY_GUARD
+    /* Two measurements: the most of them for the hottest pan, the least for the coolest. Without one: what was asked for. */
+    const float drew_w = stage_ok ? stage.p_inv_w : s_p_applied_w;
+    const bool wall_ok = isfinite(stage.wall_w) && stage.wall_w > 0.0f && s_p_applied_w > 0.0f;
+    const float dry_w = pan_dry_guard_step(&s_dry, step_s, have ? smp.t_c : NAN, s_rim_rd.state == RIM_NTC_VALID, s_rim_rd.t_c,
+                                           wall_ok ? fminf(drew_w, stage.wall_w) : drew_w, wall_ok ? fmaxf(drew_w, stage.wall_w) : drew_w,
+                                           s_p_applied_w > 0.0f);
+    p_lim = fminf(p_lim, fmaxf(dry_w, 0.01f * PAN_CONTROL_P_MAX_W)); /* 1 %, as above */
+#endif
+    ptl_set_power_limit(&s_loop, p_lim);
     const float i_bus = stage_ok ? stage.p_inv_w / PAN_CONTROL_I_REF_V : NAN;
     /* Rim NTC: one driver period; the open rule uses the last estimate. */
     rim_ntc_step(&s_rim, rim_ntc_board_hal(), s_t_hat, &s_rim_rd);
@@ -531,6 +563,9 @@ pan_control_status_t pan_control_step(float setpoint_c, uint8_t intensity_level)
     }
     p_cmd = fminf(p_cmd, proof_w);
 #endif
+#if COOK_DRY_GUARD
+    p_cmd = fminf(p_cmd, dry_w);
+#endif
 #if CONFIG_TEMPER_BENCH_PREHEAT_BY_PROGRESS
     if (s_hold_off) p_cmd = 0.0f;
 #endif
@@ -581,6 +616,12 @@ pan_control_status_t pan_control_step(float setpoint_c, uint8_t intensity_level)
         state_machine_report_latched_fault(FAULT_PROBE_LEAKAGE);
         return PAN_CONTROL_SENSOR_FAULT;
     }
+#if COOK_DRY_GUARD
+    if (s_dry.dead) {
+        state_machine_report_rtd_frozen(); /* power off, latched: the sensor does not feel the pan */
+        return PAN_CONTROL_SENSOR_FAULT;
+    }
+#endif
 #if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
     if (s_watch.state == PHW_STUCK) {
         state_machine_report_rtd_frozen(); /* power off, latched */

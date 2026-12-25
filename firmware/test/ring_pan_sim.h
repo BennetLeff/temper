@@ -29,15 +29,16 @@ typedef struct {
     rp_sensor_t sensor;
     float h_c;          /* C1's contact, W/m2K */
     float gap_mm;       /* pan to glass at the bead, 0 to 0.5 */
-    float flat_gap_mm;  /* the same at the flat sensor */
+    float flat_gap_mm;  /* the same at the flat sensor; over 0.5 the study's lines are drawn on */
     float bead_err_k;
+    float coil_tau_s;   /* the coil's heat on both sensors, study 08's hot row: comes and goes this slowly, by the watts. 0: at once, by the share of stage_w */
     float g_side, g_cold; /* C1's leaks, W/K: to the glass beside it, and down */
     float gain, stuck_at, drift_k_s; /* faults: reading times gain over 25 C; held at stuck_at; or drifting from there */
     bool stuck;
     /* state */
     float t[RP_N], c[RP_N], area[RP_N], loss_a[RP_N], g[RP_N], heat[RP_N];
     float t_bulk, bulk_c, bulk_h, food_c, t_food;
-    float t_bead, t_flat, t_cap, t_el, t_s, p_w;
+    float t_bead, t_flat, t_cap, t_el, t_s, p_w, coil_x;
     float peak_ring, peak_mid;
     uint32_t rng, n;
     float missed; /* one conversion in this many is missed (0: none) */
@@ -138,7 +139,9 @@ static inline void ring_pan_step(ring_pan_t *p, float cmd_pct)
     p->peak_ring = fmaxf(p->peak_ring, hot);
     p->peak_mid = fmaxf(p->peak_mid, p->t[0]);
     /* the bead sits 10 mm off the middle */
-    const float x = fminf(p->p_w / p->stage_w, 1.0f), near_t = p->t[(int)(0.010f / (p->k->r / RP_N))];
+    if (p->coil_tau_s > 0.0f) p->coil_x += RP_DT * (fminf(p->p_w / 1800.0f, 1.0f) - p->coil_x) / p->coil_tau_s;
+    else p->coil_x = fminf(p->p_w / p->stage_w, 1.0f);
+    const float x = p->coil_x, near_t = p->t[(int)(0.010f / (p->k->r / RP_N))];
     const float gb = p->gap_mm / 0.5f, gf = p->flat_gap_mm / 0.5f;
     p->t_bead += RP_DT * (rp_start(near_t, rp_glass(near_t, x, gb)) - p->t_bead) / rp_lag(gb);
     p->t_flat += RP_DT * (rp_start(p->t[0], rp_glass(p->t[0], x, gf)) - p->t_flat) / rp_lag(gf);

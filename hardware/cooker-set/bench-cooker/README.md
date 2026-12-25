@@ -48,10 +48,10 @@ The meters and supplies cost more than the cooker if bought. Borrow or rent them
    the putty gap is 0.47 to 4.46 mm, so BR1 never touches first, and BR1 is calculated at 130 °C or less with the heatsink at its 77 °C
    limit (`br1.txt`). You then solder nothing permanent on the power board, and need no board preheater. If JLCPCB declines a part, it goes back to you.
 5. **Two fans, chosen for 28 A:** San Ace 9GA0812P1G61, 80 x 38 mm. The left one (J10) blows along the heatsink's fins; the right one (J15) cools the power board and feeds the coil's jet plate. Both speed inputs are joined on J15 contact 4. They slow down with the coil current and run flat out when anything is hot or unknown.
-   Heating ends with a fault if either falls below 55 % of its ordered speed for 5 seconds. Before the first power-up, check that both supplies start their fan from cold. The calculation: `../enclosure/air.py` and `layout.py`, part 7.
+   Heating ends with a fault if either gives no reading of at least 80 % of its speed for 5.5 seconds. Before the first power-up, check that both supplies start their fan from cold. The calculation: `../enclosure/air.py` and `layout.py`, part 7.
 6. **15 V from a plug-in adapter after the stop switch, not from the power board.** This removes a mains lead, the supply under the cover,
    and the bench supply for the controller after the first power-up. One switch
-   controls everything, so switching off and on also clears a latched trip. Its 45 W or so do not pass the wall-current sensor, so the firmware adds 0.52 A for them.
+   controls everything, so switching off and on also clears a latched trip. Its 45 W or so do not pass the wall-current sensor, so the firmware adds 0.65 A for them: they are drawn in pulses.
 7. **Coil current starts at 17.5 A** and goes up in steps to 28 A, which 1800 W needs, as the temperatures are measured: `MAINS-S57.md` part 3.
 8. **Food probe (J9) stays empty.** Its plug also fits J3, so label J3's lead.
 9. **Cutoffs, chosen 2026-12-23,** in series in the 24 V supply's mains lead (J3). They act if the firmware does not. Places and temperatures: `../enclosure/layout.py`, part 8.

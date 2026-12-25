@@ -1,5 +1,5 @@
 """Air through the box with two fans, San Ace 9GA0812P1G61, 80 x 38 mm. Plain sums; layout.py and corners.py use them. Nothing here is measured.
-Left fan: the heatsink alone (sink.py has its heat). Right fan: one pressurised space at the front that feeds four ways:
+Left fan: the heatsink (sink.py has its heat). Right fan: one pressurised space at the front that feeds four ways:
   lane    under the transistors' copper, between the dam and one rail: fast. It ends in the gap under the board
   under   the rest of the gap under the board, let in by low slots in the baffle; free at the rear
   over    the board's top, through high slots in the baffle
@@ -10,7 +10,7 @@ import math
 RHO, CP, MU, KA, NU, PR, CFM = 1.09, 1005.0, 1.95e-5, 0.0285, 1.8e-5, 0.71, 4.719e-4
 FAN = dict(name="San Ace 9GA0812P1G61", pa=480.0, cfm=100.6, amps=1.2, dba=60.0, rpm=10500)     # maker's page, read 2026-12-24
 SHARE = 0.7                                             # of a straight line between those two figures
-SPEED = 0.95                                            # at full power, always: the board needs it and has no sensor to ask for it (0.85 left it about 1 C)
+SPEED = 1.0                                             # at full power, always: the board needs it and has no sensor to ask for it
 WIDE, LONG, GAP = 0.226, 0.290, 0.010                   # the board across and along the air; the gap under it
 LANE_W, LANE_L = 0.0262, 0.095                          # dam's face to the rail's; its length
 SLIT = 0.0006                                          # open over the rail and over the dam's lip, all along the lane
@@ -37,13 +37,14 @@ def flow_at(loss, p, top=0.1):
     return lo
 
 
-def tube(v, d, length):
-    """Friction factor and h in a duct, better near its mouth (Gnielinski over Re 3000; laminar below)."""
+def tube(v, d, length, still=7.54):
+    """Friction factor and h in a duct, better near its mouth (Gnielinski over Re 3000; laminar below).
+    still: Nusselt number of a long flat duct with both walls hot; 4.86 with one."""
     re = v * d / NU
     f = (0.79 * math.log(max(re, 3000)) - 1.64) ** -2
     turb = f / 8 * (re - 1000) * PR / (1 + 12.7 * math.sqrt(f / 8) * (PR ** (2 / 3) - 1)) * (1 + (d / length) ** (2 / 3)) if re > 3000 else 0
     gz = re * PR * d / length
-    return max(f, 96 / max(re, 1)), max(turb, 7.54 + 0.03 * gz / (1 + 0.016 * gz ** (2 / 3))) * KA / d
+    return max(f, 96 / max(re, 1)), max(turb, still + 0.03 * gz / (1 + 0.016 * gz ** (2 / 3))) * KA / d
 
 
 dyn = lambda q, a, k: k * RHO / 2 * (q / a) ** 2
@@ -84,6 +85,50 @@ def under(q):
     f, h = tube(v, d, LONG)
     gap = (f * (LONG - LANE_L) / d + 1.0) * RHO / 2 * v * v
     return gap + f * LANE_L / d * RHO / 2 * v * v + dyn(q, 0.65 * LOW_SLOTS, 1.0), h, v, gap
+
+
+GAPS = {}
+
+
+def gap_flow(q_under, q_lane, d=2.5):
+    """Speed in the gap under the board, on cells of d mm: x, y, speed. Friction and the turn out at the rear edge and at the left edge from x 204 on; walls: the lane's rail,
+    the dam, the heatsink's corner. No inertia: a jet spreads at once here, so near the lane's end and at the strip's front corner this is a guess. The pattern hardly
+    changes with the flow, so it is solved once and scaled."""
+    global np
+    import numpy as np
+    if d not in GAPS:
+        GAPS[d] = _gap_flow(0.0075, 0.0026, d)
+    x, y, v = GAPS[d]
+    return x, y, v * (q_under + q_lane) / 0.0101
+
+
+def _gap_flow(q_under, q_lane, d):
+    import scipy.sparse as sp
+    from scipy.sparse.linalg import spsolve
+    x, y = np.meshgrid(np.arange(-10 + d / 2, 290, d), np.arange(-36.5 + d / 2, 190, d))
+    on = ~((x < 130) & (y < 0)); n = on.sum(); ids = -np.ones(on.shape, int); ids[on] = np.arange(n)
+    wall = np.ones(on[:-1].shape, bool); wall[np.searchsorted(y[:, 0], 25) - 1, x[0] < 95] = False
+    ex, ey = on[:, :-1] & on[:, 1:], on[:-1] & on[1:] & wall
+    vx, vy, src = np.full(ex.shape, 3.0), np.full(ey.shape, 3.0), np.zeros(on.shape)
+    for m, q in (((x < d - 10) & (y > 25), q_under), ((x < d - 10) & (y > 0) & (y < 25), q_lane)): src[m] = q / m.sum()
+    edges = ((x > 290 - d).astype(int), ((y < d - 36.5) & (x > 204)).astype(int)); ways = edges[0] + edges[1]
+    out, D, dh = np.full(on.shape, 3.0), d * 1e-3, 2 * GAP
+
+    def ease(v):                                       # speed per Pa/m
+        v = np.maximum(abs(v), 0.05); re = v * dh / NU
+        return dh / (np.maximum((0.79 * np.log(np.maximum(re, 3000)) - 1.64) ** -2, 96 / re) * RHO / 2 * v)
+    for _ in range(60):
+        kx, ky = ease(vx), ease(vy)
+        i, j = np.r_[ids[:, :-1][ex], ids[:-1][ey]], np.r_[ids[:, 1:][ex], ids[1:][ey]]; w = np.r_[kx[ex], ky[ey]] * GAP
+        go = ways * GAP * D / (RHO / 2 * np.maximum(out, 0.05))
+        net = sp.coo_matrix((np.r_[w, w, -w, -w], (np.r_[i, j, i, j], np.r_[i, j, j, i])), (n, n)).tocsr()
+        p = np.zeros(on.shape); p[on] = spsolve((net + sp.diags(go[on])).tocsc(), src[on])
+        vx = (vx + np.where(ex, kx * (p[:, :-1] - p[:, 1:]) / D, 0)) / 2; vy = (vy + np.where(ey, ky * (p[:-1] - p[1:]) / D, 0)) / 2
+        out = np.where(ways > 0, np.sqrt(np.maximum(out * p / (RHO / 2 * np.maximum(out, 0.05)), 0)), 3.0)
+    left = (p * go)[ways > 0].sum() - src.sum()
+    assert abs(left) < 0.01 * src.sum(), "the gap's flow does not balance"
+    a, b = np.zeros(on.shape), np.zeros(on.shape); a[:, :-1] += vx / 2; a[:, 1:] += vx / 2; b[:-1] += vy / 2; b[1:] += vy / 2
+    return x, y, np.where(on, np.hypot(a, b), 0)
 
 
 def over(q):

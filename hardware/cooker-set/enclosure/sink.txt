@@ -3,20 +3,20 @@ San Ace 9GA0812P1G61 at 100 % speed, +6 mm plate, grille 65 % open
   43.3 CFM v 7.1 m/s Re 4201 h 36.1 plate: under Q5  65.7 Q6  66.3 Q3  66.7 Q2  67.0 BR1  67.4 | NTC  62.8 | face mean  62.9 max  68.2 | air out 43.9 | R hottest FET 0.306, BR1 0.310, mean 0.259 C/W
 San Ace 9GA0812P1G61 at 100 % speed, +6 mm plate, grille 45 % open
   40.3 CFM v 6.6 m/s Re 3914 h 34.0 plate: under Q5  67.0 Q6  67.6 Q3  68.0 Q2  68.3 BR1  68.7 | NTC  64.1 | face mean  64.2 max  69.6 | air out 44.2 | R hottest FET 0.320, BR1 0.325, mean 0.274 C/W
-San Ace 9GA0812P1G61 at 95 % speed, +6 mm plate, grille 65 % open
-  41.1 CFM v 6.7 m/s Re 3989 h 34.4 plate: under Q5  66.8 Q6  67.3 Q3  67.8 Q2  68.0 BR1  68.5 | NTC  63.9 | face mean  63.9 max  69.3 | air out 44.2 | R hottest FET 0.317, BR1 0.322, mean 0.271 C/W
-San Ace 9GA0812P1G61 at 95 % speed, +6 mm plate, grille 45 % open
-  38.3 CFM v 6.3 m/s Re 3717 h 32.9 plate: under Q5  67.8 Q6  68.4 Q3  68.8 Q2  69.1 BR1  69.5 | NTC  64.9 | face mean  65.0 max  70.4 | air out 44.5 | R hottest FET 0.329, BR1 0.334, mean 0.283 C/W
-at 95 %, grille 65 % open, a tenth less air
-  37.0 CFM v 6.1 m/s Re 3590 h 32.1 plate: under Q5  68.4 Q6  68.9 Q3  69.4 Q2  69.7 BR1  70.1 | NTC  65.5 | face mean  65.5 max  70.9 | air out 44.6 | R hottest FET 0.336, BR1 0.341, mean 0.289 C/W
+San Ace 9GA0812P1G61 at 100 % speed, +6 mm plate, grille 65 % open
+  43.3 CFM v 7.1 m/s Re 4201 h 36.1 plate: under Q5  65.7 Q6  66.3 Q3  66.7 Q2  67.0 BR1  67.4 | NTC  62.8 | face mean  62.9 max  68.2 | air out 43.9 | R hottest FET 0.306, BR1 0.310, mean 0.259 C/W
+San Ace 9GA0812P1G61 at 100 % speed, +6 mm plate, grille 45 % open
+  40.3 CFM v 6.6 m/s Re 3914 h 34.0 plate: under Q5  67.0 Q6  67.6 Q3  68.0 Q2  68.3 BR1  68.7 | NTC  64.1 | face mean  64.2 max  69.6 | air out 44.2 | R hottest FET 0.320, BR1 0.325, mean 0.274 C/W
+at 100 %, grille 65 % open, a tenth less air
+  38.9 CFM v 6.4 m/s Re 3781 h 33.2 plate: under Q5  67.6 Q6  68.1 Q3  68.6 Q2  68.8 BR1  69.3 | NTC  64.7 | face mean  64.7 max  70.1 | air out 44.4 | R hottest FET 0.326, BR1 0.331, mean 0.280 C/W
 half the air: a failing fan
-  20.5 CFM v 3.4 m/s Re 1995 h 21.5 plate: under Q5  80.5 Q6  81.0 Q3  81.5 Q2  81.8 BR1  82.3 | NTC  77.6 | face mean  77.6 max  83.1 | air out 48.3 | R hottest FET 0.474, BR1 0.479, mean 0.425 C/W
-  thermostat's place 76.8, cutoff's 77.5
+  21.6 CFM v 3.6 m/s Re 2101 h 21.7 plate: under Q5  79.9 Q6  80.5 Q3  81.0 Q2  81.3 BR1  81.8 | NTC  77.1 | face mean  77.0 max  82.6 | air out 47.9 | R hottest FET 0.467, BR1 0.473, mean 0.419 C/W
+  thermostat's place 76.2, cutoff's 77.0
 
-cfm = 41
-rth = 0.322
-rth_closed = 0.334
-rth_weak = 0.341
+cfm = 43
+rth = 0.310
+rth_closed = 0.325
+rth_weak = 0.331
 ntc_below = 4.6
-cut_use = 65.4
+cut_use = 64.6
 cut_below = 5.5

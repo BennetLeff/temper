@@ -351,6 +351,9 @@ print("  -- either fan stopped: heating ends, each has its own speed input. No c
 print(f"  -- noise: {AIRFLOW.FAN['dba']:.0f} dBA each at full speed by the maker; two at {S0 * 100:.0f} % about {AIRFLOW.noise(S0):.0f}, at 50 % {AIRFLOW.noise(0.5):.0f}, at 35 % {AIRFLOW.noise(0.35):.0f} (usual rule, 50 log of speed; free air, not in a box)")
 
 # Heatsink: worked out in sink.py, with spreading in its base
+BT = {k: float(v) for k, v in re.findall(r"^(\w+) = ([\d.]+)", open(os.path.join(HERE, "board.txt")).read(), re.M)}
+check(BT["peak"] <= 100 and max(v for k, v in BT.items() if k != "strip") <= 105, f"s59's own copper in this air (board.py): {BT['peak']:.0f} C at 15 and 28 A, 100 wanted; {BT['stress']:.0f} at 16.5 and 29.4 A, {BT['shut']:.0f} with grilles 45 % open, {BT['k10']:.0f} with K1's contact at 10 mohm; in a 40 C kitchen with fans as slow as the firmware accepts {BT['part']:.0f} from 12 to 28 A, {BT['idle']:.0f} idle; limit 105")
+check(BT["strip"] <= 115, f"if only half the solved air reaches relay K1: {BT['strip']:.0f} C, over our 105 but under 115, and the laminate stands 130. The first runs measure it")
 K = {k: float(v) for k, v in re.findall(r"^(\w+) = ([\d.]+)", open(os.path.join(HERE, "sink.txt")).read(), re.M)}
 RTH = 0.44                                                            # ../one-board/cooling.txt: devices' face at 80 C, transistors 122 C, 40 C air, 90 W
 check(K["rth"] <= 0.9 * RTH, f"heatsink, left fan at {S0 * 100:.0f} %, with a 6 mm plate: {K['cfm']:.0f} CFM, {K['rth']:.2f} C/W under the hottest device; {RTH} keeps the transistors under 125 C at 28 A. 10 % to spare wanted")

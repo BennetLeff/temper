@@ -46,6 +46,8 @@ typedef struct {
     bool detector_enabled;        /**< D1 on (production default true) */
     bool identify_gain;           /**< false: use fixed_gain_k_per_j       */
     float fixed_gain_k_per_j;     /**< used when identify_gain is false    */
+    bool middle_of_three;         /**< the estimate and the contact checks get the middle one of the last three readings: one odd
+                                       reading is no change of contact. The reading guard still sees every one. */
     float approach_margin_k;      /**< heat-up phase ends at sp - margin, 2 */
     float new_phase_sp_step_k;    /**< setpoint increase that re-arms ID, 5 */
     float steady_band_k;          /**< "steady" for the contact-shift window: sp_eff at sp */
@@ -95,6 +97,7 @@ typedef struct {
     bool first_phase_open;
     bool ident_phase_open;   /**< first heat-up identification window open */
     bool later_phase_open;   /**< later setpoint step: open until plant_gain's end hold */
+    float last_y[2];         /**< the two readings before (middle_of_three) */
     float last_sp;
     float last_p_cmd;
     bool lost_latched_ui;

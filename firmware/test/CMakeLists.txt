@@ -749,6 +749,7 @@ set(C1_CHECK_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/pan_rim_limit.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/pan_cold_soak.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/pan_soak_store.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/pan_dry_guard.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/rtd_convert.c
 )
 set(SPRUNG_SOURCES
@@ -805,6 +806,26 @@ target_include_directories(test_bench_cooker_only PRIVATE ${INCLUDE_DIRS}
 target_link_libraries(test_bench_cooker_only m)
 add_dependencies(test_bench_cooker_only gen_config gen_fault_list gen_transition_table)
 add_test(NAME bench_cooker_tests COMMAND test_bench_cooker_only)
+
+# An empty pan, and one that boils dry, at up to 1800 W; and what the guard costs. One group a run, on each of two pan models.
+add_executable(test_dry_pan_only ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES}
+    ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
+    ../components/control/cook_menu.c ../components/control/probe_loop.c
+    ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
+    ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
+    state_machine_stubs.c test_dry_pan.c)
+target_compile_definitions(test_dry_pan_only PRIVATE TEMPER_PAN_CONTROL_C1=1 CONFIG_TEMPER_BENCH_COOKER=1
+    CONFIG_TEMPER_BENCH_COIL_MAX_C=105)
+target_compile_options(test_dry_pan_only PRIVATE -O2 -ffp-contract=off)
+target_include_directories(test_dry_pan_only PRIVATE ${INCLUDE_DIRS}
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/include)
+target_link_libraries(test_dry_pan_only m)
+add_dependencies(test_dry_pan_only gen_config gen_fault_list gen_transition_table)
+foreach(g empty start wrong dry heat emptied cost cooking)
+    foreach(m ring plate)
+        add_test(NAME dry_pan_${g}_${m}_tests COMMAND test_dry_pan_only ${g} ${m})
+    endforeach()
+endforeach()
 
 # The same with the sprung sensor's higher limit, on modelled oil and empty pans.
 add_executable(test_bench_cooker_hot_only ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES} ${SPRUNG_SOURCES}

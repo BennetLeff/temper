@@ -86,11 +86,15 @@ config TEMPER_POWER_S59_RAISED
         15 A from the wall held on the sensor (13.5 A without this; trip 16.5 instead of 15 A), up to 28 A in the tank, and
         a 30 degree least lag (45). Start-up refuses it while the wall sensor's trim is 0.
 
-config TEMPER_POWER_WALL_GAIN_PPM
-    int "Wall sensor gain trim, ppm of 1.0 (0 = nominal; one point: wall meter over the 'before trim' figure)"
+config TEMPER_POWER_WALL_TRIM_PPM
+    int "Wall sensor gain trim, ppm of 1.0 (0 = none; one point: wall meter over the 'before trim' figure)"
     depends on TEMPER_POWER_WALL_SENSOR
     range 0 1100000
     default 0
+    help
+        0 means never compared with a meter: the reading counts as 3 % wrong and the raised limits are refused. Named
+        WALL_GAIN_PPM before the firmware undid the sensor's input filter (2026-12-24). A trim from then is not valid
+        now, nor one from now then, so the old name is gone on purpose.
 
 config TEMPER_POWER_TANK_CEILING_DA
     int "Tank RMS ceiling, 0.1 A (175 = 17.5 A default)"

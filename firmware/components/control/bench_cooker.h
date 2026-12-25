@@ -33,6 +33,9 @@
 #ifndef CONFIG_TEMPER_BENCH_PREHEAT_BY_PROGRESS
 #define CONFIG_TEMPER_BENCH_PREHEAT_BY_PROGRESS 0 /* preheat_progress.h */
 #endif
+#ifndef COOK_DRY_GUARD
+#define COOK_DRY_GUARD           (!CONFIG_TEMPER_BENCH_SPRUNG_MAX_C) /* flat sensor: full power only once a load has shown, pan_dry_guard.h */
+#endif
 #define COOK_FULL_BLOWER         1         /* J10 at its full 12 V: the fans' speed is set by their own signal, box_fans.h */
 #define COOK_START_ARMS          1         /* one press after power-up: START resets the latch, then heats */
 _Static_assert(CONFIG_TEMPER_BENCH_COIL_MAX_C <= 130, "bench coil limit only goes down");
@@ -43,9 +46,8 @@ _Static_assert(CONFIG_TEMPER_BENCH_COIL_MAX_C <= 130, "bench coil limit only goe
 #define COOK_COIL_TRIP_C         165.0f
 #define COOK_MAX_PREHEAT_MS      MAX_PREHEAT_TIME_MS
 #define COOK_FULL_BLOWER         0
+#define COOK_DRY_GUARD           0
 #define COOK_START_ARMS          0
 #endif
 
-/* The right fan, its speed read on J15 (EMC2301): box_fans.h has the limit. */
-#define BOARD_FAN_BAD_S     5u /* one check a second */
 #endif

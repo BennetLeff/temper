@@ -47,6 +47,17 @@ reserved inlet current for a 32 W blower this cooker does not have (`blower_aux.
 | Current in each capacitor on the second board | one third of that |
 | Start with an aluminium or copper pan | 150 to 210 A on s59 if nothing stopped it, over 600 at the worst tolerances (`start_peak.txt`). Only the hardware trip acts in time, and it has never been tested at that current: **the transistors may be lost. Never use one** |
 
+## The wall current's true rms
+
+`wall_wave.py` works out the line current and passes it through the sensor's circuit into the firmware's own code. The rectifier has almost no storage behind it, so the current follows the voltage: with
+clean mains 1 % of third harmonic for a linear pan, about 10 % if the iron saturates as expected, 20 % at the end of the range taken. **No pan's current was measured.** The input filter let the firmware read those up to 2.5 % low (5 to 6 % for sine to the fifth power, which this cooker does not draw). It now undoes the filter.
+
+**Bound: at most 1.9 % low, inside the 2 % allowed,** for the 384 full-load currents in part 2 and 3 of that file, any capacitor within 10 %, 5 % of drift after the trim, and an adapter that takes 55 W or less. **The 5 % is assumed.** C72 is X7R and may move 15 %: then the reading is up to 3.2 % low (3.7 for the V^3 pan) and the cord carries up to 15.28 A. So nothing runs at 15 A until a cold and hot comparison shows 1.0 % or less (`OPEN.md` H20, `bringup.py`). Nor does the bound hold for sine to the fifth power with drift (2.7 %), or a wall meter whose error was not added.
+
+**The transformer (Talema AC1020).** Its data sheet gives 1000:1, 41.8 ohm, 20 A nominal and 60 A at most, 0.100 V/A at 20 A and 0.097 at 2 A with 100 ohm, and a typical excitation curve. It is titled 50/60 Hz and says nothing about harmonics, phase or tolerance.
+Inferred from that curve, not stated: at 15 A the winding and its 50 ohm load need 1.4 V, which takes about 0.4 mA of the 15 mA, so 0 to 2.5 % is lost at 60 Hz, mostly out of phase, and the trim takes it out. The magnetising impedance grows with frequency, so harmonics lose less, not more: they read up to 2.5 % high against 60 Hz,
+the safe side. Stray inductance hardly matters in a current transformer with a load of 50 ohm. Between 12 and 15 A the ratio moves 0.3 % at most. To measure: `OPEN.md` H20.
+
 ## Checks
 
 `tank_verify.py`: ngspice agrees with the quick model within 3 % at ten points, a start at the crest of 132 V stays under the current trips for iron and steel pans, and an empty coil is recognised.
