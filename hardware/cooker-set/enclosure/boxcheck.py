@@ -1,5 +1,5 @@
 """Checks for box.py: every pair of parts, exact solids. Then the files."""
-import itertools, json, math, os, sys
+import itertools, json, math, os, shutil, sys, tempfile, zipfile
 import build123d as bd
 import dims as D
 from dims import F, X0, X1, Y0, Y1, OUT, DZ, TOP
@@ -53,6 +53,121 @@ def shared(a, b, lift=0.0):
 def shared_slab(slab, p):
     c = slab & p
     return 0.0 if c is None else sum(s.volume for w in (c if isinstance(c, list) else [c]) for s in w.solids())
+
+
+def measured(s):
+    """Volume, surface, bounding box and centre of a solid."""
+    b, c = s.bounding_box(), s.center(bd.CenterOf.MASS)
+    return [s.volume, s.area, b.min.X, b.max.X, b.min.Y, b.max.Y, b.min.Z, b.max.Z, c.X, c.Y, c.Z]
+
+
+def measured_stl(path):
+    """The same from a binary STL's triangles."""
+    import numpy as np
+    raw = open(path, "rb").read()
+    n = int.from_bytes(raw[80:84], "little")
+    assert len(raw) == 84 + 50 * n and n, "not a whole binary STL"
+    v = np.frombuffer(raw[84:], np.dtype([("n", "<f4", 3), ("v", "<f4", (3, 3)), ("a", "<u2")]))["v"].astype(float)
+    six_ = np.einsum("ij,ij->i", v[:, 0], np.cross(v[:, 1], v[:, 2]))
+    lo, hi = v.min((0, 1)), v.max((0, 1))
+    return [six_.sum() / 6, np.linalg.norm(np.cross(v[:, 1] - v[:, 0], v[:, 2] - v[:, 0]), axis=1).sum() / 2, lo[0], hi[0], lo[1], hi[1], lo[2], hi[2], *((v.sum(1) * six_[:, None]).sum(0) / 4 / six_.sum())]
+
+
+def differs(got, want, stl):
+    """What a file has that the part has not; an STL's flats cut its curves a little short."""
+    out = []
+    for name, i, tol in (("volume", 0, (4e-3 if stl else 1e-5) * abs(want[0]) + 0.5), ("surface", 1, (1e-2 if stl else 1e-4) * want[1] + 0.5)):
+        if abs(got[i] - want[i]) > tol:
+            out.append(f"{name} {got[i]:.0f}, the part has {want[i]:.0f}")
+    if max(abs(a - b) for a, b in zip(got[2:8], want[2:8])) > 0.06:
+        out.append("bounding box")
+    if max(abs(a - b) for a, b in zip(got[8:], want[8:])) > (0.15 if stl else 0.02):
+        out.append("centre")
+    return out
+
+
+def on_disk(parts, root, stl=True):
+    """Opens each file and measures it against the part."""
+    bad = []
+    for n, s in parts.items():
+        want = measured(s)
+        for f in [f"step/{n}.step"] + ([f"print/{n}.stl"] if stl and n != "deck" else []):
+            try:
+                q = os.path.join(root, f)
+                d = differs(measured_stl(q) if f.endswith("stl") else measured(bd.import_step(q)), want, f.endswith("stl"))
+            except Exception as e:
+                d = [f"cannot be read ({type(e).__name__})"]
+            if d:
+                bad.append(f"{f}: {', '.join(d)}")
+    return bad
+
+
+SENT = ("2-printed-parts-mjf", "3-laminate-g10-g11", "4-metal", "5-plastic-mica-film")
+
+
+def in_send(send, parts, here):
+    """How many part files the makers' folders hold, zip files included, and which differ from ours, or are missing."""
+    n, bad, seen = 0, [], set()
+    for d in SENT:
+        for f in sorted(os.listdir(os.path.join(send, d))):
+            p = os.path.join(send, d, f)
+            if f.endswith(".zip"):
+                with zipfile.ZipFile(p) as z:
+                    inside = {k: z.read(k) for k in z.namelist()}
+            else:
+                inside = {f: open(p, "rb").read()}
+            for k, data in inside.items():
+                if k.endswith((".step", ".dxf", ".stl")):
+                    src = [q for q in (os.path.join(here, "step", k), os.path.join(here, "cut", k), os.path.join(here, "../coil/step", k)) if os.path.exists(q)]
+                    n += 1; seen.add(k)
+                    if len(src) != 1 or open(src[0], "rb").read() != data:
+                        bad.append(f"{d}/{k}")
+    bad += [f"{k}.step is not in SEND" for k in parts if f"{k}.step" not in seen]
+    return n, bad + [f"{f} is not in SEND" for f in sorted(os.listdir(os.path.join(here, "cut"))) if f.endswith(".dxf") and f not in seen]
+
+
+def files(parts, here):
+    """Every STEP and STL on disk, every copy of them and of the DXF files in ../SEND; then planted faults, which must be found."""
+    import faults
+    bad = on_disk(parts, here)
+    made = json.load(open(os.path.join(here, "step/machined.json")))              # machined.py --check opens those
+    odd = [f for f in os.listdir(os.path.join(here, "step")) if f.endswith(".step") and f[:-5] not in parts and f[:-5] not in made] + [f for f in os.listdir(os.path.join(here, "print")) if f.endswith(".stl") and f[:-4] not in parts]
+    check(not bad and not odd, f"every STEP and STL file on disk, opened and measured (volume, surface, bounding box, centre), is the part drawn here: {len(parts)} parts" + "".join("; " + b for b in bad[:6]) + "".join(f"; {f} belongs to no part" for f in odd))
+    n, bad = in_send(os.path.join(here, "../SEND"), parts, here)
+    check(not bad, f"every STEP and DXF file in SEND/ for those makers, {n} of them, is byte for byte the measured one here" + "".join("; " + b for b in bad[:6]) + (" (run send.py)" if bad else ""))
+    missed = []
+    for name, (jobs, _, _) in faults.FAULTS.items():
+        jobs = [j for j in jobs if not j[0].endswith(".dxf")]                 # cut.py --check compares the DXF files
+        with tempfile.TemporaryDirectory() as t:
+            os.makedirs(t + "/step"); os.makedirs(t + "/print")
+            for f, change in jobs:
+                bd.export_step(change(parts[f]), f"{t}/step/{f}.step")
+                got = on_disk({f: parts[f]}, t, stl=False)
+                print(f"  planted, {name}: " + (got[0][:150] if got else "NOT FOUND"))
+                missed += [] if got else [name]
+    with tempfile.TemporaryDirectory() as t:
+        os.makedirs(t + "/step"); os.makedirs(t + "/print")
+        shutil.copy(os.path.join(here, "step/rear_sill.step"), t + "/step")
+        bd.export_stl(faults.BLOCK(None), t + "/print/rear_sill.stl")
+        got = on_disk({"rear_sill": parts["rear_sill"]}, t)
+        print("  planted, swap rear_sill.stl: " + (got[0][:150] if got else "NOT FOUND")); missed += [] if got else ["swap rear_sill.stl"]
+        os.remove(t + "/print/rear_sill.stl")
+        got = on_disk({"rear_sill": parts["rear_sill"]}, t)
+        print("  planted, rear_sill.stl missing: " + (got[0][:150] if got else "NOT FOUND")); missed += [] if got else ["missing file"]
+    with tempfile.TemporaryDirectory() as t:
+        for d in SENT:
+            shutil.copytree(os.path.join(here, "../SEND", d), os.path.join(t, d))
+        for zf, k, new in (("2-printed-parts-mjf/printed-parts.zip", "drain_pipe_1.step", "rear_sill.step"), ("4-metal/metal-parts.zip", "shield.dxf", None)):
+            z = os.path.join(t, zf)
+            with zipfile.ZipFile(z) as q:
+                data = {m: q.read(m) for m in q.namelist()}
+            data[k] = data[new] if new else data[k].replace(b"CIRCLE", b"POINT", 1)
+            with zipfile.ZipFile(z, "w") as q:
+                for m, raw in data.items():
+                    q.writestr(m, raw)
+        got = in_send(t, parts, here)[1]
+        print("  planted, swapped and spoiled in copies of SEND's zip files: " + ("; ".join(got) or "NOT FOUND")); missed += [] if len(got) == 2 else ["SEND"]
+    check(not missed, "each spoiled, swapped or missing file is found" + "".join("; missed: " + m for m in missed))
 
 
 def run(custom, printed, bought, CHECK, BREAK, here):
@@ -116,7 +231,7 @@ def run(custom, printed, bought, CHECK, BREAK, here):
         open_ = (slab.volume - solid) / 0.1 * 1e-6
         check(abs(open_ / want - 1) <= 0.06, f"the baffle's plane is {1e4 * open_:.1f} cm2 open {name}, air.py takes {1e4 * want:.1f}")
     # what comes up with the top: straight up, nothing may be in its way
-    top = ["deck", "glass", "silicone", "mica", "lens", "thermo_coil", "jet_plate", "bar_shims", "hang_screws", "sensor_dish", "sensor_sponge", "pan_sensor", "air_duct", "coil_former", "winding", "display", "board_panel", "board_tab", "tab_bracket", "button_seal", "lug_J2", "lug_J5", "rear_sill", "rear_foam", "side_foam"] + [n for n in custom if n.startswith("seat_")] + [n for n in printed if n.startswith(("bar_", "spacer_", "panel_post", "button_", "rail_"))]
+    top = ["deck", "glass", "silicone", "mica", "lens", "thermo_coil", "jet_plate", "bar_shims", "hang_screws", "sensor_dish", "sensor_sponge", "pan_sensor", "air_duct", "coil_former", "winding", "display", "board_panel", "board_tab", "tab_bracket", "button_seal", "lug_J2", "lug_J5", "earth_screws", "rear_sill", "rear_foam", "side_foam"] + [n for n in custom if n.startswith(("seat_", "earth_strip_"))] + [n for n in printed if n.startswith(("bar_", "spacer_", "panel_post", "button_", "rail_"))]
     rest = [n for n in names if n not in top and not n.startswith(("rail", "knob", "magnet"))]
     up = []
     for a in top:
@@ -133,8 +248,8 @@ def run(custom, printed, bought, CHECK, BREAK, here):
                 late.append(f"{a} against {b} at {h}")
                 break
     check(not late, "the top lifts straight off" + "".join("; " + q for q in late))
-    lo = ["lining", "shield", "cover", "skirt", "coil_duct", "earth_stud", "drip_rim"] + [n for n in printed if n.startswith("drain_pipe")]
-    stay = [n for n in names if n not in top and n not in lo and not n.startswith("rail") and n not in ("knob", "knob_ring", "knob_plug", "magnet", "tray_stacks", "tray_posts", "post_block_J2", "post_block_J5", "post_J2", "post_J5")]
+    lo = ["lining", "shield", "cover", "skirt", "coil_duct", "earth_stud", "drip_rim"] + [n for n in printed if n.startswith(("drain_pipe", "post_fence"))]
+    stay = [n for n in names if n not in top and n not in lo and not n.startswith("rail") and n not in ("knob", "knob_ring", "knob_plug", "magnet", "tray_stacks", "tray_posts", "post_block_J2", "post_block_J5", "post_pads", "post_J2", "post_J5")]
     late = []
     for a in lo:
         for b in stay:
@@ -148,7 +263,7 @@ def run(custom, printed, bought, CHECK, BREAK, here):
     x0, x1, y0, y1 = OUT
     ext = [max(getattr(b.max, k) for b in bbs.values()) - min(getattr(b.min, k) for b in bbs.values()) for k in "XY"]
     tall = max(b.max.Z for n, b in bbs.items() if not n.startswith(("knob", "magnet"))) + F["BASE"] + F["FEET"]
-    check(ext[0] <= y1 - y0 + 2.01 and ext[1] <= x1 - x0 + 3.01 and tall <= 122.0, f"nothing sticks out past the box, 367 x 399 x 122, but the 15 V jack's collar, 2, and the inlet's flange with the drip edge over it, 3 ({ext[0]:.1f} x {ext[1]:.1f} x {tall:.1f}; the knob stands higher)")
+    check(ext[0] <= y1 - y0 + 2.01 and ext[1] <= x1 - x0 + 3.01 and tall <= 122.0, f"nothing sticks out past the box, 367 x 399 x 122, but the 15 V jack's collar, 2, and the inlet's flange with the drip channel over it, 3 ({ext[0]:.1f} x {ext[1]:.1f} x {tall:.1f}; the knob stands higher)")
     print(f"  -- outside {y1 - y0:.0f} wide x {x1 - x0:.0f} deep; the inlet's flange adds 3 at the rear; printed parts {sum(s.volume for s in printed.values()) / 1000:.0f} cm3")
 
     vol = {n: round(s.volume, 0) for n, s in {**custom, **printed, **M.loose()}.items()}
@@ -156,7 +271,9 @@ def run(custom, printed, bought, CHECK, BREAK, here):
     if CHECK:
         old = json.load(open(path)) if os.path.exists(path) else {}
         off = [n for n in set(old) | set(vol) if abs(old.get(n, 0) - vol.get(n, 0)) > 2 + 2e-5 * vol.get(n, 0)]
-        check(not off, "the files on disk are these parts" + "".join(": " + n for n in off))
+        check(not off, "print/volumes.json lists these parts" + "".join(": " + n for n in off))
+        print("4. The files")
+        files({"deck": custom["deck"], **printed, **M.loose()}, here)
     elif not BREAK and not fails:
         for n, s in printed.items():
             bd.export_stl(s, os.path.join(here, "print", n + ".stl"), tolerance=0.03, angular_tolerance=0.2)

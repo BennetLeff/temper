@@ -2,7 +2,7 @@
 
 **Ready to upload for a price; print one wall first.** Nothing here has been sent, uploaded or bought.
 
-`printed-parts.zip` holds 43 STEP files, millimetres. Make **one of each, and four of `prop`**.
+`printed-parts.zip` holds 45 STEP files, millimetres. Make **one of each, and four of `prop`**.
 
 | Setting | Value |
 |---|---|
@@ -13,7 +13,7 @@
 | Thinnest | louvre slats 1.0 mm, held every 46 mm or less; two duct edges 1.0 mm |
 
 - **The walls are long and may bow.** Order `wall_front` alone first, lay it on glass, and accept 1 mm. Glued into a ring with the base and deck screwed on, a small bow pulls straight.
-- **`drain_pipe_1` to `3` must hold water** (printed nylon can weep). We coat them inside and test each one full of water; no flaw may go through their 1.3 mm wall. The hole at the narrow end is 6 mm and must be open.
+- **`drain_pipe_1` to `3` must hold water** (printed nylon can weep). We coat them inside and test each one full of water; no flaw may go through their 1.3 mm wall. The hole at the narrow end is 6 mm and must be open. **They and eleven other prints changed again late on 2026-12-26, and the two `post_fence` are new:** use only these files.
 - **`rail_*`: four pieces that meet in half-laps** with 0.1 mm to spare; keep the laps free of powder.
 - **Check on that first wall:** the slots are open (a 2.5 mm rod passes, a 3.5 mm one does not) and the insert holes are 5.6 mm.
 - The checks for thin walls and gaps were general printing rules, not this shop's own.

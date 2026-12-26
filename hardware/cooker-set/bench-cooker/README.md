@@ -16,6 +16,10 @@ coil value below is calculated or taken from earlier design work. No part has be
 
 ## Using it, once built and released for mains
 
+- **Straight into a wall socket only through a GFCI** (K11, class A). Press its test button first; no GFCI, no cooking. It protects nobody behind the isolation transformer, and nobody has tested that it trips on this cooker (`../OPEN.md` R14).
+- **Hard, bare, level counter.** A cloth or mat under the cooker shuts all three drains; a cloth over the edge shuts the overflows.
+- **Water under the glass, or cracked glass: pull the plug at the wall socket, not at the cooker; if the counter is wet, switch the breaker off first.** Water that comes out under the glass may be live. Nobody knows whether water got in: it counts as in. Unplug, wait 10 minutes, open, look (`../enclosure/README.md`, step 6).
+
 1. Pan with 1 to 2 litres of water on the glass, knob on the panel.
 2. Turn the mains switch on. The panel says `PRESS START` after a few seconds, or says what is missing.
 3. Press START once. It tests itself, finds the pan and heats. In the model, water boils in 8 to 25 minutes, depending on
@@ -72,7 +76,8 @@ The box, glass, spacings and airflow are in [`../enclosure`](../enclosure/README
 - **The live mains lead goes through T2's hole and then into J1 pin 1 (L). The neutral does not go through.** Each has its own insulating sleeve and is tied down.
 - The J14 to J16 cable is low voltage and ends in the mains corner: clip it along the board's rear edge under the lining, never over the shield: the coil's field is there.
 - Coil and sensor leads leave the coil on opposite sides. The sensor leads go from the eye over the shield to its front edge, twisted, out through the notch in the skirt under its foam, then to the in-line plugs and down to the controller. Never through the shield above the power board.
-- Earth: one stud on a bracket at the rear, beside the mains inlet; the base is plastic. The shield has its own wire to it. The cord's earth, J6, J17 and the heatsink go there, each on its own wire. Nothing on the mains side is ever tied to it. Heatsink and shield wires: 14 AWG green and yellow, M4 ring lugs, cut to fit; the heatsink's goes to the M4 hole near its rear top corner, the shield's has an insulated push-on connector (K05) so the tray can lift off.
+- J4's 16-way cable crosses the cradle's wall through its notch, with foam round it: about 170 mm of way, 350 of cable. `check_cooker.py` takes the way from the 3D model.
+- Earth: one stud on a bracket at the rear, beside the mains inlet; the base is plastic. The shield has its own wire to it. The cord's earth, J6, J17 and the heatsink go there, each on its own wire. Nothing on the mains side is ever tied to it. Heatsink and shield wires: 14 AWG green and yellow, M4 ring lugs, cut to fit; the heatsink's goes to the M4 hole near its rear top corner, the shield's has an insulated push-on connector (K05) so the tray can lift off. The two earthed strips in the coil air's outlets have one 14 AWG lead each, with a push-on: the rear strip's to the shield's stud, the left one's to the stud on the base.
 - The adapter's jack is in the right-hand wall, away from the mains side. The panel and knob tab hang from the deck on printed posts, because the J7 plug is underneath, and lift off with it.
 
 ## Clamping the transistors

@@ -63,7 +63,7 @@ if [ -x "$cad" ]; then
   echo "PASS box cutting files"
   python3 -B enclosure/spill.py > "$t/spill" && cmp "$t/spill" enclosure/spill.txt || { grep FAIL "$t/spill"; exit 1; }
   spilt() { if python3 -B enclosure/spill.py --break "$1" > "$t/spill.$1"; then return 1; fi; grep -q "^FAIL.*$2" "$t/spill.$1"; }
-  spilt rail "1.0 deg every way.*above the mains inlet" && spilt joints "rail's joint" && spilt drains "straight into the tray" && spilt blocked "blocked: -" && spilt outlet "under the base" && spilt buttons "on its switch" || { echo "spill.py missed a planted fault"; exit 1; }
+  spilt rail "1.0 deg every way.*above the mains inlet" && spilt joints "rail's joint" && spilt drains "straight into the tray" && spilt blocked "the same with the drain at" && spilt outlet "under the base" && spilt buttons "on its switch" && spilt sill "any one blocked" && spilt fence "fences round" || { echo "spill.py missed a planted fault"; exit 1; }
   echo "PASS spilled water stays out, on paper"
   "$cad" -B enclosure/deck_load.py 15 > /dev/null && "$cad" -B enclosure/deck_load.py 50 > "$t/deck" || { cat "$t/deck"; exit 1; }
   echo "PASS deck under a heavy pot"

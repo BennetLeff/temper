@@ -53,10 +53,10 @@ parts["lining"] = (lining, [(M3, list(F["STACK"].values()), "M3 stacks"), (M4, l
 on = lambda d: [q for n, q in sorted(d.items()) if n in F["ONMETAL"]]
 shield = soft(soft(rect(F["SHIELD"]).difference(unary_union([rect(F["SNOTCH"]), rect(F["INOTCH"]), rect(F["CORNERS"][0]), rect(F["CORNERS"][2])]))).difference(rect(F["SLOT"]))).difference(drain_holes(D.PIPE["flange"], 0.6))
 parts["shield"] = (shield, [(M3, on(F["STACK"]), "M3 stacks"), (M4, on(F["POSTS"]), "M4 posts"), (M4, [F["STUD"]], "earth stud")], "aluminium 5052 1.5 mm, deburred both sides")
-cover = rect(F["COVER"])
+cover = rect(F["COVER"]).difference(rect(F["COVER_CUT"]))
 incover = lambda d: [tuple(q) for q in d.values() if cover.buffer(-4).contains(Point(q))]
-for q in F["PILLARS"].values():                                    # the post blocks stand on the lining, inside these
-    cover = cover.difference(Point(q).buffer(16, cap_style=3).buffer(-1).buffer(1, 24))
+for q in F["PILLARS"].values():                                    # the post blocks and their fences stand on the lining, inside these
+    cover = cover.difference(Point(q).buffer(F["FENCE"][0] + 0.5, 48))
 parts["cover"] = (cover, [(M3, incover(F["STACK"]), "M3 stacks"), (M4, incover(F["POSTS"]), "M4 posts")], "G10 1.6 mm")
 J = F["jet"]
 
@@ -70,7 +70,7 @@ def eye():
 
 
 ts = F["THERMO"]["coil air thermostat"]
-parts["jet_plate"] = (soft(rect(F["JET"]).difference(rect(F["CORNERS"][0]))).difference(eye()), [(J["d"], J["holes"], "jets"), (12, J["leads"], "coil leads"), (5, [J["sensor"]], "coil sensor lead"), (M3, J["lugs"], "coil former, nylon"), (3.2, [(ts[0] + 3.5, (ts[2] + ts[3]) / 2)], "thermostat, nylon"), (M4, D.HANG, "up to the seat strips; countersink 90 deg to 9.0 from BELOW, heads flush")], "G10 3.2 mm")
+parts["jet_plate"] = (soft(rect(F["JET"]).difference(rect(F["CORNERS"][0]))).difference(eye()), [(J["d"], J["holes"], "jets"), (12, J["leads"], "coil leads"), (5, [J["sensor"]], "coil sensor lead"), (M3, J["lugs"], "coil former, nylon"), (M3, [F["EARTH_SCREW"]["rear"]], "rear earth strip"), (3.2, [(ts[0] + 3.5, (ts[2] + ts[3]) / 2)], "thermostat, nylon"), (M4, D.HANG, "up to the seat strips; countersink 90 deg to 9.0 from BELOW, heads flush")], "G10 3.2 mm")
 b = (F["IN"][0] - F["WALL"], F["IN"][1] + F["WALL"], F["IN"][2] - F["WALL"], F["IN"][3] + F["WALL"])
 base = rect(b).buffer(-8).buffer(8, 24)
 for w in WINDOWS:
@@ -98,7 +98,12 @@ BLIND = {"jet_plate": [(D.EYE_DIMPLE[1], [dimple], f"blind, {D.EYE_DIMPLE[2]} de
 for n, q in D.STRIPS.items():
     parts["seat_" + n] = (rect(q), [(3.3, [p for p in D.HANG if rect(q).contains(Point(p))], "tap M4")] if any(rect(q).contains(Point(p)) for p in D.HANG) else [], "G10 3.2 mm")
 slot = lambda x, y: Point(x, y).buffer(1.7, 24).union(Point(x + 0, y - 1.5).buffer(1.7, 24)).union(Point(x, y + 1.5).buffer(1.7, 24)).convex_hull
-parts["post_block"] = (box(-15, -15, 15, 15).difference(unary_union([slot(-11, 0), slot(11, 0)])), [(8.1, [(0, 0)], "brass post: ream to fit it")], "G10 8 mm; 2 off")
+parts["post_block"] = (Point(0, 0).buffer(D.BLOCK_R, 48).difference(unary_union([slot(-11, 0), slot(11, 0)])), [(8.1, [(0, 0)], "brass post: ream to fit it")], "G10 6.35 mm; 2 off")
+for n, e in F["EARTH"].items():                                    # stainless: earthed strips in the floors of the coil air's two outlets
+    q = rect(e)
+    for p in D.HANG:
+        q = q.difference(Point(p).buffer(4.4, 24))
+    parts["earth_strip_" + n] = (q, [(M3, [F["EARTH_SCREW"][n]], "M3 screw with the earth lead's lug below")], f"stainless steel 304, {F['EARTH_T']} mm, deburred; or cut it from shim stock with scissors")
 parts["back_plate"] = (box(0, 0, 79.5, 26), [(2.7, [(21.5, 23), (61.5, 23)], "countersink M2.5 on the face shown, heads flush")], "aluminium 6061 or 5052 2.0 +-0.1 mm, flat, deburred")
 parts["mica"] = (box(-126.5, -126.5, 126.5, 126.5), [(D.MICA_HOLE, [(0, 0)], "pan sensor")], "phlogopite mica 0.5 mm")
 parts["lens"] = (box(-16.3, -46.3, 16.3, 46.3).buffer(-2).buffer(2, 24), [], "clear polycarbonate 3 mm, hard-coated")
@@ -107,7 +112,7 @@ for i, w in enumerate(WINDOWS):
 if BREAK:
     parts["shield"][1][0][1][0] = (150.0, 90.0)
 
-TITLES = {"lining": "Lining", "shield": "Shield", "cover": "Cover over the shield's opening", "jet_plate": "Jet plate", "base": "Base", "sink_plate": "Heatsink plate", "deck": "Deck", "post_block": "Post block", "back_plate": "Plate behind the four transistors", "mica": "Mica sheet under the glass", "lens": "Display window",
+TITLES = {"lining": "Lining", "shield": "Shield", "cover": "Cover over the shield's opening", "jet_plate": "Jet plate", "base": "Base", "sink_plate": "Heatsink plate", "deck": "Deck", "post_block": "Post block", "earth_strip_rear": "Earthed strip, rear outlet", "earth_strip_left": "Earthed strip, left outlet", "back_plate": "Plate behind the four transistors", "mica": "Mica sheet under the glass", "lens": "Display window",
           **{"seat_" + n: f"Seat strip, {n}" for n in D.STRIPS}, **{f"window_cover_{i + 1}": f"Cover for base window {i + 1}" for i in range(len(WINDOWS))}}
 
 

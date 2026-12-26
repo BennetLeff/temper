@@ -25,8 +25,8 @@ FLOOR = [(-24, 94, "duct"), (-24, 183, "duct"), (-24, 45, "duct"), (-5, 31, "lan
 RAIL_Y = 25.0                                       # the lane rail under the board; the dam's face is at -2.0
 # Drains, one printed pipe each, from flush with the shield to under the base: two at the front, in the 17 mm between the boards, and one at the right rear. Any one may be blocked (spill.py).
 DRAINS = [(37, 197.5), (78, 197.5), (240, 266)]
-PIPE = dict(bore=(24.0, 8.0), wall=1.3, flange=(36.0, 18.0), rim=1.2, edge=0.6, nozzle=F["NOZZLE"], end=-6.2, taper=12.0)     # ovals, along x by y. The flange lies in the shield's hole, on the lining; its face falls from flush at the rim to rim - edge lower at the bore.
-assert len(DRAINS) == F["N_DRAINS"]                 # The nozzle at the bottom is the narrowest place: it has the whole pipe's head for water, and lets little of the coil's air out
+PIPE = dict(bore=(24.0, 8.0), wall=1.3, flange=(36.0, 18.0), rim=1.2, edge=0.6, nozzle=F["NOZZLE"], end=-6.2, taper=12.0, notch=(3.0, 2.4))     # ovals, along x by y. The flange lies in the shield's hole, on the lining; its face falls from flush at the rim to rim - edge lower at the bore.
+assert len(DRAINS) == F["N_DRAINS"]                 # The nozzle at the bottom is the narrowest place: it has the whole pipe's head for water, and lets little of the coil's air out. notch: two cuts through its rim under the base, wide and high, so that a mat pressed flat against it does not close it; a wet cloth still does
 FEET = F["FEET"]
 SKIRT = [(15.7, 20.2), (15.7, 285.6), (290, 285.6), (303.8, 272), (303.8, 92), (292.8, 84), (292.8, 20.2), (15.7, 20.2)]        # middle line of the wall on the shield that keeps spilled water over the drains
 
@@ -43,7 +43,7 @@ def in_skirt(q, m=0.0):
 
 
 SKIN, LAP_Z, LAP_WALL = 1.6, 2.2, W / 2             # the rail hangs over the deck's edge: its thickness, how far it covers the wall's top, how deep the wall is cut back for it
-NO_LAP = {"left": (136, 257), "rear": (1, 194)}     # there the coil's outlets reach up to 1.2 under the deck: the rail covers only the deck's edge
+NO_LAP = {"left": (136, 257), "rear": (-73.5, 194)}     # over the coil's outlets and the mains inlet the rail covers only the deck's edge and ends at the wall's top: 3.6 over the inlet's flange, so that sealant there does not glue the top on
 DECK_EDGE = SKIN + 0.1                              # the deck is this much smaller than the box all round
 # the hole in the jet plate's middle: the sprung sensor C1 drops through it, three lugs through the notches, and locks with a 60 degree turn.
 # Until then sensor_dish stands on its rim. Angles in layout.py's frame, x toward the rear; EYE_TURN is C1's own 0 degrees, so that its cable leaves to the front.
@@ -55,7 +55,7 @@ MICA_HOLE = 34.0                                   # C1's bead holder reaches 16
 HANG = [(18, 25), (18, 141), (18, 262), (303, 25), (303, 141), (303, 205), (303, 262), (90, 279), (215, 279)]
 STRIPS = {"front": (AX - SI - SW, AX - SI, 14, 288), "right": (AX - SI, 299, AY + SI, AY + SI + SW),
           "rear": (AX + SI, AX + SI + SW, 8, AY + SI), "left": (AX - SI - SW, AX + SI, AY - SI - SW, AY - SI)}
-BLOCKS = {k: tuple(v) for k, v in F["PILLARS"].items()}     # G10 30 x 30 x 8 round each brass post, two slots
+BLOCK_R = 18.0                                               # round G10 block, two slots, over each brass post; a silicone pad under it, a printed fence round it
 
 # panel: the board's own coordinates (u right, v down) with its corner at (20, 20)
 ui = lambda u, v: (7 - (v - 20), 22 + (u - 20))
@@ -87,10 +87,11 @@ TAB_SCREWS = [(-46, 199.5), (-46, 276.5)]
 RAIL, RAIL_T = F["RAIL"], {"front": 5.5, "rear": 5.5, "left": 5.5, "right": 3.0}       # height; thickness
 OVERFLOW = {"left": [(-52, 30), (50, 112)], "right": [(-50, 44), (86, 184), (192, 290)], "rear": [(204, 286)]}      # no rail there, down to the deck: all over plain wall, none at the front, where the cook stands
 RAIL_JOINT, RAIL_LAP = {"front": 160.0, "rear": 197.0, "left": 40.0, "right": 78.0}, 8.0                              # where the four pieces meet, a half-lap this long: over plain wall, not in an overflow
+DEEP = {"left": [(-52, 112)], "right": [(-50, 44), (86, 290)], "rear": [(204, 286)]}      # where it does so: not over the 15 V jack at 60, or the hem would lead water there
 DEEP_HEM, DRIP = 5.0, 2.5                                     # beside the overflows the rail hangs this far over the wall, and the wall below it slopes out, this wide open at its face, so that water drips off
 GUTTER = dict(y=(-64.0, -2.0), inner=1.7, wide=2.7, lip=5.5, fall=2.6)    # in the rail's top over the mains inlet: what comes over the inner wall there runs to the rear left corner
 
-DRIP_EDGE = dict(y=(-67.0, -4.0), z=(97.6, 101.5), thick=1.7, out=3.0)    # a sloping ridge on that rail's outside, over the inlet and no further out than its flange: what gets past the gutter runs along it to the same corner
+DRIP_EDGE = dict(y=(-69.0, -4.0), z=(100.4, 103.9), thick=1.4, out=3.0, lip=(1.0, 2.5))    # a sloping channel on that rail's outside, over the inlet and as far out as its flange, its floor's height at both ends, its lip's width and height: what gets past the gutter runs along it and drops 5.6 beside the flange
 
 
 def rail_top(side, s):
@@ -99,8 +100,15 @@ def rail_top(side, s):
 
 
 
+SKIRT_TOP = PLATE - 3.2 - 2.0                                 # a 3 mm foam strip on it, squeezed to 2 by the jet plate
+STRIP_IN = 0.3                                                # the earthed strips lie this deep in their floors, flush
+OUT_DROP = 0.5                                                # behind a strip the wall's own floor lies this much lower and falls to the outside
+# the 16-way cable from the power board's J4 to the controller's, 8 thick with its sleeve: up between the board and drain pipe 1, through a notch in the cradle's wall, over the controller's corner and round to its front edge
+J4_PATH, J4_R = [(45, 181, 36), (45, 184, 50), (17, 184, 54), (12, 196, 55), (12, 206, 55), (8, 214, 53), (-32, 230, 40), (-52, 246, 24), (-50, 254.6, 17), (-40, 254.6, 16.7)], 4.0
+J4_NOTCH = (4, 20, 47.0)                                      # from, to, lower edge; open at the top, so that the cable is laid in; foam round it
+J4_LONG = sum(math.dist(a, b) for a, b in zip(J4_PATH, J4_PATH[1:]))
 # mains inlet IO-C20SP-63, rear wall, its drawing rev D
-INLET_YZ = (-37, 81)
+INLET_YZ = (-37, 79)
 JACK_XZ, PROBE_YZ = (60, 51), (272, 45)                      # 15 V jack in the right wall; food probe's 3.5 mm jack in the front wall
 
 # where water must not come down: name: (side, from, to, top); whatever else is in a wall is plain

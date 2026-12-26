@@ -5,6 +5,7 @@
 | Part | How many | Made from |
 |---|---|---|
 | `shield.dxf` | 1 | aluminium 5052, 1.5 mm, laser or waterjet, deburred both sides |
+| `earth_strip_rear.dxf`, `earth_strip_left.dxf` | 1 of each, and 1 spare | stainless steel 304, 0.25 mm, deburred; an offcut of shim stock will do |
 | `sink_plate` (step, dxf, pdf) | 1 | aluminium 6061, 6 mm, both faces flat to 0.1; tapped and countersunk |
 | `back_plate` (step, dxf) | 1 | aluminium 6061 or 5052, 2.0 +-0.1 mm; two M2.5 countersinks, on the face shown in the DXF; the STEP governs |
 | `heatsink_cut` (step, pdf) | 1 | **our own blank:** Wakefield-Vette 511-6M, sent to the shop. Cut, tapped and drilled |
@@ -20,4 +21,4 @@
 
 > Please quote the attached parts, quantities as listed. For heatsink_cut we supply the extrusion (Wakefield-Vette 511-6M); please confirm you can cut across the fins and tap M3 and M4 through its 5.6 mm base between fins that are 7.9 mm apart.
 
-Our own guess before any quote: $130 to 450 (`../../bench-cooker/parts.csv`: C04, C29, C34, C35, E17, B01).
+Our own guess before any quote: $140 to 495 (`../../bench-cooker/parts.csv`: C04, C29, C34, C35, E17, B01, B13).

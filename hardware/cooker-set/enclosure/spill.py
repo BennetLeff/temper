@@ -3,17 +3,18 @@
 which box.py builds the parts from; wet.py measures the finished parts against them.
 1. On the deck: over which edge half a litre leaves, tilted every way, with a pan standing on the glass and without. 0.5 l in 15 s is about what the kitchen-appliance standards pour (read second-hand, not from the standard).
 2. In the tray under the coil, if that much water got past the glass: how deep it stands at the coil's air inlet, the one low opening into the box, with every drain open and with any one blocked.
-3. The louvres: from how flat an angle a drop gets straight through.
-4. The three buttons under their sheet: tolerances.
-WHAT puts one thing back as it was drawn on the morning of 2026-12-26 and must fail: rail, joints, drains, blocked (only the two drains, large ones), outlet, buttons. Exit 1 on any FAIL."""
+3. If the glass fails while the fans run: air holds the water up on the jet plate, round the live coil, and it leaves by the coil air's two outlets.
+4. The louvres: from how flat an angle a drop gets straight through.
+5. The three buttons under their sheet: tolerances.
+WHAT puts one thing back as it was drawn earlier on 2026-12-26 and must fail: rail, joints, drains, blocked (only the two drains, large ones), outlet, buttons, sill (the coil air inlet's sill 1.2 lower), fence (none round the live posts). Exit 1 on any FAIL."""
 import math, os, re, sys
 import numpy as np
 sys.dont_write_bytecode = True
-import dims as D
+import air, dims as D
 from dims import F, OUT
 
 BREAK = sys.argv[sys.argv.index("--break") + 1] if "--break" in sys.argv else ""
-assert BREAK in ("", "rail", "joints", "drains", "blocked", "outlet", "buttons"), BREAK
+assert BREAK in ("", "rail", "joints", "drains", "blocked", "outlet", "buttons", "sill", "fence"), BREAK
 fails = 0
 
 
@@ -90,15 +91,17 @@ def lands(side, s):
     return "mains inlet" if side == "rear" and o[1] - 3 < s < o[2] + 3 else "front" if side == "front" else "overflow" if crest(side, s) < D.RAIL else "elsewhere"
 
 
+SIDE = np.array([e[0] for e in EDGE])
 KIND = np.array([flow_over.index(lands(e[0], e[3])) for e in EDGE])
 gx, gy = np.meshgrid(cells(IX[0], IX[1]) - D.AX, cells(IX[2], IX[3]) - D.AY, indexing="ij")
 gz = np.where((abs(gx) < D.GY / 2) & (abs(gy) < D.GX / 2), -SINK, 0.0)
-CLEAR = {p: tuple(q[np.hypot(gx, gy) >= p] for q in (gx, gy, gz)) for p in (110.0, 0.0)}      # floor left clear by a pan of that radius
+knob = np.hypot(gx + D.AX - D.KNOB[0], gy + D.AY - D.KNOB[1]) < 25                       # it stands on the deck and takes up room there
+CLEAR = {p: tuple(q[(np.hypot(gx, gy) >= p) & ~knob] for q in (gx, gy, gz)) for p in (110.0, 0.0)}      # floor left clear by a pan of that radius and the knob
 
 
-def pour(deg, seconds=15.0, pan=110.0, hold=0.0, share=1.0, ml=500.0):
-    """hold: how far water stands up at an overflow before it runs. share: of the weir formula's flow. Returns ml over each kind of edge, room left under the rail, ml/s over the inlet's stretch, ml that stays."""
-    ez = EZ + hold * (EZ < D.RAIL)
+def pour(deg, seconds=15.0, pan=110.0, hold=0.0, share=1.0, ml=500.0, shut=()):
+    """hold: how far water stands up at an overflow before it runs. share: of the weir formula's flow. Returns ml over each kind of edge, room left under the rail, ml/s over the inlet's stretch, ml that stays. shut: sides whose overflows a cloth closes."""
+    ez = np.where((EZ < D.RAIL) & np.isin(SIDE, list(shut)), D.RAIL, EZ + hold * (EZ < D.RAIL))
 
     def outlets(above):
         h = np.maximum(above(EX, EY, ez), 0) * 1e-3
@@ -127,7 +130,13 @@ for deg in (0.0, 0.5, 1.0):
 fast = [s for s in (15, 10, 6, 5, 4, 3) if pour(1.0, s)[0][:, 1:].max() < 0.05]
 steep = [d / 10 for d in range(10, 18) if pour(d / 10)[0][:, 1:].max() < 0.05]
 check(bool(fast) and min(fast) <= 6 and bool(steep) and max(steep) >= 1.3, "the rail holds 0.5 l at 1 degree " + (f"poured in {min(fast)} s or slower ({500 / min(fast):.0f} ml/s)" if fast else "at no pour rate") + ", and in 15 s up to " + (f"{max(steep):.1f} degrees" if steep else "no tilt of 1 or more") + "; 6 s and 1.3 wanted")
-print(f"  -- at 2 degrees: {said(2.0)[0]}")
+print("Limits, one thing changed at a time from 0.5 l in 15 s at 1 degree with a 220 mm pan (enclosure/README.md has them in a table):")
+for what, deg, k in (("1.0 l in 15 s", 1.0, dict(ml=1000)), ("1.5 l in 15 s", 1.0, dict(ml=1500)), ("2 l in 10 s", 1.0, dict(ml=2000, seconds=10)), ("0.5 l in 2 s", 1.0, dict(seconds=2)), ("1.5 degrees", 1.5, {}), ("2 degrees", 2.0, {}),
+                     ("a cloth over the left overflows", 1.0, dict(shut=("left",))), ("over the rear one", 1.0, dict(shut=("rear",))), ("over both", 1.0, dict(shut=("left", "rear")))):
+    print(f"  -- {what}: {said(deg, **k)[0]}")
+q_ = 500 / 15 * 1e-6 / (2 * math.pi)
+jump = 0.73 * q_ ** (5 / 8) * 1e-6 ** (-3 / 8) * G ** (-1 / 8) * 1e3      # Bohr, Dimon and Putkaradze 1993: where a falling stream's fast film turns into slow, deep water
+print(f"  -- a stream spreads as a fast thin film for about {jump:.0f} mm round where it lands (70 by the outside reviewer's sum): landing nearer than that to the rail it can shoot over. None of the sums above has that")
 print(f"  -- overflows passing only 70 % of the formula's flow: {said(1.0, share=0.7)[0]}")
 A = D.GUTTER["wide"] * (D.GUTTER["lip"] - 0.8 - D.GUTTER["fall"] / 2) * 1e-6
 RH = A / (D.GUTTER["wide"] + 2 * (D.GUTTER["lip"] - 0.8 - D.GUTTER["fall"] / 2)) * 1e3
@@ -158,6 +167,9 @@ print("2. In the tray")
 m0, m1, za, zb, zt = F["MOUTH"]
 base = F["SHIELD"][5]
 P = D.PIPE
+if BREAK == "sill":
+    za, zb = za - 1.2, zb - 1.2
+FENCE = F["FENCE"][0]
 drains, bore, wide_open = list(D.DRAINS), P["bore"], (P["flange"][0] - 2, P["flange"][1] - 2)
 nozzle, rim, drop, reach = P["nozzle"], F["SHIELD"][4] + P["rim"] - base + 0.3, P["edge"], base - P["end"]      # the flange's face, 0.3 of print tolerance added
 if BREAK in ("drains", "blocked"):
@@ -167,26 +179,30 @@ if BREAK == "drains":                                                    # the 9
 round_ = lambda s: 2 * (s[0] - s[1]) + math.pi * s[1]
 area = lambda s: (s[0] - s[1]) * s[1] + math.pi / 4 * s[1] ** 2
 sx_, sy_ = np.meshgrid(cells(14.5, 305), cells(19, 287), indexing="ij")
-ins = np.array([D.in_skirt(q, 1.2) for q in zip(sx_.ravel(), sy_.ravel())])
+ins = np.array([D.in_skirt(q, 1.2) and all(math.dist(q, p) > FENCE for p in F["PILLARS"].values()) for q in zip(sx_.ravel(), sy_.ravel())])      # the posts' fences take up room
 tx, ty = sx_.ravel()[ins], sy_.ravel()[ins]
 c = F["COVER"]
-tz = np.where((tx > c[0]) & (tx < c[1]) & (ty > c[2]) & (ty < c[3]), 1.6, 0.0)      # the G10 sheet lies there; its two holes hold the post blocks
+tz = np.where((tx > c[0]) & (tx < c[1]) & (ty > c[2]) & (ty < c[3]), 1.6, 0.0)      # the G10 sheet lies there; its two holes hold the posts' fences
 MY = np.linspace(m0, m1, 9); MZ = za + (zb - za) * (MY - m0) / (m1 - m0) - base
 XM = D.SKIRT[0][0]
 DX, DY = np.array([q[0] for q in drains], float), np.array([q[1] for q in drains], float)
 FULL = HOLE * math.pi / 4 * nozzle ** 2 * 1e-6 * math.sqrt(2 * G * 0.9 * reach * 1e-3) * 1e6      # one nozzle with its pipe full
 
 
-def tray(deg, seconds=15.0, blocked=None, ml=500.0):
-    """Least room between the water and the coil's air inlet's sill, for each way. A drain passes what its rim, its bore's edge, its bore and its nozzle let through, whichever is least."""
+RIM = np.array([(x + FENCE * math.cos(a), y + FENCE * math.sin(a)) for x, y in F["PILLARS"].values() for a in np.radians(range(0, 360, 10))])
+
+
+def tray(deg, seconds=15.0, blocked=None, ml=500.0, hold=0.0):
+    """hold: how far water stands up at a drain's rim before it runs. Least room between the water and the coil's air inlet's sill, for each way. A drain passes what its rim, its bore's edge, its bore and its nozzle let through, whichever is least."""
     def outlets(above):
-        h = np.maximum(above(DX, DY, np.full(len(DX), rim)), 0) * 1e-3; d = drop * 1e-3
+        h = np.maximum(above(DX, DY, np.full(len(DX), rim + hold)), 0) * 1e-3; d = drop * 1e-3
         q = np.minimum.reduce([WEIR * round_(wide_open) * 1e-3 * h ** 1.5, WEIR * round_(bore) * 1e-3 * (h + d) ** 1.5 * (h > 0), HOLE * area(bore) * 1e-6 * np.sqrt(2 * G * (h + d)) * (h > 0), np.full(h.shape, FULL * 1e-6)]) * 1e6 * (h > 0)
         if blocked is not None:
             q[:, blocked] = 0
         return q
     out, top, most, stays = fill(tx, ty, tz, deg, outlets, ml, seconds)
     t = math.tan(math.radians(deg))
+    tray.post = (top[:, None] + t * (SX[:, None] * RIM[:, 0] + SY[:, None] * RIM[:, 1])).max()      # water at the posts' fences, over the shield
     return (MZ - t * (SX[:, None] * XM + SY[:, None] * MY)).min(1) - top, most, stays
 
 
@@ -198,6 +214,21 @@ for k in range(len(drains)):
     room, _, _ = tray(1.0, blocked=k)
     i = room.argmin()
     check(room[i] >= 0.5, f"the same with the drain at x {drains[k][0]:.0f}, y {drains[k][1]:.0f} blocked: {room[i]:.1f} ({way(WAYS[i])}); 0.5 wanted")
+for hold in (1.0, 2.0, 3.0):
+    a = tray(1.0, hold=hold)[0].min(); b = min(tray(1.0, blocked=k, hold=hold)[0].min() for k in range(len(drains)))
+    text = f"water standing {hold:.0f} up at the drains' rims before it runs, as it can by surface tension: {a:.1f} under the sill with every drain open, {b:.1f} with any one blocked"
+    if hold <= 2:
+        check(a >= 0.5 and b >= 0, text + "; 0.5 and 0 wanted")
+    else:
+        print("  -- " + text)
+for what, deg, k in (("1.0 l in 15 s", 1.0, dict(ml=1000)), ("0.5 l in 5 s", 1.0, dict(seconds=5)), ("2 degrees", 2.0, {})):
+    print(f"  -- {what}: {tray(deg, **k)[0].min():.1f}" + (" under the sill" if tray(deg, **k)[0].min() >= 0 else ": it runs over the sill into the coil's air duct, toward the fan"))
+deep = []
+for deg in (1.0, 2.0):
+    for k in (None, *range(len(drains))):
+        tray(deg, blocked=k); deep.append((tray.post, deg, k))
+tray(1.0, hold=3.0); high = F["LINING"][5] + (F["POST_UP"] if BREAK != "fence" else F["PAD"] + F["BLOCK"]) - base
+check(max(deep)[0] <= high - 1.0, f"at the fences round the two live posts the water stands {max(d for d in deep if d[1] == 1)[0]:.1f} over the shield at 1 degree and {max(deep)[0]:.1f} at 2, each with the worst drain blocked, {tray.post:.1f} at 1 with it standing 3 up at the rims; they end {high:.1f} up, 1 more wanted. The blocks inside end {F['LINING'][5] + F['PAD'] + F['BLOCK'] - base:.1f} up")
 quick = [s for s in (15, 10, 8, 7, 6, 5) if tray(1.0, s)[0].min() >= 0]
 tilts = [d / 10 for d in range(10, 21) if tray(d / 10)[0].min() >= 0]
 one = [d / 10 for d in range(10, 16) if min(tray(d / 10, blocked=k)[0].min() for k in range(len(drains))) >= 0]
@@ -206,14 +237,44 @@ end = 0.3 if BREAK == "outlet" else P["end"]
 under, table = -D.F["BASE"] - end, end + D.F["BASE"] + D.F["FEET"]
 check(under >= 2 and table >= 4 and math.pi * nozzle * table >= 2 * math.pi / 4 * nozzle ** 2, f"the pipes end {under:.1f} under the base and {table:.1f} above the table; 2 and 4 wanted. The way out round the nozzle's rim is {math.pi * nozzle * table / (math.pi / 4 * nozzle ** 2):.1f} times its hole")
 
-print("3. The louvres")
+print("3. If the glass fails while the fans run")
+A_ = F["AIR"]
+for sp in (1.0, 0.5):
+    q = air.right_fan(A_, sp)[1]["coil"]
+    pa = air.RHO / 2 * (q / A_["a_jet"] / 0.65) ** 2
+    print(f"  -- fans at {100 * sp:.0f} %: the air loses {pa:.0f} Pa through the jet holes and holds {pa / G:.1f} mm of water up on the plate, more as water covers holes" + (f". The outlets' floor is {F['SILL']} up, so the water leaves there and hardly any falls into the tray" if pa / G > F["SILL"] else "; the outlets' floor is higher, so some of it falls through"))
+    if sp == 1.0:
+        full = pa
+jx, jy = np.meshgrid(cells(21.8, 299.2), cells(14, 275.2), indexing="ij")
+bar = np.zeros(jx.shape, bool)
+for a in range(10):                                                       # the ten ferrite bars stand in it
+    c_, s_ = math.cos(math.radians(-113 + 36 * a)), math.sin(math.radians(-113 + 36 * a))
+    X_, Y_ = D.AY - jy, D.AX - jx                                         # the coil's own frame: a quarter turn
+    al, ac = X_ * c_ + Y_ * s_, -X_ * s_ + Y_ * c_
+    bar |= (al > 29.5) & (al < 119.5) & (abs(ac) < 7.5)
+px, py = jx[~bar], jy[~bar]
+G_ = F["GRILLES"]
+crest_at = [(D.X1, y) for y in G_["rear grille (coil out)"][2:4]] + [(x, D.Y0) for x in G_["left grille (coil out)"][:2]]
+stand = []
+for deg in (0.0, 1.0):
+    t = math.tan(math.radians(deg)); ml_ = []
+    for sx, sy in zip(SX * t, SY * t):
+        lev = min(F["SILL"] - sx * x - sy * y for x, y in crest_at)
+        ml_.append(np.maximum(lev + sx * px + sy * py, 0).sum() * STEP ** 2 * 1e-3)
+    stand.append(max(ml_))
+check(stand[0] <= 130, f"up to {stand[0]:.0f} ml then stand round the coil with the box level, {stand[1]:.0f} at 1 degree the worst way; ferrite, winding and leads are live, so this water is. 130 level wanted (the floor's lip of before, 3.1 up, gave {stand[0] * 3.1 / F['SILL']:.0f})")
+v = math.sqrt(2 * full / air.RHO); wallis = math.sqrt(v * math.sqrt(air.RHO / (1000 * G * 0.008)))
+print(f"  -- why no drain pipes hang from the plate: air would blow up a dry 8 mm pipe at {v:.0f} m/s, and water starts down against rising air only while the root of Wallis' number is under about 0.8; here it is {wallis:.1f}")
+print("  -- all of it runs over an earthed strip on its way out. Whether that trips a GFCI is not known: OPEN.md, R14")
+
+print("4. The louvres")
 BOX = open(os.path.join(D.HERE, "box.py")).read()                     # box.py itself needs the CAD library
 SLOT, SLAT, TILT = eval(re.search(r"^SLOT, SLAT, TILT, POST, STEP = (.+)$", BOX, re.M).group(1))[:3]; TILT = math.radians(TILT)
 rise = (SLOT / math.cos(TILT) - D.W * math.tan(TILT)) / D.W            # a drop has to fall less than this per mm to pass between two slats without touching
 flat = 90 - math.degrees(math.atan(rise))
 check(flat >= 60, f"a drop falling steeper than {flat:.0f} degrees from upright hits a slat; IPX3 sprays up to 60. The fans' pull on drops and splashes is not in this")
 
-print("4. The buttons")
+print("5. The buttons")
 TOL = {"printed post that hangs the panel": 0.3, "printed button's length": 0.3, "laminate left under the pocket": 0.1, "switch's height": 0.2, "solder under it": 0.1}
 free = 0.25 if BREAK == "buttons" else D.BUTTON_FREE                    # before: 0.2 between switch and button, 0.05 between button and sheet
 least, most_ = free - sum(TOL.values()), free + sum(TOL.values())

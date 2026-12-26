@@ -98,7 +98,7 @@ folder("2-printed-parts-mjf", "Ready to upload for a price; print one wall first
 | Thinnest | louvre slats 1.0 mm, held every 46 mm or less; two duct edges 1.0 mm |
 
 - **The walls are long and may bow.** Order `wall_front` alone first, lay it on glass, and accept 1 mm. Glued into a ring with the base and deck screwed on, a small bow pulls straight.
-- **`drain_pipe_1` to `3` must hold water** (printed nylon can weep). We coat them inside and test each one full of water; no flaw may go through their 1.3 mm wall. The hole at the narrow end is 6 mm and must be open.
+- **`drain_pipe_1` to `3` must hold water** (printed nylon can weep). We coat them inside and test each one full of water; no flaw may go through their 1.3 mm wall. The hole at the narrow end is 6 mm and must be open. **They and eleven other prints changed again late on 2026-12-26, and the two `post_fence` are new:** use only these files.
 - **`rail_*`: four pieces that meet in half-laps** with 0.1 mm to spare; keep the laps free of powder.
 - **Check on that first wall:** the slots are open (a 2.5 mm rod passes, a 3.5 mm one does not) and the insert holes are 5.6 mm.
 - The checks for thin walls and gaps were general printing rules, not this shop's own.
@@ -107,16 +107,17 @@ folder("2-printed-parts-mjf", "Ready to upload for a price; print one wall first
        ("printed-parts.zip", [(f"{E}step/{n}.step", n + ".step") for n in prints]))
 
 # ------------------------------------------------ laminate
-lam = [("base", 1, "G10/FR4 3.2"), ("jet_plate", 1, "G10/FR4 3.2"), ("seat_front", 1, "G10/FR4 3.2"), ("seat_rear", 1, "G10/FR4 3.2"), ("seat_left", 1, "G10/FR4 3.2"), ("seat_right", 1, "G10/FR4 3.2"), ("cover", 1, "G10/FR4 1.6")] + [(f"window_cover_{i}", 1, "G10/FR4 1.6") for i in range(1, 8)] + [("post_block", 2, "G10/FR4 8")]
+lam = [("base", 1, "G10/FR4 3.2"), ("jet_plate", 1, "G10/FR4 3.2"), ("seat_front", 1, "G10/FR4 3.2"), ("seat_rear", 1, "G10/FR4 3.2"), ("seat_left", 1, "G10/FR4 3.2"), ("seat_right", 1, "G10/FR4 3.2"), ("cover", 1, "G10/FR4 1.6")] + [(f"window_cover_{i}", 1, "G10/FR4 1.6") for i in range(1, 8)] + [("post_block", 2, "G10/FR4 6.35")]
 folder("3-laminate-g10-g11", "Ready to ask for a price. Release the deck and seat strips only after the glass is measured.", "Glass-epoxy parts: a composites shop with a router", [(E + "cut/deck.pdf", "deck.pdf")],
        "| File | How many | Sheet, mm |\n|---|---|---|\n" + "\n".join(f"| `{n}.dxf` | {q} | {m} |" for n, q, m in lam) + """
 | `deck.step`, `deck.dxf`, `deck.pdf` | 1 | **G11 or FR5, 6.35** |
 | `former_g11.step` | 1; price for 2 as well | **G11, 10.0** |
 
 - Drawings are 1:1 in millimetres, seen from above. Layer CUT is cut; NOTE is not. In `deck.dxf` the POCKET layers are milled to the depth in their name and the TAP layers are blind holes; the STEP file governs.
-- `jet_plate`: 111 holes of **2.6 mm** (3.0 before 2026-12-26). They must be round and clean, or the coil runs hotter.
+- `jet_plate`: 112 holes of **2.6 mm**. They must be round and clean, or the coil runs hotter. **All of them moved late on 2026-12-26;** an older copy has 111, one of them over a live post.
 - `deck` is 364.0 x 396.0 mm, smaller than the box: the printed rail covers its edge. **The pocket over the buttons is given by what is left under it: 5.75 mm, plus or minus 0.1,** not by its depth, because the sheet's own thickness varies more.
 - `deck`: the pocket over the knob's sensor leaves 2.0 mm. Keep that within 0.1 mm.
+- `post_block` is round now, 36 x 6.35 mm, and `cover` has round openings and one corner cut out: do not use older copies.
 - `base` has three oval holes for the drain pipes in place of the round ones of before 2026-12-26.
 - **Ask for the material's data sheet:** the deck and former need 155 °C or more in continuous use. One listing of G-11 said 140.
 - Outline tolerance 0.2 mm. Seal the deck's cut edges with epoxy.
@@ -129,6 +130,7 @@ folder("4-metal", "Ready to ask for a price.", "Metal parts: a sheet and CNC sho
 | Part | How many | Made from |
 |---|---|---|
 | `shield.dxf` | 1 | aluminium 5052, 1.5 mm, laser or waterjet, deburred both sides |
+| `earth_strip_rear.dxf`, `earth_strip_left.dxf` | 1 of each, and 1 spare | stainless steel 304, 0.25 mm, deburred; an offcut of shim stock will do |
 | `sink_plate` (step, dxf, pdf) | 1 | aluminium 6061, 6 mm, both faces flat to 0.1; tapped and countersunk |
 | `back_plate` (step, dxf) | 1 | aluminium 6061 or 5052, 2.0 +-0.1 mm; two M2.5 countersinks, on the face shown in the DXF; the STEP governs |
 | `heatsink_cut` (step, pdf) | 1 | **our own blank:** Wakefield-Vette 511-6M, sent to the shop. Cut, tapped and drilled |
@@ -139,8 +141,8 @@ folder("4-metal", "Ready to ask for a price.", "Metal parts: a sheet and CNC sho
 - **Buy the heatsink first** and send it to the shop, or ask them to buy it.
 - **Post length** rests on a terminal height of 5.0 mm from a distributor's listing. Measure J2 on the assembled power board before the posts are made.
 - **The clamp bar is not symmetrical.** An older drawing of it, `bench-clamp-bar-r1`, is its mirror image: never use that one.
-""", "Please quote the attached parts, quantities as listed. For heatsink_cut we supply the extrusion (Wakefield-Vette 511-6M); please confirm you can cut across the fins and tap M3 and M4 through its 5.6 mm base between fins that are 7.9 mm apart.", tuple(i for i in ("C04", "C29", "C34", "C35", "E17", "B01") if i in P),
-       ("metal-parts.zip", [(E + "cut/shield.dxf", "shield.dxf"), (E + "cut/sink_plate.dxf", "sink_plate.dxf"), (E + "cut/back_plate.dxf", "back_plate.dxf")] + [(f"{E}step/{n}.step", n + ".step") for n in ("sink_plate", "back_plate", "heatsink_cut", "post", "clamp_bar")]))
+""", "Please quote the attached parts, quantities as listed. For heatsink_cut we supply the extrusion (Wakefield-Vette 511-6M); please confirm you can cut across the fins and tap M3 and M4 through its 5.6 mm base between fins that are 7.9 mm apart.", tuple(i for i in ("C04", "C29", "C34", "C35", "E17", "B01", "B13") if i in P),
+       ("metal-parts.zip", [(E + "cut/shield.dxf", "shield.dxf"), (E + "cut/sink_plate.dxf", "sink_plate.dxf"), (E + "cut/back_plate.dxf", "back_plate.dxf")] + [(f"{E}cut/earth_strip_{n}.dxf", f"earth_strip_{n}.dxf") for n in ("rear", "left")] + [(f"{E}step/{n}.step", n + ".step") for n in ("sink_plate", "back_plate", "heatsink_cut", "post", "clamp_bar")]))
 
 # ------------------------------------------------ clear plastic, mica, film
 folder("5-plastic-mica-film", "Ready to ask for a price.", "Clear plastic, mica and film: a plastics shop, or cut by hand", [(f"{E}cut/{n}.dxf", n + ".dxf") for n in ("lining", "lens", "mica")], """
@@ -173,7 +175,7 @@ folder("7-coil-made-here", "Ready to print and wind the practice coil. Buy the l
 """, "", (), ("coil-jig.zip", [("coil/print/" + f, f) for f in sorted(os.listdir(os.path.join(HERE, "coil/print"))) if f.endswith(".stl")]))
 
 # ------------------------------------------------ bought parts
-IN = {"E15", "E06", "E18", "B04", "C04", "C29", "C34", "C35", "E17", "B01", "B03", "E10", "E01", "E03", "E02"}
+IN = {"E15", "E06", "E18", "B04", "C04", "C29", "C34", "C35", "E17", "B01", "B13", "B03", "E10", "E01", "E03", "E02"}
 buy = [p for p in parts if p["group"] in ("cooker", "box") and p["id"] not in IN] + [p for p in parts if p["group"] == "boards" and p["id"] in ("P07", "P03", "P10")]
 b = io.StringIO(); w = csv.writer(b, lineterminator="\n"); w.writerow(["id", "item", "part_number", "qty", "unit_low", "unit_high", "basis", "date", "source", "note"])
 for p in sorted(buy, key=lambda p: (("digikey" not in p["source"].lower()), p["source"].lower()[:24], p["id"])):
@@ -223,7 +225,7 @@ none = [p["id"] for p in cook if not p["unit_high"]]
 open(os.path.join(OUT, "README.md"), "w").write(f"""# What goes to each manufacturer
 
 Made by `../send.py`. **Nothing has been sent, uploaded or bought. Each needs the owner's yes.**
-Sending these out for a price is safe. **Mains is not:** a qualified person must approve the cooker first (`../OPEN.md`, R1 to R12).
+Sending these out for a price is safe. **Mains is not:** a qualified person must approve the cooker first (`../OPEN.md`, R1 to R15).
 
 | Folder | Who and what | State | Our guess before quotes |
 |---|---|---|---|
@@ -242,7 +244,7 @@ Sending these out for a price is safe. **Mains is not:** a qualified person must
 
 - Air: every temperature rests on estimated airflow. The power board's hottest copper depends on one fast lane of air under it.
 - Whether prints fit without warping, whether spilled water stays out, and how loud the two fans are.
-- The questions R1 to R12 in `../OPEN.md`, among them the insulation, the cutoffs, and working above 100 °C.
+- The questions R1 to R15 in `../OPEN.md`, among them the insulation, the cutoffs, and working above 100 °C.
 """)
 with open(os.path.join(OUT, "SHA256SUMS"), "w") as f:
     for r, _, fs in sorted(os.walk(OUT)):

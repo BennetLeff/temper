@@ -9,6 +9,8 @@ import pcbnew
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(1, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "enclosure"))
+import dims as D
 
 here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.dirname(here)
@@ -17,6 +19,7 @@ MM = 1e6
 BOARDS = {"power": "power-s59/board/section", "controller": "controller-r8via/board/controller",
           "panel": "panel/board/ui", "tab": "panel/board/tab"}
 SLACK = 1.3          # a lead must be at least this times the straight distance
+J4_SPARE = 80        # to plug and unplug it, and for the bundle's own bends
 bad = []
 
 
@@ -37,7 +40,7 @@ if BREAK:
 FAR = {("controller", "J1"): (160, 141 + 119), ("controller", "J2"): (78, -8), ("controller", "J3"): AXIS,
        ("controller", "J12"): AXIS, ("controller", "J15"): (-49, -22), ("controller", "J13"): (60, 290),   # the adapter's jack, in the right-hand wall
        ("controller", "J14"): ("power", "J16"), ("power", "J16"): ("controller", "J14"), ("controller", "J10"): (-49, 112), ("power", "J3"): (300, 146),   # by way of the heatsink
-       ("power", "J6"): STUD, ("power", "J17"): STUD, ("power", "J1"): (300, -37), ("controller", "J4"): ("power", "J4"), ("controller", "J7"): ("panel", "J7"),
+       ("power", "J6"): STUD, ("power", "J17"): STUD, ("power", "J1"): (300, -37), ("controller", "J7"): ("panel", "J7"),
        ("panel", "J8"): ("tab", "J9")}
 COIL_LEADS = {"J2": 310.0, "J5": 290.0}        # developed lengths, ../enclosure/layout.py section 6
 
@@ -91,6 +94,14 @@ for key, far in FAR.items():
         d = math.hypot(d, LIFT + 56)           # plus controller up to panel, z 10 to 66
     if float(wires[key]["length_mm"]) < SLACK * d:
         bad.append(f"wiring: {key[0]} {key[1]} lead {wires[key]['length_mm']} mm is short, straight distance {d:.0f} mm")
+
+# the 16-way cable goes by the path that ../enclosure/box.py lays it, through the cradle's notch: a straight line would cross the cradle's wall
+if not BREAK and (math.dist(D.J4_PATH[0][:2], where["power", "J4"]) > 12 or math.dist(D.J4_PATH[-1][:2], (D.F["BOX"]["controller"][0], where["controller", "J4"][1])) > 20):
+    bad.append("wiring: the J4 cable's path does not end at the two J4")
+J4_NEED = D.J4_LONG * (3 if BREAK else 1) + J4_SPARE
+for b in ("power", "controller"):
+    if float(wires[b, "J4"]["length_mm"]) < J4_NEED:
+        bad.append(f"wiring: {b} J4 lead {wires[b, 'J4']['length_mm']} mm is short, its path with {J4_SPARE} to spare is {J4_NEED:.0f} mm")
 
 for ref, need in COIL_LEADS.items():
     if ("power", ref) in where and float(wires["power", ref]["length_mm"]) < need:

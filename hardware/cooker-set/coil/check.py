@@ -180,7 +180,7 @@ def blocked(pts):
     return hit
 
 
-check("jet plate read", len(holes) == 111, f"{len(holes)} holes of 2.6 mm")
+check("jet plate read", len(holes) == 112, f"{len(holes)} holes of 2.6 mm")
 check("the blocking test itself works", list(blocked([c.P(60, -113), c.P(121.5, -95 + 5), c.P(130, 45), c.P(60, -95)])) == [True, True, True, False], "bar, rim and lug seen; open gap seen as open")
 shut = [h for h, s in zip(holes, blocked([(h[0] + dx, h[1] + dy) for h in holes for dx, dy in ring3]).reshape(len(holes), -1)) if s.any()]
 check("former, bars and lugs leave every jet open", holes and not shut, f"{len(holes) - len(shut)} of {len(holes)} clear over their whole width")

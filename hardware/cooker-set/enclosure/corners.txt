@@ -4,19 +4,19 @@
   as designed                                                    |     95 C  |    7.8   |     90 C  |    106 C 
   only kitchen, C: 40 for 35                                     |    100 C  |    2.8   |     95 C  |    112 C 
   only warm air coming round again, C: 10 for 5                  |    100 C  |    2.8   |     95 C  |    112 C 
-  only fans against a line between their two figures: 0.55 for 0.7 |    104 C  |   -1.3!  |     96 C  |    110 C 
-  only jets, uneven flow: 0.6 for 1.0                            |    121 C  |    7.8   |     90 C  |    112 C 
-  only heat of coil, board, heatsink: 1.1 for 1.0                |    101 C  |   -0.4!  |     96 C  |    114 C 
+  only fans against a line between their two figures: 0.55 for 0.7 |    103 C  |   -1.3!  |     96 C  |    110 C 
+  only jets, uneven flow: 0.6 for 1.0                            |    120 C  |    7.8   |     90 C  |    112 C 
+  only heat of coil, board, heatsink: 1.1 for 1.0                |    100 C  |   -0.4!  |     96 C  |    114 C 
   only openings: 0.7 for 1.0                                     |     98 C  |    5.8   |     91 C  |    108 C 
   only relay K1's contact, mohm: 8 for 5                         |     95 C  |    7.8   |     98 C  |    106 C 
   only air at relay K1 against the solved flow: 0.5 for 1.0      |     95 C  |    7.8   |    111 C! |    106 C 
   kitchen at 25, the rest as designed                            |     85 C  |   17.8   |     80 C  |     94 C 
-  kitchen at 25, everything else bad                             |    141 C! |   -5.5!  |    128 C! |    121 C 
-  everything bad                                                 |    156 C! |  -20.5!  |    143 C! |    139 C!
+  kitchen at 25, everything else bad                             |    140 C! |   -5.5!  |    128 C! |    121 C 
+  everything bad                                                 |    155 C! |  -20.5!  |    143 C! |    139 C!
 
 400 draws between good and bad, most often near the design's value:
-  coil         within its limit in 100 %; middle 97.12, worst twentieth 113.5
-  board        within its limit in  93 %; middle 9.639, worst twentieth -0.7562
-  copper       within its limit in  96 %; middle 92.27, worst twentieth 104.4
+  coil         within its limit in 100 %; middle 96.73, worst twentieth 113
+  board        within its limit in  93 %; middle 9.638, worst twentieth -0.7571
+  copper       within its limit in  96 %; middle 92.29, worst twentieth 104.4
   transistors  within its limit in 100 %; middle 104.8, worst twentieth 115.5
   all four      91 %

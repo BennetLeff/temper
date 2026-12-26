@@ -65,6 +65,27 @@ Turned down: only widening the old overflow (still over the inlet); a hood over 
 Open: how high water stands at an edge before it runs; a leaking drain pipe, which would wet the power board's low-voltage edge or the controller; everything wet is untested.
 Checked by running the outside reviewer's own simulator on the new rail: it finds the old fault (20 ml above the inlet, 1.7 over the front) and none at 1 degree now, and 33 ml above the inlet at 2 degrees. Nobody else has reviewed this second version.
 
+**Spill protection, third version, after a fresh reviewer checked the second** (`enclosure/README.md`, "Spills"). **These claims of the second version were false:**
+- "Water leaves through the jet holes into the tray." At full fan speed the air under the plate holds 5.5 mm of water up. It stands round the live coil, 168 ml with the box level, and left by the coil's two outlets down the outside, without touching earth.
+- "If it stands 1.7 mm deep" it leaves there: the outlets' lip was at 3.1.
+- "2.5 mm under the sill, 0.8 with a drain blocked" took water to run off at the drains' rims with no height at all. With 2 mm standing there 0.6 was left, with 3 mm it was over.
+- "A ridge leads drips past the inlet": it had no lip and passed 0.33 mm over the flange. Sealing the flange would have glued the top on.
+- The water tests could not be done as written, and "pull the plug" did not say where: the cooker's own socket may be wet and live.
+- "`wet.py` measures the finished parts": it measured the model in memory. Three makers' files swapped for plain blocks passed both checks. None of the reviewer's ten planted faults was looked for.
+- One jet hole lay 7.6 mm from the live post J5, and a 350 mm cable crossed a solid wall.
+
+What changed:
+- **Earthed way out:** both outlet floors slope outwards from 1.7 mm, with an earthed strip of 0.25 mm stainless across each, one lead each. The coil's field puts 0.3 W in the rear one. **A GFCI at the wall socket is now required** (K11). **Nobody knows whether it trips on this current:** `OPEN.md` R14.
+- **Live posts:** a printed fence round each, a silicone pad under each block, no jet hole over them. Wet surfaces: `OPEN.md` R15.
+- **Jet plate:** 112 holes, all moved. Coil 95 °C, 120 with weak jets, 123 with tolerances, 126 over a post, of 130.
+- **Inlet:** 2 mm lower, under a lipped channel that ends 5.6 mm past its flange. The box is no bigger.
+- **Tray:** 3.7 mm under the sill, 2.0 with a drain blocked; with 2 mm standing at the drains 1.8 and 0.7; with 3 mm 0.9 and nothing. It was won by sills 1.2 mm higher. The skirt's slot over the cover's corner is gone; the drain pipes' walls are 1.3 all the way (0.7 near the end before).
+- **Checks:** `wet.py` reads the makers' STEP and DXF files. `box.py --check` opens and measures every STEP and STL and compares SEND/ byte for byte. The reviewer's ten faults, the three swaps and ten more are planted in files at every `check.sh`; each is found.
+- **Limits** are in a table with the reviewer's own sums beside ours; **what may be claimed** stands above it.
+
+Turned down: drain pipes hanging from the plate (rising air keeps a dry pipe from starting; our sum agrees); brass strips (4 W); leaving the jet grid where it was without the holes over the posts (up to 126 °C with weak jets and tolerances); a type B device as the rule (the reviewer's to say).
+Open: R14, R15, the insulation test's voltage and pass value (H15), and a flaw older than all this: the cooling sum gives one mean for the whole winding, and its inner section runs roughly 9 °C hotter, about 135 with weak jets (H24). Nothing has been wet. Nobody else has reviewed this third version.
+
 **Empty-pan guard: reviewed by someone else, verdict "not fit to rely on"** (OPEN.md R13). It may run as an extra layer on a first cooker that is watched all the time, with 1.5 kg or more of cold tap water. Wrong before: R13 claimed 0.1 kg
 of water was covered, and the tests hardly ever boiled a pan dry. Fixed on the models: frozen food (up to 42 of 54 cooks too hot, now none); a pan swapped within 10 s of STOP (29 of 54, now none); 3 mm pans (12 of 360, now none); 0.2 kg boiled
 dry (93 of 360, now 7); a sensor that reads too low (171 of 384, now 17, by stopping with fault 6 when the reading levels off under 75 °C). **Still not covered:** 0.1 kg, oil, ladling out, hot starts, a sensor off the glass in a warm box.

@@ -50,15 +50,17 @@ def case(a):
     board = float(b(np.linspace(5, RAD - 30, 60), top - 1.5 - 10).max())
     edge = float(b([RAD - 5], top - 1.5 - 10)[0])
     knob = float(b([200], 97)[0])
-    return a, r["L"] * 1e6 * K["k_L_pan" if pan else "k_free"], r["losses"].get("sheet", 0) * I * I, r["losses"].get("ring", 0) * I * I, board, knob, edge
+    rr = np.linspace(141, 152, 23)                                        # where the earthed strip in the rear outlet lies, 1.6 above the ferrite's underside: the field square to it
+    strip = float(abs(m.B_at(rr / 1e3, np.full_like(rr, .0946))[1]).max()) * I
+    return a, r["L"] * 1e6 * K["k_L_pan" if pan else "k_free"], r["losses"].get("sheet", 0) * I * I, r["losses"].get("ring", 0) * I * I, board, knob, edge, strip * 1e3
 
 
 if __name__ == "__main__":
     jobs = [(g, 0, p, 40e3, 175) for g in (10, 15, GAP, 30) for p in (0, 1)] + [(GAP, RING, p, 40e3, 175) for p in (0, 1)] + [(GAP, 0, 1, 35e3, 175), (GAP, 0, 1, 60e3, 175)] + [(GAP, 0, p, 40e3, SMALL) for p in (0, 1)] + [(200, 0, 0, 40e3, 175)]
-    with ProcessPoolExecutor(6) as ex:
+    with ProcessPoolExecutor(4) as ex:
         R = {x[0]: x[1:] for x in ex.map(case, jobs)}
     print("Coil in 28 A rms. sheet gap mm, metal ring at mm (0 none), pan, kHz, sheet radius | coil uH | sheet W | ring W, whole circle | peak mT 10 mm under the sheet, 30 or more inside its edge | at r 200, panel height | 10 under the sheet, 5 inside its edge")
     for a, v in R.items():
         print(f"{a[0]:3d} {a[1]:4d} {'cast iron 220' if a[2] else 'no pan       '} {a[3] / 1e3:.0f} {a[4]} | {v[0]:5.1f} | {v[1]:5.1f} | {v[2]:5.1f} | {v[3]:.2f} | {v[4]:.2f} | {v[5]:.2f}")
     o, p, g, m = R[GAP, 0, 0, 40e3, 175], R[GAP, 0, 1, 40e3, 175], R[GAP, RING, 0, 40e3, 175], R[GAP, 0, 0, 40e3, SMALL]
-    print(f"\nsheet_gap = {GAP}\nring_r = {RING}\nL_free = {o[0]:.1f}\nL_ring = {g[0]:.1f}\nW_free = {o[1]:.1f}\nW_pan = {p[1]:.1f}\nmT_board = {max(o[3], p[3], m[3]):.2f}\nmT_edge = {m[5]:.2f}\nmT_knob = {max(o[4], p[4], m[4]):.2f}\nsmall_r = {SMALL}\nL_small = {m[0]:.1f}\nW_small = {m[1]:.1f}\nmT_open = {R[200, 0, 0, 40e3, 175][3]:.2f}\nL_open = {R[200, 0, 0, 40e3, 175][0]:.1f}")
+    print(f"\nsheet_gap = {GAP}\nring_r = {RING}\nL_free = {o[0]:.1f}\nL_ring = {g[0]:.1f}\nW_free = {o[1]:.1f}\nW_pan = {p[1]:.1f}\nmT_board = {max(o[3], p[3], m[3]):.2f}\nmT_edge = {m[5]:.2f}\nmT_knob = {max(o[4], p[4], m[4]):.2f}\nsmall_r = {SMALL}\nL_small = {m[0]:.1f}\nW_small = {m[1]:.1f}\nmT_open = {R[200, 0, 0, 40e3, 175][3]:.2f}\nL_open = {R[200, 0, 0, 40e3, 175][0]:.1f}\nmT_strip = {max(o[6], p[6], m[6]):.2f}")

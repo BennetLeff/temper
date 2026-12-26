@@ -29,3 +29,4 @@ L_small = 85.4
 W_small = 11.4
 mT_open = 1.79
 L_open = 89.9
+mT_strip = 1.33

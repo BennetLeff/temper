@@ -6,7 +6,17 @@ PASS 0.5 l in 15 s, 0.5 deg every way, no pan: nothing over the rail; 3.5 to spa
 PASS 0.5 l in 15 s, 1.0 deg every way, 220 mm pan on the glass: nothing over the rail; 1.5 to spare under its top at the least (42 deg off back toward left); 1.0 wanted
 PASS 0.5 l in 15 s, 1.0 deg every way, no pan: nothing over the rail; 1.6 to spare under its top at the least (42 deg off back toward left); 1.0 wanted
 PASS the rail holds 0.5 l at 1 degree poured in 4 s or slower (125 ml/s), and in 15 s up to 1.4 degrees; 6 s and 1.3 wanted
-  -- at 2 degrees: over the rail 39.1 ml above the mains inlet (40 deg off back toward left), 34.5 ml elsewhere (42 deg off back toward left)
+Limits, one thing changed at a time from 0.5 l in 15 s at 1 degree with a 220 mm pan (enclosure/README.md has them in a table):
+  -- 1.0 l in 15 s: nothing over the rail; 0.5 to spare under its top at the least (44 deg off left toward back)
+  -- 1.5 l in 15 s: over the rail 0.2 ml above the mains inlet (42 deg off left toward back), 0.3 ml elsewhere (40 deg off left toward back)
+  -- 2 l in 10 s: over the rail 32.7 ml above the mains inlet (44 deg off left toward back), 30.1 ml over the front (40 deg off forward toward left), 54.8 ml elsewhere (32 deg off left toward back)
+  -- 0.5 l in 2 s: over the rail 1.0 ml above the mains inlet (40 deg off back toward left), 0.1 ml over the front (40 deg off forward toward left), 0.9 ml elsewhere (44 deg off left toward back)
+  -- 1.5 degrees: over the rail 0.4 ml above the mains inlet (40 deg off back toward left), 0.4 ml elsewhere (42 deg off back toward left)
+  -- 2 degrees: over the rail 39.1 ml above the mains inlet (40 deg off back toward left), 34.5 ml elsewhere (42 deg off back toward left)
+  -- a cloth over the left overflows: over the rail 0.5 ml above the mains inlet (20 deg off left toward back), 6.6 ml over the front (30 deg off left toward forward), 6.8 ml elsewhere (26 deg off left toward forward)
+  -- over the rear one: nothing over the rail; 1.0 to spare under its top at the least (36 deg off back toward left)
+  -- over both: over the rail 6.4 ml above the mains inlet (28 deg off left toward back), 6.6 ml over the front (30 deg off left toward forward), 14.0 ml elsewhere (20 deg off left toward back)
+  -- a stream spreads as a fast thin film for about 49 mm round where it lands (70 by the outside reviewer's sum): landing nearer than that to the rail it can shoot over. None of the sums above has that
   -- overflows passing only 70 % of the formula's flow: nothing over the rail; 1.1 to spare under its top at the least (44 deg off back toward left)
 PASS water standing 1 up at the overflows before it runs, as it can by surface tension, and none of that counted for the rail: 0.0 ml over the inlet's stretch, 0.0 ml/s at most; the gutter there carries about 0.7 to the rear left corner
 PASS water standing 2 up at the overflows before it runs, as it can by surface tension, and none of that counted for the rail: 0.5 ml over the inlet's stretch, 0.0 ml/s at most; the gutter there carries about 0.7 to the rear left corner
@@ -19,16 +29,29 @@ PASS left rail's joint, at 40: 81 beside the left grille (heatsink out), 6 from 
 PASS right overflows: 9 beside the nearest opening in that wall, the 15 V jack; 11 from an upright joint; 9 and 5 wanted
 PASS right rail's joint, at 78: 7 beside the 15 V jack, 4 from an overflow; 3 wanted
 2. In the tray
-  -- three pipes, 24 x 8 inside, 6 at the bottom: 19 ml/s each when full; the pour is 33 ml/s. Sill of the coil's air inlet 8.0 over the shield at its left end, 6.6 at its right
-PASS 0.5 l in 15 s straight into the tray, 1 degree every way: the water stays 2.5 under the sill at the least (20 deg off left toward forward); 1.5 wanted. 19 ml/s at most through one drain, up to 76 ml left standing
-PASS the same with the drain at x 37, y 198 blocked: 0.8 (18 deg off forward toward left); 0.5 wanted
-PASS the same with the drain at x 78, y 198 blocked: 0.9 (18 deg off forward toward left); 0.5 wanted
-PASS the same with the drain at x 240, y 266 blocked: 2.5 (16 deg off left toward forward); 0.5 wanted
-  -- it stays out at 1 degree in 6 s or slower, and in 15 s up to 1.7 degrees, 1.1 with any one drain blocked
+  -- three pipes, 24 x 8 inside, 6 at the bottom: 19 ml/s each when full; the pour is 33 ml/s. Sill of the coil's air inlet 9.2 over the shield at its left end, 7.8 at its right
+PASS 0.5 l in 15 s straight into the tray, 1 degree every way: the water stays 3.7 under the sill at the least (20 deg off left toward forward); 1.5 wanted. 19 ml/s at most through one drain, up to 74 ml left standing
+PASS the same with the drain at x 37, y 198 blocked: 2.0 (20 deg off forward toward left); 0.5 wanted
+PASS the same with the drain at x 78, y 198 blocked: 2.1 (18 deg off forward toward left); 0.5 wanted
+PASS the same with the drain at x 240, y 266 blocked: 3.7 (16 deg off left toward forward); 0.5 wanted
+PASS water standing 1 up at the drains' rims before it runs, as it can by surface tension: 2.7 under the sill with every drain open, 1.3 with any one blocked; 0.5 and 0 wanted
+PASS water standing 2 up at the drains' rims before it runs, as it can by surface tension: 1.8 under the sill with every drain open, 0.7 with any one blocked; 0.5 and 0 wanted
+  -- water standing 3 up at the drains' rims before it runs, as it can by surface tension: 0.9 under the sill with every drain open, 0.0 with any one blocked
+  -- 1.0 l in 15 s: 0.5 under the sill
+  -- 0.5 l in 5 s: 0.8 under the sill
+  -- 2 degrees: 0.5 under the sill
+PASS at the fences round the two live posts the water stands 6.1 over the shield at 1 degree and 9.7 at 2, each with the worst drain blocked, 7.7 at 1 with it standing 3 up at the rims; they end 11.0 up, 1 more wanted. The blocks inside end 6.2 up
+  -- it stays out at 1 degree in 5 s or slower, and in 15 s up to 2.0 degrees, 1.4 with any one drain blocked
 PASS the pipes end 3.0 under the base and 5.0 above the table; 2 and 4 wanted. The way out round the nozzle's rim is 3.3 times its hole
-3. The louvres
+3. If the glass fails while the fans run
+  -- fans at 100 %: the air loses 54 Pa through the jet holes and holds 5.5 mm of water up on the plate, more as water covers holes. The outlets' floor is 1.7 up, so the water leaves there and hardly any falls into the tray
+  -- fans at 50 %: the air loses 13 Pa through the jet holes and holds 1.4 mm of water up on the plate, more as water covers holes; the outlets' floor is higher, so some of it falls through
+PASS up to 101 ml then stand round the coil with the box level, 205 at 1 degree the worst way; ferrite, winding and leads are live, so this water is. 130 level wanted (the floor's lip of before, 3.1 up, gave 184)
+  -- why no drain pipes hang from the plate: air would blow up a dry 8 mm pipe at 10 m/s, and water starts down against rising air only while the root of Wallis' number is under about 0.8; here it is 1.1
+  -- all of it runs over an earthed strip on its way out. Whether that trips a GFCI is not known: OPEN.md, R14
+4. The louvres
 PASS a drop falling steeper than 73 degrees from upright hits a slat; IPX3 sprays up to 60. The fans' pull on drops and splashes is not in this
-4. The buttons
+5. The buttons
 PASS between a button on its switch and the sheet over it: 1.25 drawn, 0.25 to 2.25 with every tolerance at its worst the same way (printed post that hangs the panel 0.3, printed button's length 0.3, laminate left under the pocket 0.1, switch's height 0.2, solder under it 0.1); 0.2 wanted, so that none is held down and each comes back by its switch's own spring
 PASS at the largest gap a finger pushes the sheet 2.8 in: it stretches 21 % and adds about 1.9 N to the switch's own; 35 % and 3 N taken as the most (own rule; feel it on the first deck)
 RESULT: PASS
