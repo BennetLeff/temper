@@ -62,7 +62,8 @@ if [ -x "$cad" ]; then
   if "$cad" -B enclosure/cut.py --break > /dev/null; then echo "cut.py missed a moved hole"; exit 1; fi
   echo "PASS box cutting files"
   python3 -B enclosure/spill.py > "$t/spill" && cmp "$t/spill" enclosure/spill.txt || { grep FAIL "$t/spill"; exit 1; }
-  if python3 -B enclosure/spill.py --break > /dev/null; then echo "spill.py missed the single drain"; exit 1; fi
+  spilt() { if python3 -B enclosure/spill.py --break "$1" > "$t/spill.$1"; then return 1; fi; grep -q "^FAIL.*$2" "$t/spill.$1"; }
+  spilt rail "1.0 deg every way.*above the mains inlet" && spilt joints "rail's joint" && spilt drains "straight into the tray" && spilt blocked "blocked: -" && spilt outlet "under the base" && spilt buttons "on its switch" || { echo "spill.py missed a planted fault"; exit 1; }
   echo "PASS spilled water stays out, on paper"
   "$cad" -B enclosure/deck_load.py 15 > /dev/null && "$cad" -B enclosure/deck_load.py 50 > "$t/deck" || { cat "$t/deck"; exit 1; }
   echo "PASS deck under a heavy pot"
@@ -70,6 +71,7 @@ if [ -x "$cad" ]; then
   mkdir "$t/machined" && cp enclosure/step/machined.json "$t/machined"                  # no STEP files there: must fail
   if "$cad" -B enclosure/machined.py --check "$t/machined" > /dev/null; then echo "machined.py missed the missing files"; exit 1; fi
   ("$cad" -B enclosure/box.py --check > "$t/solid" 2>&1 && echo yes > "$t/solid.ok") &
+  ("$cad" -B enclosure/wet.py > "$t/wet" 2>&1 && "$cad" -B enclosure/wet.py --prove > "$t/wet.break" 2>&1 && echo yes > "$t/wet.ok") &
   ("$cad" -B sensor-c1/c1.py --check > "$t/c1" 2>&1 && ! "$cad" -B sensor-c1/c1.py --break > /dev/null 2>&1 && echo yes > "$t/c1.ok") &
   ("$cad" -B enclosure/board.py > "$t/board" 2>&1 && cmp -s "$t/board" enclosure/board.txt && echo yes > "$t/board.ok") &
   ("$cad" -B enclosure/corners.py > "$t/corners" 2>&1 && cmp -s "$t/corners" enclosure/corners.txt && echo yes > "$t/corners.ok") &
@@ -133,6 +135,8 @@ wait
 echo "PASS s59 rebuilds to the locked board"
 if [ -x "$cad" ]; then
   [ -f "$t/solid.ok" ] || { grep -v ^PASS "$t/solid"; exit 1; }
+  [ -f "$t/wet.ok" ] || { grep -hv ^PASS "$t/wet" "$t/wet.break"; exit 1; }
+  echo "PASS the finished parts keep spilled water where spill.py takes it to go"
   [ -f "$t/board.ok" ] || { echo "FAIL enclosure/board.txt: s59's copper in the box's air"; exit 1; }
   [ -f "$t/corners.ok" ] || { echo "FAIL enclosure/corners.txt: cooling with several things wrong"; exit 1; }
   [ -f "$t/solid.break.ok" ] || { echo "box.py missed a moved part"; exit 1; }

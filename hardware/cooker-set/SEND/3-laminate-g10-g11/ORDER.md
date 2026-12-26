@@ -23,9 +23,10 @@
 | `former_g11.step` | 1; price for 2 as well | **G11, 10.0** |
 
 - Drawings are 1:1 in millimetres, seen from above. Layer CUT is cut; NOTE is not. In `deck.dxf` the POCKET layers are milled to the depth in their name and the TAP layers are blind holes; the STEP file governs.
-- `jet_plate`: 111 holes of 3.0 mm. They must be round and clean, or the coil runs hotter.
-- `deck` is 364.0 x 396.0 mm, smaller than the box: the printed rail covers its edge. The pocket over the buttons is 0.6 deep, plus or minus 0.1.
+- `jet_plate`: 111 holes of **2.6 mm** (3.0 before 2026-12-26). They must be round and clean, or the coil runs hotter.
+- `deck` is 364.0 x 396.0 mm, smaller than the box: the printed rail covers its edge. **The pocket over the buttons is given by what is left under it: 5.75 mm, plus or minus 0.1,** not by its depth, because the sheet's own thickness varies more.
 - `deck`: the pocket over the knob's sensor leaves 2.0 mm. Keep that within 0.1 mm.
+- `base` has three oval holes for the drain pipes in place of the round ones of before 2026-12-26.
 - **Ask for the material's data sheet:** the deck and former need 155 °C or more in continuous use. One listing of G-11 said 140.
 - Outline tolerance 0.2 mm. Seal the deck's cut edges with epoxy.
 - **Hold back `deck` and the four `seat` strips** until the glass is here: 0.5 mm of glass size moves the opening.

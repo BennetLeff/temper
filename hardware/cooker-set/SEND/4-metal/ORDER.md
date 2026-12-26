@@ -11,6 +11,7 @@
 | `clamp_bar` (step, pdf) | 1 | as its drawing |
 | `post` (step, pdf) | 4, two spare | brass, 8 mm round, turned |
 
+- `shield.dxf` changed on 2026-12-26: three oval holes for the drain pipes. Do not use an older copy.
 - **Buy the heatsink first** and send it to the shop, or ask them to buy it.
 - **Post length** rests on a terminal height of 5.0 mm from a distributor's listing. Measure J2 on the assembled power board before the posts are made.
 - **The clamp bar is not symmetrical.** An older drawing of it, `bench-clamp-bar-r1`, is its mirror image: never use that one.

@@ -34,18 +34,25 @@ def soft(p, r=3.0):
     return p.buffer(r, 24).buffer(-r, 24)
 
 
+def drain_holes(size, more):
+    """The ovals round the three drain pipes, longer along x; more: wider than the pipe or its flange by so much in all."""
+    a, b = (v + more for v in size)
+    return unary_union([box(x - (a - b) / 2, y - 1e-6, x + (a - b) / 2, y + 1e-6).buffer(b / 2, 24) for x, y in D.DRAINS])
+
+
+PIPE_OUT = tuple(v + 2 * D.PIPE["wall"] for v in D.PIPE["bore"])
 WINDOWS = [(98, 122, 52, 92), (-1, 18, 109, 121), (243, 290, 68, 80), (29, 40, 60, 73), (57, 68, 133, 145), (30, 43, 168, 180), (19, 36, 128, 139)]   # BENCH-S57 A.3
 M3, M4 = 3.4, 4.5
 bolts = [(x + s * 11, y) for x, y in F["PILLARS"].values() for s in (-1, 1)]                       # the post blocks' nylon screws
 off = lambda ps, x0, y0: [(x - x0, y - y0) for x, y in ps]
 # name: (outline with its large openings, [(diameter, centres, what)], thickness and stuff, notes)
 parts = {}
-lining = soft(rect(F["LINING"]).difference(unary_union([rect(F[k]) for k in ("NOTCH", "LNOTCH", "HNOTCH")] + [rect(q) for q in F["CORNERS"]])))
+lining = soft(rect(F["LINING"]).difference(unary_union([rect(F[k]) for k in ("NOTCH", "LNOTCH", "HNOTCH", "SCOOP")] + [rect(q) for q in F["CORNERS"]]))).difference(drain_holes(PIPE_OUT, 0.6))
 parts["lining"] = (lining, [(M3, list(F["STACK"].values()), "M3 stacks"), (M4, list(F["POSTS"].values()), "M4 posts"), (2 * F["HOLE_R"], list(F["PILLARS"].values()), "brass posts"), (M3, bolts, "post blocks"),
-                            (M4, [F["STUD"]], "earth stud"), (10, D.DRAINS, "drain bush")], "polycarbonate 1.5 mm, UL 94 V-0 or V-2")
+                            (M4, [F["STUD"]], "earth stud")], "polycarbonate 1.5 mm, UL 94 V-0 or V-2")
 on = lambda d: [q for n, q in sorted(d.items()) if n in F["ONMETAL"]]
-shield = soft(soft(rect(F["SHIELD"]).difference(unary_union([rect(F["SNOTCH"]), rect(F["INOTCH"]), rect(F["CORNERS"][0]), rect(F["CORNERS"][2])]))).difference(rect(F["SLOT"])))
-parts["shield"] = (shield, [(M3, on(F["STACK"]), "M3 stacks"), (M4, on(F["POSTS"]), "M4 posts"), (M4, [F["STUD"]], "earth stud"), (10, D.DRAINS, "drain bush")], "aluminium 5052 1.5 mm, deburred both sides")
+shield = soft(soft(rect(F["SHIELD"]).difference(unary_union([rect(F["SNOTCH"]), rect(F["INOTCH"]), rect(F["CORNERS"][0]), rect(F["CORNERS"][2])]))).difference(rect(F["SLOT"]))).difference(drain_holes(D.PIPE["flange"], 0.6))
+parts["shield"] = (shield, [(M3, on(F["STACK"]), "M3 stacks"), (M4, on(F["POSTS"]), "M4 posts"), (M4, [F["STUD"]], "earth stud")], "aluminium 5052 1.5 mm, deburred both sides")
 cover = rect(F["COVER"])
 incover = lambda d: [tuple(q) for q in d.values() if cover.buffer(-4).contains(Point(q))]
 for q in F["PILLARS"].values():                                    # the post blocks stand on the lining, inside these
@@ -68,9 +75,10 @@ b = (F["IN"][0] - F["WALL"], F["IN"][1] + F["WALL"], F["IN"][2] - F["WALL"], F["
 base = rect(b).buffer(-8).buffer(8, 24)
 for w in WINDOWS:
     base = base.difference(rect(w).buffer(-2).buffer(2, 24))
+base = base.difference(drain_holes(PIPE_OUT, 2.0))
 lugs = [(q, (w[2] + w[3]) / 2) for w in WINDOWS for q in (w[0] - 6, w[1] + 6)]
 parts["base"] = (base, [(M3, list(F["board_holes"].values()), "power board"), (M4, list(F["POSTS"].values()), "tray posts"), (M3, lugs, "window covers"), (8, F["SINK_FEET"], "heatsink, floating"),
-                       (M4, D.WALL_FEET, "walls"), (M3, [q[:2] for q in D.FLOOR], "printed parts on the floor"), (9, D.DRAINS, "drain tube")], "G10 3.2 mm")
+                       (M4, D.WALL_FEET, "walls"), (M3, [q[:2] for q in D.FLOOR], "printed parts on the floor")], "G10 3.2 mm")
 # the heatsink's plate, seen from the devices: u from its left end (board x -12), v from its lower edge (bench-sink-r1's drill table)
 hs = F["HEATSINK"]
 uv = lambda x, z: (x - hs[0], z - 11.6 - 4.5)

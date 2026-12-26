@@ -23,7 +23,25 @@ WALL_FEET = [(-73.5, -62.5), (-73.5, 19), (-73.5, 205), (-73.5, 284.5), (306.5, 
 FLOOR = [(-24, 94, "duct"), (-24, 183, "duct"), (-24, 45, "duct"), (-5, 31, "lane"), (91, 31, "lane"), (-15.5, 40.5, "baffle"), (-15.5, 198.9, "baffle"), (56, -9, "dam"), (120, -8, "dam"), (165, -44, "dam"),
          (-18, 245, "cradle"), (75, 245, "cradle"), (170, 245, "cradle"), (215, 209, "cradle")]
 RAIL_Y = 25.0                                       # the lane rail under the board; the dam's face is at -2.0
-DRAINS = [(219, 280), (26, 197)]                    # tubes from the shield to below the base: right rear, and front between the two boards
+# Drains, one printed pipe each, from flush with the shield to under the base: two at the front, in the 17 mm between the boards, and one at the right rear. Any one may be blocked (spill.py).
+DRAINS = [(37, 197.5), (78, 197.5), (240, 266)]
+PIPE = dict(bore=(24.0, 8.0), wall=1.3, flange=(36.0, 18.0), rim=1.2, edge=0.6, nozzle=F["NOZZLE"], end=-6.2, taper=12.0)     # ovals, along x by y. The flange lies in the shield's hole, on the lining; its face falls from flush at the rim to rim - edge lower at the bore.
+assert len(DRAINS) == F["N_DRAINS"]                 # The nozzle at the bottom is the narrowest place: it has the whole pipe's head for water, and lets little of the coil's air out
+FEET = F["FEET"]
+SKIRT = [(15.7, 20.2), (15.7, 285.6), (290, 285.6), (303.8, 272), (303.8, 92), (292.8, 84), (292.8, 20.2), (15.7, 20.2)]        # middle line of the wall on the shield that keeps spilled water over the drains
+
+
+def in_skirt(q, m=0.0):
+    """Is a point inside that wall, m or more from its middle line?"""
+    n, near = 0, 1e9
+    for (xa, ya), (xb, yb) in zip(SKIRT, SKIRT[1:]):
+        if (ya > q[1]) != (yb > q[1]) and q[0] < xa + (q[1] - ya) * (xb - xa) / (yb - ya):
+            n += 1
+        u = max(0.0, min(1.0, ((q[0] - xa) * (xb - xa) + (q[1] - ya) * (yb - ya)) / ((xb - xa) ** 2 + (yb - ya) ** 2)))
+        near = min(near, math.dist(q, (xa + u * (xb - xa), ya + u * (yb - ya))))
+    return n % 2 == 1 and near >= m
+
+
 SKIN, LAP_Z, LAP_WALL = 1.6, 2.2, W / 2             # the rail hangs over the deck's edge: its thickness, how far it covers the wall's top, how deep the wall is cut back for it
 NO_LAP = {"left": (136, 257), "rear": (1, 194)}     # there the coil's outlets reach up to 1.2 under the deck: the rail covers only the deck's edge
 DECK_EDGE = SKIN + 0.1                              # the deck is this much smaller than the box all round
@@ -31,7 +49,7 @@ DECK_EDGE = SKIN + 0.1                              # the deck is this much smal
 # Until then sensor_dish stands on its rim. Angles in layout.py's frame, x toward the rear; EYE_TURN is C1's own 0 degrees, so that its cable leaves to the front.
 EYE_R, EYE_NOTCH, EYE_TURN = 19.2, (17.9, 21.9, 9.0), -60.0       # radius; notch from, to, width
 EYE_DIMPLE = (19.25, 2.4, 0.7)                      # blind, from below, at C1's own 0 degrees: distance from the axis, width, depth
-WIRE_GAP = (AY - 8, AY + 8, 4.5)                   # notch in the skirt's top edge at the front, for the sensors' wires: from, to, depth
+WIRE_GAP = (168.0, 184.0, 4.5)                      # beside the coil's air inlet: notch in the skirt's top edge at the front, for the sensors' wires: from, to, depth
 MICA_HOLE = 34.0                                   # C1's bead holder reaches 16.1 from the axis
 # jet plate up to the seat strips and the deck, nylon M4, through 8.2 spacer bars
 HANG = [(18, 25), (18, 141), (18, 262), (303, 25), (303, 141), (303, 205), (303, 262), (90, 279), (215, 279)]
@@ -46,6 +64,10 @@ UI_POSTS = [(*ui(27, 78), 7.0), (*ui(155, 78), 7.0), (*ui(160, 56), 3.4), (*ui(5
 BUTTONS = [ui(u, 90) for u in (51, 91, 131)]                 # SW3, SW1, SW2
 BUTTON_PAD = (-74, -52, 43, 143)                             # silicone sheet over all three, flush in the deck
 PAD_DEEP, PAD_T = 0.6, 0.5
+SWITCH = 3.5                                                 # KSC321G over its board
+BUTTON_FREE = 1.25                                           # from a button resting on its switch to the sheet over it; spill.py has the tolerances it must outlast
+BUTTON_TIP = 2.5                                             # radius of its top: small, so that the sheet has room to stretch
+BUTTON_L = (TOP - PAD_DEEP) - (UI_TOP + SWITCH) - BUTTON_FREE   # the button's length
 J3 = ui(115.13 - 24.13, 32.5)                                # middle of the display's pin row
 OLED = (J3[0] + 2.5 - 44, J3[0] + 2.5, J3[1] - 44.6, J3[1] + 44.6)   # its board, NHD-3.12-25664UCW2 rev 7
 OLED_HOLES = [(OLED[0] + a, OLED[2] + b) for a in (3, 41) for b in (3, 86.2)]
@@ -61,9 +83,27 @@ WEB = 2.0                                                    # deck left above t
 DIE = DZ + DT - WEB - 0.35 - 0.32                            # Hall plane: package 0.35 under the web, die 0.32 under its top
 MAGNET_Z = DIE + 5.0                                         # knob.h was worked out for 5.0 mm from die to magnet
 TAB_SCREWS = [(-46, 199.5), (-46, 276.5)]
-NOTCH_RAIL = (95, 125)                                       # overflow in the right-hand rail
-LOW_LEFT, LOW = (-60, 110), 3.0                               # the left rail is only this high there, ahead of the left grilles, like the whole right one
+# The rail round the deck. Everything that needs its height (box.py, spill.py, wet.py) asks rail_top(). Sides: front and rear run along y, left and right along x.
+RAIL, RAIL_T = F["RAIL"], {"front": 5.5, "rear": 5.5, "left": 5.5, "right": 3.0}       # height; thickness
+OVERFLOW = {"left": [(-52, 30), (50, 112)], "right": [(-50, 44), (86, 184), (192, 290)], "rear": [(204, 286)]}      # no rail there, down to the deck: all over plain wall, none at the front, where the cook stands
+RAIL_JOINT, RAIL_LAP = {"front": 160.0, "rear": 197.0, "left": 40.0, "right": 78.0}, 8.0                              # where the four pieces meet, a half-lap this long: over plain wall, not in an overflow
+DEEP_HEM, DRIP = 5.0, 2.5                                     # beside the overflows the rail hangs this far over the wall, and the wall below it slopes out, this wide open at its face, so that water drips off
+GUTTER = dict(y=(-64.0, -2.0), inner=1.7, wide=2.7, lip=5.5, fall=2.6)    # in the rail's top over the mains inlet: what comes over the inner wall there runs to the rear left corner
+
+DRIP_EDGE = dict(y=(-67.0, -4.0), z=(97.6, 101.5), thick=1.7, out=3.0)    # a sloping ridge on that rail's outside, over the inlet and no further out than its flange: what gets past the gutter runs along it to the same corner
+
+
+def rail_top(side, s):
+    """Height of the rail's inner wall above the deck, s along the side."""
+    return 0.0 if any(a < s < b for a, b in OVERFLOW.get(side, [])) else RAIL
+
+
 
 # mains inlet IO-C20SP-63, rear wall, its drawing rev D
 INLET_YZ = (-37, 81)
 JACK_XZ, PROBE_YZ = (60, 51), (272, 45)                      # 15 V jack in the right wall; food probe's 3.5 mm jack in the front wall
+
+# where water must not come down: name: (side, from, to, top); whatever else is in a wall is plain
+OPENINGS = {k: ({"front": "front", "rear": "rear", "left": "left"}[k.split()[0]], *(v[2:4] if k.split()[0] != "left" else v[:2]), v[5]) for k, v in F["GRILLES"].items()}
+OPENINGS.update({"mains inlet": ("rear", INLET_YZ[0] - 26.35, INLET_YZ[0] + 26.35, INLET_YZ[1] + 14.8), "15 V jack": ("right", JACK_XZ[0] - 7, JACK_XZ[0] + 7, JACK_XZ[1] + 7), "probe jack": ("front", PROBE_YZ[0] - 5, PROBE_YZ[0] + 5, PROBE_YZ[1] + 5)})
+SEAMS = {"left": (X0 + 22 - W, X1 - 6), "right": (X0 + 22 - W, X1 - 6)}        # upright joints between the walls (box.py's JOIN and rear_at)

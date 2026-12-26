@@ -1,40 +1,40 @@
 Copper of s59 in the box, 35 C kitchen and 5 more for air coming round, fans at 100 %, K1's contact taken as 5 mohm. Limit 105 C
-h under the board: lane 56, at K1 25, at R152 28, middle 24 W/m2K; on top 9, none under K1's body
+h under the board: lane 55, at K1 24, at R152 28, middle 24 W/m2K; on top 9, none under K1's body
 Same grid in ../power-s59/copper.py's even air: within 0.3 C of its five hot spots
                                                              hottest four places, C (x, y)
   15 A wall, 28 A coil                                         90 (238,7)    89 (258,8)    88 (232,-12)    87 (252,-17)
-  16.5 A and 29.4 A: 10 and 5 % over                           98 (256,9)    97 (236,8)    94 (232,-12)    93 (252,-17)
+  16.5 A and 29.4 A: 10 and 5 % over                           99 (256,9)    98 (236,8)    95 (232,-12)    93 (252,-17)
   15 and 28 A, grilles 45 % open                               91 (238,7)    90 (258,8)    89 (232,-12)    88 (252,-17)
   15 and 28 A, 40 C kitchen                                    95 (238,7)    94 (258,8)    93 (232,-12)    92 (252,-17)
-  15 and 28 A, K1's contact 8 mohm                             98 (249,-15)    97 (238,7)    95 (229,-12)    90 (258,8)
-  15 and 28 A, K1's contact 10 mohm                           104 (249,-15)   102 (237,8)   102 (230,-11)    92 (211,-3)
-  15 and 28 A, half the solved speed at K1                    110 (241,-25)   109 (238,7)   104 (228,-10)   103 (256,-11)
-  the same with K1's contact 8 mohm                           119 (232,-12)   119 (237,8)   117 (252,-17)   110 (215,-1)
+  15 and 28 A, K1's contact 8 mohm                             98 (249,-15)    98 (238,7)    96 (229,-12)    90 (258,8)
+  15 and 28 A, K1's contact 10 mohm                           105 (249,-15)   103 (237,8)   102 (230,-11)    92 (211,-3)
+  15 and 28 A, half the solved speed at K1                    111 (241,-25)   109 (238,7)   105 (228,-10)   103 (256,-11)
+  the same with K1's contact 8 mohm                           120 (232,-12)   120 (237,8)   118 (252,-17)   111 (215,-1)
   0 A, fans at 35 %, 35 C kitchen                              95 (241,-28)    90 (206,-31)    81 (186,-35)    77 (166,-34)
-  0 A, fans at 35 %, 40 C, fans at 80 % of that               102 (241,-28)    96 (206,-31)    88 (186,-35)    84 (166,-34)
+  0 A, fans at 35 %, 40 C, fans at 80 % of that               102 (241,-28)    97 (206,-31)    88 (186,-35)    84 (166,-34)
   0 A, fans at 35 %, 35 C, half the speed at K1                97 (241,-29)    92 (206,-31)    83 (186,-35)    79 (166,-34)
   12 A, fans at 47 %, 35 C kitchen                             95 (241,-28)    89 (206,-31)    80 (186,-35)    76 (166,-34)
   12 A, fans at 47 %, 40 C, fans at 80 % of that              102 (241,-28)    97 (206,-31)    88 (186,-35)    84 (166,-34)
   12 A, fans at 47 %, 35 C, half the speed at K1               98 (241,-28)    92 (206,-31)    83 (186,-35)    79 (166,-34)
-  16 A, fans at 56 %, 35 C kitchen                             88 (241,-28)    85 (206,-31)    77 (186,-35)    74 (166,-34)
-  16 A, fans at 56 %, 40 C, fans at 80 % of that              103 (241,-28)    96 (206,-31)    88 (186,-35)    83 (166,-34)
+  16 A, fans at 56 %, 35 C kitchen                             89 (242,-28)    85 (206,-31)    77 (186,-35)    74 (166,-34)
+  16 A, fans at 56 %, 40 C, fans at 80 % of that              103 (241,-28)    97 (206,-31)    88 (186,-35)    84 (166,-34)
   16 A, fans at 56 %, 35 C, half the speed at K1               99 (241,-28)    92 (206,-31)    83 (186,-35)    79 (166,-34)
   20 A, fans at 68 %, 35 C kitchen                             86 (241,-28)    82 (206,-31)    74 (186,-35)    71 (239,-8)
-  20 A, fans at 68 %, 40 C, fans at 80 % of that               99 (242,-27)    93 (206,-31)    85 (186,-35)    82 (239,-7)
-  20 A, fans at 68 %, 35 C, half the speed at K1              100 (241,-28)    92 (206,-31)    82 (186,-35)    78 (239,-8)
+  20 A, fans at 68 %, 40 C, fans at 80 % of that              100 (243,-27)    94 (206,-31)    85 (186,-35)    83 (239,-7)
+  20 A, fans at 68 %, 35 C, half the speed at K1              101 (241,-28)    92 (206,-31)    83 (186,-35)    79 (239,-8)
   24 A, fans at 83 %, 35 C kitchen                             85 (241,-26)    80 (206,-31)    77 (238,7)    77 (75,7)
-  24 A, fans at 83 %, 40 C, fans at 80 % of that               96 (241,-27)    90 (206,-31)    87 (238,7)    87 (75,7)
+  24 A, fans at 83 %, 40 C, fans at 80 % of that               96 (241,-27)    91 (206,-31)    87 (238,7)    87 (75,7)
   24 A, fans at 83 %, 35 C, half the speed at K1              104 (241,-27)    92 (206,-31)    89 (237,8)    88 (230,-11)
   28 A, fans at 100 %, 35 C kitchen                            90 (238,7)    89 (258,8)    88 (232,-12)    87 (252,-17)
   28 A, fans at 100 %, 40 C, fans at 80 % of that             102 (238,7)   100 (258,8)    99 (232,-12)    98 (252,-17)
-  28 A, fans at 100 %, 35 C, half the speed at K1             110 (241,-25)   109 (238,7)   104 (228,-10)   103 (256,-11)
+  28 A, fans at 100 %, 35 C, half the speed at K1             111 (241,-25)   109 (238,7)   105 (228,-10)   103 (256,-11)
 The heat of the transistors' and the bridge's leads is not in this model; ../heat-1800/lane.txt has it, on the older stage 55 board. Both must pass.
-peak = 90.2
-stress = 98.4
-shut = 91.2
-hot = 95.2
-worn = 97.6
-k10 = 104.4
-strip = 110.2
-idle = 101.5
-part = 102.8
+peak = 90.5
+stress = 98.7
+shut = 91.5
+hot = 95.5
+worn = 97.9
+k10 = 104.7
+strip = 110.5
+idle = 101.6
+part = 103.0

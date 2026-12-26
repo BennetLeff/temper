@@ -164,8 +164,8 @@ note(f"outer teeth are {c.pitch(c.OUTER) - 2.6:.2f} mm thick machined, {c.pitch(
 # ---- 3b. the air jets under the former (enclosure/jet_plate.svg is drawn with the coil's (x, y) at (AX - y, AY - x), AX and AY from layout.py)
 AX, AY = map(float, re.search(r"^AX, AY = ([\d.]+), ([\d.]+)", (HERE.parent / "enclosure/layout.py").read_text(), re.M).groups())
 svg = HERE.parent / "enclosure/jet_plate.svg"
-holes = [(AY - float(q[1]), AX - float(q[0])) for q in re.findall(r'<circle cx="([-\d.]+)" cy="([-\d.]+)" r="1.5"', svg.read_text())] if svg.exists() else []
-ring3 = [(0, 0)] + [(q * math.cos(a), q * math.sin(a)) for q in (0.8, 1.5) for a in np.arange(12) * math.pi / 6]
+holes = [(AY - float(q[1]), AX - float(q[0])) for q in re.findall(r'<circle cx="([-\d.]+)" cy="([-\d.]+)" r="1.3"', svg.read_text())] if svg.exists() else []
+ring3 = [(0, 0)] + [(q * math.cos(a), q * math.sin(a)) for q in (0.7, 1.3) for a in np.arange(12) * math.pi / 6]
 
 
 def blocked(pts):
@@ -180,7 +180,7 @@ def blocked(pts):
     return hit
 
 
-check("jet plate read", len(holes) == 111, f"{len(holes)} holes of 3 mm")
+check("jet plate read", len(holes) == 111, f"{len(holes)} holes of 2.6 mm")
 check("the blocking test itself works", list(blocked([c.P(60, -113), c.P(121.5, -95 + 5), c.P(130, 45), c.P(60, -95)])) == [True, True, True, False], "bar, rim and lug seen; open gap seen as open")
 shut = [h for h, s in zip(holes, blocked([(h[0] + dx, h[1] + dy) for h in holes for dx, dy in ring3]).reshape(len(holes), -1)) if s.any()]
 check("former, bars and lugs leave every jet open", holes and not shut, f"{len(holes) - len(shut)} of {len(holes)} clear over their whole width")
@@ -195,7 +195,7 @@ for q in np.radians(c.SPOKES):                                           # spoke
     opened &= ~((X * np.cos(q) + Y * np.sin(q) > 0) & (np.abs(Y * np.cos(q) - X * np.sin(q)) < 9.6))
 free_pts = rad2[opened]
 gapf = lambda r: (1 - c.WIRE / c.pitch(c.INNER)) if r < 83.8 else 1.0 if r < 92.2 else 1 - c.WIRE / c.pitch(c.OUTER)
-out_area, jet_area = sum(map(gapf, free_pts)) * 0.25, len(holes) * math.pi * 1.5 ** 2
+out_area, jet_area = sum(map(gapf, free_pts)) * 0.25, len(holes) * math.pi * 1.3 ** 2
 through = sum(83.8 < r < 92.2 for r in free_pts) * 0.25
 check("the air has room to leave between the turns", out_area > 5 * jet_area, f"{out_area / 100:.0f} cm2 of gaps, {through / 100:.0f} of them in the open ring between the sections, against {jet_area / 100:.1f} cm2 of jets")
 

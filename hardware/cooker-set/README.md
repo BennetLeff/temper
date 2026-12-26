@@ -34,6 +34,7 @@ The boards and firmware that belong together for the 120 V bench cooker. Power b
 - the pads and holes of every part on the power board against its maker's drawing, and that s57's wrong L1 is caught;
 - the sprung sensor C1 against the box's parts;
 - the box in 3D: no two parts overlap, the top and tray lift off, every print fits the printer; the deck under 15 and 50 kg; the machined parts; that `SEND/` holds the present files;
+- where spilled water goes, by sum, and that the finished parts keep it there; six wrong designs and seven spoiled parts are caught;
 - the box: fit, distances from live parts, the coil's metal-free zone, lead lengths, airflow estimates;
 - every probe point and trip limit in the low-voltage test method against the power board;
 - the plug-in surge calculation;
@@ -51,6 +52,18 @@ between top and walls lay bare under the overflow, and one drain could not keep 
 higher, and a low piece of rail where the left wall has no grille. The box is no bigger. **Price: the coil is 2 °C warmer, 100 of 130.** All worked out, never wetted, and not looked at by anyone else yet.
 Turned down: a deeper overhang (a bigger box), a gasket in the wall's top (1.2 mm of wall over the coil's outlets), a printed film over the buttons (too stiff over so small a gap).
 Not done: a sensor for water inside or a cracked glass; a real IPX3 test.
+
+**Spill protection redrawn again, after an outside review found four gaps in it** (`enclosure/README.md`, "Spills"). All four held up. **Two claims of the first redraw were wrong.** That a spill leaves over plain wall: the check had a 3 mm rail on the right, the printer's files 7, so about 23 ml of half a
+litre ran over above the mains inlet, and 1.7 ml over the front fans. That two drains are enough: their flow had never been worked out, and with 7 mm tubes the tray runs over at 1 degree. And water on the coil's plate could run off its rear edge onto the board. Now:
+- **Rail:** 7 mm all round, six openings down to the deck over plain wall, a gutter and a ridge over the inlet, half-lapped joints. CAD, `spill.py` and `wet.py` take its height from one function, `rail_top()` in `dims.py`.
+- **Plate under the coil:** a dam all round, with a sill and foam at the rear. **Drains:** three printed pipes of known bore instead of two tubes without one. **Tray fasteners:** closed nuts on washers. **Buttons:** 1.25 mm of play for 0.05.
+- **Coil: 95 °C, 121 with weak jets, of 130.** The old figures, 100 and 129, left out the air lost through the drain tubes; with it they were about 103 and 133. A larger air inlet and jet holes of 2.6 mm for 3.0 won it back. The worst case with tolerances, 123, now has its own limit of 127.
+- **Water tests:** one with the box closed and the glass failed; salt only with the electrics out; dry for a day no longer counts as fit to power.
+
+The box is no bigger and no limit was lowered. Price: four more prints, three of them pipes that must hold water; nineteen others, the base, lining, shield and jet plate changed; up to 1 °C more at relay K1. Holds, on paper, to 1.4 degrees of tilt and a pour in 4 s; **at 2 degrees it does not.**
+Turned down: only widening the old overflow (still over the inlet); a hood over the inlet (deeper box, in the way of the plug); relying on the jet holes to drain the plate (water can hang in them); an edge joint of glue alone at the rear (the top could not come off).
+Open: how high water stands at an edge before it runs; a leaking drain pipe, which would wet the power board's low-voltage edge or the controller; everything wet is untested.
+Checked by running the outside reviewer's own simulator on the new rail: it finds the old fault (20 ml above the inlet, 1.7 over the front) and none at 1 degree now, and 33 ml above the inlet at 2 degrees. Nobody else has reviewed this second version.
 
 **Empty-pan guard: reviewed by someone else, verdict "not fit to rely on"** (OPEN.md R13). It may run as an extra layer on a first cooker that is watched all the time, with 1.5 kg or more of cold tap water. Wrong before: R13 claimed 0.1 kg
 of water was covered, and the tests hardly ever boiled a pan dry. Fixed on the models: frozen food (up to 42 of 54 cooks too hot, now none); a pan swapped within 10 s of STOP (29 of 54, now none); 3 mm pans (12 of 360, now none); 0.2 kg boiled

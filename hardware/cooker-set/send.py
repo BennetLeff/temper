@@ -98,6 +98,8 @@ folder("2-printed-parts-mjf", "Ready to upload for a price; print one wall first
 | Thinnest | louvre slats 1.0 mm, held every 46 mm or less; two duct edges 1.0 mm |
 
 - **The walls are long and may bow.** Order `wall_front` alone first, lay it on glass, and accept 1 mm. Glued into a ring with the base and deck screwed on, a small bow pulls straight.
+- **`drain_pipe_1` to `3` must hold water** (printed nylon can weep). We coat them inside and test each one full of water; no flaw may go through their 1.3 mm wall. The hole at the narrow end is 6 mm and must be open.
+- **`rail_*`: four pieces that meet in half-laps** with 0.1 mm to spare; keep the laps free of powder.
 - **Check on that first wall:** the slots are open (a 2.5 mm rod passes, a 3.5 mm one does not) and the insert holes are 5.6 mm.
 - The checks for thin walls and gaps were general printing rules, not this shop's own.
 - Brass inserts go in afterwards with a soldering iron.
@@ -112,9 +114,10 @@ folder("3-laminate-g10-g11", "Ready to ask for a price. Release the deck and sea
 | `former_g11.step` | 1; price for 2 as well | **G11, 10.0** |
 
 - Drawings are 1:1 in millimetres, seen from above. Layer CUT is cut; NOTE is not. In `deck.dxf` the POCKET layers are milled to the depth in their name and the TAP layers are blind holes; the STEP file governs.
-- `jet_plate`: 111 holes of 3.0 mm. They must be round and clean, or the coil runs hotter.
-- `deck` is 364.0 x 396.0 mm, smaller than the box: the printed rail covers its edge. The pocket over the buttons is 0.6 deep, plus or minus 0.1.
+- `jet_plate`: 111 holes of **2.6 mm** (3.0 before 2026-12-26). They must be round and clean, or the coil runs hotter.
+- `deck` is 364.0 x 396.0 mm, smaller than the box: the printed rail covers its edge. **The pocket over the buttons is given by what is left under it: 5.75 mm, plus or minus 0.1,** not by its depth, because the sheet's own thickness varies more.
 - `deck`: the pocket over the knob's sensor leaves 2.0 mm. Keep that within 0.1 mm.
+- `base` has three oval holes for the drain pipes in place of the round ones of before 2026-12-26.
 - **Ask for the material's data sheet:** the deck and former need 155 °C or more in continuous use. One listing of G-11 said 140.
 - Outline tolerance 0.2 mm. Seal the deck's cut edges with epoxy.
 - **Hold back `deck` and the four `seat` strips** until the glass is here: 0.5 mm of glass size moves the opening.
@@ -132,6 +135,7 @@ folder("4-metal", "Ready to ask for a price.", "Metal parts: a sheet and CNC sho
 | `clamp_bar` (step, pdf) | 1 | as its drawing |
 | `post` (step, pdf) | 4, two spare | brass, 8 mm round, turned |
 
+- `shield.dxf` changed on 2026-12-26: three oval holes for the drain pipes. Do not use an older copy.
 - **Buy the heatsink first** and send it to the shop, or ask them to buy it.
 - **Post length** rests on a terminal height of 5.0 mm from a distributor's listing. Measure J2 on the assembled power board before the posts are made.
 - **The clamp bar is not symmetrical.** An older drawing of it, `bench-clamp-bar-r1`, is its mirror image: never use that one.
@@ -145,9 +149,9 @@ folder("5-plastic-mica-film", "Ready to ask for a price.", "Clear plastic, mica 
 | `lining.dxf` | 1, and 1 spare | polycarbonate 1.5 mm, UL 94 V-0 or V-2, with its dielectric strength on the data sheet |
 | `lens.dxf` | 2, one spare | clear polycarbonate 3 mm, hard-coated on the outside |
 | `mica.dxf` | 1 | phlogopite mica 0.5 mm: knife and ruler |
-| button sheet, no file | 2, one spare | silicone 0.5 mm, 99.6 x 21.6 mm: knife and ruler |
+| button sheet, no file | 2, one spare | silicone 0.5 mm, 50 shore or softer, 99.6 x 21.6 mm: knife and ruler |
 
-- **The lining is insulation between mains parts and the earthed shield.** No scratches, no crazing, no solvent. Router or drill only: no laser on polycarbonate.
+- **The lining is insulation between mains parts and the earthed shield.** No scratches, no crazing, no solvent. Changed on 2026-12-26: a cut-out in the front edge and three oval holes. Router or drill only: no laser on polycarbonate.
 """, "Please quote the attached polycarbonate parts, routed, not laser-cut: lining 1.5 mm (2 off) and lens 3 mm hard-coated clear (2 off). Please send the data sheet with UL 94 class and dielectric strength.", tuple(i for i in ("B03", "E10", "E02") if i in P))
 
 # ------------------------------------------------ glass

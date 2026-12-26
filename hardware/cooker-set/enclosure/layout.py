@@ -41,6 +41,7 @@ GAP_MAX = 3.0                              # grille slot width
 
 SHIELD = (12, 306, -5, 288, 63.5, 65)      # 1.5 mm aluminium, earthed; cut back at the heatsink and at the mains inlet
 LINING = (-29, 311, -37, 289, 62, 63.5)    # 1.5 mm polycarbonate under it, one piece: insulation and the board's roof
+SCOOP = (-29, -14, 74, 114)                                            # cut out of the lining's front edge, under the coil duct: the fan's space feeds the duct from below as well
 SLOT = (148, 258, 83, 198)                 # one opening in the metal over J2 and J5: in separate holes the metal between would heat up
 PILLARS = {"J2": (174, 171.2), "J5": (232, 109)}     # brass posts carry both terminals up through the lining
 PILLAR_R, HOLE_R = 4.0, 6.0                # round 8 mm brass rod, two flats filed near its top; the tray lifts off over it
@@ -65,7 +66,7 @@ BOX = {                                    # class: tank, mains, selv, earth
 COIL = (AX - WIND_R, AX + WIND_R, AY - WIND_R, AY + WIND_R, PLATE, LEAD_TOP)
 DECK_Z, DECK_T = GLASS_Z - 1.6, 6.35       # the deck lies on the walls; the seat strips are glued and screwed under its edge
 IN = (-78, 312, -68, 290, 0, DECK_Z)       # inside of the walls, up to the deck
-BASE, FEET, RAIL = 3.2, 8.0, 7.0           # G10 base: no metal under the live board; rail on the three sides with grilles, 3 on the right
+BASE, FEET, RAIL = 3.2, 8.0, 7.0           # G10 base: no metal under the live board; the rail round the deck, but for its overflows (dims.py)
 LOW = (25, 7.5, 32)                         # power board in front of x 25 and beyond y 7.5, where the transistors end: nothing taller than z 32 (film capacitor C41, taken as 20 tall)
 RECESS = 1.5                               # cut into the left wall, inside, beside the heatsink
 WALL = 4.7                                 # polycarbonate
@@ -90,7 +91,7 @@ GRILLES = {                                # name: plane point box
     "left grille (heatsink out)": (125, 200, IN[2], IN[2], 10, 83),
     "rear grille (board out)": (IN[1], IN[1], -36, 190, 3, 60),
     "left grille (board out)": (210, 294, IN[2], IN[2], 3, 60),
-    "rear grille (coil out)": (IN[1], IN[1], 5, 190, PLATE + SILL, PLATE + OUTLET),
+    "rear grille (coil out)": (IN[1], IN[1], 10, 190, PLATE + SILL, PLATE + OUTLET),
     "left grille (coil out)": (140, 253, IN[2], IN[2], PLATE + SILL, PLATE + OUTLET),
 }
 
@@ -218,7 +219,7 @@ bare = [t[0] for t in TANK if not out_of(t, NOTCH)]
 check(all(out_of(t, LNOTCH) for t in TANK), "no part at tank or bridge voltage stands under the lining's cut at the inlet")
 # round each edge of the lining: sideways and up from the nearest part, through its thickness, back over it to the metal
 round_edge = min((math.hypot(max(d, 0), UP) + 1.5 + lap, t[0]) for t in TANK for d, lap in (
-    (t[1] - LINING[0], SHIELD[0] - LINING[0]), (LINING[1] - t[2], LINING[1] - SHIELD[1]), (t[3] - LINING[2], SHIELD[2] - LINING[2]), (LINING[3] - t[4], LINING[3] - SHIELD[3])))
+    (t[1] - LINING[0], SHIELD[0] - LINING[0]), (t[1] - SCOOP[1], SHIELD[0] - SCOOP[1]), (LINING[1] - t[2], LINING[1] - SHIELD[1]), (t[3] - LINING[2], SHIELD[2] - LINING[2]), (LINING[3] - t[4], LINING[3] - SHIELD[3])))
 over = lambda t: max(LINING[0] - t[1], t[2] - LINING[1], LINING[2] - t[3], t[4] - LINING[3])
 check(all(over(t) < 0 for t in TANK), f"the lining's outline covers all {len(TANK)} parts at tank or bridge voltage")
 back = min(SNOTCH[1] - NOTCH[1], SNOTCH[3] - NOTCH[3])
@@ -288,7 +289,7 @@ ROOM = 35.0                                # a hot kitchen
 BACK = 5.0                                 # some warm air comes round to the fans again
 
 
-HD, PITCH, SPOKE = 3.0, 12.0, 20.0         # jet holes; spokes over the ferrite bars are 19.2 wide
+HD, PITCH, SPOKE = 2.6, 12.0, 20.0         # jet holes (3.0 before 2026-12-26: 2.6 cools better with this fan and leaves more air for the board); spokes over the ferrite bars are 19.2 wide
 OFF = PITCH / 4
 holes = []
 n = int(130 / PITCH)
@@ -298,33 +299,38 @@ for i in range(-n, n + 1):
         r = math.hypot(x, y)
         a = (math.degrees(math.atan2(y, x)) + 113) % 36               # bars at -113 + 36 k degrees
         a = min(a, 36 - a)
-        if (30 < r < 81.5 or 94.5 < r < 117.5) and r * math.sin(math.radians(a)) > SPOKE / 2 + HD / 2:
+        if (30 < r < 81.5 or 94.5 < r < 117.5) and r * math.sin(math.radians(a)) > SPOKE / 2 + 1.5:
             if min(math.dist((x, y), p) for p in [*LEAD_HOLES, COIL_SENSOR]) > 6 + 4 * (min(math.dist((x, y), p) for p in LEAD_HOLES) < 10):
                 holes.append((x, y))
 a_jet = len(holes) * math.pi / 4 * HD ** 2 * 1e-6
 a_open = len(holes) * PITCH ** 2 * 1e-6                                # winding underside that jets reach
-a_out = (0.185 + 0.113) * (OUTLET - SILL) * 1e-3 * 0.65                                          # slots in the rear and left walls, 65 % open
-MOUTH = (24, 130, 71.2, 77.5)                                          # the opening in the skirt's front, y and z: the right fan's air goes in over the shield
+a_out = 0.65e-6 * (OUTLET - SILL) * sum(max(b[1] - b[0], b[3] - b[2]) for n, b in GRILLES.items() if "coil out" in n)                                          # slots in the rear and left walls, 65 % open
+MOUTH = (24, 160, 73.0, 71.6, 78.3)                                    # the opening in the skirt's front: y from, to; its sill at the left end and at the right; its top. The sill is higher on the left, where water stands deeper when the box leans that way (spill.py)
+MULLIONS, MULLION = (69.0, 115.0), 1.6                                 # two thin posts in it carry the skirt's top edge
 SLICE_Z = 64.9                                                         # the coil duct's floor at the fan; it climbs from there to the mouth
 fan_z, fan_r = (BOX["right fan"][1][4] + BOX["right fan"][1][5]) / 2, 38.5
 cap = lambda z: fan_r ** 2 * math.acos((z - fan_z) / fan_r) - (z - fan_z) * math.sqrt(fan_r ** 2 - (z - fan_z) ** 2)      # of the fan's outlet, above z
-a_slice = (cap(SLICE_Z) - cap(MOUTH[3])) * 1e-6
-a_skirt = (MOUTH[1] - MOUTH[0]) * (MOUTH[3] - MOUTH[2]) * 1e-6
+a_slice = (cap(SLICE_Z) - cap(MOUTH[4])) * 1e-6 + (SCOOP[1] - SCOOP[0]) * (SCOOP[3] - SCOOP[2]) * 1e-6 / math.sqrt(1.5)       # air.py counts one velocity head for the first; the scoop loses 1.5
+SHORT = lambda less=0.0: (MOUTH[1] - MOUTH[0] - 2 * MULLION - less) * (MOUTH[4] - (MOUTH[2] + MOUTH[3]) / 2 - less) * 1e-6      # the mouth, its width and height less by so much
+a_skirt = SHORT()
+NOZZLE, N_DRAINS = 6.0, 3                                              # the shield's drains leak the coil's air through these; dims.py places them
+drain = lambda more=0.0: N_DRAINS * math.pi / 4 * (NOZZLE + more) ** 2 * 1e-6
 COIL_W = 105 * (28 / 24) ** 2                                         # the enclosure's 105 W at 24 A, at the 28 A limit
 AREA = lambda n: 0.65 * max(GRILLES[n][1] - GRILLES[n][0], GRILLES[n][3] - GRILLES[n][2]) * (GRILLES[n][5] - GRILLES[n][4]) * 1e-6      # 65 % open; the printed louvres must reach it
 A_OUT = AREA("rear grille (board out)") + AREA("left grille (board out)")
 A_IN = 0.65 * 0.096 * 0.079                                            # what lies within 8 mm of the right fan's own 80 x 80, 8 in front of it
-AIR = dict(HD=HD, PITCH=PITCH, a_jet=a_jet, a_open=a_open, a_out=a_out, a_skirt=a_skirt, a_slice=a_slice, PLENUM=PLENUM, GLASS_Z=GLASS_Z, MICA=MICA, RIM_TOP=RIM_TOP, COIL_W=COIL_W, A_IN=A_IN, A_OUT=A_OUT)
+AIR = dict(HD=HD, PITCH=PITCH, a_jet=a_jet, a_open=a_open, a_out=a_out, a_skirt=a_skirt, a_slice=a_slice, a_drain=drain(), PLENUM=PLENUM, GLASS_Z=GLASS_Z, MICA=MICA, RIM_TOP=RIM_TOP, COIL_W=COIL_W, A_IN=A_IN, A_OUT=A_OUT)
 BOARD_W = 45.0                                                         # heat into the board's air; the board's model has 30 in its copper and small parts at 28 A and 16.5 A (../heat-1800/lane.txt)
 LIMIT = C["electrical"]["winding_limit_C"]
 
 
-def right(speed, share=0.7, openings=1.0, jets=1.0):
-    """Coil temperature, air at the board, h of the rest, the lane and the board's top, the pressure, and the flows."""
-    p, q = AIRFLOW.right_fan(AIR, speed, share, openings)
+def right(speed, share=0.7, openings=1.0, jets=1.0, **other):
+    """Coil temperature, air at the board, h of the rest, the lane and the board's top, the pressure, and the flows. other: areas in place of AIR's."""
+    g = {**AIR, **other}
+    p, q = AIRFLOW.right_fan(g, speed, share, openings)
     board = q["lane"] + q["under"] + q["over"]
     warm = ROOM + BACK + BOARD_W / (AIRFLOW.RHO * AIRFLOW.CP * board) / 2
-    return AIRFLOW.winding(q["coil"], COIL_W, jets, ROOM + BACK, AIR)[0], warm, AIRFLOW.board_h(q), p, q
+    return AIRFLOW.winding(q["coil"], COIL_W, jets, ROOM + BACK, g)[0], warm, AIRFLOW.board_h(q), p, q
 
 
 rf = BOX["right fan"][1]
@@ -336,6 +342,13 @@ hot = right(1.0, jets=0.6)[0]
 print(f"  -- right fan at {S0 * 100:.0f} %: {p:.0f} Pa behind it; " + ", ".join(f"{k} {v / CFM:.0f}" for k, v in q.items()) + " CFM")
 check(t <= LIMIT - 20, f"coil at 28 A, {COIL_W:.0f} W: winding {t:.0f} C at {S0 * 100:.0f} % speed, limit {LIMIT}")
 check(hot <= LIMIT, f"the same with jets 40 % weaker and the fan at full speed: {hot:.0f} C")
+PRINT = 0.3                                                             # powder printing, each edge
+worst = max(right(1.0, jets=0.6, a_skirt=SHORT(2 * PRINT), a_drain=drain(PRINT), HD=HD + d, a_jet=a_jet * ((HD + d) / HD) ** 2)[0] for d in (-0.1, 0.0, 0.1))
+check(worst <= LIMIT - 3, f"and with the air's opening over the shield {2 * PRINT:.1f} lower and narrower than drawn too, the drains' nozzles {PRINT} wider and the jet holes 0.1 off: {worst:.0f} C, 3 to spare wanted")
+was = right(1.0, jets=0.6, a_slice=5.988e-4, a_skirt=6.678e-4, a_drain=2 * math.pi / 4 * 7.0 ** 2 * 1e-6, HD=3.0, a_jet=a_jet * (3.0 / HD) ** 2)[0]
+check(was > LIMIT - 3, f"that check finds the box as it was until 2026-12-26: {was:.0f} C with the jets 40 % weaker, everything else exact. Its two open drain tubes, 7 bore, had been left out of the sum")
+sharp = min(d for d in (k / 10 for k in range(1, 60)) if right(1.0, jets=0.6, a_skirt=SHORT(d))[0] > LIMIT) if right(1.0, jets=0.6, a_skirt=SHORT(5.9))[0] > LIMIT else 6.0
+print(f"  -- with the jets that weak the opening may be {sharp:.1f} lower and narrower before the coil passes {LIMIT}; air lost through the three drains: {q['drains'] / CFM:.1f} CFM")
 margin = AIRFLOW.spare(warm, rest, fast, top_h)
 gap_pa = AIRFLOW.under(q["under"])[3]
 hold = AIRFLOW.lane_leak(p, gap_pa)
@@ -346,7 +359,7 @@ shut = right(S0, 0.7, 0.45 / 0.65)
 low = AIRFLOW.spare(shut[1], *shut[2])
 check(low is not None and low >= 0, f"grilles 45 % open or partly blocked: {'nothing solved is that weak' if low is None else round(low, 1)} C to spare there")
 check((q["lane"] + q["under"] + q["over"]) / A_OUT <= 5, f"air leaves the board's grilles at {(q['lane'] + q['under'] + q['over']) / A_OUT:.1f} m/s, own rule 5")
-print(f"  -- {len(holes)} jet holes of {HD:.0f} mm; without the plate, about 0.4 m/s under the coil gives h near 6 W/m2K; {COIL_W / (130 - ROOM - BACK) / a_open:.0f} is needed. The jet plate is not optional")
+print(f"  -- {len(holes)} jet holes of {HD:.1f} mm; without the plate, about 0.4 m/s under the coil gives h near 6 W/m2K; {COIL_W / (130 - ROOM - BACK) / a_open:.0f} is needed. The jet plate is not optional")
 print("  -- either fan stopped: heating ends, each has its own speed input. No case with one fan is claimed")
 print(f"  -- noise: {AIRFLOW.FAN['dba']:.0f} dBA each at full speed by the maker; two at {S0 * 100:.0f} % about {AIRFLOW.noise(S0):.0f}, at 50 % {AIRFLOW.noise(0.5):.0f}, at 35 % {AIRFLOW.noise(0.35):.0f} (usual rule, 50 log of speed; free air, not in a box)")
 
@@ -385,7 +398,7 @@ check(7.9 - 2.0 >= 3.2 + 0.8 + 1, "an M4 nut and washer fit between the lowest t
 inside = lambda q, b, m: b[0] + m <= q[0] <= b[1] - m and b[2] + m <= q[1] <= b[3] - m
 cut = lambda q, b, m: gap((q[0], q[0], q[1], q[1], 0, 0), (*b[:4], 0, 0)) < m
 SUP = {**STACK, **POSTS}
-check(all(inside(q, LINING, 4.5) and not any(cut(q, c, 4.5) for c in (NOTCH, LNOTCH)) for q in SUP.values()), "all their holes lie 4.5 or more inside the lining")
+check(all(inside(q, LINING, 4.5) and not any(cut(q, c, 4.5) for c in (NOTCH, LNOTCH, SCOOP)) for q in SUP.values()), "all their holes lie 4.5 or more inside the lining")
 ONMETAL = {n: q for n, q in SUP.items() if inside(q, SHIELD, 5) and not any(cut(q, c, 5) for c in (SNOTCH, INOTCH, SLOT))}
 rest = [n for n, q in SUP.items() if n not in ONMETAL and inside(q, SHIELD, -5) and not any(inside(q, c, 5) for c in (SNOTCH, INOTCH, SLOT))]
 check(len(ONMETAL) >= 6 and not rest, f"{len(ONMETAL)} hold the metal too: {', '.join(ONMETAL)}; none meets its edge" + (" but " + ", ".join(rest) if rest else ""))
@@ -541,11 +554,11 @@ for k in range(3):
     t.append('<polyline points="' + " ".join(f"{x:.2f},{y:.2f}" for x, y in at) + '" fill="none" stroke="#357" stroke-width="0.3"/>')
 t += [ring(turn(*p), HD / 2, "#000") for p in holes] + [ring(turn(*p), 6, "#c00") for p in LEAD_HOLES] + [ring((AX, AY), EYE_R, "#357"), ring(turn(*COIL_SENSOR), 2.5, "#357")]
 t += [ring(turn(127 * math.cos(math.radians(a)), 127 * math.sin(math.radians(a))), 1.7, "#357") for a in (45, 135, 225, 315)]
-t.append(f'<text x="{JET[0] + 5}" y="{JET[2] + 8}">Jet plate {JET[1] - JET[0]:.0f} x {JET[3] - JET[2]:.0f} x 3.2 G10, seen from above, front of the cooker at the left. Print at 100 %: check the outline. {len(holes)} holes of {HD:.0f}.</text>')
+t.append(f'<text x="{JET[0] + 5}" y="{JET[2] + 8}">Jet plate {JET[1] - JET[0]:.0f} x {JET[3] - JET[2]:.0f} x 3.2 G10, seen from above, front of the cooker at the left. Print at 100 %: check the outline. {len(holes)} holes of {HD:.1f}.</text>')
 t.append(f'<text x="{JET[0] + 5}" y="{JET[3] - 10}">Red: 12 mm lead holes. Blue: 38.4 mm middle hole with three notches, 5 mm coil sensor hole, four 3.4 mm lug holes. Screw holes at the edge: cut/jet_plate.dxf.</text><text x="{JET[0] + 5}" y="{JET[3] - 4}">Seal lead and sensor holes with silicone. Grey: spokes; match them to the real former.</text></svg>')
 open(os.path.join(HERE, "jet_plate.svg"), "w").write("\n".join(t) + "\n")
 FRAME = dict(DECK_Z=DECK_Z, DECK_T=DECK_T, PLATE=PLATE, GLASS=(GLASS_X, GLASS_Y, GLASS_T, GLASS_Z), SEAT=(SEAT_IN, SEAT, strip_z, STRIP), RAIL=RAIL, INLET=INLET, GRILLES=GRILLES, BOX={n: b for n, (_, b) in BOX.items()}, POST_UP=POST_UP, BLOCK=BLOCK,
-             AIR=AIR, AXIS=(AX, AY), IN=IN, WALL=WALL, BASE=BASE, RECESS=RECESS, SHIELD=SHIELD, LINING=LINING, SLOT=SLOT, NOTCH=NOTCH, SNOTCH=SNOTCH, INOTCH=INOTCH, LNOTCH=LNOTCH, HNOTCH=HNOTCH, SLICE_Z=SLICE_Z, CORNERS=CORNERS, PILLARS=PILLARS, HOLE_R=HOLE_R, MOUTH=MOUTH,
+             AIR=AIR, AXIS=(AX, AY), IN=IN, WALL=WALL, BASE=BASE, RECESS=RECESS, SHIELD=SHIELD, LINING=LINING, SLOT=SLOT, NOTCH=NOTCH, SNOTCH=SNOTCH, INOTCH=INOTCH, LNOTCH=LNOTCH, HNOTCH=HNOTCH, SCOOP=SCOOP, SILL=SILL, SLICE_Z=SLICE_Z, FEET=FEET, NOZZLE=NOZZLE, N_DRAINS=N_DRAINS, MULLIONS=MULLIONS, MULLION=MULLION, CORNERS=CORNERS, PILLARS=PILLARS, HOLE_R=HOLE_R, MOUTH=MOUTH,
              COVER=COVER, JET=JET, STACK=STACK, POSTS=POSTS, ONMETAL=sorted(ONMETAL), STUD=STUD, SINK_FEET=SINK_FEET, QX=QX, THERMO=THERMO, CUTOFF=CUTOFF, HEATSINK=BOX["heatsink"][1],
              jet=dict(d=HD, holes=[turn(*q) for q in holes], leads=[turn(*q) for q in LEAD_HOLES], sensor=turn(*COIL_SENSOR), lugs=[turn(127 * math.cos(math.radians(a)), 127 * math.sin(math.radians(a))) for a in (45, 135, 225, 315)]),
              board_holes={f.GetReference(): (f.GetPosition().x / 1e6, f.GetPosition().y / 1e6) for f in pb.GetFootprints() if re.fullmatch(r"H\d+", f.GetReference())})

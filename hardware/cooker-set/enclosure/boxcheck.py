@@ -116,7 +116,7 @@ def run(custom, printed, bought, CHECK, BREAK, here):
         open_ = (slab.volume - solid) / 0.1 * 1e-6
         check(abs(open_ / want - 1) <= 0.06, f"the baffle's plane is {1e4 * open_:.1f} cm2 open {name}, air.py takes {1e4 * want:.1f}")
     # what comes up with the top: straight up, nothing may be in its way
-    top = ["deck", "glass", "silicone", "mica", "lens", "thermo_coil", "jet_plate", "bar_shims", "hang_screws", "sensor_dish", "sensor_sponge", "pan_sensor", "air_duct", "coil_former", "winding", "display", "board_panel", "board_tab", "tab_bracket", "button_seal", "lug_J2", "lug_J5"] + [n for n in custom if n.startswith("seat_")] + [n for n in printed if n.startswith(("bar_", "spacer_", "panel_post", "button_"))]
+    top = ["deck", "glass", "silicone", "mica", "lens", "thermo_coil", "jet_plate", "bar_shims", "hang_screws", "sensor_dish", "sensor_sponge", "pan_sensor", "air_duct", "coil_former", "winding", "display", "board_panel", "board_tab", "tab_bracket", "button_seal", "lug_J2", "lug_J5", "rear_sill", "rear_foam", "side_foam"] + [n for n in custom if n.startswith("seat_")] + [n for n in printed if n.startswith(("bar_", "spacer_", "panel_post", "button_", "rail_"))]
     rest = [n for n in names if n not in top and not n.startswith(("rail", "knob", "magnet"))]
     up = []
     for a in top:
@@ -133,19 +133,22 @@ def run(custom, printed, bought, CHECK, BREAK, here):
                 late.append(f"{a} against {b} at {h}")
                 break
     check(not late, "the top lifts straight off" + "".join("; " + q for q in late))
-    lo = ["lining", "shield", "cover", "skirt", "coil_duct", "earth_stud", "drip_rim"]
-    stay = [n for n in names if n not in top and n not in lo and not n.startswith("rail") and n not in ("knob", "knob_ring", "knob_plug", "magnet", "tray_stacks", "tray_posts", "post_block_J2", "post_block_J5", "drain", "post_J2", "post_J5")]
+    lo = ["lining", "shield", "cover", "skirt", "coil_duct", "earth_stud", "drip_rim"] + [n for n in printed if n.startswith("drain_pipe")]
+    stay = [n for n in names if n not in top and n not in lo and not n.startswith("rail") and n not in ("knob", "knob_ring", "knob_plug", "magnet", "tray_stacks", "tray_posts", "post_block_J2", "post_block_J5", "post_J2", "post_J5")]
     late = []
     for a in lo:
         for b in stay:
             p, q = bbs[a], bbs[b]
             if min(p.max.X, q.max.X) - max(p.min.X, q.min.X) > 0.02 and min(p.max.Y, q.max.Y) - max(p.min.Y, q.min.Y) > 0.02 and q.max.Z > p.min.Z + 0.02:
-                for h in (4, 12, 24, 34):
+                for h in (4, 12, 24, 34, 50, 68):
                     if shared(a, b, h) > 0.5:
                         late.append(f"{a} against {b} at {h}")
                         break
     check(not late, "then the tray lifts straight out" + "".join("; " + q for q in late))
     x0, x1, y0, y1 = OUT
+    ext = [max(getattr(b.max, k) for b in bbs.values()) - min(getattr(b.min, k) for b in bbs.values()) for k in "XY"]
+    tall = max(b.max.Z for n, b in bbs.items() if not n.startswith(("knob", "magnet"))) + F["BASE"] + F["FEET"]
+    check(ext[0] <= y1 - y0 + 2.01 and ext[1] <= x1 - x0 + 3.01 and tall <= 122.0, f"nothing sticks out past the box, 367 x 399 x 122, but the 15 V jack's collar, 2, and the inlet's flange with the drip edge over it, 3 ({ext[0]:.1f} x {ext[1]:.1f} x {tall:.1f}; the knob stands higher)")
     print(f"  -- outside {y1 - y0:.0f} wide x {x1 - x0:.0f} deep; the inlet's flange adds 3 at the rear; printed parts {sum(s.volume for s in printed.values()) / 1000:.0f} cm3")
 
     vol = {n: round(s.volume, 0) for n, s in {**custom, **printed, **M.loose()}.items()}

@@ -9,9 +9,9 @@ out = sys.argv[1]
 c, p, b = M.assembly()
 COL = {"glass": "#15181c", "deck": "#4a4f55", "lens": "#0c1a26", "knob": "#d9dcdf", "knob_ring": "#30343a", "base": "#b9c77a", "jet_plate": "#c3cf8c", "lining": "#cfe8f5", "shield": "#b9bec4", "cover": "#c3cf8c",
        "coil_former": "#d3c27c", "winding": "#b8733a", "heatsink": "#9aa1a8", "sink_plate": "#8b9299", "mica": "#d9d2b0", "silicone": "#aa3333", "display": "#112233", "inlet": "#111111", "skirt": "#7d8894", "rail": "#2b2f34", "knob_plug": "#30343a", "button_seal": "#6a7076", "button_1": "#c9ccd0", "button_2": "#c9ccd0", "button_3": "#c9ccd0"}
-TOPS = {"deck", "glass", "silicone", "mica", "lens", "jet_plate", "hang_screws", "sensor_dish", "sensor_sponge", "pan_sensor", "air_duct", "coil_former", "winding", "display", "board_panel", "board_tab", "tab_bracket", "thermo_coil", "knob", "knob_ring", "knob_plug", "magnet", "lug_J2", "lug_J5"}
+TOPS = {"deck", "glass", "silicone", "mica", "lens", "jet_plate", "hang_screws", "sensor_dish", "sensor_sponge", "pan_sensor", "air_duct", "coil_former", "winding", "display", "board_panel", "board_tab", "tab_bracket", "thermo_coil", "rear_sill", "rear_foam", "side_foam", "knob", "knob_ring", "knob_plug", "magnet", "lug_J2", "lug_J5"}
 istop = lambda n: n in TOPS or n.startswith(("seat_", "bar_", "spacer_", "panel_post", "button_", "rail_"))
-TRAY = {"lining", "shield", "cover", "skirt", "drip_rim", "coil_duct", "earth_stud", "drain", "post_block_J2", "post_block_J5"}
+TRAY = {"lining", "shield", "cover", "skirt", "drip_rim", "coil_duct", "earth_stud", "drain_pipe_1", "drain_pipe_2", "drain_pipe_3", "post_block_J2", "post_block_J5"}
 
 
 def colour(n):
@@ -51,4 +51,19 @@ shot("closed.png", lambda n: True, lambda n: (0, 0, 0), (560, -760, 620), (111, 
 shot("rear.png", lambda n: True, lambda n: (0, 0, 0), (-430, 960, 420), (111, 115, 45))
 shot("open.png", lambda n: True, lambda n: (0, 0, 330) if istop(n) else (0, 0, 150) if n in TRAY else (0, 0, 0), (700, -900, 760), (111, 115, 200))
 shot("inside.png", lambda n: not istop(n) and n not in TRAY, lambda n: (0, 0, 0), (300, -520, 780), (111, 115, 10))
+
+
+def cut(name, n0, at, cam, look, zoom):
+    """The box cut open, what lies on the camera's side taken away."""
+    pl = pv.Plotter(window_size=(1500, 1050), lighting="light kit"); pl.set_background("white")
+    for n, m in mesh.items():
+        q = m.clip_closed_surface(normal=n0, origin=at) if m.is_manifold else m.clip(normal=n0, origin=at, invert=False)
+        if q.n_points:
+            pl.add_mesh(q, color={"rear_foam": "#d04a9b", "side_foam": "#d04a9b", "button_seal": "#d04a9b", "tray_stacks": "#f4f4f4", "tray_posts": "#f4f4f4"}.get(n, colour(n)), smooth_shading=False)
+    pl.camera_position = [cam, look, (0, 0, 1)]
+    pl.enable_parallel_projection(); pl.camera.parallel_scale = zoom; pl.screenshot(os.path.join(out, name)); pl.close()
+
+
+cut("cut_rear.png", (1, 0, 0), (100, 0, 0), (-400, 285, 82), (100, 285, 82), 30)                     # the coil's outlet at the rear, seen from the left: sill, foam, wall
+cut("cut_drain.png", (1, 0, 0), (197.5, 0, 0), (-300, 60, 40), (197.5, 60, 40), 62)                 # the two front drains, seen from the left
 shot("under_top.png", istop, lambda n: (0, 0, 0), (480, -620, -420), (111, 115, 90))

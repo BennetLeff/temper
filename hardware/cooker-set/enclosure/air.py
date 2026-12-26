@@ -3,7 +3,7 @@ Left fan: the heatsink (sink.py has its heat). Right fan: one pressurised space 
   lane    under the transistors' copper, between the dam and one rail: fast. It ends in the gap under the board
   under   the rest of the gap under the board, let in by low slots in the baffle; free at the rear
   over    the board's top, through high slots in the baffle
-  coil    the top slice of the fan's own outlet, over the shield, into the closed space under the jet plate
+  coil    the top slice of the fan's own outlet, and a scoop in the lining's front edge below it, over the shield, into the closed space under the jet plate
 The slots are where the air is shared out, so what the gap leaks further on does not matter much.
 Both fans get one speed signal from J15 and each has its own speed input (J10, J15)."""
 import math
@@ -138,11 +138,19 @@ def over(q):
 
 
 def coil_path(q, g):
-    """From the fan to the outside: the slice of its outlet the duct takes, the opening in the skirt, across to the jets, the jets, under the winding, out."""
+    """From the fan to the outside: the slice of its outlet the duct takes, the opening in the skirt, across to the jets, the jets, under the winding, out. q goes through the jets;
+    what the shield's drains lose from the closed space comes on top, up to there. Pa."""
     ch = q / (0.312 * 0.005)
     rim = 2 * math.pi * 0.122 * (g["GLASS_Z"] - g["MICA"] - g["RIM_TOP"]) * 1e-3
-    return (dyn(q, g["a_slice"], 1.0) + dyn(q, g["a_skirt"], 1.5) + dyn(q, 0.110 * g["PLENUM"] * 1e-3, 1.5) + RHO / 2 * (q / g["a_jet"] / 0.65) ** 2
+    after = (RHO / 2 * (q / g["a_jet"] / 0.65) ** 2
             + 12 * MU * 0.047 * ch / 0.005 ** 2 + RHO / 2 * ch ** 2 + dyn(q, rim, 1.5) + dyn(q, g["a_out"], 1.5))
+    t = q + drained(after, g)
+    return after + dyn(t, g["a_slice"], 1.0) + dyn(t, g["a_skirt"], 1.5) + dyn(t, 0.110 * g["PLENUM"] * 1e-3, 1.5), t - q
+
+
+def drained(pa, g):
+    """Air lost through the shield's open drains (before 2026-12-26 left out)."""
+    return 0.6 * g["a_drain"] * math.sqrt(2 * pa / RHO)
 
 
 def winding(q, watts, factor, air, g):
@@ -158,16 +166,17 @@ def winding(q, watts, factor, air, g):
 
 
 def right_fan(g, speed=SPEED, share=SHARE, openings=1.0):
-    """The space's pressure and the four flows."""
+    """The space's pressure and the four flows, and what the drains lose."""
     lo, hi = 0.0, FAN["pa"]
     for _ in range(40):
         p = (lo + hi) / 2
         low = flow_at(lambda x: under(x)[0], p)
         q = dict(lane=flow_at(lambda x: lane(x)[0], p - under(low)[3]), under=low, over=flow_at(lambda x: over(x)[0], p),
-                 coil=flow_at(lambda x: coil_path(x, {**g, "a_out": g["a_out"] * openings}), p))
+                 coil=flow_at(lambda x: coil_path(x, {**g, "a_out": g["a_out"] * openings})[0], p))
+        q["drains"] = coil_path(q["coil"], {**g, "a_out": g["a_out"] * openings})[1]
         board = q["lane"] + q["under"] + q["over"]
         outside = dyn(board, g["A_OUT"] * openings, 1.0)     # the board's three ways share its outlet; taken off below
-        total = board + q["coil"]
+        total = board + q["coil"] + q["drains"]
         lo, hi = (p, hi) if head(speed, total, share) - dyn(total, g["A_IN"] * openings, 1.5) - outside > p else (lo, p)
     return p, q
 

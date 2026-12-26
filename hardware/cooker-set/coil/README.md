@@ -57,10 +57,10 @@ tests the turn count before the costly wire and the G11 are bought.
 
 ## Air from the jet plate
 
-The former stands on the enclosure's G10 plate, whose 111 holes of 3 mm blow at the winding (`../enclosure/jet_plate.svg`).
+The former stands on the enclosure's G10 plate, whose 111 holes of 2.6 mm (3 before 2026-12-26) blow at the winding (`../enclosure/jet_plate.svg`).
 
 - **The former, bars and lugs block none of them:** all 111 are clear over their full width, 41 under the inner section and 70 under the outer.
-- **The air can leave.** Each gap between two spokes is a closed pocket, so the air must go up between the turns: about 99 cm² of gaps against 7.8 cm² of jets.
+- **The air can leave.** Each gap between two spokes is a closed pocket, so the air must go up between the turns: about 99 cm² of gaps against 5.9 cm² of jets.
   About 30 cm² of that is the open ring between the sections, so some air will slip out there without cooling much.
 - **Keep it so:** glue only at the combs, never across the space between spokes. Tape left between turns blocks air; remove it.
 - This checks the openings only. The temperature is the enclosure's estimate, 97 to 124 °C at 28 A, not checked here.

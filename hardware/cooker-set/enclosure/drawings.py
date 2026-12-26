@@ -64,14 +64,14 @@ def post():
 
 @eng_drawing(out="cut/deck.pdf")
 def deck():
+    import sys; sys.path.insert(0, str(HERE)); import dims as D
     s = Sheet("A2", scale=0.5, title="DECK", part_number="COOKER-D1", material="NEMA G-11 OR FR5 LAMINATE, 6.35 MM (1/4 IN)", general_tolerance="ISO 2768-m",
-              notes=NOTES + ["MILL WITH CARBIDE OR DIAMOND; DUST IS HARMFUL.", "SEAL ALL CUT EDGES WITH EPOXY.", "INSIDE CORNERS: R3 AT THE OPENING, R2 AT WINDOW AND POCKETS, OR SMALLER.", "BLIND HOLES: M4 (D3.3) AT THE TWO SIDES OF THE OPENING; M3 (D2.5) AT PANEL AND KNOB. SEE LAYERS IN THE DXF.", "THE STEP FILE GOVERNS HOLE PLACES. BLIND HOLES TAPPED 5 DEEP FROM BELOW.", "THE OPENING IS CONFIRMED ONLY AFTER THE GLASS IS MEASURED."])
+              notes=NOTES + ["MILL WITH CARBIDE OR DIAMOND; DUST IS HARMFUL.", "SEAL ALL CUT EDGES WITH EPOXY.", "INSIDE CORNERS: R3 AT THE OPENING, R2 AT WINDOW AND POCKETS, OR SMALLER.", "BLIND HOLES: M4 (D3.3) AT THE TWO SIDES OF THE OPENING; M3 (D2.5) AT PANEL AND KNOB. SEE LAYERS IN THE DXF.", "THE STEP FILE GOVERNS HOLE PLACES. BLIND HOLES TAPPED 5 DEEP FROM BELOW.", "THE OPENING IS CONFIRMED ONLY AFTER THE GLASS IS MEASURED.", f"POCKET OVER THE THREE 13 HOLES: LEAVE {D.DT - D.PAD_DEEP:.2f} +-0.1 UNDER IT. THAT COUNTS, NOT ITS DEPTH."])
     p = load("deck"); b = p.bounding_box()
     zt, zb = b.max.Z, b.min.Z
     top = s.view(p, "top", at=(200, 235), hidden=False, label="FROM ABOVE"); bot = s.view(p, "bottom", at=(465, 235), hidden=False, label="FROM BELOW"); fr = s.view(p, "front", at=(465, 90))
     x1, y1 = b.max.X, b.max.Y
     top.dim((b.min.X, y1, zt), (x1, y1, zt), orientation="h", offset=24); top.dim((b.min.X, b.min.Y, zt), (b.min.X, y1, zt), orientation="v", offset=-12)
-    import sys; sys.path.insert(0, str(HERE)); import dims as D
     o, w, l, k = D.OPENING, D.WINDOW, D.LENS, D.TAB_POCKET
     x0, y0 = b.min.X, b.min.Y
     top.dim((o[2], o[0], zt), (o[3], o[0], zt), orientation="h", tol=0.3, offset=90) ; top.dim((o[2], o[0], zt), (o[2], o[1], zt), orientation="v", tol=0.3, offset=20)
@@ -80,7 +80,7 @@ def deck():
     top.note("3X D13 THRU", (D.BUTTONS[0][1], D.BUTTONS[0][0], zt), offset=(8, -26))
     top.note(f"WINDOW {w[3]-w[2]:.1f} X {w[1]-w[0]:.1f} THROUGH; POCKET {l[3]-l[2]:.1f} X {l[1]-l[0]:.1f}, 3.2 DEEP FROM ABOVE", (w[3], w[0], zt), offset=(20, -45))
     q = D.BUTTON_PAD
-    top.note(f"POCKET {q[3]-q[2]:.0f} X {q[1]-q[0]:.0f}, {D.PAD_DEEP} DEEP FROM ABOVE", (q[2], q[1], zt), offset=(-46, -46))
+    top.note(f"POCKET {q[3]-q[2]:.0f} X {q[1]-q[0]:.0f}, {D.PAD_DEEP} DEEP: NOTE 10", (q[2], q[1], zt), offset=(-46, -46))
     bot.note(f"POCKET {k[3]-k[2]:.0f} X {k[1]-k[0]:.0f}, 4.35 +0/-0.1 DEEP, LEAVES 2.0", (k[2], k[0], zb), offset=(-40, 42))
     fr.dim((b.max.X, y0, zb), (b.max.X, y0, zt), orientation="v")
     return s

@@ -102,9 +102,9 @@ check(abs(math.sin(a) + 1) < 1e-6, "its wires leave straight to the front")
 zw = D.GZ + sum(SLOT_Z) / 2 - T
 g0, g1, gd = D.WIRE_GAP
 ztop = D.PLATE - 6.7
-run = M.fuse([M.B(24, D.AX - 8.5, D.AY - 2.5, D.AY + 2.5, zw - 1.5, zw + 1.5), M.B(24, 28, D.AY - 2.5, D.AY + 2.5, zw - 1.5, ztop), M.B(D.F["SHIELD"][0] - 2, 28, D.AY - 6, D.AY + 6, ztop - 2.5, ztop)])
+run = M.fuse([M.B(24, D.AX - 8.5, D.AY - 2.5, D.AY + 2.5, zw - 1.5, zw + 1.5), M.B(24, 28, D.AY - 2.5, (g0 + g1) / 2 + 2.5, zw - 1.5, zw + 1.5), M.B(24, 28, (g0 + g1) / 2 - 2.5, (g0 + g1) / 2 + 2.5, zw - 1.5, ztop), M.B(D.F["SHIELD"][0] - 2, 28, g0 + 2, g1 - 2, ztop - 2.5, ztop)])
 stop = [n for n, s in near.items() if vol(run, s) > 0.05]
-check(not stop, f"a clear way {run.bounding_box().size.Y:.0f} long to the front edge at height {zw:.1f}, then up and out through the skirt's notch" + "".join("; " + n for n in stop))
+check(not stop, f"a clear way {run.bounding_box().size.Y:.0f} long to the front edge at height {zw:.1f}, {(g0 + g1) / 2 - D.AY:.0f} to the right along it, then up and out through the skirt's notch" + "".join("; " + n for n in stop))
 tank = {n: b[n] for n in ("winding", "lug_J2", "lug_J5", "post_J2", "post_J5")}
 ferrite = bd.Pos(D.AY, D.AX, D.PLATE) * (bd.Pos(0, 0, 2.5) * bd.Cylinder(119.5, 5) - bd.Pos(0, 0, 2.5) * bd.Cylinder(29.5, 6))
 tank["ferrite, as a full ring"] = ferrite

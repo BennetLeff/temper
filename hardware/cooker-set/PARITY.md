@@ -18,7 +18,7 @@ Theirs: [CMC850 spec sheet](https://savagebros.com/wp-content/uploads/2024/10/Br
 | Timer | 72 h, then repeat, continue, keep warm or stop | 72 h, starts once at temperature, same four endings | none on paper |
 | Stored settings | yes | five memories: temperature, timer, ending, speed and probe (tested on the computer only) | none on paper |
 | Display and controls | colour screen, two knobs | 256 x 64 screen, three buttons, magnetic knob | acceptable |
-| Water | IPX3 | every way in found is closed on the drawing: buttons under a silicone sheet, a rail that hangs over the joint, two drains, louvres that stop spray to 73° from upright (`enclosure/spill.py`); no rating, never wetted | medium until the pour test |
+| Water | IPX3 | every way in found is closed on the drawing: buttons under a silicone sheet, a rail with openings only over plain wall, a gutter over the mains inlet, a closed edge under the coil, three drains, louvres that stop spray to 73° from upright (`enclosure/spill.py`, `enclosure/wet.py`). On paper it holds half a litre in 15 s at 1° any way, not at 2°; no rating, never wetted | medium until the pour test |
 | Noise | not published; [two fans](https://d3ld6frh4bdurh.cloudfront.net/pdf/811-CMC850BSSUSA.pdf) | two fans, slower at low power: about 40 dBA idle, 48 at half speed, 55 at 20 A, 63 at 28 A or 15 A from the wall (full speed), by rule; also 63 from switch-on to the first START | medium, unmeasured |
 | Certified | UL, NSF | none; needs a qualified reviewer even to switch on | not a goal unless the owner sells it |
 
