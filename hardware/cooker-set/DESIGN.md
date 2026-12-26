@@ -104,7 +104,7 @@ Those three relaxations have a switch of their own, `TEMPER_POWER_S59_RAISED`, w
 | Current-direction interlock | loss of zero-voltage switching | sign of the current at the switching edge | yes, latches |
 | BIAS_GOOD, rail monitors, watchdog input | supplies, hung processor | | yes; all gate the PERMIT signal |
 | Firmware | peak and rms current, wall current, lag, stale or implausible sensors | section 4 | no |
-| Temperatures | pan 130 C **as read, so a pan can be far hotter: an empty one reached 193 C in the model**; coil 105 or 130, heatsink 77 C as read | | no |
+| Temperatures | pan 130 C **as read, so a pan can be far hotter: an empty one reached 200 C in the model, 250 if put on hot**; coil 105 or 130, heatsink 77 C as read | | no |
 | Fans | speeds of both | 80 % of the speed they can have reached, or over 12600 rpm (a loose lead), for 5.5 s | no |
 | Thermal cutoffs in series on J3, with 82 ohm so that the thermostats switch 2.5 A at most (rated 1.8 A inductive; **no rating for a capacitor load**) | heatsink 85 C, BR1 110 C (one-shot), coil air 90 C | **they remove only the 24 V: gates stop and K1 opens, but the board stays on the mains** | yes |
 | F1 | wiring | 25 A | yes |
@@ -143,9 +143,11 @@ Evidence: `enclosure/README.md`, `sink.txt`, `stack_field.txt`, `heat-1800/resul
 
 ## 7. Sensing the pan
 
-**First build: flat sensor.** A Pt100 pressed under solid glass. It reads 12 to 46 C low and lags 18 s or more [calc], so the highest **setting** is 100 C and heating stops at a **reading** of 130. **Neither is the pan's highest temperature:** in the model an empty pan reaches 193 C.
+**First build: flat sensor.** A Pt100 pressed under solid glass. It reads 12 to 46 C low and lags 18 s or more [calc], so the highest **setting** is 100 C and heating stops at a **reading** of 130. **Neither is the pan's highest temperature:** in the model an empty pan reaches 200 C at its hottest ring, 250 if it is put on hot.
 
-**Empty-pan guard, flat sensor only (`firmware/components/control/pan_dry_guard.h`, 2026-12-24).** Every cook starts as if the pan were empty; full power comes once the reading shows a load, 3 to 9 minutes from cold with 1.5 kg or more [model]. It holds the hottest ring under 220 C in most covered cases. **It does not see** water ladled out while heating (up to 1116 C) or a sensor off the glass (1210 C), and a pot that starts over about 45 C gets about 100 W, so H1 is not met for it. Misses and limits: `OPEN.md` R13.
+**Empty-pan guard, flat sensor only (`firmware/components/control/pan_dry_guard.h`).** Every cook starts as if the pan were empty; full power comes once the reading shows a load, 3 to 9 minutes from cold with 1.5 kg or more [model]. It holds the hottest ring under 220 C in most covered cases. **An independent review of 2026-12-26 found it not fit to rely on,** only fit as an extra layer on a watched first cooker. What it found with frozen food, swapped pans, 3 mm pans and a sensor that reads low is since fixed or much reduced, on the models only and not reviewed again. **It does not see** water ladled out while heating (up to 1116 C), oil, 0.1 kg of water or less, or a sensor off the glass (1215 C); a pot that starts over about 45 C gets about 100 W, so H1 is not met for it. First measurement: the sensor's reading at a rolling boil, 75 C or more (`OPEN.md` H23). Limits of use: `OPEN.md` R13.
+
+**Two ideas that would do better with this glass, not worked out:** the stage's own electrical reading of the pan, which changes with its heat; a larger pull-up for the second sensor, which today reads only above about 92 C.
 
 **Next: C1, the sprung sensor** (`sensor-c1/README.md`). A silicon nitride disc 8 mm across with a Pt100 under it stands 0.6 mm proud through an 18 mm hole and touches the pan. It mounts in the same jet plate. To fit it, the glass is cut free and replaced by a drilled one, and the dish, foam and flat sensor come out.
 

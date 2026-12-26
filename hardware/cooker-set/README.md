@@ -52,6 +52,13 @@ higher, and a low piece of rail where the left wall has no grille. The box is no
 Turned down: a deeper overhang (a bigger box), a gasket in the wall's top (1.2 mm of wall over the coil's outlets), a printed film over the buttons (too stiff over so small a gap).
 Not done: a sensor for water inside or a cracked glass; a real IPX3 test.
 
+**Empty-pan guard: reviewed by someone else, verdict "not fit to rely on"** (OPEN.md R13). It may run as an extra layer on a first cooker that is watched all the time, with 1.5 kg or more of cold tap water. Wrong before: R13 claimed 0.1 kg
+of water was covered, and the tests hardly ever boiled a pan dry. Fixed on the models: frozen food (up to 42 of 54 cooks too hot, now none); a pan swapped within 10 s of STOP (29 of 54, now none); 3 mm pans (12 of 360, now none); 0.2 kg boiled
+dry (93 of 360, now 7); a sensor that reads too low (171 of 384, now 17, by stopping with fault 6 when the reading levels off under 75 °C). **Still not covered:** 0.1 kg, oil, ladling out, hot starts, a sensor off the glass in a warm box.
+**The price:** full power up to 30 s later at the slowest; START after STOP on a boiling pot now gives about 250 W, not 1000; 7 of 640 cooks of 1.5 kg or more lose full power before the boil (none before). **Known-miss lists that grew:** the probe within 1 °C, 18 to 20
+of 32; oil at 400 W, 14 to 16 of 30, and with the longer-preheat switch 7 to 8 stopped; ten minutes at 1800 W, 48 to 50 of 240. Kept without a test that needs it: the guard forgives a pause only if the reading was still climbing before it.
+Turned down: the least load at 0.20 kg (19 of 160 cooks of 1.5 kg lose the boil) or left at 0.33 (110 of 360 small pans go too hot). **First thing to measure: the sensor's reading at a rolling boil** (H23). The changed guard has not been reviewed again.
+
 ## Decisions, 2026-12-25
 
 **Glass for the first cooker: the stock Vollrath 59500P5-1, undrilled.** The owner agreed to it for the prototype; it is not bought, and purchases stay on hold. One piece is enough to start, the second is a spare.

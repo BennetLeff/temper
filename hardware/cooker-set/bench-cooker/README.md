@@ -24,7 +24,8 @@ coil value below is calculated or taken from earlier design work. No part has be
 
 `firmware/test/test_bench_cooker.c` runs steps 2 to 4 through the real control code against a model of the pan and sensor. The
 old settings failed that model: a fixed 10-minute limit stopped most pans of 1.5 to 2 kg with a fault before they boiled.
-A pan that boils dry, or starts empty, settles near the 100 °C target and peaks at 193 °C in the model. **It is a model.** Stay with it.
+A pan that starts empty peaks at 200 °C in the model, 250 °C if it is put on hot. **It is a model, and its review says not to rely on it.** Until `../OPEN.md` H23 is measured and R13 is signed off: 1.5 kg or more of cold tap water, put on cold;
+no ice, no oil; never empty or swap the pan while it heats or within 10 s of STOP; and never leave it.
 
 ## Cost
 
