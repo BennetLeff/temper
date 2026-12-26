@@ -6,6 +6,7 @@
 #ifndef RING_PAN_SIM_H
 #define RING_PAN_SIM_H
 #include <math.h>
+#include "pan_sim_knobs.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
@@ -107,14 +108,14 @@ static inline void ring_pan_step(ring_pan_t *p, float cmd_pct)
     p->p_w = want <= 0.0f ? 0.0f : fminf(fmaxf(want, 175.0f), p->stage_w);
     const float sink = amb + 50.0f * (1.0f - expf(-p->t_s / 300.0f)), q_in = p->eta * p->p_w;
     const float bulk_kg = p->water_kg + p->oil_kg;
-    const float h = p->water_kg > 0.0f ? 2000.0f : 550.0f, cb = p->water_kg > 0.0f ? 4186.0f * p->water_kg : 2100.0f * p->oil_kg;
+    const float h = p->water_kg > 0.0f ? 2000.0f * (float)g_wet : 550.0f, cb = p->water_kg > 0.0f ? 4186.0f * p->water_kg : 2100.0f * p->oil_kg;
     float flow = 0.0f, q_bulk = 0.0f, q_food = 0.0f;
     for (int i = 0; i < RP_N; i++) {
         const float t = p->t[i], next = i < RP_N - 1 ? p->g[i] * (p->t[i + 1] - t) : 0.0f;
         const float k4 = (t + 273.15f) * (t + 273.15f);
         float q = q_in * p->heat[i] + next - flow - 15.0f * p->area[i] * (t - sink);
         const float open = bulk_kg > 0.0f ? p->loss_a[i] - p->area[i] : p->loss_a[i];
-        q -= open * (10.0f * (t - amb) + p->k->eps * 5.670e-8f * (k4 * k4 - 7.901e9f));
+        q -= open * ((float)g_draft * 10.0f * (t - amb) + p->k->eps * 5.670e-8f * (k4 * k4 - 7.901e9f));
         if (bulk_kg > 0.0f) {
             const float b = h * p->area[i] * (t - p->t_bulk);
             q -= b;
@@ -131,7 +132,7 @@ static inline void ring_pan_step(ring_pan_t *p, float cmd_pct)
     if (p->food_c > 0.0f) p->t_food += RP_DT * q_food / p->food_c;
     if (bulk_kg > 0.0f) {
         q_bulk -= (p->water_kg > 0.0f ? 20.0f : 13.0f) * 3.1416f * p->k->r * p->k->r * (p->t_bulk - amb);
-        if (p->water_kg > 0.0f && p->t_bulk >= 100.0f) p->water_kg = fmaxf(0.0f, p->water_kg - fmaxf(q_bulk, 0.0f) / 2.257e6f * RP_DT);
+        if (p->water_kg > 0.0f && p->t_bulk >= (float)g_boil) p->water_kg = fmaxf(0.0f, p->water_kg - fmaxf(q_bulk, 0.0f) / 2.257e6f * RP_DT);
         else p->t_bulk += RP_DT * q_bulk / cb;
     }
     p->t_s += RP_DT;
@@ -144,7 +145,7 @@ static inline void ring_pan_step(ring_pan_t *p, float cmd_pct)
     const float x = p->coil_x, near_t = p->t[(int)(0.010f / (p->k->r / RP_N))];
     const float gb = p->gap_mm / 0.5f, gf = p->flat_gap_mm / 0.5f;
     p->t_bead += RP_DT * (rp_start(near_t, rp_glass(near_t, x, gb)) - p->t_bead) / rp_lag(gb);
-    p->t_flat += RP_DT * (rp_start(p->t[0], rp_glass(p->t[0], x, gf)) - p->t_flat) / rp_lag(gf);
+    p->t_flat += RP_DT * (rp_start(p->t[0], rp_glass(p->t[0], x, gf)) - p->t_flat) / (g_lag * rp_lag(gf));
     const float bond = 0.0612f * (p->t_cap - p->t_el);
     /* two halves keep the 20 ms step stable at the best contact */
     const float gc = p->h_c * 45.4e-6f, a = (gc + p->g_side + p->g_cold) / 0.0404f;

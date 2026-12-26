@@ -36,6 +36,8 @@ static plate_pan_t Q;
 static rtd_sample_t s_smp;
 static bool s_have;
 static float s_rim, s_stage_w, s_bead_err;
+static float s_read_off;        /* added to every reading, K: rig_pan() clears it */
+static bool s_no_power;         /* the stage gives no estimate */
 static float s_meter, s_wall;   /* the stage's estimate, and the wall's, times these; s_wall 0: no wall sensor */
 static uint32_t s_ms, s_tick_ms;
 static int s_sub;
@@ -97,6 +99,8 @@ static void rig_pan(const plate_kind_t *k, float water, float oil, float gap_mm,
     Q.oil_kg = oil;
     Q.rng = seed;
     plate_pan_profile(&Q);
+    s_read_off = 0.0f;
+    s_no_power = false;
     s_meter = 1.0f;
     s_wall = 0.0f;
     s_bead_err = seed & 1u ? 5.0f : -5.0f;
@@ -125,6 +129,10 @@ static const rim_ntc_hal_t s_rim_hal = {.read_node_mv = rim_read_node, .read_v3v
 const rim_ntc_hal_t *rim_ntc_board_hal(void) { return &s_rim_hal; }
 bool read_stage_power(pan_stage_power_t *out)
 {
+    if (s_no_power) {
+        *out = (pan_stage_power_t){0};
+        return false;
+    }
     *out = (pan_stage_power_t){.valid = true, .p_inv_w = s_stage_w * s_meter, .wall_w = s_stage_w * s_wall};
     return true;
 }
@@ -136,6 +144,7 @@ static void reading(void)
         c = (float)plate_pan_read(&Q);
         if (mp_rand(&Q) * 300.0 < 1.0) return;
     } else if (!ring_pan_read(&R, &c)) return; /* missed: the last one stays, and is not new */
+    c += s_read_off;
     s_smp.t_c = c;
     s_smp.r_ohm = 100.0f * (1.0f + 3.9083e-3f * c - 5.775e-7f * c * c);
     s_smp.code = (uint16_t)lroundf(s_smp.r_ohm / 430.0f * 32768.0f);
@@ -149,6 +158,7 @@ static void pan_step(float pct)
     for (uint32_t n = s_tick_ms / 10u; n > 0u; n--) { /* 20 ms each */
         if (PLATE) plate_pan_step(&Q, (double)pct, 0.02);
         else ring_pan_step(&R, pct);
+        if (water_kg() > 0.0f && water_kg() < 0.002f) set_water(0.0f); /* the models' step is unstable with less: they never got dry */
     }
     reading();
 }

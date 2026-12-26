@@ -821,7 +821,18 @@ target_include_directories(test_dry_pan_only PRIVATE ${INCLUDE_DIRS}
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/include)
 target_link_libraries(test_dry_pan_only m)
 add_dependencies(test_dry_pan_only gen_config gen_fault_list gen_transition_table)
-foreach(g empty start wrong dry heat emptied cost cooking poor ice swap grid)
+# The same rig, wider: an hour of cooks, run by hand (see the file).
+get_target_property(DRY_PAN_SOURCES test_dry_pan_only SOURCES)
+list(REMOVE_ITEM DRY_PAN_SOURCES test_dry_pan.c)
+add_executable(dry_pan_sweep EXCLUDE_FROM_ALL ${DRY_PAN_SOURCES} dry_pan_sweep.c)
+target_compile_definitions(dry_pan_sweep PRIVATE TEMPER_PAN_CONTROL_C1=1 CONFIG_TEMPER_BENCH_COOKER=1
+    CONFIG_TEMPER_BENCH_COIL_MAX_C=105)
+target_compile_options(dry_pan_sweep PRIVATE -O2 -ffp-contract=off)
+target_include_directories(dry_pan_sweep PRIVATE ${INCLUDE_DIRS}
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/include)
+target_link_libraries(dry_pan_sweep m)
+add_dependencies(dry_pan_sweep gen_config gen_fault_list gen_transition_table)
+foreach(g empty start wrong dry heat emptied cost cooking poor ice swap grid uneven turned frozen)
     foreach(m ring plate)
         add_test(NAME dry_pan_${g}_${m}_tests COMMAND test_dry_pan_only ${g} ${m})
     endforeach()

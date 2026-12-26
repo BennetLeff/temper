@@ -581,13 +581,132 @@ static void test_sensor_hangs(void)
         }
         ended += !heating_state();
         early += bead; /* it was the bead */
+        run_s(30.0f);
         goal_case(&g, peak_ring() < GOAL_C);
         goal_worst(&g, peak_ring());
     }
     printf("ended: %d of %d, by the bead %d\n", ended, g.n, early);
     TEST_ASSERT_EQUAL_INT(g.n, ended);
     TEST_ASSERT_TRUE(early >= g.n / 2);
-    goal_peak(&g, "a sensor that hangs free", PLATE_HANGS_C);
+    done(&g, "a sensor that hangs free", PLATE_HANGS, PLATE_HANGS_C); /* it ends, but too late for most */
+}
+
+/* ---- 9. Boiled right down, by way of 70 C: from there no 45-minute limit helps, the count alone has to end it ---- */
+
+static void by_70(void)
+{
+    rig_power_up(true);
+    rig_start(70.0f);
+    clear_peaks();
+    for (int t = 0; t < 1500 && heating_state() && state_machine_get_state() != STATE_HEATING; t++) run_s(1.0f);
+    state_machine_set_target_temp(100.0f);
+}
+/* At the boil the reading is not as still as in the models. Swings, noise, a slow climb, dips and a random walk: none is a pan that warms. */
+static float uneven(int way, int s, uint32_t *r, float *x)
+{
+    float n = 0.0f;
+    for (int i = 0; i < 12; i++) {
+        *r = *r * 1664525u + 1013904223u;
+        n += (float)(*r >> 8) / 16777216.0f;
+    }
+    n -= 6.0f; /* near enough normal, of 1 */
+    switch (way) {
+    case 0: return 0.3f * sinf(6.2832f * (float)s / 180.0f);
+    case 1: return 1.0f * sinf(6.2832f * (float)s / 420.0f);
+    case 2: return *x = 0.98347f * *x + 0.3f * 0.18108f * n; /* 0.3 K, over a minute */
+    case 3: return fminf(10.0f, 0.01f * (float)s);
+    case 4: return s % 600 < 60 ? -10.0f : 0.0f;
+    default: return *x += 0.06f * n;
+    }
+}
+static void test_uneven_at_the_boil(void)
+{
+    static const char *const WAY[6] = {"swings 0.3 K in 180 s", "swings 1 K in 420 s", "noise, 0.3 K", "climbs 10 K", "dips 10 K", "walks"};
+    goal_t g = {0};
+    int dry = 0;
+    for (int w = 0; w < 6; w++) {
+        row_t r = {0};
+        for (int k = 0; k < KINDS; k++) {
+            pan(k, k & 1 ? 1.5f : 2.5f, 0.0f, (3 * k + w) % SENSORS, 0.92f, 1800.0f);
+            by_70();
+            uint32_t rng = 991u + (uint32_t)(KINDS * w + k);
+            float x = 0.0f;
+            int s = 0;
+            for (int t = 0, after = 0; t < 12000 && heating_state() && after < 400; t++) {
+                s += s > 0 || bulk_c() > 95.0f;
+                if (s > 0) s_read_off = uneven(w, s, &rng, &x);
+                run_s(1.0f);
+                after += water_kg() <= 0.0f;
+            }
+            dry += water_kg() <= 0.0f;
+            add(&r, &g);
+        }
+        show(WAY[w], "1.5 and 2.5 kg", &r);
+    }
+    printf("boiled dry: %d of %d\n", dry, g.n);
+    done(&g, "a reading that is not still at the boil", "", KNOWN(UNEVEN_C));
+}
+/* Turned down to a simmer and up again, over and over: to heat the same water again is no more water. */
+static void test_turned_down_and_up(void)
+{
+    static const float kg[] = {0.3f, 0.6f, 1.5f};
+    goal_t g = {0};
+    int dry = 0;
+    for (int m = 0; m < 3; m++) for (int n = 5; n <= 10; n += 5) {
+        row_t r = {0};
+        for (int k = 0; k < KINDS; k++) {
+            const bool lid = ((k >> 1) + m) % 2 != 0;
+            pan(k, kg[m], 0.0f, 6 + (k + m) % 4, 0.92f, 1800.0f); /* the slow ones */
+            by_70();
+            for (int i = 0; i < n && heating_state() && water_kg() > 0.0f; i++) {
+                sm_get_context()->intensity_level = 10u;
+                for (int t = 0; t < 1200 && heating_state() && bulk_c() < (lid ? 97.0f : 90.0f); t++) run_s(1.0f);
+                sm_get_context()->intensity_level = 1u;
+                for (int t = 0; t < 1500 && heating_state() && bulk_c() > (lid ? 80.0f : 65.0f); t++) run_s(1.0f);
+            }
+            sm_get_context()->intensity_level = 10u;
+            for (int t = 0; t < 12000 && heating_state() && water_kg() > 0.0f; t++) run_s(1.0f);
+            dry += water_kg() <= 0.0f;
+            cook_s(400);
+            add(&r, &g);
+        }
+        char what[40];
+        snprintf(what, sizeof what, "%.1f kg, %d times", (double)kg[m], n);
+        show(what, "all", &r);
+    }
+    printf("boiled dry: %d of %d\n", dry, g.n);
+    done(&g, "turned down and up, then boiled dry", "", KNOWN(TURNED_C));
+}
+/* 1 kg of frozen food put into a boiling pot: the heat that melts it is no sign of water. */
+static void test_frozen_food_added(void)
+{
+    goal_t g = {0};
+    int dry = 0;
+    for (int m = 0; m < 4; m++) {
+        row_t r = {0};
+        const float kg = m & 1 ? 1.0f : 0.5f;
+        for (int k = 0; k < KINDS; k++) for (int s = (k + m) % 5; s < SENSORS; s += 5) {
+            pan(k, kg, 0.0f, s, 0.92f, 1800.0f);
+            if (m < 2) by_70(); else start();
+            for (int t = 0; t < 1200 && heating_state() && bulk_c() < 99.0f; t++) run_s(1.0f);
+            run_s(60.0f);
+            set_bulk(water_kg() * bulk_c() / (water_kg() + 1.0f));
+            set_water(water_kg() + 1.0f);
+            s_ice_kg = 1.0f;
+            for (int t = 0; t < 9000 && heating_state() && water_kg() > 0.0f; t++) {
+                run_s(1.0f);
+                melt();
+            }
+            dry += water_kg() <= 0.0f;
+            cook_s(400);
+            add(&r, &g);
+        }
+        char what[40];
+        snprintf(what, sizeof what, "1 kg frozen into %.1f kg", (double)kg);
+        show(what, m < 2 ? "by way of 70 C" : "straight to 100 C", &r);
+    }
+    printf("boiled dry: %d of %d\n", dry, g.n);
+    done(&g, "frozen food added, then boiled dry", "", KNOWN(FROZEN_C));
 }
 
 /* The guard alone: what the cooks above cannot show. */
@@ -618,6 +737,83 @@ static void test_guard_alone(void)
     pan_dry_guard_init(&a, false);
     for (int i = 0; i < 60; i++) pan_dry_guard_idle(&a, 1.0f, 25.0f);
     TEST_ASSERT_TRUE(hot_model(&a) > 140.0f);
+    /* after two minutes, no more than 40 K over the hottest its middle can be, and no less */
+    for (int i = 0; i < 65; i++) pan_dry_guard_idle(&a, 1.0f, 25.0f);
+    TEST_ASSERT_FLOAT_WITHIN(1.5f, 68.0f, hot_model(&a));
+    /* no reading: the last one stays */
+    pan_dry_guard_init(&a, true);
+    pan_dry_guard_begin(&a, 90.0f);
+    guard_s(&a, 5, 90.0f, 300.0f);
+    guard_s(&a, 5, NAN, 300.0f);
+    TEST_ASSERT_EQUAL_FLOAT(90.0f, a.y[10]);
+    /* steam is counted by the most the power can be, not the least */
+    pan_dry_guard_init(&a, true);
+    pan_dry_guard_begin(&a, 100.0f);
+    b = a;
+    for (int i = 0; i < 30; i++) {
+        pan_dry_guard_step(&a, 1.0f, 100.0f, false, NAN, 1000.0f, 1000.0f, true);
+        pan_dry_guard_step(&b, 1.0f, 100.0f, false, NAN, 500.0f, 1000.0f, true);
+    }
+    TEST_ASSERT_TRUE(a.steam_j > 30000.0f);
+    TEST_ASSERT_EQUAL_FLOAT(a.steam_j, b.steam_j);
+}
+/* A reading that falls in the wait gives the count back only if it still climbed well before it. This one hardly did: it may have boiled
+ * for long. (The other way round: test_one_press_boils_water does not get 2 kg to the boil without that rule.) */
+static void test_fall_in_the_wait(void)
+{
+    static pan_dry_guard_t g, b, c;
+    pan_dry_guard_init(&g, true);
+    pan_dry_guard_begin(&g, 25.0f);
+    float y = 25.0f;
+    for (int i = 0; i < 2000 && !(g.wait_s > 0u && g.last_wait); i++) guard_s(&g, 1, y += y < 74.0f ? 0.1f : 0.02f, 1000.0f);
+    TEST_ASSERT_TRUE(g.wait_s > 0u && g.last_wait);
+    const float was = g.steam_j;
+    TEST_ASSERT_TRUE(was > 400e3f);
+    for (int i = 0; i < 125 && g.wait_s > 0u; i++) {
+        b = g; /* a second before the end */
+        guard_s(&g, 1, y -= 0.12f, 200.0f);
+    }
+    b.wait_rate = 0.06f;
+    c = b;
+    c.flat = true;
+    TEST_ASSERT_TRUE(g.wait_s == 0u && y < g.wait_y - PDG_FELL_K);
+    TEST_ASSERT_TRUE(g.steam_j >= was);
+    /* had it climbed, all but the last PDG_CLIMB_S would come back, at the power before the wait; and no more than its rise can account for */
+    guard_s(&b, 1, y -= 0.12f, 200.0f);
+    TEST_ASSERT_TRUE(b.wait_s == 0u);
+    TEST_ASSERT_FLOAT_WITHIN(10e3f, fmaxf(PDG_CLIMB_S * 1020.0f, was - PDG_LEVEL_J_K * (b.top_y - b.base_y)), b.steam_j);
+    TEST_ASSERT_TRUE(b.steam_j > 60e3f);
+    /* not if it had come to the boil before; it had not */
+    TEST_ASSERT_FALSE(g.flat);
+    guard_s(&c, 1, y, 200.0f);
+    TEST_ASSERT_TRUE(c.wait_s == 0u && c.steam_j >= was);
+    /* it has when the heat goes in and the reading gets no higher, whatever it does below that */
+    pan_dry_guard_init(&g, true);
+    pan_dry_guard_begin(&g, 25.0f);
+    y = 25.0f;
+    while (y < 85.0f) guard_s(&g, 1, y += 0.1f, 1000.0f);
+    TEST_ASSERT_FALSE(g.flat);
+    for (int i = 0; i < 400; i++) guard_s(&g, 1, 85.0f - 2.0f * fabsf(sinf((float)i / 40.0f)), 1000.0f);
+    TEST_ASSERT_TRUE(g.flat);
+}
+
+/* A reading that creeps up all through a long boil, too fast to be called level: what it takes back stays within what its rise can account for. */
+static void test_creeping_reading(void)
+{
+    static pan_dry_guard_t g;
+    pan_dry_guard_init(&g, true);
+    pan_dry_guard_begin(&g, 25.0f);
+    float y = 25.0f;
+    float could_j = 0.0f, could_y = 0.0f; /* since the pan could first be at the boil */
+    for (int i = 0; i < 2470; i++) {
+        guard_s(&g, 1, y += y < 72.0f ? 0.1f : 0.006f, 1000.0f);
+        if (could_j <= 0.0f && g.boil_j > 0.0f) could_y = y;
+        if (could_y > 0.0f) could_j += 1000.0f;
+    }
+    TEST_ASSERT_TRUE(could_y > 50.0f && could_y < 60.0f);
+    TEST_ASSERT_FALSE(g.flat);
+    printf("creeping: %.0f kJ counted as steam, of %.0f; its rise stands for %.0f\n", (double)g.steam_j / 1e3, (double)could_j / 1e3, (double)(PDG_LEVEL_J_K * (y - could_y)) / 1e3);
+    TEST_ASSERT_TRUE(g.steam_j > 1.02f * could_j - PDG_LEVEL_J_K * (y - could_y)); /* all of the heat counts, at 1.02 of the power */
 }
 
 int main(int argc, char **argv)
@@ -649,6 +845,14 @@ int main(int argc, char **argv)
         RUN_TEST(test_poor_sensor_boiled_dry);
         RUN_TEST(test_sensor_hangs);
         RUN_TEST(test_guard_alone);
+        RUN_TEST(test_fall_in_the_wait);
+        RUN_TEST(test_creeping_reading);
+    } else if (strcmp(a, "uneven") == 0) {
+        RUN_TEST(test_uneven_at_the_boil);
+    } else if (strcmp(a, "turned") == 0) {
+        RUN_TEST(test_turned_down_and_up);
+    } else if (strcmp(a, "frozen") == 0) {
+        RUN_TEST(test_frozen_food_added);
     } else if (strcmp(a, "ice") == 0) {
         RUN_TEST(test_ice);
     } else if (strcmp(a, "swap") == 0) {
@@ -657,7 +861,7 @@ int main(int argc, char **argv)
         RUN_TEST(test_grid_empty);
         RUN_TEST(test_grid_02);
     } else {
-        printf("empty, start, wrong, dry, heat, emptied, cost, cooking, poor, ice, swap or grid? And ring or plate?\n");
+        printf("empty, start, wrong, dry, heat, emptied, cost, cooking, poor, ice, swap, grid, uneven, turned or frozen? And ring or plate?\n");
         return 2;
     }
     return UnityEnd();

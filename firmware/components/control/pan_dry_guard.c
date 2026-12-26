@@ -115,9 +115,12 @@ static void start_over(pan_dry_guard_t *g, float y)
     }
     g->loaded = g->spent = g->waited = g->last_wait = false;
     g->wait_s = 0u;
-    g->in_j = g->water_j = g->steam_j = g->boil_j = g->unseen_j = g->level_j = g->kg = 0.0f;
-    g->level_y = y;
+    g->back_j = g->water_j = g->steam_j = g->boil_j = g->unseen_j = g->level_j = g->kg = 0.0f;
+    g->level_y = g->base_y = g->top_y = g->mark_y = y;
+    g->mark_j = 0.0f;
+    g->flat = false;
     memset(g->was_j, 0, sizeof g->was_j);
+    for (unsigned i = 0; i < PDG_WAS_Y; i++) g->was_y[i] = y;
     g->even_w = 0.0f;
     g->even_n = 0u;
     g->was_n = 0u;
@@ -212,9 +215,21 @@ static void level(pan_dry_guard_t *g)
         if (g->level_j > PDG_LEVEL_J && at > PDG_COOL_C && at < PDG_LEVEL_C && g->even_n >= PDG_WAS_Y && g->even_w > PDG_LEVEL_W) g->dead = true;
         return;
     }
+    if (at < g->level_y) g->water_j = fmaxf(0.0f, g->water_j - PDG_LEVEL_J_K * (g->level_y - at)); /* cooled: to heat it again is no more water */
     if (at > g->level_y && at > PDG_ICE_C) g->water_j += fminf(g->level_j, PDG_LEVEL_J_K * (at - g->level_y));
     g->level_y = at;
     g->level_j = 0.0f;
+}
+
+/* Heat counted as steam that was none, down to most_j. It must have warmed the load: no more than PDG_LEVEL_J_K for each K the reading rose
+ * to new heights since the count began, and nothing once the pan has come to the boil. A reading that only swings gives nothing back. */
+static void take_back(pan_dry_guard_t *g, float most_j)
+{
+    const float j = fminf(g->steam_j - most_j, PDG_LEVEL_J_K * (g->top_y - g->base_y) - g->back_j);
+    if (j <= 0.0f || g->flat) return;
+    g->back_j += j;
+    g->steam_j -= j;
+    g->boil_j = fmaxf(0.0f, g->boil_j - j);
 }
 
 /* At the boil the reading levels off, within the sensor's lag. At an even power, a reading that still climbs this fast tells how long
@@ -237,9 +252,7 @@ static void still_rising(pan_dry_guard_t *g, float y, float w)
     if (to_go < 1.0f) return;
     const float ago_s = lag_s * logf(fmaxf(1.0f, (BOIL_TOP_C - g->even_y) / to_go)) + 10.0f * (float)PDG_WAS_Y;
     const float most_j = g->even_j + ago_s * HOT_PART * g->even_top_w;
-    if (g->steam_j <= most_j) return;
-    g->boil_j = fmaxf(0.0f, g->boil_j - (g->steam_j - most_j));
-    g->steam_j = most_j;
+    take_back(g, most_j);
 }
 
 /* Once a second: the least water there can be, by the heat it took for its rise, and whether that much could be gone. */
@@ -247,18 +260,28 @@ static void count(pan_dry_guard_t *g, float y, float low_j, float high_j, float 
 {
     const float lag_k = g->now_c - y, hot = could_be(g->now_c), over = fminf(fmaxf(0.0f, hot - AMB_C), 75.0f) / 75.0f;
     const float lost_j = (150.0f * over + 250.0f * over * over * over) * s; /* at most, below the boil: into the air, and steam */
-    g->in_j += COLD_PART * low_j - lost_j;
     g->level_j = fmaxf(0.0f, g->level_j + COLD_PART * low_j - lost_j);
+    g->mark_j = fmaxf(0.0f, g->mark_j + COLD_PART * low_j - lost_j);
     if (++g->was_n >= 10u) {
         g->was_n = 0u;
         memmove(g->was_j, g->was_j + 1, sizeof g->was_j - sizeof *g->was_j);
         g->was_j[PDG_WAS - 1u] = g->water_j;
         memmove(g->was_y, g->was_y + 1, sizeof g->was_y - sizeof *g->was_y);
         g->was_y[PDG_WAS_Y - 1u] = middle(&g->y[8]);
+        g->top_y = fmaxf(g->top_y, g->was_y[PDG_WAS_Y - 1u]);
+        if (g->top_y > g->mark_y + PDG_LEVEL_K) {
+            g->mark_y = g->top_y;
+            g->mark_j = 0.0f;
+        } else if (g->mark_j > PDG_LEVEL_J) g->flat = true;
         g->even_n = g->even_n < 255u ? (uint8_t)(g->even_n + 1u) : 255u;
         level(g);
     }
     const float boil_j = hot < 98.0f ? 0.0f : fmaxf(0.0f, HOT_PART * high_j - lost_j);
+    if (g->boil_j <= 0.0f && g->back_j <= 0.0f) {
+        g->base_y = g->top_y = g->mark_y = y;
+        g->mark_j = 0.0f;
+        g->flat = false;
+    }
     g->steam_j += boil_j > 0.0f ? lost_j + boil_j : fminf(lost_j, HOT_PART * high_j); /* no more steam than heat */
     g->boil_j += boil_j;
     still_rising(g, y, high_j / s);
@@ -275,19 +298,18 @@ static void count(pan_dry_guard_t *g, float y, float low_j, float high_j, float 
         g->last_wait = g->steam_j > dry_j - PDG_WAIT_J;
         g->wait_s = PDG_WAIT_S;
         g->wait_y = middle(&g->y[8]);
+        g->wait_top_w = g->even_top_w;
         g->wait_rate = g->even_n >= PDG_WAS_Y ? (g->was_y[PDG_WAS_Y - 1u] - g->was_y[0]) / (10.0f * (float)(PDG_WAS_Y - 1u)) : 0.0f;
     } else if (g->wait_s > 0u) {
         g->wait_s--;
         if ((lag_k < 6.0f || hot < 98.0f) && g->wait_s < PDG_WAIT_S - 30u) g->wait_s = 0u;
         if (g->wait_s == 0u && hot < 98.0f && g->steam_j < dry_j) { /* any water left would still be at the boil: it never was */
-            g->steam_j -= g->boil_j;
-            g->boil_j = 0.0f;
+            take_back(g, g->steam_j - g->boil_j);
             g->last_wait = false;
         } else if (g->wait_s == 0u && g->wait_rate > PDG_CLIMB_K_S && y < g->wait_y - PDG_FELL_K) {
-            const float most_j = PDG_CLIMB_S * HOT_PART * g->even_top_w;
+            const float most_j = PDG_CLIMB_S * HOT_PART * g->wait_top_w;
             if (g->steam_j > most_j) {
-                g->boil_j = fmaxf(0.0f, g->boil_j - (g->steam_j - most_j));
-                g->steam_j = most_j;
+                take_back(g, most_j);
                 g->last_wait = false;
             }
         }

@@ -20,7 +20,7 @@ coil value below is calculated or taken from earlier design work. No part has be
 - **Hard, bare, level counter.** A cloth or mat under the cooker shuts all three drains; a cloth over the edge shuts the overflows.
 - **Water under the glass, or cracked glass: pull the plug at the wall socket, not at the cooker; if the counter is wet, switch the breaker off first.** Water that comes out under the glass may be live. Nobody knows whether water got in: it counts as in. Unplug, wait 10 minutes, open, look (`../enclosure/README.md`, step 6).
 
-1. Pan with 1 to 2 litres of water on the glass, knob on the panel.
+1. Pan with 1.5 to 6 litres of cold tap water on the glass, knob on the panel.
 2. Turn the mains switch on. The panel says `PRESS START` after a few seconds, or says what is missing.
 3. Press START once. It tests itself, finds the pan and heats. In the model, water boils in 8 to 25 minutes, depending on
    the amount and on the power the pan really takes.
@@ -28,8 +28,8 @@ coil value below is calculated or taken from earlier design work. No part has be
 
 `firmware/test/test_bench_cooker.c` runs steps 2 to 4 through the real control code against a model of the pan and sensor. The
 old settings failed that model: a fixed 10-minute limit stopped most pans of 1.5 to 2 kg with a fault before they boiled.
-A pan that starts empty peaks at 200 °C in the model, 250 °C if it is put on hot. **It is a model, and its review says not to rely on it.** Until `../OPEN.md` H23 is measured and R13 is signed off: 1.5 kg or more of cold tap water, put on cold;
-no ice, no oil; never empty or swap the pan while it heats or within 10 s of STOP; and never leave it.
+A pan that starts empty peaks at 200 °C in the model, 250 °C if it is put on hot. **It is a model, and its review says not to rely on it.** Until `../OPEN.md` H23 is measured and R13 is signed off: 1.5 to 6 kg of cold tap water, put on cold;
+no oil; no ice and no frozen food, not even later; never empty or swap the pan while it heats or within 10 s of STOP; and somebody looks at it every second it heats.
 
 ## Cost
 

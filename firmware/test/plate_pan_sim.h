@@ -9,6 +9,7 @@
 #ifndef PLATE_PAN_SIM_H
 #define PLATE_PAN_SIM_H
 #include <math.h>
+#include "pan_sim_knobs.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
@@ -91,14 +92,14 @@ static inline void plate_pan_step(plate_pan_t *p, double cmd_pct, double dt)
     const double amb = 25.0, want = cmd_pct * 18.0;
     p->p_w = want <= 0.0 ? 0.0 : fmin(fmax(want, p->floor_w), p->stage_w);
     const double q_in = p->eta * p->p_w, dr = p->k.R / MP_NR, kt = p->k.k * p->k.th, rct = p->k.rhoc * p->k.th;
-    const double cav = amb + p->cav_rise * (1.0 - exp(-p->t_s / 300.0));
+    const double cav = amb + p->cav_rise * (1.0 - exp(-p->t_s / g_cavtau));
     const double bulk_kg = p->water_kg + p->oil_kg;
     const bool wet = bulk_kg > 0.0;
     const double cb = p->water_kg > 0.0 ? 4186.0 * p->water_kg : 2100.0 * p->oil_kg;
     const double depth = wet ? fmin(bulk_kg / (p->water_kg > 0 ? 1000.0 : 900.0) / (MP_PI * p->k.R * p->k.R), p->k.wall_h) : 0.0;
     double q_bulk = 0.0, q_food = 0.0;
     /* glass: fluxes from the pan first */
-    const double drg = 0.005, dz = 0.001, kg = 1.6, cg = 2.08e6;
+    const double drg = 0.005, dz = 0.00025 * g_glass_mm, kg = 1.6, cg = 2.08e6 * g_cg;
     double top_w[MP_GR]; /* W into each glass ring's top */
     for (int j = 0; j < MP_GR; j++) {
         const double r = (j + 0.5) * drg, a = MP_PI * ((j + 1.0) * (j + 1.0) - (double)j * j) * drg * drg, tgt = p->tg[0][j];
@@ -122,10 +123,10 @@ static inline void plate_pan_step(plate_pan_t *p, double cmd_pct, double dt)
             top_w[j] += down;
         } else q -= 15.0 * a * (t - amb);
         if (wet) {
-            const double d = fmax(t - p->t_bulk, 0.0), hb = p->water_kg > 0.0 ? fmin(900.0 + 60.0 * d * d, 8000.0) : 500.0;
+            const double d = fmax(t - p->t_bulk, 0.0), hb = p->water_kg > 0.0 ? g_wet * fmin(900.0 + 60.0 * d * d, 8000.0) : 500.0;
             const double b = hb * a * (t - p->t_bulk);
             q -= b; q_bulk += b;
-        } else q -= a * (7.0 * (t - amb) + mp_rad(p->k.eps, t));
+        } else q -= a * (g_draft * 7.0 * (t - amb) + mp_rad(p->k.eps, t));
         if (p->food_c > 0.0 && r < 0.7 * p->k.R) {
             const double f = 600.0 * a * (t - p->t_food);
             q -= f; q_food += f;
@@ -145,7 +146,7 @@ static inline void plate_pan_step(plate_pan_t *p, double cmd_pct, double dt)
             const double t = tw[n], zmid = (n + 0.5) * dzw;
             double q = n == 0 ? f0 : gw * (tw[n - 1] - t);
             if (n < MP_NW - 1) q -= gw * (t - tw[n + 1]);
-            q -= per * dzw * (8.0 * (t - amb) + mp_rad(p->k.eps, t)); /* outside */
+            q -= per * dzw * (g_draft * 8.0 * (t - amb) + mp_rad(p->k.eps, t)); /* outside */
             if (wet && zmid < depth) {
                 const double b = (p->water_kg > 0.0 ? 900.0 : 400.0) * per * dzw * (t - p->t_bulk);
                 q -= b; q_bulk += b;
@@ -162,7 +163,7 @@ static inline void plate_pan_step(plate_pan_t *p, double cmd_pct, double dt)
             const double tb = p->t_bulk, psat = 133.322 * pow(10.0, 8.07131 - 1730.63 / (233.426 + tb));
             const double evap = 2.5e-8 * fmax(psat - 1600.0, 0.0) * area;
             q_bulk -= area * (8.0 * (tb - amb) + mp_rad(0.95, tb));
-            if (tb >= 100.0) p->water_kg = fmax(0.0, p->water_kg - fmax(q_bulk, 0.0) / 2.257e6 * dt);
+            if (tb >= g_boil) p->water_kg = fmax(0.0, p->water_kg - fmax(q_bulk, 0.0) / 2.257e6 * dt);
             else {
                 q_bulk -= evap * 2.3e6;
                 p->water_kg = fmax(0.0, p->water_kg - evap * dt);
@@ -192,15 +193,15 @@ static inline void plate_pan_step(plate_pan_t *p, double cmd_pct, double dt)
             p->tg[z][j] = t + dt * q / (cg * a * dz);
         }
         /* sensor and bead */
-        const double as = 20e-6, gc = p->h_c * as, cs = 0.06;
+        const double as = 20e-6, gc = p->h_c * as, cs = 0.06 * g_cs;
         const double under0 = p->tg[MP_GZ - 1][0], under2 = p->tg[MP_GZ - 1][2];
         if (p->detached) p->ts += dt * (2.0e-3 * (cav - p->ts) + 0.3e-3 * (under0 - p->ts)) / cs;
         else {
             const double ss = (gc * under0 + p->g_back * cav) / (gc + p->g_back);
             p->ts = ss + (p->ts - ss) * exp(-dt * (gc + p->g_back) / cs);
         }
-        const double ssb = (gc * under2 + p->g_back * cav) / (gc + p->g_back);
-        p->tbead = ssb + (p->tbead - ssb) * exp(-dt * (gc + p->g_back) / cs);
+        const double gcb = g_bead_hc > 0 ? g_bead_hc * as : gc, ssb = (gcb * under2 + p->g_back * cav) / (gcb + p->g_back);
+        p->tbead = ssb + (p->tbead - ssb) * exp(-dt * (gcb + p->g_back) / cs);
     }
     p->t_s += dt;
     p->e_in += q_in * dt;

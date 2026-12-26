@@ -93,6 +93,20 @@ dry (93 of 360, now 7); a sensor that reads too low (171 of 384, now 17, by stop
 of 32; oil at 400 W, 14 to 16 of 30, and with the longer-preheat switch 7 to 8 stopped; ten minutes at 1800 W, 48 to 50 of 240. Kept without a test that needs it: the guard forgives a pause only if the reading was still climbing before it.
 Turned down: the least load at 0.20 kg (19 of 160 cooks of 1.5 kg lose the boil) or left at 0.33 (110 of 360 small pans go too hot). **First thing to measure: the sensor's reading at a rolling boil** (H23). The changed guard has not been reviewed again.
 
+**Empty-pan guard, reviewed a second time by someone else: still "not fit to rely on"** (OPEN.md R13). **False or missing in what stood here before:**
+- The fixes above brought in a new fault: turning the heat down and up counted as more water, up to 596 °C (25 of 1584). Every test had passed.
+- An older one nobody had seen: a reading that drifts by 0.3 to 1 K at the boil looked like a pot still warming, and the pan boiled dry unseen, 878 °C (188 of 1650).
+- Frozen food was fixed only when it was in from the start. 1 kg put into a boiling pot: 907 °C (92 of 1960).
+- "Covered" did not say that it stands on 4 mm of glass, a lag up to 200 s and heat spread from 20 mm outwards. The hanging sensor's test passed because the cook ended, not because the pan stayed cool: 62 of 80 passed 220 °C first.
+- 0.2 kg boiled dry was given as 378 °C in 6 of 288; it is 417 in 8. The model never got a pan quite dry; now it does.
+- Five of the reviewer's twenty planted faults went unnoticed.
+
+What changed: a load that cools holds less heat; heat counted as steam is given back only as far as the reading rose to new heights, and not at all once 100 kJ went in and it rose no further. A small slip in the pause rule (the pause's own power for the power before it) gave back too much. In the reviewer's own sweeps all three
+faults are at none now (0 of 2970, 3300, 1584, 1960). The first try at this left 1 of 3300 at 688 °C, found only by the full sweep, not by a sample. Three new test groups fail on the old guard; 29 planted faults are each found; the reviewer's sweep program is kept (`firmware/test/dry_pan_sweep.c`).
+**The price:** 13 of 640 cooks of 1.5 kg or more lose full power before the boil (7 before); ten minutes at 1800 W missed in 53 of 240 (50); 2 kg at the boil gets 1056 W on average in one model (1142).
+Not fixed, because this sensor cannot do it: ladling out, a hanging or loose sensor, thicker glass or a slower sensor than assumed. **So the first rules are tighter** (6 kg at most, no frozen food even later, watched every second) and H23 now measures six things, not one. Nobody else has reviewed these last fixes.
+Turned down: accepting only climbs that start at the highest reading (17 more of 240 miss their ten minutes; the rule chosen also lets none pass 220 °C); a lower bead limit to catch a hanging sensor (good cooks lose power at 12 K).
+
 ## Decisions, 2026-12-25
 
 **Glass for the first cooker: the stock Vollrath 59500P5-1, undrilled.** The owner agreed to it for the prototype; it is not bought, and purchases stay on hold. One piece is enough to start, the second is a spare.
