@@ -42,10 +42,10 @@ off = lambda ps, x0, y0: [(x - x0, y - y0) for x, y in ps]
 parts = {}
 lining = soft(rect(F["LINING"]).difference(unary_union([rect(F[k]) for k in ("NOTCH", "LNOTCH", "HNOTCH")] + [rect(q) for q in F["CORNERS"]])))
 parts["lining"] = (lining, [(M3, list(F["STACK"].values()), "M3 stacks"), (M4, list(F["POSTS"].values()), "M4 posts"), (2 * F["HOLE_R"], list(F["PILLARS"].values()), "brass posts"), (M3, bolts, "post blocks"),
-                            (M4, [F["STUD"]], "earth stud"), (10, [D.DRAIN], "drain bush")], "polycarbonate 1.5 mm, UL 94 V-0 or V-2")
+                            (M4, [F["STUD"]], "earth stud"), (10, D.DRAINS, "drain bush")], "polycarbonate 1.5 mm, UL 94 V-0 or V-2")
 on = lambda d: [q for n, q in sorted(d.items()) if n in F["ONMETAL"]]
 shield = soft(soft(rect(F["SHIELD"]).difference(unary_union([rect(F["SNOTCH"]), rect(F["INOTCH"]), rect(F["CORNERS"][0]), rect(F["CORNERS"][2])]))).difference(rect(F["SLOT"])))
-parts["shield"] = (shield, [(M3, on(F["STACK"]), "M3 stacks"), (M4, on(F["POSTS"]), "M4 posts"), (M4, [F["STUD"]], "earth stud"), (10, [D.DRAIN], "drain bush")], "aluminium 5052 1.5 mm, deburred both sides")
+parts["shield"] = (shield, [(M3, on(F["STACK"]), "M3 stacks"), (M4, on(F["POSTS"]), "M4 posts"), (M4, [F["STUD"]], "earth stud"), (10, D.DRAINS, "drain bush")], "aluminium 5052 1.5 mm, deburred both sides")
 cover = rect(F["COVER"])
 incover = lambda d: [tuple(q) for q in d.values() if cover.buffer(-4).contains(Point(q))]
 for q in F["PILLARS"].values():                                    # the post blocks stand on the lining, inside these
@@ -70,7 +70,7 @@ for w in WINDOWS:
     base = base.difference(rect(w).buffer(-2).buffer(2, 24))
 lugs = [(q, (w[2] + w[3]) / 2) for w in WINDOWS for q in (w[0] - 6, w[1] + 6)]
 parts["base"] = (base, [(M3, list(F["board_holes"].values()), "power board"), (M4, list(F["POSTS"].values()), "tray posts"), (M3, lugs, "window covers"), (8, F["SINK_FEET"], "heatsink, floating"),
-                       (M4, D.WALL_FEET, "walls"), (M3, [q[:2] for q in D.FLOOR], "printed parts on the floor"), (9, [D.DRAIN], "drain tube")], "G10 3.2 mm")
+                       (M4, D.WALL_FEET, "walls"), (M3, [q[:2] for q in D.FLOOR], "printed parts on the floor"), (9, D.DRAINS, "drain tube")], "G10 3.2 mm")
 # the heatsink's plate, seen from the devices: u from its left end (board x -12), v from its lower edge (bench-sink-r1's drill table)
 hs = F["HEATSINK"]
 uv = lambda x, z: (x - hs[0], z - 11.6 - 4.5)
@@ -80,11 +80,11 @@ TOSINK = [(28, 38.5), (64, 38.5), (126, 38.5), (64, 62.2)]
 ENDS, BACKING, BAR = [(4.5, 6.9), (128.5, 6.9)], [(31, 23.5), (71, 23.5)], [(5, 14.2), (127.5, 14.2)]   # M3 at the ends: an M4 head would break out of the edge                  # between fins: 2.95 + 7.9 n are the fins' middles
 parts["sink_plate"] = (box(0, 0, 133, 77), [(2.5, sinkm3, "tap M3: sensor, cutoff clamp, thermostat"), (2.05, BACKING, "tap M2.5: the 2 mm plate"), (3.3, BAR + [(122, 67.5)], "tap M4: two bar screws, earth"), (M3, ENDS, "countersink M3 on the device side; tap the heatsink M3 below"), (M4, TOSINK, "countersink M4 on the device side; tap the heatsink M4 below")], "aluminium 6061 6 mm, device side flat to 0.1")
 # deck: pockets are drawn on their own layers; the STEP file has the depths
-dk = rect(D.OUT)
-dk = dk.buffer(-8).buffer(8, 24).difference(rect(D.OPENING).buffer(-3).buffer(3, 24)).difference(rect(D.WINDOW).buffer(-2).buffer(2, 24))
+dk = rect(D.OUT).buffer(-D.DECK_EDGE, join_style=2)
+dk = dk.buffer(-8 + D.DECK_EDGE).buffer(8 - D.DECK_EDGE, 24).difference(rect(D.OPENING).buffer(-3).buffer(3, 24)).difference(rect(D.WINDOW).buffer(-2).buffer(2, 24))
 under = lambda q: not rect(D.OPENING).buffer(3).contains(Point(q))
 parts["deck"] = (dk, [(M4, D.DECK_SCREWS, "countersunk from above, to the walls"), (13, D.BUTTONS, "buttons")], "G11 (or FR5) 6.35 mm, cut edges sealed with epoxy")
-POCKETS = {"deck": [("POCKET_ABOVE_3.2_DEEP", rect(D.LENS)), ("POCKET_BELOW_4.35_DEEP", rect(D.TAB_POCKET))]}
+POCKETS = {"deck": [("POCKET_ABOVE_3.2_DEEP", rect(D.LENS)), ("POCKET_ABOVE_0.6_DEEP", rect(D.BUTTON_PAD)), ("POCKET_BELOW_4.35_DEEP", rect(D.TAB_POCKET))]}
 dimple = (AX + D.EYE_DIMPLE[0] * math.sin(math.radians(D.EYE_TURN)), AY + D.EYE_DIMPLE[0] * math.cos(math.radians(D.EYE_TURN)))
 BLIND = {"jet_plate": [(D.EYE_DIMPLE[1], [dimple], f"blind, {D.EYE_DIMPLE[2]} deep from BELOW")], "deck": [(3.3, [q for q in D.HANG if under(q)], "tap M4 5 deep from below"), (2.5, [q[:2] for q in D.UI_POSTS] + D.TAB_SCREWS, "tap M3 5 deep from below")]}
 for n, q in D.STRIPS.items():

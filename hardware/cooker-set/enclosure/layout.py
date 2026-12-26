@@ -304,7 +304,7 @@ for i in range(-n, n + 1):
 a_jet = len(holes) * math.pi / 4 * HD ** 2 * 1e-6
 a_open = len(holes) * PITCH ** 2 * 1e-6                                # winding underside that jets reach
 a_out = (0.185 + 0.113) * (OUTLET - SILL) * 1e-3 * 0.65                                          # slots in the rear and left walls, 65 % open
-MOUTH = (24, 130, 70.0, 77.5)                                          # the opening in the skirt's front, y and z: the right fan's air goes in over the shield
+MOUTH = (24, 130, 71.2, 77.5)                                          # the opening in the skirt's front, y and z: the right fan's air goes in over the shield
 SLICE_Z = 64.9                                                         # the coil duct's floor at the fan; it climbs from there to the mouth
 fan_z, fan_r = (BOX["right fan"][1][4] + BOX["right fan"][1][5]) / 2, 38.5
 cap = lambda z: fan_r ** 2 * math.acos((z - fan_z) / fan_r) - (z - fan_z) * math.sqrt(fan_r ** 2 - (z - fan_z) ** 2)      # of the fan's outlet, above z

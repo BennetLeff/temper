@@ -23,7 +23,10 @@ WALL_FEET = [(-73.5, -62.5), (-73.5, 19), (-73.5, 205), (-73.5, 284.5), (306.5, 
 FLOOR = [(-24, 94, "duct"), (-24, 183, "duct"), (-24, 45, "duct"), (-5, 31, "lane"), (91, 31, "lane"), (-15.5, 40.5, "baffle"), (-15.5, 198.9, "baffle"), (56, -9, "dam"), (120, -8, "dam"), (165, -44, "dam"),
          (-18, 245, "cradle"), (75, 245, "cradle"), (170, 245, "cradle"), (215, 209, "cradle")]
 RAIL_Y = 25.0                                       # the lane rail under the board; the dam's face is at -2.0
-DRAIN = (219, 280)
+DRAINS = [(219, 280), (26, 197)]                    # tubes from the shield to below the base: right rear, and front between the two boards
+SKIN, LAP_Z, LAP_WALL = 1.6, 2.2, W / 2             # the rail hangs over the deck's edge: its thickness, how far it covers the wall's top, how deep the wall is cut back for it
+NO_LAP = {"left": (136, 257), "rear": (1, 194)}     # there the coil's outlets reach up to 1.2 under the deck: the rail covers only the deck's edge
+DECK_EDGE = SKIN + 0.1                              # the deck is this much smaller than the box all round
 # the hole in the jet plate's middle: the sprung sensor C1 drops through it, three lugs through the notches, and locks with a 60 degree turn.
 # Until then sensor_dish stands on its rim. Angles in layout.py's frame, x toward the rear; EYE_TURN is C1's own 0 degrees, so that its cable leaves to the front.
 EYE_R, EYE_NOTCH, EYE_TURN = 19.2, (17.9, 21.9, 9.0), -60.0       # radius; notch from, to, width
@@ -41,6 +44,8 @@ ui = lambda u, v: (7 - (v - 20), 22 + (u - 20))
 UI_TOP = 88.0
 UI_POSTS = [(*ui(27, 78), 7.0), (*ui(155, 78), 7.0), (*ui(160, 56), 3.4), (*ui(51, 24), 3.4), (*ui(131, 24), 3.4)]
 BUTTONS = [ui(u, 90) for u in (51, 91, 131)]                 # SW3, SW1, SW2
+BUTTON_PAD = (-74, -52, 43, 143)                             # silicone sheet over all three, flush in the deck
+PAD_DEEP, PAD_T = 0.6, 0.5
 J3 = ui(115.13 - 24.13, 32.5)                                # middle of the display's pin row
 OLED = (J3[0] + 2.5 - 44, J3[0] + 2.5, J3[1] - 44.6, J3[1] + 44.6)   # its board, NHD-3.12-25664UCW2 rev 7
 OLED_HOLES = [(OLED[0] + a, OLED[2] + b) for a in (3, 41) for b in (3, 86.2)]
@@ -57,6 +62,7 @@ DIE = DZ + DT - WEB - 0.35 - 0.32                            # Hall plane: packa
 MAGNET_Z = DIE + 5.0                                         # knob.h was worked out for 5.0 mm from die to magnet
 TAB_SCREWS = [(-46, 199.5), (-46, 276.5)]
 NOTCH_RAIL = (95, 125)                                       # overflow in the right-hand rail
+LOW_LEFT, LOW = (-60, 110), 3.0                               # the left rail is only this high there, ahead of the left grilles, like the whole right one
 
 # mains inlet IO-C20SP-63, rear wall, its drawing rev D
 INLET_YZ = (-37, 81)

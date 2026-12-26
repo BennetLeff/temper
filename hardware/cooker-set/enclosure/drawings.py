@@ -79,6 +79,8 @@ def deck():
     top.note("9X D4.5 THRU, CSK D9.2 X 90 DEG", (D.DECK_SCREWS[0][1], D.DECK_SCREWS[0][0], zt), offset=(12, -34))
     top.note("3X D13 THRU", (D.BUTTONS[0][1], D.BUTTONS[0][0], zt), offset=(8, -26))
     top.note(f"WINDOW {w[3]-w[2]:.1f} X {w[1]-w[0]:.1f} THROUGH; POCKET {l[3]-l[2]:.1f} X {l[1]-l[0]:.1f}, 3.2 DEEP FROM ABOVE", (w[3], w[0], zt), offset=(20, -45))
+    q = D.BUTTON_PAD
+    top.note(f"POCKET {q[3]-q[2]:.0f} X {q[1]-q[0]:.0f}, {D.PAD_DEEP} DEEP FROM ABOVE", (q[2], q[1], zt), offset=(-46, -46))
     bot.note(f"POCKET {k[3]-k[2]:.0f} X {k[1]-k[0]:.0f}, 4.35 +0/-0.1 DEEP, LEAVES 2.0", (k[2], k[0], zb), offset=(-40, 42))
     fr.dim((b.max.X, y0, zb), (b.max.X, y0, zt), orientation="v")
     return s

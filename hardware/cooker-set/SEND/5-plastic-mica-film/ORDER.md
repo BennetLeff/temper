@@ -7,6 +7,7 @@
 | `lining.dxf` | 1, and 1 spare | polycarbonate 1.5 mm, UL 94 V-0 or V-2, with its dielectric strength on the data sheet |
 | `lens.dxf` | 2, one spare | clear polycarbonate 3 mm, hard-coated on the outside |
 | `mica.dxf` | 1 | phlogopite mica 0.5 mm: knife and ruler |
+| button sheet, no file | 2, one spare | silicone 0.5 mm, 99.6 x 21.6 mm: knife and ruler |
 
 - **The lining is insulation between mains parts and the earthed shield.** No scratches, no crazing, no solvent. Router or drill only: no laser on polycarbonate.
 

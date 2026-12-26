@@ -1,0 +1,49 @@
+1. On the deck
+  -- 0.0 deg level             251 ml over the notch; 249 ml stays
+PASS none of it runs over the front, where the fans draw, 0.0 deg level
+  -- 0.5 deg forward           28 ml over the left, ahead of its grilles, 212 ml over the notch, 44 ml over the right; 216 ml stays
+PASS none of it runs over the front, where the fans draw, 0.5 deg forward
+  -- 0.5 deg back              208 ml over the notch, 59 ml over the right; 233 ml stays
+PASS none of it runs over the front, where the fans draw, 0.5 deg back
+  -- 0.5 deg left              196 ml over the left, ahead of its grilles, 24 ml over the notch; 280 ml stays
+PASS none of it runs over the front, where the fans draw, 0.5 deg left
+  -- 0.5 deg right             356 ml over the notch, 68 ml over the right; 76 ml stays
+PASS none of it runs over the front, where the fans draw, 0.5 deg right
+  -- 0.5 deg forward and left  201 ml over the left, ahead of its grilles, 54 ml over the notch; 245 ml stays
+PASS none of it runs over the front, where the fans draw, 0.5 deg forward and left
+  -- 0.5 deg forward and right 304 ml over the notch, 91 ml over the right; 105 ml stays
+PASS none of it runs over the front, where the fans draw, 0.5 deg forward and right
+  -- 0.5 deg back and left     43 ml over the left, ahead of its grilles, 116 ml over the notch; 341 ml stays
+PASS none of it runs over the front, where the fans draw, 0.5 deg back and left
+  -- 0.5 deg back and right    289 ml over the notch, 95 ml over the right; 116 ml stays
+PASS none of it runs over the front, where the fans draw, 0.5 deg back and right
+  -- 1.0 deg forward           92 ml over the left, ahead of its grilles, 93 ml over the notch, 156 ml over the right; 159 ml stays
+PASS none of it runs over the front, where the fans draw, 1.0 deg forward
+  -- 1.0 deg back              90 ml over the notch, 217 ml over the right; 194 ml stays
+PASS none of it runs over the front, where the fans draw, 1.0 deg back
+  -- 1.0 deg left              365 ml over the left, ahead of its grilles; 135 ml stays
+PASS none of it runs over the front, where the fans draw, 1.0 deg left
+  -- 1.0 deg right             323 ml over the notch, 166 ml over the right; 11 ml stays
+PASS none of it runs over the front, where the fans draw, 1.0 deg right
+  -- 1.0 deg forward and left  421 ml over the left, ahead of its grilles; 79 ml stays
+PASS none of it runs over the front, where the fans draw, 1.0 deg forward and left
+  -- 1.0 deg forward and right 220 ml over the notch, 249 ml over the right; 32 ml stays
+PASS none of it runs over the front, where the fans draw, 1.0 deg forward and right
+  -- 1.0 deg back and left     1 ml over the left, 177 ml over the left, ahead of its grilles, 4 ml over the notch, 1 ml over the rear; 317 ml stays
+PASS none of it runs over the front, where the fans draw, 1.0 deg back and left
+  -- 1.0 deg back and right    196 ml over the notch, 251 ml over the right; 52 ml stays
+PASS none of it runs over the front, where the fans draw, 1.0 deg back and right
+  -- 2.0 deg forward           142 ml over the left, ahead of its grilles, 2 ml over the notch, 272 ml over the right; 84 ml stays
+  -- 2.0 deg back              2 ml over the notch, 12 ml over the rear, 375 ml over the right; 111 ml stays
+  -- 2.0 deg left              443 ml over the left, ahead of its grilles; 57 ml stays
+  -- 2.0 deg right             264 ml over the notch, 236 ml over the right; 1 ml stays
+  -- 2.0 deg forward and left  3 ml over the front, 2 ml over the left, 479 ml over the left, ahead of its grilles; 16 ml stays
+  -- 2.0 deg forward and right 79 ml over the notch, 410 ml over the right; 11 ml stays
+  -- 2.0 deg back and left     159 ml over the left, 39 ml over the left, ahead of its grilles, 161 ml over the rear; 141 ml stays
+  -- 2.0 deg back and right    61 ml over the notch, 422 ml over the right; 17 ml stays
+2. In the tray
+PASS 1 degree of tilt: 3.6 deep at most at the coil's air inlet (left), its sill is 6.2 up; 2 to spare wanted
+PASS it reaches the sill at over 10 forward, over 10 back, 1.9 deg left, over 10 right, 2.5 deg forward and left, over 10 forward and right, 8.6 deg back and left, over 10 back and right; 1.8 wanted
+3. The louvres
+PASS a drop falling steeper than 73 degrees from upright hits a slat; IPX3 sprays up to 60. The fans' pull on drops and splashes is not in this
+RESULT: PASS

@@ -44,6 +44,14 @@ The boards and firmware that belong together for the 120 V bench cooker. Power b
 
 It does not check the crimped cables themselves, stock, thermal behaviour, or anything on real hardware.
 
+## Decisions, 2026-12-26
+
+**Spill protection redrawn** (`enclosure/README.md`, "Spills"; `enclosure/spill.py`). Looking for the known weak spot, 0.8 mm to spare at the coil's air inlet, turned up three more: the buttons stood in open holes over the panel board, the joint
+between top and walls lay bare under the overflow, and one drain could not keep water from the inlet when the box leaned 1 degree to the left. Now: one silicone sheet over the buttons, a rail that hangs over the joint, a second drain, a sill 1.2 mm
+higher, and a low piece of rail where the left wall has no grille. The box is no bigger. **Price: the coil is 2 °C warmer, 100 of 130.** All worked out, never wetted, and not looked at by anyone else yet.
+Turned down: a deeper overhang (a bigger box), a gasket in the wall's top (1.2 mm of wall over the coil's outlets), a printed film over the buttons (too stiff over so small a gap).
+Not done: a sensor for water inside or a cracked glass; a real IPX3 test.
+
 ## Decisions, 2026-12-25
 
 **Glass for the first cooker: the stock Vollrath 59500P5-1, undrilled.** The owner agreed to it for the prototype; it is not bought, and purchases stay on hold. One piece is enough to start, the second is a spare.

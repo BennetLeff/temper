@@ -61,6 +61,9 @@ if [ -x "$cad" ]; then
   "$cad" -B enclosure/cut.py --check > "$t/cut" || { grep FAIL "$t/cut"; exit 1; }
   if "$cad" -B enclosure/cut.py --break > /dev/null; then echo "cut.py missed a moved hole"; exit 1; fi
   echo "PASS box cutting files"
+  python3 -B enclosure/spill.py > "$t/spill" && cmp "$t/spill" enclosure/spill.txt || { grep FAIL "$t/spill"; exit 1; }
+  if python3 -B enclosure/spill.py --break > /dev/null; then echo "spill.py missed the single drain"; exit 1; fi
+  echo "PASS spilled water stays out, on paper"
   "$cad" -B enclosure/deck_load.py 15 > /dev/null && "$cad" -B enclosure/deck_load.py 50 > "$t/deck" || { cat "$t/deck"; exit 1; }
   echo "PASS deck under a heavy pot"
   "$cad" -B enclosure/machined.py --check

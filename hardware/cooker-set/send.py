@@ -113,6 +113,7 @@ folder("3-laminate-g10-g11", "Ready to ask for a price. Release the deck and sea
 
 - Drawings are 1:1 in millimetres, seen from above. Layer CUT is cut; NOTE is not. In `deck.dxf` the POCKET layers are milled to the depth in their name and the TAP layers are blind holes; the STEP file governs.
 - `jet_plate`: 111 holes of 3.0 mm. They must be round and clean, or the coil runs hotter.
+- `deck` is 364.0 x 396.0 mm, smaller than the box: the printed rail covers its edge. The pocket over the buttons is 0.6 deep, plus or minus 0.1.
 - `deck`: the pocket over the knob's sensor leaves 2.0 mm. Keep that within 0.1 mm.
 - **Ask for the material's data sheet:** the deck and former need 155 °C or more in continuous use. One listing of G-11 said 140.
 - Outline tolerance 0.2 mm. Seal the deck's cut edges with epoxy.
@@ -144,6 +145,7 @@ folder("5-plastic-mica-film", "Ready to ask for a price.", "Clear plastic, mica 
 | `lining.dxf` | 1, and 1 spare | polycarbonate 1.5 mm, UL 94 V-0 or V-2, with its dielectric strength on the data sheet |
 | `lens.dxf` | 2, one spare | clear polycarbonate 3 mm, hard-coated on the outside |
 | `mica.dxf` | 1 | phlogopite mica 0.5 mm: knife and ruler |
+| button sheet, no file | 2, one spare | silicone 0.5 mm, 99.6 x 21.6 mm: knife and ruler |
 
 - **The lining is insulation between mains parts and the earthed shield.** No scratches, no crazing, no solvent. Router or drill only: no laser on polycarbonate.
 """, "Please quote the attached polycarbonate parts, routed, not laser-cut: lining 1.5 mm (2 off) and lens 3 mm hard-coated clear (2 off). Please send the data sheet with UL 94 class and dielectric strength.", tuple(i for i in ("B03", "E10", "E02") if i in P))

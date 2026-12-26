@@ -129,7 +129,7 @@ Cooling at a 35 C kitchen, fans taken at 70 % of a straight line between two cat
 
 | Part | Fan | Result | Limit |
 |---|---|---|---|
-| Coil, 143 W (needs a wound coil of 115 mohm or less at 40 kHz, cold) | right, 111 jets of 3 mm | 98 C; 127 if the jets are 40 % weaker | 130 |
+| Coil, 143 W (needs a wound coil of 115 mohm or less at 40 kHz, cold) | right, 111 jets of 3 mm | 100 C; 129 if the jets are 40 % weaker | 130 |
 | Board, s59's own copper | right, with a fast lane under the transistors' copper; relay K1 sits where the air under the board leaves | 90 C at 15 and 28 A, 98 at 16.5 and 29.4 A; 103 at most from idle to 28 A in a 40 C kitchen with fans as slow as the firmware accepts (`enclosure/board.txt`). Takes K1's contact as 5 mohm, a guess: at 10 it is 104. **If only half the calculated air reaches K1: 110.** That flow is solved without inertia, so it is the weakest figure here | 105; laminate 130 |
 | Board, with the transistors' leads | the same | 8 C to spare, **on the older stage 55 board** (`heat-1800/lane.txt`) | 0 |
 | Heatsink | left, along the fins | 0.33 C/W | 0.44 |
@@ -139,7 +139,7 @@ Two San Ace 9GA0812P1G61, 80 x 38 mm, in place of five fans since 2026-12-24.
 **With several things wrong at once** (`enclosure/corners.txt`; the ranges are guesses): the coil and the transistors survive any single fault at 35 C. **The board does not:** fans a fifth weaker than assumed put it 1 C over its 130 C, 10 % more heat puts it 0.4 over (the older board's model; s59's copper alone stays under 105 in both; **half the air at K1 puts it at 110**). In a 25 C kitchen with everything else bad the coil reaches 148 C, the board is 6 C over and s59's copper at 128; at 40 C, 163, the transistors 139, the board 21 over and the copper 143. Of 400 mixed draws 91 % stay inside all limits; the rest fail at the board. **The board figure given before the third review of 2026-12-24 came from the older board only:** on s59 itself, K1 would have passed 105 C. Its copper was widened for that.
 The coil's and the heatsink's sensors stop heating before that. **The board has no temperature sensor:** weak air there is only seen by the thermocouples of `MAINS-S57.md` part 3, or by a fan's speed.
 
-Evidence: `enclosure/README.md`, `sink.txt`, `stack_field.txt`, `heat-1800/result.txt`. `enclosure/box.py` builds every part in 3D and checks overlaps, lift-off and print size; it cannot see wires, glue or warping. The spill protection has no rating. Noise, by rule: the two fans together about 63 dBA at 28 A or 15 A from the wall (full speed, also from switch-on to the first START), 55 at 20 A, 48 at half speed, 40 at idle.
+Evidence: `enclosure/README.md`, `sink.txt`, `stack_field.txt`, `heat-1800/result.txt`. `enclosure/box.py` builds every part in 3D and checks overlaps, lift-off and print size; it cannot see wires, glue or warping. Spills: `enclosure/spill.py` works out where the water goes; at 1 degree of tilt none reaches the front fans or the inside, on paper. No rating, never wetted. Noise, by rule: the two fans together about 63 dBA at 28 A or 15 A from the wall (full speed, also from switch-on to the first START), 55 at 20 A, 48 at half speed, 40 at idle.
 
 ## 7. Sensing the pan
 

@@ -118,6 +118,18 @@ def insert(x, y, z, up):
     return C(x, y, z, z + 8.5, 2.8) if up else C(x, y, z - 8.5, z, 2.8)
 
 
+def ring(a, b, z0, z1):
+    """What lies between a and b inside the box's outline."""
+    x0, x1, y0, y1 = OUT
+    f = lambda d: bd.RectangleRounded(y1 - y0 - 2 * d, x1 - x0 - 2 * d, R - d)
+    return bd.extrude(bd.Pos((y0 + y1) / 2, (x0 + x1) / 2, z0) * (f(a) - f(b)), z1 - z0)
+
+
+def no_lap():
+    a, b = D.NO_LAP["left"], D.NO_LAP["rear"]
+    return bd.Compound([B(*a, OUT[2] - 1, Y0, DZ - 9, DZ), B(X1, OUT[1] + 1, *b, DZ - 9, DZ)])
+
+
 def walls():
     x0, x1, y0, y1 = OUT
     shell = bd.extrude(bd.Pos((y0 + y1) / 2, (x0 + x1) / 2, 0) * bd.RectangleRounded(y1 - y0, x1 - x0, R), DZ) - B(X0, X1, Y0, Y1, -1, DZ + 1)
@@ -133,12 +145,13 @@ def walls():
         pieces["rear"] = fuse([pieces["rear"].solid(), B(rear_at - LAP, rear_at + 1, t0, t1, 0, DZ)])
         pieces[side] = pieces[side] - B(JOIN - 1, JOIN + LAP + 0.2, i0, i1, -1, DZ + 1) - B(rear_at - LAP - 0.2, rear_at + 1, i0, i1, -1, DZ + 1)
     adds = {k: [] for k in pieces}; cuts = {k: [] for k in pieces}
+    lap = ring(0, D.LAP_WALL, DZ - D.LAP_Z - 0.2, DZ + 1) - no_lap()        # the rail hangs over the deck's edge into this
     for side, vents in VENTS.items():
         for v in vents:
             body, box = grille(side, *v)
             cuts[side].append(box); adds[side] += body
     where = lambda x, y: "front" if x < JOIN else "rear" if x > rear_at else "left" if y < 100 else "right"
-    late = {k: [] for k in pieces}
+    late = {k: [lap] for k in pieces}
     for x, y in D.DECK_SCREWS:
         s = where(x, y)
         bx = [x - 5.5, x + 5.5, y - 5.5, y + 5.5]
@@ -194,6 +207,8 @@ def deck():
     s -= B(x0, x1, y0, y1, TOP - D.LENS_T - 0.2, TOP + 1)
     x0, x1, y0, y1 = D.TAB_POCKET
     s -= B(x0, x1, y0, y1, DZ - 1, TOP - D.WEB)
+    x0, x1, y0, y1 = D.BUTTON_PAD
+    s -= B(x0, x1, y0, y1, TOP - D.PAD_DEEP, TOP + 1)
     for x, y in D.DECK_SCREWS:
         s -= C(x, y, TOP - 2.4, TOP + 0.01, 2.25, 4.6)
     for x, y in D.HANG:
@@ -204,7 +219,7 @@ def deck():
 
 
 def rail(right, rear):
-    """Raised edge on the deck, one quarter; the gap between the right-hand two is the overflow."""
+    """Raised edge on the deck, one quarter; the gap between the right-hand two is the overflow. Its outside hangs down over the deck's edge and the wall's top, so that water drips off outside the joint."""
     x0, x1, y0, y1 = OUT
     t, tr = 5.5, 3.0
     outer = bd.extrude(bd.Pos((y0 + y1) / 2, (x0 + x1) / 2, TOP) * bd.RectangleRounded(y1 - y0, x1 - x0, R), F["RAIL"])
@@ -214,7 +229,11 @@ def rail(right, rear):
     s = s & (B(x0, x1, m + 0.1, y1, TOP, TOP + 9) if right else B(x0, x1, y0, m - 0.1, TOP, TOP + 9))
     s = s - bd.Compound([C(*q, TOP - 1, TOP + 9, 5.0) for q in D.DECK_SCREWS])      # scallops: the screws come out with the rail on
     a, b = D.NOTCH_RAIL if right else (109.9, 110.1)
-    return s & (B(b, x1, y0, y1, TOP, TOP + 9) if rear else B(x0, a, y0, y1, TOP, TOP + 9))
+    s = s & (B(b, x1, y0, y1, TOP, TOP + 9) if rear else B(x0, a, y0, y1, TOP, TOP + 9))
+    if not right and not rear:
+        s -= B(D.LOW_LEFT[0], D.LOW_LEFT[1] + 1, y0 - 1, y0 + t + 1, TOP + D.LOW, TOP + 9)
+    hem = (ring(0, D.SKIN, DZ - D.LAP_Z, TOP) - no_lap()) & B(110.1 if rear else x0, x1 if rear else 109.9, m + 0.1 if right else y0, y1 if right else m - 0.1, DZ - 9, TOP)
+    return s.fuse(hem).clean()
 
 
 BF = F["BOX"]["right fan"]
@@ -275,7 +294,7 @@ def baffle():
 
 
 def coil_duct():
-    """From the fan's top 18 mm, over the lining and the shield, to the opening in the skirt. Bonded to the tray. Its floor starts low, to take a thick slice of the fan's air, and climbs to 5 above the shield: with the box tilted 1 degree forward, water stands 4.2 deep there before the drain takes it."""
+    """From the fan's top 18 mm, over the lining and the shield, to the opening in the skirt. Bonded to the tray. Its floor starts low, to take a thick slice of the fan's air, and climbs to 6.2 above the shield, so that spilled water runs to a drain before it gets here (spill.py)."""
     m0, m1, z0, z1 = F["MOUTH"]
     y0, y1 = BF[2], BF[3]
     xa, xb, t = BF[1] + 2.7, 14.3, 1.6
@@ -322,7 +341,7 @@ def cradle():
         if who == "cradle":
             s.append(C(x, y, 0, 7.5, 4.6) if y > 215 else B(x - 5, x + 5, 206, y + 5, 0, 8))
     r = fuse(s)
-    return r.cut(*[C(x, y, -1, 6.5, 2.0) for x, y, who in D.FLOOR if who == "cradle"], *[C(x, y1 + 3.3, 4, 12, 1.3) for x in CLAMPS], *[C(*F["POSTS"][p], 0, 70, 5.2) for p in ("P2", "P3")])
+    return r.cut(*[C(x, y, -1, 6.5, 2.0) for x, y, who in D.FLOOR if who == "cradle"], *[C(x, y1 + 3.3, 4, 12, 1.3) for x in CLAMPS], *[C(*F["POSTS"][p], 0, 70, 5.2) for p in ("P2", "P3")], C(*D.DRAINS[1], 0, 70, 4.7))
 
 
 SKIRT = [(15.7, 20.2), (15.7, 285.6), (290, 285.6), (303.8, 272), (303.8, 92), (292.8, 84), (292.8, 20.2), (15.7, 20.2)]
@@ -334,7 +353,7 @@ def skirt():
     f = bd.make_face(bd.Polyline(*pts, close=True))
     ring = bd.offset(f, 1.2, kind=bd.Kind.INTERSECTION) - bd.offset(f, -1.2, kind=bd.Kind.INTERSECTION)
     c = F["COVER"]
-    return bd.extrude(bd.Pos(0, 0, 65.05) * ring, PLATE - 3.2 - 3.5 - 65.05).cut(B(c[0] - 0.5, c[1] + 0.5, c[2] - 0.5, c[3] + 0.5, 64, 66.7), C(*D.DRAIN, 64, 66.8, 7.5),
+    return bd.extrude(bd.Pos(0, 0, 65.05) * ring, PLATE - 3.2 - 3.5 - 65.05).cut(B(c[0] - 0.5, c[1] + 0.5, c[2] - 0.5, c[3] + 0.5, 64, 66.7), C(*D.DRAINS[0], 64, 66.8, 7.5),
                                                                                 B(0, 40, *D.WIRE_GAP[:2], PLATE - 6.7 - D.WIRE_GAP[2], PLATE), B(0, 25, *F["MOUTH"]))
 
 
@@ -384,7 +403,7 @@ def panel_parts():
             s += C(x, y, D.UI_TOP - 1.8, D.UI_TOP, 3.3)
         out[f"panel_post_{i + 1}"] = s - C(x, y, D.UI_TOP - 3, DZ + 1, 1.7)
     for i, (x, y) in enumerate(D.BUTTONS):
-        out[f"button_{i + 1}"] = C(x, y, DZ - 0.6, TOP + 0.8, 6.1) + C(x, y, DZ - 2.1, DZ - 0.6, 7.5) + C(x, y, D.UI_TOP + 3.7, DZ - 2.1, 2.5)
+        out[f"button_{i + 1}"] = C(x, y, DZ - 0.6, TOP - 2.6, 6.1) + C(x, y, TOP - 2.6, TOP - D.PAD_DEEP, 3) + C(x, y, DZ - 2.1, DZ - 0.6, 7.5) + C(x, y, D.UI_TOP + 3.7, DZ - 2.1, 2.5)
     a, b = D.TAB_SCREWS
     x = a[0]
     s = [B(x - 5, x + 5, a[1] - 5, b[1] + 5, 90.5, 92.5)]
@@ -459,7 +478,9 @@ def bought():
     zf = DZ - 0.2
     out["display"] = B(x0, x1, y0, y1, zf - 3.5, zf - 2.5) + B(x0 + 6.6, x0 + 36.2, y0 + 0.1, y1 - 0.1, zf - 2.5, zf) + B(x0 + 9, x0 + 34, y0 + 10, y1 - 10, zf - 6, zf - 3.5)
     x0, x1, y0, y1 = D.LENS
-    out["drain"] = C(*D.DRAIN, 0.3, 65.6, 4.4) + C(*D.DRAIN, 65.0, 65.6, 7)
+    out["drain"] = bd.Compound([C(*q, 0.3, 65.6, 4.4) + C(*q, 65.0, 65.6, 7) for q in D.DRAINS])
+    x0, x1, y0, y1 = D.BUTTON_PAD
+    out["button_seal"] = B(x0 + 0.2, x1 - 0.2, y0 + 0.2, y1 - 0.2, TOP - D.PAD_DEEP + 0.05, TOP - D.PAD_DEEP + 0.05 + D.PAD_T)
     s = os.path.join(HERE, "board3d")
     turn = bd.Rot(0, 0, 90)                          # KiCad's STEP has y up: (x, -y) there is (y, x) here
     out["board_power"] = bd.Pos(0, 0, 10) * turn * bd.import_brep(s + "/section.brep")
