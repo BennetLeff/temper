@@ -14,8 +14,9 @@
  *    more. Heat from when the pan could be at the boil counts as steam. A reading that still climbs, or that after a short wait at
  *    PDG_WAIT_W says "below the boil", takes some of it back. Once enough has gone in to boil the least water away, the pan may be
  *    dry: every pan is possible again. That ends when it turns out not to boil yet, or with the cook.
- * 3. No power, or none drawn, for PDG_OFF_S: it may be another pan by now. Back to 1. A STOP and START sooner than that changes nothing.
- * 4. Heat that would warm the fullest pot by 7 K, and no rise at all: the sensor does not feel the pan. The cook ends in a fault.
+ * 3. Any STOP, or no power drawn for PDG_OFF_S: it may be another pan by now. Back to 1.
+ * 4. The cook ends in a fault when the sensor cannot be trusted: heat that would warm the fullest pot by 7 K, and no rise at all; or the
+ *    reading levels off under heat at less than boiling water can read; or the bead beside it is much hotter.
  *
  * It only ever lowers the power. What it cannot do (hardware/cooker-set/OPEN.md R13): see water ladled out, or food taken off, while
  * the heat stays on; or tell a pot put on hot from a hot empty pan, so a pot that starts over about 45 C gets little power.
@@ -25,7 +26,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define PDG_PANS      10u
+#define PDG_PANS      13u
 #define PDG_RINGS     8u
 #define PDG_RING_C    205.0f  /* the hottest ring allowed in the model; the goal for the real one is under 220 */
 #define PDG_BAND_K    20.0f   /* the power falls to 0 over the last 20 K */
@@ -42,11 +43,22 @@
 #define PDG_WAS       5u
 #define PDG_WAS_Y     7u
 #define PDG_LEAST_KG  0.05f   /* less water than this shows as an empty pan */
-#define PDG_LOAD_KG   0.33f   /* a load has at least this much: less, and 2 kg of water would lose its full power before the boil */
+#define PDG_LOAD_KG   0.25f   /* a load has at least this much: less, and 1.5 kg of water would lose its full power before the boil */
+#define PDG_ICE_C     27.0f   /* heat from before the reading passed this may have melted ice: it says nothing about water */
+#define PDG_LEVEL_J   100e3f  /* so much heat and no higher level: the pan is at the boil. 6 kg would rise 3.7 K, 2.4 as read */
+#define PDG_LEVEL_K   1.0f
+#define PDG_LEVEL_C   75.0f   /* flat at less than this: the sensor is worse than 1 mm of air. Covered ones go flat at 76 or more, in the models */
+#define PDG_LEVEL_W   900.0f  /* with less, the middle of a boiling pan is cooler */
+#define PDG_LEVEL_J_K 41e3f   /* the most heat that 1 K of level can stand for: 27 kJ/K, 0.66 of the rise as read */
+#define PDG_BEAD_K    20.0f   /* the bead this much hotter than the sensor, for PDG_BEAD_S: the sensor hangs free. A good one: 11 at most */
+#define PDG_BEAD_S    5u
 #define PDG_WAIT_W    200.0f  /* the wait: enough for the stage to feel the pan */
 #define PDG_WAIT_S    120u    /* at most */
 #define PDG_WAIT_KG   0.6f
 #define PDG_WAIT_J    25e3f   /* the heat of one wait */
+#define PDG_FELL_K    2.0f    /* a reading that falls this much in a wait is of a quick sensor. If it still climbed before the wait, at */
+#define PDG_CLIMB_K_S 0.05f   /* this rate over a minute, the pan was not at the boil until PDG_CLIMB_S before it at the earliest */
+#define PDG_CLIMB_S   80.0f
 #define PDG_UP_W_S    30.0f   /* the power goes up no faster than this */
 
 typedef struct {
@@ -65,7 +77,10 @@ typedef struct {
     float in_j;                       /* the least heat the pan kept since the start */
     float steam_j;                    /* the most that can have gone into steam: all of it once the pan could be at the boil */
     float boil_j;                     /* the part of it that is no steam if the pan was not at the boil */
-    float was_j[PDG_WAS];             /* in_j every 10 s, the oldest first */
+    float water_j;                    /* the part of in_j that raised the level: at the boil, or melting ice, none does */
+    float level_y, level_j;           /* the reading and its lag when that last rose, and the least heat since */
+    uint8_t bead_s;
+    float was_j[PDG_WAS];             /* water_j every 10 s, the oldest first */
     uint8_t was_n;
     float was_y[PDG_WAS_Y];           /* the reading every 10 s */
     float even_w, even_top_w, even_y, even_j; /* the power, reading and steam_j when the power last changed much */
@@ -76,6 +91,7 @@ typedef struct {
     float seen_y, unseen_j;           /* the reading when it last rose, and the heat since */
     bool waited, last_wait;           /* near the boil; and with only a wait's heat left */
     uint8_t wait_s;                   /* left of the wait */
+    float wait_y, wait_rate;          /* the reading as it began, and how fast that rose, K/s */
     bool spent;                       /* it could be dry: no more full power in this cook */
     bool dead;                        /* the sensor does not feel the pan */
     uint8_t off_s, look_s;

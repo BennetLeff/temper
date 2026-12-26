@@ -199,6 +199,7 @@ static void rig_start(float target)
     mock_sm_press_button(BUTTON_START);
     run_s(0.1f);
     mock_sm_release_button(BUTTON_START);
+    for (int i = 0; i < 20 && !heating_state(); i++) tick(); /* a slow tick needs a few more */
 }
 static void rig_stop(void)
 {

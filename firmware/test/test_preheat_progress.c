@@ -8,11 +8,11 @@
 #if !CONFIG_TEMPER_BENCH_PREHEAT_BY_PROGRESS
 #define KNOWN_W "xxxxxxxxxx"
 #define KNOWN_B ""
-#define KNOWN_O "x..x..xx.xx.xxxxxxx..x........" /* 12 of them by the dry-pan guard, which takes oil for water (OPEN.md R13) */
+#define KNOWN_O "x..x..xx.xx.xxxxxxx..x..x..x.." /* 14 of them by the dry-pan guard, which takes oil for water (OPEN.md R13) */
 #elif !CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
 #define KNOWN_W ""
 #define KNOWN_B ""
-#define KNOWN_O "x..x..xx.xx.xxxxxxx..x........" /* by the dry-pan guard, as above */
+#define KNOWN_O "x..x..xx.xx.xxxxxxx..x..x..x.." /* by the dry-pan guard, as above */
 #else
 #define KNOWN_W "x........."
 #define KNOWN_B ""

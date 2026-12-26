@@ -16,66 +16,100 @@
 #define RING_OFF_ENDS ""
 #define RING_DRY ""
 #define RING_HEAT ""
-#define RING_FULL ""
+#define RING_FULL \
+    ".............................................................................................x...................x......" \
+    "...x...................................................................................................................." \
+    "....................................................x..........................."
 #define RING_TEN_MIN \
-    "xxxxxxx...xxxxxxx...xxxxxxx...xxxxxxx.....xxxxx....x..xx................................................................"
+    "xxxxxxx...xxxxxxxx..xxxxxxx...xxxxxxx...xxxxxxx...xx..xx................................................................"
 #define RING_KETTLE \
     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 #define RING_AGAIN \
     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 #define RING_EMPTIED_0 ""
 #define RING_EMPTIED_1 \
-    "......x......x..x.....xx..x..x...x..x......x..x......."
+    "......x......x..x......x..x..x...x..x......x..x......."
 #define RING_EMPTIED_2 \
-    "xxxxxxxxxxxxxxxxx.xx.xxxxxxxxx.xxx.xx.xx..xx..x......."
+    "xxxxxxxxxxxxxxxxxxxx.xxx.xxxxx.xxx.xx.xx..xx..x......."
 #define RING_EMPTIED_3 \
-    "xxxxxxx.xxxxxx.xx.xx..xx.xx..x......x..x...x.........."
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxx..x..x...x..x...x.........."
 static const char *const RING_EMPTIED[4] = {RING_EMPTIED_0, RING_EMPTIED_1, RING_EMPTIED_2, RING_EMPTIED_3};
-static const float RING_EMPTIED_C[4] = {133.0f, 755.0f, 1042.0f, 1116.5f};
-static const int RING_FULL_S[5] = {0, 531, 484, 441, 387}; /* s to full power, 1.5 kg and up */
+static const float RING_EMPTIED_C[4] = {124.0f, 805.5f, 1070.5f, 1116.5f};
+static const int RING_FULL_S[5] = {0, 558, 503, 456, 416}; /* s to full power, 1.5 kg and up */
 static const int RING_COOK_FAULTS[4] = {0, 0, 24, 0};
-static const float RING_COOK_W[4] = {1378.0f, 1492.0f, 165.0f, 978.0f};
+static const float RING_COOK_W[4] = {1137.0f, 1246.0f, 122.0f, 209.0f};
 
 /* the plate model */
-#define PLATE_EMPTY_C 205.0f
+#define PLATE_EMPTY_C 195.0f
 #define PLATE_STARTS_C 250.5f
 #define PLATE_AGAIN_C 152.0f
-#define PLATE_MISREAD_C 219.5f
-#define PLATE_OFF_C 1210.0f
-#define PLATE_DRY_C 435.0f
-#define PLATE_HEAT_C 163.0f
+#define PLATE_MISREAD_C 212.5f
+#define PLATE_OFF_C 1215.0f
+#define PLATE_DRY_C 251.0f
+#define PLATE_HEAT_C 161.5f
 #define PLATE_STARTS \
-    "......................................................................................x................................." \
+    "........................................................................................................................" \
     "........................................................................................................................" \
     "........................................................................................................................" \
     "........................................................................................................................" \
     "........................................................x.................................................."
 #define PLATE_OFF \
-    ".........x......................xxxxxxxxxxxxxxxx................"
+    "................................xxxxxxxxxxxxxxxx................"
 #define PLATE_OFF_ENDS \
-    "xxxxxxxxxxxxxxxx...xx....x..x.xx"
+    "xxxx.xxxxxxxxxxx...xx....x..x.xx"
 #define PLATE_DRY \
-    ".................................................x...x................................x.........x......................." \
+    ".................................................x...x.................................................................." \
     "........................................................................................................................" \
     "................................................................................"
 #define PLATE_HEAT ""
-#define PLATE_FULL ""
+#define PLATE_FULL \
+    "..........................................x.....................................................................x......." \
+    "............x..........................................................................................................." \
+    "................................................................................"
 #define PLATE_TEN_MIN \
-    "xxxx.x......xx........xx.........x.........x.........x.................................................................."
+    "x.xx.x.......x......x..x.........x.........x.........x.................................................................."
 #define PLATE_KETTLE \
     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 #define PLATE_AGAIN \
     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 #define PLATE_EMPTIED_0 ""
 #define PLATE_EMPTIED_1 \
-    "..xx.xx.xx..xxxxx.xx..xx.xx.xx..xx.xx.xx..xx.xx..x...x"
+    "..xxxxx..x..xxxxx.xx..xxxxx.xx..xx.xx..x..xx.xx..x...x"
 #define PLATE_EMPTIED_2 \
-    "xxxxxxxxxxxxxxxxxxxx.xxxxxxxxx.xxx.xx.xx..xx.xx..x..xx"
+    "xxxxxxxxxxxxxxxxxxxx.xxxxxxxxx.xxx.xx.xx..xx.xx..x...x"
 #define PLATE_EMPTIED_3 \
-    "xxxxxxxxxx.xxx.xxxxx..xx.xx.xx..xx.xx.xx..xx.xx......."
+    "xxxxxxxxxxxxxx.xxxxx..xxxxx.xx..xx.xx.xx..xx.xx......."
 static const char *const PLATE_EMPTIED[4] = {PLATE_EMPTIED_0, PLATE_EMPTIED_1, PLATE_EMPTIED_2, PLATE_EMPTIED_3};
-static const float PLATE_EMPTIED_C[4] = {98.5f, 862.5f, 914.0f, 893.5f};
-static const int PLATE_FULL_S[5] = {0, 392, 334, 272, 349}; /* s to full power, 1.5 kg and up */
+static const float PLATE_EMPTIED_C[4] = {88.0f, 862.5f, 901.5f, 893.5f};
+static const int PLATE_FULL_S[5] = {0, 410, 354, 285, 349}; /* s to full power, 1.5 kg and up */
 static const int PLATE_COOK_FAULTS[4] = {0, 0, 24, 0};
-static const float PLATE_COOK_W[4] = {1476.0f, 1551.0f, 175.0f, 1084.0f};
+static const float PLATE_COOK_W[4] = {1458.0f, 1510.0f, 172.0f, 254.0f};
+#define RING_BLAMED 1
+#define PLATE_BLAMED 0
+#define RING_POOR \
+    ".................................................................x...x.......x...x...x...x...x...x...x.......x...x......" \
+    "........................................................................"
+#define RING_POOR_C 1027.5f
+#define RING_ICE ""
+#define RING_ICE_C 173.0f
+#define RING_GRID0 ""
+#define RING_GRID0_C 200.5f
+#define RING_GRID2 ""
+#define RING_GRID2_C 152.0f
+#define PLATE_POOR \
+    ".....x......x.......................x...................x...............x...................................x..........." \
+    "........................................................................"
+#define PLATE_POOR_C 706.5f
+#define PLATE_ICE ""
+#define PLATE_ICE_C 119.0f
+#define PLATE_GRID0 ""
+#define PLATE_GRID0_C 200.0f
+#define PLATE_GRID2 \
+    ".........x.x.............................................x.............................................................." \
+    ".................................x.x.............................................x......................................" \
+    "................................................"
+#define PLATE_GRID2_C 378.5f
+#define RING_SWAP_C 199.0f
+#define PLATE_SWAP_C 189.5f
+#define PLATE_HANGS_C 668.0f
 #endif

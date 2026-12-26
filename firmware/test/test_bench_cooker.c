@@ -511,7 +511,7 @@ static void probe_on(int target)
     cook(600);
 }
 /* 1 and 2 kg, both pans, both sensor gaps: the water holds the probe's target. The dry-pan guard lets it sag at 85 C (OPEN.md R13). */
-#define KNOWN_HELD ".....x.x.....x.x.xxxxxxx.xxxxxxx"
+#define KNOWN_HELD ".....x.x.....x.xxxxxxxxxxxxxxxxx"
 #define HELD_LOW_K 16.0f /* no worse than now */
 static void test_probe_holds_the_water(void)
 {

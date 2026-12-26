@@ -821,7 +821,7 @@ target_include_directories(test_dry_pan_only PRIVATE ${INCLUDE_DIRS}
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/include)
 target_link_libraries(test_dry_pan_only m)
 add_dependencies(test_dry_pan_only gen_config gen_fault_list gen_transition_table)
-foreach(g empty start wrong dry heat emptied cost cooking)
+foreach(g empty start wrong dry heat emptied cost cooking poor ice swap grid)
     foreach(m ring plate)
         add_test(NAME dry_pan_${g}_${m}_tests COMMAND test_dry_pan_only ${g} ${m})
     endforeach()

@@ -19,6 +19,9 @@ static const pan_t PAN[PDG_PANS] = {
     {0.100f, 0.100f, 7380.0f, 7380.0f, 0.05f, 0.7f},   /* 2 mm steel */
     {0.140f, 0.100f, 7380.0f, 7380.0f, 0.05f, 0.7f},   /* the same, 280 mm */
     {0.090f, 0.336f, 7888.0f, 7888.0f, 0.06f, 0.15f},  /* clad */
+    {0.100f, 0.075f, 10800.0f, 10800.0f, 0.15f, 0.2f}, /* 3 mm stainless, 200 mm: slow across, and heavy */
+    {0.140f, 0.075f, 10800.0f, 10800.0f, 0.15f, 0.2f}, /* the same, 280 mm */
+    {0.140f, 0.150f, 11070.0f, 11070.0f, 0.15f, 0.7f}, /* 3 mm steel */
     {0.105f, 0.250f, 16560.0f, 14900.0f, 0.05f, 0.8f}, /* 5 mm iron */
     {0.105f, 0.400f, 26500.0f, 26500.0f, 0.05f, 0.8f}, /* 8 mm iron */
 };
@@ -112,7 +115,8 @@ static void start_over(pan_dry_guard_t *g, float y)
     }
     g->loaded = g->spent = g->waited = g->last_wait = false;
     g->wait_s = 0u;
-    g->in_j = g->steam_j = g->boil_j = g->unseen_j = g->kg = 0.0f;
+    g->in_j = g->water_j = g->steam_j = g->boil_j = g->unseen_j = g->level_j = g->kg = 0.0f;
+    g->level_y = y;
     memset(g->was_j, 0, sizeof g->was_j);
     g->even_w = 0.0f;
     g->even_n = 0u;
@@ -145,8 +149,8 @@ static void push(pan_dry_guard_t *g, float y)
 void pan_dry_guard_begin(pan_dry_guard_t *g, float pan_c)
 {
     if (isfinite(pan_c)) push(g, pan_c);
-    /* off for less than PDG_OFF_S: the same pan, and what is known of it */
-    if (!(g->loaded || g->spent) || g->rest_s >= (float)PDG_OFF_S) start_over(g, isfinite(g->y[10]) ? g->y[10] : AMB_C);
+    start_over(g, isfinite(g->y[10]) ? g->y[10] : AMB_C); /* a moment is enough to empty a pan, or to put on another */
+    g->bead_s = 0u;
     g->acc = g->p_acc = g->hi_acc = g->t_acc = 0.0f;
     g->n = 0u;
     g->dead = false;
@@ -165,7 +169,7 @@ void pan_dry_guard_idle(pan_dry_guard_t *g, float s, float pan_c)
 }
 
 /* Once a second: which empty pans the reading rules out. */
-static void compare(pan_dry_guard_t *g, float y, bool rim_valid, float rim_c)
+static void compare(pan_dry_guard_t *g, float y)
 {
     /* a reading that has not risen may be of a sensor that feels no pan: it rules nothing out */
     g->feels = g->feels || y > g->low_y + PDG_RISE_K || y > PDG_WARM_C;
@@ -176,8 +180,7 @@ static void compare(pan_dry_guard_t *g, float y, bool rim_valid, float rim_c)
         g->cold_pan = true;
     }
     for (unsigned k = 0; k < PDG_PANS; k++) {
-        /* the bead sees the same pan: it must not say hot when the sensor says cold */
-        const bool under = g->feels && y < g->shows[k] - PDG_UNDER_K && !(rim_valid && rim_c > g->shows[k] + 10.0f);
+        const bool under = g->feels && y < g->shows[k] - PDG_UNDER_K;
         g->under_s[k] = under ? (uint8_t)(g->under_s[k] + 1u) : 0u;
         if (g->under_s[k] >= PDG_UNDER_S) {
             g->out[k] = true;
@@ -197,6 +200,21 @@ static void felt(pan_dry_guard_t *g, float y, float j, float s)
         g->unseen_j = 0.0f;
     } else g->unseen_j += g->seen_y > g->low_y + 0.5f ? fmaxf(0.0f, COLD_PART * j - 400.0f * s) : COLD_PART * j;
     if (g->unseen_j > PDG_DEAD_J) g->dead = true;
+}
+
+/* Every 10 s: does the level, the reading and its lag, still rise with the heat? Heat that raised nothing is no sign of water: it boils,
+ * or melts ice. If it levels off under PDG_LEVEL_C, the sensor is worse than this guard can work with. */
+static void level(pan_dry_guard_t *g)
+{
+    const float now = g->was_y[PDG_WAS_Y - 1u], at = now + LAG_S * (now - g->was_y[0]) / (10.0f * (float)(PDG_WAS_Y - 1u));
+    /* the glass goes on warming for minutes at the boil: a rise too small for the heat is none */
+    if (at < g->level_y + fmaxf(PDG_LEVEL_K, g->level_j / (1.5f * PDG_LEVEL_J_K)) && at > g->level_y - PDG_LEVEL_K) {
+        if (g->level_j > PDG_LEVEL_J && at > PDG_COOL_C && at < PDG_LEVEL_C && g->even_n >= PDG_WAS_Y && g->even_w > PDG_LEVEL_W) g->dead = true;
+        return;
+    }
+    if (at > g->level_y && at > PDG_ICE_C) g->water_j += fminf(g->level_j, PDG_LEVEL_J_K * (at - g->level_y));
+    g->level_y = at;
+    g->level_j = 0.0f;
 }
 
 /* At the boil the reading levels off, within the sensor's lag. At an even power, a reading that still climbs this fast tells how long
@@ -230,13 +248,15 @@ static void count(pan_dry_guard_t *g, float y, float low_j, float high_j, float 
     const float lag_k = g->now_c - y, hot = could_be(g->now_c), over = fminf(fmaxf(0.0f, hot - AMB_C), 75.0f) / 75.0f;
     const float lost_j = (150.0f * over + 250.0f * over * over * over) * s; /* at most, below the boil: into the air, and steam */
     g->in_j += COLD_PART * low_j - lost_j;
+    g->level_j = fmaxf(0.0f, g->level_j + COLD_PART * low_j - lost_j);
     if (++g->was_n >= 10u) {
         g->was_n = 0u;
         memmove(g->was_j, g->was_j + 1, sizeof g->was_j - sizeof *g->was_j);
-        g->was_j[PDG_WAS - 1u] = g->in_j;
+        g->was_j[PDG_WAS - 1u] = g->water_j;
         memmove(g->was_y, g->was_y + 1, sizeof g->was_y - sizeof *g->was_y);
         g->was_y[PDG_WAS_Y - 1u] = middle(&g->y[8]);
         g->even_n = g->even_n < 255u ? (uint8_t)(g->even_n + 1u) : 255u;
+        level(g);
     }
     const float boil_j = hot < 98.0f ? 0.0f : fmaxf(0.0f, HOT_PART * high_j - lost_j);
     g->steam_j += boil_j > 0.0f ? lost_j + boil_j : fminf(lost_j, HOT_PART * high_j); /* no more steam than heat */
@@ -254,6 +274,8 @@ static void count(pan_dry_guard_t *g, float y, float low_j, float high_j, float 
         g->waited = true;
         g->last_wait = g->steam_j > dry_j - PDG_WAIT_J;
         g->wait_s = PDG_WAIT_S;
+        g->wait_y = middle(&g->y[8]);
+        g->wait_rate = g->even_n >= PDG_WAS_Y ? (g->was_y[PDG_WAS_Y - 1u] - g->was_y[0]) / (10.0f * (float)(PDG_WAS_Y - 1u)) : 0.0f;
     } else if (g->wait_s > 0u) {
         g->wait_s--;
         if ((lag_k < 6.0f || hot < 98.0f) && g->wait_s < PDG_WAIT_S - 30u) g->wait_s = 0u;
@@ -261,6 +283,13 @@ static void count(pan_dry_guard_t *g, float y, float low_j, float high_j, float 
             g->steam_j -= g->boil_j;
             g->boil_j = 0.0f;
             g->last_wait = false;
+        } else if (g->wait_s == 0u && g->wait_rate > PDG_CLIMB_K_S && y < g->wait_y - PDG_FELL_K) {
+            const float most_j = PDG_CLIMB_S * HOT_PART * g->even_top_w;
+            if (g->steam_j > most_j) {
+                g->boil_j = fmaxf(0.0f, g->boil_j - (g->steam_j - most_j));
+                g->steam_j = most_j;
+                g->last_wait = false;
+            }
         }
     }
     if (g->spent && hot < 98.0f && lag_k < 6.0f) { /* it has not boiled yet after all */
@@ -306,8 +335,10 @@ float pan_dry_guard_step(pan_dry_guard_t *g, float s, float pan_c, bool rim_vali
             if (!g->spent) at_least(g, could_be(g->now_c));
         }
         rested(g);
-        if (!g->spent) compare(g, y, rim_valid, rim_c);
+        if (!g->spent) compare(g, y);
         felt(g, y, g->p_acc, g->t_acc);
+        g->bead_s = rim_valid && rim_c > y + PDG_BEAD_K ? (uint8_t)(g->bead_s + 1u) : 0u;
+        if (g->bead_s >= PDG_BEAD_S) g->dead = true;
         count(g, y, g->p_acc, g->hi_acc, g->t_acc);
         g->acc = g->p_acc = g->hi_acc = g->t_acc = 0.0f;
         g->n = 0u;
