@@ -119,7 +119,7 @@ Up from the bottom: G10 base; power board and controller; polycarbonate lining; 
 
 | Barrier | Built as | Weak point |
 |---|---|---|
-| Coil to pan | 4.6 mm air, 0.5 mm mica, 4 mm glass | hot glass-ceramic conducts; mica clears the centre lead by 0.5 mm; a cracked glass |
+| Coil to pan | 4.6 mm air, 0.5 mm mica, 4 mm glass | hot glass-ceramic conducts; nothing live lies on top of the winding, its plastic comb is 3.9 mm under the mica; a cracked glass |
 | Coil to low voltage (sensors) | sleeves; at least 8 mm | insulation of each sensor lead is for the reviewer |
 | Power board to low voltage | 8 mm on the board; isolators, drivers, T1, T2 | T2 has only a 4 kV test and carries the live lead through its hole |
 | Power board to shield | 1.5 mm polycarbonate, then earth | test voltage not set |
@@ -204,7 +204,7 @@ Ordered by how much a mistake would cost.
 3. **Cutoffs, K1 and T2:** the board stays on the mains, a welded K1 is not noticed, and T2 is reinforced insulation by a 4 kV test alone.
 4. **Everything about air.** Everything rests on two fans whose curve is guessed from two points. The board's copper needs a fast lane of air under one edge, held by a printed rail and a lip, both 0.6 mm below the board, and nothing watches its temperature. The fans now slow down with the coil current (`box_fans.h`): is that safe where nothing is measured?
 5. **The pan models.** H1 and H2 rest on two sets that disagree.
-6. **The coil's voltage inside its former and past its centre lead,** about 445 V peak to the turns it crosses.
+6. **The coil's voltage inside its former and past its centre lead,** about 445 V peak to the turns it passes under, and up to about 850 V through its PTFE tube to leaked water.
 7. **C1:** glue at 260 C, 0.03 mm glass tolerance, spill past its lip into the space above the shield, and the wave spring 8.1 mm from the ferrite.
 8. **The pan at a 100 C setting.** The flat sensor reads low and late, so the pan is hotter than the display says; an empty one much hotter.
 9. **Buildability:** 877 filled vias, parts JLCPCB must buy in, tolerance stack from board to transistor clamp, printed walls 367 mm long.

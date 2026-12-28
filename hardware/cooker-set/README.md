@@ -50,7 +50,7 @@ It does not check the crimped cables themselves, stock, thermal behaviour, or an
 **The drilled glass and the sprung sensor are being worked out in full on the computer** (the owner's choice, 2026-12-28). Three designs compete against one specification; glass, circuit and firmware are studied beside them. First results, on a model, nothing measured:
 
 - **An ordinary drilled or water-jet hole does not survive a pan dropped from 150 mm:** about 133 MPa at the hole with 1.8 kg, where such edges break at 43 to 64. A hole ground fine (600 grit, chamfered) breaks at perhaps 131: 10 to 100 % of such drops still break it. The figure of 110 MPa used before was the glass's, not a cut edge's. Heat and cold water are not the risk. 18 mm stays; no other size is stronger. **So a broken top must be safe, and the edge finish is now the first thing asked of the shop** (`SEND/6-glass`).
-- **The coil's live centre lead has only 0.5 mm of air under the mica, hole or no hole.** By the model a hand pressing with 390 N uses it up, and a dropped pan moves the glass about 2 mm. **This touches the first cooker too:** no power before it is changed (`OPEN.md` H28).
+- **The coil's live centre lead now runs under the winding,** not over it: 3.9 mm are free under the mica to a plastic comb. By the model a 500 N hand uses 1.1 of it and a 1.8 kg pan dropped 150 mm up to 3.5. Drawn, not built (`OPEN.md` H28).
 
 - **The low-voltage side's earth hung on one 0603 part (R38), a thin track and five small vias. Two wires from the controller to the earth stud now carry it;** no change to s59 (`studies/earth-link/REPORT.md`, `bench-cooker/README.md`; calculated, reviewed once, not measured; the review corrected the meter test and the sum for a coil lead touching earth). A signal wire that a live lead touches is not cured by this: for the reviewer (`OPEN.md` R16).
 - **No crack-detecting line on the glass:** stopping the bridge takes away the current that would trip the GFCI, and the line would stand nearer to the live coil than the 8 mm rule allows.
@@ -61,6 +61,8 @@ It does not check the crimped cables themselves, stock, thermal behaviour, or an
 - About 1.4 °C between pans at 250 °C with bad luck, 1.1 to 1.7 s. One check on a hot plate near 250 °C is needed besides 0 and 100.
 - **It turns to the ceramic post if** the silicone fails 1000 h at 260 °C, its rating, or a reviewer refuses a loose metal part that people can touch.
 - C1 as drawn reads about 2 to 2.5 °C low on rough iron, not 1.6: its sum left out part of the heat it loses, and its leads.
+
+**The coil's live centre lead now runs under the winding** (drawn, calculated, two rounds of independent review; nothing built). Under the mica 3.9 mm are free, where the live lead had 0.5. It lies in one solid PTFE tube, etched outside so that silicone holds, bedded before winding. The first review found that leaked water stands round it, so the woven sleeve went. A lead broken at the slot means a new coil (`coil/BUILD.md`, `OPEN.md` H28, R11).
 
 **Controller input J9 goes to a second chip (Pt1000) in the sensor's tip, not to the food probe,** before any setting above 100 °C. It catches a poor joint, a leak and drift, which make the pan read 20 to 50 °C too cold without an alarm. The food probe gets a small module of its own, about $15. The firmware must read the chip first.
 

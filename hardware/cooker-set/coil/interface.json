@@ -22,16 +22,16 @@
   ],
   "comb_top": 8.6,
   "rim_top": 7.4,
-  "centre_lead_top": 12.0,
+  "centre_lead_top": 5.65,
   "glass_underside": 13.0,
   "glass_top_and_pan": 17.0
  },
  "tallest_point": {
-  "what": "centre lead in its sleeve (outside diameter up to 3.6) where it crosses the inner winding at -125 degrees",
-  "z": 12.0,
-  "above_winding_top": 3.6,
-  "clear_to_glass": 1.0,
-  "rule": "nothing may rest on it; the glass needs its own support at z 13 or higher"
+  "what": "the plastic teeth of the comb; the winding lies 0.2 lower and no lead is above it",
+  "z": 8.6,
+  "above_winding_top": 0.2,
+  "clear_to_glass": 4.4,
+  "rule": "the glass needs its own support at z 13 or higher"
  },
  "mounting_holes": {
   "count": 4,
@@ -61,15 +61,15 @@
     -103.3
    ],
    "goes": "down just inside the rim",
-   "hole_in_support": 7
+   "hole_in_support": 12
   },
   "centre_lead_J5": {
    "xy": [
-    -9.0,
-    -87.5
+    -4.3,
+    -88.0
    ],
-   "goes": "back from -95 to -125 degrees, out over the inner winding, along the gap ring, down",
-   "hole_in_support": 7
+   "goes": "leaves the winding at -42 degrees, down and back beside the hub, out under the winding between the -113 and -77 degree bars, down",
+   "hole_in_support": 12
   },
   "length_from_winding": {
    "outer": 300,

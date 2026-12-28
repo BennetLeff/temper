@@ -646,7 +646,7 @@ def bought():
     coil = bd.import_step(os.path.join(HERE, "../coil/step/former_g11.step"))
     out["coil_former"] = bd.Pos(AY, AX, PLATE) * bd.Rot(0, 0, 180) * coil
     ci = json.load(open(os.path.join(HERE, "../coil/interface.json")))["height_stack_z"]
-    out["winding"] = C(AX, AY, PLATE + ci["winding"][0], PLATE + ci["winding"][1], 119.3) - C(AX, AY, 0, 200, 32)
+    out["winding"] = C(AX, AY, PLATE + ci["winding"][0], PLATE + ci["winding"][1], 119.3) - C(AX, AY, 0, 200, 26.2)
     th = [B(*b) for b in F["THERMO"].values()]
     out["thermo_sink"], out["thermo_coil"] = bd.Compound([th[0], B(*F["CUTOFF"])]), th[1]
     for n, (x, y) in F["PILLARS"].items():

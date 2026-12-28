@@ -24,17 +24,17 @@ Wind the cooker's coil at home: a printed jig, a practice former, the machined f
 
 - **A platter turns on a printed pivot** held to a shelf board by one nylon bolt. Felt pads carry it. You turn it by its corners.
 - **The former fits only one way round.** The boss centres it, walls hold its four lugs, a pin fits its lead hole, four nylon screws hold it down.
-- **A C-shaped ring guides the first turn**, which has no notches. The centre lead wraps round the boss above it.
+- **A C-shaped ring guides the first turn**, which has no notches. The centre lead leaves below it, through the platter.
 - **Tension is on the spool:** a spring and wing nut squeeze it between two cones on felt. The wire only passes under a smooth pipe.
 - **Counting:** an arrow on the platter passes a strip of tape; move a peg one hole each time. Rows 1 and 2 are the inner section, row 3 the outer.
-  The notches are the real check: the count is right when all 208 are full.
+  The notches are the real check: the count is right when all 211 are full.
 - **Inductance can be read on the jig.** The nearest steel is 153 mm from the winding. Keep sheet metal 300 mm away: at 150 mm it takes about 1.6 % off the reading.
 
 Printing: about 8 h 40 min and 310 g for the jig, 2 h 20 min and 70 g for the practice former (sliced for the A1 in PLA, 0.20 mm).
 
 ## The former
 
-**The kept turn needs no change**, so the study's file is used as it is. `check.py` rebuilds it to 0.000 mm³.
+**The study's former, changed near the hub on 2026-12-28 for the centre lead:** a slot beside the hub, one short bar, a block near r 60 that holds the lead, and teeth inside the second turn. Elsewhere `check.py` finds it equal to the study's.
 
 | With the spare turn kept | Result |
 |---|---|
@@ -42,7 +42,7 @@ Printing: about 8 h 40 min and 310 g for the jig, 2 h 20 min and 70 g for the pr
 | Gap to the rim | 0.69 mm |
 | Outer lead | drops just inside the rim with 0.15 mm to spare in a 3.6 mm sleeve, so the sleeve must not be thicker |
 | Crossover | unaffected. Let it curve from the 67° spoke to the 103° spoke (34 mm radius), not in the sharp corner drawn |
-| Centre lead | unaffected. It is the tallest point: 3.6 mm above the winding, 1.0 mm under the glass |
+| Centre lead | under the winding, between the -113 and -77 degree bars, bedded in silicone at the slot and near r 60. The comb is now the tallest point, 4.4 mm under the glass |
 
 | Use | Route | Why |
 |---|---|---|
@@ -70,9 +70,10 @@ The former stands on the enclosure's G10 plate, whose 112 holes of 2.6 mm blow a
 1. **Coil temperature at 28 A (143 W) is only the enclosure's estimate,** 97 to 124 °C. Start at 17.5 A with a thermocouple on the winding.
 2. **The 41.5 µH pan limit was derived for 0.50 µF.** The same rule at 0.375 µF asks for 55 µH, and this coil should read about 50.
    The evidence that it still works is the firmware-loop run in `../tank/loop_check.txt`, not that rule. The specification needs re-deriving.
-3. **Insulation of the centre lead:** up to about 445 V peak to the turns it crosses. The reviewer must accept the sleeve. The coil's sensor also touches a live part.
+3. **Insulation of the centre lead:** up to about 445 V peak to the turns it crosses. 0.4 mm of air and a solid PTFE tube of 0.33 mm or more lie between. Leaked water can stand round the tube (`../OPEN.md` R14). The reviewer must accept it. The coil's sensor also touches a live part.
 4. **G11 tracks easily when dirty** (Gund lists a typical index of 180 V). Keep food and water off; the reviewer should see this.
 5. **Stock wire resistance:** 92 mΩ expected with the 430 and 300 mm leads, 102 at the maker's worst, limit 100.
 6. **The bars' material is unproven** until measured. No seller of the exact size was confirmed.
 7. **A coil that reads 85 to 87 µH on its own** works with one eighth capacitor, in C218 (`../tank/values_1800.txt`).
-8. The capacitors are now on the power board s59, 0.35 µF in all. The coil itself is unchanged.
+8. The capacitors are now on the power board s59, 0.35 µF in all.
+9. **The centre lead's heat:** 11 to 16 W a metre at 28 A by our sum. A long lead would run 45 to 67 °C over the air in weak air (25 W/m²K) and 90 to 136 in still air. This one is 83 mm long and its ends are held by the winding, so it stays within about 8 °C of a winding at 124 °C, taking air at 60 °C. The wire's enamel is good to 155 °C, the tube to 260.

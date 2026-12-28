@@ -29,7 +29,7 @@ AX, AY = 160.0, 141.0                      # coil axis
 PLATE = 86.0                               # top of the jet plate; the coil former stands on it (coil-r1's local z = 0)
 C = json.load(open(os.path.join(SET, "coil/interface.json")))
 Z = C["height_stack_z"]
-WIND_TOP, LEAD_TOP, RIM_TOP = PLATE + Z["winding"][1], PLATE + Z["centre_lead_top"], PLATE + Z["rim_top"]
+WIND_TOP, COMB_TOP, RIM_TOP = PLATE + Z["winding"][1], PLATE + Z["comb_top"], PLATE + Z["rim_top"]
 WIND_R, RIM_R, LUG_R = (C["outer_diameter"][k] / 2 for k in ("winding_copper", "former_rim", "over_lugs"))
 NO_METAL = C["no_metal_zone"]["radius"]
 GLASS_T, GLASS_Z = 4.0, PLATE + Z["glass_underside"]
@@ -64,7 +64,7 @@ BOX = {                                    # class: tank, mains, selv, earth
     "panel plug": ("selv", (-44, -34, 156, 190, 73, 84)), # J7 with its cable
     "knob tab": ("selv", (-62, -30, 206, 270, 90, 101.8)),   # in a pocket under the deck, which is 2.0 thick there
 }
-COIL = (AX - WIND_R, AX + WIND_R, AY - WIND_R, AY + WIND_R, PLATE, LEAD_TOP)
+COIL = (AX - WIND_R, AX + WIND_R, AY - WIND_R, AY + WIND_R, PLATE, COMB_TOP)
 DECK_Z, DECK_T = GLASS_Z - 1.6, 6.35       # the deck lies on the walls; the seat strips are glued and screwed under its edge
 IN = (-78, 312, -68, 290, 0, DECK_Z)       # inside of the walls, up to the deck
 BASE, FEET, RAIL = 3.2, 8.0, 7.0           # G10 base: no metal under the live board; the rail round the deck, but for its overflows (dims.py)
@@ -267,7 +267,7 @@ print("  -- the power board's own low-voltage area (front left) counts as live h
 print("5. Glass, seat and pan")
 under = min(GLASS_X, GLASS_Y) / 2 - SEAT_IN
 check(under >= 8, f"glass rests on {under:.1f} or more of seat strip each side")
-check(GLASS_Z - MICA - LEAD_TOP >= 0.4, f"mica to the centre lead crossing: {GLASS_Z - MICA - LEAD_TOP:.1f} (thin: gauge it on the real coil)")
+check(PLATE + Z["centre_lead_top"] < PLATE + Z["winding"][0] and GLASS_Z - MICA - COMB_TOP >= 3.8, f"no lead over the winding; mica to the highest thing of the coil, its plastic comb: {GLASS_Z - MICA - COMB_TOP:.1f}. A 1.8 kg pan dropped 150 needs 3.5")
 strip_z = GLASS_Z - SILICONE - STRIP
 check(strip_z > RIM_TOP and SEAT_IN > RIM_R, f"seat strips clear the former's rim: {strip_z - RIM_TOP:.1f} up, {SEAT_IN - RIM_R:.1f} out")
 check(min(AX - JET[0], JET[1] - AX, AY - JET[2], JET[3] - AY) >= LUG_R * math.cos(math.pi / 4) + 6, "coil lugs fit")
@@ -297,7 +297,7 @@ check(POST_UP - PAD - BLOCK >= 4 and top + 5 <= PLATE - 3.2, f"posts end {top - 
 SLACK = 40.0                                                          # cut longer than the lift needs, so the top never hangs on the posts
 LIFT = 100.0                                                          # the top can be raised this far to undo the two screws on the posts
 runs = {"outer lead to J2's post, from the former": 1.3 * math.dist(J2, drop_out) + PLENUM + 10 + LIFT,
-        "centre lead to J5's post, from the winding": 1.3 * math.dist(J5, drop_mid) + PLENUM + 10 + 65 + LIFT}
+        "centre lead to J5's post, from the winding": 1.3 * math.dist(J5, drop_mid) + PLENUM + 10 + 80 + LIFT}
 for k, v in runs.items():
     print(f"  -- {k}: cut to {math.ceil(v / 10) * 10 + SLACK:.0f} mm; the top rises {LIFT:.0f} with {SLACK:.0f} or more spare")
 left = C["lead_exits"]["leave_when_winding"]

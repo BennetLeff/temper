@@ -38,7 +38,7 @@ C31,cooker,Panel jack 5.5 x 2.1 mm for the adapter,,1,3,8,estimate,,,Matches the
 C32,cooker,Ready-made 12-way XH cable 400 mm; female both ends,,1,5,15,estimate,,eBay class,Controller J7 to panel J7. Meter pin 1 to pin 1; some are sold reversed
 W01,coil,Litz wire 260 x 38 AWG 1 lb,Remington 260/38LITZ1,1,262.99,262.99,read,2026-12-22,Zoro,One pound winds one coil. A failed coil means a second pound
 W02,coil,Ferrite bars 90 x 15 x 5 mm PC95,,15,1.50,3.50,estimate,,eBay,Listing with this size: coil/ORDER.md. Measure them
-W05,coil,Lugs; heat-shrink; lead sleeve; silicone,coil-r1 ORDER-LIST section 5,1,100,200,estimate,,,Sleeve 200 C; rated 1.5 kV or more; 3.6 mm outside at most. Preferred Panduit lug was out of stock
+W05,coil,Lugs; heat-shrink; PTFE lead tube; silicone,coil-r1 ORDER-LIST section 5,1,100,200,estimate,,,Tube for both leads: solid PTFE AWG 11 standard wall ETCHED OUTSIDE; 3.6 mm outside at most; no woven sleeve (coil/ORDER.md). Preferred Panduit lug was out of stock
 W06,coil,Solder pot to 420 C,,1,40,80,estimate,,,
 W07,coil,CNC former in G11 for sustained heating,../coil/step/former_g11.step,1,100,300,estimate,,,Not quoted. One is budgeted; the shop is asked for the price of one and of two
 T01,tools,Crimp tools for XH; PH; VH and Micro-Fit,Engineer PA-09 class plus a larger one,1,80,130,estimate,,,PA-09 alone read at 46.53 to 53.17

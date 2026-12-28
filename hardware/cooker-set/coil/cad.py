@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 # ---- winding: (r start, r end, angle start, angle end) of each section, bundle centre
 WIRE = 2.40                     # design bundle; the notches also take the 2.29 mm wire
 INNER = (27.4, 82.6, -95.0, 75.0 + 14 * 360)
-J2, J5 = (-9.0, -118.5), (-9.0, -87.5)          # where the outer and centre leads drop
+J2, J5 = (-9.0, -118.5), (-4.3, -88.0)          # where the outer and centre leads drop
 OUT_END = 90.0 + 7 * 360 + ((math.degrees(math.atan2(J2[1], J2[0])) - 9.0) % 360 - 90.0)       # 9 degrees before J2, spare turn kept
 PITCH_OUT = (114.8 - 93.4) / ((OUT_END - 90.0) / 360 - 1)
 OUTER = (93.4, 114.8 + PITCH_OUT, 90.0, OUT_END)
@@ -29,7 +29,10 @@ HUB, RIM, GAP = (22.0, 25.5), (120.0, 123.5), (84.0, 92.0)
 LUGS, LUG_R, LUG_END = (45, 135, 225, 315), 127.0, 134.0
 BAR = dict(n=10, r=(29.5, 119.5), w=15.0, t=5.0)
 SLOT = 2.5                      # the winding sensor's slot: a 2.5 mm end mill from above
-SLEEVE = 3.6                    # largest outside diameter of a sleeved lead
+LEAD = dict(ray=-95.0, off=3.4, r=26.8, bend=12.0, dip=13.6, low=2.95, high=3.85)     # the centre lead under the winding: pocket, beside its ray (clear of the jets), start radius, bends, heights of its centre
+SHORT, SHORT_R = -77.0, 44.5    # this one bar is cut to 75 long and starts here: the lead passes its inner end
+SLEEVE = 3.6                    # largest outside diameter of a sleeved lead (solid PTFE tube AWG 11, standard wall: 3.0 to 3.53)
+HOLD = (56.5, 62.5)             # block between two spokes that holds the lead, along its ray
 # most AC resistance at 40 kHz, 25 C, coil alone: 165 mohm when working (105 W at 25.2 A) less 16 for the box, over 1.266 for 100 C copper
 AC_MAX = 115
 # ---- jig
@@ -77,8 +80,48 @@ def crossings(s, a):
 
 
 def notches():
-    """(spoke, section, radius) of every notch; the comb starts at r 32, so the first turn has none."""
-    return [(a, n, r) for a in SPOKES for n, s in (("inner", INNER), ("outer", OUTER)) for r in crossings(s, a) if r > 32]
+    """(spoke, section, radius) of every notch; the first turn has none, the second has one at every spoke from its start on."""
+    return [(a, n, r) for a in SPOKES for n, s in (("inner", INNER), ("outer", OUTER)) for r in crossings(s, a) if r > 31]
+
+
+def centre_lead(down=30.0):
+    """The centre lead's own line from the winding's start: down and back beside the hub, outward between two bars, along the pocket, down at J5."""
+    L, zt = LEAD, ROOF + WIRE / 2
+    b = math.asin((L["bend"] + L["off"]) / (L["r"] + L["bend"]))                              # where the outward bend begins, from the ray
+    ramp = math.sqrt(4 * L["dip"] * (zt - L["low"]) - (zt - L["low"]) ** 2)
+    out, n = [], 24
+    for i in range(n + 1):                                                                     # two arcs down, wider than 12 because the way round the hub bends too
+        s = ramp * i / n
+        q = lambda x: L["dip"] - math.sqrt(L["dip"] ** 2 - x * x)
+        out.append(P(L["r"], L["ray"] + math.degrees(b + (ramp - s) / L["r"]), zt - q(s) if s < ramp / 2 else L["low"] + q(ramp - s)))
+    at = lambda u, v, z: (u * math.cos(math.radians(L["ray"])) - v * math.sin(math.radians(L["ray"])), u * math.sin(math.radians(L["ray"])) + v * math.cos(math.radians(L["ray"])), z)
+    u1, v1 = L["r"] * math.cos(b) + L["bend"] * math.cos(b), L["off"]
+    for i in range(1, n + 1):
+        t = (math.pi / 2 - b) * (1 - i / n)
+        out.append(at(u1 - L["bend"] * math.sin(t), v1 + L["bend"] * (1 - math.cos(t)), L["low"]))
+    end = J5[0] * math.cos(math.radians(L["ray"])) + J5[1] * math.sin(math.radians(L["ray"]))
+    out += [at(u, v1, L["low"] + (L["high"] - L["low"]) * min(1, max(0, (u - 63) / 11))) for u in (46, 51, 56, 63, 66, 69, 72, end - L["bend"])]
+    out += [at(end - L["bend"] + L["bend"] * math.sin(t), v1, L["high"] - L["bend"] * (1 - math.cos(t))) for t in (math.pi / 2 * i / n for i in range(1, n + 1))]
+    return out + [(out[-1][0], out[-1][1], out[-1][2] - down)]
+
+
+def start_angle():
+    """Where the wire leaves the winding's plane."""
+    x, y, _ = centre_lead()[0]
+    return math.degrees(math.atan2(y, x))
+
+
+def bar(a):
+    return radial(a, SHORT_R if a == SHORT else BAR["r"][0], BAR["r"][1], BAR["w"], 0, BAR["t"])
+
+
+def slot(pts, w, z0, z1, taper=0):
+    """The solid a cutter of width w leaves along pts, from z0 to z1. taper: degrees by which it widens upward."""
+    from shapely.geometry import LineString
+    q = LineString([p[:2] for p in pts]).simplify(0.01).buffer(w / 2, quad_segs=8).simplify(0.01)
+    f = Face(Wire.make_polygon([Vector(x, y, z0) for x, y in q.exterior.coords[:-1]], close=True))
+    f = f if f.normal_at().Z > 0 else -f
+    return extrude(f, amount=z1 - z0, dir=(0, 0, 1), taper=-taper).solids()
 
 
 @cache
@@ -88,12 +131,20 @@ def former(wire=WIRE, clearance=0.2):
     add += [radial(a, RIM[0] + 0.2, LUG_END, 12, 0, 2) for a in LUGS]
     cut = [cyl(*P(LUG_R, a)[:2], -1, 10, 3.4) for a in LUGS] + [cyl(*J2, -1, 20, 4.4)]
     for a in SPOKES:
-        comb = radial(a, 32, GAP[0], 4, ROOF, top) + radial(a, GAP[1], RIM[0] + 0.5, 4, ROOF, top)
+        # from r 32 as the study has it; further in only as far as a tooth is wanted inside the second turn: a taut wire would cut the corner there and lie on the lead
+        comb = radial(a, {-113.0: 28.0, -77.0: 28.0}.get(a, 29.7), GAP[0], 4, ROOF, top) + radial(a, GAP[1], RIM[0] + 0.5, 4, ROOF, top)
         for s in (INNER, OUTER):
             for r in crossings(s, a):
                 comb -= radial(a, r - (wire + clearance) / 2, r + (wire + clearance) / 2, 6, ROOF - 0.01, top + 1)
         add += [radial(a, 27.5, RIM[0] + 0.5, 19.2, 0, 5), radial(a, HUB[1] - 0.5, RIM[0] + 0.5, 19.2, 5, ROOF), comb]
-        cut.append(radial(a, BAR["r"][0] - 0.1, BAR["r"][1] + 0.1, BAR["w"] + 0.2, -1, 5))
+        cut.append(radial(a, (SHORT_R if a == SHORT else BAR["r"][0]) - 0.1, BAR["r"][1] + 0.1, BAR["w"] + 0.2, -1, 5))
+    # way for the centre lead: from below, 5.0 deep, under the 1 mm roof; open to the top where the lead comes down
+    wide = SLEEVE + 0.5
+    add.append(Rot(0, 0, LEAD["ray"]) * block(*HOLD, -0.6, 10.0, 0, ROOF))                       # holds the lead: joined to the -77 degree spoke, clear of the jets
+    way = [p for p in centre_lead() if math.hypot(*p[:2]) < HOLD[1] + 4 and p[2] > 0]
+    open_ = [p for p in way if p[2] > LEAD["low"] + 0.05]
+    open_ = [p for p in open_ if math.hypot(*p[:2]) < 30]
+    cut += slot(way, wide, -1, 5) + slot(open_, wide, -1, 20) + slot(open_, wide, ROOF - 0.5, ROOF, 45)      # its upper edge is broken 0.5, or it would cut the wire
     # pad for the winding temperature sensor on the -41 degree spoke
     # A slot milled from above, open at one end: a drilled bore here (the study's) cannot be made, the rim stands in the drill's way 51 mm out
     a, tilt = -41.0, math.radians(15)
@@ -108,8 +159,24 @@ def former(wire=WIRE, clearance=0.2):
 
 
 # ---- jig parts, in place ------------------------------------------------------------------------------------------------
+def tail():
+    """The centre lead's spare length while winding: from the pocket down through the platter, then once round in a groove in its underside, so that nothing stands in the feeding wire's way."""
+    L, n, zl, r = LEAD, 16, -PLATE + 2.5, 98.0
+    a = math.radians(L["ray"]); at = lambda u, v, z: (u * math.cos(a) - v * math.sin(a), u * math.sin(a) + v * math.cos(a), z)
+    h, u0 = L["low"] - zl, 63.0
+    run = math.sqrt(4 * L["bend"] * h - h * h)
+    q = lambda x: L["bend"] - math.sqrt(L["bend"] ** 2 - x * x)
+    out = [at(u0 + run * i / n, L["off"], L["low"] - q(run * i / n) if i <= n / 2 else zl + q(run * (1 - i / n))) for i in range(n + 1)]
+    R, v = 14.0, L["off"]                                                                      # a 14 mm bend into the circle of 98
+    u1 = math.sqrt((r - R) ** 2 - (v + R) ** 2)
+    e = math.pi / 2 + math.atan2(v + R, u1) * -1 + math.pi / 2 * 0
+    out += [at(u1 + R * math.sin(e * i / n), v + R - R * math.cos(e * i / n), zl) for i in range(n + 1)]
+    b = math.atan2(out[-1][1], out[-1][0])
+    return out + [(r * math.cos(b + t), r * math.sin(b + t), zl) for t in (math.radians(3 * i) for i in range(1, 109))]
+
+
 @cache
-def platter():
+def platter(way=True):                                                     # way: the slot and groove for the centre lead; check.py --break leaves them out
     p = block(-123, 123, -123, 123, -PLATE, 0) & cyl(0, 0, -PLATE, 0, 284)
     p += cyl(0, 0, -PLATE, 40, 43.6)                                          # boss, 0.2 clear all round in the former's hub
     for a in LUGS:
@@ -119,17 +186,23 @@ def platter():
         p -= Pos(*P(LUG_R, a, -PLATE - 1)) * Rot(0, 0, a) * extrude(RegularPolygon(5.8 / 2, 6, major_radius=False), 4.0)
     p += cyl(*J2, -0.01, 3, 3.6)                                              # key: only one of the four ways round fits
     p -= cyl(0, 0, -PLATE - 1, 41, 30.6)
-    p -= radial(-95, 14, 23, 3, 28, 41)                                       # grips the end of the centre lead
+    q = tail()
+    for s in [] if not way else slot([x for x in q if x[2] > -PLATE + 2.6 or math.hypot(*x[:2]) < 88], 4.6, -PLATE - 1, 1) + slot(q[16:], 4.6, -PLATE - 1, -PLATE + 5):
+        p -= s
     p -= radial(85, 20.6, 23, 4.4, ROOF, 41)                                  # groove for the first-turn ring's key
     p -= Rot(0, 0, -57) * extrude(Pos(0, 0, -1) * Polygon((139, 0), (128, 5), (128, -5), align=None), 2)
     return p                                                                  # arrow on one corner: the turn mark
 
 
-def first_turn_ring():
-    """Holds the first turn, which has no comb: an outside that follows the wire, open over 60 degrees for the lead."""
+RING = 270                      # degrees; it ends before the tooth on the -113 degree spoke
+
+
+def first_turn_ring(turned=0):
+    """Holds the first turn, which has no comb: an outside that follows the wire, open over the lead's slot."""
     n = 60
-    pts = [P(INNER[0] + pitch(INNER) * (300 * i / n) / 360 - WIRE / 2 - 0.15, -95 + 300 * i / n, ROOF) for i in range(n + 1)]
-    pts += [P(22.05, -95 + 300 * i / n, ROOF) for i in range(n, -1, -1)]
+    a0 = start_angle() + 4 + turned                                                    # clear of the lead's slot
+    pts = [P(INNER[0] + pitch(INNER) * (a0 - INNER[2] + RING * i / n) / 360 - WIRE / 2 - 0.15, a0 + RING * i / n, ROOF) for i in range(n + 1)]
+    pts += [P(22.05, a0 + RING * i / n, ROOF) for i in range(n, -1, -1)]
     r = Solid.extrude(Face(Wire.make_polygon([Vector(*q) for q in pts], close=True)), Vector(0, 0, 5))
     return r + radial(85, 20.9, 23, 3.8, ROOF, ROOF + 5)
 
@@ -180,7 +253,7 @@ def bought():
          "battens": block(-150, 150, -150, -110, z - 2 * BOARD, z - BOARD) + block(-150, 150, 710, 750, z - 2 * BOARD, z - BOARD),
          "gate_bar": Solid.make_cylinder(BAR_D / 2, 170, Plane(origin=(-15, GATE_Y, 14 + BAR_D / 2), z_dir=(1, 0, 0))),
          "rod": cyl(0, SPOOL_Y, z - 27, z + 130, 8), "nylon_bolt": cyl(0, 0, z - 25, 10, 6) + cyl(0, 0, 10, 14, 10), "spool": spool,
-         "ferrite": Compound([radial(a, *BAR["r"], BAR["w"], 0, BAR["t"]) for a in SPOKES])}
+         "ferrite": Compound([bar(a) for a in SPOKES])}
     pads = [P(128, a) for a in LUGS] + [P(112, a) for a in (0, 90, 180, 270)]
     # the corner pads sit beside the screw holes, not over them
     pads[:4] = [P(120, a - 8) for a in LUGS]
@@ -190,16 +263,16 @@ def bought():
 
 # ---- interface for the enclosure and the glass --------------------------------------------------------------------------
 def interface():
-    lead_top = ROOF + WIRE + SLEEVE
+    lead_top = LEAD["high"] + SLEEVE / 2
     return {
         "status": "Calculated and drawn. No coil has been wound or measured.",
         "frame": "mm. Coil axis at the origin, z = 0 at the underside of the bars and former, angles counter-clockwise from above. World Z of enclosure R43 = z + 93; its coil centre is at (0, 261)",
         "outer_diameter": {"winding_copper": round(2 * OUTER[1] + WIRE, 1), "former_rim": 2 * RIM[1], "over_lugs": 2 * LUG_END, "note": "over_lugs is the circle through the lug ends on the diagonals; the square box is 247"},
         "height_stack_z": {"bars": [0, 5], "former_roof": [5, ROOF], "winding": [ROOF, ROOF + WIRE], "comb_top": COMB_TOP, "rim_top": RIM_TOP, "centre_lead_top": lead_top, "glass_underside": GLASS_Z, "glass_top_and_pan": 17.0},
-        "tallest_point": {"what": f"centre lead in its sleeve (outside diameter up to {SLEEVE}) where it crosses the inner winding at -125 degrees", "z": lead_top, "above_winding_top": SLEEVE, "clear_to_glass": round(GLASS_Z - lead_top, 2), "rule": "nothing may rest on it; the glass needs its own support at z 13 or higher"},
+        "tallest_point": {"what": "the plastic teeth of the comb; the winding lies 0.2 lower and no lead is above it", "z": COMB_TOP, "above_winding_top": round(COMB_TOP - ROOF - WIRE, 2), "clear_to_glass": round(GLASS_Z - COMB_TOP, 2), "rule": "the glass needs its own support at z 13 or higher"},
         "mounting_holes": {"count": 4, "diameter": 3.4, "radius": LUG_R, "angles": list(LUGS), "lug_z": [0, 2], "lug_width": 12, "screw": "M3, nylon on the bench; the lug underside is flush with the bar undersides"},
-        "lead_exits": {"outer_lead_J2": {"xy": list(J2), "winding_ends_at": [round(OUTER[1], 2), round((OUT_END + 180) % 360 - 180, 1)], "goes": "down just inside the rim", "hole_in_support": 7},
-                       "centre_lead_J5": {"xy": list(J5), "goes": "back from -95 to -125 degrees, out over the inner winding, along the gap ring, down", "hole_in_support": 7},
+        "lead_exits": {"outer_lead_J2": {"xy": list(J2), "winding_ends_at": [round(OUTER[1], 2), round((OUT_END + 180) % 360 - 180, 1)], "goes": "down just inside the rim", "hole_in_support": 12},
+                       "centre_lead_J5": {"xy": list(J5), "goes": "leaves the winding at -42 degrees, down and back beside the hub, out under the winding between the -113 and -77 degree bars, down", "hole_in_support": 12},
                        "length_from_winding": {"outer": 300, "centre": 430, "source": "../enclosure/layout.py"}, "leave_when_winding": {"outer": 400, "centre": 600},
                        "smallest_bend_radius": 12},
         "ferrite_bars": {"count": BAR["n"], "size": [90, 15, 5], "radius": list(BAR["r"]), "angles": SPOKES, "material": "PC95 or similar MnZn, not verified until measured"},
@@ -219,7 +292,7 @@ def render():
         return pv.PolyData(np.array([tuple(p) for p in v]), np.hstack([[3, *q] for q in t]))
 
     def spiral(s, z=ROOF + WIRE / 2, a1=None):
-        a = np.radians(np.linspace(s[2], a1 or s[3], 3000))
+        a = np.radians(np.linspace(start_angle() if s is INNER else s[2], a1 or s[3], 3000))          # the wire leaves the inner spiral where the lead's slot is
         r = s[0] + pitch(s) * (np.degrees(a) - s[2]) / 360
         return np.c_[r * np.cos(a), r * np.sin(a), np.full_like(a, z)]
 
@@ -246,14 +319,15 @@ def render():
     feed = tube([lay, (118, 130, 10.5), (110, GATE_Y, 12.6), (25, SPOOL_Y, 30)])
     shot("jig.png", jm + bm + [(fm, "#e8dfc0"), (feed, "#b87333")] + [(w, "#b87333") for w in winding], [(620, -520, 520), (20, 250, 0), (0, 0, 1)],
          "Winding jig: blue and orange are printed, the rest is bought. Steel only at the gate screws and the spool rod")
-    up = smooth([P(27.4, -95, 7.2), P(26.6, -115, 9), P(25, -140, 13), P(23, -170, 16)] + [P(23, -170 - 12 * i, 16 + 0.2 * i) for i in range(1, 100)])
     part = tube(spiral(INNER, a1=-95 + 360 * 3))
-    shot("jig_start.png", jm[:3] + [(fm, "#e8dfc0"), (part, "#b87333"), (tube(up), "#b87333"), (mesh(Pos(*P(crossings(INNER, -77)[2], -77, 8.4)) * Rot(0, 0, 13) * tamper()), "#3a9d5d")],
-         [(-150, -200, 210), (0, 0, 14), (0, 0, 1)], "Start: centre lead wrapped on the boss, first turn against the orange ring, fork straddling a comb")
-    lead5 = smooth([P(27.4, -95, 7.2), P(27.6, -110, 8.6), P(31, -124, 10.2), P(45, -125, 10.2), P(80, -125, 10.2), P(87.5, -118, 9.6), P(88, -107, 8), P(88, -98, 4), (*J5, -8), (*J5, -30)])
+    shot("jig_start.png", jm[:3] + [(fm, "#e8dfc0"), (part, "#b87333"), (tube(centre_lead(0)[:44], SLEEVE), "#f2f2f2"), (mesh(Pos(*P(crossings(INNER, -77)[2], -77, 8.4)) * Rot(0, 0, 13) * tamper()), "#3a9d5d")],
+         [(-150, -200, 210), (0, 0, 14), (0, 0, 1)], "Start: the wire comes up out of the lead's slot, first turn against the orange ring, fork straddling a comb")
+    lead5 = centre_lead()
     lead2 = smooth([P(OUTER[1], OUT_END, 7.2), P(118.1, -98.5, 5.5), P(118.05, -95.2, 0), P(118.05, -94.6, -10), P(118.05, -94.4, -30)])
     shot("coil.png", [(fm, "#e8dfc0"), (mesh(B["ferrite"]), "#3a3a3a"), (tube(lead5, SLEEVE), "#f2f2f2"), (tube(lead2, 3.4), "#f2f2f2")] + [(w, "#b87333") for w in winding],
          [(-120, -330, 260), (0, -10, 0), (0, 0, 1)], "Finished coil: 14.47 + 7.46 turns, every notch full; both leads sleeved (white)")
+    under = [(mesh(former()), "#e8dfc0"), (mesh(B["ferrite"]), "#3a3a3a"), (tube(spiral(INNER)), "#b87333"), (tube(centre_lead(12), SLEEVE), "#d03030")]
+    shot("lead.png", under, [(-30, -110, -170), (0, -45, 0), (0, 1, 0)], "The centre lead's way, seen from below: slot beside the hub, past the short bar, through the block, down at J5")
     flat = []
     for i, (k, s) in enumerate(print_parts().items()):
         flat.append((mesh(s).translate(((i % 3) * 170 - 170 if k not in ("platter", "former_practice") else (-150 if k == "platter" else 150), 0 if k in ("platter", "former_practice") else -230 - 90 * (i // 3), 0)), "#4f86c6"))

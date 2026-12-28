@@ -27,7 +27,7 @@
 <circle cx="141.0" cy="-160.0" r="119.3" fill="#f0a99a" fill-opacity="0.3" stroke="#922" stroke-width="2"/><circle cx="141.0" cy="-160.0" r="26" fill="none" stroke="#922"/>
 <text x="101.0" y="-110.0">coil 239</text><text x="101.0" y="-98.0">glass 279 x 274</text>
 <circle cx="150.0" cy="-278.5" r="3" fill="#c00"/>
-<circle cx="150.0" cy="-247.5" r="3" fill="#c00"/>
+<circle cx="145.3" cy="-248.0" r="3" fill="#c00"/>
 <rect x="-0.4" y="-8.0" width="5.4" height="18.0" fill="#ffd400" stroke="#640"/>
 <rect x="40.0" y="-283.8" width="9.2" height="17.8" fill="#ffd400" stroke="#640"/>
 <rect x="-0.4" y="-99.7" width="5.4" height="11.0" fill="#ffd400" stroke="#640"/>

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks the coil package against the coil study, the tank design and its own CAD. About 40 s.
 
-Run: ~/.local/share/temper/cadenv/bin/python check.py     (needs git branch study/coil-r1; prints PASS / FAIL / NOTE lines)
+Run: ~/.local/share/temper/cadenv/bin/python check.py [--break ring|platter|teeth|tail]     (--break plants one fault, which must fail; needs git branch study/coil-r1; prints PASS / FAIL / NOTE lines)
 """
 import csv, hashlib, io, json, math, re, subprocess, sys
 from pathlib import Path
@@ -111,10 +111,10 @@ solid, mine = import_step(str(HERE / "step/former_g11.step")), c.former()
 vol = lambda s: sum(x.volume for w in (s if isinstance(s, list) else [s]) for x in w.solids()) if s else 0.0
 diff = abs(vol(solid) + vol(mine) - 2 * vol(solid.intersect(mine)))
 check("former_g11.step is this model", diff < 1, f"difference {diff:.3f} mm3 of {solid.volume:.0f}")
-rest = c.ring(0, 200, -1, 20) - c.radial(-41, 81, 93, 26, c.ROOF - 0.1, 20)
+rest = c.ring(0, 200, -1, 20) - c.radial(-41, 81, 93, 26, c.ROOF - 0.1, 20) - c.ring(24, 33.5, -1, 20) - c.radial(-95, 25, 63, 32, -1, 20) - c.radial(-77, 25, 45, 21, -1, 20)
 a, b = solid & rest, theirs & rest
 diff = abs(vol(a) + vol(b) - 2 * vol(solid & theirs & rest))
-check("away from the sensor's slot it is the study's former", diff < 1, f"difference {diff:.3f} mm3")
+check("away from the sensor's slot, the lead's way and the second turn's teeth it is the study's former", diff < 1, f"difference {diff:.3f} mm3")
 # can a cutter get to the slot? straight up from its floor nothing may be in the way; the study's bore, along its own axis, was blocked
 from build123d import Plane, Solid, Vector
 er, et, sl = Vector(*c.P(1, -41)), Vector(*c.P(1, 49)), math.radians(15)
@@ -151,10 +151,39 @@ rr = (c.INNER[0] + c.pitch(c.INNER) * (np.degrees(a) + 14 * 360 - c.INNER[2]) / 
 d1, d2 = np.gradient(rr, a), np.gradient(np.gradient(rr, a), a)
 curv = np.abs(rr ** 2 + 2 * d1 ** 2 - rr * d2) / (rr ** 2 + d1 ** 2) ** 1.5
 check("crossover bends gently from the 67 to the 103 degree spoke", 1 / curv[5:-5].max() > 12, f"tightest radius {1 / curv[5:-5].max():.0f} mm, rule 12; the drawn 75 to 90 degree corner is sharper")
-gap = math.radians(125 - 95.9) * 87.9
-check("centre lead has room for 12 mm bends", 27.4 * math.tan(math.radians(30)) > 12 * math.tan(math.radians(30)) and gap > 24, f"{27.4 * math.tan(math.radians(30)):.1f} mm for the 6.9 needed, {gap:.0f} mm for the 24 needed")
-top = c.ROOF + c.WIRE + c.SLEEVE
-check("glass clears the centre lead", c.GLASS_Z - top >= 1, f"lead top z {top:.1f}, glass z {c.GLASS_Z}: {c.GLASS_Z - top:.1f} mm")
+Q = np.array(c.centre_lead())
+tt = np.diff(Q, axis=0); ll = np.linalg.norm(tt, axis=1); tt = tt / ll[:, None]
+bend = np.arccos(np.clip((tt[1:] * tt[:-1]).sum(1), -1, 1)); k = bend > 1e-3
+tight = (((ll[1:] + ll[:-1]) / 2)[k] / bend[k]).min()
+check("centre lead bends no tighter than 12 mm", tight > 11.95, f"{tight:.1f} mm")
+line = np.concatenate([np.linspace(p, q, 20) for p, q in zip(Q, Q[1:])])
+from build123d import Solid as _S, Plane as _P
+fault = sys.argv[sys.argv.index("--break") + 1] if "--break" in sys.argv else ""
+ball = lambda pts, d: [_S.make_sphere(d / 2, _P(origin=tuple(p))) for p in pts]
+meets = lambda bs, body: max(vol(b.intersect(body)) for b in bs)
+balls = ball([p for p in line if p[2] > -3][::12], c.SLEEVE)
+check("centre lead lies free in its way", meets(balls, solid) < 0.01 and min(b.distance_to(c.bar(p)) for b in balls for p in (-113, -77, -41)) > 0.5, "3.6 sleeve against former and bars")
+wind = lambda q: c.INNER[0] + c.pitch(c.INNER) * (q - c.INNER[2]) / 360
+aa = np.arange(c.start_angle() + 200, c.INNER[3], 0.5); wr = wind(aa); aa = np.radians(aa)
+apart = lambda xy: min(np.sqrt(((np.c_[xy, np.full(len(xy), c.ROOF + c.WIRE / 2)] - p) ** 2).sum(1)).min() for p in line) - (c.SLEEVE + c.WIRE) / 2
+air = apart(np.c_[wr * np.cos(aa), wr * np.sin(aa)])
+check("and under the turns it passes", air > 0.3 and line[:, 2].max() <= c.ROOF + c.WIRE / 2 + 1e-9, f"{air:.2f} mm of air besides the sleeve; nothing of it is above the winding")
+# a taut wire runs straight from tooth to tooth: over the lead's slot there is no first turn inside it
+at2 = (-149, -113, -77, -41, -5)
+body2 = theirs if fault == "teeth" else solid                                               # the study's former has no such teeth
+stand = [body2.is_inside(c.Vector(*c.P(wind(q + 360) - 1.45, q, c.ROOF + 1.2))) for q in at2[1:]]
+pts = np.array([c.P(wind(q + 360) - 0.2, q)[:2] for q in at2])
+taut = np.concatenate([np.linspace(a, b, 60) for a, b in zip(pts, pts[1:])])
+check("second turn has a tooth inside it at the spokes beside the slot, and pulled tight it clears the lead", all(stand) and apart(taut) > 0.3, f"{sum(stand)} of 4 teeth stand; {apart(taut):.2f} mm of air to the sleeve")
+bridge = inside([(u * math.cos(math.radians(-95)) - v * math.sin(math.radians(-95)), u * math.sin(math.radians(-95)) + v * math.cos(math.radians(-95)), z) for u, v, z in ((59.5, 3.4, 5.5), (59.5, 0.5, 2.0), (59.5, 6.5, 2.0), (59.5, 3.4, 2.0))])
+check("the block near r 60 stands round the lead on three sides", list(bridge) == [True, True, True, False])
+ring_, plat = c.first_turn_ring(-24 if fault == "ring" else 0), c.platter(fault != "platter")
+check("the first-turn ring stays off the lead", meets(balls, ring_) < 0.01 and vol(ring_.intersect(solid)) < 0.01)
+Y = np.array(c.tail()) - (0, 0, 4.0 if fault == "tail" else 0); tb = ball(Y, c.SLEEVE); Ly = np.linalg.norm(np.diff(Y, axis=0), axis=1).sum()
+check("while winding the lead's tail lies free in the platter, below the winding", meets(tb, plat) < 0.01 and meets(tb, solid) < 0.01 and Ly > 520 and Y[:, 2].max() + c.SLEEVE / 2 < c.ROOF, f"room for {Ly:.0f} mm, 520 wanted")
+low = Y[:, 2].min() - c.SLEEVE / 2 + c.PLATE
+check("and stands clear of the board under the platter", low > 0.5, f"{low:.1f} mm")
+check("glass clears the coil", c.GLASS_Z - c.COMB_TOP >= 4.3, f"comb top z {c.COMB_TOP}, glass z {c.GLASS_Z}: {c.GLASS_Z - c.COMB_TOP:.1f} mm")
 for od in (2.29, 2.40, 2.45, 2.55):
     teeth = c.pitch(c.OUTER) - od - 0.2
     if od == 2.29:
@@ -181,7 +210,9 @@ def blocked(pts):
 
 
 check("jet plate read", len(holes) == 112, f"{len(holes)} holes of 2.6 mm")
-check("the blocking test itself works", list(blocked([c.P(60, -113), c.P(121.5, -95 + 5), c.P(130, 45), c.P(60, -95)])) == [True, True, True, False], "bar, rim and lug seen; open gap seen as open")
+check("the blocking test itself works", list(blocked([c.P(60, -113), c.P(121.5, -95 + 5), c.P(130, 45), c.P(60, -59)])) == [True, True, True, False], "bar, rim and lug seen; open gap seen as open")
+under = [h for h in holes if np.hypot(*(np.array(c.centre_lead())[:, :2] - h).T).min() < 3 or np.hypot(*(np.concatenate([np.linspace(p, q, 20) for p, q in zip(c.centre_lead(), c.centre_lead()[1:])])[:, :2] - h).T).min() < c.SLEEVE / 2 + 1.3]
+check("no jet lies under the centre lead", not under)
 shut = [h for h, s in zip(holes, blocked([(h[0] + dx, h[1] + dy) for h in holes for dx, dy in ring3]).reshape(len(holes), -1)) if s.any()]
 check("former, bars and lugs leave every jet open", holes and not shut, f"{len(holes) - len(shut)} of {len(holes)} clear over their whole width")
 rr = [math.hypot(*h) for h in holes]
