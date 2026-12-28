@@ -1,0 +1,19 @@
+pan's middle minus the setting, K. Last 20 min |error|: half under, 90 % | overshoot of the whole cook: middle, 90 %, worst | cooks over by more than 10 K
+   60-95  true                   0.4   1.9 |   0.5   0.8   1.9 |   0 %
+  150-250 true                   0.2   9.4 |   0.3   0.5  57.3 |   2 %
+   60-95  physics alone          1.8   5.2 |   2.1   5.3   7.8 |   0 %
+  150-250 physics alone          2.6  10.4 |   1.4   9.4  78.7 |  10 %
+   60-95  physics alone, LED     1.2   4.6 |   1.5   4.2   7.7 |   0 %
+  150-250 physics alone, LED     2.6  11.0 |   0.3   6.2  70.9 |   3 %
+   60-95  flat+power             2.4   9.5 |   2.2   9.5  17.8 |  10 %
+  150-250 flat+power            10.4  22.5 |  12.6  44.0  82.1 |  53 %
+   60-95  pyro+power             1.6   5.4 |   0.8   6.1  13.4 |   3 %
+  150-250 pyro+power             3.9  14.0 |   2.2  43.5  77.0 |  30 %
+   60-95  IR+pyro+flat+LED       1.5   5.2 |   0.8   5.5   8.5 |   0 %
+  150-250 IR+pyro+flat+LED       3.3   9.6 |   1.9  17.7  72.2 |  15 %
+   60-95  IR+pyro+flat           1.4   5.4 |   1.0   5.3  10.4 |   2 %
+  150-250 IR+pyro+flat           3.3  10.6 |   1.6  31.7  77.6 |  23 %
+   60-95  heated+power           2.3   6.5 |   1.6   4.7  11.1 |   2 %
+  150-250 heated+power           3.0  12.0 |   3.2  46.1  85.9 |  23 %
+   60-95  heated+IR+LED          1.7   5.3 |   1.2   3.7  11.6 |   2 %
+  150-250 heated+IR+LED          2.6  12.2 |   0.9   9.5  40.2 |  10 %

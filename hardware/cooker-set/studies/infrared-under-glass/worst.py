@@ -1,0 +1,8 @@
+"""Where the worst moments come from: IR + glass pyrometer (physics alone), test cooks at 150 to 250 C. python3 worst.py > out/worst.txt"""
+import numpy as np, sys
+sys.path.insert(0, "base"); import run as Q; from learn import phases, ema
+d = dict(np.load("data/test.npz")); z = np.flatnonzero(d["high"]); d = {k: (v[:, z] if v.ndim == 2 else v[:, :, z] if v.ndim == 3 else v[z]) for k, v in d.items()}; o = Q.Eyes(432, len(z), bands=("3.4-4.2",)).all(d); T, n = d["mid"].shape
+x = Q.play(o, "3.4-4.2", ema(o["glass"], 4), np.full((T, n), 45.), d["lifted"] > 0, True, **Q.BK["True"])[:, :, 0]; e = x - d["mid"]; he, ho = phases(d["mid"], d["set"]); m = he | ho; a = np.where(m, abs(e), 0); i = np.argsort(-a.max(0)); print("kind, emissivity, gap, setting | second, pan, glass top..bottom, hottest ring, estimate | pan 60 s before")
+for j in i[:14]: t = a[:, j].argmax(); print(f"  {d['kind'][j]:9s} {o['e'][0][j]:.2f} {d['gap'][j]:.2f} {d['set'][j]:.0f} | {t:4d} {d['mid'][t, j]:5.0f} {np.round(d['g'][t, :, j])} {d['hot'][t, j]:4.0f} {x[t, j]:5.0f} | {d['mid'][max(t-60,0), j]:5.0f}  lifted within 60 s: {bool(d['lifted'][max(t-60,0):t+1, j].any())}")
+w = a.max(0); below = np.array([(d["mid"][:, j] < d["g"][:, 0, j] - 5)[m[:, j]].any() for j in range(n)]); print(f"cooks where the pan's middle falls 5 K or more below the glass (cold food or liquid): {below.sum()} of {n}; worst moment there {np.median(w[below]):.0f} K in the middle cook, elsewhere {np.median(w[~below]):.0f} K")
+u = d["mid"] < d["g"][:, 0] - 5; r = np.gradient(d["mid"], axis=0); print("share of the holding time and 90 % error: pan below glass", f"{100*(u&ho).sum()/ho.sum():.1f} %, {np.percentile(a[u&ho],90):.0f} K; pan above glass {np.percentile(a[~u&ho],90):.1f} K")

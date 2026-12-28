@@ -51,7 +51,15 @@ It does not check the crimped cables themselves, stock, thermal behaviour, or an
 
 **Coil and glass sensor together: studied, and it does not replace the sprung sensor** (`studies/coil-glass-fusion/REPORT.md`; the owner's idea, agreed to on 2026-12-28; model only, not reviewed). In 400 fresh cooks the coil's resistance and inductance changed the error by less than 1 °C, with two unrelated estimators. Holding 150 to 250 °C, 90 % of the time within 17.5 °C, and it does not know when it is wrong. Why: heat moves the coil's reading by about 0.04 % per °C on stainless, while a 0.5 mm gap looks like 30 °C or more. The earlier figure of 17 °C for 1 % was hopeful; it is about 25.
 
-- **What it did find: a heated sensor under the glass (no heat flow through it).** Half of the time within 1.9 °C and 90 % within 6.4 at 150 to 250 °C, with no hole. But it lags 30 to 160 s, and a plain loop on it overshot by 34 °C. **It is the second choice, if no shop will drill the glass** or the drilled glass fails its test. With an infrared sensor besides, the worst moments fell from 21 to 9 °C; whether our glass lets infrared through is unknown.
+**Infrared through solid glass: now the second choice, if no shop will drill the glass** or the drilled glass fails its test (`studies/infrared-under-glass/REPORT.md`; model and published sources, not reviewed). It does not replace the sprung sensor. The study before this one had left out the 3 to 5 µm band.
+
+- **Three parts: one infrared sensor on the pan, one ordinary one on the glass, and an infrared LED to see how shiny the pan is.** Holding 150 to 250 °C: half of the time within 1.7 °C, 90 % within 5.0; the flat sensor 7.0 and 18.6. Most of that comes from the sensor on the glass alone (3.0 and 7.6), a part of $7 to 30.
+- **Where it is still poor:** cold food in a hot pan makes it 10 to 30 °C wrong, mostly too cold, which asks for more heat. A lens that lost a tenth of its light: 11 °C, and it does not know. Overshoot 6 to 32 °C in the 90 % cook.
+- **The best evidence that it can work, and its limit:** Miele sells it under solid glass, for 140 to 230 °C only, and its manual says not for deep frying or boiling.
+- The pan's sensor chip (Melexis MLX90617) has no shop or price that we found. Nobody was asked.
+- **No safety limit may rest on it.** The first test needs no cooker (`OPEN.md` H27).
+
+- **What it did find: a heated sensor under the glass (no heat flow through it).** Half of the time within 1.9 °C and 90 % within 6.4 at 150 to 250 °C, with no hole. But it lags 30 to 160 s, and a plain loop on it overshot by 34 °C. **It was the second choice for a day; see infrared, next.**
 - **The coil may still serve as an extra alarm that can only cut power.** To be measured on the first build (`OPEN.md` H26).
 - **One fixed correction to the flat sensor** cut its usual error at 60 to 95 °C from 6.0 to 1.6 °C in the model. Not put in: the factor must come from a thermocouple, it makes the pan hotter than now, and the guard's sag at 60 to 90 °C is the larger fault.
 - The report warns that the board's own power figure reads low near 60 kHz. Looked at: the empty-pan guard takes the higher of that and the wall sensor's, and a missing wall sensor stops the cooker in about 100 ms. So it is no hole in the guard; compare the two on the bench.

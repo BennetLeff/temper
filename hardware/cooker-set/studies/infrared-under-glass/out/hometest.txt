@@ -1,0 +1,8 @@
+the chip lets through, of the glow of a black body at 200 C: 2.4 %
+reading above the sensor's own temperature, K (resolution 0.02, own error 0.5 near room temperature, data sheet), and what 0.1 K of it means in pan temperature
+  heating emissivity 0.20, pan 60/100/150/200/250 C:  0.09 K, 105.5 K |  0.34 K,  36.6 K |  1.05 K,  12.7 K |  2.57 K,   5.3 K |  5.54 K,   2.6 K
+  heating emissivity 0.60, pan 60/100/150/200/250 C:  0.12 K,  35.9 K |  0.48 K,  12.5 K |  1.60 K,   4.3 K |  4.23 K,   1.8 K |  9.68 K,   0.9 K
+  heating emissivity 0.95, pan 60/100/150/200/250 C:  0.14 K,  23.1 K |  0.59 K,   8.0 K |  2.06 K,   2.8 K |  5.62 K,   1.2 K | 13.16 K,   0.6 K
+  holding emissivity 0.20, pan 60/100/150/200/250 C:  0.17 K, 105.5 K |  0.74 K,  36.6 K |  2.59 K,  12.7 K |  6.91 K,   5.3 K | 15.55 K,   2.6 K
+  holding emissivity 0.60, pan 60/100/150/200/250 C:  0.19 K,  35.9 K |  0.82 K,  12.5 K |  2.96 K,   4.3 K |  8.05 K,   1.8 K | 18.46 K,   0.9 K
+  holding emissivity 0.95, pan 60/100/150/200/250 C:  0.20 K,  23.1 K |  0.90 K,   8.0 K |  3.26 K,   2.8 K |  9.00 K,   1.2 K | 20.91 K,   0.6 K

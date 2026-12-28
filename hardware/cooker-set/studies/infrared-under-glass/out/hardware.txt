@@ -1,0 +1,9 @@
+field on the axis at 28 A: 4.4 mT peak at 45 kHz (C, coil study)
+heat in a TO-39 can (nickel-iron, 0.49 uohm m, taken as non-magnetic, so low): header 0.08 W + cap wall 0.12 W = 0.20 W at full power, 0.02 W at 200 W
+   warms it by about 20 K at 100 K/W (G)
+   warms it by about 40 K at 200 K/W (G)
+volts in an open loop of 1 mm2: 1.2 mV peak; the thermopile gives about 30 V/W
+view of a 35 degree part (half response at 17.5 degrees), middle of the lens 1.3 mm radius:
+    8 mm under the glass: half-response spot on the pan 9 mm across; clear hole needed in the mica just under the glass about 11 mm
+   15 mm under the glass: half-response spot on the pan 14 mm across; clear hole needed in the mica just under the glass about 18 mm
+   25 mm under the glass: half-response spot on the pan 20 mm across; clear hole needed in the mica just under the glass about 28 mm

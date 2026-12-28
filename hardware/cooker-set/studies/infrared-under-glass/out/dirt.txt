@@ -1,0 +1,4 @@
+  heating, pan 100 C, emissivity 0.15:  -34  0.30:  -16  0.60:   -9  0.95:   -6
+  heating, pan 200 C, emissivity 0.15:  -27  0.30:  -16  0.60:  -10  0.95:   -8
+  holding, pan 100 C, emissivity 0.15: -120  0.30:  -35  0.60:  -15  0.95:  -10
+  holding, pan 200 C, emissivity 0.15: -220  0.30:  -45  0.60:  -21  0.95:  -14

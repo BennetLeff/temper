@@ -1,0 +1,4 @@
+flat+power           largest relative difference 0.0e+00
+pyro+power           largest relative difference 0.0e+00
+IR+pyro+flat+LED     largest relative difference 0.0e+00
+IR+pyro+flat         largest relative difference 0.0e+00

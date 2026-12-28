@@ -1,0 +1,17 @@
+kind, emissivity, gap, setting | second, pan, glass top..bottom, hottest ring, estimate | pan 60 s before
+  clad      0.50 0.28 219 | 1460   156 [205. 207. 208. 209.]  236   -13 |   219  lifted within 60 s: False
+  clad      0.71 0.08 207 | 1896   133 [150. 153. 155. 156.]  208   -20 |   207  lifted within 60 s: False
+  clad      0.51 0.04 224 | 1740   131 [160. 163. 166. 167.]  203   -20 |   215  lifted within 60 s: False
+  clad      0.39 0.03 215 | 2156   135 [155. 164. 170. 173.]  204   -16 |   206  lifted within 60 s: False
+  steel     0.16 0.02 246 | 1637   131 [162. 176. 186. 190.]  219   -18 |   246  lifted within 60 s: False
+  clad      0.57 0.06 219 | 1686   131 [152. 157. 159. 161.]  214   -14 |   218  lifted within 60 s: False
+  clad      0.56 0.06 226 | 2213   148 [171. 175. 178. 179.]  231    11 |   226  lifted within 60 s: False
+  clad      0.44 0.01 207 | 1830   135 [146. 150. 153. 154.]  229     1 |   207  lifted within 60 s: False
+  iron      0.57 0.02 245 | 1393   116 [138. 145. 149. 152.]  237   -18 |   244  lifted within 60 s: False
+  clad      0.46 0.03 198 | 1857   112 [147. 158. 166. 169.]  190   -17 |   198  lifted within 60 s: False
+  clad      0.45 0.06 223 | 1676   103 [140. 145. 149. 150.]  234   -19 |   223  lifted within 60 s: False
+  stainless 0.29 0.18 239 | 1106   125 [211. 219. 224. 226.]  245     7 |   238  lifted within 60 s: False
+  steel     0.31 0.03 227 | 2102   115 [222. 222. 222. 222.]  198   230 |   227  lifted within 60 s: True
+  steel     0.66 0.11 191 | 1270   111 [170. 176. 180. 181.]  206    -3 |   191  lifted within 60 s: False
+cooks where the pan's middle falls 5 K or more below the glass (cold food or liquid): 96 of 150; worst moment there 23 K in the middle cook, elsewhere 10 K
+share of the holding time and 90 % error: pan below glass 2.2 %, 39 K; pan above glass 6.3 K
