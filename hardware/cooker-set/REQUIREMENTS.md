@@ -11,6 +11,7 @@ A design that misses one is **not finished**; nobody lowers a number here to mak
 | H4 | **We wind the coil ourselves**, on our own jig | `coil` | Coil and jig designed, turn count settled. Not wound |
 | H5 | **It has its own box and glass** | `enclosure` | Designed for 28 A and this board: 367 x 399 x 122 mm. Not built |
 | H6 | **Parity or near parity with a Breville Control Freak** | `PARITY.md`, row by row against its published figures | Power, size, timer and probe control near, on paper. The sprung sensor for 250 °C is drawn into the box but not made, and its software limit is locked until a review's findings are solved (`PARITY.md` Q5); noise is unmeasured; spill protection is drawn, and was redrawn after each of three outside reviews found gaps in it, last on 2026-12-27; never wetted |
+| H7 | **The case is easy to clean first, easy to make second;** looks come after both | Clean: no groove, slot or tight inside corner on top that a cloth over a finger does not wipe out. Make: fewest parts, processes and tight fits; flat cut sheets and prints before milling | **Not met by today's box:** its rail and glass joint catch dirt. Concept B2 is being drawn for it |
 
 Owner's words, 2026-12-23: H1 and H2, "minimum 1200 w to match a realistic induction cooker, ideally 1800 w", then "these are hard requirements" about the 1800 W changes.
 H3, "ordering and assembling and turning on to just go". H4 and H5, "we're going to wind our own coil and need to work on a jig for that in parallel to this as well as the enclosure and glass".
@@ -24,5 +25,6 @@ Commercial ratings are also given for a good pan: no 15 A cooker draws 1800 W wi
 
 ## Changes
 
+- 2026-12-28: H7 added. Owner: "we need to definitely focus on ease of cleaning in the design and complement with ease of manufacturing". How it is judged is Claude's wording.
 - 2026-12-23: H6 added. Owner: "keep pushing on this until it's at parity or near parity with a breville control freak". That brings in cooking up to 250 °C, so frying is no longer excluded; it still needs the sprung sensor and the reviewer first.
 - 2026-12-23: page created. 1800 W went from "ideally" to required.
