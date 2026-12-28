@@ -460,6 +460,62 @@ static void test_the_message_is_about_contact(void)
     TEST_ASSERT_TRUE(touch >= 10);
     TEST_ASSERT_TRUE(stuck * 10 <= touch);
 }
+/* One minute after "must touch" the pan is put back well; then, if raised is not 0, the setting goes up to it. If lowered is not 0, the
+ * setting has gone down to it 10 s after the message. no_heat: stopped as if the reading did not follow the heat. */
+typedef struct { int n, runaway, stopped, arrived, no_heat; } back_t;
+static back_t put_back(float set, float raised, float lowered)
+{
+    back_t r = {0};
+    for (int seed = 0; seed < 4; seed++) for (int k = 0; k < RP_KINDS; k++) for (int load = 0; load < 2; load++) for (int v = 0; v < 4; v++) {
+        if (!held(set, k, load, v, seed)) continue;
+        const float h0 = P.h_c;
+        int told = 0;
+        for (int t = 1; t <= 1500 && heating_state() && (told == 0 || t < told + 60); t++) {
+            P.h_c = h0 * expf(logf(5.0f / h0) * fminf((float)t / 600.0f, 1.0f));
+            run_s(1.0f);
+            if (told == 0 && says("PAN MUST TOUCH SENSOR")) told = t;
+            if (lowered > 0.0f && told > 0 && t == told + 10) state_machine_set_target_temp(lowered);
+        }
+        if (told == 0 || !heating_state()) continue;
+        r.n++;
+        P.h_c = h0;
+        run_s(120.0f);
+        r.runaway += state_machine_get_fault() == FAULT_THERMAL_RUNAWAY;
+        if (raised > 0.0f && heating_state()) state_machine_set_target_temp(raised);
+        bool there = false;
+        for (int t = 0; t < 2700 && heating_state() && !there; t++) {
+            run_s(1.0f);
+            there = P.t[0] > fmaxf(set, raised) - 5.0f;
+        }
+        r.arrived += there;
+        r.stopped += !heating_state();
+        r.no_heat += state_machine_get_fault() == FAULT_ADC_STUCK || state_machine_get_fault() == FAULT_PAN_CONTACT;
+    }
+    return r;
+}
+static void test_a_pan_put_back_cooks_on(void)
+{
+    const back_t r = put_back(230.0f, 0.0f, 0.0f);
+    printf("pan put back at 230 C: %d cooks, runaway %d, reading does not follow %d, stopped by anything %d, hot again %d\n", r.n, r.runaway, r.no_heat, r.stopped, r.arrived);
+    TEST_ASSERT_TRUE(r.n >= 100);
+    TEST_ASSERT_TRUE(r.runaway * 50 <= r.n);
+    TEST_ASSERT_TRUE(r.no_heat * 50 <= r.n);
+}
+static void test_a_pan_put_back_under_a_lowered_setting_cooks_on(void)
+{
+    const back_t r = put_back(230.0f, 0.0f, 150.0f);
+    printf("set from 230 to 150 C, then pan put back: %d cooks, runaway %d, reading does not follow %d, stopped by anything %d\n", r.n, r.runaway, r.no_heat, r.stopped);
+    TEST_ASSERT_TRUE(r.n >= 100);
+    TEST_ASSERT_TRUE(r.runaway * 50 <= r.n);
+}
+static void test_a_setting_raised_after_an_alarm_is_reached(void)
+{
+    const back_t r = put_back(150.0f, 230.0f, 0.0f);
+    printf("pan put back at 150 C, then set to 230: %d cooks, runaway %d, stopped by anything %d, arrived %d\n", r.n, r.runaway, r.stopped, r.arrived);
+    TEST_ASSERT_TRUE(r.n >= 60);
+    TEST_ASSERT_TRUE(r.runaway * 50 <= r.n);
+    TEST_ASSERT_TRUE((r.n - r.stopped - r.arrived) * 100 <= r.n * 15);
+}
 /* Under 92 C the bead cannot be read, and what the driver then gives is only a limit. */
 static void test_an_unreadable_bead_is_not_learned(void)
 {
@@ -603,6 +659,9 @@ int main(int argc, char **argv)
     } else if (strcmp(g, "fading") == 0) {
         RUN_TEST(test_contact_fades_in_ten_minutes);
         RUN_TEST(test_the_message_is_about_contact);
+        RUN_TEST(test_a_pan_put_back_cooks_on);
+        RUN_TEST(test_a_pan_put_back_under_a_lowered_setting_cooks_on);
+        RUN_TEST(test_a_setting_raised_after_an_alarm_is_reached);
         RUN_TEST(test_an_unreadable_bead_is_not_learned);
         RUN_TEST(test_reading_freezes_in_a_hold);
     } else if (strcmp(g, "hold") == 0) {

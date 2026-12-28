@@ -20,6 +20,7 @@
 #define PHW_ROOM_K         12.0f   /* the least it allows above the reading */
 #define PHW_BEND_K         0.8f    /* and 0.04 K per second of the dip: the line's own error grows */
 #define PHW_DIP_S          45u
+#define PHW_BACK_S         10u     /* after lost contact: heat for so long before a test, or twice that with breaks */
 #define PHW_BLOCKS         20u
 
 typedef enum { PHW_RUN = 0, PHW_DIP, PHW_STUCK } phw_state_t;
@@ -38,6 +39,8 @@ typedef struct {
     bool steady_cold;     /* the bead was too cold to read then */
     float line_c, line_rate; /* the reading before the dip */
     uint8_t dip_s, bent;
+    bool back;            /* contact has just come back: a test now would find no bend, for there was no heat before it */
+    uint8_t back_on_s, back_all_s; /* power since, in one go and in all */
     uint32_t dips;
     uint32_t dip_total_s;
 } pan_heat_watch_t;
@@ -45,6 +48,8 @@ typedef struct {
 void pan_heat_watch_init(pan_heat_watch_t *w);
 /** Something else says the pan is hotter than the reading (pan_bead_check.h): test the reading as soon as may be. */
 void pan_heat_watch_doubt(pan_heat_watch_t *w);
+/** The sensor does not touch the pan, as far as is known (contact_check.h). Call in each step while it is so. */
+void pan_heat_watch_no_contact(pan_heat_watch_t *w);
 /** One 0.1 s step. power_w: what the last period drew. may_dip: no other test is running.
  *  True: hold the power at 0. */
 bool pan_heat_watch_step(pan_heat_watch_t *w, bool fresh, float pan_c, bool rim_valid, float rim_c, float power_w, bool may_dip);

@@ -76,6 +76,30 @@ static void test_after_a_doubt_no_full_power(void)
     go(200.0f, 230.0f, 230.0f, 199.0f, 199.0f); /* steady at the setting */
     TEST_ASSERT_EQUAL_FLOAT(1.0f, part);
 }
+/* What holds 230 C is more than what holds 150: with the old limit the pan would never get there. No more than in proportion, and
+ * no more for a poor contact that has only been waiting. */
+static void test_a_higher_setting_after_a_doubt_gets_more_power(void)
+{
+    set_c = 150.0f;
+    go(200.0f, 100.0f, 150.0f, 95.0f, 125.0f);
+    go(400.0f, 150.0f, 150.0f, 125.0f, 125.0f);
+    go(100.0f, 150.0f, 150.0f, 125.0f, 137.0f);
+    go(100.0f, 150.0f, 140.0f, 137.0f, 120.0f);
+    TEST_ASSERT_FLOAT_WITHIN(0.02f, PBC_GENTLE * 0.25f, part);
+    go(1200.0f, 140.0f, 140.0f, 120.0f, 120.0f);
+    TEST_ASSERT_FLOAT_WITHIN(0.02f, PBC_GENTLE * 0.25f, part);
+    set_c = 230.0f;
+    go(10.0f, 140.0f, 141.0f, 120.0f, 120.0f);
+    TEST_ASSERT_FLOAT_WITHIN(0.02f, PBC_GENTLE * 0.25f * 205.0f / 125.0f, part);
+}
+static void test_after_a_doubt_a_limit_though_the_bead_cannot_be_read(void)
+{
+    hold();
+    go(100.0f, 230.0f, 230.0f, 200.0f, 212.0f);
+    TEST_ASSERT_FLOAT_WITHIN(0.02f, PBC_BLIND * 0.25f, pan_bead_check_step(&B, 230.0f, 100.0f, false, 92.0f, 0.0f));
+    B.ref_part = 0.05f;
+    TEST_ASSERT_FLOAT_WITHIN(0.001f, PBC_BLIND_LEAST, pan_bead_check_step(&B, 230.0f, 100.0f, false, 92.0f, 0.0f));
+}
 /* A probe cools a thin pan faster than the late bead: no doubt. (A false one cost 120 K in 2 of 1477 simulated holds.) */
 static void test_a_pan_cooled_by_a_probe_is_no_doubt(void)
 {
@@ -265,6 +289,31 @@ static void test_a_doubt_does_not_disturb_a_running_test(void)
     TEST_ASSERT_TRUE(w.could_be_c > PHW_LIMIT_C);
 }
 
+/* Contact has come back: the reading is steady for want of heat, and that must not count against it. on_s of every period_s with power.
+ * Returns the seconds until the test begins. */
+static int back_until_test(int on_s, int period_s)
+{
+    pan_heat_watch_t w;
+    pan_heat_watch_init(&w);
+    for (int t = 0; t < 400; t++) {
+        for (int i = 0; i < 10; i++) {
+            if (t < 60) pan_heat_watch_no_contact(&w);
+            pan_heat_watch_step(&w, true, 230.0f, true, 200.0f, t >= 60 && (t - 60) % period_s < on_s ? 600.0f : 0.0f, t >= 60);
+        }
+        pan_heat_watch_doubt(&w);
+        if (t < 60) TEST_ASSERT_EQUAL_INT(PHW_RUN, w.state);
+        if (w.state == PHW_DIP) return t - 60 + 1;
+    }
+    return 999;
+}
+static void test_after_lost_contact_heat_first_then_the_test(void)
+{
+    const int steady = back_until_test(1000, 1000), broken = back_until_test(5, 10);
+    TEST_ASSERT_TRUE(steady >= PHW_BACK_S && steady <= PHW_BACK_S + 1);
+    /* a loop that cuts the power again and again does not put the test off for ever */
+    TEST_ASSERT_TRUE(broken > steady && broken <= 4 * PHW_BACK_S + 2);
+}
+
 int main(void)
 {
     UnityBegin("test_pan_bead_check.c");
@@ -272,6 +321,8 @@ int main(void)
     RUN_TEST(test_the_bead_rises_alone_no_power);
     RUN_TEST(test_the_bead_rises_alone_the_reading_is_tested_every_three_minutes);
     RUN_TEST(test_after_a_doubt_no_full_power);
+    RUN_TEST(test_a_higher_setting_after_a_doubt_gets_more_power);
+    RUN_TEST(test_after_a_doubt_a_limit_though_the_bead_cannot_be_read);
     RUN_TEST(test_a_pan_cooled_by_a_probe_is_no_doubt);
     RUN_TEST(test_a_reading_no_hotter_than_the_glass_is_lost_contact);
     RUN_TEST(test_cold_food_is_not_lost_contact);
@@ -290,5 +341,6 @@ int main(void)
     RUN_TEST(test_a_report_is_lost_contact);
     RUN_TEST(test_a_report_just_after_cold_food_is_ignored_for_good);
     RUN_TEST(test_a_doubt_does_not_disturb_a_running_test);
+    RUN_TEST(test_after_lost_contact_heat_first_then_the_test);
     return UnityEnd();
 }

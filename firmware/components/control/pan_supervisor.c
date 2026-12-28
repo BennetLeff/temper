@@ -9,6 +9,9 @@
 #include <stddef.h>
 #include <string.h>
 
+#define NOT_SETTLED 1.0e6f
+#define LONG_AGO_S  1.0e6f
+
 void psup_default_params(psup_params_t *p)
 {
     if (p == NULL) {
@@ -27,6 +30,7 @@ void psup_default_params(psup_params_t *p)
     p->rise_hold_s = 20.0f;
     p->rise_window_s = 5.0f;
     p->rise_min_k = 2.0f;
+    p->regain_s = 10.0f;
 }
 
 bool psup_init(psup_t *s, const psup_params_t *p)
@@ -39,6 +43,8 @@ bool psup_init(psup_t *s, const psup_params_t *p)
     }
     memset(s, 0, sizeof(*s));
     s->p = *p;
+    s->low_c = NOT_SETTLED;
+    s->since_lost_s = LONG_AGO_S;
     return true;
 }
 
@@ -57,6 +63,10 @@ void psup_r2_reset(psup_t *s)
     s->blk_n = 0u;
     s->blk_head = 0u;
     s->blk_count = 0u;
+    s->over_s = 0.0f;
+    s->low_c = NOT_SETTLED;
+    s->since_lost_s = LONG_AGO_S;
+    s->regaining = s->again = false;
 }
 
 bool psup_rate_sample(psup_t *s, float t_raw_c, uint32_t now_ms)
@@ -99,6 +109,34 @@ bool psup_rate_sample(psup_t *s, float t_raw_c, uint32_t now_ms)
     return trip;
 }
 
+/* 2b while the reading comes back to the pan, on 1 s means. A jump dies away by a third or more each second; a stage that is on does not.
+ * The estimate rings after a jump: far over the reading for 3 s, then under it, and over it again by up to 5 K at 7 to 10 s. */
+static void step_regaining(psup_t *s, const psup_input_t *in, float now_b, float rise_k)
+{
+    const psup_params_t *p = &s->p;
+    const float b1 = s->blk[(s->blk_head + PSUP_MAX_BLOCKS - 2u) % PSUP_MAX_BLOCKS];
+    const float b2 = s->blk[(s->blk_head + PSUP_MAX_BLOCKS - 3u) % PSUP_MAX_BLOCKS];
+    const float b3 = s->blk[(s->blk_head + PSUP_MAX_BLOCKS - 4u) % PSUP_MAX_BLOCKS];
+    const float d1 = now_b - b1, d2 = b1 - b2;
+    const bool may_latch = s->latched == PSUP_OK && s->zero_cmd_s >= p->rise_hold_s;
+    if (may_latch && s->over_s >= 3.0f && s->over_s < (s->again ? 0.7f : 1.0f) * p->regain_s && d1 >= 0.6f && d2 >= 0.6f && d1 >= 0.75f * d2 && rise_k >= p->rise_min_k) {
+        s->latched = PSUP_LATCH_RISING;
+        return;
+    }
+    if (s->low_c >= NOT_SETTLED && s->over_s < p->regain_s && (s->again || s->over_s < 2.0f || fabsf(d1) >= 0.5f)) return;
+    /* Settled: with no command it can only fall. Any rise from its lowest, however slow, is heat nobody asked for, */
+    s->low_c = fminf(s->low_c, now_b);
+    if (now_b < s->low_c + p->rise_min_k) return;
+    /* unless it was over the target all along (a lowered setting) and the pan is put back only now: that comes at once. Wait again, one time. */
+    if (in->contact_lost && !s->again && now_b - fminf(b1, fminf(b2, b3)) >= p->rise_min_k) {
+        s->again = true;
+        s->over_s = 0.0f;
+        s->low_c = NOT_SETTLED;
+    } else if (may_latch) {
+        s->latched = PSUP_LATCH_RISING;
+    }
+}
+
 void psup_step(psup_t *s, const psup_input_t *in, psup_output_t *out)
 {
     const psup_params_t *p = &s->p;
@@ -110,6 +148,17 @@ void psup_step(psup_t *s, const psup_input_t *in, psup_output_t *out)
     }
     const bool over = isfinite(t_hi) && t_hi > in->setpoint_c + p->margin_k;
     out->force_zero = over;
+    /* A sensor that finds the pan again jumps from the glass's temperature to the pan's, at power 0 for long: a rise, but one that is
+     * over in seconds. A stage that is on keeps it rising. */
+    s->since_lost_s = in->contact_lost ? 0.0f : s->since_lost_s + p->dt_s;
+    if (!over) {
+        s->over_s = 0.0f;
+        s->low_c = NOT_SETTLED;
+        s->again = false;
+        s->regaining = s->since_lost_s < p->regain_s;
+    } else {
+        s->over_s += p->dt_s;
+    }
     const float p_eff = over ? 0.0f : in->p_cmd_w;
 
     if (p_eff <= 0.0f) {
@@ -165,9 +214,10 @@ void psup_step(psup_t *s, const psup_input_t *in, psup_output_t *out)
         const float now_b = s->blk[(s->blk_head + PSUP_MAX_BLOCKS - 1u) % PSUP_MAX_BLOCKS];
         const float old_b = s->blk[(s->blk_head + PSUP_MAX_BLOCKS - 1u - w) % PSUP_MAX_BLOCKS];
         out->rise_k = now_b - old_b;
-        if (s->latched == PSUP_OK && over && s->zero_cmd_s >= p->rise_hold_s && out->rise_k >= p->rise_min_k) {
+        if (s->latched == PSUP_OK && over && s->zero_cmd_s >= p->rise_hold_s && out->rise_k >= p->rise_min_k && !s->regaining) {
             s->latched = PSUP_LATCH_RISING;
         }
+        if (over && s->regaining) step_regaining(s, in, now_b, out->rise_k);
     }
     out->latch = s->latched;
 }

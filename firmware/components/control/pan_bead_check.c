@@ -20,7 +20,7 @@ float pan_bead_check_step(pan_bead_check_t *b, float set_c, float pan_c, bool ri
     if (!rim_valid || !isfinite(rim_c) || !isfinite(pan_c)) { /* too cold to read, or broken: that is the bead's own fault */
         b->started = false;
         b->steady = b->glass = 0u;
-        return 1.0f;
+        return b->allow = b->gentle ? fminf(1.0f, fmaxf(PBC_BLIND * b->ref_part, PBC_BLIND_LEAST)) : 1.0f; /* cold: it has to warm up */
     }
     if (!b->started) {
         b->started = true;
@@ -69,7 +69,9 @@ float pan_bead_check_step(pan_bead_check_t *b, float set_c, float pan_c, bool ri
     if (b->reads_glass) b->gentle = true; /* a retry can take a poor contact for a good one */
     /* Once in doubt, the pan is soon under its setting and the loop asks for all it can get. A poor contact also reads late: full power
      * would take the pan far over before the reading shows it. */
-    const float most = b->gentle ? fminf(1.0f, fmaxf(PBC_GENTLE * b->ref_part, 0.1f)) : 1.0f;
+    /* What holds a pan grows with how far it is over the room. Never eased with time: a poor contact learned as good would then heat on. */
+    const float hotter = fmaxf(1.0f, (set_c - 25.0f) / fmaxf(b->set_c - 25.0f, 50.0f));
+    const float most = b->gentle ? fminf(1.0f, fmaxf(PBC_GENTLE * b->ref_part, 0.1f) * hotter) : 1.0f;
     b->allow = most;
     if (!b->learned) return most;
     /* The bead is late: after a probe has cooled the pan it still stands where the hotter pan had it. */

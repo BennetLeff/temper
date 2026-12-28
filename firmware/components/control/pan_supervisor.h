@@ -40,6 +40,13 @@
  *            lag that keeps the centre rising briefly after the power stops.
  *            Values from the runaway_checks.py sweep (20 s / 5 s / 2 K: no
  *            false trip, and none at half the hold either).
+ *            A sensor that finds the pan again after lost contact jumps from the glass's temperature to the pan's, at power 0: a
+ *            rise like that one. If the reading passed the target within regain_s of lost contact, 2b looks at it otherwise. Over the
+ *            target it waits until the reading has settled, at most regain_s; from there on any rise of rise_min_k above its lowest
+ *            latches, however slow. In the wait a rise that does not die away latches. If it was over the target all along (the setting
+ *            was lowered) and the jump comes only then, it gets the wait once more. So a stage that is on is found a few seconds
+ *            later than without lost contact. 2a, R1 and the absolute limit do not wait.
+ *            Without the sprung sensor's range (CONFIG_TEMPER_BENCH_SPRUNG_MAX_C) lost contact is not told here: 2b as before.
  *
  * Hardware protection is unchanged and independent: the runaway comparator
  * (299-322 degC), the rim-NTC trip (262-288 degC, CR-5), the TCO, and the
@@ -76,6 +83,7 @@ typedef struct {
     float rise_hold_s;           /**< stage 2b command-zero hold */
     float rise_window_s;         /**< stage 2b rise window (whole seconds) */
     float rise_min_k;            /**< stage 2b minimum rise */
+    float regain_s;              /**< 2b: a reading that comes back to the pan gets this long over the target to settle */
 } psup_params_t;
 
 typedef enum {
@@ -110,6 +118,11 @@ typedef struct {
     uint16_t blk_head;
     uint16_t blk_count;
     psup_latch_t latched;
+    float over_s;                /**< over the target for so long */
+    float low_c;                 /**< the lowest 1 s mean since it settled */
+    float since_lost_s;          /**< since the contact was last known or thought to be gone */
+    bool again;                  /**< a jump that came while it was over already has had its wait */
+    bool regaining;              /**< it was, when the reading passed the target */
 } psup_t;
 
 typedef struct {
@@ -119,6 +132,7 @@ typedef struct {
     float p_cmd_w;             /**< power the loop asks for this period */
     float bus_current_a;
     bool current_valid;
+    bool contact_lost;         /**< the sensor is known or thought not to touch the pan; false without the sprung sensor's range */
 } psup_input_t;
 
 typedef struct {

@@ -877,6 +877,26 @@ foreach(g sensor frozen lost fading hold cooking)
     add_test(NAME sprung_${g}_tests COMMAND test_sprung_cooker_only ${g})
 endforeach()
 
+# The runaway supervisor's rule in a whole cook, with that range compiled off and on.
+foreach(v "off;0" "on;250")
+    list(GET v 0 name)
+    list(GET v 1 sprung)
+    set(t test_runaway_rule_${name})
+    add_executable(${t} ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES} ${SPRUNG_SOURCES}
+        ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
+        ../components/control/cook_menu.c ../components/control/probe_loop.c
+        ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
+        ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
+        state_machine_stubs.c test_runaway_rule.c)
+    target_compile_definitions(${t} PRIVATE TEMPER_PAN_CONTROL_C1=1 CONFIG_TEMPER_BENCH_COOKER=1
+        CONFIG_TEMPER_BENCH_COIL_MAX_C=105 CONFIG_TEMPER_BENCH_SPRUNG_MAX_C=${sprung})
+    target_compile_options(${t} PRIVATE -O2 -ffp-contract=off)
+    target_include_directories(${t} PRIVATE ${INCLUDE_DIRS} ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/include)
+    target_link_libraries(${t} m)
+    add_dependencies(${t} gen_config gen_fault_list gen_transition_table)
+    add_test(NAME runaway_rule_range_${name}_tests COMMAND ${t})
+endforeach()
+
 # The 45 min preheat limit: today's, by progress, and by progress with the sprung sensor.
 foreach(v "off;0;0" "on;1;0" "on_sprung;1;250")
     list(GET v 0 name)

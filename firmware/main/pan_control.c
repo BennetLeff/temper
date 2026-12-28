@@ -579,6 +579,7 @@ pan_control_status_t pan_control_step(float setpoint_c, uint8_t intensity_level)
         }
     }
 #if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+    if (out.cc_state == CC_LOST || out.cc_state == CC_RETRY) pan_heat_watch_no_contact(&s_watch);
     if (pan_heat_watch_step(&s_watch, in.fresh, in.t_pt100_c, s_rim_rd.state == RIM_NTC_VALID, s_rim_rd.t_c, drawn_w,
                             out.cc_state == CC_NORMAL && !csc_pulse_active(&s_csc))) {
         p_cmd = 0.0f;
@@ -599,6 +600,9 @@ pan_control_status_t pan_control_step(float setpoint_c, uint8_t intensity_level)
         .bus_current_a = i_bus,
         /* A sense stuck at 0 is the double fault stage 2b covers. */
         .current_valid = isfinite(i_bus),
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+        .contact_lost = out.cc_state == CC_LOST || out.cc_state == CC_RETRY,
+#endif
     };
     psup_output_t so;
     psup_step(&s_sup, &si, &so);

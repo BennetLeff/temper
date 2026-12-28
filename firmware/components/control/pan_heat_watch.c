@@ -70,6 +70,12 @@ void pan_heat_watch_doubt(pan_heat_watch_t *w)
     w->could_be_c = 999.0f;
 }
 
+void pan_heat_watch_no_contact(pan_heat_watch_t *w)
+{
+    w->back = true;
+    w->back_on_s = w->back_all_s = 0u;
+}
+
 static void second(pan_heat_watch_t *w, bool may_dip)
 {
     const float y = w->y[PHW_BLOCKS - 1u], p = w->p[PHW_BLOCKS - 1u];
@@ -97,6 +103,11 @@ static void second(pan_heat_watch_t *w, bool may_dip)
         }
         return;
     }
+    if (w->back) {
+        w->back_on_s = p >= 200.0f ? (uint8_t)(w->back_on_s + 1u) : 0u;
+        w->back_all_s = (uint8_t)(w->back_all_s + (p >= 200.0f));
+        w->back = w->back_on_s < PHW_BACK_S && w->back_all_s < 2u * PHW_BACK_S;
+    }
     if (w->blocks < PHW_BLOCKS) return;
 
     const float up = rate(w->y, 10u, NULL), p10 = mean(w->p, 10u);
@@ -115,7 +126,7 @@ static void second(pan_heat_watch_t *w, bool may_dip)
     }
     if (w->could_be_c < y) w->could_be_c = y;
 
-    if (w->could_be_c >= fmaxf(PHW_LIMIT_C, y + PHW_ROOM_K) && may_dip && mean(w->p, 3u) >= 200.0f) {
+    if (w->could_be_c >= fmaxf(PHW_LIMIT_C, y + PHW_ROOM_K) && may_dip && !w->back && mean(w->p, 3u) >= 200.0f) {
         w->state = PHW_DIP;
         w->dip_s = w->bent = 0u;
         w->dips++;

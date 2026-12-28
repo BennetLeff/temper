@@ -1147,6 +1147,9 @@ void state_fault_update(void) {
             return;
         }
         display_show_message(sm_get_context()->fault_code == FAULT_POWER_STAGE ||
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+                             sm_get_context()->fault_code == FAULT_PAN_CONTACT ||
+#endif
                              (is_probe_fault(sm_get_context()->fault_code) && !power_path_rearmable())
                                  ? "POWER CYCLE TO RESET" : "FAULT PERSISTS");
         buzzer_beep(BEEP_FAULT_PERSISTS_MS);

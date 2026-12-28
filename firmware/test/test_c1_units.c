@@ -193,6 +193,102 @@ static void test_r2_2b_still_rising_with_no_command_latches_after_hold(void)
     TEST_ASSERT_TRUE(k >= 200 && k <= 202);
 }
 
+/* The pan is put back on the sensor (contact was lost, power 0 for a minute): the reading jumps by 60 K to the pan's. heat: what a
+ * stage that is on adds, K/s; a pan without it cools. Returns the seconds from the jump to the latch, or -1. */
+static float r2_put_back(bool known_lost, float heat)
+{
+    sup_new();
+    const float pan = 250.0f;
+    for (int k = 0; k < 2400; k++) {
+        const float t = 0.1f * (float)(k - 600);
+        const float y = t < 0.0f ? 190.0f : pan + (heat > 0.0f ? heat : -0.05f) * t - 60.0f * expf(-t / 1.5f);
+        const psup_input_t in = {.t_hat_c = y, .t_raw_c = y, .setpoint_c = 230.0f, .p_cmd_w = 0.0f, .bus_current_a = 0.0f, .current_valid = true,
+                                 .contact_lost = known_lost && t < 5.0f};
+        psup_output_t o;
+        psup_step(&sup, &in, &o);
+        if (o.latch == PSUP_LATCH_RISING) return t;
+    }
+    return -1.0f;
+}
+static void test_r2_2b_a_pan_put_back_is_no_runaway(void)
+{
+    TEST_ASSERT_EQUAL_FLOAT(-1.0f, r2_put_back(true, 0.0f));
+    /* the same jump without lost contact is one, as ever */
+    TEST_ASSERT_TRUE(r2_put_back(false, 0.0f) > 0.0f);
+}
+static void test_r2_2b_a_runaway_while_the_pan_is_put_back_latches(void)
+{
+    const float fast = r2_put_back(true, 3.0f), slow = r2_put_back(true, 0.15f);
+    TEST_ASSERT_TRUE(fast > 0.0f && fast < 9.0f); /* found in the wait of 10 s */
+    TEST_ASSERT_TRUE(slow > 0.0f && slow < 30.0f); /* 0.75 K in 5 s: under the ordinary limit */
+}
+
+/* Zero command, the reading over the target or crossing it; the setting is 230 for the first second. lost_s: contact is lost up to this time (-1: never). y(t) is the reading.
+ * Returns the time of the latch, or -1. The supervisor is taken as it is: the caller makes it. */
+static float r2_run(float (*y)(float), float from_s, float lost_s, float set)
+{
+    for (int k = 0; k < 2400; k++) {
+        const float t = from_s + 0.1f * (float)k, c = y(t);
+        const psup_input_t in = {.t_hat_c = c, .t_raw_c = c, .setpoint_c = k < 10 ? 230.0f : set, .p_cmd_w = 0.0f, .bus_current_a = 0.0f, .current_valid = true,
+                                 .contact_lost = t < lost_s};
+        psup_output_t o;
+        psup_step(&sup, &in, &o);
+        if (o.latch == PSUP_LATCH_RISING) return t;
+    }
+    return -1.0f;
+}
+/* 1 K/s, over 240 C at 0. */
+static float r2_steady_rise(float t) { return 240.0f + 1.0f * t; }
+/* A pan that cools over a setting lowered long ago; the reading is the glass's until the pan is put back at 0. The estimate rings after such a jump. */
+static float r2_lowered(float t, float heat)
+{
+    return t < 0.0f ? 190.0f - 0.2f * t : 210.0f + (heat > 0.0f ? heat : -0.1f) * t - 20.0f * expf(-t / 0.7f) + 40.0f * expf(-t / 2.5f) * sinf(0.8f * t);
+}
+static float r2_lowered_cools(float t) { return r2_lowered(t, 0.0f); }
+static float r2_lowered_stage_on(float t) { return r2_lowered(t, 0.4f); }
+static float r2_lowered_twice(float t) { return r2_lowered(t, 0.0f) + (t > 40.0f ? 20.0f : 0.0f); }
+/* It never touches again: a stage that is on heats what the sensor sees, slowly. */
+static float r2_lowered_never_back(float t) { return t < 0.0f ? 190.0f - 0.2f * t : 190.0f + 0.4f * t; }
+
+static void test_r2_2b_contact_lost_long_ago_changes_nothing(void)
+{
+    sup_new();
+    const float never = r2_run(r2_steady_rise, -60.0f, -1000.0f, 230.0f);
+    TEST_ASSERT_TRUE(never > 0.0f);
+    sup_new();
+    TEST_ASSERT_EQUAL_FLOAT(never, r2_run(r2_steady_rise, -60.0f, -30.0f, 230.0f));
+    sup_new(); /* the wait is for this case */
+    TEST_ASSERT_TRUE(r2_run(r2_steady_rise, -60.0f, -5.0f, 230.0f) > never);
+}
+/* A pan that starts hotter than the setting and still creeps up a little: no runaway, unless contact had just been lost. */
+static float r2_creep(float t) { return 241.0f + 0.2f * t; }
+static void test_r2_2b_a_new_cook_forgets_lost_contact(void)
+{
+    sup_new();
+    TEST_ASSERT_EQUAL_FLOAT(-1.0f, r2_run(r2_creep, 1.0f, -1000.0f, 230.0f));
+    sup_new();
+    TEST_ASSERT_TRUE(r2_run(r2_steady_rise, -10.0f, 5.0f, 230.0f) > 0.0f); /* over the target with contact just lost */
+    psup_r2_reset(&sup);
+    TEST_ASSERT_EQUAL_FLOAT(-1.0f, r2_run(r2_creep, 1.0f, -1000.0f, 230.0f));
+}
+static void test_r2_2b_a_slow_rise_latches_while_contact_is_lost(void)
+{
+    sup_new();
+    const float t = r2_run(r2_lowered_never_back, -60.0f, 1000.0f, 150.0f);
+    TEST_ASSERT_TRUE(t > 0.0f && t < 8.0f); /* 2 K at 0.4 K/s, and no wait: that is no jump */
+}
+static void test_r2_2b_a_pan_put_back_under_a_lowered_setting(void)
+{
+    sup_new();
+    TEST_ASSERT_EQUAL_FLOAT(-1.0f, r2_run(r2_lowered_cools, -60.0f, 15.0f, 150.0f));
+    sup_new(); /* 10 s of waiting, then 2 K at 0.4 K/s */
+    const float on = r2_run(r2_lowered_stage_on, -60.0f, 15.0f, 150.0f);
+    TEST_ASSERT_TRUE(on > 0.0f && on < 20.0f);
+    sup_new(); /* one jump, not every one */
+    const float twice = r2_run(r2_lowered_twice, -60.0f, 1000.0f, 150.0f);
+    TEST_ASSERT_TRUE(twice > 40.0f && twice < 43.0f);
+}
+
 static void test_r2_2b_hot_pan_placement_transient_does_not_latch(void)
 {
     sup_new();
@@ -1216,6 +1312,12 @@ void run_c1_units_tests(void)
     RUN_TEST(test_r2_2a_current_matching_a_falling_command_does_not_latch);
     RUN_TEST(test_r2_2a_needs_a_valid_current);
     RUN_TEST(test_r2_2b_still_rising_with_no_command_latches_after_hold);
+    RUN_TEST(test_r2_2b_a_pan_put_back_is_no_runaway);
+    RUN_TEST(test_r2_2b_a_runaway_while_the_pan_is_put_back_latches);
+    RUN_TEST(test_r2_2b_contact_lost_long_ago_changes_nothing);
+    RUN_TEST(test_r2_2b_a_new_cook_forgets_lost_contact);
+    RUN_TEST(test_r2_2b_a_slow_rise_latches_while_contact_is_lost);
+    RUN_TEST(test_r2_2b_a_pan_put_back_under_a_lowered_setting);
     RUN_TEST(test_r2_2b_hot_pan_placement_transient_does_not_latch);
     RUN_TEST(test_rtd_convert_split_and_fault_flag);
     RUN_TEST(test_rtd_convert_cvd_points_within_half_an_lsb);

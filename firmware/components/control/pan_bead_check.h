@@ -12,7 +12,8 @@
  * 30 s means the contact is gone: power off, "must touch", and the usual retries (contact_check.h, cc_report_lost).
  * Blind in the first 30 s of a hold, under about 92 C (bead unreadable), and to contact that was already partly bad then. A pan that is
  * slid so that it sits closer to the glass looks the same, and is then held a few kelvin low.
- * While the bead is too cold to read there is no limit from here, not even after a doubt: such a pan heats up as in a cold start.
+ * After a doubt the limit grows with the setting if it is raised, as holding power does, and with nothing else. While the bead is too cold to read it is
+ * PBC_BLIND times the holding power, at least 35 %.
  * Not covered: a bead that comes loose or drifts down in a cook hides fading contact (it needs a plausibility check of its own); one
  * that drifts up by 5 K an hour, or reads 15 K high, takes power from good cooks and may say "must touch"; contact that is gone within one to three
  * minutes is still found late in some cooks.
@@ -41,6 +42,8 @@
 #define PBC_FOOD_K     2.0f   /* cold food makes the bead colder than it was in the hold; fading contact never does */
 #define PBC_ASK_S      180u   /* while the bead takes power away: ask the heat watch this often */
 #define PBC_GENTLE     1.2f   /* for as long after that no more than this times the power that held the pan */
+#define PBC_BLIND      2.5f   /* the same while the bead cannot be read, */
+#define PBC_BLIND_LEAST 0.35f /* but no less than this share of full power */
 #define PBC_NEW_PAN_K  30.0f  /* a reading this far down: food, or another pan. Learn again */
 
 typedef struct {
