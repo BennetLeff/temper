@@ -59,7 +59,7 @@ The meters and supplies cost more than the cooker if bought. Borrow or rent them
    and the bench supply for the controller after the first power-up. One switch
    controls everything, so switching off and on also clears a latched trip. Its 45 W or so do not pass the wall-current sensor, so the firmware adds 0.65 A for them: they are drawn in pulses.
 7. **Coil current starts at 17.5 A** and goes up in steps to 28 A, which 1800 W needs, as the temperatures are measured: `MAINS-S57.md` part 3.
-8. **Food probe (J9) stays empty.** Its plug also fits J3, so label J3's lead.
+8. **J9 stays empty.** It is kept for the second chip in the later pan sensor (`../pan-sensor/wiring.csv`), once the software reads it. Its plug also fits J3, so label J3's lead.
 9. **Cutoffs, chosen 2026-12-23,** in series in the 24 V supply's mains lead (J3). They act if the firmware does not. Places and temperatures: `../enclosure/layout.py`, part 8.
    - An 85 °C thermostat on the heatsink: 72 °C there with a tenth less air, 77 at the firmware's own stop, so only 3 °C to spare; it opens at 80 to 90, with the hottest transistor at 129 to 141 °C if its body is as hot as the plate. In the fan's draught it may read 5 °C low, which gives 147 against a rating of 150: cover it with silicone, and find the plate temperature at which it opens with the fan running.
    - A 90 °C thermostat in the coil's outgoing air: 72 °C in use, opens at 85 to 95, which is when the air falls to about 57 to 70 % at full power. With no air at all it is slow; the coil's own sensor comes first.

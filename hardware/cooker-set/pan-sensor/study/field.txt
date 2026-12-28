@@ -1,0 +1,12 @@
+check, flat cap 9 across, no pan: meshed 276 mW, thin-disc formula at the bare field 10.31 mT: 277 mW, -0.4 %
+planted fault, metal conducts twice as well: 1.96 times the heat: found
+check, the rolled rim's grid with metal that does not conduct: 10.31 mT, must equal 10.31
+mW, cold metal                                flat cap  rolled rim
+no pan, cap 1.0 up                               275.5       275.5
+cast_iron radius 110                              22.6        22.8
+ss430 radius 60                                   36.8        37.1
+ss430 radius 110                                  30.9        31.2
+triply radius 110                                 30.9        31.2
+carbon_steel radius 60                             7.6         7.7
+ss430 radius 60, middle 0.5 up                    38.7        39.1
+if the rim were drawn down 5 mm into a wall: 1167 mW with no pan: the rim must stay a rim

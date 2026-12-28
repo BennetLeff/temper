@@ -1,0 +1,14 @@
+1. Crimp. The tube's outside keeps its length: two flats and two half circles. Metal = tube wall + lead + strands
+  Pt100, lead 0.25, two wires folded to 3 strands: solid at 0.36 thick, 0.74 wide. Hollow at 0.45: 11 % (0.69 wide), 0.40: 6 % (0.71 wide), 0.35: 0 % (0.74 wide). Lead and strands as a loose bundle: 0.36, the bore is 0.4
+  Pt1000, lead 0.20, one wire folded to 5: solid at 0.30 thick, 0.77 wide. Hollow at 0.45: 19 % (0.69 wide), 0.40: 15 % (0.71 wide), 0.35: 9 % (0.74 wide). Lead and strands as a loose bundle: 0.30, the bore is 0.4
+  a tube 0.5 / 0.3 would have to take the Pt100's bundle: it does not go in
+
+2. Rim bead, a ball end 1.35 across against flat glass; air and radiation in the wedge, its two wires as cooling fins, its pillow half way between glass and ear
+  glass / ear / air, C       touching    gap 0.05    0.10    0.20    0.30     glued to the glass with silicone
+  230 / 190 / 110              180      -10      -15      -20      -22          210: a good sprung one reads 30 under it, one with 0.1 of air 45
+  200 / 165 /  95              155       -9      -13      -17      -19          182: a good sprung one reads 27 under it, one with 0.1 of air 40
+  150 / 110 /  25              95      -10      -15      -20      -22          129: a good sprung one reads 34 under it, one with 0.1 of air 49
+  its pillow, rubber of 1.5 MPa, 2.65 high, squeezed 0.3 when fitted: presses the bead on with 1.0 N; half forgotten and set 0.1 low, 0.3 N
+
+3. Zinc leaving a brass crimp at 300 C: the vapour over it drifting off through 1 mm of still air, the metal giving it up without limit (it does not: this is the most there can be)
+  brass with 37 % zinc: 0.071 Pa, in 1000 h 140 g/m2, all the zinc in 0.045 mm of a wall 0.100 thick; at 260 C 0.13 of that

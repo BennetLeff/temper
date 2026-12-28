@@ -61,7 +61,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | T1 | Stock read 2026-12-23 for two s59 boards, from a public copy of JLCPCB's list, which can be stale. **Short or not listed:** L1 (0), the four transistors Q2, Q3, Q5, Q6 (2 of 8), SN74LVC1G17DBVR (0 of 8), 2EDR8259X, C5 and C6, C38 to C41, J2/J5, J6/J17, U41/U42. With the parts in T15 these are bought in through JLCPCB. Every other line has at least three times the need. The controller and panel were not reread | Any order |
 | T2 | Get quotes for the controller, the panel and the knob tab. None is on record here | The total |
 | T3 | Quote s59 (290 x 226.5 mm, 877 filled vias). The old quote ($590.09 plus about $411 to $562 of parts JLC did not price) was for s57 | The total |
-| T4 | **Chosen on paper:** printed knob 50 mm across, 10 x 5 mm magnet 5.0 mm above the sensor, held on a low ring by its weight and seat (`enclosure/box.py`). Check on the real tab that lifting it is noticed | First heating |
+| T4 | **To be replaced by the owner's knob (`README.md`, 2026-12-28).** Until then: **Chosen on paper:** printed knob 50 mm across, 10 x 5 mm magnet 5.0 mm above the sensor, held on a low ring by its weight and seat (`enclosure/box.py`). Check on the real tab that lifting it is noticed | First heating |
 | T5 | Transistor spacing (S34): written acceptance that the metal gap is at least 3.20 mm, or a fixture | Power board order |
 | T6 | Drain-copper and fuse (S33): bench uses the 20 A CCMR020. Whether it opens before the copper is hurt is unproven | Product, not bench |
 | T7 | Read a live price for every line in `bench-cooker/parts.csv` that is still an estimate | The total |
@@ -84,7 +84,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 | F4 | Aluminium and copper pans: no detection at START. 150 to over 600 A if the hardware trip fails (`tank/start_peak.txt`): the transistors would be lost. Never use one |
 | F6 | A big pot that takes over 45 minutes to heat (10 in the main build) ends in a latched thermal fault: 6 kg of water at 650 W does. Raising or replacing that limit is a safety change: `PARITY.md` Q7 |
 | F7 | Lowering the target far below a hot pan can end in the empty-pan stop. Left as it is: it errs towards off |
-| F8 | Food probe: control is written, but no probe is bought and J9 is left empty. Chosen on paper, to 250 °C: `PARITY.md`, Q3 |
+| F8 | Food probe: control is written, but no probe is bought. J9, which it was meant for, now belongs to the second chip in the pan sensor's tip (`pan-sensor/wiring.csv`); the probe needs a small module of its own, not designed. Chosen on paper, to 250 °C: `PARITY.md`, Q3 |
 | F9 | **The slow flat sensor is sometimes taken for a lifted pan,** and the power is then held off: 4 of 75 modelled cooks to the boil were not hot after 45 minutes (8 before the empty-pan guard). A nuisance, not a danger; lift the pan and start again. The sprung sensor is the cure |
 | F5 | Done, for the reviewer to know: with `TEMPER_BENCH_COOKER` the inlet allowance is 0.86 A for two fans, not 0.89 A for the product blower; the cook image always starts at 60 kHz. **The wall sensor cannot see the 15 V adapter, so the firmware adds 0.65 A for it, since 2026-12-24 (0.52 before): it draws in pulses, on top of the board's own crest.** The same day the sensor's input filter was found to hide harmonics; the firmware now corrects for it (`tank/wall_wave.txt`). Near a limit the loop now takes small steps, which wins back the power that costs |
 

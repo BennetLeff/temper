@@ -1,0 +1,47 @@
+check, everything at 250: reads off by 1.4e-12 K
+check, rough iron: grid 1.83, twice as fine 1.86 K low
+check, volumes in the grid against the solids, mm3: cap_Ti2 8.63/8.24, chip_Pt100 0.75/0.69, stem_PEEK 274.24/270.03, ring_RTV106 94.84/98.54
+
+Reads low by, K, pan 250 C / 63 % of a step 25 to 200 C, s
+                                            clad       brushed        carbon      machined         rough        enamel   spread
+flat pan, 0.5 mrad                   0.71 / 0.29   0.79 / 0.34   0.94 / 0.43   1.03 / 0.49   1.83 / 1.15   0.76 / 0.31  1.12
+2 mrad                               0.87 / 0.38   0.94 / 0.43   1.07 / 0.52   1.15 / 0.58   1.92 / 1.24   0.90 / 0.41  1.06
+bad luck: cold draught, wet wool     1.04 / 0.38   1.13 / 0.43   1.30 / 0.52   1.40 / 0.58   2.34 / 1.24   1.09 / 0.41  1.29
+  the same, pan 0.5 up               1.34 / 0.40   1.45 / 0.45   1.66 / 0.54   1.79 / 0.60   3.01 / 1.27   1.40 / 0.43  1.67
+badly made: 5 mrad, half cement      1.87 / 0.76   1.94 / 0.81   2.08 / 0.91   2.16 / 0.97   2.98 / 1.65   1.91 / 0.79  1.11
+a whole degree left                  1.57 / 0.87   1.65 / 0.95   1.79 / 1.08   1.87 / 1.16   2.54 / 1.91   1.62 / 0.91  0.97
+stem filed by hand, pin 1.4 thick    0.87 / 0.38   0.94 / 0.43   1.08 / 0.52   1.16 / 0.58   1.93 / 1.24   0.91 / 0.41  1.06
+
+fixed correction, the middle of the first line: 1.27 K at 250 with 80 round the sensor, in proportion to (pan - surroundings). Left after it, K: flat pan, 0.5 mrad -0.56 to +0.56; 2 mrad -0.41 to +0.65; bad luck: cold draught, wet wool -0.23 to +1.06; the same, pan 0.5 up +0.07 to +1.74; badly made: 5 mrad, half cement +0.60 to +1.71; a whole degree left +0.30 to +1.27; stem filed by hand, pin 1.4 thick -0.41 to +0.65
+
+Coil's heat, 28 A, worst pan of field.txt: the reading rises by, K
+  rough: cap 27 mW (at 230 C) +0.32; leads as drawn, flat, 2 mW +0.06; sum +0.38.   Fault, the Pt1000's leads 2.0 long standing up, 9 mW: +0.28
+  clad: cap 27 mW (at 230 C) +0.04; leads as drawn, flat, 2 mW +0.02; sum +0.06.   Fault, the Pt1000's leads 2.0 long standing up, 9 mW: +0.11
+
+Faults put in, rough iron: low / s (without: 1.83 / 1.15)
+  10 um of air in the cement             2.36 / 1.50
+  copper wires in place of constantan    3.42 / 1.08
+  wires twice as thick                   2.29 / 1.12
+  burnt oil 0.2 thick on the cap         2.86 / 2.12
+  half the force                         1.87 / 1.18
+  blanket soaked                         2.20 / 1.16
+
+Hottest / mean of each part, C, clad pan at 260 and 300, 130 round the holder and 60 under it
+  260: cap_Ti2 260/260, cement_Pt100 260/260, cement_Pt1000 260/260, chip_Pt100 260/259, chip_Pt1000 260/259, leads_Pt100 259/259, leads_Pt1000 259/259, joints_Pt100 259/259, joints_Pt1000 259/259, film_under_leads 260/260, mica_bar 260/259, stem_PEEK 257/135, ring_RTV106 260/256, bead_at_rim 259/258, bead_at_glass 258/257, blanket 255/210, lip_strip 248/199, head_PEEK 183/148, ring_shims 111/110, shell_PA12 127/95, key_PA12 82/78, lid_PA12 70/68, spring 128/95, splices 69/68, glass 259/257, lip 251/249
+  300: cap_Ti2 300/300, cement_Pt100 300/300, cement_Pt1000 300/300, chip_Pt100 299/299, chip_Pt1000 299/299, leads_Pt100 299/299, leads_Pt1000 299/299, joints_Pt100 299/299, joints_Pt1000 299/299, film_under_leads 300/300, mica_bar 299/299, stem_PEEK 297/149, ring_RTV106 300/296, bead_at_rim 299/298, bead_at_glass 297/296, blanket 294/241, lip_strip 284/225, head_PEEK 207/164, ring_shims 118/117, shell_PA12 139/99, key_PA12 84/80, lid_PA12 71/69, spring 140/101, splices 70/69, glass 299/296, lip 289/286
+
+The rim bead's ear, own sum (the heat model is round and cannot hold it): its top, C, glass 1 under the pan, air 130 / 80
+  260: 201 / 194. PEEK melts at 343. The shell's nylon melts at 187: the post stood on it before
+  300: 227 / 220. PEEK melts at 343. The shell's nylon melts at 187: the post stood on it before
+
+The bench test: on a heated block at 250, room 25 all round, read when steady. Low by, K, smooth block / rough iron block
+  good sensor                             0.85 / 2.18
+  good, 2 mrad out, 1.6 N                 1.03 / 2.30
+  cement cracked, 10 um of air            1.66 / 2.80
+    30 um                                 2.46 / 3.47
+    50 um                                 2.87 / 3.82
+    100 um                                3.33 / 4.25
+  copper wires in place of constantan     1.33 / 4.03
+  wax or oil 0.1 on the cap               1.91 / 2.86
+  blanket left out                        0.97 / 2.63
+  a cold sensor set down on the smooth block reads low by, K: 3.97 after 10 s, 2.83 after 20 s, 1.98 after 40 s, 1.06 after 300 s, 0.91 after 900 s, 0.88 after 1800 s, 0.88 after 5400 s

@@ -37,7 +37,7 @@ The reference pan (cast iron, 220 mm flat base), the 5 % and the 10 minutes were
     │   │   │ J7: panel (display, 3 buttons, knob tab)                                       │
     │   │   └ J10, J15: two fans, both speeds read, one speed signal                      coil + pan
     │   └ J1 coil, J2 heatsink, J12 rim: beads
-    └ J3: pan Pt100 (4-wire); J9: food probe, empty for now
+    └ J3: pan Pt100 (4-wire); J9: second chip in the later sensor's tip, empty for now
 ```
 
 | Piece | Where | Main facts |
@@ -149,7 +149,7 @@ Evidence: `enclosure/README.md`, `sink.txt`, `stack_field.txt`, `heat-1800/resul
 
 **Two ideas that would do better with this glass, not worked out:** the stage's own electrical reading of the pan, which changes with its heat; a larger pull-up for the second sensor, which today reads only above about 92 C.
 
-**Next: C1, the sprung sensor** (`sensor-c1/README.md`). A silicon nitride disc 8 mm across with a Pt100 under it stands 0.6 mm proud through an 18 mm hole and touches the pan. It mounts in the same jet plate. To fit it, the glass is cut free and replaced by a drilled one, and the dish, foam and flat sensor come out.
+**Next: S1, the sprung sensor with a glued ring** (`pan-sensor/README.md`: its numbers, drawings, tests). It replaces C1, whose study follows (`sensor-c1/README.md`). A silicon nitride disc 8 mm across with a Pt100 under it stands 0.6 mm proud through an 18 mm hole and touches the pan. It mounts in the same jet plate. To fit it, the glass is cut free and replaced by a drilled one, and the dish, foam and flat sensor come out.
 
 | Claim | Figure | From |
 |---|---|---|

@@ -13,7 +13,7 @@ The boards and firmware that belong together for the 120 V bench cooker. Power b
 | Knob sensor tab (A1-Q1 sensor) | `panel/board/tab.kicad_pcb` | `5893738d9b5d4676…` |
 | Coil: jig, former, acceptance | `coil` | |
 | Box and glass | `enclosure` | |
-| Later pan sensor for 100 to 250 °C, C1 | `sensor-c1` | |
+| Later pan sensor for 100 to 250 °C, S1 (replaces C1) | `pan-sensor` | |
 | **Technical design, for a reviewer** | [`DESIGN.md`](DESIGN.md) | |
 | **What goes to each manufacturer** | [`SEND`](SEND/README.md), made by `send.py` | |
 | Firmware | `../../firmware`, this branch | the commit you have checked out |
@@ -32,7 +32,7 @@ The boards and firmware that belong together for the 120 V bench cooker. Power b
 - the firmware's processor and expander pins against the nets on the controller's pads, and that a swapped pair is caught;
 - the firmware's sensor scaling (pull-ups, dividers, filters, bus and tank-current ratios) against the fitted resistors;
 - the pads and holes of every part on the power board against its maker's drawing, and that s57's wrong L1 is caught;
-- the sprung sensor C1 against the box's parts;
+- the later sprung sensor S1 against the box's parts;
 - the box in 3D: no two parts overlap, the top and tray lift off, every print fits the printer; the deck under 15 and 50 kg; the machined parts; that `SEND/` holds the present files;
 - where spilled water goes, by sum, and that the finished parts keep it there; ten wrong designs and 48 spoiled parts are caught;
 - the box: fit, distances from live parts, the coil's metal-free zone, lead lengths, airflow estimates;
@@ -56,11 +56,13 @@ It does not check the crimped cables themselves, stock, thermal behaviour, or an
 - **No crack-detecting line on the glass:** stopping the bridge takes away the current that would trip the GFCI, and the line would stand nearer to the live coil than the 8 mm rule allows.
 - **The sensor may be slower but must be more exact:** 2 s wanted, 3 allowed; 1 °C wanted, 2 allowed between pans at 250 °C. The controller of record reads it without a change.
 
-**The sprung sensor of choice: a thin titanium cap on a silicone ring** (an independent judge put three designs through one model; not drawn into the box yet, nothing measured). It scored 67 of 100; the ceramic disc on a post, C1 repaired, 65 and the fallback; a ceramic disc in a silicone hat, 62. What decided: when a pan lands on a crumb the cap dents, where the ceramics crack and let the pan reach the 24 V circuit.
+**The sprung sensor of choice: a thin titanium cap on a silicone ring** (an independent judge put three designs through one model; now in the box as S1, `pan-sensor/`, reviewed twice, all calculated; **buy only what the 1000 h oven test at 260 °C of its silicone needs: that test decides the design**). It scored 67 of 100; the ceramic disc on a post, C1 repaired, 65 and the fallback; a ceramic disc in a silicone hat, 62. What decided: when a pan lands on a crumb the cap dents, where the ceramics crack and let the pan reach the 24 V circuit.
 
 - About 1.4 °C between pans at 250 °C with bad luck, 1.1 to 1.7 s. One check on a hot plate near 250 °C is needed besides 0 and 100.
 - **It turns to the ceramic post if** the silicone fails 1000 h at 260 °C, its rating, or a reviewer refuses a loose metal part that people can touch.
 - C1 as drawn reads about 2 to 2.5 °C low on rough iron, not 1.6: its sum left out part of the heat it loses, and its leads.
+
+**The owner's own knob replaces the drawn stand-in** (2026-12-28; calculated, not reviewed, never tried on the cooker's sensor). About 56 mm across, held by ten magnets in it and ten in a printed ring under a flat top; foam deck and Keeper A5, not the full rotor, which failed in print about five times. The sensor tab goes 1.65 mm lower: where it is now, that knob lifted 3 mm mostly still reads as on. Decided: one real STOP button stays for good; START, arming and clearing faults stay on buttons until the knob's tests pass and the owner agrees; the cooker is to learn the knob's magnet, as a fridge magnet can pass for it now; the cap must not come off when the knob is pulled. Missing: the 10 x 5 mm magnet magnetised across its diameter (C28). Not drawn into the box yet: it waits for the case.
 
 **The coil's live centre lead now runs under the winding** (drawn, calculated, two rounds of independent review; nothing built). Under the mica 3.9 mm are free, where the live lead had 0.5. It lies in one solid PTFE tube, etched outside so that silicone holds, bedded before winding. The first review found that leaked water stands round it, so the woven sleeve went. A lead broken at the slot means a new coil (`coil/BUILD.md`, `OPEN.md` H28, R11).
 

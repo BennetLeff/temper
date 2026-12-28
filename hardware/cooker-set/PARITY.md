@@ -33,7 +33,7 @@ Theirs: [CMC850 spec sheet](https://savagebros.com/wp-content/uploads/2024/10/Br
    Breville's is listed to 300; 250 is as hot as either cooker's pan setting. The maker has Pt1000 with two wires only. That fits: the bare ends go to a 4-contact plug, two contacts each, and 1 m of its thin wire adds well under 0.1 °C. No controller change. The probe on its page with four wires is a Pt100, which the controller cannot read.
    Fallback: [Pimzos 4-wire Pt1000](https://www.pimzos.com/en/pt1000-4-wire.html), to 180 °C, without a handle.
    Still open: its price; and its insulation from tip to wires, which the sheet does not give and the reviewer must see, since the cook touches it.
-4. **Q4 Sprung sensor.** C1 is drawn into this box: [`sensor-c1`](sensor-c1/README.md), checked against the box's own parts by `sensor-c1/c1.py`.
+4. **Q4 Sprung sensor.** **Now S1: [`pan-sensor`](pan-sensor/README.md), checked by `pan-sensor/check.py`; what follows is C1, which it replaces.** C1 is drawn into this box: [`sensor-c1`](sensor-c1/README.md), checked against the box's own parts by `sensor-c1/c1.py`.
    - **The jet plate is its mount,** and carries the first build's flat sensor too, so nothing already ordered is replaced but the glass.
    - Its body is 2 mm shorter and its wires leave sideways, 2.4 mm above the shield's cover. Its springs warm by under 1 °C in this coil's field.
    - Its parts have drawings and a request for prices (`SEND/9-later-pan-sensor-C1`); none is quoted.

@@ -73,7 +73,7 @@ if [ -x "$cad" ]; then
   if "$cad" -B enclosure/machined.py --check "$t/machined" > /dev/null; then echo "machined.py missed the missing files"; exit 1; fi
   ("$cad" -B enclosure/box.py --check > "$t/solid" 2>&1 && echo yes > "$t/solid.ok") &
   ("$cad" -B enclosure/wet.py > "$t/wet" 2>&1 && "$cad" -B enclosure/wet.py --prove > "$t/wet.break" 2>&1 && echo yes > "$t/wet.ok") &
-  ("$cad" -B sensor-c1/c1.py --check > "$t/c1" 2>&1 && ! "$cad" -B sensor-c1/c1.py --break > /dev/null 2>&1 && echo yes > "$t/c1.ok") &
+  ("$cad" -B pan-sensor/check.py --check > "$t/s1" 2>&1 && ! "$cad" -B pan-sensor/check.py --break 1,7,8,11,14 > "$t/s1.break" 2>&1 && grep -q "^FAIL.*in jet_plate" "$t/s1.break" && grep -q "^FAIL drain.*head_PEEK" "$t/s1.break" && grep -q "^FAIL bare joints of the Pt100" "$t/s1.break" && grep -q "^FAIL head goes into the shell.*it goes in at" "$t/s1.break" && grep -q "^FAIL rim bead, glass 4.0: 0.10 from the glass" "$t/s1.break" && echo yes > "$t/s1.ok") &
   ("$cad" -B enclosure/board.py > "$t/board" 2>&1 && cmp -s "$t/board" enclosure/board.txt && echo yes > "$t/board.ok") &
   ("$cad" -B enclosure/corners.py > "$t/corners" 2>&1 && cmp -s "$t/corners" enclosure/corners.txt && echo yes > "$t/corners.ok") &
   (if "$cad" -B enclosure/box.py --break > "$t/solid.break" 2>&1; then exit 1; fi; grep -q "^  .*cradle.* share" "$t/solid.break" && echo yes > "$t/solid.break.ok") &
@@ -141,8 +141,8 @@ if [ -x "$cad" ]; then
   [ -f "$t/board.ok" ] || { echo "FAIL enclosure/board.txt: s59's copper in the box's air"; exit 1; }
   [ -f "$t/corners.ok" ] || { echo "FAIL enclosure/corners.txt: cooling with several things wrong"; exit 1; }
   [ -f "$t/solid.break.ok" ] || { echo "box.py missed a moved part"; exit 1; }
-  [ -f "$t/c1.ok" ] || { grep -v ^PASS "$t/c1"; exit 1; }
-  echo "PASS sprung sensor C1 fits the box, and a lowered one is caught"
+  [ -f "$t/s1.ok" ] || { grep -v ^PASS "$t/s1"; exit 1; }
+  echo "PASS sprung sensor S1 fits the box, a lowered one, blocked drains, a turned head, a joint on the cap and a short rim bead are caught"
   echo "PASS box in 3D: every part placed, none overlap, the top lifts off"
 fi
 for b in one controller ui tab; do

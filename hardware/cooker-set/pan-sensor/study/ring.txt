@@ -1,0 +1,41 @@
+check, small push on a flat ring: 233 N/m, handbook plate 243, -4 %
+check, thin ring pulled 3 up: 0.509 N; free strip 0.398, strip held in its width 0.524: must lie between
+
+1. Which way does it bend? Glued, let go (cap to 1.0 up), then pressed level with the glass 3 times, cold and 210 K hotter. Ring's highest point over the glass's top; the pan is 0.36 off at worst (its bow, SPEC), and touching it would heat the ring and hold the cap off
+  as drawn: 0.7 down, rim rolled 0.3                       cold -0.46, hot -0.46   after being pushed up by hand: -0.46, -0.46   one shape only, hangs clear
+    the same, forgets it was cast flat                     cold -0.46, hot -0.46   after being pushed up by hand: -0.46, -0.46   one shape only, hangs clear
+    dent only 0.3                                          cold -0.46, hot -0.46   after being pushed up by hand: -0.46, -0.46   one shape only, hangs clear
+    aged, 4 times stiffer                                  cold -0.46, hot -0.46   after being pushed up by hand: -0.46, -0.46   one shape only, hangs clear
+  PLANTED: no dent, flat rim, cap level                    cold -0.16, hot -0.16   after being pushed up by hand: -0.16, +0.22   CAN STAND UP
+  PLANTED: glued with the cap 0.9 up, flat rim, no dent    cold +0.00, hot +0.00   after being pushed up by hand: +0.00, +0.49   CAN STAND UP
+  PLANTED: dent upward                                     cold +0.02, hot +0.02   after being pushed up by hand: +0.02, +0.47   CAN STAND UP
+  planted faults found
+
+2. Its force on the cap, N (minus: pulls down), by the cap's height over the glass
+                                         1.4     1.0     0.5     0.0    -0.5    -1.0    -2.5   greatest strain % at 1.0 / -1.0 / -2.5
+  new, cold                            -0.75   -0.33   -0.11   -0.04   -0.00    0.10    2.37   19 / 15 / 81
+  new, 210 K hotter                    -0.15   -0.08   -0.07   -0.08   -0.08   -0.05    1.11   18 / 22 / 61
+  2.5 MPa, cold                        -1.24   -0.55   -0.19   -0.07   -0.00    0.16    3.96   19 / 15 / 81
+  aged 4 times stiffer, cold           -3.01   -1.36   -0.40   -0.00    0.30    0.83   10.01   15 / 15 / 81
+  aged 4 times stiffer, hot            -0.61   -0.31   -0.28   -0.33   -0.33   -0.18    4.44   18 / 22 / 61
+
+3. With the spring, 213 N/m, 25.4 free, 16.0 at rest
+  on the pan, spring +-10 %, all ages and heats: level 1.66 to 2.44 N, pan 0.5 up in its middle from 1.50. Need 1 to 3: PASS
+  comes back up by itself: at 1.0 up at least 0.41 N left over ring and weight: PASS. The stop at 1.0 is the head's web, so more only presses it there
+  planted, a ring 5 times as stiff: -5.02 N left: found
+
+4. Tilt, pan or cap out of true by a whole degree
+  dome new, cold: touches over 0.08 radius (152 MPa peak by Hertz, holds about 118): to turn it 0.53 N mm with the aged ring's 0.29; the pan has 1.77: 3.4 times
+  dome 250 C: touches over 0.24 radius (29 MPa peak by Hertz, holds about 12): to turn it 0.88 N mm with the aged ring's 0.29; the pan has 1.77: 2.0 times
+  filed by hand, dome radius 2.5 in place of 1.5, 0.0 off the axis, 250 C: to turn it 0.92, the pan has 1.77: 1.93 times
+  filed by hand, dome radius 2.5 in place of 1.5, 0.2 off the axis, 250 C: to turn it 1.36, the pan has 1.77: 1.30 times
+  filed by hand, dome radius 2.5 in place of 1.5, 0.3 off the axis, 250 C: to turn it 1.58, the pan has 1.77: 1.12 times
+  filed by hand, dome radius 2.5 in place of 1.5, 0.4 off the axis, 250 C: to turn it 1.81, the pan has 1.77: 0.98 times: NOT enough
+  dome crept quite flat, 0.6 radius: 2.4 times (rubs instead of rolls)
+
+5. One kg from 150 mm, on the cap
+  cold: moving parts 1.41 g at 1.72 m/s: 65 N, 57 MPa in the pin, holds 118: holds
+  250 C: moving parts 1.41 g at 1.72 m/s: 19 N, 17 MPa in the pin, holds 12: it squashes, 0.15 mm shorter; the spring takes that up
+  then the stem flies on 0.8 mm down, it has 3.5 from rest and about 4 to the lid's spigot; the glass, sinking 2, meets only rubber: check.py
+
+6. Ring's pull on the bond at the wall: 3.01 N over 51 mm2 = 59 kPa; its cure shrinkage, 1 % on 1.5 MPa rubber, 0.02 MPa on the glass

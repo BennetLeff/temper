@@ -1,0 +1,4 @@
+board,ref,nets,far_end,mate,label,parts,length_mm
+controller,J3,1=rtd_force_p 2=rtd_sense_p_ext 3=rtd_sense_n_ext 4=rtd_force_n,Pt100: 1=A 2=A 3=B 4=B; four thin wires all the way to the chip,XHP-4,PAN,C18 C22 B02,600
+controller,J9,1=rtd2_force_p 2=rtd2_sense_p_ext 3=rtd2_sense_n_ext 4=rtd2_force_n,Pt1000: 1=A 2=A 3=B 4=B; 1 and 2 meet at the splice and go on as one thin wire; so do 3 and 4,XHP-4,TIP 2: NOT IN UNTIL THE SOFTWARE READS IT,C18 C22 B02,600
+controller,J12,1=RIM_SENSE 2=selv_gnd 3=selv_gnd,rim bead: 1=A 2=B; 3 empty,XHP-3,RIM,C16 C18 C22 B02,600

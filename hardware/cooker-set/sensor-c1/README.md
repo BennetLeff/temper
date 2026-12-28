@@ -1,5 +1,7 @@
 # C1: the sprung pan sensor, fitted to this box
 
+**Replaced by [../pan-sensor](../pan-sensor/README.md). Kept as the study it came from; do not order from here.**
+
 **Drawn and checked on the computer, 2026-12-24. Never made, never measured.** The first cooker uses a flat sensor and stops at 100 °C; this one is for 100 to 250 °C.
 
 A silicon nitride disc, 8 mm across, stands 0.6 mm above the glass on a spring and touches the pan. A Pt100 chip is glued under it. A second sensor, a glass bead, touches the glass's underside beside it.

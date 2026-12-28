@@ -1,0 +1,20 @@
+what,part,for_one,for_three,usd_each,basis,source,note
+Pt100 chip with silver leads,IST P0K1.161.4W.A.010,2,5,5.88,read 2026-12-28,https://www.digikey.com/en/products/detail/innovative-sensor-technology-usa-division/P0K1-161-4W-A-010/21407258,385 in stock; 400 C; one more for the bench test's block
+Pt1000 chip,IST P1K0.161.6W.A.010,2,4,4.83,seen in search 2026-12-28,https://www.digikey.com.br/en/products/detail/innovative-sensor-technology-usa-division/P1K0-161-6W-A-010/13181003,regional page in USD; 653 in stock; 600 C; sheet says crimpable
+Silicone RTV106 2.8 oz,Momentive,1,1,43.22,read 2026-12-28,https://skygeek.com/rtv106-3g.html,in stock; new tube only; does the oven test too
+Constantan wire 0.08 bare 50 ft,Omega SPCI-003-50,1,1,47.25,read 2026-12-28,https://rspsupply.com/p-812520-omega-spci-003-50-uninsulated-tc-wire.aspx,"needs sleeves of polyimide or PFA tube, 0.2 bore; TFCI-003-50 comes with PFA on it, no price found: https://zotsupply.com/Omega-TFCI-003-50"
+Fine sleeves for it,polyimide or PFA micro tube,1,1,15,guess,,
+Crimp tube 0.6 outside 0.4 inside nickel silver 2 x 305 mm,Albion Alloys NST06,1,1,9,"GBP 6.60, in stock, read 2026-12-28; in USD about",https://www.scalemodelshop.co.uk/nickel-silver-micro-tube-albion-alloys-nst06/,"enough for 400. Second choice: the same in brass, MBT06, GBP 6.27 seen in search; softer when hot, see BUILD.md"
+Titanium grade 2 foil 0.1 to 0.127,TA2,1,1,12.58,seen in search 2026-12-28,https://www.ebay.com/itm/166324505686,page refuses reading; ask for thickness and grade. McMaster 5747T31 is the sure source; no price shown
+Ceramic cement 8 oz,Omega OB-600 (Omegabond 600),1,1,76.45,seen in search 2026-12-28,https://www.testequity.com/brand/Omega/category/Adhesives-Sealants-And-Tape/Electronics-Adhesives/Thermally-Conductive-Adhesives/10143241-OB-600,85.54 at Omega; keeps 1 year dry
+Spring 0.240 x 0.016 x 1.00 in 302 stainless,Raymond C0240-016-1000-S,2,5,2.35,price of its 0.75 long sister,https://www.motion.com/products/sku/04255583,"the 1.00 one is not confirmed: measure 213 N/m +-10 % on a kitchen scale, 109 g for 5 mm"
+PEEK rod 8 mm natural 500 mm,"for stems, drawings/stem.pdf",1,1,28.42,seen in search 2026-12-28,https://www.beeplastic.com/products/peek-rods-8-50mm-500mm,a stem takes 23 mm
+Head printed in PEEK,drawings/head.pdf step/head_PEEK.step,1,4,25,guess; the shop says from 3.00,https://jlc3dp.com/help/article/peek-plastic,"ask for 100 % fill, unfilled PEEK; +-0.3; walls here 1.7 to 2.5, the shop likes over 1.6"
+Shell key lid,stl/ in PA12 by powder fusion,1,3,20,guess,https://jlc3dp.com/,"not PLA or PETG: the shell can reach 127, 139 at a 300 C pan"
+Bench plate,stl/jig_bench_plate in PA12,1,1,15,guess,https://jlc3dp.com/,only for the tests
+Polyimide film 0.127 12 x 12 in,Zoro G7284403,1,1,21.85,seen in search 2026-12-28,https://zoro.com/zoro-select-amber-polyimide-film-stock-12-l-x-12-w-x-0005-thick-bulk-pf-pi-3/i/G7284403,rings between head and shell
+Aerogel blanket 5 mm,Pyrogel XTE,1,1,25.19,seen in search 2026-12-28,https://blog.onparticipe.fr/products/5-sq-ft-pyrogel-xte-aerogel-5mm-withstands-1202-degrees-grea/4988944,doubtful shop; ask a dealer for an offcut
+Hollow punches 7 9 18 mm,Mayhew Pro single punches,3,3,18.29,price of the 20 mm one,https://www.zoro.com/mayhew-pro-hollow-punch-round-steel-20mm-x-1-18-in-50563/i/G4589767/,18 mm is 50562
+Glass bead for the rim,Semitec 104GT-2,1,3,0.82,parts.csv C16,,already bought for stage 1
+Mica 0.4 to 0.5; polyimide tape 0.025; PTFE film; 8 mm steel pin; M2.5 x 10 nylon screws; silicone sheet 0.5; drills; plugs,,1,1,45,guess,,
+Shipping of the printed parts,,1,1,20,guess,,
