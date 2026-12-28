@@ -137,7 +137,7 @@ def files(parts, here):
     check(not bad, f"every STEP and DXF file in SEND/ for those makers, {n} of them, is byte for byte the measured one here" + "".join("; " + b for b in bad[:6]) + (" (run send.py)" if bad else ""))
     missed = []
     for name, (jobs, _, _) in faults.FAULTS.items():
-        jobs = [j for j in jobs if not j[0].endswith(".dxf")]                 # cut.py --check compares the DXF files
+        jobs = [j for j in jobs if not j[0].endswith(".dxf") and not j[0].startswith("seal:")]                 # cut.py --check compares the DXF files; bought foam has none
         with tempfile.TemporaryDirectory() as t:
             os.makedirs(t + "/step"); os.makedirs(t + "/print")
             for f, change in jobs:
@@ -213,6 +213,11 @@ def run(custom, printed, bought, CHECK, BREAK, here):
             solid = sum(s.volume for w in (cut if isinstance(cut, list) else [cut]) for s in w.solids())
             face = 1 - solid / slab.volume                                       # along the wall's face
             open_ = face - (1 - math.cos(math.radians(M.TILT))) * (face + 0.05)   # square to the slats
+            if side == "front" and v is vents[0]:                                # upright vanes: what is open above their dam, square to the passages, against what air.py takes
+                up_ = M.B(c - 0.05, c + 0.05, a0, a1, F["VANES"]["dam"][0], z1); cut = wall & up_
+                way_ = (up_.volume - sum(s.volume for w in (cut if isinstance(cut, list) else [cut]) for s in w.solids())) / 0.1 * math.cos(math.radians(F["VANES"]["turn"])) * 1e-6
+                check(way_ >= F["AIR"]["A_IN"], f"front grille before the right fan {a1 - a0:.0f} x {z1 - z0:.0f}, with vanes: {1e4 * way_:.1f} cm2 open square to them, air.py takes {1e4 * F['AIR']['A_IN']:.1f}")
+                continue
             check(open_ >= 0.65, f"{side} grille {a1 - a0:.0f} x {z1 - z0:.0f}: {100 * open_:.0f} % open square to its slats, slots {M.SLOT:.1f}")
     from shapely.geometry import Point, box as sbox
     deck_under = [(x, y) for x, y in D.DECK_SCREWS]
@@ -231,7 +236,7 @@ def run(custom, printed, bought, CHECK, BREAK, here):
         open_ = (slab.volume - solid) / 0.1 * 1e-6
         check(abs(open_ / want - 1) <= 0.06, f"the baffle's plane is {1e4 * open_:.1f} cm2 open {name}, air.py takes {1e4 * want:.1f}")
     # what comes up with the top: straight up, nothing may be in its way
-    top = ["deck", "glass", "silicone", "mica", "lens", "thermo_coil", "jet_plate", "bar_shims", "hang_screws", "sensor_dish", "sensor_sponge", "pan_sensor", "air_duct", "coil_former", "winding", "display", "board_panel", "board_tab", "tab_bracket", "button_seal", "lug_J2", "lug_J5", "earth_screws", "rear_sill", "rear_foam", "side_foam"] + [n for n in custom if n.startswith(("seat_", "earth_strip_"))] + [n for n in printed if n.startswith(("bar_", "spacer_", "panel_post", "button_", "rail_"))]
+    top = ["deck", "glass", "silicone", "mica", "lens", "thermo_coil", "jet_plate", "bar_shims", "hang_screws", "sensor_dish", "sensor_sponge", "pan_sensor", "air_duct", "coil_former", "winding", "display", "board_panel", "board_tab", "tab_bracket", "button_seal", "lug_J2", "lug_J5", "earth_screws", "rear_sill", "rear_foam", "side_foam", "deck_foam"] + [n for n in custom if n.startswith(("seat_", "earth_strip_"))] + [n for n in printed if n.startswith(("bar_", "spacer_", "panel_post", "button_", "rail_"))]
     rest = [n for n in names if n not in top and not n.startswith(("rail", "knob", "magnet"))]
     up = []
     for a in top:
@@ -263,7 +268,7 @@ def run(custom, printed, bought, CHECK, BREAK, here):
     x0, x1, y0, y1 = OUT
     ext = [max(getattr(b.max, k) for b in bbs.values()) - min(getattr(b.min, k) for b in bbs.values()) for k in "XY"]
     tall = max(b.max.Z for n, b in bbs.items() if not n.startswith(("knob", "magnet"))) + F["BASE"] + F["FEET"]
-    check(ext[0] <= y1 - y0 + 2.01 and ext[1] <= x1 - x0 + 3.01 and tall <= 122.0, f"nothing sticks out past the box, 367 x 399 x 122, but the 15 V jack's collar, 2, and the inlet's flange with the drip channel over it, 3 ({ext[0]:.1f} x {ext[1]:.1f} x {tall:.1f}; the knob stands higher)")
+    check(ext[0] <= y1 - y0 + 2.01 and ext[1] <= x1 - x0 + 3.01 and tall <= 122.0, f"nothing sticks out past the box, 367 x 399 x 122, but the 15 V jack's collar, 2, and the inlet's flange with the trough over it, 3 ({ext[0]:.1f} x {ext[1]:.1f} x {tall:.1f}; the knob stands higher)")
     print(f"  -- outside {y1 - y0:.0f} wide x {x1 - x0:.0f} deep; the inlet's flange adds 3 at the rear; printed parts {sum(s.volume for s in printed.values()) / 1000:.0f} cm3")
 
     vol = {n: round(s.volume, 0) for n, s in {**custom, **printed, **M.loose()}.items()}

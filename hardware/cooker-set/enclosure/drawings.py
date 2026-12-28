@@ -66,7 +66,7 @@ def post():
 def deck():
     import sys; sys.path.insert(0, str(HERE)); import dims as D
     s = Sheet("A2", scale=0.5, title="DECK", part_number="COOKER-D1", material="NEMA G-11 OR FR5 LAMINATE, 6.35 MM (1/4 IN)", general_tolerance="ISO 2768-m",
-              notes=NOTES + ["MILL WITH CARBIDE OR DIAMOND; DUST IS HARMFUL.", "SEAL ALL CUT EDGES WITH EPOXY.", "INSIDE CORNERS: R3 AT THE OPENING, R2 AT WINDOW AND POCKETS, OR SMALLER.", "BLIND HOLES: M4 (D3.3) AT THE TWO SIDES OF THE OPENING; M3 (D2.5) AT PANEL AND KNOB. SEE LAYERS IN THE DXF.", "THE STEP FILE GOVERNS HOLE PLACES. BLIND HOLES TAPPED 5 DEEP FROM BELOW.", "THE OPENING IS CONFIRMED ONLY AFTER THE GLASS IS MEASURED.", f"POCKET OVER THE THREE 13 HOLES: LEAVE {D.DT - D.PAD_DEEP:.2f} +-0.1 UNDER IT. THAT COUNTS, NOT ITS DEPTH."])
+              notes=NOTES + ["MILL WITH CARBIDE OR DIAMOND; DUST IS HARMFUL.", "SEAL ALL CUT EDGES WITH EPOXY.", "INSIDE CORNERS: R3 AT THE OPENING, R2 AT WINDOW AND POCKETS, OR SMALLER.", "BLIND HOLES: M4 (D3.3) AT THE TWO SIDES OF THE OPENING; M3 (D2.5) AT PANEL AND KNOB. SEE LAYERS IN THE DXF.", "THE STEP FILE GOVERNS HOLE PLACES. BLIND HOLES TAPPED 5 DEEP FROM BELOW.", "THE OPENING IS CONFIRMED ONLY AFTER THE GLASS IS MEASURED.", f"POCKET OVER THE THREE 13 HOLES: LEAVE {D.DT - D.PAD_DEEP:.2f} +-0.1 UNDER IT. THAT COUNTS, NOT ITS DEPTH.", f"STEP ALL ROUND THE UNDERSIDE'S EDGE, FOR A FOAM STRIP: {D.SEAL['to'] - D.DECK_EDGE:.1f} WIDE, {D.SEAL['slim'] - D.DECK_EDGE:.1f} ALONG TWO STRETCHES (DXF), {D.SEAL['deep']:.1f} +-0.15 DEEP."])
     p = load("deck"); b = p.bounding_box()
     zt, zb = b.max.Z, b.min.Z
     top = s.view(p, "top", at=(200, 235), hidden=False, label="FROM ABOVE"); bot = s.view(p, "bottom", at=(465, 235), hidden=False, label="FROM BELOW"); fr = s.view(p, "front", at=(465, 90))
@@ -80,9 +80,10 @@ def deck():
     top.note("3X D13 THRU", (D.BUTTONS[0][1], D.BUTTONS[0][0], zt), offset=(8, -26))
     top.note(f"WINDOW {w[3]-w[2]:.1f} X {w[1]-w[0]:.1f} THROUGH; POCKET {l[3]-l[2]:.1f} X {l[1]-l[0]:.1f}, 3.2 DEEP FROM ABOVE", (w[3], w[0], zt), offset=(20, -45))
     q = D.BUTTON_PAD
-    top.note(f"POCKET {q[3]-q[2]:.0f} X {q[1]-q[0]:.0f}, {D.PAD_DEEP} DEEP: NOTE 10", (q[2], q[1], zt), offset=(-46, -46))
+    top.note(f"POCKET {q[3]-q[2]:.0f} X {q[1]-q[0]:.0f}, {D.PAD_DEEP} DEEP: NOTE 10", (q[2], q[1], zt), offset=(-46, -34))
     bot.note(f"POCKET {k[3]-k[2]:.0f} X {k[1]-k[0]:.0f}, 4.35 +0/-0.1 DEEP, LEAVES 2.0", (k[2], k[0], zb), offset=(-40, 42))
     fr.dim((b.max.X, y0, zb), (b.max.X, y0, zt), orientation="v")
+    bot.note(f"STEP {D.SEAL['to'] - D.DECK_EDGE:.1f} X {D.SEAL['deep']:.1f}: NOTE 11", (x0 + 1, y1 - 60, zb), offset=(-14, 30))
     return s
 
 

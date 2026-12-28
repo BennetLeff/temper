@@ -12,17 +12,17 @@ Sending these out for a price is safe. **Mains is not:** a qualified person must
 | [5-plastic-mica-film](5-plastic-mica-film/ORDER.md) | Clear plastic, mica and film: a plastics shop, or cut by hand | Ready to ask for a price. | $60 to 95 |
 | [6-glass](6-glass/ORDER.md) | Glass: a stock part | Ready to buy as it is, once approved. Buy it first: other parts wait for its size. | $101 to 101 |
 | [7-coil-made-here](7-coil-made-here/ORDER.md) | Coil: wound at home | Ready to print and wind the practice coil. Buy the litz wire only after it measures right. | - |
-| [8-bought-parts](8-bought-parts/ORDER.md) | Bought parts: DigiKey and others | A shopping list, not yet a cart. | $968 to 1652 |
+| [8-bought-parts](8-bought-parts/ORDER.md) | Bought parts: DigiKey and others | A shopping list, not yet a cart. | $1008 to 1762 |
 | [9-later-pan-sensor-C1](9-later-pan-sensor-C1/ORDER.md) | Sprung pan sensor: several specialist makers | Ready to ask for a price. NOT ready to make: its seal force, a glue test and the glass come first. | - |
 
-**One cooker, everything above: $3616 to 6436**, plus 3 lines with no price (P05, P06, P08). It is mostly estimates, before tax and shipping. It counts two assembled sets of boards, because JLCPCB assembles two at least.
+**One cooker, everything above: $3656 to 6546**, plus 3 lines with no price (P05, P06, P08). It is mostly estimates, before tax and shipping. It counts two assembled sets of boards, because JLCPCB assembles two at least.
 
 ## Order of things
 
 1. Glass, and the jig for the practice coil.
 2. Prices for folders 1 to 5. Then one decision on the total.
 3. Controller, panel, knob tab, one printed wall. Then the power board.
-4. Measure glass, J2's height and the first wall. Release the deck, seat strips, posts and the other prints.
+4. The samples of vanes and louvres, then the first wall. Measure both, the glass and J2's height. Release the other prints, seat strips and posts. **The deck last, when the walls are glued and gauged.**
 
 ## What only a real build or a qualified person can settle
 

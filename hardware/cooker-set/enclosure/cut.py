@@ -14,7 +14,7 @@ import dims as D
 HERE = os.path.dirname(os.path.abspath(__file__))
 F = json.load(open(os.path.join(HERE, "cut/frame.json")))
 CHECK, BREAK = "--check" in sys.argv, "--break" in sys.argv
-OUT = tempfile.mkdtemp() if CHECK or BREAK else os.path.join(HERE, "cut")
+OUT = tempfile.mkdtemp() if CHECK or BREAK or __name__ != "__main__" else os.path.join(HERE, "cut")
 fails = 0
 
 
@@ -92,7 +92,9 @@ dk = rect(D.OUT).buffer(-D.DECK_EDGE, join_style=2)
 dk = dk.buffer(-8 + D.DECK_EDGE).buffer(8 - D.DECK_EDGE, 24).difference(rect(D.OPENING).buffer(-3).buffer(3, 24)).difference(rect(D.WINDOW).buffer(-2).buffer(2, 24))
 under = lambda q: not rect(D.OPENING).buffer(3).contains(Point(q))
 parts["deck"] = (dk, [(M4, D.DECK_SCREWS, "countersunk from above, to the walls"), (13, D.BUTTONS, "buttons")], "G11 (or FR5) 6.35 mm, cut edges sealed with epoxy")
-POCKETS = {"deck": [("POCKET_ABOVE_3.2_DEEP", rect(D.LENS)), ("POCKET_ABOVE_0.6_DEEP", rect(D.BUTTON_PAD)), ("POCKET_BELOW_4.35_DEEP", rect(D.TAB_POCKET))]}
+inner = lambda d: rect(D.OUT).buffer(-8).buffer(8 - d, 24)
+STEP_IN = inner(D.SEAL["to"]).union(inner(D.SEAL["slim"]).intersection(unary_union([rect((*D.SLIM["left"], D.OUT[2], D.Y0 + 9)), rect((D.X1 - 9, D.OUT[1], *D.SLIM["rear"]))])))      # the foam's step is narrower where the rail does not lap
+POCKETS = {"deck": [("POCKET_ABOVE_3.2_DEEP", rect(D.LENS)), ("POCKET_ABOVE_0.6_DEEP", rect(D.BUTTON_PAD)), ("POCKET_BELOW_4.35_DEEP", rect(D.TAB_POCKET)), (f"STEP_BELOW_{D.SEAL['deep']:.1f}_DEEP_OUTSIDE_THIS_LINE", STEP_IN)]}
 dimple = (AX + D.EYE_DIMPLE[0] * math.sin(math.radians(D.EYE_TURN)), AY + D.EYE_DIMPLE[0] * math.cos(math.radians(D.EYE_TURN)))
 BLIND = {"jet_plate": [(D.EYE_DIMPLE[1], [dimple], f"blind, {D.EYE_DIMPLE[2]} deep from BELOW")], "deck": [(3.3, [q for q in D.HANG if under(q)], "tap M4 5 deep from below"), (2.5, [q[:2] for q in D.UI_POSTS] + D.TAB_SCREWS, "tap M3 5 deep from below")]}
 for n, q in D.STRIPS.items():
@@ -215,4 +217,5 @@ live = rect((cf[0] - hs[0], cf[1] - hs[0], cf[4] - 16.1, cf[5] - 16.1))
 d = min(live.distance(Point(q)) for q in TOSINK) - 4.2
 check(d >= 8, f"the one-shot cutoff's live case to the nearest screw head: {d:.1f}, need 8")
 print("RESULT: " + ("PASS" if not fails else f"{fails} FAIL"))
-sys.exit(1 if fails else 0)
+if __name__ == "__main__":
+    sys.exit(1 if fails else 0)

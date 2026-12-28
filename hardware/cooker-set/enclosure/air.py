@@ -15,8 +15,11 @@ WIDE, LONG, GAP = 0.226, 0.290, 0.010                   # the board across and a
 LANE_W, LANE_L = 0.0262, 0.095                          # dam's face to the rail's; its length
 SLIT = 0.0006                                          # open over the rail and over the dam's lip, all along the lane
 LANE_HOLD = 0.88                                       # h over the lane's rear half against its mouth, after those leaks; lane_leak() works it out, layout.py checks
-SLOTS = 8e-4                                           # m2 open in the baffle to the board's top, fit gaps and the clamp bar's hole included; boxcheck.py measures the drawn one
-LOW_SLOTS = 9e-4                                       # m2 open in the baffle to the gap under the board
+SLOTS = 7.6e-4                                           # m2 open in the baffle to the board's top, fit gaps and the clamp bar's hole included; boxcheck.py measures the drawn one
+LOW_SLOTS = 9.0e-4                                     # m2 open in the baffle to the gap under the board
+VANE_LOSS = 2.0                                        # velocity heads lost in the vanes before the right fan, on the speed between them. A guess, 1.5 to 3; the sample print measures it (README.md, order of work)
+GAP_END = 2.1                                          # heads lost where the gap under the board ends: its ways out are narrower than the gap (_gap_flow; layout.py compares)
+LEFT_OPEN, REAR_DAM, DAM_LEAK = (210, 261), (100, 186), 0.04      # along the board, mm: where the gap's left edge has a grille before it; where a printed strip closes the rear edge, so that more goes past relay K1; what still gets over it
 ROOF = 0.050                                            # board to lining
 
 
@@ -83,7 +86,7 @@ def under(q):
     """Loss with the slots, h, speed, and what the gap itself takes from the lane's end on."""
     v, d = q / ((WIDE - LANE_W) * GAP), 2 * GAP
     f, h = tube(v, d, LONG)
-    gap = (f * (LONG - LANE_L) / d + 1.0) * RHO / 2 * v * v
+    gap = (f * (LONG - LANE_L) / d + GAP_END) * RHO / 2 * v * v
     return gap + f * LANE_L / d * RHO / 2 * v * v + dyn(q, 0.65 * LOW_SLOTS, 1.0), h, v, gap
 
 
@@ -91,7 +94,7 @@ GAPS = {}
 
 
 def gap_flow(q_under, q_lane, d=2.5):
-    """Speed in the gap under the board, on cells of d mm: x, y, speed. Friction and the turn out at the rear edge and at the left edge from x 204 on; walls: the lane's rail,
+    """Speed in the gap under the board, on cells of d mm: x, y, speed. Friction and the turn out at the rear edge beside its dam and at the left edge before the grille; walls: the lane's rail,
     the dam, the heatsink's corner. No inertia: a jet spreads at once here, so near the lane's end and at the strip's front corner this is a guess. The pattern hardly
     changes with the flow, so it is solved once and scaled."""
     global np
@@ -111,7 +114,7 @@ def _gap_flow(q_under, q_lane, d):
     ex, ey = on[:, :-1] & on[:, 1:], on[:-1] & on[1:] & wall
     vx, vy, src = np.full(ex.shape, 3.0), np.full(ey.shape, 3.0), np.zeros(on.shape)
     for m, q in (((x < d - 10) & (y > 25), q_under), ((x < d - 10) & (y > 0) & (y < 25), q_lane)): src[m] = q / m.sum()
-    edges = ((x > 290 - d).astype(int), ((y < d - 36.5) & (x > 204)).astype(int)); ways = edges[0] + edges[1]
+    edges = (np.where(x > 290 - d, np.where((y > REAR_DAM[0]) & (y < REAR_DAM[1]), DAM_LEAK, 1.0), 0.0), ((y < d - 36.5) & (x > LEFT_OPEN[0]) & (x < LEFT_OPEN[1])).astype(float)); ways = edges[0] + edges[1]
     out, D, dh = np.full(on.shape, 3.0), d * 1e-3, 2 * GAP
 
     def ease(v):                                       # speed per Pa/m
@@ -127,6 +130,7 @@ def _gap_flow(q_under, q_lane, d):
         out = np.where(ways > 0, np.sqrt(np.maximum(out * p / (RHO / 2 * np.maximum(out, 0.05)), 0)), 3.0)
     left = (p * go)[ways > 0].sum() - src.sum()
     assert abs(left) < 0.01 * src.sum(), "the gap's flow does not balance"
+    GAPS['pa'] = p[(x < d - 10) & (y > 25)].mean()      # Pa at the front, for 10.1 l/s
     a, b = np.zeros(on.shape), np.zeros(on.shape); a[:, :-1] += vx / 2; a[:, 1:] += vx / 2; b[:-1] += vy / 2; b[1:] += vy / 2
     return x, y, np.where(on, np.hypot(a, b), 0)
 
@@ -177,7 +181,7 @@ def right_fan(g, speed=SPEED, share=SHARE, openings=1.0):
         board = q["lane"] + q["under"] + q["over"]
         outside = dyn(board, g["A_OUT"] * openings, 1.0)     # the board's three ways share its outlet; taken off below
         total = board + q["coil"] + q["drains"]
-        lo, hi = (p, hi) if head(speed, total, share) - dyn(total, g["A_IN"] * openings, 1.5) - outside > p else (lo, p)
+        lo, hi = (p, hi) if head(speed, total, share) - dyn(total, g["A_IN"] * openings, VANE_LOSS) - outside > p else (lo, p)
     return p, q
 
 
@@ -199,7 +203,21 @@ SOLVED = [(41, 16, 55, 8, 8.0), (41, 15, 53, 8, 6.0), (41, 14, 51, 8, 3.9), (41,
           (45, 8, 35, 5, -25.8), (45, 8, 28, 5, -33.1)]
 
 
+FIT = []
+
+
 def spare(air, rest, lane_h, top):
-    """C to spare at the board, from the nearest solved case that asks for no more; 1 C lost per C of hotter air. None: nothing solved is that weak."""
-    ok = [m - (air - a) for a, r, l, o, m in SOLVED if rest >= r and lane_h >= l and top >= o]
-    return max(ok) if ok else None
+    """C to spare at the board: a least-squares fit through all solved cases in 1/h, taken worse by its largest error; 1 C lost per C of hotter air. h past the strongest solved
+    case counts as that case; past the weakest: None. (Until 2026-12-27 it was the nearest weaker case, in steps of 2 C and more.)"""
+    row = lambda r, l, o: [1, 1 / r, 1 / l, 1 / o]
+    of = lambda c, q: sum(u * v for u, v in zip(c, q))
+    if not FIT:                                        # normal equations by hand: KiCad's Python has no numpy
+        a, b = [row(*q[1:4]) for q in SOLVED], [q[4] + q[0] - 41 for q in SOLVED]
+        m = [[sum(r[i] * r[j] for r in a) for j in range(4)] + [sum(r[i] * y for r, y in zip(a, b))] for i in range(4)]
+        for i in range(4):
+            m[i] = [v / m[i][i] for v in m[i]]
+            m = [r if k == i else [u - r[i] * v for u, v in zip(r, m[i])] for k, r in enumerate(m)]
+        c = [r[4] for r in m]; FIT.extend((c, max(abs(of(c, q) - y) for q, y in zip(a, b))))
+    if rest < 8 or lane_h < 28 or top < 5:
+        return None
+    return of(FIT[0], row(min(rest, 16), min(lane_h, 55), min(top, 8))) - FIT[1] - (air - 41)

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="296.0mm" height="280.0mm" viewBox="13.0 8.0 296.0 280.0" font-family="Helvetica,Arial,sans-serif" font-size="5">
-<rect x="13.0" y="8.0" width="296.0" height="280.0" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="296.0mm" height="279.0mm" viewBox="13.0 8.0 296.0 279.0" font-family="Helvetica,Arial,sans-serif" font-size="5">
+<rect x="13.0" y="8.0" width="296.0" height="279.0" fill="#fff" stroke="#000" stroke-width="0.3"/>
 <polygon points="183.40,161.36 266.25,196.53 273.75,178.86 190.91,143.69" fill="none" stroke="#999" stroke-width="0.2"/>
 <polygon points="190.90,143.72 278.60,123.47 274.28,104.76 186.58,125.01" fill="none" stroke="#999" stroke-width="0.2"/>
 <polygon points="186.60,125.03 245.64,57.11 231.15,44.51 172.11,112.44" fill="none" stroke="#999" stroke-width="0.2"/>
@@ -133,5 +133,5 @@
 <circle cx="70.20" cy="230.80" r="1.7" fill="none" stroke="#357" stroke-width="0.3"/>
 <circle cx="249.80" cy="230.80" r="1.7" fill="none" stroke="#357" stroke-width="0.3"/>
 <circle cx="249.80" cy="51.20" r="1.7" fill="none" stroke="#357" stroke-width="0.3"/>
-<text x="18.0" y="16.0">Jet plate 296 x 280 x 3.2 G10, seen from above, front of the cooker at the left. Print at 100 %: check the outline. 112 holes of 2.6.</text>
-<text x="18.0" y="278.0">Red: 12 mm lead holes. Blue: 38.4 mm middle hole with three notches, 5 mm coil sensor hole, four 3.4 mm lug holes. Screw holes at the edge: cut/jet_plate.dxf.</text><text x="18.0" y="284.0">Seal lead and sensor holes with silicone. Grey: spokes; match them to the real former.</text></svg>
+<text x="18.0" y="16.0">Jet plate 296 x 279 x 3.2 G10, seen from above, front of the cooker at the left. Print at 100 %: check the outline. 112 holes of 2.6.</text>
+<text x="18.0" y="277.0">Red: 12 mm lead holes. Blue: 38.4 mm middle hole with three notches, 5 mm coil sensor hole, four 3.4 mm lug holes. Screw holes at the edge: cut/jet_plate.dxf.</text><text x="18.0" y="283.0">Seal lead and sensor holes with silicone. Grey: spokes; match them to the real former.</text></svg>

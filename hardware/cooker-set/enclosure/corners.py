@@ -3,7 +3,7 @@
 The fans run as the firmware runs them at full power: all out. (WARM matters only if air.SPEED is lowered again.)
 Two looks at the board: `board` is C to spare in the older stage 55 model with every part's heat; `copper` the hottest copper of s59 itself, without the transistors' leads.
 The ranges are guesses, wide on purpose; the shares are of these draws, not chances for a real cooker. Nothing here is measured.
-Run: ~/.local/share/temper/cadenv/bin/python -B corners.py > corners.txt   (needs scipy; about 30 s, six processes)"""
+Run: ~/.local/share/temper/cadenv/bin/python -B corners.py > corners.txt   (needs scipy; about 30 s, six processes, or as many as PROCS says)"""
 import json, math, os, re, sys
 import numpy as np
 import air, board as s59, sink
@@ -79,7 +79,7 @@ if __name__ == "__main__":
     rng = np.random.default_rng(7)
     draws = [{k: float(rng.triangular(*(lambda a: (a[0], min(max(v[2], a[0]), a[1]), a[1]))(sorted((v[1], v[3]))))) for k, v in RANGE.items()} for _ in range(400)]
     todo = [v for _, v in ROWS] + draws
-    with multiprocessing.Pool(6) as p:
+    with multiprocessing.Pool(int(os.environ.get("PROCS", 6))) as p:
         flat = p.map(one, [(n, v) for n in JOBS for v in todo], chunksize=10)
     all_ = {n: flat[i * len(todo):(i + 1) * len(todo)] for i, n in enumerate(JOBS)}
     print("28 A in the coil without end. ! is past the limit. Board: C to spare at its tightest spot\n")

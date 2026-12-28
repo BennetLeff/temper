@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461399.467939815
+2461402.843171296
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461399.467939815
+2461402.843171296
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{DA0827EA-ECD6-4D1B-B2C7-72E821E9AB18}
+{307FA89A-93BE-46E4-B399-779FBC893E57}
   9
 $VERSIONGUID
   2
-{EF95ECBD-B922-4CB3-952F-5F0E665BB0A8}
+{03EE20AF-FD59-4A59-A165-03EF8A293015}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -2093,11 +2093,11 @@ AcDbPolyline
  10
 299.0
  20
--288.0
+-287.0
  10
 33.0
  20
--288.0
+-287.0
  10
 33.0
  20
@@ -2157,17 +2157,17 @@ AcDbText
  10
 33.0
  20
--300.0
+-299.0
  30
 0.0
  40
 5.0
   1
-Seat strip, right: 266.0 x 20.0, G10 3.2 mm. 1 off. mm. Seen from above, front at the left. For quotation.
+Seat strip, right: 266.0 x 19.0, G10 3.2 mm. 1 off. mm. Seen from above, front at the left. For quotation.
  11
 33.0
  21
--300.0
+-299.0
  31
 0.0
 100
@@ -2187,7 +2187,7 @@ AcDbText
  10
 33.0
  20
--308.0
+-307.0
  30
 0.0
  40
@@ -2197,7 +2197,7 @@ AcDbText
  11
 33.0
  21
--308.0
+-307.0
  31
 0.0
 100
@@ -3205,7 +3205,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T17:13:50.835503+00:00
+1.4.5 @ 2026-12-28T02:14:10.665015+00:00
   0
 DICTIONARYVAR
   5
@@ -3217,7 +3217,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-24T17:13:50.836300+00:00
+1.4.5 @ 2026-12-28T02:14:10.665589+00:00
   0
 ENDSEC
   0

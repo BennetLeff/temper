@@ -20,13 +20,17 @@ DECK_SCREWS = [(-73.5, -62.5), (-73.5, 16.5), (-73.5, 199), (-73.5, 284.5), (130
 # nylon M4 up through the base into brass inserts in the walls' feet
 WALL_FEET = [(-73.5, -62.5), (-73.5, 19), (-73.5, 205), (-73.5, 284.5), (306.5, -62.5), (306.5, 77), (306.5, 201.4), (55, -62.5), (205, -62.5), (205, 285), (-40, 285)]
 # M3 up through the base: (x, y, which part)
-FLOOR = [(-24, 94, "duct"), (-24, 183, "duct"), (-24, 45, "duct"), (-5, 31, "lane"), (91, 31, "lane"), (-15.5, 40.5, "baffle"), (-15.5, 198.9, "baffle"), (56, -9, "dam"), (120, -8, "dam"), (165, -44, "dam"),
+FLOOR = [(-24, 94, "duct"), (-24, 183, "duct"), (-24, 45, "duct"), (-5, 31, "lane"), (91, 31, "lane"), (-15.5, 40.5, "baffle"), (-15.5, 198.9, "baffle"), (56, -9, "dam"), (120, -8, "dam"), (165, -44, "dam"), (296, 118, "rear dam"), (296, 168, "rear dam"),
          (-18, 245, "cradle"), (75, 245, "cradle"), (170, 245, "cradle"), (215, 209, "cradle")]
 RAIL_Y = 25.0                                       # the lane rail under the board; the dam's face is at -2.0
 # Drains, one printed pipe each, from flush with the shield to under the base: two at the front, in the 17 mm between the boards, and one at the right rear. Any one may be blocked (spill.py).
 DRAINS = [(37, 197.5), (78, 197.5), (240, 266)]
 PIPE = dict(bore=(24.0, 8.0), wall=1.3, flange=(36.0, 18.0), rim=1.2, edge=0.6, nozzle=F["NOZZLE"], end=-6.2, taper=12.0, notch=(3.0, 2.4))     # ovals, along x by y. The flange lies in the shield's hole, on the lining; its face falls from flush at the rim to rim - edge lower at the bore.
 assert len(DRAINS) == F["N_DRAINS"]                 # The nozzle at the bottom is the narrowest place: it has the whole pipe's head for water, and lets little of the coil's air out. notch: two cuts through its rim under the base, wide and high, so that a mat pressed flat against it does not close it; a wet cloth still does
+# Foam all round under the deck's edge since 2026-12-27: closed-cell silicone foam, McMaster 8785K161, 1/8 in +-0.020, 3 psi at 25 %, ASTM D1056 2D1 (2 to 5 psi), sticky on one side (its page, read that day; a 10 psi foam lifts the deck between its screws, deck_load.py foam), cut into strips. It sits in a step milled into the deck's underside, so that the deck still stands on the walls and no height changes.
+# to: how far in from the box's outside; slim: the same where the rail does not lap (NO_LAP) and the wall's top has its full 4.7; deep: the step, and so the squeezed thickness; free, tol: the foam as bought; psi at 25 %, usual and most
+SEAL = dict(to=4.6, slim=3.7, deep=2.1, free=3.18, tol=0.51, psi=(3.0, 5.0))
+LEDGE = 2.0                                         # the walls' top is this much wider to the inside where the rail laps over it: foam on 2.25 of it and the deck on 2.1, 1.35 with print and gluing 0.75 off (it was 1.35 and 1.0)
 FEET = F["FEET"]
 SKIRT = [(15.7, 20.2), (15.7, 285.6), (290, 285.6), (303.8, 272), (303.8, 92), (292.8, 84), (292.8, 20.2), (15.7, 20.2)]        # middle line of the wall on the shield that keeps spilled water over the drains
 
@@ -43,7 +47,8 @@ def in_skirt(q, m=0.0):
 
 
 SKIN, LAP_Z, LAP_WALL = 1.6, 2.2, W / 2             # the rail hangs over the deck's edge: its thickness, how far it covers the wall's top, how deep the wall is cut back for it
-NO_LAP = {"left": (136, 257), "rear": (-73.5, 194)}     # over the coil's outlets and the mains inlet the rail covers only the deck's edge and ends at the wall's top: 3.6 over the inlet's flange, so that sealant there does not glue the top on
+NO_LAP = {"left": (136, 257), "rear": (-67.5, 194)}     # over the coil's outlets and the mains inlet the rail covers only the deck's edge and ends at the wall's top: 3.6 over the inlet's flange, so that sealant there does not glue the top on
+SLIM = {"left": NO_LAP["left"], "rear": (Y0 + 3.0, NO_LAP["rear"][1])}     # where the foam is narrower and the walls have no ledge
 DECK_EDGE = SKIN + 0.1                              # the deck is this much smaller than the box all round
 # the hole in the jet plate's middle: the sprung sensor C1 drops through it, three lugs through the notches, and locks with a 60 degree turn.
 # Until then sensor_dish stands on its rim. Angles in layout.py's frame, x toward the rear; EYE_TURN is C1's own 0 degrees, so that its cable leaves to the front.
@@ -53,7 +58,7 @@ WIRE_GAP = (168.0, 184.0, 4.5)                      # beside the coil's air inle
 MICA_HOLE = 34.0                                   # C1's bead holder reaches 16.1 from the axis
 # jet plate up to the seat strips and the deck, nylon M4, through 8.2 spacer bars
 HANG = [(18, 25), (18, 141), (18, 262), (303, 25), (303, 141), (303, 205), (303, 262), (90, 279), (215, 279)]
-STRIPS = {"front": (AX - SI - SW, AX - SI, 14, 288), "right": (AX - SI, 299, AY + SI, AY + SI + SW),
+STRIPS = {"front": (AX - SI - SW, AX - SI, 14, 287), "right": (AX - SI, 299, AY + SI, AY + SI + SW - 1),
           "rear": (AX + SI, AX + SI + SW, 8, AY + SI), "left": (AX - SI - SW, AX + SI, AY - SI - SW, AY - SI)}
 BLOCK_R = 18.0                                               # round G10 block, two slots, over each brass post; a silicone pad under it, a printed fence round it
 
@@ -85,13 +90,14 @@ MAGNET_Z = DIE + 5.0                                         # knob.h was worked
 TAB_SCREWS = [(-46, 199.5), (-46, 276.5)]
 # The rail round the deck. Everything that needs its height (box.py, spill.py, wet.py) asks rail_top(). Sides: front and rear run along y, left and right along x.
 RAIL, RAIL_T = F["RAIL"], {"front": 5.5, "rear": 5.5, "left": 5.5, "right": 3.0}       # height; thickness
-OVERFLOW = {"left": [(-52, 30), (50, 112)], "right": [(-50, 44), (86, 184), (192, 290)], "rear": [(204, 286)]}      # no rail there, down to the deck: all over plain wall, none at the front, where the cook stands
+OVERFLOW = {"left": [(-52, 30), (50, 112), (270, 300)], "right": [(-50, 44), (86, 184), (192, 290)], "rear": [(204, 286)]}      # no rail there, down to the deck: all over plain wall, none at the front, where the cook stands
 RAIL_JOINT, RAIL_LAP = {"front": 160.0, "rear": 197.0, "left": 40.0, "right": 78.0}, 8.0                              # where the four pieces meet, a half-lap this long: over plain wall, not in an overflow
-DEEP = {"left": [(-52, 112)], "right": [(-50, 44), (86, 290)], "rear": [(204, 286)]}      # where it does so: not over the 15 V jack at 60, or the hem would lead water there
+DEEP = {"left": [(-52, 112), (270, 300)], "right": [(-50, 44), (86, 290)], "rear": [(204, 286)]}      # where it does so: not over the 15 V jack at 60, or the hem would lead water there
 DEEP_HEM, DRIP = 5.0, 2.5                                     # beside the overflows the rail hangs this far over the wall, and the wall below it slopes out, this wide open at its face, so that water drips off
-GUTTER = dict(y=(-64.0, -2.0), inner=1.7, wide=2.7, lip=5.5, fall=2.6)    # in the rail's top over the mains inlet: what comes over the inner wall there runs to the rear left corner
-
-DRIP_EDGE = dict(y=(-69.0, -4.0), z=(100.4, 103.9), thick=1.4, out=3.0, lip=(1.0, 2.5))    # a sloping channel on that rail's outside, over the inlet and as far out as its flange, its floor's height at both ends, its lip's width and height: what gets past the gutter runs along it and drops 5.6 beside the flange
+# One trough over the mains inlet since 2026-12-27, in place of a 2.7 gutter in the rail and a 2.5 deep channel outside it; spill.py works out what it carries. What comes over the rail's inner wall falls into it, runs to the rear left corner and drops beside the inlet's flange.
+# y: its left end, open, and its right end, closed; corner: from here to the left its shelf is open round the box's corner; inner: the rail's inner wall; out: as far as the inlet's flange; lip: the outer wall's thickness and its top over the deck; shelf: over the deck's edge, height at its two sides over the deck;
+# z: the deep part's floor at both ends, outside the box's wall; thick: under it; apron: from, to beyond the wall and its lower edge, before the seam's mouth
+TROUGH = dict(y=(-69.0, -4.0), corner=-64.0, inner=1.7, out=3.0, lip=(1.2, 6.4), shelf=(1.4, 0.8), z=(100.4, 103.9), thick=1.4, apron=(0.5, 1.7, 96.9))
 
 
 def rail_top(side, s):

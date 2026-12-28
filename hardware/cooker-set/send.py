@@ -95,15 +95,15 @@ folder("2-printed-parts-mjf", "Ready to upload for a price; print one wall first
 | Finish | dyed black, bead-blasted |
 | Largest part | the front wall, 367 mm: needs a 380 x 284 x 380 printer, and JLC3DP states 370 x 276 x 360 for what fits one |
 | Tolerance | plus or minus 0.3 mm, or 0.4 % on long parts |
-| Thinnest | louvre slats 1.0 mm, held every 46 mm or less; two duct edges 1.0 mm |
+| Thinnest | louvre slats 1.0 mm, held every 46 mm or less; **21 upright vanes in the front wall's right grille, 1.0 mm, 6.6 deep, tied every 5.4 mm by slats of 1.0;** two duct edges 1.0 mm |
 
-- **The walls are long and may bow.** Order `wall_front` alone first, lay it on glass, and accept 1 mm. Glued into a ring with the base and deck screwed on, a small bow pulls straight.
-- **`drain_pipe_1` to `3` must hold water** (printed nylon can weep). We coat them inside and test each one full of water; no flaw may go through their 1.3 mm wall. The hole at the narrow end is 6 mm and must be open. **They and eleven other prints changed again late on 2026-12-26, and the two `post_fence` are new:** use only these files.
+- **The walls are long and may bow.** **Order `vane_sample` and `louvre_sample` alone first:** they are sprayed, and the first is blown through, before the front wall is ordered (`../../enclosure/README.md`, build order 1). Then `wall_front` alone, lay it on glass, and accept 1 mm. Glued into a ring with the base and deck screwed on, a small bow pulls straight.
+- **`drain_pipe_1` to `3` must hold water** (printed nylon can weep). We coat them inside and test each one full of water; no flaw may go through their 1.3 mm wall. The hole at the narrow end is 6 mm and must be open. They changed late on 2026-12-26. **All four walls, `baffle`, `coil_duct` and `rail_left_rear` changed on 2026-12-27, and `rear_dam` is new:** use only these files.
 - **`rail_*`: four pieces that meet in half-laps** with 0.1 mm to spare; keep the laps free of powder.
-- **Check on that first wall:** the slots are open (a 2.5 mm rod passes, a 3.5 mm one does not) and the insert holes are 5.6 mm.
+- **Check on that first wall:** the slots are open (a 2.5 mm rod passes, a 3.5 mm one does not; between the vanes, turned 32 degrees, a 2.5 mm one passes too), no powder is left between vanes and dam, and the insert holes are 5.6 mm.
 - The checks for thin walls and gaps were general printing rules, not this shop's own.
 - Brass inserts go in afterwards with a soldering iron.
-""", "Please quote the attached parts in MJF PA12, dyed black, one of each and four of \"prop\". Please also quote PA 12 FR or another flame-retardant grade, with its UL 94 rating by thickness. Please say if wall_front (367 mm) or any 1.0 mm slat is a problem for you.", ("E15",),
+""", "Please quote the attached parts in MJF PA12, dyed black, one of each and four of \"prop\". Please also quote PA 12 FR or another flame-retardant grade, with its UL 94 rating by thickness. Please say if wall_front (367 mm) or any 1.0 mm slat or vane is a problem for you.", ("E15",),
        ("printed-parts.zip", [(f"{E}step/{n}.step", n + ".step") for n in prints]))
 
 # ------------------------------------------------ laminate
@@ -116,12 +116,13 @@ folder("3-laminate-g10-g11", "Ready to ask for a price. Release the deck and sea
 - Drawings are 1:1 in millimetres, seen from above. Layer CUT is cut; NOTE is not. In `deck.dxf` the POCKET layers are milled to the depth in their name and the TAP layers are blind holes; the STEP file governs.
 - `jet_plate`: 112 holes of **2.6 mm**. They must be round and clean, or the coil runs hotter. **All of them moved late on 2026-12-26;** an older copy has 111, one of them over a live post.
 - `deck` is 364.0 x 396.0 mm, smaller than the box: the printed rail covers its edge. **The pocket over the buttons is given by what is left under it: 5.75 mm, plus or minus 0.1,** not by its depth, because the sheet's own thickness varies more.
+- `deck`, new on 2026-12-27: **a step all round the edge of its underside, 2.9 mm wide, 2.0 along two stretches, and 2.1 +-0.15 mm deep,** outside the line on the layer STEP_BELOW. A foam strip lies in it.
 - `deck`: the pocket over the knob's sensor leaves 2.0 mm. Keep that within 0.1 mm.
 - `post_block` is round now, 36 x 6.35 mm, and `cover` has round openings and one corner cut out: do not use older copies.
 - `base` has three oval holes for the drain pipes in place of the round ones of before 2026-12-26.
 - **Ask for the material's data sheet:** the deck and former need 155 °C or more in continuous use. One listing of G-11 said 140.
 - Outline tolerance 0.2 mm. Seal the deck's cut edges with epoxy.
-- **Hold back `deck` and the four `seat` strips** until the glass is here: 0.5 mm of glass size moves the opening.
+- **Hold back `deck` and the four `seat` strips** until the glass is here: 0.5 mm of glass size moves the opening. **Hold `deck` back also until the four printed walls are glued and gauged** (`../../enclosure/README.md`, build order 2): its step must meet their tops.
 """, "Please quote the attached parts in NEMA G10/FR4 (base, jet_plate, seat strips, covers, post_block) and G11 or FR5 (deck 6.35 mm, former 10 mm), quantities as listed. Please send the data sheet of the G11 or FR5 you would use, with its continuous temperature and UL listing. The deck has a pocket that leaves 2.0 +0/-0.1 mm and blind tapped holes. Tell us if you prefer other sheet thicknesses.", tuple(i for i in ("E03", "E06", "E18", "B04") if i in P),
        ("laminate-parts.zip", [(f"{E}cut/{n}.dxf", n + ".dxf") for n, _, _ in lam] + [(E + "cut/deck.dxf", "deck.dxf"), (E + "step/deck.step", "deck.step"), ("coil/step/former_g11.step", "former_g11.step")]))
 
@@ -239,7 +240,7 @@ Sending these out for a price is safe. **Mains is not:** a qualified person must
 1. Glass, and the jig for the practice coil.
 2. Prices for folders 1 to 5. Then one decision on the total.
 3. Controller, panel, knob tab, one printed wall. Then the power board.
-4. Measure glass, J2's height and the first wall. Release the deck, seat strips, posts and the other prints.
+4. The samples of vanes and louvres, then the first wall. Measure both, the glass and J2's height. Release the other prints, seat strips and posts. **The deck last, when the walls are glued and gauged.**
 
 ## What only a real build or a qualified person can settle
 

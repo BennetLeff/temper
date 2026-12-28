@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461401.4557175925
+2461402.843171296
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461401.4557175925
+2461402.843171296
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{31CC798F-6F63-4019-A9A8-2C7421E64F67}
+{1A1CEC63-9592-4B8D-B21C-F235BEB6C84D}
   9
 $VERSIONGUID
   2
-{CFFAEA77-08E0-4E7D-BA04-4162D762BF15}
+{0F03B964-3DEF-4D3C-9994-54EE365FBFE1}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -2093,43 +2093,43 @@ AcDbPolyline
  10
 12.0
  20
--287.9264
+-286.9264
  10
 12.0005
  20
--287.9581
+-286.9581
  10
 12.0031
  20
--287.9969
+-286.9969
  10
 12.042
  20
--287.9995
+-286.9995
  10
 12.0735
  20
--288.0
+-287.0
  10
 299.4264
  20
--288.0
+-287.0
  10
 299.4581
  20
--287.9995
+-286.9995
  10
 299.4969
  20
--287.9969
+-286.9969
  10
 299.4995
  20
--287.958
+-286.958
  10
 299.5
  20
--287.9265
+-286.9265
  10
 299.5
  20
@@ -4485,17 +4485,17 @@ AcDbText
  10
 12.0
  20
--300.0
+-299.0
  30
 0.0
  40
 5.0
   1
-Shield: 294.0 x 293.0, aluminium 5052 1.5 mm, deburred both sides. 1 off. mm. Seen from above, front at the left. For quotation.
+Shield: 294.0 x 292.0, aluminium 5052 1.5 mm, deburred both sides. 1 off. mm. Seen from above, front at the left. For quotation.
  11
 12.0
  21
--300.0
+-299.0
  31
 0.0
 100
@@ -4515,7 +4515,7 @@ AcDbText
  10
 12.0
  20
--308.0
+-307.0
  30
 0.0
  40
@@ -4525,7 +4525,7 @@ AcDbText
  11
 12.0
  21
--308.0
+-307.0
  31
 0.0
 100
@@ -4545,7 +4545,7 @@ AcDbText
  10
 12.0
  20
--316.0
+-315.0
  30
 0.0
  40
@@ -4555,7 +4555,7 @@ AcDbText
  11
 12.0
  21
--316.0
+-315.0
  31
 0.0
 100
@@ -4575,7 +4575,7 @@ AcDbText
  10
 12.0
  20
--324.0
+-323.0
  30
 0.0
  40
@@ -4585,7 +4585,7 @@ AcDbText
  11
 12.0
  21
--324.0
+-323.0
  31
 0.0
 100
@@ -5593,7 +5593,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-26T16:56:14.134190+00:00
+1.4.5 @ 2026-12-28T02:14:10.562369+00:00
   0
 DICTIONARYVAR
   5
@@ -5605,7 +5605,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-26T16:56:14.136528+00:00
+1.4.5 @ 2026-12-28T02:14:10.564752+00:00
   0
 ENDSEC
   0

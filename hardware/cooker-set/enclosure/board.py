@@ -115,6 +115,10 @@ if __name__ == "__main__":
     row("k10", "15 and 28 A, K1's contact 10 mohm", 40, q, mohm=10.0)
     row("strip", "15 and 28 A, half the solved speed at K1", 40, q, strip=0.5)
     row("strip8", "the same with K1's contact 8 mohm", 40, q, strip=0.5, mohm=8.0)
+    keep = air.VANE_LOSS
+    for air.VANE_LOSS in (1, 2, 3, 4, 5):
+        print(f"loss {air.VANE_LOSS}: K1 {peak(40, fans(air.SPEED), mohm=10.0):.1f} C with its contact at 10 mohm if the vanes before the fan lose {air.VANE_LOSS} heads ({keep} taken)")
+    air.VANE_LOSS = keep
     law = lambda a: 0.35 + 0.65 * (a / 28) ** 2                      # box_fans.c; the wall's share taken as the same
     KNOWN = 0.8                                                      # box_fans.h BOX_FAN_STOPPED: slower than this share of the order ends heating
     for a in (0, 12, 16, 20, 24, 28):
@@ -122,6 +126,7 @@ if __name__ == "__main__":
         for name, room, share, st in (("35 C kitchen", 40, 1, 1), ("40 C, fans at 80 % of that", 45, KNOWN, 1), ("35 C, half the speed at K1", 40, 1, 0.5)):
             row(f"a{a}_{room}_{st}", f"{a} A, fans at {100 * law(a):.0f} %, {name}", room, fans(law(a) * share), wall=wall, coil=a, strip=st)
     print("The heat of the transistors' and the bridge's leads is not in this model; ../heat-1800/lane.txt has it, on the older stage 55 board. Both must pass.")
+    print(f"gap = {air.GAPS['pa'] * ((q['under'] + q['lane']) / 0.0101) ** 2:.1f}")
     for k in ("peak", "stress", "shut", "hot", "worn", "k10", "strip"):
         print(f"{k} = {K[k]:.1f}")
     print(f"idle = {max(v for k, v in K.items() if re.match('a0.*_1$', k)):.1f}")

@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461401.4557175925
+2461402.843171296
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461401.4557175925
+2461402.843171296
   9
 $TDUUPDATE
  40
@@ -549,7 +549,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-83
+85
   9
 $SURFTAB1
  70
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{9396BC46-52D9-4FEB-94A8-790F950C0177}
+{073B6914-0628-4944-8F35-3CD1A9A3C9CA}
   9
 $VERSIONGUID
   2
-{752F032D-899F-4209-9BFF-EF4FFCDB3FFB}
+{E0939525-561F-4DF5-A310-9465EBB5FBCC}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1749,7 +1749,7 @@ ACAD
   0
 APPID
   5
-80
+82
 330
 3
 100
@@ -1763,7 +1763,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-81
+83
 330
 3
 100
@@ -7775,9 +7775,9 @@ CUT
 100
 AcDbCircle
  10
--18.0
+296.0
  20
--245.0
+-118.0
  30
 0.0
  40
@@ -7795,9 +7795,9 @@ CUT
 100
 AcDbCircle
  10
-75.0
+296.0
  20
--245.0
+-168.0
  30
 0.0
  40
@@ -7815,7 +7815,7 @@ CUT
 100
 AcDbCircle
  10
-170.0
+-18.0
  20
 -245.0
  30
@@ -7835,6 +7835,46 @@ CUT
 100
 AcDbCircle
  10
+75.0
+ 20
+-245.0
+ 30
+0.0
+ 40
+1.7
+  0
+CIRCLE
+  5
+79
+330
+17
+100
+AcDbEntity
+  8
+CUT
+100
+AcDbCircle
+ 10
+170.0
+ 20
+-245.0
+ 30
+0.0
+ 40
+1.7
+  0
+CIRCLE
+  5
+7A
+330
+17
+100
+AcDbEntity
+  8
+CUT
+100
+AcDbCircle
+ 10
 215.0
  20
 -209.0
@@ -7845,7 +7885,7 @@ AcDbCircle
   0
 TEXT
   5
-79
+7B
 330
 17
 100
@@ -7875,7 +7915,7 @@ AcDbText
   0
 TEXT
   5
-7A
+7C
 330
 17
 100
@@ -7905,7 +7945,7 @@ AcDbText
   0
 TEXT
   5
-7B
+7D
 330
 17
 100
@@ -7935,7 +7975,7 @@ AcDbText
   0
 TEXT
   5
-7C
+7E
 330
 17
 100
@@ -7965,7 +8005,7 @@ AcDbText
   0
 TEXT
   5
-7D
+7F
 330
 17
 100
@@ -7995,7 +8035,7 @@ AcDbText
   0
 TEXT
   5
-7E
+80
 330
 17
 100
@@ -8025,7 +8065,7 @@ AcDbText
   0
 TEXT
   5
-7F
+81
 330
 17
 100
@@ -8043,7 +8083,7 @@ AcDbText
  40
 5.0
   1
-14 of 3.4 mm: printed parts on the floor
+16 of 3.4 mm: printed parts on the floor
  11
 -82.7
  21
@@ -9043,7 +9083,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-82
+84
   0
 DICTIONARYVAR
   5
@@ -9055,11 +9095,11 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-26T16:56:14.176323+00:00
+1.4.5 @ 2026-12-28T02:14:10.609752+00:00
   0
 DICTIONARYVAR
   5
-82
+84
 330
 2D
 100
@@ -9067,7 +9107,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-26T16:56:14.180891+00:00
+1.4.5 @ 2026-12-28T02:14:10.614752+00:00
   0
 ENDSEC
   0

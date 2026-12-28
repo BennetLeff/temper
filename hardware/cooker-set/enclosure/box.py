@@ -9,7 +9,7 @@ import json, math, os, sys
 sys.dont_write_bytecode = True
 import build123d as bd
 import ezdxf
-import dims as D
+import air, dims as D
 import machined
 from dims import F, AX, AY, X0, X1, Y0, Y1, W, OUT, DZ, DT, TOP, PLATE
 
@@ -125,6 +125,30 @@ def grille(side, a0, a1, z0, z1, low=0.0):
     return [q for q in body.solids()] + posts, box
 
 
+def vanes():
+    """Before the right fan, in place of louvres: upright vanes from the wall's face to 1.9 behind it, each half leaning away from the fan's middle. Nothing flies straight in, and the air, drawn in toward the middle, has to turn back between them, so that drops in it hit them (drops.py). The water runs down them, across the air, to a floor that falls to the outside.
+    A dam behind the floor stops the air there, which would push the water in. Ties: a few slats across, sloping out, which stiffen the vanes and shed the water on the way."""
+    a0, a1, z0, z1 = VENTS["front"][0]
+    v = F["VANES"]
+    x0, x1 = X0 - W, X0 - W + v["deep"]
+    (o0, o1), (i0, i1), n, (dz, dt), (step, tt) = (v[k] for k in ("out", "in", "n", "dam", "ties"))
+    p, h, mid = (o1 - o0) / n, v["thick"] / 2 / math.cos(math.radians(v["turn"])), (i0 + i1) / 2
+    fl = lambda x: z0 + SLAT / 2 / math.cos(math.radians(TILT)) + (x - X0 + W / 2) * math.tan(math.radians(TILT))      # the floor, as a louvre's lowest slat
+    out = [prism_x(a0 - 0.01, a1 + 0.01, [(x0 + 0.01, z0 - 0.5), (x1, z0 - 1.5), (x1, fl(x1)), (x0 + 0.01, max(fl(x0), z0 + 0.01))]),
+           B(x1 - dt, x1, a0 - 1.2, a1 + 1.2, z0 - 1.5, dz)] + [B(X0 - 0.05, x1, a, b, z0 - 1.5, dz) for a, b in ((a0 - 1.2, a0), (a1, a1 + 1.2))]
+    for k in range(n // 2 + 1):
+        for s in (-1, 1):
+            u, w = mid + s * ((o1 - o0) / 2 - k * p), mid + s * ((i1 - i0) / 2 - k * p)
+            q = prism([(x0, u - h), (x0, u + h), (x1, w + h), (x1, w - h)], z0 - 0.2, z1 + 0.2)
+            out.append(q)
+    out += [prism([(x0, a), (x0, u), (x1, w), (x1, a)], z0 - 0.2, z1 + 0.2) for a, u, w in ((a0 - 0.15, o0, i0), (a1 + 0.15, o1, i1))]      # beside the end vanes: solid
+    out.append(prism([(x0 + 1, mid - h), (x1, mid - (i1 - i0 - o1 + o0) / 2), (x1, mid + (i1 - i0 - o1 + o0) / 2), (x0 + 1, mid + h)], z0 - 0.2, z1 + 0.2))      # and between the middle two
+    for k in range(1, int((z1 - z0) / step) + 1):
+        out.append(prism_x(a0 - 0.2, a1 + 0.2, [(x, z0 + k * step + (x - X0 + W / 2) * math.tan(math.radians(TILT)) + e * tt / 2 / math.cos(math.radians(TILT))) for x, e in ((x0, -1), (X0, -1), (X0, 1), (x0, 1))]))
+    keep = B(x0, X0, a0 - 0.2, a1 + 0.2, z0 - 0.2, z1 + 0.2) + B(X0 - 0.05, x1, a0 - 1.2, a1 + 1.2, z0 - 1.5, z1 + 0.2)
+    return [q for s in out for q in (s & keep).solids()], B(X0 - W, X0, a0, a1, z0, z1)
+
+
 def openness(a0, a1, z0, z1):
     n = max(1, round((a1 - a0) / STEP))
     return SLOT / PITCH * (1 - (n - 1) * POST / (a1 - a0)) * 1.0
@@ -156,6 +180,17 @@ def ring(a, b, z0, z1):
 def no_lap():
     a, b = D.NO_LAP["left"], D.NO_LAP["rear"]
     return bd.Compound([B(*a, OUT[2] - 1, Y0, DZ - 9, DZ), B(X1, OUT[1] + 1, *b, DZ - 9, DZ)])
+
+
+def seal_ring(a, z0, z1):
+    """From a inside the box's outline to the inner edge of the foam under the deck: narrower where the wall's top has its full thickness and no ledge."""
+    s = D.SEAL
+    return ring(a, s["to"], z0, z1) - (ring(s["slim"], s["to"] + 1, z0 - 1, z1 + 1) & slim_zone(z0 - 1, z1 + 1))
+
+
+def slim_zone(z0, z1):
+    a, b = D.SLIM["left"], D.SLIM["rear"]
+    return bd.Compound([B(*a, OUT[2] - 1, Y0 + 9, z0, z1), B(X1 - 9, OUT[1] + 1, *b, z0, z1)])
 
 
 def beside_overflow(more, z0, z1):
@@ -196,10 +231,18 @@ def walls():
     lap = ring(0, D.LAP_WALL, DZ - D.LAP_Z - 0.2, DZ + 1) - no_lap()        # the rail hangs over the deck's edge into this
     for side, vents in VENTS.items():
         for v in vents:
-            body, box = grille(side, *v, low=0.4 if v[2] == COIL_OUT[0] else 0.0)
+            body, box = vanes() if side == "front" and v is VENTS["front"][0] else grille(side, *v, low=0.4 if v[2] == COIL_OUT[0] else 0.0)
             cuts[side].append(box); adds[side] += body
     where = lambda x, y: "front" if x < JOIN else "rear" if x > rear_at else "left" if y < 100 else "right"
     deep = ring(0, D.LAP_WALL, DZ - D.DEEP_HEM - 0.2, DZ + 1) & beside_overflow(4.3, DZ - 12, DZ + 1)
+    # the wall's top is wider to the inside, so that the foam and beside it the deck lie on it; not over the coil's outlets, whose earthed strips lift past it. 45 degrees under it, but 1.2 thick where a grille comes close
+    t = D.LEDGE
+    ledge = fuse([ring(W - 0.05, W + t * (1 - j / 6), DZ - 1.2 - t * (j + 1) / 6, DZ - 1.2 - t * j / 6 + 0.01) for j in range(6)] + [ring(W - 0.05, W + t, DZ - 1.2, DZ)])
+    q = R - W                                       # rear left: the walls' inside is square, only 3.3 thick across the corner, and no screw's block fills it as in the other three
+    ledge = (ledge + (B(X1 - q, X1 + 0.05, Y0 - 0.05, Y0 + q, DZ - 1.2 - t, DZ) - C(X1 - q, Y0 + q, DZ - 9, DZ + 1, q - 0.02))) - slim_zone(DZ - 9, DZ + 1)
+    a, b = JOIN + LAP, rear_at - LAP                # the front and rear walls carry it as far as their laps go
+    adds["front"].append(ledge & B(x0, a, y0, y1, DZ - 9, DZ)); adds["rear"].append(ledge & B(b, x1, y0, y1, DZ - 9, DZ))
+    adds["left"].append(ledge & B(a + 0.2, b - 0.2, y0, 100, DZ - 9, DZ)); adds["right"].append(ledge & B(a + 0.2, b - 0.2, 100, y1, DZ - 9, DZ))
     late = {k: [lap, deep] + drips() for k in pieces}
     for x, y in D.DECK_SCREWS:
         s = where(x, y)
@@ -223,7 +266,7 @@ def walls():
         adds[s].append(B(*bx, 0, h) & block); late[s].append(insert(x, y, 0, True))
     # ledge that carries the tray's right edge; a fin between the heatsink's outlet and the board's
     for a, b in ((-24, 48), (72, 200)):              # it leaves room for the jack
-        adds["right"].append(prism_y(a, b, [(Y1 + 0.5, 54), (Y1 + 0.5, 62), (285, 62), (285, 60)]))
+        adds["right"].append(prism_y(a, b, [(Y1 + 0.5, 54), (Y1 + 0.5, 62), (283.4, 62), (283.4, 59.6)]))
     adds["left"].append(B(204, 206, Y0 - W + 0.01, -38.5, 0, 82))
     iy, iz = D.INLET_YZ
     cuts["rear"] += [bd.Pos(iy, X1 + W / 2, iz) * bd.Rot(90, 0, 0) * bd.extrude(bd.RectangleRounded(32.5, 24.5, 3), W, both=True)]
@@ -251,6 +294,7 @@ def deck():
     s -= B(x0, x1, y0, y1, DZ - 1, TOP - D.WEB)
     x0, x1, y0, y1 = D.BUTTON_PAD
     s -= B(x0, x1, y0, y1, TOP - D.PAD_DEEP, TOP + 1)
+    s -= seal_ring(0, DZ - 1, DZ + D.SEAL["deep"])                 # the step for the foam
     for x, y in D.DECK_SCREWS:
         s -= C(x, y, TOP - 2.4, TOP + 0.01, 2.25, 4.6)
     for x, y in D.HANG:
@@ -270,20 +314,20 @@ def rail(right, rear):
     s = outer - inner
     s = s - bd.Compound([C(*q, TOP - 1, TOP + 9, 5.0) for q in D.DECK_SCREWS])      # scallops: the screws come out with the rail on
     s = s - bd.Compound([B(a, b, y0 - 1, y0 + t + 1, TOP, TOP + 9) for a, b in D.OVERFLOW["left"]] + [B(a, b, y1 - tr - 1, y1 + 1, TOP, TOP + 9) for a, b in D.OVERFLOW["right"]] + [B(x1 - t - 1, x1 + 1, a, b, TOP, TOP + 9) for a, b in D.OVERFLOW["rear"]])
-    if rear and not right:
-        g = D.GUTTER
-        (a, b), xa, xb = g["y"], x1 - t + g["inner"], x1 - t + g["inner"] + g["wide"]
-        s -= bd.extrude(bd.make_face(bd.Polyline((a - 1, xa, TOP + 0.8), (b, xa, TOP + 0.8 + g["fall"]), (b, xa, TOP + 9), (a - 1, xa, TOP + 9), close=True)), xb - xa, dir=(0, 1, 0))
-        s -= B(xb - 1, x1 + 1, a - 1, b, TOP + g["lip"], TOP + 9)
-        s -= ring(0, t - g["inner"], TOP + 0.8, TOP + 9) & B(x1 - 8, x1 + 1, y0 - 1, a, TOP, TOP + 9)      # its way out, round the corner
+    if rear and not right:                                                  # room for the trough over the inlet, and its way out round the corner
+        g = D.TROUGH
+        (a, b), c, xa, (sa, sb) = g["y"], g["corner"], x1 - t + g["inner"], g["shelf"]
+        s -= prism_x(c - 1, b - g["lip"][0], [(xa, TOP + sa), (x1 + 1, TOP + sb - (sa - sb) / (t - g["inner"])), (x1 + 1, TOP + 9), (xa, TOP + 9)])
+        s -= ring(0, t - g["inner"], TOP + sb, TOP + 9) & B(x1 - 8, x1 + 1, y0 - 1, c, TOP, TOP + 9)
     hem = (ring(0, D.SKIN, DZ - D.LAP_Z, TOP) - no_lap()) + (ring(0, D.SKIN, DZ - D.DEEP_HEM, TOP) & beside_overflow(4.0, DZ - 12, TOP))
     s = s.fuse(*hem.solids())
     if rear and not right:
-        g = D.DRIP_EDGE
-        (a, b), (za, zb), h = g["y"], g["z"], g["thick"]
-        bar = lambda xa, xb, lo, hi: bd.extrude(bd.make_face(bd.Polyline((a, xa, za + lo), (b, xa, zb + lo), (b, xa, zb + hi), (a, xa, za + hi), close=True)), xb - xa, dir=(0, 1, 0))
+        (a, b), (za, zb), h, o, (w, top), (pa, pb, pz) = (g[k] for k in ("y", "z", "thick", "out", "lip", "apron"))
+        bar = lambda xa, xb, lo, hi, hz=None: bd.extrude(bd.make_face(bd.Polyline((a, xa, za + lo), (b, xa, zb + lo), (b, xa, zb + hi if hz is None else hz), (a, xa, za + hi if hz is None else hz), close=True)), xb - xa, dir=(0, 1, 0))
         deep = bd.extrude(bd.Pos((y0 + y1) / 2, (x0 + x1) / 2, DZ - 1) * bd.RectangleRounded(y1 - y0 - 2 * D.SKIN, x1 - x0 - 2 * D.SKIN, R - D.SKIN), TOP - DZ + 1)      # the deck's place
-        s = s.fuse(*(bar(x1 - 2.8, x1 + g["out"], -h, 0) - deep).solids(), bar(x1 + g["out"] - g["lip"][0], x1 + g["out"], -h, g["lip"][1]))
+        s = s.fuse(*(bar(x1 - 2.8, x1 + o, -h, 0) - deep).solids(), bar(x1 + o - w, x1 + o, -h, 0, TOP + top), B(x1 - 0.5, x1 + o, b - w, b, zb - h, TOP + top),
+                   prism_x(a, b, [(x1 + pa, pz), (x1 + pb, pz), (x1 + pb, za - h + 0.3), (x1 + pa, za - h + 0.3)]))
+        s = s.fuse(bar(x1 + pa, x1 + pb, -h - 0.01, -h + 0.5), bd.extrude(bd.make_face(bd.Polyline((a, x1 + pa, pz + 1), (b, x1 + pa, pz + 1), (b, x1 + pa, zb - h + 0.1), (a, x1 + pa, za - h + 0.1), close=True)), pb - pa, dir=(0, 1, 0)))
     n, g = D.RAIL_LAP / 2, 0.1
     end, sd = ("rear" if rear else "front"), ("right" if right else "left")
     jy, jx = D.RAIL_JOINT[end], D.RAIL_JOINT[sd]
@@ -342,8 +386,8 @@ def duct():
     return r.cut(*[C(x, y, -1, 7, 2.0) for x, y, who in D.FLOOR if who == "duct"], *[Cx(cy + p * 35.75, cz + q * 35.75, x0 - 1, x0 + 3, 2.25) for p in (-1, 1) for q in (-1, 1)])
 
 
-BAFFLE_SLOTS = [(30 + 26 * i, 4.3) for i in range(7)]          # to the board's top: left edge and width, 11.5 tall. With the holes round the clamp bar and the fits they make air.py's SLOTS
-BAFFLE_LOW = [(47 + 14.6 * i, 12.0) for i in range(10)]        # to the gap under the board, 7.5 tall: air.py's LOW_SLOTS
+BAFFLE_SLOTS = [(30 + 26 * i, 3.8) for i in range(7)]          # to the board's top: left edge and width, 11.5 tall. With the holes round the clamp bar and the fits they make air.py's SLOTS
+BAFFLE_LOW = [(46.4 + 14.6 * i, 12.2) for i in range(10)]        # to the gap under the board, 7.5 tall: air.py's LOW_SLOTS
 
 
 def baffle():
@@ -385,6 +429,13 @@ def lane_rail():
     y = D.RAIL_Y
     s = [B(-9.5, 95, y - 0.8, y + 0.8, 0, 9.4), B(-9.5, 95, y - 0.8, y + 3, 0, 1.6)] + [B(x - 5, x + 5, y, yy + 4, 0, 6) for x, yy, who in D.FLOOR if who == "lane"]
     return fuse(s).cut(*[C(x, yy, -1, 7, 1.25) for x, yy, who in D.FLOOR if who == "lane"])
+
+
+def rear_dam():
+    """Closes most of the gap under the board's rear edge, so that more of its air leaves past relay K1. 0.6 under the board, as the lane rail; nothing of the board is soldered over it."""
+    (a, b), x = air.REAR_DAM, 288.4
+    s = [B(x, x + 1.6, a, b, 0, 9.4)] + [B(x, px + 5, y - 5, y + 5, 0, 6) for px, y, who in D.FLOOR if who == "rear dam"]
+    return fuse(s).cut(*[C(px, y, -1, 7, 1.25) for px, y, who in D.FLOOR if who == "rear dam"])
 
 
 def dam():
@@ -454,9 +505,12 @@ def post_fence(n):
     return C(x, y, 63.5, 63.5 + F["POST_UP"], r) - C(x, y, 60, 90, r - t)
 
 
+DRIP_RIM = [(-27, 22), (-9.5, 22), (-9.5, 9), (126.5, 9), (126.5, -36)]
+
+
 def drip_rim():
     """Glued on the lining along its open edge at the heatsink, so water that leaves the shield there does not fall on the transistors' leads."""
-    return fuse([wallpath([(-27, 22), (-9.5, 22), (-9.5, 9), (126.5, 9), (126.5, -36)], 1.6, 63.5, 68.5), B(-9, 126, 9, 15.5, 63.5, 65)])
+    return fuse([wallpath(DRIP_RIM, 1.6, 63.5, 68.5), B(-9, 126, 9, 15.5, 63.5, 65)])
 
 
 def sensor_dish():
@@ -469,7 +523,15 @@ def sensor_dish():
 def loose():
     """Made with the rest but not part of the box: four props that stand on the walls' tops and hold the raised top 100 mm up while its two lead screws are undone."""
     p = B(0, 28, 0, 28, 0, 110) - B(2.5, 25.5, 2.5, 25.5, 14, 111) - B(11.4, 16.6, -1, 29, -1, 10)
-    return {"prop": p}
+    # and a sample of the front wall with the right fan's vanes, to spray and blow through before the wall is ordered (README.md, build order 1)
+    v = walls()["wall_front"] & B(OUT[0], X0 + 2.5, 29, 159, 0, 92)
+    v = max(v.solids(), key=lambda s: s.volume) if hasattr(v, "solids") else v
+    # and plain louvres as before 2026-12-27, the same size, to be sprayed beside it: a sprayer's drops are not known, so only the two together say what the vanes are worth
+    a0, a1, z0, z1 = VENTS["front"][0]
+    body, hole = grille("front", a0, a1, z0, z1)
+    u = (B(OUT[0], X0, 29, 159, 0, 92) - hole).fuse(*body)
+    u = max(u.solids(), key=lambda s: s.volume) if hasattr(u, "solids") else u
+    return {"prop": p, "vane_sample": v, "louvre_sample": u}
 
 
 FOAM = 3.0                                          # the 5 x 5 foam strip, squeezed between these two parts and the wall
@@ -552,6 +614,7 @@ def seals():
     out["tray_posts"] = bd.Compound([C(*q, 0, 62, 4.6) for q in po.values()] + [cap(q, z(n, q), 4.6, 3.4, 8.0) for n, q in po.items()])
     out["rear_foam"] = B(D.F["JET"][1], X1, REAR[1] + 1.7, REAR[2] - 1.7, 82.9, PLATE + F["SILL"] - D.STRIP_IN)
     out["post_pads"] = bd.Compound([C(x, y, 63.5, 63.5 + F["PAD"], D.BLOCK_R) - C(x, y, 60, 70, F["PILLAR_R"]) for x, y in F["PILLARS"].values()])      # silicone 1.6, its 7 mm hole stretched round the post
+    out["deck_foam"] = seal_ring(D.DECK_EDGE, DZ, DZ + D.SEAL["deep"])
     out["side_foam"] = B(139.7, 253.3, Y0, Y0 + FOAM, 82.9, PLATE + F["SILL"] - D.STRIP_IN)
     return out
 
@@ -638,7 +701,7 @@ def custom():
 
 def printed():
     out = walls()
-    out.update(**{f"rail_{a}_{b}": rail(a == "right", b == "rear") for a in ("left", "right") for b in ("front", "rear")}, hood=hood(), duct=duct(), dam=dam(), cradle=cradle(), baffle=baffle(), coil_duct=coil_duct(), lane_rail=lane_rail(), skirt=skirt(), drip_rim=drip_rim(), air_duct=air_duct(), rear_sill=rear_sill(), **{"post_fence_" + n: post_fence(n) for n in F["PILLARS"]}, sensor_dish=sensor_dish(), **{f"drain_pipe_{i + 1}": drain_pipe(q) for i, q in enumerate(D.DRAINS)})
+    out.update(**{f"rail_{a}_{b}": rail(a == "right", b == "rear") for a in ("left", "right") for b in ("front", "rear")}, hood=hood(), duct=duct(), dam=dam(), cradle=cradle(), baffle=baffle(), coil_duct=coil_duct(), lane_rail=lane_rail(), rear_dam=rear_dam(), skirt=skirt(), drip_rim=drip_rim(), air_duct=air_duct(), rear_sill=rear_sill(), **{"post_fence_" + n: post_fence(n) for n in F["PILLARS"]}, sensor_dish=sensor_dish(), **{f"drain_pipe_{i + 1}": drain_pipe(q) for i, q in enumerate(D.DRAINS)})
     out.update(bars()); out.update(panel_parts())
     return out
 

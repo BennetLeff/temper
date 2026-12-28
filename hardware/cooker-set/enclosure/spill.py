@@ -4,9 +4,10 @@ which box.py builds the parts from; wet.py measures the finished parts against t
 1. On the deck: over which edge half a litre leaves, tilted every way, with a pan standing on the glass and without. 0.5 l in 15 s is about what the kitchen-appliance standards pour (read second-hand, not from the standard).
 2. In the tray under the coil, if that much water got past the glass: how deep it stands at the coil's air inlet, the one low opening into the box, with every drain open and with any one blocked.
 3. If the glass fails while the fans run: air holds the water up on the jet plate, round the live coil, and it leaves by the coil air's two outlets.
-4. The louvres: from how flat an angle a drop gets straight through.
+4. The louvres: from how flat an angle a drop gets straight through; the upright vanes before the right fan: what they stop, with drops.txt.
 5. The three buttons under their sheet: tolerances.
-WHAT puts one thing back as it was drawn earlier on 2026-12-26 and must fail: rail, joints, drains, blocked (only the two drains, large ones), outlet, buttons, sill (the coil air inlet's sill 1.2 lower), fence (none round the live posts). Exit 1 on any FAIL."""
+6. The foam under the deck's edge: squeeze and force.
+WHAT puts one thing back as it was drawn earlier on 2026-12-26 and must fail: rail, joints, drains, blocked (only the two drains, large ones), outlet, buttons, sill (the coil air inlet's sill 1.2 lower), fence (none round the live posts), trough (the gutter and the channel of 2026-12-26 over the mains inlet), vanes (louvres before the right fan). Exit 1 on any FAIL."""
 import math, os, re, sys
 import numpy as np
 sys.dont_write_bytecode = True
@@ -14,7 +15,7 @@ import air, dims as D
 from dims import F, OUT
 
 BREAK = sys.argv[sys.argv.index("--break") + 1] if "--break" in sys.argv else ""
-assert BREAK in ("", "rail", "joints", "drains", "blocked", "outlet", "buttons", "sill", "fence"), BREAK
+assert BREAK in ("", "rail", "joints", "drains", "blocked", "outlet", "buttons", "sill", "fence", "trough", "vanes"), BREAK
 fails = 0
 
 
@@ -83,7 +84,8 @@ flow_over = [n for n in ("overflow", "mains inlet", "front", "elsewhere")]
 EDGE = [(side, x, y, y) for side, x in (("front", IX[0]), ("rear", IX[1])) for y in cells(IX[2], IX[3])] + [(side, x, y, x) for side, y in (("left", IX[2]), ("right", IX[3])) for x in cells(IX[0], IX[1])]
 EX, EY = np.array([e[1] for e in EDGE]) - D.AX, np.array([e[2] for e in EDGE]) - D.AY
 EZ = np.array([crest(e[0], e[3]) for e in EDGE])
-ga, gb = D.GUTTER["y"]
+T_ = D.TROUGH
+ga, gb = T_["y"][0], T_["y"][1] - T_["lip"][0]                           # the trough's open and closed end
 
 
 def lands(side, s):
@@ -99,9 +101,9 @@ knob = np.hypot(gx + D.AX - D.KNOB[0], gy + D.AY - D.KNOB[1]) < 25              
 CLEAR = {p: tuple(q[(np.hypot(gx, gy) >= p) & ~knob] for q in (gx, gy, gz)) for p in (110.0, 0.0)}      # floor left clear by a pan of that radius and the knob
 
 
-def pour(deg, seconds=15.0, pan=110.0, hold=0.0, share=1.0, ml=500.0, shut=()):
-    """hold: how far water stands up at an overflow before it runs. share: of the weir formula's flow. Returns ml over each kind of edge, room left under the rail, ml/s over the inlet's stretch, ml that stays. shut: sides whose overflows a cloth closes."""
-    ez = np.where((EZ < D.RAIL) & np.isin(SIDE, list(shut)), D.RAIL, EZ + hold * (EZ < D.RAIL))
+def pour(deg, seconds=15.0, pan=110.0, hold=0.0, share=1.0, ml=500.0, shut=(), corner=False):
+    """hold: how far water stands up at an overflow before it runs. share: of the weir formula's flow. Returns ml over each kind of edge, room left under the rail, ml/s over the inlet's stretch, ml that stays. shut: sides whose overflows a cloth closes; corner: only the one at the rear left corner is closed."""
+    ez = np.where((EZ < D.RAIL) & (np.isin(SIDE, list(shut)) | (corner & (SIDE == "left") & (EX + D.AX > D.OVERFLOW["left"][-1][0]))), D.RAIL, EZ + hold * (EZ < D.RAIL))
 
     def outlets(above):
         h = np.maximum(above(EX, EY, ez), 0) * 1e-3
@@ -111,6 +113,9 @@ def pour(deg, seconds=15.0, pan=110.0, hold=0.0, share=1.0, ml=500.0, shut=()):
     t = math.tan(math.radians(deg))
     high = EZ >= D.RAIL
     room = (EZ[high] - t * (SX[:, None] * EX[high] + SY[:, None] * EY[high])).min(1) - top
+    e = (SIDE == "rear") & (EY + D.AY > ga) & (EY + D.AY < gb)
+    h = np.maximum(top[:, None] - ez[e] + t * (SX[:, None] * EX[e] + SY[:, None] * EY[e]), 0) * 1e-3
+    pour.into = EY[e] + D.AY, share * WEIR * STEP * 1e-3 * h ** 1.5 * 1e6          # what falls into the trough at the highest water, along it, ml/s
     return out, room, most[:, 1], stays
 
 
@@ -138,18 +143,76 @@ q_ = 500 / 15 * 1e-6 / (2 * math.pi)
 jump = 0.73 * q_ ** (5 / 8) * 1e-6 ** (-3 / 8) * G ** (-1 / 8) * 1e3      # Bohr, Dimon and Putkaradze 1993: where a falling stream's fast film turns into slow, deep water
 print(f"  -- a stream spreads as a fast thin film for about {jump:.0f} mm round where it lands (70 by the outside reviewer's sum): landing nearer than that to the rail it can shoot over. None of the sums above has that")
 print(f"  -- overflows passing only 70 % of the formula's flow: {said(1.0, share=0.7)[0]}")
-A = D.GUTTER["wide"] * (D.GUTTER["lip"] - 0.8 - D.GUTTER["fall"] / 2) * 1e-6
-RH = A / (D.GUTTER["wide"] + 2 * (D.GUTTER["lip"] - 0.8 - D.GUTTER["fall"] / 2)) * 1e3
-S = D.GUTTER["fall"] / (gb - ga) - math.tan(math.radians(1.0)) * SY       # it falls to the left; a box that leans left helps it
-gutter = A * np.minimum(G * S * RH ** 2 / 3e-6, RH ** (2 / 3) * np.sqrt(S) / 0.012) * 1e6
+old = BREAK == "trough"
+DEEP_W, SHELF_W = T_["out"] - T_["lip"][0], D.RAIL_T["rear"] - T_["inner"]          # widths of its deep part, outside the wall, and of its shelf over the deck's edge
+LIP = D.TOP + T_["lip"][1]
+if old:                                                                             # its best part: the gutter in the rail's top, 2.7 wide; the channel outside carried about 0.45 more
+    DEEP_W, SHELF_W, LIP = 2.7, 1e-6, D.TOP + 5.5
+FALL = ((T_["z"][1] - T_["z"][0]) if not old else 2.6) / (T_["y"][1] - T_["y"][0])
+bed = lambda y: (T_["z"][0] if not old else D.TOP + 0.8) + FALL * (y - ga)
+STEP_UP = D.TOP + sum(T_["shelf"]) / 2                                               # the shelf's middle
+
+
+def wet_part(h, y):
+    """Areas and hydraulic radii, mm, of both parts of the trough with the water h deep over its floor at y."""
+    a1, h2 = DEEP_W * h, np.maximum(h + bed(y) - STEP_UP, 0)
+    return (a1, a1 / (DEEP_W + 2 * h)), (SHELF_W * h2, SHELF_W * h2 / (SHELF_W + h2))
+
+
+def carries(h, y, slope):
+    """ml/s at that depth, held back by friction alone: a thin film's law or Manning's with n 0.012, whichever is slower."""
+    return sum(a * 1e-6 * np.minimum(G * slope * (r * 1e-3) ** 2 / 3e-6, (r * 1e-3) ** (2 / 3) * np.sqrt(slope) / 0.012) for a, r in wet_part(h, y)) * 1e6
+
+
+DEEP_H = np.linspace(0.02, 16, 800)
+
+
+def section_(y):
+    """At y, for every depth: area, m2; width at the surface, m; the water's push on the section over its weight, m3; what critical flow carries, ml/s."""
+    (a1, _), (a2, _) = wet_part(DEEP_H, y)
+    h2 = np.maximum(DEEP_H + bed(y) - STEP_UP, 0); a = (a1 + a2) * 1e-6
+    b = (DEEP_W + SHELF_W * (h2 > 0)) * 1e-3
+    return a, b, (a1 * DEEP_H + a2 * h2) / 2 * 1e-9, np.maximum.accumulate(a * np.sqrt(G * a / b)) * 1e6
+
+
+def trough(deg, times=1.0):
+    """After pour(): least room between the water in the trough and its outer wall's top, over every way and all along, with `times` the water. From the open end, where the flow is critical, up the trough: the balance of push, slope and friction for a gutter fed all along;
+    never less deep than friction alone or critical flow wants. The shelf's own way out round the corner is not counted."""
+    y, q = pour.into; order = y.argsort(); t = math.tan(math.radians(deg)); room = np.full(len(WAYS), 99.0); total = q.sum(1) * times
+    ys = y[order]; S_ = [section_(v) for v in ys]
+    for i in np.flatnonzero(total > 0.01):
+        slope = FALL - t * SY[i]
+        if slope <= 0.002:
+            room[i] = -9.0; continue
+        run = np.cumsum(q[i][order][::-1])[::-1] * times                                     # ml/s that passes each place: all that fell in further up
+        push = None
+        for n, (yy, v, (a, b, m, crit)) in enumerate(zip(ys, run, S_)):
+            if v < 1e-3:
+                break
+            force = m + (v * 1e-6) ** 2 / (G * a); c = min(np.searchsorted(crit, v), len(a) - 1)
+            fr = carries(DEEP_H, yy, slope); k = max(c, min(np.searchsorted(fr, v), len(a) - 1))
+            if push is not None:
+                k = max(k, c + min(np.searchsorted(force[c:], push), len(a) - 1 - c))
+            room[i] = min(room[i], LIP - bed(yy) - DEEP_H[k] - max(SX[i], 0) * t * (DEEP_W + SHELF_W))
+            drag = slope * min((v / max(fr[k], 1e-6)), 1.0) ** (1 if v < fr[k] else 2)
+            push = force[k] - a[k] * (slope - drag) * STEP * 1e-3
+    return room, total
+
+
+for deg, times, least, corner in ((2.0, 2.0, 1.0, False), (3.0, 2.0, 0.5, False), (2.0, 1.0, 0.5, True)):
+    out = pour(deg, corner=corner)[0]; room, rate = trough(deg, times); i = room.argmin()
+    check(room[i] >= least, f"the trough over the inlet with half a litre in 15 s at {deg:.0f} degrees, every way" + (", the overflow at the rear left corner blocked" if corner else "") + f": {out[:, 1].max():.1f} ml come over the rail there" + (f"; with {times:.0f} times the water that then comes" if times > 1 else "") + f", {rate.max():.1f} ml/s, {room[i]:.1f} is left under its outer wall's top at the least ({way(WAYS[i])}); {least} wanted")
+most_ = max([k / 10 for k in range(2, 40) if trough(2.0, k / 10)[0].min() >= 0] or [0.0])
+print(f"  -- it runs full at 2 degrees with {most_ * pour.into[1].sum(1).max():.1f} ml/s. All of it leaves at the rear left corner, 5.6 or more beside the inlet's flange, and runs down plain wall")
+over_ = 1.5 * (pour.into[1].max() / (WEIR * STEP * 1e-3 * 1e6)) ** (2 / 3) * 1e3 / 1.5                          # highest water over the inner wall, mm
+drop_ = D.TOP + D.RAIL - STEP_UP
+reach = 2 * math.sqrt(2 / 3 * over_ * drop_)                                         # critical speed over the wall, sqrt(2/3 g h), then free fall
+check(reach <= DEEP_W + SHELF_W, f"what comes over the inner wall, up to {over_:.1f} high, falls {reach:.1f} out before it meets the trough's floor; the trough is {DEEP_W + SHELF_W:.1f} wide")
 for hold in (1.0, 2.0, 3.0):
     out, room, rate, _ = pour(1.0, hold=hold)
-    i = (rate - gutter).argmax()
-    text = f"water standing {hold:.0f} up at the overflows before it runs, as it can by surface tension, and none of that counted for the rail: {out[:, 1].max():.1f} ml over the inlet's stretch, {rate[i]:.1f} ml/s at most; the gutter there carries about {gutter[i]:.1f} to the rear left corner"
-    if hold <= 2:
-        check(rate[i] <= gutter[i], text)
-    else:
-        print("  -- " + text + (". **The rest would run down over the inlet**" if rate[i] > gutter[i] else ""))
+    left, r = trough(1.0)
+    text = f"water standing {hold:.0f} up at the overflows before it runs, as it can by surface tension, and none of that counted for the rail: {out[:, 1].max():.1f} ml over the inlet's stretch, {rate.max():.1f} ml/s at most; " + (f"the trough has {left.min():.1f} to spare" if left.min() < 90 else "nothing reaches the trough")
+    check(left.min() >= 0.5, text)
 
 joints = {"front": 141.0, "rear": 141.0, "left": 110.0, "right": 110.0} if BREAK == "joints" else D.RAIL_JOINT
 half = D.RAIL_LAP / 2
@@ -272,7 +335,24 @@ BOX = open(os.path.join(D.HERE, "box.py")).read()                     # box.py i
 SLOT, SLAT, TILT = eval(re.search(r"^SLOT, SLAT, TILT, POST, STEP = (.+)$", BOX, re.M).group(1))[:3]; TILT = math.radians(TILT)
 rise = (SLOT / math.cos(TILT) - D.W * math.tan(TILT)) / D.W            # a drop has to fall less than this per mm to pass between two slats without touching
 flat = 90 - math.degrees(math.atan(rise))
-check(flat >= 60, f"a drop falling steeper than {flat:.0f} degrees from upright hits a slat; IPX3 sprays up to 60. The fans' pull on drops and splashes is not in this")
+check(flat >= 60, f"a drop falling steeper than {flat:.0f} degrees from upright hits a slat; IPX3 sprays up to 60. The fans' pull on drops and splashes is not in this. The left fan's grille is such a one: what it draws in meets the earthed heatsink and leaves at the left")
+V_ = F["VANES"]
+if BREAK == "vanes":
+    V_ = {**V_, "ties": (12.0, 1.0), "turn": 0.0, "deep": 4.7, "way": 3.0, "dam": (3.0, 0)}
+p_ = (V_["out"][1] - V_["out"][0]) / V_["n"]; see = p_ - V_["thick"] / math.cos(math.radians(V_["turn"])) - V_["deep"] * math.tan(math.radians(V_["turn"]))
+q_all = sum(air.right_fan(A_, 1.0)[1].values()); v_ = q_all / (A_["A_IN"] / 0.95); swing = V_["turn"]
+sidle = [math.degrees(math.atan(math.tan(math.radians(V_["turn"])) + e * (p_ - V_["thick"] / math.cos(math.radians(V_["turn"]))) / V_["deep"])) for e in (-1, 1)]
+check(see <= 0, f"before the right fan: nothing that flies square at the front passes between two vanes, they overlap by {-see:.1f}; a level drop passes if it flies {sidle[0]:.0f} to {sidle[1]:.0f} degrees sideways: a hard splash or a spray from there still gets to the fan" if see <= 0 else f"before the right fan: a gap of {see:.1f} between two vanes, straight through")
+gap_ = V_["ties"][0] - V_["ties"][1] / math.cos(TILT); fall_ = math.degrees(math.atan(D.W / (gap_ - D.W * math.tan(TILT)))) if gap_ > D.W * math.tan(TILT) else 0.0
+check(fall_ >= 60, f"slats across the vanes: a drop falling steeper than {fall_:.0f} degrees from upright hits one, from any side; 60 wanted, as above")
+DROPS = {k: int(v) for k, v in re.findall(r"^(\w+) = (\d+)", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "drops.txt")).read(), re.M)}
+check(DROPS["pass50"] <= 15 and DROPS["pass100"] <= 5 and swing > 0, f"the fan draws {1e3 * q_all:.1f} l/s through them at {v_:.1f} m/s. Of the drops that arrive there, by the paths worked out in drops.py, {DROPS['pass50']} % of 50 um and {DROPS['pass100']} % of 100 um get through; 15 and 5 wanted. Leaning the other way {DROPS['other50']} % of 50 um would. Of 20 um {DROPS['pass20']} % get in: fog and steam are not stopped. The sample print is sprayed before the wall is ordered")
+face = q_all / ((V_["in"][1] - V_["in"][0]) * (F["GRILLES"]["front grille (right fan in)"][5] - V_["dam"][0]) * 1e-6)
+load = face * math.sqrt(air.RHO / (1000 - air.RHO))
+check(load <= 0.15, f"the film on them: load factor {load:.2f} m/s, 0.15 taken as the most before air tears water off upright vanes (the low end of the 0.15 to 0.25 that a handbook gives for vane packs; seen only as quoted by a search, 2026-12-27)")
+lift = air.dyn(q_all, A_["A_IN"], air.VANE_LOSS) / G; floor_ = F["GRILLES"]["front grille (right fan in)"][4] + SLAT / 2 / math.cos(TILT) + (V_["deep"] - D.W / 2) * math.tan(TILT)
+most_l = lift * 3 / air.VANE_LOSS
+check(V_["dam"][0] - floor_ >= max(lift + 2, most_l), f"their floor falls to the outside behind a dam {V_['dam'][0] - floor_:.1f} high; the fan's pull holds water up {lift:.1f} there, 2 more wanted; {most_l:.1f} if the vanes lose 3 heads, the most expected")
 
 print("5. The buttons")
 TOL = {"printed post that hangs the panel": 0.3, "printed button's length": 0.3, "laminate left under the pocket": 0.1, "switch's height": 0.2, "solder under it": 0.1}
@@ -283,5 +363,13 @@ R0, R1, TRAVEL, E_SHEET = D.BUTTON_TIP, 6.5, 0.5, 2.0                    # butto
 dip = most_ + TRAVEL; run = math.hypot(R1 - R0, dip); strain = run / (R1 - R0) - 1
 push = E_SHEET * strain * D.PAD_T * 2 * math.pi * R0 * dip / run
 check(strain <= 0.35 and push <= 3, f"at the largest gap a finger pushes the sheet {dip:.1f} in: it stretches {100 * strain:.0f} % and adds about {push:.1f} N to the switch's own; 35 % and 3 N taken as the most (own rule; feel it on the first deck)")
+print("6. The foam under the deck's edge")
+Q_ = D.SEAL
+PSI = lambda c, firm: firm * np.interp(c, (0, 0.10, 0.25, 0.40, 0.55), (0, 0.45, 1.0, 1.65, 3.6))      # shape of the curve from Rogers' sheet 180-058 for HT-800, a silicone foam too; the height is McMaster's 3 psi at 25 %, 5 at the most its standard allows
+sq = [1 - Q_["deep"] / (Q_["free"] + k * Q_["tol"]) for k in (-1, 0, 1)]
+wide_ = Q_["to"] - D.LAP_WALL; rim_ = 2 * (OUT[1] - OUT[0] + OUT[3] - OUT[2]) - 8 * Q_["to"]
+force = [6.895e-3 * float(PSI(c, p)) * wide_ * rim_ for c, p in zip(sq, (Q_["psi"][0], *Q_["psi"]))]
+check(sq[0] >= 0.2 and sq[2] <= 0.5, f"{Q_['free']} +-{Q_['tol']} foam in a step {Q_['deep']:.1f} deep: squeezed by {100 * sq[0]:.0f}, {100 * sq[1]:.0f} or {100 * sq[2]:.0f} % for the thinnest, the usual, the thickest; 20 to 50 wanted. It still touches with the deck standing {Q_['free'] - Q_['tol'] - Q_['deep']:.1f} off, {Q_['free'] - Q_['deep']:.1f} for the usual")
+check(force[2] / len(D.DECK_SCREWS) <= 120, f"it pushes the deck up with {force[1]:.0f} N in all, {force[2]:.0f} at most, over {rim_:.0f} of edge: {force[1] / len(D.DECK_SCREWS):.0f} to {force[2] / len(D.DECK_SCREWS):.0f} on each of the {len(D.DECK_SCREWS)} nylon M4 screws; 120 taken as the most (own rule: 14 MPa on their 8.8 mm2 core). deck_load.py has how far the deck then rises between them")
 print("RESULT: " + ("PASS" if not fails else f"{fails} FAIL"))
 sys.exit(1 if fails else 0)

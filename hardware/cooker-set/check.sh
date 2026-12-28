@@ -61,11 +61,12 @@ if [ -x "$cad" ]; then
   "$cad" -B enclosure/cut.py --check > "$t/cut" || { grep FAIL "$t/cut"; exit 1; }
   if "$cad" -B enclosure/cut.py --break > /dev/null; then echo "cut.py missed a moved hole"; exit 1; fi
   echo "PASS box cutting files"
+  "$cad" -B enclosure/drops.py > "$t/drops" && cmp "$t/drops" enclosure/drops.txt || { echo "FAIL enclosure/drops.txt: drops through the vanes"; exit 1; }
   python3 -B enclosure/spill.py > "$t/spill" && cmp "$t/spill" enclosure/spill.txt || { grep FAIL "$t/spill"; exit 1; }
   spilt() { if python3 -B enclosure/spill.py --break "$1" > "$t/spill.$1"; then return 1; fi; grep -q "^FAIL.*$2" "$t/spill.$1"; }
-  spilt rail "1.0 deg every way.*above the mains inlet" && spilt joints "rail's joint" && spilt drains "straight into the tray" && spilt blocked "the same with the drain at" && spilt outlet "under the base" && spilt buttons "on its switch" && spilt sill "any one blocked" && spilt fence "fences round" || { echo "spill.py missed a planted fault"; exit 1; }
+  spilt rail "1.0 deg every way.*above the mains inlet" && spilt joints "rail's joint" && spilt drains "straight into the tray" && spilt blocked "the same with the drain at" && spilt outlet "under the base" && spilt buttons "on its switch" && spilt sill "any one blocked" && spilt trough "trough over the inlet" && spilt vanes "before the right fan" && spilt fence "fences round" || { echo "spill.py missed a planted fault"; exit 1; }
   echo "PASS spilled water stays out, on paper"
-  "$cad" -B enclosure/deck_load.py 15 > /dev/null && "$cad" -B enclosure/deck_load.py 50 > "$t/deck" || { cat "$t/deck"; exit 1; }
+  "$cad" -B enclosure/deck_load.py foam > "$t/deck" && "$cad" -B enclosure/deck_load.py 15 > /dev/null && "$cad" -B enclosure/deck_load.py 50 > "$t/deck" || { cat "$t/deck"; exit 1; }
   echo "PASS deck under a heavy pot"
   "$cad" -B enclosure/machined.py --check
   mkdir "$t/machined" && cp enclosure/step/machined.json "$t/machined"                  # no STEP files there: must fail

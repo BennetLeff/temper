@@ -1,30 +1,35 @@
-1. On the deck. Rail 7 high; overflows, down to the deck: left -52 to 30, 50 to 112; right -50 to 44, 86 to 184, 192 to 290; rear 204 to 286
+1. On the deck. Rail 7 high; overflows, down to the deck: left -52 to 30, 50 to 112, 270 to 300; right -50 to 44, 86 to 184, 192 to 290; rear 204 to 286
 PASS 0.5 l in 15 s, 0.0 deg every way, 220 mm pan on the glass: nothing over the rail; 5.9 to spare under its top at the least (forward); 1.0 wanted
 PASS 0.5 l in 15 s, 0.0 deg every way, no pan: nothing over the rail; 5.9 to spare under its top at the least (forward); 1.0 wanted
-PASS 0.5 l in 15 s, 0.5 deg every way, 220 mm pan on the glass: nothing over the rail; 3.5 to spare under its top at the least (42 deg off left toward back); 1.0 wanted
-PASS 0.5 l in 15 s, 0.5 deg every way, no pan: nothing over the rail; 3.5 to spare under its top at the least (44 deg off left toward back); 1.0 wanted
-PASS 0.5 l in 15 s, 1.0 deg every way, 220 mm pan on the glass: nothing over the rail; 1.5 to spare under its top at the least (42 deg off back toward left); 1.0 wanted
-PASS 0.5 l in 15 s, 1.0 deg every way, no pan: nothing over the rail; 1.6 to spare under its top at the least (42 deg off back toward left); 1.0 wanted
-PASS the rail holds 0.5 l at 1 degree poured in 4 s or slower (125 ml/s), and in 15 s up to 1.4 degrees; 6 s and 1.3 wanted
+PASS 0.5 l in 15 s, 0.5 deg every way, 220 mm pan on the glass: nothing over the rail; 3.7 to spare under its top at the least (44 deg off left toward back); 1.0 wanted
+PASS 0.5 l in 15 s, 0.5 deg every way, no pan: nothing over the rail; 3.8 to spare under its top at the least (44 deg off back toward left); 1.0 wanted
+PASS 0.5 l in 15 s, 1.0 deg every way, 220 mm pan on the glass: nothing over the rail; 2.1 to spare under its top at the least (40 deg off back toward left); 1.0 wanted
+PASS 0.5 l in 15 s, 1.0 deg every way, no pan: nothing over the rail; 2.2 to spare under its top at the least (40 deg off back toward left); 1.0 wanted
+PASS the rail holds 0.5 l at 1 degree poured in 3 s or slower (167 ml/s), and in 15 s up to 1.7 degrees; 6 s and 1.3 wanted
 Limits, one thing changed at a time from 0.5 l in 15 s at 1 degree with a 220 mm pan (enclosure/README.md has them in a table):
-  -- 1.0 l in 15 s: nothing over the rail; 0.5 to spare under its top at the least (44 deg off left toward back)
-  -- 1.5 l in 15 s: over the rail 0.2 ml above the mains inlet (42 deg off left toward back), 0.3 ml elsewhere (40 deg off left toward back)
-  -- 2 l in 10 s: over the rail 32.7 ml above the mains inlet (44 deg off left toward back), 30.1 ml over the front (40 deg off forward toward left), 54.8 ml elsewhere (32 deg off left toward back)
-  -- 0.5 l in 2 s: over the rail 1.0 ml above the mains inlet (40 deg off back toward left), 0.1 ml over the front (40 deg off forward toward left), 0.9 ml elsewhere (44 deg off left toward back)
-  -- 1.5 degrees: over the rail 0.4 ml above the mains inlet (40 deg off back toward left), 0.4 ml elsewhere (42 deg off back toward left)
-  -- 2 degrees: over the rail 39.1 ml above the mains inlet (40 deg off back toward left), 34.5 ml elsewhere (42 deg off back toward left)
+  -- 1.0 l in 15 s: nothing over the rail; 1.1 to spare under its top at the least (44 deg off back toward left)
+  -- 1.5 l in 15 s: nothing over the rail; 0.4 to spare under its top at the least (44 deg off left toward back)
+  -- 2 l in 10 s: over the rail 17.0 ml above the mains inlet (44 deg off left toward back), 23.4 ml over the front (36 deg off forward toward left), 12.9 ml elsewhere (32 deg off left toward back)
+  -- 0.5 l in 2 s: over the rail 0.3 ml above the mains inlet (40 deg off back toward left), 0.1 ml over the front (38 deg off forward toward left), 0.1 ml elsewhere (44 deg off back toward left)
+  -- 1.5 degrees: nothing over the rail; 0.8 to spare under its top at the least (40 deg off back toward left)
+  -- 2 degrees: over the rail 0.2 ml above the mains inlet (38 deg off back toward left), 0.1 ml elsewhere (40 deg off back toward left)
   -- a cloth over the left overflows: over the rail 0.5 ml above the mains inlet (20 deg off left toward back), 6.6 ml over the front (30 deg off left toward forward), 6.8 ml elsewhere (26 deg off left toward forward)
-  -- over the rear one: nothing over the rail; 1.0 to spare under its top at the least (36 deg off back toward left)
-  -- over both: over the rail 6.4 ml above the mains inlet (28 deg off left toward back), 6.6 ml over the front (30 deg off left toward forward), 14.0 ml elsewhere (20 deg off left toward back)
+  -- over the rear one: nothing over the rail; 1.7 to spare under its top at the least (34 deg off back toward left)
+  -- over both: over the rail 6.4 ml above the mains inlet (28 deg off left toward back), 6.6 ml over the front (30 deg off left toward forward), 8.3 ml elsewhere (18 deg off left toward back)
   -- a stream spreads as a fast thin film for about 49 mm round where it lands (70 by the outside reviewer's sum): landing nearer than that to the rail it can shoot over. None of the sums above has that
-  -- overflows passing only 70 % of the formula's flow: nothing over the rail; 1.1 to spare under its top at the least (44 deg off back toward left)
-PASS water standing 1 up at the overflows before it runs, as it can by surface tension, and none of that counted for the rail: 0.0 ml over the inlet's stretch, 0.0 ml/s at most; the gutter there carries about 0.7 to the rear left corner
-PASS water standing 2 up at the overflows before it runs, as it can by surface tension, and none of that counted for the rail: 0.5 ml over the inlet's stretch, 0.0 ml/s at most; the gutter there carries about 0.7 to the rear left corner
-  -- water standing 3 up at the overflows before it runs, as it can by surface tension, and none of that counted for the rail: 11.5 ml over the inlet's stretch, 2.4 ml/s at most; the gutter there carries about 1.5 to the rear left corner. **The rest would run down over the inlet**
-PASS front rail's joint, at 160: 8 beside the front grille (right fan in); 3 wanted
+  -- overflows passing only 70 % of the formula's flow: nothing over the rail; 1.7 to spare under its top at the least (42 deg off back toward left)
+PASS the trough over the inlet with half a litre in 15 s at 2 degrees, every way: 0.2 ml come over the rail there; with 2 times the water that then comes, 0.1 ml/s, 8.2 is left under its outer wall's top at the least (38 deg off back toward left); 1.0 wanted
+PASS the trough over the inlet with half a litre in 15 s at 3 degrees, every way: 12.2 ml come over the rail there; with 2 times the water that then comes, 2.9 ml/s, 1.6 is left under its outer wall's top at the least (32 deg off back toward left); 0.5 wanted
+PASS the trough over the inlet with half a litre in 15 s at 2 degrees, every way, the overflow at the rear left corner blocked: 39.1 ml come over the rail there, 3.8 ml/s, 0.8 is left under its outer wall's top at the least (40 deg off back toward left); 0.5 wanted
+  -- it runs full at 2 degrees with 4.6 ml/s. All of it leaves at the rear left corner, 5.6 or more beside the inlet's flange, and runs down plain wall
+PASS what comes over the inner wall, up to 1.7 high, falls 5.2 out before it meets the trough's floor; the trough is 5.6 wide
+PASS water standing 1 up at the overflows before it runs, as it can by surface tension, and none of that counted for the rail: 0.0 ml over the inlet's stretch, 0.0 ml/s at most; nothing reaches the trough
+PASS water standing 2 up at the overflows before it runs, as it can by surface tension, and none of that counted for the rail: 0.0 ml over the inlet's stretch, 0.0 ml/s at most; nothing reaches the trough
+PASS water standing 3 up at the overflows before it runs, as it can by surface tension, and none of that counted for the rail: 1.6 ml over the inlet's stretch, 0.6 ml/s at most; the trough has 4.9 to spare
+PASS front rail's joint, at 160: 6 beside the front grille (right fan in); 3 wanted
 PASS rear overflows: 14 beside the nearest opening in that wall, the rear grille (board out); 9 and 5 wanted
 PASS rear rail's joint, at 197: 3 beside the rear grille (board out), 3 from an overflow; 3 wanted
-PASS left overflows: 13 beside the nearest opening in that wall, the left grille (heatsink out); 9 from an upright joint; 9 and 5 wanted
+PASS left overflows: 9 beside the nearest opening in that wall, the left grille (board out); 6 from an upright joint; 9 and 5 wanted
 PASS left rail's joint, at 40: 81 beside the left grille (heatsink out), 6 from an overflow; 3 wanted
 PASS right overflows: 9 beside the nearest opening in that wall, the 15 V jack; 11 from an upright joint; 9 and 5 wanted
 PASS right rail's joint, at 78: 7 beside the 15 V jack, 4 from an overflow; 3 wanted
@@ -44,14 +49,22 @@ PASS at the fences round the two live posts the water stands 6.1 over the shield
   -- it stays out at 1 degree in 5 s or slower, and in 15 s up to 2.0 degrees, 1.4 with any one drain blocked
 PASS the pipes end 3.0 under the base and 5.0 above the table; 2 and 4 wanted. The way out round the nozzle's rim is 3.3 times its hole
 3. If the glass fails while the fans run
-  -- fans at 100 %: the air loses 54 Pa through the jet holes and holds 5.5 mm of water up on the plate, more as water covers holes. The outlets' floor is 1.7 up, so the water leaves there and hardly any falls into the tray
-  -- fans at 50 %: the air loses 13 Pa through the jet holes and holds 1.4 mm of water up on the plate, more as water covers holes; the outlets' floor is higher, so some of it falls through
+  -- fans at 100 %: the air loses 52 Pa through the jet holes and holds 5.3 mm of water up on the plate, more as water covers holes. The outlets' floor is 1.7 up, so the water leaves there and hardly any falls into the tray
+  -- fans at 50 %: the air loses 13 Pa through the jet holes and holds 1.3 mm of water up on the plate, more as water covers holes; the outlets' floor is higher, so some of it falls through
 PASS up to 101 ml then stand round the coil with the box level, 205 at 1 degree the worst way; ferrite, winding and leads are live, so this water is. 130 level wanted (the floor's lip of before, 3.1 up, gave 184)
   -- why no drain pipes hang from the plate: air would blow up a dry 8 mm pipe at 10 m/s, and water starts down against rising air only while the root of Wallis' number is under about 0.8; here it is 1.1
   -- all of it runs over an earthed strip on its way out. Whether that trips a GFCI is not known: OPEN.md, R14
 4. The louvres
-PASS a drop falling steeper than 73 degrees from upright hits a slat; IPX3 sprays up to 60. The fans' pull on drops and splashes is not in this
+PASS a drop falling steeper than 73 degrees from upright hits a slat; IPX3 sprays up to 60. The fans' pull on drops and splashes is not in this. The left fan's grille is such a one: what it draws in meets the earthed heatsink and leaves at the left
+PASS before the right fan: nothing that flies square at the front passes between two vanes, they overlap by 0.2; a level drop passes if it flies 2 to 51 degrees sideways: a hard splash or a spray from there still gets to the fan
+PASS slats across the vanes: a drop falling steeper than 61 degrees from upright hits one, from any side; 60 wanted, as above
+PASS the fan draws 20.2 l/s through them at 5.4 m/s. Of the drops that arrive there, by the paths worked out in drops.py, 8 % of 50 um and 2 % of 100 um get through; 15 and 5 wanted. Leaning the other way 36 % of 50 um would. Of 20 um 48 % get in: fog and steam are not stopped. The sample print is sprayed before the wall is ordered
+PASS the film on them: load factor 0.08 m/s, 0.15 taken as the most before air tears water off upright vanes (the low end of the 0.15 to 0.25 that a handbook gives for vane packs; seen only as quoted by a search, 2026-12-27)
+PASS their floor falls to the outside behind a dam 5.9 high; the fan's pull holds water up 3.6 there, 2 more wanted; 5.4 if the vanes lose 3 heads, the most expected
 5. The buttons
 PASS between a button on its switch and the sheet over it: 1.25 drawn, 0.25 to 2.25 with every tolerance at its worst the same way (printed post that hangs the panel 0.3, printed button's length 0.3, laminate left under the pocket 0.1, switch's height 0.2, solder under it 0.1); 0.2 wanted, so that none is held down and each comes back by its switch's own spring
 PASS at the largest gap a finger pushes the sheet 2.8 in: it stretches 21 % and adds about 1.9 N to the switch's own; 35 % and 3 N taken as the most (own rule; feel it on the first deck)
+6. The foam under the deck's edge
+PASS 3.18 +-0.51 foam in a step 2.1 deep: squeezed by 21, 34 or 43 % for the thinnest, the usual, the thickest; 20 to 50 wanted. It still touches with the deck standing 0.6 off, 1.1 for the usual
+PASS it pushes the deck up with 97 N in all, 238 at most, over 1497 of edge: 11 to 26 on each of the 9 nylon M4 screws; 120 taken as the most (own rule: 14 MPa on their 8.8 mm2 core). deck_load.py has how far the deck then rises between them
 RESULT: PASS
