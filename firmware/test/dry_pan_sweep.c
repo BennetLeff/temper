@@ -1,5 +1,5 @@
 /* Wide sweeps of the dry-pan guard: far more cooks than test_dry_pan.c, and what happens when an assumption of the models is wrong. Written by
- * the independent reviewer of 2026-12-26; "hard" was added after. No pass or fail: one line a cook, to be counted. Not part of ctest (an hour).
+ * the independent reviewer of 2026-12-26; "hard" was added after, "alone" and "keepwarm" come from the third reviewer. No pass or fail: one line a cook, to be counted. Not part of ctest (an hour).
  *   dry_pan_sweep <group> <ring|plate> <i> <n>    every n-th cook, from the i-th; the groups are in main()
  * OPEN.md R13 quotes: assume (lag, glasscap, rin, wet, meter), contact, glass, big, keep, altitude, swing, noise, simmer, addfood. */
 #include "dry_pan_rig.h"
@@ -29,7 +29,7 @@ static const float SN[SENSORS][2] = {{0, 3000}, {0, 300}, {0.1f, 1000}, {0.25f, 
 static int IDX, SHARD, OF;
 static const char *GRP;
 static bool mine(void) { return IDX++ % OF == SHARD; }
-static void knobs(void) { g_bead_hc = 0; g_cs = g_cg = g_wet = g_draft = 1; g_boil = 100; g_glass_mm = 4; g_cavtau = 300; g_lag = 1; s_read_off = 0; }
+static void knobs(void) { g_bead_hc = 0; g_cs = g_cg = g_wet = g_draft = 1; g_boil = 100; g_glass_mm = 4; g_cavtau = 300; g_lag = 1; g_evap = 1; s_read_off = 0; }
 static void pan(int k, float water, float gap, float hc, float eta, float w)
 {
     rig_pan(&K[k], water, 0.0f, gap, hc, eta, w, 3u + 17u * (uint32_t)k + (uint32_t)(gap * 100) + (uint32_t)(hc / 100));
@@ -656,10 +656,65 @@ static void s_read_offfood(void)
         line("%s base=%.1f add=%.1f frozen=%.0f direct=%d gap=%.2f hc=%.0f thinks=%.2f dry=%d", K[k].name, (double)c[m][0], (double)a, (double)c[m][2], f, (double)SN[s][0], (double)SN[s][1], (double)kgw, d);
     }
 }
+static float over_max; /* the most the guard took for sure over what was in the pan, kg */
+static void s1(void)
+{
+    static float last;
+    run_s(1.0f);
+    if (G->kg > last) over_max = fmaxf(over_max, G->kg - water_kg());
+    last = G->kg;
+}
+/* left alone: one START, 100 C, nothing touched, until it is dry or max_s. How often the guard starts its count anew by itself */
+static void g_alone(void)
+{
+    static const float kg[] = {0.6f, 1.0f, 1.5f, 2.5f}, ev[] = {1, 1.5f, 2, 3};
+    static const int lv[] = {10, 5};
+    for (int m = 0; m < 4; m++) for (int e = 0; e < 4; e++) for (int l = 0; l < 2; l++) for (int k = 0; k < KINDS; k++) for (int s = k % 2; s < SENSORS; s += 2) {
+        if (!mine()) continue;
+        knobs(); over_max = -9; DRIFT_A = DRIFT_P = DRIFT_SLOPE = DRIFT_FROM = 0;
+        g_evap = ev[e];
+        pan(k, kg[m], SN[s][0], SN[s][1], 0.92f, 1800.0f);
+        if (l) early(70.0f); else early(75.0f);
+        level(lv[l]);
+        int d = -1, after = 0, n = 0; bool was = false; float w_last = kg[m];
+        for (int t = 0; t < 30000 && on() && after < 400; t++) {
+            s1();
+            if (was && !G->spent) { n++; w_last = water_kg(); }
+            was = G->spent;
+            if (!wet()) { if (d < 0) d = t; after++; }
+        }
+        run_s(30);
+        line("%s kg=%.1f ev=%.1f lv=%d gap=%.2f hc=%.0f anew=%d wlast=%.2f over=%.2f dry=%d", K[k].name, (double)kg[m], (double)ev[e], lv[l], (double)SN[s][0], (double)SN[s][1], n, (double)w_last, (double)over_max, d);
+    }
+}
+/* inside the rules of use: cold tap water, one START at 100 C, boils a while, set down to keep warm, set to 100 C again, boils dry.
+ */
+static void g_keepwarm(void)
+{
+    static const float kg[] = {1.5f, 2.0f, 3.0f}, to[] = {40, 50, 60}, ev[] = {1, 1.5f};
+    static const int boil[] = {60, 900}, hold[] = {2400, 5400};
+    for (int m = 0; m < 3; m++) for (int a = 0; a < 3; a++) for (int e = 0; e < 2; e++) for (int b = 0; b < 2; b++) for (int h = 0; h < 2; h++) for (int k = 0; k < KINDS; k++) for (int s = k % 2; s < SENSORS; s += 2) {
+        if (!mine()) continue;
+        knobs(); over_max = -9; DRIFT_A = DRIFT_P = DRIFT_SLOPE = DRIFT_FROM = 0;
+        g_evap = ev[e];
+        pan(k, kg[m], SN[s][0], SN[s][1], 0.92f, 1800.0f);
+        begin(100.0f);
+        for (int t = 0; t < 2400 && on() && bulk_c() < 99; t++) s1();
+        for (int t = 0; t < boil[b] && on(); t++) s1();
+        target(to[a]);
+        for (int t = 0; t < hold[h] && on(); t++) s1();
+        target(100.0f);
+        const float w1 = water_kg(), c1 = bulk_c();
+        int d = -1, after = 0; float left = -1;
+        for (int t = 0; t < 12000 && on() && after < 400; t++) { s1(); if (left < 0 && G->spent) left = water_kg(); if (!wet()) { if (d < 0) d = t; after++; } }
+        run_s(30);
+        line("%s kg=%.1f to=%.0f ev=%.1f boil=%d hold=%d gap=%.2f hc=%.0f now=%.2f bulk=%.0f over=%.2f left_at_spent=%.2f dry=%d", K[k].name, (double)kg[m], (double)to[a], (double)ev[e], boil[b], hold[h], (double)SN[s][0], (double)SN[s][1], (double)w1, (double)c1, (double)over_max, (double)left, d);
+    }
+}
 int main(int argc, char **argv)
 {
     static const struct { const char *n; void (*f)(void); } GS[] = {{"wander", g_wander}, {"cycle", g_cycle}, {"longempty", g_long_empty}, {"big", g_big}, {"contact", g_contact}, {"restart", g_restart},
-        {"topup", g_topup}, {"hold", g_hold}, {"assume", g_assume}, {"volts", g_volts}, {"bead", g_bead}, {"early", g_early}, {"simmer", g_simmer}, {"trace", g_trace}, {"keep", g_keep}, {"swing", g_swing}, {"hard", g_hard}, {"altitude", g_altitude}, {"speed", g_speed}, {"reads", g_reads}, {"noise", g_noise}, {"addfood", s_read_offfood}, {"ice", g_ice}, {"glass", g_glass}, {"move", g_move}, {"boilstop", g_boilstop}, {"noest", g_noest}};
+        {"topup", g_topup}, {"hold", g_hold}, {"assume", g_assume}, {"volts", g_volts}, {"bead", g_bead}, {"early", g_early}, {"simmer", g_simmer}, {"trace", g_trace}, {"keep", g_keep}, {"swing", g_swing}, {"hard", g_hard}, {"altitude", g_altitude}, {"speed", g_speed}, {"reads", g_reads}, {"noise", g_noise}, {"addfood", s_read_offfood}, {"ice", g_ice}, {"glass", g_glass}, {"move", g_move}, {"boilstop", g_boilstop}, {"noest", g_noest}, {"alone", g_alone}, {"keepwarm", g_keepwarm}};
     if (argc < 5) return 2;
     GRP = argv[1];
     PLATE = strcmp(argv[2], "plate") == 0;

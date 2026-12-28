@@ -344,6 +344,7 @@ bool mock_sm_get_pll_enabled(void) { return mock_sm_state.pll_enabled; }
 led_pattern_t mock_sm_get_led_pattern(void) { return mock_sm_state.led_pattern; }
 fan_speed_t mock_sm_get_fan_speed(void) { return mock_sm_state.fan_speed; }
 fault_code_t mock_sm_get_last_logged_fault(void) { return mock_sm_state.last_logged_fault; }
+uint32_t mock_sm_get_buzzer_beeps(void) { return mock_sm_state.buzzer_beep_calls; }
 const char* mock_sm_get_last_display_message(void) { return mock_sm_state.last_display_message; }
 
 /* Call counters */

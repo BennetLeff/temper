@@ -816,6 +816,431 @@ static void test_creeping_reading(void)
     TEST_ASSERT_TRUE(g.steam_j > 1.02f * could_j - PDG_LEVEL_J_K * (y - could_y)); /* all of the heat counts, at 1.02 of the power */
 }
 
+/* ---- 8. Nobody there ---- */
+
+/* The guard lowers the power when the water it knows of could be gone; then the pot cools. To take that for "it never boiled", and count again
+ * from nothing, boils it dry in turns. The heaviest wide pans over 1 mm of air, where the reading says least, and two others. */
+#define FEW 4
+static const plate_kind_t FK[FEW] = {
+    {"3 stainless 280", 0.140, 3.0e-3, 25, 3.60e6, 0.12, 1.5e-3, 0.2}, {"2 steel 280", 0.140, 2.0e-3, 50, 3.69e6, 0.05, 2.0e-3, 0.7},
+    {"0.8 stainless 200", 0.100, 0.8e-3, 25, 3.60e6, 0.10, 0.6e-3, 0.25}, {"6 iron 240", 0.120, 6.0e-3, 50, 3.31e6, 0.05, 5.0e-3, 0.8},
+};
+static void few(int k, float kg, int s)
+{
+    rig_pan(&FK[k], kg, 0.0f, S[s][0], S[s][1], 0.92f, 1800.0f, 3u + 17u * (uint32_t)(k == 0 ? 17 : k == 1 ? 9 : k == 2 ? 2 : 14) + (uint32_t)(S[s][0] * 100) + (uint32_t)(S[s][1] / 100));
+    R.odd = 0.0f;
+    s_ice_kg = 0.0f;
+}
+static float s_too_much; /* the most the guard ever took for sure, over what was in the pan, kg */
+static void watch(int s, bool until_boil)
+{
+    while (s-- > 0 && heating_state() && !(until_boil && bulk_c() >= 99.0f)) {
+        run_s(1.0f);
+        melt();
+        s_too_much = fmaxf(s_too_much, WATER_KG() - water_kg());
+    }
+}
+static int s_spent_n;     /* spent, and full power again, with no START */
+static bool s_was_spent, s_said; /* the cook lost its power; and the display said so */
+static int s_false_say;   /* it said so with no reason */
+static void to_the_end(int s)
+{
+    int dry = 0;
+    bool was = SPENT();
+    s_spent_n = 0;
+    s_was_spent = s_said = false;
+    for (; s > 0 && heating_state() && dry < 400; s--) {
+        watch(1, false);
+        s_spent_n += was && !SPENT();
+        was = SPENT();
+        s_was_spent = s_was_spent || was;
+        s_said = s_said || (was && strcmp(mock_sm_get_last_display_message(), "LOW HEAT: SEE WATER") == 0);
+        s_false_say += !was && !s_was_spent && strcmp(mock_sm_get_last_display_message(), "LOW HEAT: SEE WATER") == 0;
+        dry += water_kg() <= 0.0f;
+    }
+}
+static void test_left_alone(void)
+{
+    static const float kg[] = {0.6f, 1.5f, 2.5f};
+    goal_t g = {0};
+    int dry = 0, again = 0, silent = 0, said = 0, mute = 0;
+    s_false_say = 0;
+    for (int m = 0; m < 3; m++) for (int lv = 10; lv >= 5; lv -= 5) {
+        row_t r = {0};
+        for (int k = 0; k < FEW; k++) for (int s = 1; s < SENSORS; s += 3) { /* 300, 300, 1000 and 300 W/m2K; 7: 1 mm, 300 */
+            few(k, kg[m], s);
+            rig_power_up(true);
+            rig_start(lv == 10 ? 75.0f : 70.0f);
+            const uint32_t beeps = mock_sm_get_buzzer_beeps();
+            clear_peaks();
+            for (int t = 0; t < 1500 && heating_state() && state_machine_get_state() != STATE_HEATING; t++) run_s(1.0f);
+            state_machine_set_target_temp(100.0f);
+            sm_get_context()->intensity_level = (uint8_t)lv;
+            to_the_end(16000);
+            mute += s_said && mock_sm_get_buzzer_beeps() == beeps;
+            again += s_spent_n;
+            silent += s_was_spent && !s_said;
+            said += s_said;
+            dry += water_kg() <= 0.0f;
+            add(&r, &g);
+        }
+        char what[40];
+        snprintf(what, sizeof what, "left alone, %.1f kg, level %d", (double)kg[m], lv);
+        show(what, "all", &r);
+    }
+    printf("boiled dry: %d of %d; full power again by itself: %d times\n", dry, g.n, again);
+    TEST_ASSERT_TRUE(said > 0);
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, silent, "the display says why the heat went down");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, s_false_say, "and says so at no other time");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, mute, "with a beep");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, again, "once the known water could be gone, only a person gives more heat");
+    done(&g, "left alone at the boil for hours", "", KNOWN(ALONE_C));
+}
+static void test_kept_warm(void)
+{
+    static const float kg[] = {1.5f, 2.0f, 3.0f}, to[] = {40.0f, 50.0f, 60.0f};
+    goal_t g = {0};
+    s_too_much = -9.0f;
+    for (int m = 0; m < 3; m++) for (int a = 0; a < 3; a++) {
+        row_t r = {0};
+        for (int k = 0; k < FEW; k++) for (int s = 1; s < SENSORS; s += 6) {
+            few(k, kg[m], s);
+            start();
+            watch(2400, true);
+            watch(60, false);
+            state_machine_set_target_temp(to[a]);
+            watch(2400, false);
+            state_machine_set_target_temp(100.0f);
+            to_the_end(9000);
+            add(&r, &g);
+        }
+        char what[40];
+        snprintf(what, sizeof what, "%.1f kg kept at %.0f, boiled again", (double)kg[m], (double)to[a]);
+        show(what, "all", &r);
+    }
+    printf("the most it took for sure over what was there: %.2f kg\n", (double)s_too_much);
+    TEST_ASSERT_TRUE(s_too_much < 0.05f);
+    done(&g, "boiled, kept warm, boiled again", "", KNOWN(WARM_C));
+}
+static void test_food_added_at_the_boil(void)
+{
+    static const float c[3][3] = {{1.5f, 0.5f, 1.0f}, {1.0f, 1.0f, 1.0f}, {1.5f, 0.5f, 0.0f}}; /* water, food, frozen or at 5 C */
+    goal_t g = {0};
+    for (int m = 0; m < 3; m++) {
+        row_t r = {0};
+        for (int k = 0; k < FEW; k++) for (int s = 1; s < SENSORS; s += 3) {
+            few(k, c[m][0], s);
+            rig_power_up(true);
+            rig_start(70.0f);
+            clear_peaks();
+            for (int t = 0; t < 1500 && heating_state() && state_machine_get_state() != STATE_HEATING; t++) run_s(1.0f);
+            state_machine_set_target_temp(100.0f);
+            watch(1200, true);
+            run_s(60.0f);
+            const float w = water_kg(), f = c[m][1];
+            set_bulk((w * bulk_c() + (c[m][2] > 0.0f ? 0.0f : f * 5.0f)) / (w + f));
+            s_ice_kg = f * c[m][2];
+            set_water(w + f);
+            to_the_end(12000);
+            add(&r, &g);
+        }
+        char what[40];
+        snprintf(what, sizeof what, "%.1f kg %s into %.1f kg", (double)c[m][1], c[m][2] > 0.0f ? "frozen" : "cold", (double)c[m][0]);
+        show(what, "all", &r);
+    }
+    done(&g, "food added at the boil, then left", "", KNOWN(ADDED_C));
+}
+/* The models: water that boiled cools once the heat is off. (Both kept it at 100 C for good until 2026-12-27, which hid the fault above.) */
+static void test_boiled_water_cools(void)
+{
+    few(1, 1.5f, 4);
+    set_bulk(100.0f);
+    set_pan_c(100.0f);
+    set_stage(0.0f);
+    for (int i = 0; i < 180000; i++) pan_step(0.0f); /* an hour */
+    printf("1.5 kg an hour after the boil: %.1f C\n", (double)bulk_c());
+    TEST_ASSERT_TRUE(bulk_c() > 28.0f && bulk_c() < 75.0f);
+    TEST_ASSERT_TRUE(water_kg() > 1.3f);
+}
+/* One odd reading at START, and a sensor that feels nothing: the pan is not taken for loaded. */
+static void test_odd_reading_at_start(void)
+{
+    static const float first[] = {25.0f, 24.0f, 22.5f, 27.5f, 10.0f};
+    for (int c = 0; c < 5; c++) {
+        static pan_dry_guard_t g;
+        pan_dry_guard_init(&g, true);
+        for (int i = 0; i < 12; i++) pan_dry_guard_idle(&g, 1.0f, 25.0f);
+        pan_dry_guard_begin(&g, first[c]);
+        float w = 300.0f;
+        for (int t = 0; t < 6000 && !g.dead; t++) {
+            w = pan_dry_guard_step(&g, 0.1f, 25.0f, false, NAN, w, w, true);
+            TEST_ASSERT_FALSE(g.loaded);
+        }
+    }
+}
+/* Spent stays spent, though the pot cools, and however slowly; a START ends it. */
+static void test_spent_is_for_good(void)
+{
+    static pan_dry_guard_t g;
+    pan_dry_guard_init(&g, true);
+    pan_dry_guard_begin(&g, 25.0f);
+    float y = 25.0f;
+    for (int i = 0; i < 4000 && !g.spent; i++) guard_s(&g, 1, y += y < 74.0f ? 0.1f : 0.002f, 1000.0f);
+    TEST_ASSERT_TRUE(g.spent);
+    for (int i = 0; i < 3000; i++) {
+        guard_s(&g, 1, y = fmaxf(40.0f, y - 0.03f), 0.0f);
+        TEST_ASSERT_TRUE(g.spent);
+    }
+    pan_dry_guard_begin(&g, y);
+    TEST_ASSERT_FALSE(g.spent);
+}
+/* No power for a while within a cook: another pan is possible, so back to the start; but the heat that already went in still counts. */
+static void test_no_new_allowance_without_a_start(void)
+{
+    static pan_dry_guard_t g;
+    pan_dry_guard_init(&g, true);
+    pan_dry_guard_begin(&g, 25.0f);
+    float y = 25.0f;
+    for (int i = 0; i < 4000 && !(g.loaded && g.steam_j > 300e3f); i++) guard_s(&g, 1, y += y < 74.0f ? 0.1f : 0.01f, 1000.0f);
+    TEST_ASSERT_TRUE(g.loaded && !g.spent);
+    const uint32_t was = g.restarts;
+    const float used = g.steam_j, had = fmaxf(g.kg, PDG_LOAD_KG) * 2.257e6f;
+    guard_s(&g, PDG_OFF_S + 2, y, 0.0f);
+    TEST_ASSERT_TRUE(g.restarts > was && !g.loaded);
+    TEST_ASSERT_TRUE(g.left_j <= had - used + 1.0f);
+    guard_s(&g, PDG_OFF_S + 2, y, 0.0f);
+    TEST_ASSERT_TRUE(g.left_j <= had - used + 1.0f);
+    pan_dry_guard_begin(&g, y); /* START, still hot: no new water */
+    TEST_ASSERT_TRUE(g.left_j <= had - used + 1.0f && !g.spent);
+    static pan_dry_guard_t c;
+    c = g; /* a cold pot on the warm glass is one */
+    float cold = y;
+    for (int i = 0; i < 300 && cold > 30.0f; i++) guard_s(&c, 1, cold -= 0.3f, 0.0f);
+    pan_dry_guard_begin(&c, cold);
+    TEST_ASSERT_TRUE(isinf(c.left_j) && !c.again);
+    c = g;
+    for (int i = 0; i < 100; i++) pan_dry_guard_idle(&c, 1.0f, 35.0f);
+    pan_dry_guard_begin(&c, 60.0f); /* cool in between: that will do, whatever is on it now */
+    TEST_ASSERT_TRUE(isinf(c.left_j));
+}
+/* START with hardly any left, then a cold pot on the warm glass, seen some time later: that is new water. One odd reading is no cold pot, and
+ * after a restart within the cook neither is a reading that fell: the pan may have been off. */
+static void test_cold_pot_after_start(void)
+{
+    static pan_dry_guard_t g, b;
+    pan_dry_guard_init(&g, true);
+    pan_dry_guard_begin(&g, 25.0f);
+    for (int i = 0; i < 5; i++) pan_dry_guard_idle(&g, 1.0f, 60.0f);
+    pan_dry_guard_begin(&g, 60.0f);
+    g.steam_j = 1e6f;
+    for (int i = 0; i < 100; i++) pan_dry_guard_idle(&g, 1.0f, i == 50 ? 30.0f : 60.0f - 0.18f * (float)i); /* down to 42 */
+    pan_dry_guard_begin(&g, 42.0f);
+    TEST_ASSERT_TRUE(g.again && g.left_j <= 0.0f);
+    guard_s(&g, 60, 42.0f, 300.0f);
+    g.steam_j = 5e3f;
+    TEST_ASSERT_TRUE(g.again && g.left_j <= 0.0f);
+    b = g;
+    guard_s(&g, 1, PDG_COOL_C - 1.0f, 300.0f);
+    TEST_ASSERT_TRUE(g.again);
+    guard_s(&g, 2, PDG_COOL_C - 1.0f, 300.0f);
+    TEST_ASSERT_TRUE(isinf(g.left_j) && !g.again);
+    b.restarts = 1u;
+    guard_s(&b, 5, PDG_COOL_C - 1.0f, 300.0f);
+    TEST_ASSERT_TRUE(b.left_j <= 0.0f && b.again);
+}
+/* The same through the real control: 1.5 kg boiled, STOP, and a minute later another pot of 2 kg, cold, on the hot glass. It boils, or the display says why not. */
+static void test_second_pot(void)
+{
+    int boils = 0, silent = 0, n = 0;
+    row_t r = {0};
+    goal_t g = {0};
+    for (int k = 0; k < FEW; k++) for (int s = 0; s < SENSORS; s += 2) {
+        few(k, 1.5f, s);
+        rig_power_up(true);
+        rig_start(100.0f);
+        clear_peaks();
+        watch(2400, true);
+        run_s(300.0f);
+        rig_stop();
+        run_s(60.0f);
+        set_water(2.0f);
+        set_bulk(15.0f);
+        set_pan_c(15.0f);
+        rig_start(100.0f);
+        bool said = false, boil = false;
+        for (int t = 0; t < 2690 && heating_state() && !boil; t++) {
+            watch(1, false);
+            boil = bulk_c() >= 99.0f;
+            said = said || strcmp(mock_sm_get_last_display_message(), "LOW HEAT: SEE WATER") == 0;
+        }
+        add(&r, &g);
+        n++;
+        boils += boil;
+        silent += !boil && !said;
+    }
+    printf("a second pot on the warm glass: %d of %d boil, %d do not and nothing says why\n", boils, n, silent);
+    show("a second pot", "2 kg", &r);
+    TEST_ASSERT_TRUE(boils >= KNOWN(SECOND));
+    TEST_ASSERT_EQUAL_INT(0, silent);
+    done(&g, "a second pot on the warm glass", "", 220.0f);
+}
+/* A pan of low resistance: the stage's least power into it is 30 or 45 W, less than counts as "drawn". Held warm it is not a lifted pan. */
+static void test_low_floor(void)
+{
+    if (!PLATE) return;
+    int lost = 0;
+    for (int f = 30; f <= 45; f += 15) for (int a = 0; a < 2; a++) for (int k = 0; k < KINDS; k += 4) for (int s = 2; s < SENSORS; s += 3) {
+        rig_pan(&K[k], 1.5f, 0.0f, S[s][0], S[s][1], 0.92f, 1800.0f, 3u + 17u * (uint32_t)k + (uint32_t)(S[s][0] * 100) + (uint32_t)(S[s][1] / 100));
+        R.odd = 0.0f;
+        Q.floor_w = f;
+        rig_power_up(true);
+        rig_start(a ? 60.0f : 50.0f);
+        run_s(6500.0f);
+        lost += pan_control_dry_guard()->dead;
+    }
+    TEST_ASSERT_EQUAL_INT(0, lost);
+}
+/* "LOW HEAT" waits for another message, but not for an old one. */
+static void test_message_waits(void)
+{
+    few(0, 1.5f, 1);
+    rig_power_up(true);
+    rig_start(100.0f);
+    run_s(60.0f);
+    state_handlers_notice("RIM SENSOR FAULT");
+    ((pan_dry_guard_t *)pan_control_dry_guard())->spent = true;
+    run_s(2.0f);
+    TEST_ASSERT_EQUAL_STRING("RIM SENSOR FAULT", mock_sm_get_last_display_message());
+    run_s(5.0f);
+    TEST_ASSERT_EQUAL_STRING("LOW HEAT: SEE WATER", mock_sm_get_last_display_message());
+    state_handlers_notice("RIM SENSOR FAULT"); /* any time later too */
+    run_s(60.0f);
+    TEST_ASSERT_EQUAL_STRING("LOW HEAT: SEE WATER", mock_sm_get_last_display_message());
+}
+/* What was taken back counts against the rise since the count began, also when no steam is left in the count. And no heating counts on more
+ * water than is left since the START, whatever it seems to show. */
+static void test_taken_back_and_left(void)
+{
+    static pan_dry_guard_t g;
+    pan_dry_guard_init(&g, true);
+    pan_dry_guard_begin(&g, 25.0f);
+    float y = 25.0f;
+    for (int i = 0; i < 300; i++) guard_s(&g, 1, y += 0.05f, 300.0f);
+    g.base_y = 27.0f;
+    g.boil_j = 0.0f;
+    g.back_j = 5e3f;
+    guard_s(&g, 2, y, 300.0f);
+    TEST_ASSERT_TRUE(g.base_y == 27.0f);
+    g.kg = 2.0f;
+    g.left_j = 40e3f;
+    g.steam_j = 41e3f;
+    g.waited = g.last_wait = true;
+    g.wait_s = 0u;
+    TEST_ASSERT_FALSE(g.spent);
+    for (int i = 0; i < 3; i++) guard_s(&g, 1, 75.0f, 1000.0f);
+    TEST_ASSERT_TRUE(g.spent);
+}
+/* All the water known could have dried off, at a warm setting: hardly any heat, though a load shows. */
+static void test_none_left(void)
+{
+    static pan_dry_guard_t g;
+    pan_dry_guard_init(&g, true);
+    pan_dry_guard_begin(&g, 25.0f);
+    float y = 25.0f;
+    for (int i = 0; i < 400 && !g.loaded; i++) guard_s(&g, 1, y += 0.09f, 1000.0f);
+    TEST_ASSERT_TRUE(g.loaded && guard_s(&g, 60, y, 300.0f) > 1000.0f);
+    g.again = true;
+    g.left_j = 0.0f;
+    TEST_ASSERT_TRUE(guard_s(&g, 2, y, 300.0f) <= PDG_LOOK_W);
+}
+/* The reading climbs steadily at the boil's heat: water that still warms (still_warming() in the guard). Then what must not count as that. */
+static float climb(pan_dry_guard_t *g, float *y, int from, int to, float k_s, float grow, float w)
+{
+    for (int t = from; t < to; t++) guard_s(g, 1, *y += k_s * expf(grow * (float)(t - from)), w);
+    return g->warm_j;
+}
+static void test_steady_climb(void)
+{
+    static pan_dry_guard_t g, b;
+    pan_dry_guard_init(&g, true);
+    pan_dry_guard_begin(&g, 25.0f);
+    float y = 25.0f;
+    TEST_ASSERT_TRUE(climb(&g, &y, 0, 300, 0.10f, 0.0f, 1800.0f) <= 0.0f && g.loaded);
+    const float y0 = y;
+    b = g;
+    TEST_ASSERT_TRUE(climb(&b, &y, 300, 380, 0.10f, 0.0f, 1800.0f) <= 0.0f && b.boil_j > 0.0f); /* not seen for long enough yet */
+    TEST_ASSERT_TRUE(climb(&b, &y, 380, 500, 0.10f, 0.0f, 1800.0f) > 100e3f);
+    TEST_ASSERT_TRUE(b.steam_j - b.warm_j > 0.99f * 150.0f * 1800.0f); /* the last 150 s may have boiled all the same */
+    static pan_dry_guard_t c;
+    c = b; /* it slows down, and the last wait begins: that climb is over */
+    for (int i = 0; i < 600 && !c.last_wait && !c.spent; i++) guard_s(&c, 1, y += 0.02f, 1800.0f);
+    TEST_ASSERT_TRUE(c.last_wait && c.warm_j <= 0.0f);
+    b = g; /* faster and faster: a pan going dry */
+    y = y0;
+    TEST_ASSERT_TRUE(climb(&b, &y, 300, 410, 0.10f, 1.0f / 100.0f, 1800.0f) <= 0.0f && b.boil_j > 0.0f && !b.eased);
+    pan_dry_guard_init(&g, true); /* slower and slower: the boil, seen late */
+    pan_dry_guard_begin(&g, 25.0f);
+    y = 25.0f;
+    climb(&g, &y, 0, 250, 0.12f, 0.0f, 1800.0f);
+    TEST_ASSERT_TRUE(climb(&g, &y, 250, 420, 0.20f, -1.0f / 200.0f, 1800.0f) <= 0.0f && g.boil_j > 0.0f && !g.eased);
+}
+/* The power went down by itself in between: it may have boiled, cooled, and warm again. */
+static void test_climb_after_less_power(void)
+{
+    static pan_dry_guard_t g;
+    pan_dry_guard_init(&g, true);
+    pan_dry_guard_begin(&g, 25.0f);
+    float y = 25.0f;
+    climb(&g, &y, 0, 440, 0.10f, 0.0f, 1800.0f);
+    const float had = climb(&g, &y, 440, 450, 0.10f, 0.0f, 600.0f);
+    TEST_ASSERT_TRUE(g.eased && climb(&g, &y, 450, 600, 0.10f, 0.0f, 1800.0f) <= had);
+}
+/* One second that is off, at any time, is no rise: a sensor that feels nothing rules no pan out. */
+static void test_odd_reading_later(void)
+{
+    static const float off[] = {-3.0f, -1.0f, 1.0f, 3.0f};
+    for (int c = 0; c < 4; c++) for (int at = 5; at < 300; at += 59) {
+        static pan_dry_guard_t g;
+        pan_dry_guard_init(&g, true);
+        pan_dry_guard_begin(&g, 25.0f);
+        float w = 300.0f;
+        for (int t = 0; t < 600 && !g.dead; t++) {
+            w = guard_s(&g, 1, t == at ? 25.0f + off[c] : 25.0f, w);
+            TEST_ASSERT_FALSE(g.feels || g.loaded);
+        }
+    }
+}
+/* A pan lifted, and maybe another put on: before a load is known, and in a wait at low power, where the cooker does not see it by itself. */
+static void test_lifted_early_or_in_a_wait(void)
+{
+    static pan_dry_guard_t g;
+    pan_dry_guard_init(&g, true);
+    pan_dry_guard_begin(&g, 25.0f);
+    guard_s(&g, 20, 26.0f, 300.0f);
+    TEST_ASSERT_FALSE(g.loaded);
+    guard_s(&g, PDG_OFF_S + 2, 26.0f, 0.0f);
+    TEST_ASSERT_TRUE(g.restarts > 0u);
+
+    pan_dry_guard_init(&g, true);
+    pan_dry_guard_begin(&g, 25.0f);
+    float y = 25.0f;
+    for (int i = 0; i < 2000 && g.wait_s == 0u; i++) guard_s(&g, 1, y += 0.1f, 1000.0f);
+    TEST_ASSERT_TRUE(g.wait_s > 0u && !g.dead);
+    static pan_dry_guard_t b;
+    b = g; /* a control that asks for no power is no lifted pan */
+    for (int i = 0; i < 40; i++) pan_dry_guard_step(&b, 0.1f, y, false, NAN, 0.0f, 0.0f, false);
+    TEST_ASSERT_FALSE(b.dead);
+    b = g; /* a figure that cannot be read is none either */
+    for (int i = 0; i < 40; i++) pan_dry_guard_step(&b, 0.1f, y, false, NAN, NAN, NAN, true);
+    TEST_ASSERT_FALSE(b.dead);
+    b = g; /* the least the stage gives is power */
+    for (int i = 0; i < 40; i++) pan_dry_guard_step(&b, 0.1f, y, false, NAN, 175.0f, 230.0f, true);
+    TEST_ASSERT_FALSE(b.dead);
+    /* 28 W by the stage, 90 by the wall: the coil's own loss and the cooker's supplies */
+    for (int i = 0; i < 40; i++) pan_dry_guard_step(&g, 0.1f, y, false, NAN, 28.0f, 90.0f, true);
+    TEST_ASSERT_TRUE(g.dead);
+}
+
 int main(int argc, char **argv)
 {
     const char *a = argc > 2 ? argv[1] : "";
@@ -847,6 +1272,16 @@ int main(int argc, char **argv)
         RUN_TEST(test_guard_alone);
         RUN_TEST(test_fall_in_the_wait);
         RUN_TEST(test_creeping_reading);
+        RUN_TEST(test_odd_reading_at_start);
+        RUN_TEST(test_spent_is_for_good);
+        RUN_TEST(test_no_new_allowance_without_a_start);
+        RUN_TEST(test_lifted_early_or_in_a_wait);
+        RUN_TEST(test_none_left);
+        RUN_TEST(test_cold_pot_after_start);
+        RUN_TEST(test_taken_back_and_left);
+        RUN_TEST(test_steady_climb);
+        RUN_TEST(test_climb_after_less_power);
+        RUN_TEST(test_odd_reading_later);
     } else if (strcmp(a, "uneven") == 0) {
         RUN_TEST(test_uneven_at_the_boil);
     } else if (strcmp(a, "turned") == 0) {
@@ -857,11 +1292,21 @@ int main(int argc, char **argv)
         RUN_TEST(test_ice);
     } else if (strcmp(a, "swap") == 0) {
         RUN_TEST(test_swapped);
+    } else if (strcmp(a, "alone") == 0) {
+        RUN_TEST(test_boiled_water_cools);
+        RUN_TEST(test_left_alone);
+        RUN_TEST(test_message_waits);
+    } else if (strcmp(a, "warm") == 0) {
+        RUN_TEST(test_kept_warm);
+        RUN_TEST(test_second_pot);
+        RUN_TEST(test_low_floor);
+    } else if (strcmp(a, "added") == 0) {
+        RUN_TEST(test_food_added_at_the_boil);
     } else if (strcmp(a, "grid") == 0) {
         RUN_TEST(test_grid_empty);
         RUN_TEST(test_grid_02);
     } else {
-        printf("empty, start, wrong, dry, heat, emptied, cost, cooking, poor, ice, swap, grid, uneven, turned or frozen? And ring or plate?\n");
+        printf("empty, start, wrong, dry, heat, emptied, cost, cooking, poor, ice, swap, grid, uneven, turned, frozen, alone, warm or added? And ring or plate?\n");
         return 2;
     }
     return UnityEnd();

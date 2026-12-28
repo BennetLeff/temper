@@ -29,7 +29,8 @@ coil value below is calculated or taken from earlier design work. No part has be
 `firmware/test/test_bench_cooker.c` runs steps 2 to 4 through the real control code against a model of the pan and sensor. The
 old settings failed that model: a fixed 10-minute limit stopped most pans of 1.5 to 2 kg with a fault before they boiled.
 A pan that starts empty peaks at 200 °C in the model, 250 °C if it is put on hot. **It is a model, and its review says not to rely on it.** Until `../OPEN.md` H23 is measured and R13 is signed off: 1.5 to 6 kg of cold tap water, put on cold;
-no oil; no ice and no frozen food, not even later; never empty or swap the pan while it heats or within 10 s of STOP; and somebody looks at it every second it heats.
+no oil; no ice and no frozen food, not even later; never empty or swap the pan while it heats or within 10 s of STOP; no cold food into a pot that has boiled down; never keep a pot warm and then boil it again; and somebody looks at it every second it heats.
+**STOP while at least 1 kg of water is left.** That ends the cook: let it cool, and start the next one from cold. Once the guard has lowered the power by itself, do not count on it again in that cook.
 
 ## Cost
 
@@ -115,6 +116,7 @@ The 15 V adapter plugs in straight after the stop switch.
 | PWM NOT RUNNING, SETTINGS MEMORY | the controller itself: `diag status` |
 | A FAN IS NOT TURNING, A FAN HAS STOPPED | either fan, or its plug |
 | NO PAN SENSOR READING | J3 |
+| LOW HEAT: SEE WATER | not a fault: the cooker cannot tell that there is water left. Look into the pan. STOP, let glass and pan cool under 40 °C, then START |
 | PANEL NOT ANSWERING, or a blank panel | the J7 cable: some are sold reversed |
 | PUT THE KNOB ON, with the knob on | the magnet: it must be magnetised across its diameter. A compass needle swings round once as you turn it |
 | THERMAL RUNAWAY after 45 minutes | the pan never came within 10 °C of its target as read; the sensor reads low through the glass. Set a lower target or use less water |

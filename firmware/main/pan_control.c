@@ -495,7 +495,7 @@ pan_control_status_t pan_control_step(float setpoint_c, uint8_t intensity_level)
     const bool wall_ok = isfinite(stage.wall_w) && stage.wall_w > 0.0f && s_p_applied_w > 0.0f;
     const float dry_w = pan_dry_guard_step(&s_dry, step_s, have ? smp.t_c : NAN, s_rim_rd.state == RIM_NTC_VALID, s_rim_rd.t_c,
                                            wall_ok ? fminf(drew_w, stage.wall_w) : drew_w, wall_ok ? fmaxf(drew_w, stage.wall_w) : drew_w,
-                                           s_p_applied_w > 0.0f);
+                                           s_p_applied_w >= 2.0f * PDG_NONE_W); /* asked for less, a good pan may draw next to none */
     p_lim = fminf(p_lim, fmaxf(dry_w, 0.01f * PAN_CONTROL_P_MAX_W)); /* 1 %, as above */
 #endif
     ptl_set_power_limit(&s_loop, p_lim);

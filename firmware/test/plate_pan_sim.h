@@ -161,9 +161,9 @@ static inline void plate_pan_step(plate_pan_t *p, double cmd_pct, double dt)
         if (p->water_kg > 0.0) {
             /* surface: convection, radiation and evaporation (Antoine; 2.5e-8 kg/s m2 Pa) */
             const double tb = p->t_bulk, psat = 133.322 * pow(10.0, 8.07131 - 1730.63 / (233.426 + tb));
-            const double evap = 2.5e-8 * fmax(psat - 1600.0, 0.0) * area;
+            const double evap = g_evap * 2.5e-8 * fmax(psat - 1600.0, 0.0) * area;
             q_bulk -= area * (8.0 * (tb - amb) + mp_rad(0.95, tb));
-            if (tb >= g_boil) p->water_kg = fmax(0.0, p->water_kg - fmax(q_bulk, 0.0) / 2.257e6 * dt);
+            if (tb >= g_boil && q_bulk > 0.0) p->water_kg = fmax(0.0, p->water_kg - fmax(q_bulk, 0.0) / 2.257e6 * dt);
             else {
                 q_bulk -= evap * 2.3e6;
                 p->water_kg = fmax(0.0, p->water_kg - evap * dt);

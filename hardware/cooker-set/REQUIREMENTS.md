@@ -5,7 +5,7 @@ A design that misses one is **not finished**; nobody lowers a number here to mak
 
 | # | Requirement | How it is judged | Now |
 |---|---|---|---|
-| H1 | **1800 W** from the wall at 120 V | With the reference pan, held 10 minutes: at least 1710 W (1800 W less 5 %, the project's older `PWR-02`), never above 15.0 A | On paper: 1754 W typically, 1710 W in 98 % of cases. **Not met with the flat sensor for a pot that starts over about 45 °C:** the empty-pan guard then gives about 100 W; from cold, full power comes after 3 to 9 minutes, and 2 kg of water gets its 10 minutes in only 68 of 120 modelled cooks (`OPEN.md` R13). Nothing built |
+| H1 | **1800 W** from the wall at 120 V | With the reference pan, held 10 minutes: at least 1710 W (1800 W less 5 %, the project's older `PWR-02`), never above 15.0 A | On paper: 1754 W typically, 1710 W in 98 % of cases. **Not met with the flat sensor for a pot that starts over about 45 °C:** the empty-pan guard then gives about 100 W; from cold, full power comes after 3 to 7.5 minutes, 2 kg of water gets its 10 minutes in only 69 of 120 modelled cooks, and 1.5 kg stays at the boil for about 8 minutes (`OPEN.md` R13). Nothing built |
 | H2 | **1200 W or more with every suitable pan** | Any flat pan a magnet holds firmly, base 180 mm or more | **Not quite, on paper:** 98 to 99 % of pans |
 | H3 | **Order, assemble, turn on** | Boards arrive from JLCPCB with all their parts fitted; what is left is bought parts, wiring and hand tools | Designed, not built |
 | H4 | **We wind the coil ourselves**, on our own jig | `coil` | Coil and jig designed, turn count settled. Not wound |

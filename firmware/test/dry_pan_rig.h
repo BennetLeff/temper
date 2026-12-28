@@ -26,6 +26,7 @@ extern void mock_sm_set_arm(int state, bool grants);
 extern void mock_sm_set_rim_temperature(float temp_c, bool valid);
 extern void mock_sm_set_rim_cold_or_open(void);
 extern const char *mock_sm_get_last_display_message(void);
+extern uint32_t mock_sm_get_buzzer_beeps(void);
 extern void mock_soak_nvs_put(uint32_t v);
 extern void mock_soak_nvs_erase(void);
 

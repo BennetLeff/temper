@@ -132,8 +132,15 @@ static inline void ring_pan_step(ring_pan_t *p, float cmd_pct)
     if (p->food_c > 0.0f) p->t_food += RP_DT * q_food / p->food_c;
     if (bulk_kg > 0.0f) {
         q_bulk -= (p->water_kg > 0.0f ? 20.0f : 13.0f) * 3.1416f * p->k->r * p->k->r * (p->t_bulk - amb);
-        if (p->water_kg > 0.0f && p->t_bulk >= (float)g_boil) p->water_kg = fmaxf(0.0f, p->water_kg - fmaxf(q_bulk, 0.0f) / 2.257e6f * RP_DT);
-        else p->t_bulk += RP_DT * q_bulk / cb;
+        if (p->water_kg > 0.0f && p->t_bulk >= (float)g_boil && q_bulk > 0.0f) p->water_kg = fmaxf(0.0f, p->water_kg - fmaxf(q_bulk, 0.0f) / 2.257e6f * RP_DT);
+        else {
+            if (g_evap > 1.0 && p->water_kg > 0.0f) { /* this model has the ordinary losses without it */
+                const float ev = (float)((g_evap - 1.0) * 2.5e-8 * fmax(133.322 * pow(10.0, 8.07131 - 1730.63 / (233.426 + p->t_bulk)) - 1600.0, 0.0)) * 3.1416f * p->k->r * p->k->r;
+                q_bulk -= ev * 2.3e6f;
+                p->water_kg = fmaxf(0.0f, p->water_kg - ev * RP_DT);
+            }
+            p->t_bulk += RP_DT * q_bulk / cb;
+        }
     }
     p->t_s += RP_DT;
     const float hot = ring_pan_hottest(p);

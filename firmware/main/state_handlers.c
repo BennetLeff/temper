@@ -396,10 +396,32 @@ static bool cook_controls(void) {
     return true;
 }
 
+#if COOK_DRY_GUARD
+/* The dry-pan guard cut the power and only a START ends that (pan_dry_guard.h): say so, once with a beep and then every minute. It asks
+ * for a look, not for a press: the water may really be gone. */
+#define LOW_HEAT_EVERY_MS 60000u
+static bool s_low_heat;
+static uint32_t s_low_heat_ms;
+static void say_low_heat(void) {
+    if (s_notice && !s_low_heat && (uint32_t)(get_time_ms() - s_notice_ms) < NOTICE_MS) return; /* another message first */
+    const system_state_t st = sm_get_context()->current_state;
+    const bool now = (st == STATE_PREHEAT || st == STATE_HEATING) && pan_control_dry_guard()->spent;
+    if (now && (!s_low_heat || (uint32_t)(get_time_ms() - s_low_heat_ms) >= LOW_HEAT_EVERY_MS)) {
+        if (!s_low_heat) buzzer_beep(BEEP_PAN_REMOVED_MS);
+        s_low_heat_ms = get_time_ms();
+        state_handlers_notice("LOW HEAT: SEE WATER");
+    }
+    s_low_heat = now;
+}
+#endif
+
 /* The setting being changed, else base; without a base, how the cook is going. Written only when it changes. */
 static void cook_screen(const char *base) {
     sm_context_t *c = sm_get_context();
     char t[sizeof s_screen];
+#if COOK_DRY_GUARD
+    say_low_heat();
+#endif
     if (s_notice) {
         if ((uint32_t)(get_time_ms() - s_notice_ms) < NOTICE_MS && !cook_menu_showing(&c->menu)) return;
         s_notice = false;

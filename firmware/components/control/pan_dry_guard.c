@@ -100,6 +100,13 @@ static void rested(pan_dry_guard_t *g)
     for (unsigned k = 0; k < PDG_PANS; k++) for (unsigned i = 0; i < PDG_RINGS; i++) g->hot[k][i] = fminf(g->hot[k][i], c);
 }
 
+/* The heat that boils away the least water there can be: what this heating has shown, or PDG_LOAD_KG; never more than is left of that since
+ * the START, whatever a later heating seems to show: a warm pot takes heat slowly, and its losses look like water. */
+static float can_take(const pan_dry_guard_t *g)
+{
+    return fminf(g->left_j, fmaxf(g->kg, g->loaded ? PDG_LOAD_KG : PDG_LEAST_KG) * 2.257e6f);
+}
+
 /* As if another pan could be on: none ruled out, nothing counted. */
 static void start_over(pan_dry_guard_t *g, float y)
 {
@@ -116,23 +123,45 @@ static void start_over(pan_dry_guard_t *g, float y)
     g->loaded = g->spent = g->waited = g->last_wait = false;
     g->wait_s = 0u;
     g->back_j = g->water_j = g->steam_j = g->boil_j = g->unseen_j = g->level_j = g->kg = 0.0f;
-    g->level_y = g->base_y = g->top_y = g->mark_y = y;
+    g->level_y = g->held_y = g->held_at = g->base_y = g->top_y = g->mark_y = y;
+    g->held_j = g->short_j = g->cooled_j = 0.0f;
+    g->calm_c[0] = g->calm_c[1] = g->now_c;
     g->mark_j = 0.0f;
     g->flat = false;
     memset(g->was_j, 0, sizeof g->was_j);
     for (unsigned i = 0; i < PDG_WAS_Y; i++) g->was_y[i] = y;
+    g->new_n = 0u;
+    g->new_w = 0.0f;
+    g->warm_j = 0.0f;
+    g->eased = false;
     g->even_w = 0.0f;
     g->even_n = 0u;
     g->was_n = 0u;
-    g->from_y = g->low_y = g->seen_y = y;
+    g->from_y = g->low_y = g->low_mid = g->seen_y = y;
     g->cold_pan = false;
     g->off_s = g->look_s = 0u;
+}
+
+/* What could still boil away of the water known; PDG_LOAD_KG if nothing is known. */
+static float left(const pan_dry_guard_t *g)
+{
+    return fmaxf(0.0f, fminf(g->left_j, fmaxf(g->kg, PDG_LOAD_KG) * 2.257e6f) - g->steam_j);
+}
+
+/* The same within a cook, with no START: the steam since the START stays counted. */
+static void again(pan_dry_guard_t *g, float y)
+{
+    g->left_j = left(g);
+    g->again = true;
+    g->restarts++;
+    start_over(g, y);
 }
 
 void pan_dry_guard_init(pan_dry_guard_t *g, bool known_cold)
 {
     memset(g, 0, sizeof *g);
     g->now_c = AMB_C;
+    g->cooled = true;
     for (unsigned i = 0; i < 11u; i++) g->y[i] = NAN;
     for (unsigned k = 0; k < PDG_PANS; k++) share(&PAN[k], g->share[k]);
     at_least(g, known_cold ? AMB_C : PDG_RING_C);
@@ -152,7 +181,14 @@ static void push(pan_dry_guard_t *g, float y)
 void pan_dry_guard_begin(pan_dry_guard_t *g, float pan_c)
 {
     if (isfinite(pan_c)) push(g, pan_c);
-    start_over(g, isfinite(g->y[10]) ? g->y[10] : AMB_C); /* a moment is enough to empty a pan, or to put on another */
+    if (middle(&g->y[8]) < PDG_COOL_C) g->cooled = true;
+    /* a START soon after is no new water: what is left stays so until the reading has been cool. */
+    g->left_j = g->cooled ? INFINITY : left(g);
+    g->again = !g->cooled;
+    g->cooled = false;
+    /* a moment is enough to empty a pan, or to put on another. The middle one of the last three readings: from one odd one, a sensor that
+     * feels nothing would seem to have felt a pan */
+    start_over(g, isfinite(g->y[10]) ? middle(&g->y[8]) : AMB_C);
     g->bead_s = 0u;
     g->acc = g->p_acc = g->hi_acc = g->t_acc = 0.0f;
     g->n = 0u;
@@ -165,6 +201,7 @@ void pan_dry_guard_begin(pan_dry_guard_t *g, float pan_c)
 void pan_dry_guard_idle(pan_dry_guard_t *g, float s, float pan_c)
 {
     if (isfinite(pan_c)) push(g, pan_c);
+    if (middle(&g->y[8]) < PDG_COOL_C) g->cooled = true;
     g->rest_s += s;
     for (; s > 0.0f; s -= 1.0f)
         for (unsigned k = 0; k < PDG_PANS; k++) heat(&PAN[k], g->share[k], g->hot[k], 0.0f, true, fminf(s, 1.0f));
@@ -175,7 +212,9 @@ void pan_dry_guard_idle(pan_dry_guard_t *g, float s, float pan_c)
 static void compare(pan_dry_guard_t *g, float y)
 {
     /* a reading that has not risen may be of a sensor that feels no pan: it rules nothing out */
-    g->feels = g->feels || y > g->low_y + PDG_RISE_K || y > PDG_WARM_C;
+    const float mid = middle(&g->y[8]); /* one odd reading, low or high, is no rise */
+    g->low_mid = fminf(g->low_mid, mid);
+    g->feels = g->feels || mid > g->low_mid + PDG_RISE_K || mid > PDG_WARM_C;
     bool all = true;
     if (!g->cold_pan && y < g->from_y - may_fall(g->from_y)) { /* a colder pan than the glass: as cold as they come */
         const float d = fmaxf(0.0f, g->from_y - 5.0f - may_fall(g->from_y) - PDG_FRIDGE_C);
@@ -205,8 +244,26 @@ static void felt(pan_dry_guard_t *g, float y, float j, float s)
     if (g->unseen_j > PDG_DEAD_J) g->dead = true;
 }
 
-/* Every 10 s: does the level, the reading and its lag, still rise with the heat? Heat that raised nothing is no sign of water: it boils,
- * or melts ice. If it levels off under PDG_LEVEL_C, the sensor is worse than this guard can work with. */
+/* Every 10 s: the least heat the pan holds. Heat counts once it has raised the level to a new height. When the power goes down the level goes
+ * too, as its lag does, and that is no heat lost: only a reading that falls shows a load that cooled. It lowers the height by as much, so to
+ * heat the load again is no more water. */
+static void held(pan_dry_guard_t *g)
+{
+    const float now = g->was_y[PDG_WAS_Y - 1u], at = now + LAG_S * (now - g->was_y[0]) / (10.0f * (float)(PDG_WAS_Y - 1u));
+    g->held_y = fmaxf(g->held_y, now);
+    if (now < g->held_y - PDG_LEVEL_K) {
+        g->water_j = fmaxf(0.0f, g->water_j - PDG_LEVEL_J_K * (g->held_y - now));
+        g->held_at -= g->held_y - now;
+        g->held_y = now;
+        g->held_j = 0.0f;
+    }
+    if (at < g->held_at + fmaxf(PDG_LEVEL_K, g->held_j / (1.5f * PDG_LEVEL_J_K))) return; /* as in level(): too small a rise is none */
+    if (at > PDG_ICE_C) g->water_j += fminf(g->held_j, PDG_LEVEL_J_K * (at - g->held_at));
+    g->held_at = at;
+    g->held_j = 0.0f;
+}
+
+/* Every 10 s: does the level, the reading and its lag, still rise with the heat? If it levels off under PDG_LEVEL_C, the sensor is worse than this guard can work with. */
 static void level(pan_dry_guard_t *g)
 {
     const float now = g->was_y[PDG_WAS_Y - 1u], at = now + LAG_S * (now - g->was_y[0]) / (10.0f * (float)(PDG_WAS_Y - 1u));
@@ -215,8 +272,6 @@ static void level(pan_dry_guard_t *g)
         if (g->level_j > PDG_LEVEL_J && at > PDG_COOL_C && at < PDG_LEVEL_C && g->even_n >= PDG_WAS_Y && g->even_w > PDG_LEVEL_W) g->dead = true;
         return;
     }
-    if (at < g->level_y) g->water_j = fmaxf(0.0f, g->water_j - PDG_LEVEL_J_K * (g->level_y - at)); /* cooled: to heat it again is no more water */
-    if (at > g->level_y && at > PDG_ICE_C) g->water_j += fminf(g->level_j, PDG_LEVEL_J_K * (at - g->level_y));
     g->level_y = at;
     g->level_j = 0.0f;
 }
@@ -228,6 +283,7 @@ static void take_back(pan_dry_guard_t *g, float most_j)
     const float j = fminf(g->steam_j - most_j, PDG_LEVEL_J_K * (g->top_y - g->base_y) - g->back_j);
     if (j <= 0.0f || g->flat) return;
     g->back_j += j;
+    g->warm_j = fmaxf(0.0f, g->warm_j - j);
     g->steam_j -= j;
     g->boil_j = fmaxf(0.0f, g->boil_j - j);
 }
@@ -255,6 +311,31 @@ static void still_rising(pan_dry_guard_t *g, float y, float w)
     take_back(g, most_j);
 }
 
+/* Every 10 s: a reading that goes from new height to new height, at an even power. */
+static void new_height(pan_dry_guard_t *g, float y, bool higher)
+{
+    if (!higher) g->new_n = 0u;
+    memmove(g->new_y, g->new_y + 1, sizeof g->new_y - sizeof *g->new_y);
+    g->new_y[PDG_NEW - 1u] = y;
+    if (g->new_n < PDG_NEW) g->new_n++;
+}
+/* The reading climbs as steadily as only water does that is not at the boil: all but the last PDG_NEW_S of the count was no steam. */
+static void still_warming(pan_dry_guard_t *g)
+{
+    if (g->wait_s == 0u && g->warm_n < 255u) g->warm_n++;
+    if (g->eased || g->flat || g->new_n < PDG_NEW) return;
+    const float half_s = 5.0f * (float)(PDG_NEW - 1u), then = g->new_y[PDG_NEW / 2u] - g->new_y[0], now = g->new_y[PDG_NEW - 1u] - g->new_y[PDG_NEW / 2u];
+    float most = 0.0f;
+    for (unsigned i = 2u; i < PDG_NEW; i += 2u) most = fmaxf(most, g->new_y[i] - g->new_y[i - 2u]);
+    const float last = g->new_y[PDG_NEW - 1u] - g->new_y[PDG_NEW - 3u];
+    if (last < PDG_NEW_LAST * most) return;
+    /* faster and faster: that is a pan going dry, or a sensor that only starts to follow */
+    if (now > PDG_NEW_FASTER * then || last > PDG_NEW_FASTER * (then + now) * 20.0f / (2.0f * half_s)) return;
+    if (now < PDG_NEW_K_S * half_s || now < PDG_NEW_RATIO * then || now > g->new_w * half_s / PDG_NEW_J_K) return;
+    g->warm_j = fmaxf(g->warm_j, g->steam_j - PDG_NEW_S * HOT_PART * g->new_top_w);
+    g->warm_n = 0u;
+}
+
 /* Once a second: the least water there can be, by the heat it took for its rise, and whether that much could be gone. */
 static void count(pan_dry_guard_t *g, float y, float low_j, float high_j, float s)
 {
@@ -262,19 +343,27 @@ static void count(pan_dry_guard_t *g, float y, float low_j, float high_j, float 
     const float lost_j = (150.0f * over + 250.0f * over * over * over) * s; /* at most, below the boil: into the air, and steam */
     g->level_j = fmaxf(0.0f, g->level_j + COLD_PART * low_j - lost_j);
     g->mark_j = fmaxf(0.0f, g->mark_j + COLD_PART * low_j - lost_j);
+    g->held_j = fmaxf(0.0f, g->held_j + COLD_PART * low_j - lost_j);
+    g->short_j = fmaxf(0.0f, g->short_j + lost_j - COLD_PART * low_j);
+    g->cooled_j = fmaxf(g->short_j, g->cooled_j * (1.0f - s / 90.0f)); /* the sensor still shows it for so long */
     if (++g->was_n >= 10u) {
         g->was_n = 0u;
         memmove(g->was_j, g->was_j + 1, sizeof g->was_j - sizeof *g->was_j);
         g->was_j[PDG_WAS - 1u] = g->water_j;
         memmove(g->was_y, g->was_y + 1, sizeof g->was_y - sizeof *g->was_y);
         g->was_y[PDG_WAS_Y - 1u] = middle(&g->y[8]);
+        new_height(g, g->was_y[PDG_WAS_Y - 1u], g->was_y[PDG_WAS_Y - 1u] > g->top_y);
         g->top_y = fmaxf(g->top_y, g->was_y[PDG_WAS_Y - 1u]);
+        still_warming(g);
         if (g->top_y > g->mark_y + PDG_LEVEL_K) {
             g->mark_y = g->top_y;
             g->mark_j = 0.0f;
         } else if (g->mark_j > PDG_LEVEL_J) g->flat = true;
         g->even_n = g->even_n < 255u ? (uint8_t)(g->even_n + 1u) : 255u;
         level(g);
+        held(g);
+        g->calm_c[0] = g->calm_c[1];
+        g->calm_c[1] = g->now_c;
     }
     const float boil_j = hot < 98.0f ? 0.0f : fmaxf(0.0f, HOT_PART * high_j - lost_j);
     if (g->boil_j <= 0.0f && g->back_j <= 0.0f) {
@@ -285,25 +374,52 @@ static void count(pan_dry_guard_t *g, float y, float low_j, float high_j, float 
     g->steam_j += boil_j > 0.0f ? lost_j + boil_j : fminf(lost_j, HOT_PART * high_j); /* no more steam than heat */
     g->boil_j += boil_j;
     still_rising(g, y, high_j / s);
-    if (hot < 98.0f) { /* not yet at the boil, however badly it reads */
-        const float rise = g->cold_pan ? hot - PDG_FRIDGE_C : 3.0f + (g->now_c - g->low_y) / (1.0f - LOW_PART);
-        g->kg = fmaxf(g->kg, (g->was_j[0] / rise - HEAVY_J_K) / 4186.0f); /* the heat a minute ago: the sensor may not feel the rest yet */
+    const float w = high_j / s;
+    /* a change the guard did not make: the power was well under what it allowed */
+    bool other = (w < 0.9f * g->new_w || w > 1.1f * g->new_w) && (fminf(w, g->last_w) < g->most_w - PDG_NEW_FREE_W);
+    if (w < 0.9f * g->new_w || w > 1.1f * g->new_w) {
+        g->new_w = g->new_top_w = w;
+        g->new_n = 0u;
     }
-    const float dry_j = fmaxf(g->kg, g->loaded ? PDG_LOAD_KG : PDG_LEAST_KG) * 2.257e6f;
-    /* heated fast, a slow sensor could be far behind: once a cook the pan waits for it, unless enough water is known by now */
-    const bool near = g->loaded && g->kg < PDG_WAIT_KG && could_be(y) < 98.0f && could_be(y) > 84.0f;
+    g->new_top_w = fmaxf(g->new_top_w, w);
+    g->last_w = w;
+    other = other || w < 0.6f * g->most_w || (g->most_w > PDG_LEVEL_W && y < g->top_y - PDG_NEW_FELL_K);
+    if (g->boil_j > 0.0f && g->loaded && !g->spent && g->wait_s == 0u && other) g->eased = true;
+    /* the hottest it can have been in the last 10 to 20 s: at the boil a noisy reading looks cooler for a moment, and that is no sign of water */
+    g->calm_c[1] = fmaxf(g->calm_c[1], g->now_c);
+    const float calm_c = fmaxf(g->calm_c[0], g->calm_c[1]), calm = could_be(calm_c);
+    /* little water cools fast at low power: under the boil now, it may have boiled a moment ago */
+    const float cooled = g->boil_j > 0.0f || g->back_j > 0.0f ? g->cooled_j / PDG_COOL_J_K : 0.0f;
+    const bool never = calm + cooled < 98.0f; /* not yet at the boil, however badly it reads */
+    if (never) {
+        const float rise = g->cold_pan ? calm - PDG_FRIDGE_C : 3.0f + (calm_c - g->low_y) / (1.0f - LOW_PART);
+        /* the least it held at any time in the last minute: the sensor may not feel the newest heat yet. And less what the reading fell since: heat
+         * from before a load was chilled, over the small rise after it, would be far too much water */
+        float have_j = g->water_j;
+        for (unsigned i = 0; i < PDG_WAS; i++) have_j = fminf(have_j, g->was_j[i]);
+        have_j -= PDG_LEVEL_J_K * fmaxf(0.0f, g->held_y - y) + g->cooled_j;
+        g->kg = fmaxf(g->kg, (have_j / rise - HEAVY_J_K) / 4186.0f);
+    }
+    float dry_j = can_take(g);
+    /* started over: the little that dries off below the boil is no reason to start over again and again */
+    if (g->again && hot < 98.0f) dry_j = fmaxf(dry_j, PDG_LEAST_KG * 2.257e6f + PDG_WAIT_J);
+    /* heated fast, a slow sensor could be far behind: once a cook the pan waits for it, unless enough water is known by now. If steam is being
+     * counted, sooner: the wait has to end with the reading, and what is left of its lag, still clearly under the boil, or it shows nothing */
+    const bool soon = g->boil_j > 0.0f && g->even_n >= PDG_WAS_Y;
+    const bool near = g->loaded && g->kg < PDG_WAIT_KG && could_be(y) < 98.0f && could_be(y) > (soon ? PDG_SOON_C : PDG_NEAR_C);
     /* and each time all but the heat of one wait is gone */
     if (g->wait_s == 0u && !g->spent && ((!g->waited && near) || (!g->last_wait && g->steam_j > dry_j - PDG_WAIT_J))) {
         g->waited = true;
         g->last_wait = g->steam_j > dry_j - PDG_WAIT_J;
+        if (g->last_wait && g->warm_n > PDG_NEW_AGO) g->warm_j = 0.0f; /* it has slowed down since: no more is given for it */
         g->wait_s = PDG_WAIT_S;
         g->wait_y = middle(&g->y[8]);
         g->wait_top_w = g->even_top_w;
         g->wait_rate = g->even_n >= PDG_WAS_Y ? (g->was_y[PDG_WAS_Y - 1u] - g->was_y[0]) / (10.0f * (float)(PDG_WAS_Y - 1u)) : 0.0f;
     } else if (g->wait_s > 0u) {
         g->wait_s--;
-        if ((lag_k < 6.0f || hot < 98.0f) && g->wait_s < PDG_WAIT_S - 30u) g->wait_s = 0u;
-        if (g->wait_s == 0u && hot < 98.0f && g->steam_j < dry_j) { /* any water left would still be at the boil: it never was */
+        if ((calm_c - y < 6.0f || never) && g->wait_s < PDG_WAIT_S - 30u) g->wait_s = 0u;
+        if (g->wait_s == 0u && never && g->steam_j < dry_j) { /* any water left would still be nearly at the boil: it never was */
             take_back(g, g->steam_j - g->boil_j);
             g->last_wait = false;
         } else if (g->wait_s == 0u && g->wait_rate > PDG_CLIMB_K_S && y < g->wait_y - PDG_FELL_K) {
@@ -314,11 +430,20 @@ static void count(pan_dry_guard_t *g, float y, float low_j, float high_j, float 
             }
         }
     }
-    if (g->spent && hot < 98.0f && lag_k < 6.0f) { /* it has not boiled yet after all */
-        start_over(g, y);
+    if (g->spent || g->wait_s > 0u || g->steam_j < dry_j) return;
+    if (g->warm_j > 0.0f) { /* it would be dry, but it plainly still warmed until a moment ago */
+        take_back(g, g->steam_j - g->warm_j);
+        g->warm_j = 0.0f;
+        if (g->steam_j < dry_j) {
+            g->last_wait = false;
+            return;
+        }
+    }
+    if (hot < 98.0f) { /* kept warm so long that it could have dried off: is there still a load? */
+        if (lag_k < 6.0f) again(g, y);
         return;
     }
-    if (g->spent || g->wait_s > 0u || g->steam_j < dry_j) return;
+    /* until a person presses START: a pot that boiled cools too, once the power is down */
     g->spent = true;
     for (unsigned k = 0; k < PDG_PANS; k++) {
         for (unsigned i = 0; i < PDG_RINGS; i++) g->hot[k][i] = g->out[k] ? 105.0f : fmaxf(g->hot[k][i], 105.0f);
@@ -329,6 +454,8 @@ static void count(pan_dry_guard_t *g, float y, float low_j, float high_j, float 
 float pan_dry_guard_step(pan_dry_guard_t *g, float s, float pan_c, bool rim_valid, float rim_c, float low_w, float high_w, bool asked)
 {
     s = s > 0.0f ? fminf(s, 5.0f) : 0.1f;
+    /* by the stage or by the wall: the wall's figure has the cooker's own supplies and noise in it. A bad figure is no sign */
+    const bool none = low_w >= 0.0f && low_w < PDG_NONE_W;
     if (!(high_w >= 0.0f && high_w <= 3000.0f)) high_w = 1800.0f; /* no measurement: the most it can be, and the least */
     if (!(low_w >= 0.0f && low_w <= high_w)) low_w = 0.0f;
     if (isfinite(pan_c)) {
@@ -338,7 +465,8 @@ float pan_dry_guard_step(pan_dry_guard_t *g, float s, float pan_c, bool rim_vali
     g->p_acc += low_w * s;
     g->hi_acc += high_w * s;
     g->t_acc += s;
-    g->rest_s = high_w > 0.0f ? 0.0f : g->rest_s + s;
+    g->rest_s = none ? g->rest_s + s : 0.0f;
+    g->lift_s = asked && none ? g->lift_s + s : 0.0f; /* a control that asks for none is no lifted pan */
     for (unsigned k = 0; k < PDG_PANS; k++) {
         if (g->out[k]) continue;
         for (float left = s; left > 0.0f; left -= 0.25f) {
@@ -356,6 +484,10 @@ float pan_dry_guard_step(pan_dry_guard_t *g, float s, float pan_c, bool rim_vali
             g->look_s++;
             if (!g->spent) at_least(g, could_be(g->now_c));
         }
+        if (g->again && g->restarts == 0u && middle(&g->y[8]) < PDG_COOL_C) { /* a cold pot, put on after the last cook */
+            g->left_j = INFINITY;
+            g->again = false;
+        }
         rested(g);
         if (!g->spent) compare(g, y);
         felt(g, y, g->p_acc, g->t_acc);
@@ -367,9 +499,10 @@ float pan_dry_guard_step(pan_dry_guard_t *g, float s, float pan_c, bool rim_vali
         /* no power for a while, or asked for and none drawn: the pan was off, and another may be on. Before a load is known the
          * guard itself holds the power off at times: that is no lifted pan */
         g->off_s = !g->spent && g->rest_s > 0.0f && (g->loaded || asked) ? (uint8_t)(g->off_s + 1u) : 0u;
+        /* at the low power of a wait the cooker does not notice this by itself, as it does at full power */
+        if (g->wait_s > 0u && g->lift_s >= PDG_LIFT_S) g->dead = true;
         if (g->off_s >= PDG_OFF_S) {
-            g->restarts++;
-            start_over(g, y);
+            again(g, y);
         }
     }
 
@@ -379,6 +512,8 @@ float pan_dry_guard_step(pan_dry_guard_t *g, float s, float pan_c, bool rim_vali
         most = fminf(most, 1800.0f * (PDG_RING_C - hottest(g->hot[k])) / PDG_BAND_K);
     }
     if (g->wait_s > 0u) most = fminf(most, PDG_WAIT_W);
+    /* all the water known since the START could be gone, dried off at a warm setting: a load is no proof for long */
+    if (g->again && g->left_j <= 0.0f) most = fminf(most, PDG_LOOK_W);
     if (g->dead || most < 180.0f) most = 0.0f; /* the stage's least is about 175 W */
     if (most > g->most_w) most = fminf(most, fmaxf(g->most_w, PDG_LOOK_W) + PDG_UP_W_S * s);
     g->most_w = most;

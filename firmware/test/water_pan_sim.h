@@ -28,7 +28,7 @@ static inline void water_pan_step(water_pan_t *w, float cmd_pct, float dt)
         float ua = w->t_pan > 100.0f ? 110.0f : 65.0f; /* 0.045 m2 base: convection, then boiling */
         float q = ua * (w->t_pan - w->t_water);
         w->t_pan += (in - loss - q) / w->pan_j_k * dt;
-        if (w->t_water < 100.0f) w->t_water += (q - 0.8f * (w->t_water - 25.0f)) / (4186.0f * w->water_kg) * dt;
+        if (w->t_water < 100.0f || q < 0.8f * (w->t_water - 25.0f)) w->t_water += (q - 0.8f * (w->t_water - 25.0f)) / (4186.0f * w->water_kg) * dt;
         else w->water_kg -= fmaxf(q, 0.0f) / 2.257e6f * dt;
     } else {
         w->t_pan += (in - loss) / w->pan_j_k * dt;

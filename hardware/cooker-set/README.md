@@ -45,6 +45,39 @@ The boards and firmware that belong together for the 120 V bench cooker. Power b
 
 It does not check the crimped cables themselves, stock, thermal behaviour, or anything on real hardware.
 
+## Decisions, 2026-12-27
+
+All figures are from the two pan models. Nothing here is built or measured.
+
+**Empty-pan guard, third and fourth review: fit as an extra layer only, watched every second** (OPEN.md R13). **False in what stood here before:**
+- **The models were wrong, and that was our fault.** Water that had boiled never cooled in either of them. So "a long boil runs down, still at the boil" was false: 1.5 kg stays at 98 °C or more for about 8 minutes, then falls to 70 to 89 °C.
+- It hid a fault in the guard. Once its pot had cooled it started over by itself, with a new allowance, again and again: a pot left alone boiled dry, 457 °C; a pot kept warm and boiled again, 457; one emptied in a pause, 1010.
+- "Every corner, 0.2 kg" was given as 417 °C. On the corrected models that version gives 593 (29 of 288); now 607 (14 of 288).
+- A pan boiled dry in the first model rose from 173 to 206 °C at worst, still under 220. The guard now believes in more water when it has seen more: that is where the power below comes from.
+
+**What changed in the guard:** the steam counted stays counted through a restart within a cook, and through a START until the reading has been under 40 °C; once the heat is cut, only a START ends that; with no known water left, 300 W at most; a lifted pan in a pause ends the cook, judged by the stage or the wall, whichever shows less; one odd reading is no sign of a pan; water is estimated higher, but only from heat the pan still holds. The display says LOW HEAT: SEE WATER, with a beep.
+**What it gives, on the corrected models, this version against the last:**
+- Good cooks of 1.5 kg or more that lose full power before the boil: 0 of 640, 0 of 3200 with other noise (63). That was the complaint.
+- The review's five wide groups in full, 13 774 cooks: none over 220 °C (10). The other twenty in full, 43 232 cooks: 476, all but 4 where something the guard assumes was made wrong on purpose; those 4 with 0.1 to 0.2 kg, worst 617 °C. The last version was run on every tenth only: 47 there, 48 now. The attacks that had found faults before, 6678 cooks: none over 220 °C (115). Random cooks inside the rules, 2100: none, worst 173 °C.
+- Still hot: 0.1 to 0.6 kg in random cooks, 5 of 600, worst 447 °C; 1 kg of frozen food into 0.3 to 0.5 kg, 7 of 440, 532 °C (22, 818); a pan emptied under heat, 518 of 4200, 1061 °C (846, 1088), 34 of them new; and all that R13 lists.
+
+**The price:** 3 kg gets about a tenth less heat in the half hour after the boil; a pot kept hot for hours after the guard cut the heat may end in fault 6, as if the sensor were bad (35 of 760); START on a hot pot gives hardly any heat until it has cooled; a second, cold pot on the warm glass boils in only 13 of 40 cooks, with the message in all the others; with the sensor off the glass over a full pot the cook mostly no longer ends by itself (1 of 16, was 9), at low power.
+**Tests:** every recorded worst value and list of misses was made anew on the corrected models, so some went up: they are in `firmware/test/dry_known.h`. Forty-two planted faults, one at a time: 41 are found by a test, some only after new tests were written for them; the other only delays the message by a tenth of a second.
+Turned down: starting over by itself after the pot cooled (that was the fault); redoing the start after the first second (full power came later); taking out the rule for a steady climb, as the reviewer advised (37 of 3200 good cooks would lose power before the boil, against 0; each of its protections has a test instead); a button "there is water, go on", which would be a relaxation and the owner's to decide.
+Looked at, not built: the coil's own resistance as a second sign of a dry pan. The firmware already works it out, and it should rise by 4 to 12 % from 100 to 220 °C. Log it on the first cooks, then decide.
+
+**The reviewer's recheck of those fixes found four more things, all put right.** The second pot above got no power and mostly no reason why: a cold pot was recognised only in the first second (it boiled in 16 of 224 and 0 of 224). A pan of low resistance, held warm at 30 to 45 W, could be taken for a lifted one (2 of 176 good cooks): under 100 W asked for, no power drawn is now no sign. One odd reading under 40 °C no longer wipes the count. A comment was wrong.
+
+**Third round: fit to commit, nothing less safe inside the rules** (1200 random cooks with the same peaks). Outside them two of these fixes give some protection back: a sensor that cools makes the guard forget a nearly dry pan (79 of 141 such cooks pass 220 °C; 28 in the round before, 78 before all this), and a swap for an empty pan under 100 W is missed more often (16 of 98, was 7). The reviewer has a small fix for each. They come next, as a change of their own, so that what is committed is exactly what was reviewed.
+
+**Steadier holding at 150 to 250 °C: a patch was tried and turned down.** At 230 °C the pan's middle strayed 2.6 °C instead of 4.2 (rms, model). But an independent review found that it makes hot pans worse: with the reading frozen at 250 °C the middle passed 280 °C in 143 of 1575 cooks instead of 101 of 1583, and an empty pan's ring more often from 240 °C up. It also showed a hole in what we have now: **if the sensor's contact fades to nothing over 10 minutes at 230 °C, the middle passes 280 °C in 546 of 860 cooks** (PARITY.md Q5). That comes first; the sprung sensor's software stays locked.
+
+**Spill protection, third version, reviewed by somebody new: not to be made as drawn.** With sound glass and the box level to 1 degree the sums hold. But the joint between top and walls has no seal, and over the mains inlet its mouth is bare; the right fan can pull fine spray onto the power board; at 2 degrees 39 ml of half a litre goes over the inlet; the water test leaves out spray, a wet cloth and a slow spill; and `wet.py` misses eight faults planted in it. **So do not order the box parts.** A fourth version is being drawn. The gasket turned down on 2026-12-26 was the wrong call.
+
+**Glass with a hole: a likely source.** One Day Glass (US) says it sells black NeoCeram for cooktops and that it drills NeoCeram (`SEND/6-glass/ORDER.md`). Not asked yet. Ask before buying the Vollrath top: one solid piece from them could take its place, and both sensors would then fit the same opening.
+
+**Water under the glass: a detector was designed and is left out of the first cooker.** The first version cut the heat within 15 ms, and so took away the very current a GFCI trips on: the cooker would have stayed live. The third also cuts the mains, but needs about 55 lines of parts, most without a price, and a relay that comes to 54 to 76 °C where its maker allows 60. Nobody has reviewed the third. We found no certified hob that detects water. **So the rule stays:** a GFCI at the wall, somebody watching, and unplug at the wall if water gets in. What was learnt about the GFCI is in R14.
+
 ## Decisions, 2026-12-26
 
 **Spill protection redrawn** (`enclosure/README.md`, "Spills"; `enclosure/spill.py`). Looking for the known weak spot, 0.8 mm to spare at the coil's air inlet, turned up three more: the buttons stood in open holes over the panel board, the joint
@@ -102,7 +135,7 @@ Turned down: the least load at 0.20 kg (19 of 160 cooks of 1.5 kg lose the boil)
 - Five of the reviewer's twenty planted faults went unnoticed.
 
 What changed: a load that cools holds less heat; heat counted as steam is given back only as far as the reading rose to new heights, and not at all once 100 kJ went in and it rose no further. A small slip in the pause rule (the pause's own power for the power before it) gave back too much. In the reviewer's own sweeps all three
-faults are at none now (0 of 2970, 3300, 1584, 1960). The first try at this left 1 of 3300 at 688 °C, found only by the full sweep, not by a sample. Three new test groups fail on the old guard; 29 planted faults are each found; the reviewer's sweep program is kept (`firmware/test/dry_pan_sweep.c`).
+faults are at none now (0 of 2970, 3300, 1584, 1960; **on models in which boiled water could not cool, see 2026-12-27:** on the corrected ones this version had 0, 1, 0 and 3). The first try at this left 1 of 3300 at 688 °C, found only by the full sweep, not by a sample. Three new test groups fail on the old guard; 29 planted faults are each found; the reviewer's sweep program is kept (`firmware/test/dry_pan_sweep.c`).
 **The price:** 13 of 640 cooks of 1.5 kg or more lose full power before the boil (7 before); ten minutes at 1800 W missed in 53 of 240 (50); 2 kg at the boil gets 1056 W on average in one model (1142).
 Not fixed, because this sensor cannot do it: ladling out, a hanging or loose sensor, thicker glass or a slower sensor than assumed. **So the first rules are tighter** (6 kg at most, no frozen food even later, watched every second) and H23 now measures six things, not one. Nobody else has reviewed these last fixes.
 Turned down: accepting only climbs that start at the highest reading (17 more of 240 miss their ten minutes; the rule chosen also lets none pass 220 °C); a lower bead limit to catch a hanging sensor (good cooks lose power at 12 K).
