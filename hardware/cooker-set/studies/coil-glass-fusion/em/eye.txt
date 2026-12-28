@@ -1,0 +1,9 @@
+peak field per rms amp, uT, at r 0 3 6 10 15 mm
+  z -0.5 mm from the glass's underside: vertical [150. 152. 158. 173. 206.]  sideways [ 2.  8. 15. 26. 41.]
+  z -1.5 mm from the glass's underside: vertical [152. 155. 160. 175. 208.]  sideways [ 2.  7. 13. 22. 34.]
+  z -4.0 mm from the glass's underside: vertical [155. 157. 163. 177. 208.]  sideways [ 1.  5.  9. 15. 24.]
+at 28 A: 4.4 mT peak
+heat in parts lying flat there, 28 A (thin-plate sums, no self-shielding, so high): 30 mm copper sheet 35 um: 31.5 W; 30 mm of 304 steel 0.1 mm: 2.18 W
+  heater track 0.15 mm wide, 35 um copper, 3 m long: 1.34 mW
+  heater track 0.30 mm wide, 35 um copper, 3 m long: 10.71 mW
+  volts picked up by each 1 cm2 of open loop: 0.13 V peak | Pt100 film 2 x 2 mm, 1 um platinum: 0.0029 mW

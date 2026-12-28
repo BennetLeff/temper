@@ -1,0 +1,40 @@
+== 1. Random part. One sigma of R and X as the firmware forms them (r_lag_ohm), after averaging 1 s (120 halves)
+  clad 430, 220      42 kHz: lag 30.0 deg, 22.8 A | per half cycle R 0.26 %, X 0.15 % of R | 1 s mean R 0.020 %, X 0.012 %
+  clad 430, 220      50 kHz: lag 58.2 deg, 13.9 A | per half cycle R 0.25 %, X 0.42 % of R | 1 s mean R 0.020 %, X 0.034 %
+  clad 430, 220      60 kHz: lag 70.0 deg,  9.0 A | per half cycle R 0.26 %, X 0.71 % of R | 1 s mean R 0.023 %, X 0.062 %
+  carbon steel, 220  50 kHz: lag 51.1 deg, 24.2 A | per half cycle R 0.24 %, X 0.32 % of R | 1 s mean R 0.015 %, X 0.021 %
+  carbon steel, 220  60 kHz: lag 69.5 deg, 13.5 A | per half cycle R 0.26 %, X 0.69 % of R | 1 s mean R 0.022 %, X 0.059 %
+  cast iron, 220     50 kHz: lag 56.9 deg, 15.1 A | per half cycle R 0.25 %, X 0.42 % of R | 1 s mean R 0.016 %, X 0.025 %
+  cast iron, 220     60 kHz: lag 69.7 deg,  9.6 A | per half cycle R 0.25 %, X 0.71 % of R | 1 s mean R 0.019 %, X 0.050 %
+  clad 430, 160      42 kHz: lag 62.6 deg, 19.2 A | per half cycle R 0.25 %, X 0.53 % of R | 1 s mean R 0.020 %, X 0.040 %
+  clad 430, 160      50 kHz: lag 75.1 deg, 10.7 A | per half cycle R 0.25 %, X 0.96 % of R | 1 s mean R 0.019 %, X 0.067 %
+  clad 430, 160      60 kHz: lag 80.2 deg,  7.1 A | per half cycle R 0.44 %, X 1.54 % of R | 1 s mean R 0.036 %, X 0.137 %
+
+== 2. Fixed part: shift of R (and of L) against the ideal sine, noise off
+  third harmonic of the bridge, not corrected                   : 45 kHz R -3.52 %, L +0.92 %; 60 kHz R -19.13 %, L +1.21 %
+  + zero-crossing comparator 6.2 mV off = 0.41 A (its limit)    : 45 kHz R -5.90 %, L +1.56 %; 60 kHz R -30.66 %, L +1.82 %
+  + 20 ns of delay not known                                    : 45 kHz R -4.09 %, L +1.08 %; 60 kHz R -21.31 %, L +1.29 %
+  + bus reading 1 % high in gain                                : 45 kHz R -2.54 %, L +1.22 %; 60 kHz R -18.33 %, L +1.80 %
+  + bus reading 1 V high                                        : 45 kHz R -2.93 %, L +1.10 %; 60 kHz R -18.72 %, L +1.51 %
+  + current reading 0.5 % high                                  : 45 kHz R -4.02 %, L +0.76 %; 60 kHz R -19.60 %, L +0.85 %
+
+== 3. The same offset at different line voltages and frequencies: does a one-time trim hold? R read / true, 0.41 A of offset, harmonic in
+  108 V: 42 kHz 0.9808, 45 kHz 0.9353, 50 kHz 0.8482, 60 kHz 0.6786
+  120 V: 42 kHz 0.9804, 45 kHz 0.9381, 50 kHz 0.8534, 60 kHz 0.6906
+  126 V: 42 kHz 0.9825, 45 kHz 0.9391, 50 kHz 0.8505, 60 kHz 0.6964
+
+== 4. What one degree of lag, or 1 % of the resonant capacitors, is worth
+  42 kHz, lag 30: 1 deg = 1.01 % of R; capacitors 1 % = 0.82 % of L
+  45 kHz, lag 45: 1 deg = 1.72 % of R; capacitors 1 % = 0.71 % of L
+  50 kHz, lag 58: 1 deg = 2.82 % of R; capacitors 1 % = 0.58 % of L
+  60 kHz, lag 70: 1 deg = 4.80 % of R; capacitors 1 % = 0.40 % of L
+
+== 5. R from power and current instead (wall watts x efficiency / I^2): no lag in it. Wall sensor and current each to 0.3 % (G): 0.67 % of R, fixed or slow
+
+== 6. Slow drift over an hour as the boards warm by 30 K (G unless marked)
+  bus divider and isolation amplifier, 60 ppm/K: 0.18 % of R
+  ESP32 converter gain (its accuracy is only stated as +/-50 mV [C]): 0.50 % of R
+  AD8436 and burden, 60 ppm/K: 0.18 % of R
+  LM4040 reference, 50 ppm/K: 0.15 % of R
+  comparator delay and offset, 5 ns and 0.05 A: 0.35 % of R
+  together 0.68 % of R = 11 K on clad 430, 9 K on iron, 3 K on carbon steel at the slopes of em.txt; capacitors at -200 to -300 ppm/K and 30 K: 0.75 % of 1/(wC)

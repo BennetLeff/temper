@@ -1,0 +1,19 @@
+(iii) rise of the coil signal over a window, against what the ring really did. Largest false rise of each 45 min cook, as K of ring; windows touching a lift left out.
+  window  5 s, R alone                : clad middle cook 5 K, 90 % 9, 98 % 24 (= 4.7 K/s; honest heating up to 1.5); stainless middle cook 7 K, 90 % 32, 98 % 36 (= 7.2 K/s; honest heating up to 4.3); iron middle cook 3 K, 90 % 7, 98 % 10 (= 2.0 K/s; honest heating up to 1.4); steel middle cook 4 K, 90 % 9, 98 % 10 (= 2.1 K/s; honest heating up to 2.5)
+  window  5 s, R and L must both rise : clad middle cook 3 K, 90 % 6, 98 % 9 (= 1.9 K/s; honest heating up to 1.5); stainless middle cook 5 K, 90 % 10, 98 % 18 (= 3.5 K/s; honest heating up to 4.3); iron middle cook 2 K, 90 % 5, 98 % 8 (= 1.6 K/s; honest heating up to 1.4); steel middle cook 3 K, 90 % 7, 98 % 9 (= 1.8 K/s; honest heating up to 2.5)
+  window 10 s, R alone                : clad middle cook 5 K, 90 % 10, 98 % 27 (= 2.7 K/s; honest heating up to 1.3); stainless middle cook 8 K, 90 % 33, 98 % 69 (= 6.9 K/s; honest heating up to 2.7); iron middle cook 4 K, 90 % 9, 98 % 13 (= 1.3 K/s; honest heating up to 1.3); steel middle cook 4 K, 90 % 10, 98 % 14 (= 1.4 K/s; honest heating up to 2.1)
+  window 10 s, R and L must both rise : clad middle cook 4 K, 90 % 7, 98 % 10 (= 1.0 K/s; honest heating up to 1.3); stainless middle cook 6 K, 90 % 12, 98 % 26 (= 2.6 K/s; honest heating up to 2.7); iron middle cook 3 K, 90 % 7, 98 % 9 (= 0.9 K/s; honest heating up to 1.3); steel middle cook 4 K, 90 % 8, 98 % 12 (= 1.2 K/s; honest heating up to 2.1)
+  window 20 s, R alone                : clad middle cook 6 K, 90 % 11, 98 % 28 (= 1.4 K/s; honest heating up to 1.1); stainless middle cook 9 K, 90 % 34, 98 % 63 (= 3.2 K/s; honest heating up to 2.3); iron middle cook 5 K, 90 % 10, 98 % 13 (= 0.7 K/s; honest heating up to 1.2); steel middle cook 4 K, 90 % 13, 98 % 19 (= 1.0 K/s; honest heating up to 2.0)
+  window 20 s, R and L must both rise : clad middle cook 4 K, 90 % 8, 98 % 11 (= 0.6 K/s; honest heating up to 1.1); stainless middle cook 7 K, 90 % 13, 98 % 30 (= 1.5 K/s; honest heating up to 2.3); iron middle cook 3 K, 90 % 8, 98 % 12 (= 0.6 K/s; honest heating up to 1.2); steel middle cook 4 K, 90 % 11, 98 % 16 (= 0.8 K/s; honest heating up to 2.0)
+(iv) sprung sensor against the coil: the slope is learned during the heat-up from the sprung sensor itself, then watched. Difference in K, healthy sensor (true middle, 1 s late)
+  setting 60-95 (200 cooks): largest false difference in a cook: middle 22 K, 90 % 88, 99 % 779; typical at any moment 3.6 K
+  setting 150-250 (181 cooks): largest false difference in a cook: middle 52 K, 90 % 127, 99 % 684; typical at any moment 4.7 K
+  during heat-up, sprung sensor frozen at 40 C while the pan goes on: time and ring temperature when the coil shows a rise above the 98 % false rise in 60 s
+      clad       60-95 : seen in 38 % of cooks (threshold 3.4 %), after 465 s, ring then 83 C
+      clad       150-250: seen in 100 % of cooks (threshold 3.4 %), after 26 s, ring then 109 C
+      stainless  60-95 : seen in 13 % of cooks (threshold 3.4 %), after 706 s, ring then 87 C
+      stainless  150-250: seen in 100 % of cooks (threshold 3.4 %), after 23 s, ring then 155 C
+      iron       60-95 : seen in 38 % of cooks (threshold 3.4 %), after 445 s, ring then 77 C
+      iron       150-250: seen in 100 % of cooks (threshold 3.4 %), after 40 s, ring then 106 C
+      steel      60-95 : seen in 88 % of cooks (threshold 3.4 %), after 71 s, ring then 68 C
+      steel      150-250: seen in 100 % of cooks (threshold 3.4 %), after 10 s, ring then 106 C

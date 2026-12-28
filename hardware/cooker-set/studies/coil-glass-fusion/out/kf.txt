@@ -1,0 +1,30 @@
+fixed correction from seed 3: [1.127 1.175]
+  |error| K: half under, 90 %, 99 % | worst moment of a cook: middle, 90 %, worst | own +- band, share inside it, share over 10 K wrong with a band under 10
+   60-95  heating  raw glass                            4.3  11.2  23.3 |   8.4  21.6  35.2 | -
+   60-95  heating  a glass x fixed factor               2.5   7.6  20.8 |   6.4  20.0  33.6 | -
+   60-95  heating  b glass+power                        2.9   6.4  14.0 |   6.7  14.8  27.0 |  22.7  100 %  0.0 %
+   60-95  heating  c glass+power+R                      2.9   6.4  13.2 |   7.0  14.7  26.8 |  11.6   99 %  0.1 %
+   60-95  heating  d glass+power+R+L                    3.1   7.1  14.0 |   7.3  15.4  26.6 |  11.7   99 %  0.0 %
+   60-95  heating  e d, pan known                       2.2   6.1  14.0 |   6.0  13.0  28.9 |  10.9   98 %  0.3 %
+   60-95  heating  f R+L+power, pan known, no glass    12.3  21.8  48.8 |  17.3  26.4  79.3 |  36.5   98 %  0.0 %
+   60-95  holding  raw glass                            6.0   9.8  16.3 |   8.1  15.4  35.0 | -
+   60-95  holding  a glass x fixed factor               1.6   4.4  12.0 |   7.8  21.5  43.2 | -
+   60-95  holding  b glass+power                        1.6   4.4  11.2 |   6.3  17.1  43.1 |  24.7  100 %  0.0 %
+   60-95  holding  c glass+power+R                      1.6   4.5  11.4 |   7.3  17.2  42.5 |  12.1   99 %  0.0 %
+   60-95  holding  d glass+power+R+L                    1.7   4.8  11.7 |   7.2  17.6  61.0 |  12.2   99 %  0.0 %
+   60-95  holding  e d, pan known                       1.7   4.8  11.8 |   7.1  17.6  41.4 |  11.8   99 %  0.0 %
+   60-95  holding  f R+L+power, pan known, no glass    12.4  26.4  66.0 |  16.3  37.7  77.5 |  66.9   99 %  0.0 %
+  150-250 heating  raw glass                           30.0  49.0  90.5 |  48.3  93.9 162.0 | -
+  150-250 heating  a glass x fixed factor               7.8  32.2  77.1 |  37.4  85.2 154.5 | -
+  150-250 heating  b glass+power                        7.7  22.1  54.3 |  24.2  56.8 123.6 |  47.2   98 %  0.0 %
+  150-250 heating  c glass+power+R                      7.2  22.4  63.0 |  22.8  62.5 130.6 |  33.9   95 %  0.0 %
+  150-250 heating  d glass+power+R+L                    7.1  22.3  53.6 |  22.2  61.8 113.0 |  33.8   96 %  0.0 %
+  150-250 heating  e d, pan known                       7.2  20.3  43.9 |  17.8  47.4 102.8 |  31.2   96 %  0.0 %
+  150-250 heating  f R+L+power, pan known, no glass    18.9  36.5  63.4 |  31.7  67.5 200.7 |  78.9   97 %  0.0 %
+  150-250 holding  raw glass                           24.7  39.5  60.4 |  36.2  65.1 168.3 | -
+  150-250 holding  a glass x fixed factor               8.1  19.8  45.1 |  44.0  87.6 202.3 | -
+  150-250 holding  b glass+power                        8.3  19.2  44.1 |  32.6  74.3 163.5 |  49.0  100 %  0.0 %
+  150-250 holding  c glass+power+R                      8.4  20.2 112.6 |  31.8  68.4 182.4 |  30.1   96 %  0.0 %
+  150-250 holding  d glass+power+R+L                    8.4  19.5  48.7 |  30.4  75.4 205.6 |  31.0   96 %  0.0 %
+  150-250 holding  e d, pan known                       8.3  19.6  53.4 |  30.5  74.0 180.7 |  28.8   96 %  0.0 %
+  150-250 holding  f R+L+power, pan known, no glass    21.0  52.6 150.8 |  43.2  76.6 248.0 | 119.1   97 %  0.0 %

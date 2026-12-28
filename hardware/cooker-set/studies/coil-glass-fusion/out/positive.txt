@@ -1,0 +1,13 @@
+with disturbances
+  pan's slope known to  10 %   60-95  heating: |error| half under 1.7, 90 % 4.9; worst moment, middle cook 4.6, 90 % 12.1; own band 5.1
+  pan's slope known to  10 %   60-95  holding: |error| half under 1.5, 90 % 4.0; worst moment, middle cook 5.4, 90 % 14.9; own band 3.9
+  pan's slope known to  10 %  150-250 heating: |error| half under 5.8, 90 % 16.7; worst moment, middle cook 18.4, 90 % 42.8; own band 16.8
+  pan's slope known to  10 %  150-250 holding: |error| half under 5.7, 90 % 15.5; worst moment, middle cook 25.5, 90 % 53.6; own band 14.6
+  pan's slope known to   3 %   60-95  heating: |error| half under 1.6, 90 % 4.6; worst moment, middle cook 4.3, 90 % 10.8; own band 4.8
+  pan's slope known to   3 %   60-95  holding: |error| half under 1.4, 90 % 3.9; worst moment, middle cook 5.4, 90 % 14.4; own band 3.9
+  pan's slope known to   3 %  150-250 heating: |error| half under 4.6, 90 % 14.3; worst moment, middle cook 16.8, 90 % 38.8; own band 14.2
+  pan's slope known to   3 %  150-250 holding: |error| half under 5.3, 90 % 14.1; worst moment, middle cook 23.0, 90 % 54.5; own band 12.3
+  pan's slope known to   1 %   60-95  heating: |error| half under 1.6, 90 % 4.5; worst moment, middle cook 4.3, 90 % 10.4; own band 4.8
+  pan's slope known to   1 %   60-95  holding: |error| half under 1.4, 90 % 3.9; worst moment, middle cook 5.4, 90 % 14.0; own band 3.8
+  pan's slope known to   1 %  150-250 heating: |error| half under 4.7, 90 % 13.9; worst moment, middle cook 16.9, 90 % 37.9; own band 13.8
+  pan's slope known to   1 %  150-250 holding: |error| half under 5.3, 90 % 13.6; worst moment, middle cook 20.7, 90 % 53.2; own band 11.8
