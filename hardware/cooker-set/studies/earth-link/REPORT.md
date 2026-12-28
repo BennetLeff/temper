@@ -2,6 +2,12 @@
 
 2026-12-28. Nothing measured. [calc] = scripts here on the board files; [curve] = read by eye off a maker's curve; [guess].
 
+**Reviewed independently, 2026-12-28. The two wires stay. Where the text below differs, this holds:**
+- **Section 1, a coil lead on J5 that touches earth:** `touch.py` leaves out choke L1 and the line. With them (saturation and line guessed) 1 to 40 A, coil sensor's peak 10 to 50. The coil trip (73 A) stays silent; the shunt's (69 to 115 A) may act at 40 kHz, hardly near 60; the firmware's sometimes. 32 mA at 60 Hz flows too, so a GFCI probably trips; untested.
+- **Section 2:** J4's three wires are about level with a 20 A breaker's worst case (31 500 to 33 200 A2s against 34 560), not safely above it.
+- **Section 4:** the coil's and the heatsink's inputs have no clamp diode. A touch there may trip nothing. The fans' 12 V leads and T2's secondary belong on the list too.
+- **Section 5:** the test supply is set to 1 V at most first. Step 6 cannot work as written, since the firmware steers by the figure in question: use an isolated probe and leave J6's wire on. The build text is in `bench-cooker/README.md`.
+
 ## Verdict
 
 **R38 is not the only thin spot, and a bigger part on its land does not help.** Behind it lie about 75 mm of 0.4 mm track and five 0.3 mm vias. **Fix without new copper: two earth wires from the controller's 0 V to the earth stud,** one from J13, one from J15's empty contact. R38, J6 and its wire stay. **This earths every 0 V conductor. It does not earth a signal wire:** section 4.

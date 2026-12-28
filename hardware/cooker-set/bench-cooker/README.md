@@ -83,9 +83,9 @@ The box, glass, spacings and airflow are in [`../enclosure`](../enclosure/README
   1. J13's black lead (contact 2, 18 AWG): cut it 100 mm from the plug, into a three-way lever connector (K12); a 14 AWG green and yellow wire from there to the stud, own M4 lug.
   2. J15 contact 5 (empty, 0 V): 22 AWG green to the stud, own lug.
   3. Tie both along J6's wire every 50 mm, under the lining, never over the shield, 8 mm or more from mains parts. J6's wire is 14 AWG too. **Do not use J6's second screw for them:** its track is thin.
-  4. **Test at every assembly, unplugged, 10 minutes waited, adapter out,** from the heatsink plug's pin 2 to the inlet's earth pin, with only one of these plugs in at a time: J13, 3 A, under 150 mV; J15, 3 A, under 300 mV; J4, 1 A, under 200 mV. Measure volts at the two points, not at the supply.
-  5. In the first run with heat, note the coil current; switch off, unplug, take J6's wire off and run again. Over 1 % apart: leave it off.
-  6. After any live touch both boards are scrap. **A signal wire is not earthed by this:** keep coil leads 8 mm away and tied down.
+  4. **Test at every assembly, unplugged, 10 minutes waited, adapter out.** **First set the supply to 1 V at most, then its current; only then connect it,** plus on 0 V: a clip on the wrong pin would otherwise put the supply's full voltage on a signal. From the heatsink plug's pin 2 (0 V; pin 1 is a signal) to the inlet's earth pin, with only one of these plugs in at a time: J13, 3 A, under 150 mV; J15, 3 A, under 300 mV; J4, 1 A, under 200 mV. Measure volts at the two points, not at the supply. It finds an open wire A, B or J4 way, not one missing wire of J4's three.
+  5. In the first run with heat, compare the cooker's own coil current with an isolated current probe good to 40 kHz or more. Over 5 % apart (our choice): stop and find out why. The cooker's own figure alone shows nothing, since the firmware steers by it. **J6's wire stays on.**
+  6. After any live touch both boards are scrap. **A signal wire is not earthed by this:** keep coil leads 8 mm away and tied down; J5's lead gets a second sleeve from its post to the jet plate, tied at both ends.
 - The adapter's jack is in the right-hand wall, away from the mains side. The panel and knob tab hang from the deck on printed posts, because the J7 plug is underneath, and lift off with it.
 
 ## Clamping the transistors
