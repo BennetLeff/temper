@@ -1,0 +1,240 @@
+ref,maker_number,value_or_job,pin,net
+R1,Vishay VR37000005103FA100,510K 1 %,1,E1A
+R1,Vishay VR37000005103FA100,510K 1 %,2,M1A
+R2,Vishay VR37000005103FA100,510K 1 %,1,M1A
+R2,Vishay VR37000005103FA100,510K 1 %,2,N1
+R3,Vishay VR37000005103FA100,510K 1 %,1,E1C
+R3,Vishay VR37000005103FA100,510K 1 %,2,M1C
+R4,Vishay VR37000005103FA100,510K 1 %,1,M1C
+R4,Vishay VR37000005103FA100,510K 1 %,2,GND0
+EL1A,316L wire 0.4 mm,electrode A of pair 1,near,E1A
+EL1A,316L wire 0.4 mm,electrode A of pair 1,far,F1A
+EL1C,316L wire 0.4 mm,electrode C of pair 1,near,E1C
+EL1C,316L wire 0.4 mm,electrode C of pair 1,far,F1C
+R9,Yageo MFR-25FBF52-3M3,3M3 1 %,1,F1A
+R9,Yageo MFR-25FBF52-3M3,3M3 1 %,2,F1C
+R11,Yageo MFR-25FBF52-2M8,2M8 1 %,1,P12
+R11,Yageo MFR-25FBF52-2M8,2M8 1 %,2,N1
+R13,Yageo MFR-25FBF52-10M,10M 1 %,1,T
+R13,Yageo MFR-25FBF52-10M,10M 1 %,2,N1
+C1,"C0G or film, 5 %",4.7 nF 50 V,1,N1
+C1,"C0G or film, 5 %",4.7 nF 50 V,2,GND0
+D1,onsemi 1N3595,,A,N1
+D1,onsemi 1N3595,,K,P12
+D2,onsemi 1N3595,,A,GND0
+D2,onsemi 1N3595,,K,N1
+X1,JST XHP-2 / B2B-XH-A,"pod plug, pair 1; 0 V strip beside pin 1",1,N1
+X1,JST XHP-2 / B2B-XH-A,"pod plug, pair 1; 0 V strip beside pin 1",2,GND0
+R5,Vishay VR37000005103FA100,510K 1 %,1,E2A
+R5,Vishay VR37000005103FA100,510K 1 %,2,M2A
+R6,Vishay VR37000005103FA100,510K 1 %,1,M2A
+R6,Vishay VR37000005103FA100,510K 1 %,2,N2
+R7,Vishay VR37000005103FA100,510K 1 %,1,E2C
+R7,Vishay VR37000005103FA100,510K 1 %,2,M2C
+R8,Vishay VR37000005103FA100,510K 1 %,1,M2C
+R8,Vishay VR37000005103FA100,510K 1 %,2,GND0
+EL2A,316L wire 0.4 mm,electrode A of pair 2,near,E2A
+EL2A,316L wire 0.4 mm,electrode A of pair 2,far,F2A
+EL2C,316L wire 0.4 mm,electrode C of pair 2,near,E2C
+EL2C,316L wire 0.4 mm,electrode C of pair 2,far,F2C
+R10,Yageo MFR-25FBF52-3M3,3M3 1 %,1,F2A
+R10,Yageo MFR-25FBF52-3M3,3M3 1 %,2,F2C
+R12,Yageo MFR-25FBF52-2M8,2M8 1 %,1,P12
+R12,Yageo MFR-25FBF52-2M8,2M8 1 %,2,N2
+R14,Yageo MFR-25FBF52-10M,10M 1 %,1,T
+R14,Yageo MFR-25FBF52-10M,10M 1 %,2,N2
+C2,"C0G or film, 5 %",4.7 nF 50 V,1,N2
+C2,"C0G or film, 5 %",4.7 nF 50 V,2,GND0
+D3,onsemi 1N3595,,A,N2
+D3,onsemi 1N3595,,K,P12
+D4,onsemi 1N3595,,A,GND0
+D4,onsemi 1N3595,,K,N2
+X2,JST XHP-2 / B2B-XH-A,"pod plug, pair 2; 0 V strip beside pin 1",1,N2
+X2,JST XHP-2 / B2B-XH-A,"pod plug, pair 2; 0 V strip beside pin 1",2,GND0
+R15,Yageo MFR-25FBF52-17K8,17K8 1 %,1,P12
+R15,Yageo MFR-25FBF52-17K8,17K8 1 %,2,HI_A
+R16,Yageo MFR-25FBF52-22K6,22K6 1 %,1,HI_A
+R16,Yageo MFR-25FBF52-22K6,22K6 1 %,2,LO_A
+R17,Yageo MFR-25FBF52-60K4,60K4 1 %,1,LO_A
+R17,Yageo MFR-25FBF52-60K4,60K4 1 %,2,GND0
+R18,Yageo MFR-25FBF52-10K,10K 1 %,1,P12
+R18,Yageo MFR-25FBF52-10K,10K 1 %,2,W_A
+R19,Yageo MFR-25FBF52-1M,1M 1 %,1,W_A
+R19,Yageo MFR-25FBF52-1M,1M 1 %,2,GND0
+U1,TI TLC339CN,"quad comparator, open drain",1,W_A
+U1,TI TLC339CN,"quad comparator, open drain",2,W_A
+U1,TI TLC339CN,"quad comparator, open drain",3,P12
+U1,TI TLC339CN,"quad comparator, open drain",4,N1
+U1,TI TLC339CN,"quad comparator, open drain",5,HI_A
+U1,TI TLC339CN,"quad comparator, open drain",6,LO_A
+U1,TI TLC339CN,"quad comparator, open drain",7,N1
+U1,TI TLC339CN,"quad comparator, open drain",8,LO_A
+U1,TI TLC339CN,"quad comparator, open drain",9,N2
+U1,TI TLC339CN,"quad comparator, open drain",10,N2
+U1,TI TLC339CN,"quad comparator, open drain",11,HI_A
+U1,TI TLC339CN,"quad comparator, open drain",12,GND0
+U1,TI TLC339CN,"quad comparator, open drain",13,W_A
+U1,TI TLC339CN,"quad comparator, open drain",14,W_A
+D5,onsemi 1N3595,,A,N1
+D5,onsemi 1N3595,,K,L_A
+D6,onsemi 1N3595,,A,N2
+D6,onsemi 1N3595,,K,L_A
+Q1,onsemi 2N7000,,G,TG
+Q1,onsemi 2N7000,,S,W_A
+Q1,onsemi 2N7000,,D,L_A
+C3,X7R 50 V,100 nF at U1,1,P12
+C3,X7R 50 V,100 nF at U1,2,GND0
+R25,Yageo MFR-25FBF52-1K5,1K5 1 %,1,P12
+R25,Yageo MFR-25FBF52-1K5,1K5 1 %,2,LA_A
+LED1,"green, 5 mm, 2 V",healthy A,A,LA_A
+LED1,"green, 5 mm, 2 V",healthy A,K,LK_A
+Q3,onsemi 2N7000,,G,W_A
+Q3,onsemi 2N7000,,S,GND0
+Q3,onsemi 2N7000,,D,LC_A
+U3,Panasonic AQY412EH,sensor contact K3,1,LK_A
+U3,Panasonic AQY412EH,sensor contact K3,2,LC_A
+U3,Panasonic AQY412EH,sensor contact K3,3,SA_1
+U3,Panasonic AQY412EH,sensor contact K3,4,SA_2
+X3,JST XHP-2 / B2B-XH-A,"across controller J1.1, J1.2",1,SA_1
+X3,JST XHP-2 / B2B-XH-A,"across controller J1.1, J1.2",2,SA_2
+R20,Yageo MFR-25FBF52-17K8,17K8 1 %,1,P12
+R20,Yageo MFR-25FBF52-17K8,17K8 1 %,2,HI_B
+R21,Yageo MFR-25FBF52-22K6,22K6 1 %,1,HI_B
+R21,Yageo MFR-25FBF52-22K6,22K6 1 %,2,LO_B
+R22,Yageo MFR-25FBF52-60K4,60K4 1 %,1,LO_B
+R22,Yageo MFR-25FBF52-60K4,60K4 1 %,2,GND0
+R23,Yageo MFR-25FBF52-10K,10K 1 %,1,P12
+R23,Yageo MFR-25FBF52-10K,10K 1 %,2,W_B
+R24,Yageo MFR-25FBF52-1M,1M 1 %,1,W_B
+R24,Yageo MFR-25FBF52-1M,1M 1 %,2,GND0
+U2,TI TLC339CN,"quad comparator, open drain",1,W_B
+U2,TI TLC339CN,"quad comparator, open drain",2,W_B
+U2,TI TLC339CN,"quad comparator, open drain",3,P12
+U2,TI TLC339CN,"quad comparator, open drain",4,N1
+U2,TI TLC339CN,"quad comparator, open drain",5,HI_B
+U2,TI TLC339CN,"quad comparator, open drain",6,LO_B
+U2,TI TLC339CN,"quad comparator, open drain",7,N1
+U2,TI TLC339CN,"quad comparator, open drain",8,LO_B
+U2,TI TLC339CN,"quad comparator, open drain",9,N2
+U2,TI TLC339CN,"quad comparator, open drain",10,N2
+U2,TI TLC339CN,"quad comparator, open drain",11,HI_B
+U2,TI TLC339CN,"quad comparator, open drain",12,GND0
+U2,TI TLC339CN,"quad comparator, open drain",13,W_B
+U2,TI TLC339CN,"quad comparator, open drain",14,W_B
+D7,onsemi 1N3595,,A,N1
+D7,onsemi 1N3595,,K,L_B
+D8,onsemi 1N3595,,A,N2
+D8,onsemi 1N3595,,K,L_B
+Q2,onsemi 2N7000,,G,TG
+Q2,onsemi 2N7000,,S,W_B
+Q2,onsemi 2N7000,,D,L_B
+C4,X7R 50 V,100 nF at U2,1,P12
+C4,X7R 50 V,100 nF at U2,2,GND0
+R26,Yageo MFR-25FBF52-1K5,1K5 1 %,1,P12
+R26,Yageo MFR-25FBF52-1K5,1K5 1 %,2,LA_B
+LED2,"green, 5 mm, 2 V",healthy B,A,LA_B
+LED2,"green, 5 mm, 2 V",healthy B,K,LK_B
+Q4,onsemi 2N7000,,G,W_B
+Q4,onsemi 2N7000,,S,GND0
+Q4,onsemi 2N7000,,D,LC_B
+U4,Panasonic AQY412EH,sensor contact K2,1,LK_B
+U4,Panasonic AQY412EH,sensor contact K2,2,LC_B
+U4,Panasonic AQY412EH,sensor contact K2,3,SB_1
+U4,Panasonic AQY412EH,sensor contact K2,4,SB_2
+X4,JST XHP-2 / B2B-XH-A,"across controller J12.1, J12.2",1,SB_1
+X4,JST XHP-2 / B2B-XH-A,"across controller J12.1, J12.2",2,SB_2
+U5,TI CD40106BE,"six inverters, Schmitt",1,X
+U5,TI CD40106BE,"six inverters, Schmitt",2,XN
+U5,TI CD40106BE,"six inverters, Schmitt",3,XN
+U5,TI CD40106BE,"six inverters, Schmitt",4,T
+U5,TI CD40106BE,"six inverters, Schmitt",5,GND0
+U5,TI CD40106BE,"six inverters, Schmitt",6,nc1
+U5,TI CD40106BE,"six inverters, Schmitt",7,GND0
+U5,TI CD40106BE,"six inverters, Schmitt",8,nc2
+U5,TI CD40106BE,"six inverters, Schmitt",9,GND0
+U5,TI CD40106BE,"six inverters, Schmitt",10,nc3
+U5,TI CD40106BE,"six inverters, Schmitt",11,GND0
+U5,TI CD40106BE,"six inverters, Schmitt",12,nc4
+U5,TI CD40106BE,"six inverters, Schmitt",13,GND0
+U5,TI CD40106BE,"six inverters, Schmitt",14,P12
+R27,Yageo MFR-25FBF52-2M2,2M2 1 %,1,P12
+R27,Yageo MFR-25FBF52-2M2,2M2 1 %,2,X
+C5,WIMA MKS2C042201K00KSSD,"2.2 uF 63 V film, 10 %",1,X
+C5,WIMA MKS2C042201K00KSSD,"2.2 uF 63 V film, 10 %",2,GND0
+D9,onsemi 1N4148,,A,X
+D9,onsemi 1N4148,,K,P12
+R28,Yageo MFR-25FBF52-100R,100R 1 %,1,X
+R28,Yageo MFR-25FBF52-100R,100R 1 %,2,DIS
+Q5,onsemi 2N7000,,G,UV
+Q5,onsemi 2N7000,,S,GND0
+Q5,onsemi 2N7000,,D,DIS
+Q6,onsemi 2N7000,,G,EDGE
+Q6,onsemi 2N7000,,S,GND0
+Q6,onsemi 2N7000,,D,DIS
+C6,X7R 50 V,100 nF,1,XN
+C6,X7R 50 V,100 nF,2,EDGE
+R29,Yageo MFR-25FBF52-100K,100K 1 %,1,EDGE
+R29,Yageo MFR-25FBF52-100K,100K 1 %,2,GND0
+R30,Yageo MFR-25FBF52-1M,1M 1 %,1,T
+R30,Yageo MFR-25FBF52-1M,1M 1 %,2,TG
+C7,X7R 50 V,100 nF,1,TG
+C7,X7R 50 V,100 nF,2,GND0
+U6,TI TLC393CP,"dual comparator, open drain",1,UV
+U6,TI TLC393CP,"dual comparator, open drain",2,SNS
+U6,TI TLC393CP,"dual comparator, open drain",3,REF
+U6,TI TLC393CP,"dual comparator, open drain",4,GND0
+U6,TI TLC393CP,"dual comparator, open drain",5,GND0
+U6,TI TLC393CP,"dual comparator, open drain",6,REF
+U6,TI TLC393CP,"dual comparator, open drain",7,nc5
+U6,TI TLC393CP,"dual comparator, open drain",8,P12
+R31,Yageo MFR-25FBF52-10K,10K 1 %,1,P12
+R31,Yageo MFR-25FBF52-10K,10K 1 %,2,UV
+R32,Yageo MFR-25FBF52-43K,43K 1 %,1,P15
+R32,Yageo MFR-25FBF52-43K,43K 1 %,2,SNS
+R33,Yageo MFR-25FBF52-10K,10K 1 %,1,SNS
+R33,Yageo MFR-25FBF52-10K,10K 1 %,2,GND0
+C8,C0G 50 V,1 nF,1,SNS
+C8,C0G 50 V,1 nF,2,GND0
+U7,TI TL431ACLP,2.495 V reference (pins by name; see its sheet's LP figure),K,REF
+U7,TI TL431ACLP,2.495 V reference (pins by name; see its sheet's LP figure),R,REF
+U7,TI TL431ACLP,2.495 V reference (pins by name; see its sheet's LP figure),A,GND0
+R34,Yageo MFR-25FBF52-4K7,4K7 1 %,1,P12
+R34,Yageo MFR-25FBF52-4K7,4K7 1 %,2,REF
+U8,ST L78L12ACZ,12 V regulator,1,P12
+U8,ST L78L12ACZ,12 V regulator,2,GND0
+U8,ST L78L12ACZ,12 V regulator,3,P15
+C9,X7R 50 V,330 nF,1,P15
+C9,X7R 50 V,330 nF,2,GND0
+C10,electrolytic 25 V 105 C,10 uF,1,P12
+C10,electrolytic 25 V 105 C,10 uF,2,GND0
+C11,X7R 50 V,"100 nF at U5, U6",1,P12
+C11,X7R 50 V,"100 nF at U5, U6",2,GND0
+X5,JST VHR-2N / B2P-VH,"from the 15 V adapter's jack, own pair of wires",1,P15IN
+X5,JST VHR-2N / B2P-VH,"from the 15 V adapter's jack, own pair of wires",2,GND0
+F1,Littelfuse 0251.500MXL,"500 mA fast, axial",1,P15IN
+F1,Littelfuse 0251.500MXL,"500 mA fast, axial",2,P15
+Q7,Infineon IRF9540NPBF,,G,GH
+Q7,Infineon IRF9540NPBF,,S,P15
+Q7,Infineon IRF9540NPBF,,D,RH0
+R35,Yageo MFR-25FBF52-10K,10K 1 %,1,P15
+R35,Yageo MFR-25FBF52-10K,10K 1 %,2,GH
+R36,Yageo MFR-25FBF52-4K7,4K7 1 %,1,GH
+R36,Yageo MFR-25FBF52-4K7,4K7 1 %,2,GHD
+Q8,onsemi 2N7000,,G,W_A
+Q8,onsemi 2N7000,,S,GND0
+Q8,onsemi 2N7000,,D,GHD
+R37,"wirewound or metal oxide, 3 W, 5 %",18 ohm,1,RH0
+R37,"wirewound or metal oxide, 3 W, 5 %",18 ohm,2,RLY_H
+Q9,Infineon IRLZ44NPBF,,G,W_B
+Q9,Infineon IRLZ44NPBF,,S,GND0
+Q9,Infineon IRLZ44NPBF,,D,RLY_L
+D10,Littelfuse P6KE24CA,"24 V, both ways",1,RLY_H
+D10,Littelfuse P6KE24CA,"24 V, both ways",2,RLY_L
+X6,JST VHR-2N / B2P-VH,relay coil; one two-core sleeved cable,1,RLY_H
+X6,JST VHR-2N / B2P-VH,relay coil; one two-core sleeved cable,2,RLY_L
+K1,Omron G7L-2A-TUB-CB DC12,mains relay,0,RLY_H
+K1,Omron G7L-2A-TUB-CB DC12,mains relay,1,RLY_L
+K1,Omron G7L-2A-TUB-CB DC12,mains relay,2,AC_L_INLET
+K1,Omron G7L-2A-TUB-CB DC12,mains relay,4,AC_L_BOARD
+K1,Omron G7L-2A-TUB-CB DC12,mains relay,6,AC_N_INLET
+K1,Omron G7L-2A-TUB-CB DC12,mains relay,8,AC_N_BOARD

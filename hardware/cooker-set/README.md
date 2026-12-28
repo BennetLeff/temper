@@ -100,7 +100,7 @@ Looked at, not built: the coil's own resistance as a second sign of a dry pan. T
 
 **Glass with a hole: a likely source.** One Day Glass (US) says it sells black NeoCeram for cooktops and that it drills NeoCeram (`SEND/6-glass/ORDER.md`). Not asked yet. Ask before buying the Vollrath top: one solid piece from them could take its place, and both sensors would then fit the same opening.
 
-**Water under the glass: a detector was designed and is left out of the first cooker.** The first version cut the heat within 15 ms, and so took away the very current a GFCI trips on: the cooker would have stayed live. The third also cuts the mains, but needs about 55 lines of parts, most without a price, and a relay that comes to 54 to 76 °C where its maker allows 60. Nobody has reviewed the third. We found no certified hob that detects water. **So the rule stays:** a GFCI at the wall, somebody watching, and unplug at the wall if water gets in. What was learnt about the GFCI is in R14.
+**Water under the glass: a detector was designed and is left out of the first cooker.** The first version cut the heat within 15 ms, and so took away the very current a GFCI trips on: the cooker would have stayed live. The third also cuts the mains, but needs about 55 lines of parts, most without a price, and a relay that comes to 54 to 76 °C where its maker allows 60. Nobody has reviewed the third. It is kept as a study: `studies/water-detector`. We found no certified hob that detects water. **So the rule stays:** a GFCI at the wall, somebody watching, and unplug at the wall if water gets in. What was learnt about the GFCI is in R14.
 
 ## Decisions, 2026-12-26
 
