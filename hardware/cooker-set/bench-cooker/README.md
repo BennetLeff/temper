@@ -79,6 +79,13 @@ The box, glass, spacings and airflow are in [`../enclosure`](../enclosure/README
 - Coil and sensor leads leave the coil on opposite sides. The sensor leads go from the eye over the shield to its front edge, twisted, out through the notch in the skirt under its foam, then to the in-line plugs and down to the controller. Never through the shield above the power board.
 - J4's 16-way cable crosses the cradle's wall through its notch, with foam round it: about 170 mm of way, 350 of cable. `check_cooker.py` takes the way from the 3D model.
 - Earth: one stud on a bracket at the rear, beside the mains inlet; the base is plastic. The shield has its own wire to it. The cord's earth, J6, J17 and the heatsink go there, each on its own wire. Nothing on the mains side is ever tied to it. Heatsink and shield wires: 14 AWG green and yellow, M4 ring lugs, cut to fit; the heatsink's goes to the M4 hole near its rear top corner, the shield's has an insulated push-on connector (K05) so the tray can lift off. The two earthed strips in the coil air's outlets have one 14 AWG lead each, with a push-on: the rear strip's to the shield's stud, the left one's to the stud on the base.
+- **Earth of the low-voltage side: two extra wires, before any power.** On the power board only R38, one 0603 part, a 0.4 mm track and five small vias tie 0 V to earth; a solid live touch burns them, and panel and sensor could then be live. So the controller's 0 V gets its own way (sums: `../studies/earth-link/REPORT.md`; nothing measured):
+  1. J13's black lead (contact 2, 18 AWG): cut it 100 mm from the plug, into a three-way lever connector (K12); a 14 AWG green and yellow wire from there to the stud, own M4 lug.
+  2. J15 contact 5 (empty, 0 V): 22 AWG green to the stud, own lug.
+  3. Tie both along J6's wire every 50 mm, under the lining, never over the shield, 8 mm or more from mains parts. J6's wire is 14 AWG too. **Do not use J6's second screw for them:** its track is thin.
+  4. **Test at every assembly, unplugged, 10 minutes waited, adapter out,** from the heatsink plug's pin 2 to the inlet's earth pin, with only one of these plugs in at a time: J13, 3 A, under 150 mV; J15, 3 A, under 300 mV; J4, 1 A, under 200 mV. Measure volts at the two points, not at the supply.
+  5. In the first run with heat, note the coil current; switch off, unplug, take J6's wire off and run again. Over 1 % apart: leave it off.
+  6. After any live touch both boards are scrap. **A signal wire is not earthed by this:** keep coil leads 8 mm away and tied down.
 - The adapter's jack is in the right-hand wall, away from the mains side. The panel and knob tab hang from the deck on printed posts, because the J7 plug is underneath, and lift off with it.
 
 ## Clamping the transistors

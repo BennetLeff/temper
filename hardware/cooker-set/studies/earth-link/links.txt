@@ -1,0 +1,27 @@
+QO15 breaker             45 A: 22275 75 A: 18000 120 A: 20160 150 A: 22500 200 A: 20000 225 A: 15188 300 A: 1620 600 A: 6012 | worst 22500 A2s
+QO20 breaker             60 A: 36000 100 A: 33000 120 A: 34560 160 A: 28160 200 A: 20000 220 A: 14520 300 A: 1503 600 A: 6012 | worst 36000 A2s
+F1 CCMR020               60 A: 54000 84 A: 21168 96 A: 13824 120 A: 4320 150 A: 1125 180 A: 324 600 A: 936 | worst 54000 A2s
+GFCI first, or breaker   120 A: 360 300 A: 1503 600 A: 6012 | worst 6012 A2s
+source 120 V, line 0.2 to 1 ohm: 600 to 120 A for a solid touch; poor touch 10 ohm 12 A, 100 ohm 1.2 A
+link, copper mm2, melts at A2s, wire insulation gone at A2s
+  28 AWG PTFE sensor wire                         0.0810       577       87
+  24 AWG signal wire (HEATSINK, WALL, COIL)       0.2047      3688      554
+  22 AWG fan return                               0.3255      9326     1401
+  panel cable, four 0 V wires, 24 AWG assumed     0.8189     59016     8869
+  J4 cable, three 0 V wires, 24 AWG               0.6142     33196     4989
+  R38: film 0.8 x 0.01 mm, GUESS                  0.0080         6        1
+  pe track 0.4 x 0.07 mm, 75 mm of it             0.0280        69       10
+  pe via, 0.3 hole, 20 um wall                    0.0188        31        5
+  pe track 1.0 x 0.07                             0.0700       431       65
+  J6.1 to J6.2, 2.0 x 0.07                        0.1400      1725      259
+  J6 wire 14 AWG                                  2.0809    381056    57267
+  J6 wire if 18 AWG                               0.8230     59612     8959
+  new wire 14 AWG                                 2.0809    381056    57267
+  J13 lead 18 AWG                                 0.8230     59612     8959
+  cord earth 14 AWG                               2.0809    381056    57267
+Loop: J13, J4 cable, power board, R38, J6 wire, stud, new wire tied to the J6 wire
+  no pan, all of the field square to the loop, 40 kHz: 7000 mm2, EMF 281 mV, 1.75 A peak; J4 0 V wires 47 mV; in the controller plane at 1 mohm 1.8 mV
+  no pan, all of the field square to the loop, 60 kHz: 7000 mm2, EMF 422 mV, 2.07 A peak; J4 0 V wires 81 mV; in the controller plane at 1 mohm 2.1 mV
+  with a pan, 40 kHz: 7000 mm2, EMF 88 mV, 0.55 A peak; J4 0 V wires 15 mV; in the controller plane at 1 mohm 0.5 mV
+  with a pan, 60 kHz: 7000 mm2, EMF 132 mV, 0.65 A peak; J4 0 V wires 25 mV; in the controller plane at 1 mohm 0.6 mV
+  wall input filter R94 10k, C72 100 nF: 40 kHz down 251 times

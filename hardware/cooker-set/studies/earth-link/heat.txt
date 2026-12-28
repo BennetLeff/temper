@@ -1,0 +1,18 @@
+pe track and vias, power s59
+  R38.1 to J6.1, 64.99 mohm: 15 A 2000 ms: +16122 K MELTS at 333 ms (F.Cu 28,136); 30 A 500 ms: +17616 K MELTS at 83 ms (F.Cu 28,137); 120 A 25 ms: +17118 K MELTS at 4 ms (F.Cu 29,137); 120 A 650 ms: +381591 K MELTS at 27 ms (F.Cu 28,136); 600 A 17 ms: +305291 K MELTS at 1 ms (F.Cu 29,137)
+  J6.1 to J6.2, 1.79 mohm: 120 A 650 ms: +7413 K MELTS at 162 ms (F.Cu 118,178); 215 A 200 ms: +9250 K MELTS at 50 ms (F.Cu 117,178); 600 A 17 ms: +6532 K MELTS at 6 ms (F.Cu 117,178)
+controller 0 V
+  J10.2 to J4.2+J4.4+J4.15, 1.45 mohm: 120 A 650 ms: +150 K (In4.Cu 197,24); 215 A 200 ms: +461 K (In4.Cu 197,24); 600 A 17 ms: +2621 K MELTS at 5 ms (In4.Cu 197,25)
+  J10.2 to J13.2, 1.07 mohm: 120 A 650 ms: +151 K (B.Cu 197,24); 215 A 200 ms: +461 K (In4.Cu 197,24); 600 A 17 ms: +2598 K MELTS at 6 ms (In4.Cu 197,25)
+  J10.2 to J13.2+J15.5, 0.81 mohm: 120 A 650 ms: +153 K (B.Cu 197,24); 215 A 200 ms: +460 K (In4.Cu 197,24); 600 A 17 ms: +2572 K MELTS at 6 ms (In4.Cu 197,25)
+  J14.2 to J4.2+J4.4+J4.15, 0.85 mohm: 120 A 650 ms: +62 K (In4.Cu 125,24); 215 A 200 ms: +137 K (In4.Cu 125,24); 600 A 17 ms: +601 K (In4.Cu 125,25)
+  J14.2 to J13.2, 0.79 mohm: 120 A 650 ms: +81 K (In4.Cu 147,25); 215 A 200 ms: +184 K (In4.Cu 147,25); 600 A 17 ms: +870 K (In1.Cu 147,25)
+  J14.2 to J13.2+J15.5, 0.70 mohm: 120 A 650 ms: +68 K (In4.Cu 126,24); 215 A 200 ms: +147 K (In4.Cu 125,25); 600 A 17 ms: +668 K (In4.Cu 125,25)
+  J12.2 to J4.2+J4.4+J4.15, 1.39 mohm: 120 A 650 ms: +143 K (In1.Cu 183,24); 215 A 200 ms: +367 K (In1.Cu 184,24); 600 A 17 ms: +2214 K MELTS at 6 ms (In1.Cu 184,25)
+  J12.2 to J13.2, 0.97 mohm: 120 A 650 ms: +149 K (In1.Cu 183,23); 215 A 200 ms: +380 K (In1.Cu 184,24); 600 A 17 ms: +2228 K MELTS at 6 ms (In1.Cu 184,25)
+  J12.2 to J13.2+J15.5, 0.68 mohm: 120 A 650 ms: +161 K (In1.Cu 183,23); 215 A 200 ms: +408 K (In1.Cu 183,24); 600 A 17 ms: +2221 K MELTS at 7 ms (In1.Cu 184,25)
+  J4.2+J4.4+J4.15 to J13.2+J15.5, 0.95 mohm: 120 A 650 ms: +30 K (In4.Cu 147,25); 215 A 200 ms: +59 K (In4.Cu 147,25); 600 A 17 ms: +184 K (In4.Cu 147,25)
+power s59 0 V
+  J4.2+J4.4+J4.15 to R38.2, 0.51 mohm: 120 A 650 ms: +39 K (In2.Cu 27,133); 215 A 200 ms: +83 K (In2.Cu 27,133); 600 A 17 ms: +231 K (In2.Cu 26,133)
+  R133.2 to J4.2+J4.4+J4.15, 0.54 mohm: 120 A 70 ms: +14 K (In2.Cu 77,138)
+~/.local/share/temper/cadenv/bin/python heat.py  253.60s user 12.87s system 94% cpu 4:42.77 total

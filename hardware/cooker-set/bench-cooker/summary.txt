@@ -5,11 +5,11 @@ Wiring: 25 connectors, 147 contacts match the four boards.
 
 group          low    high  of high, estimated  no price yet
 boards        1196    1809                1184  P05 P06 P08
-cooker         883    1648                1108  -
+cooker         886    1658                1118  -
 coil           598    1010                 748  -
 tools          597    1453                1277  -
 mains         1544    7085                6310  -
 test-gear     2555   10520               10520  S04
 box            979    2078                1903  -
-cooker: boards + cooker + box + coil: 3656 to 6546, plus the lines with no price
-everything, all tools and test gear bought: 8352 to 25604, plus the lines with no price
+cooker: boards + cooker + box + coil: 3659 to 6556, plus the lines with no price
+everything, all tools and test gear bought: 8355 to 25614, plus the lines with no price

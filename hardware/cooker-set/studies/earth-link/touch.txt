@@ -1,0 +1,17 @@
+40 kHz, J2 lead, touch   0.2 ohm:  43.4 A rms,  80.0 peak to earth; coil  4.4 A rms; leg peaks 85 and 7 A
+40 kHz, J2 lead, touch   1.0 ohm:  30.8 A rms,  79.8 peak to earth; coil  4.7 A rms; leg peaks 77 and 8 A
+40 kHz, J2 lead, touch  10.0 ohm:  12.0 A rms,  21.5 peak to earth; coil 11.0 A rms; leg peaks 19 and 15 A
+40 kHz, J2 lead, touch 100.0 ohm:   1.6 A rms,   2.0 peak to earth; coil 14.5 A rms; leg peaks 22 and 22 A
+40 kHz, J5 lead, touch   0.2 ohm:  43.4 A rms,  89.4 peak to earth; coil  4.4 A rms; leg peaks 8 and 76 A
+40 kHz, J5 lead, touch   1.0 ohm:  30.8 A rms,  80.5 peak to earth; coil  4.7 A rms; leg peaks 8 and 76 A
+40 kHz, J5 lead, touch  10.0 ohm:  12.0 A rms,  21.3 peak to earth; coil 11.0 A rms; leg peaks 15 and 19 A
+40 kHz, J5 lead, touch 100.0 ohm:   1.6 A rms,   2.0 peak to earth; coil 14.5 A rms; leg peaks 22 and 22 A
+60 kHz, J2 lead, touch   0.2 ohm:  60.1 A rms, 111.3 peak to earth; coil  2.5 A rms; leg peaks 111 and 6 A
+60 kHz, J2 lead, touch   1.0 ohm:  35.1 A rms,  76.0 peak to earth; coil  2.7 A rms; leg peaks 75 and 5 A
+60 kHz, J2 lead, touch  10.0 ohm:   9.8 A rms,  14.9 peak to earth; coil  5.8 A rms; leg peaks 13 and 9 A
+60 kHz, J2 lead, touch 100.0 ohm:   1.1 A rms,   1.2 peak to earth; coil  6.2 A rms; leg peaks 11 and 10 A
+60 kHz, J5 lead, touch   0.2 ohm:  60.1 A rms,  96.0 peak to earth; coil  2.5 A rms; leg peaks 6 and 111 A
+60 kHz, J5 lead, touch   1.0 ohm:  35.1 A rms,  74.0 peak to earth; coil  2.7 A rms; leg peaks 5 and 75 A
+60 kHz, J5 lead, touch  10.0 ohm:   9.8 A rms,  14.4 peak to earth; coil  5.8 A rms; leg peaks 9 and 13 A
+60 kHz, J5 lead, touch 100.0 ohm:   1.1 A rms,   1.2 peak to earth; coil  6.2 A rms; leg peaks 10 and 11 A
+gates off: 60 Hz through both banks in series with the open bridge: under 1 mA (studies/water-detector/REPORT-v2.md)

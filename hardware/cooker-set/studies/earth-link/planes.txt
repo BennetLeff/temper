@@ -1,0 +1,20 @@
+controller R8-VIA, 0 V
+  layers with this net ['F.Cu', 'In1.Cu', 'In2.Cu', 'In3.Cu', 'In4.Cu', 'B.Cu'] cells 1257180
+  J14.2 to J13.2: 0.79 mohm; densest 12.9 A/mm2 per A at ('In1.Cu', 146.9, 24.9): melts at 526 A2s; worst via [132.035239, 31.455291]: 7846 A2s
+  J12.2 to J13.2: 0.97 mohm; densest 14.0 A/mm2 per A at ('In4.Cu', 184.1, 24.3): melts at 452 A2s; worst via [182.0, 27.0]: 6587 A2s
+  J1.2 to J13.2: 0.82 mohm; densest 12.9 A/mm2 per A at ('In1.Cu', 146.9, 24.9): melts at 530 A2s; worst via [132.035239, 31.455291]: 8544 A2s
+  J2.2 to J13.2: 1.18 mohm; densest 12.7 A/mm2 per A at ('In1.Cu', 146.9, 24.9): melts at 544 A2s; worst via [146.5, 23.0]: 21218 A2s
+  J10.2 to J13.2: 1.07 mohm; densest 15.1 A/mm2 per A at ('In4.Cu', 197.1, 24.3): melts at 387 A2s; worst via [182.0, 27.0]: 12678 A2s
+  J7.3+J7.5+J7.8+J7.11 to J13.2: 0.71 mohm; densest 12.7 A/mm2 per A at ('In1.Cu', 146.9, 24.9): melts at 541 A2s; worst via [146.5, 23.0]: 21042 A2s
+  J4.2+J4.4+J4.15 to J13.2: 1.06 mohm; densest 12.7 A/mm2 per A at ('In1.Cu', 146.9, 24.9): melts at 545 A2s; worst via [146.5, 23.0]: 21312 A2s
+  J14.2 to J4.2+J4.4+J4.15: 0.85 mohm; densest 10.7 A/mm2 per A at ('In4.Cu', 124.3, 24.1): melts at 763 A2s; worst via [128.0151, 39.482687]: 19452 A2s
+  J12.2 to J4.2+J4.4+J4.15: 1.39 mohm; densest 14.0 A/mm2 per A at ('In4.Cu', 184.1, 24.3): melts at 450 A2s; worst via [182.0, 27.0]: 7806 A2s
+  J1.2 to J4.2+J4.4+J4.15: 0.80 mohm; densest 9.9 A/mm2 per A at ('B.Cu', 114.3, 26.3): melts at 900 A2s; worst via [114.0, 24.0]: 15890 A2s
+  J14.2 to J15.5: 0.95 mohm; densest 12.5 A/mm2 per A at ('In4.Cu', 167.5, 24.3): melts at 566 A2s; worst via [165.493198, 28.568197]: 5690 A2s
+  J4.2 to J13.2: 1.26 mohm; densest 13.8 A/mm2 per A at ('In1.Cu', 28.9, 75.7): melts at 465 A2s; worst via [23.0, 73.0]: 21078 A2s
+power s59, 0 V and pe
+  layers ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu'] cells 217380
+  J4.2+J4.4+J4.15 to R38.2: 0.51 mohm; densest 7.5 A/mm2 per A at ('In2.Cu', 26.6, 133.2): melts at 1583 A2s; worst via [27.675, 132.865]: 16903 A2s
+  J4.2 to J4.15: 0.70 mohm; densest 15.0 A/mm2 per A at ('In2.Cu', 38.2, 179.4): melts at 389 A2s; worst via [7.747, 132.22]: 1198344391 A2s
+  R38.1 to J6.1: 64.99 mohm; densest 61.4 A/mm2 per A at ('B.Cu', 76.8, 136.7): melts at 23 A2s; worst via [76.8, 136.665]: 31 A2s
+  J6.1 to J6.2: 1.79 mohm; densest 12.4 A/mm2 per A at ('F.Cu', 124.0, 179.1): melts at 575 A2s; worst via [76.8, 136.665]: 997577126912116659062833152 A2s
