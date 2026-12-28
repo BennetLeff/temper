@@ -405,7 +405,7 @@ static uint32_t s_low_heat_ms;
 static void say_low_heat(void) {
     if (s_notice && !s_low_heat && (uint32_t)(get_time_ms() - s_notice_ms) < NOTICE_MS) return; /* another message first */
     const system_state_t st = sm_get_context()->current_state;
-    const bool now = (st == STATE_PREHEAT || st == STATE_HEATING) && pan_control_dry_guard()->spent;
+    const bool now = (st == STATE_PREHEAT || st == STATE_HEATING) && pan_dry_guard_low(pan_control_dry_guard(), cook_settings().target_c);
     if (now && (!s_low_heat || (uint32_t)(get_time_ms() - s_low_heat_ms) >= LOW_HEAT_EVERY_MS)) {
         if (!s_low_heat) buzzer_beep(BEEP_PAN_REMOVED_MS);
         s_low_heat_ms = get_time_ms();

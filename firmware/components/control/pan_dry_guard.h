@@ -61,6 +61,7 @@
 #define PDG_WAIT_S    120u    /* at most */
 #define PDG_WAIT_KG   0.6f
 #define PDG_COOL_J_K  1350.0f /* the heat of 1 K in PDG_LOAD_KG of water and a thin pan */
+#define PDG_LOW_S     660.0f  /* power kept at PDG_LOOK_W or less for this long: the display says so. A big pot may take 600 s to be known as a load */
 #define PDG_LIFT_S    2.0f    /* asked for and no power drawn for this long in a wait ends the cook: the pan may be another. Under 2 PDG_NONE_W asked for: it starts over with what is left */
 #define PDG_NONE_W    50.0f   /* less is no power drawn, when at least twice this was asked for: into 1.4 ohm the stage gives 73 W at least */
 #define PDG_NEAR_C    84.0f   /* it waits when the pan can be this hot by the reading alone; */
@@ -130,6 +131,7 @@ typedef struct {
     uint8_t off_s, look_s;
     float rest_s;                     /* without power */
     float most_w;                     /* what it allows now */
+    float low_s;                      /* how long it was this guard that kept the power low; for the display only */
     bool loaded;
     bool again;                       /* it started over within the cook */
     bool cooled;                      /* the reading was under PDG_COOL_C since the last START */
@@ -141,6 +143,9 @@ typedef struct {
 void pan_dry_guard_init(pan_dry_guard_t *g, bool rested);
 /** A cook begins at this reading (NAN: none). */
 void pan_dry_guard_begin(pan_dry_guard_t *g, float pan_c);
+/** The cook gets little heat because of this guard: it was cut, or has been kept low for PDG_LOW_S and reads 5 C under its
+ *  setting. For the display; no heating depends on it. */
+bool pan_dry_guard_low(const pan_dry_guard_t *g, float target_c);
 /** No heat for s seconds, between cooks: the modelled pans cool. Call once a second: a reading still rising is a pan hotter than it shows. */
 void pan_dry_guard_idle(pan_dry_guard_t *g, float s, float pan_c);
 /** One control step of s seconds. low_w, high_w: the least and the most the stage drew in it; asked_w: what was asked for.

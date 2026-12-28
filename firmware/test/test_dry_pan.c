@@ -846,6 +846,7 @@ static int s_false_say;   /* it said so with no reason */
 static void to_the_end(int s)
 {
     int dry = 0;
+    bool low = false;
     bool was = SPENT();
     s_spent_n = 0;
     s_was_spent = s_said = false;
@@ -854,8 +855,9 @@ static void to_the_end(int s)
         s_spent_n += was && !SPENT();
         was = SPENT();
         s_was_spent = s_was_spent || was;
+        low = low || pan_dry_guard_low(pan_control_dry_guard(), sm_get_context()->target_temperature);
         s_said = s_said || (was && strcmp(mock_sm_get_last_display_message(), "LOW HEAT: SEE WATER") == 0);
-        s_false_say += !was && !s_was_spent && strcmp(mock_sm_get_last_display_message(), "LOW HEAT: SEE WATER") == 0;
+        s_false_say += !low && strcmp(mock_sm_get_last_display_message(), "LOW HEAT: SEE WATER") == 0;
         dry += water_kg() <= 0.0f;
     }
 }
@@ -1106,6 +1108,38 @@ static void test_nothing_drawn_at_low_power(void)
     for (int i = 0; i < 40; i++) pan_dry_guard_step(&g, 0.1f, 50.0f, false, NAN, 28.0f, 28.0f, 100.0f);
     TEST_ASSERT_TRUE(g.dead);
 }
+/* Kept warm for an hour, then set to the boil. The guard may hold the power down for that, but not in silence. And a good cook from cold to the boil
+ * is never told so. */
+static void test_warm_then_boil(void)
+{
+    int boils = 0, silent = 0, false_say = 0, n = 0;
+    for (int k = 0; k < FEW; k++) for (int s = 0; s < SENSORS; s += 2) for (int warm = 0; warm < 2; warm++) {
+        few(k, 1.5f, s);
+        rig_power_up(true);
+        rig_start(warm ? 60.0f : 100.0f);
+        if (warm) {
+            run_s(3600.0f);
+            state_machine_set_target_temp(100.0f);
+        }
+        bool said = false, boil = false;
+        for (int t = 0; t < 2400 && heating_state() && !boil; t++) {
+            watch(1, false);
+            boil = bulk_c() >= 99.0f;
+            said = said || strcmp(mock_sm_get_last_display_message(), "LOW HEAT: SEE WATER") == 0;
+        }
+        if (!warm) {
+            false_say += said;
+            continue;
+        }
+        n++;
+        boils += boil;
+        silent += !boil && !said;
+    }
+    printf("kept warm, then set to 100: %d of %d boil, %d do not and nothing says why; %d good cooks told so\n", boils, n, silent, false_say);
+    TEST_ASSERT_TRUE(n - boils > 0);
+    TEST_ASSERT_EQUAL_INT(0, silent);
+    TEST_ASSERT_EQUAL_INT(0, false_say);
+}
 /* A pan of low resistance: the stage's least power into it is 30 or 45 W, less than counts as "drawn". Held warm it is not a lifted pan. */
 static void test_low_floor(void)
 {
@@ -1323,6 +1357,7 @@ int main(int argc, char **argv)
         RUN_TEST(test_kept_warm);
         RUN_TEST(test_second_pot);
         RUN_TEST(test_low_floor);
+        RUN_TEST(test_warm_then_boil);
     } else if (strcmp(a, "added") == 0) {
         RUN_TEST(test_food_added_at_the_boil);
     } else if (strcmp(a, "grid") == 0) {
