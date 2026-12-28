@@ -11,6 +11,6 @@
 
 ## Request to paste
 
-> Do you supply cooktop glass-ceramic (SCHOTT CERAN, NeoCeram or equal), 279.4 x 274.3 x 4 mm, edges ground, one piece solid and two with one 18.0 mm through hole in the middle (17.5 to 19 mm would do), ground and chamfered? What are the price, the real thickness, and the tolerances on size and on the hole's position? Is it smooth on both sides? What thermal-shock and impact figures hold for the drilled piece?
+> Do you supply black cooktop glass-ceramic (SCHOTT CERAN, black NeoCeram or equal; not white NeoCeram N-11), 279.4 x 274.3 x 4 mm, edges ground: one piece solid, and two with one 18 mm through hole in the middle (18.0 to 18.5, within 0.5 mm of centre)? The hole's edge matters most, because a pan may be dropped on it: can you diamond-grind it after any water jet, finish it with 600 grit or finer, and put a 0.5 mm chamfer on both faces, with no chips over 0.2 mm? Could you add five test pieces, 120 x 120 mm, from the same sheet with the same hole? What are the prices, also for 5 mm glass, the real thickness and the tolerances? Is it smooth on both sides? What strength, thermal-shock and impact figures hold for the drilled piece?
 
 Our own guess before any quote: $101 to 101 (`../../bench-cooker/parts.csv`: E01).
