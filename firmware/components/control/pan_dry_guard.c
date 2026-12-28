@@ -451,8 +451,9 @@ static void count(pan_dry_guard_t *g, float y, float low_j, float high_j, float 
     }
 }
 
-float pan_dry_guard_step(pan_dry_guard_t *g, float s, float pan_c, bool rim_valid, float rim_c, float low_w, float high_w, bool asked)
+float pan_dry_guard_step(pan_dry_guard_t *g, float s, float pan_c, bool rim_valid, float rim_c, float low_w, float high_w, float asked_w)
 {
+    const bool asked = asked_w > 0.0f;
     s = s > 0.0f ? fminf(s, 5.0f) : 0.1f;
     /* by the stage or by the wall: the wall's figure has the cooker's own supplies and noise in it. A bad figure is no sign */
     const bool none = low_w >= 0.0f && low_w < PDG_NONE_W;
@@ -487,6 +488,11 @@ float pan_dry_guard_step(pan_dry_guard_t *g, float s, float pan_c, bool rim_vali
         if (g->again && g->restarts == 0u && middle(&g->y[8]) < PDG_COOL_C) { /* a cold pot, put on after the last cook */
             g->left_j = INFINITY;
             g->again = false;
+            /* that it was loaded may have been read off the very fall that looks like a cold pot now */
+            if (!g->spent) {
+                start_over(g, middle(&g->y[8]));
+                g->feels = false;
+            }
         }
         rested(g);
         if (!g->spent) compare(g, y);
@@ -500,7 +506,10 @@ float pan_dry_guard_step(pan_dry_guard_t *g, float s, float pan_c, bool rim_vali
          * guard itself holds the power off at times: that is no lifted pan */
         g->off_s = !g->spent && g->rest_s > 0.0f && (g->loaded || asked) ? (uint8_t)(g->off_s + 1u) : 0u;
         /* at the low power of a wait the cooker does not notice this by itself, as it does at full power */
-        if (g->wait_s > 0u && g->lift_s >= PDG_LIFT_S) g->dead = true;
+        if (g->wait_s > 0u && g->lift_s >= PDG_LIFT_S) {
+            if (asked_w >= 2.0f * PDG_NONE_W) g->dead = true;
+            else again(g, y); /* asked for less, a good pan may draw next to none: no proof, but what was known is not sure any more */
+        }
         if (g->off_s >= PDG_OFF_S) {
             again(g, y);
         }

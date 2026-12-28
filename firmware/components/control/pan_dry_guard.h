@@ -61,7 +61,7 @@
 #define PDG_WAIT_S    120u    /* at most */
 #define PDG_WAIT_KG   0.6f
 #define PDG_COOL_J_K  1350.0f /* the heat of 1 K in PDG_LOAD_KG of water and a thin pan */
-#define PDG_LIFT_S    2.0f    /* asked for and no power drawn for this long in a wait ends the cook: the pan may be another */
+#define PDG_LIFT_S    2.0f    /* asked for and no power drawn for this long in a wait ends the cook: the pan may be another. Under 2 PDG_NONE_W asked for: it starts over with what is left */
 #define PDG_NONE_W    50.0f   /* less is no power drawn, when at least twice this was asked for: into 1.4 ohm the stage gives 73 W at least */
 #define PDG_NEAR_C    84.0f   /* it waits when the pan can be this hot by the reading alone; */
 #define PDG_SOON_C    60.0f   /* or this, while steam is counted at an even power */
@@ -143,7 +143,7 @@ void pan_dry_guard_init(pan_dry_guard_t *g, bool rested);
 void pan_dry_guard_begin(pan_dry_guard_t *g, float pan_c);
 /** No heat for s seconds, between cooks: the modelled pans cool. Call once a second: a reading still rising is a pan hotter than it shows. */
 void pan_dry_guard_idle(pan_dry_guard_t *g, float s, float pan_c);
-/** One control step of s seconds. low_w, high_w: the least and the most the stage drew in it; asked: some was asked for.
+/** One control step of s seconds. low_w, high_w: the least and the most the stage drew in it; asked_w: what was asked for.
  *  Returns the most to ask for now, W. */
-float pan_dry_guard_step(pan_dry_guard_t *g, float s, float pan_c, bool rim_valid, float rim_c, float low_w, float high_w, bool asked);
+float pan_dry_guard_step(pan_dry_guard_t *g, float s, float pan_c, bool rim_valid, float rim_c, float low_w, float high_w, float asked_w);
 #endif

@@ -710,7 +710,7 @@ static void test_frozen_food_added(void)
 }
 
 /* The guard alone: what the cooks above cannot show. */
-static float guard_s(pan_dry_guard_t *g, int s, float c, float w) { float m = 0; while (s-- > 0) for (int i = 0; i < 10; i++) m = pan_dry_guard_step(g, 0.1f, c, false, NAN, w, w, true); return m; }
+static float guard_s(pan_dry_guard_t *g, int s, float c, float w) { float m = 0; while (s-- > 0) for (int i = 0; i < 10; i++) m = pan_dry_guard_step(g, 0.1f, c, false, NAN, w, w, 1000.0f); return m; }
 static float hot_model(const pan_dry_guard_t *g)
 {
     float m = 0.0f;
@@ -724,8 +724,8 @@ static void test_guard_alone(void)
     pan_dry_guard_init(&a, true);
     pan_dry_guard_begin(&a, 25.0f);
     b = a;
-    for (int i = 0; i < 100; i++) pan_dry_guard_step(&a, 0.1f, 25.0f, false, NAN, 600.0f, 600.0f, true);
-    for (int i = 0; i < 10; i++) pan_dry_guard_step(&b, 1.0f, 25.0f, false, NAN, 600.0f, 600.0f, true);
+    for (int i = 0; i < 100; i++) pan_dry_guard_step(&a, 0.1f, 25.0f, false, NAN, 600.0f, 600.0f, 1000.0f);
+    for (int i = 0; i < 10; i++) pan_dry_guard_step(&b, 1.0f, 25.0f, false, NAN, 600.0f, 600.0f, 1000.0f);
     TEST_ASSERT_FLOAT_WITHIN(3.0f, hot_model(&a), hot_model(&b));
     TEST_ASSERT_TRUE(hot_model(&a) > 40.0f);
     /* a power that cannot be read is the most it can be */
@@ -751,8 +751,8 @@ static void test_guard_alone(void)
     pan_dry_guard_begin(&a, 100.0f);
     b = a;
     for (int i = 0; i < 30; i++) {
-        pan_dry_guard_step(&a, 1.0f, 100.0f, false, NAN, 1000.0f, 1000.0f, true);
-        pan_dry_guard_step(&b, 1.0f, 100.0f, false, NAN, 500.0f, 1000.0f, true);
+        pan_dry_guard_step(&a, 1.0f, 100.0f, false, NAN, 1000.0f, 1000.0f, 1000.0f);
+        pan_dry_guard_step(&b, 1.0f, 100.0f, false, NAN, 500.0f, 1000.0f, 1000.0f);
     }
     TEST_ASSERT_TRUE(a.steam_j > 30000.0f);
     TEST_ASSERT_EQUAL_FLOAT(a.steam_j, b.steam_j);
@@ -973,7 +973,7 @@ static void test_odd_reading_at_start(void)
         pan_dry_guard_begin(&g, first[c]);
         float w = 300.0f;
         for (int t = 0; t < 6000 && !g.dead; t++) {
-            w = pan_dry_guard_step(&g, 0.1f, 25.0f, false, NAN, w, w, true);
+            w = pan_dry_guard_step(&g, 0.1f, 25.0f, false, NAN, w, w, 1000.0f);
             TEST_ASSERT_FALSE(g.loaded);
         }
     }
@@ -1038,12 +1038,14 @@ static void test_cold_pot_after_start(void)
     TEST_ASSERT_TRUE(g.again && g.left_j <= 0.0f);
     guard_s(&g, 60, 42.0f, 300.0f);
     g.steam_j = 5e3f;
+    g.loaded = g.feels = true;
     TEST_ASSERT_TRUE(g.again && g.left_j <= 0.0f);
     b = g;
     guard_s(&g, 1, PDG_COOL_C - 1.0f, 300.0f);
     TEST_ASSERT_TRUE(g.again);
     guard_s(&g, 2, PDG_COOL_C - 1.0f, 300.0f);
     TEST_ASSERT_TRUE(isinf(g.left_j) && !g.again);
+    TEST_ASSERT_FALSE(g.loaded || g.feels); /* the fall itself may have looked like a load: it is asked again */
     b.restarts = 1u;
     guard_s(&b, 5, PDG_COOL_C - 1.0f, 300.0f);
     TEST_ASSERT_TRUE(b.left_j <= 0.0f && b.again);
@@ -1083,6 +1085,26 @@ static void test_second_pot(void)
     TEST_ASSERT_TRUE(boils >= KNOWN(SECOND));
     TEST_ASSERT_EQUAL_INT(0, silent);
     done(&g, "a second pot on the warm glass", "", 220.0f);
+}
+/* Nothing drawn in a wait while less than 100 W is asked for: a good pan of low resistance, or another one, empty. The cook goes on, but it starts
+ * over with what is left. */
+static void test_nothing_drawn_at_low_power(void)
+{
+    static pan_dry_guard_t g;
+    pan_dry_guard_init(&g, true);
+    pan_dry_guard_begin(&g, 25.0f);
+    guard_s(&g, 30, 50.0f, 60.0f);
+    g.loaded = true;
+    g.kg = 1.0f;
+    g.wait_s = PDG_WAIT_S;
+    const uint8_t n = (uint8_t)g.restarts;
+    for (int i = 0; i < 40; i++) pan_dry_guard_step(&g, 0.1f, 50.0f, false, NAN, 28.0f, 28.0f, 60.0f);
+    TEST_ASSERT_FALSE(g.dead);
+    TEST_ASSERT_TRUE(g.again && !g.loaded && g.restarts > n && isfinite(g.left_j));
+    g.wait_s = PDG_WAIT_S;
+    g.lift_s = 0.0f;
+    for (int i = 0; i < 40; i++) pan_dry_guard_step(&g, 0.1f, 50.0f, false, NAN, 28.0f, 28.0f, 100.0f);
+    TEST_ASSERT_TRUE(g.dead);
 }
 /* A pan of low resistance: the stage's least power into it is 30 or 45 W, less than counts as "drawn". Held warm it is not a lifted pan. */
 static void test_low_floor(void)
@@ -1228,16 +1250,16 @@ static void test_lifted_early_or_in_a_wait(void)
     TEST_ASSERT_TRUE(g.wait_s > 0u && !g.dead);
     static pan_dry_guard_t b;
     b = g; /* a control that asks for no power is no lifted pan */
-    for (int i = 0; i < 40; i++) pan_dry_guard_step(&b, 0.1f, y, false, NAN, 0.0f, 0.0f, false);
+    for (int i = 0; i < 40; i++) pan_dry_guard_step(&b, 0.1f, y, false, NAN, 0.0f, 0.0f, 0.0f);
     TEST_ASSERT_FALSE(b.dead);
     b = g; /* a figure that cannot be read is none either */
-    for (int i = 0; i < 40; i++) pan_dry_guard_step(&b, 0.1f, y, false, NAN, NAN, NAN, true);
+    for (int i = 0; i < 40; i++) pan_dry_guard_step(&b, 0.1f, y, false, NAN, NAN, NAN, 1000.0f);
     TEST_ASSERT_FALSE(b.dead);
     b = g; /* the least the stage gives is power */
-    for (int i = 0; i < 40; i++) pan_dry_guard_step(&b, 0.1f, y, false, NAN, 175.0f, 230.0f, true);
+    for (int i = 0; i < 40; i++) pan_dry_guard_step(&b, 0.1f, y, false, NAN, 175.0f, 230.0f, 1000.0f);
     TEST_ASSERT_FALSE(b.dead);
     /* 28 W by the stage, 90 by the wall: the coil's own loss and the cooker's supplies */
-    for (int i = 0; i < 40; i++) pan_dry_guard_step(&g, 0.1f, y, false, NAN, 28.0f, 90.0f, true);
+    for (int i = 0; i < 40; i++) pan_dry_guard_step(&g, 0.1f, y, false, NAN, 28.0f, 90.0f, 1000.0f);
     TEST_ASSERT_TRUE(g.dead);
 }
 
@@ -1278,6 +1300,7 @@ int main(int argc, char **argv)
         RUN_TEST(test_lifted_early_or_in_a_wait);
         RUN_TEST(test_none_left);
         RUN_TEST(test_cold_pot_after_start);
+        RUN_TEST(test_nothing_drawn_at_low_power);
         RUN_TEST(test_taken_back_and_left);
         RUN_TEST(test_steady_climb);
         RUN_TEST(test_climb_after_less_power);

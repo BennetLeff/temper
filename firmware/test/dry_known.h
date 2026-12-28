@@ -4,7 +4,7 @@
 #define DRY_KNOWN_H
 
 /* the ring model */
-#define RING_SECOND 2
+#define RING_SECOND 6
 #define RING_ALONE_C 135.0f
 #define RING_WARM_C 135.0f
 #define RING_ADDED_C 135.0f
@@ -44,7 +44,7 @@ static const int RING_COOK_FAULTS[4] = {0, 0, 24, 0};
 static const float RING_COOK_W[4] = {1051.0f, 1062.0f, 116.0f, 204.0f};
 
 /* the plate model */
-#define PLATE_SECOND 11
+#define PLATE_SECOND 12
 #define PLATE_ALONE_C 110.5f
 #define PLATE_WARM_C 110.5f
 #define PLATE_ADDED_C 110.5f
