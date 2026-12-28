@@ -1,0 +1,64 @@
+strength gain of a 1.5 ms rise over the 2 MPa/s test: x 1.21 (n 51.7, dry) to 1.38 (n 30, wet)
+
+Chance that the hole's edge breaks, worst to best corner of the strength figures, one drop
+                                                              MPa      water jet as cut     |    drilled or ground     |     fine ground last    
+as drawn, vessel stiff                                         133       100 % to 100 %      |      100 % to 100 %      |      100 % to 10 %      
+bare vessel 0.5 kg, 1.3 kg loose sand (its real make-up)       129       100 % to 100 %      |      100 % to 100 %      |      100 % to 8.2 %     
+1.8 kg from 25 mm, base 100                                     55        38 % to 1.6 %      |       15 % to 0.2 %      |      0.4 % to <0.1 %    
+1.8 kg from 50 mm, base 100                                     77       100 % to 21 %       |      100 % to 6.0 %      |      9.8 % to <0.1 %    
+1.0 kg from 50 mm, base 120                                     66        87 % to 6.5 %      |       67 % to 1.1 %      |      2.2 % to <0.1 %    
+1.0 kg from 150 mm, base 120                                   113       100 % to 99 %       |      100 % to 99 %       |       99 % to 2.3 %     
+2.5 kg from 25 mm, base 160                                     64        80 % to 5.3 %      |       57 % to 0.8 %      |      1.6 % to <0.1 %    
+2.5 kg from 50 mm, base 160                                     90       100 % to 57 %       |      100 % to 30 %       |       40 % to 0.2 %     
+1.0 kg from 150, tilted 10 deg, edge lands 12 from the middle   140       100 % to 100 %      |      100 % to 100 %      |      100 % to 18 %      
+1.8 kg from 150, tilted 10 deg, edge lands 12 from the middle   191       100 % to 100 %      |      100 % to 100 %      |      100 % to 98 %      
+1.8 kg from 150, tilted 10 deg, edge lands 50 from the middle    93       100 % to 66 %       |      100 % to 39 %       |       50 % to 0.3 %     
+thickness 5.0                                                  115       100 % to 100 %      |      100 % to 100 %      |      100 % to 2.7 %     
+thickness 6.0                                                  104       100 % to 93 %       |      100 % to 81 %       |       88 % to 1.0 %     
+the standard: ten such drops                                   133       100 % to 100 %      |      100 % to 100 %      |      100 % to 16 %      
+the same glass without a hole, away from any edge               74  0.9 % to 0.1 %
+
+Height from which one flat 1.8 kg drop breaks half / one in a hundred (stress goes with the root of the height):
+  water jet as cut                               worst    28 mm /   10 mm
+  water jet as cut                               best     66 mm /   23 mm
+  drilled or ground, D64 to D151, chamfered      worst    34 mm /   16 mm
+  drilled or ground, D64 to D151, chamfered      best     78 mm /   36 mm
+  fine ground last, D15 or 600 grit, chamfered   worst    74 mm /   32 mm
+  fine ground last, D15 or 600 grit, chamfered   best    217 mm /   93 mm
+
+Proof test at home: glass on a ring, load through a smaller ring, MPa and mm for 1 kN (102 kg)
+  support ring 150, load ring 50: hole 88 MPa, sinks 0.40 mm, elsewhere 47
+  support ring 150, load ring 60: hole 74 MPa, sinks 0.36 mm, elsewhere 38
+  support ring 160, load ring 60: hole 79 MPa, sinks 0.43 mm, elsewhere 42
+  support ring 168, load ring 60: hole 84 MPa, sinks 0.48 mm, elsewhere 44
+  support ring 100, load ring 50: hole 54 MPa, sinks 0.14 mm, elsewhere 29
+  textbook, no hole, inside the load ring (ASTM C1499 form): 39.7 MPa; doubled by a small hole 79.5; this model with a 3 mm hole 81.0
+
+  proof 50 MPa = 64 kg on the 60 ring over the 160 ring, sinks 0.27 mm; brought on in a minute, held 30 s
+    breaks 94 % to 16 % of pieces: water jet as cut
+    breaks 82 % to 4.0 % of pieces: drilled or ground, D64 to D151, chamfered
+    breaks 3.2 % to <0.1 % of pieces: fine ground last, D15 or 600 grit, chamfered
+    a piece that passed is good for one blow of 62 MPa (n 51.7): 1.8 kg flat from 33 mm, 1 kg from 46 mm
+    a piece that passed is good for one blow of 73 MPa (n 30): 1.8 kg flat from 46 mm, 1 kg from 63 mm
+    then 1.8 kg flat from 50: worst corner breaks 98 % of the pieces that passed, 100 % of untested ones (drilled or ground)
+    then 1.8 kg flat from 150: worst corner breaks 100 % of the pieces that passed, 100 % of untested ones (drilled or ground)
+    then 1.8 kg flat from 50: worst corner breaks 6.3 % of the pieces that passed, 9.3 % of untested ones (fine ground last)
+    then 1.8 kg flat from 150: worst corner breaks 100 % of the pieces that passed, 100 % of untested ones (fine ground last)
+
+  proof 60 MPa = 77 kg on the 60 ring over the 160 ring, sinks 0.32 mm; brought on in a minute, held 30 s
+    breaks 100 % to 52 % of pieces: water jet as cut
+    breaks 100 % to 26 % of pieces: drilled or ground, D64 to D151, chamfered
+    breaks 18 % to 0.2 % of pieces: fine ground last, D15 or 600 grit, chamfered
+    a piece that passed is good for one blow of 75 MPa (n 51.7): 1.8 kg flat from 48 mm, 1 kg from 66 mm
+    a piece that passed is good for one blow of 88 MPa (n 30): 1.8 kg flat from 66 mm, 1 kg from 91 mm
+    then 1.8 kg flat from 50: worst corner breaks <0.1 % of the pieces that passed, 100 % of untested ones (drilled or ground)
+    then 1.8 kg flat from 150: worst corner breaks 100 % of the pieces that passed, 100 % of untested ones (drilled or ground)
+    then 1.8 kg flat from 50: worst corner breaks <0.1 % of the pieces that passed, 9.3 % of untested ones (fine ground last)
+    then 1.8 kg flat from 150: worst corner breaks 100 % of the pieces that passed, 100 % of untested ones (fine ground last)
+
+Heat: largest stress a glass-ceramic can see, E a dT / (1 - nu), water at 20 on glass at 300 (whole step at the surface; at the free rim of the hole it is E a dT, less)
+  SCHOTT / EuroKera / NeoCeram N-0, 1e-7          3.5 MPa in the face,    2.6 at the hole's rim
+  twice that                                      6.9 MPa in the face,    5.2 at the hole's rim
+  NeoCeram N-11 (white), 13e-7                   45.1 MPa in the face,   33.9 at the hole's rim
+  borosilicate, 33e-7 (not glass-ceramic)       114.6 MPa in the face,   85.9 at the hole's rim
+  window glass, 90e-7                           312.5 MPa in the face,  234.4 at the hole's rim

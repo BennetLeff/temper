@@ -1,0 +1,41 @@
+glass 279.4 x 274.3 x 4, hole 18, MPa. Deck as drawn (377 N/mm) / stiff deck. 'plain' is the same glass without a hole.
+load                                                           hole rim  stiff deck  away  plain glass  sinks against seat at the coil's crossing lead
+15 kg, even over a 220 base                                       11.9       7.8      7.9       6.0             0.12 mm
+15 kg, even over a 120 base                                       18.9      14.1     12.5       9.6             0.17 mm
+15 kg on its rim, 220 across                                       5.7       2.7      3.8       3.5             0.06 mm
+15 kg on its rim, 100 across                                      15.8      11.1     10.5       8.0             0.16 mm
+15 kg on a base bulged down, ring 30 across round the hole        29.4      24.3     19.4      14.6             0.20 mm
+15 kg tipped on one edge, 4 mm spot 3 off the hole's rim          51.1      46.9     30.7      22.7             0.21 mm
+15 kg on one spot 40 off the middle                               24.1      19.5     24.9      22.2             0.20 mm
+person, 1000 N on a hand 80 across, over the hole                157.8     123.9    104.3      80.6             1.27 mm
+person, 1000 N on a hand, 50 off the middle                      131.0      99.1     89.5      77.2             1.17 mm
+
+chance of breaking under hours of load (fatigue: strength x 0.70 for 3 h, n 30, wet), worst static case at the hole:
+  15 kg on its rim, 100 across (16 MPa): water jet as cut: 1.7e-03 to 1.6e-04; drilled or ground, D64 to D151, chamfered: 6.6e-05 to 2.8e-06; fine ground last, D15 or 600 grit, chamfered: 3.1e-06 to 5.4e-08
+  15 kg on a base bulged down, ring 30 across round the hole (29 MPa): water jet as cut: 2.2e-01 to 2.4e-02; drilled or ground, D64 to D151, chamfered: 6.1e-02 to 2.7e-03; fine ground last, D15 or 600 grit, chamfered: 1.6e-03 to 2.8e-05
+  person, 1000 N on a hand 80 across, over the hole (158 MPa): water jet as cut: 1.0e+00 to 1.0e+00; drilled or ground, D64 to D151, chamfered: 1.0e+00 to 1.0e+00; fine ground last, D15 or 600 grit, chamfered: 1.0e+00 to 1.0e+00
+
+what changes the stress at the hole, a kN on a 100 ring (drop-like) / person over the hole / 15 kg bulged base, MPa
+  hole 12                                        107.5   160.0    29.5    51.1
+  hole 14                                        107.3   160.0    29.4    51.1
+  hole 16                                        107.2   158.1    29.4    51.1
+  hole 18                                        107.2   157.8    29.4    51.1
+  hole 20                                        107.1   155.9    29.4    51.1
+  hole 25                                        107.2   154.2    29.4    51.2
+  thickness 3.8                                  118.2   174.3    32.5    56.6
+  thickness 4.3                                   93.3   137.1    25.5    44.3
+  thickness 5                                     69.7   102.1    19.0    32.7
+  thickness 6                                     48.8    71.3    13.2    22.7
+  deck 150 N/mm                                  109.1   159.8    29.7    51.3
+  deck 377 N/mm                                  107.2   157.8    29.4    51.1
+  deck 800 N/mm                                  104.3   154.8    28.9    50.9
+  deck None N/mm                                  75.4   123.9    24.3    46.9
+  silicone soft 0.94                             107.2   157.9    29.4    51.1
+  silicone stiff 19                              107.2   157.8    29.4    51.1
+  ring under the glass at r 14, 50 N/mm           69.6   117.8    23.3    45.3
+  ring under the glass at r 25, 50 N/mm           77.8   126.7    24.7    46.6
+  ring under the glass at r 14, 200 N/mm          13.5    58.0    14.3    36.5
+  ring under the glass at r 25, 200 N/mm          33.1    79.2    17.6    39.8
+  ring under the glass at r 14, 1000 N/mm         50.4     9.6     4.3    26.8
+  ring under the glass at r 25, 1000 N/mm         19.5    25.2     9.4    32.0
+  four more seats, r 125 at 45 deg, 500 each      84.5   134.8    26.0    48.7

@@ -1,0 +1,73 @@
+standard's vessel, 1.8 kg flat from 150 mm, contact ring 100 across: stress at the hole; chance to break, worst to best corner: one drop / ten drops
+4.0 mm, hole 18.0   133 MPa
+    water jet as cut                                   100 % to 100 %   /   100 % to 100 %  
+    drilled or ground, D64 to D151, chamfered          100 % to 100 %   /   100 % to 100 %  
+    fine ground last, D15 or 600 grit, chamfered       100 % to 10 %    /   100 % to 16 %   
+    polished after 600 (low end is a guess)             17 % to 0.3 %   /    25 % to 0.4 %  
+4.0 mm, hole 10.0   137 MPa
+    water jet as cut                                   100 % to 100 %   /   100 % to 100 %  
+    drilled or ground, D64 to D151, chamfered          100 % to 100 %   /   100 % to 100 %  
+    fine ground last, D15 or 600 grit, chamfered       100 % to 14 %    /   100 % to 22 %   
+    polished after 600 (low end is a guess)             21 % to 0.3 %   /    29 % to 0.4 %  
+4.0 mm, hole 40.0   120 MPa
+    water jet as cut                                   100 % to 100 %   /   100 % to 100 %  
+    drilled or ground, D64 to D151, chamfered          100 % to 100 %   /   100 % to 100 %  
+    fine ground last, D15 or 600 grit, chamfered       100 % to 3.9 %   /   100 % to 6.0 %  
+    polished after 600 (low end is a guess)             11 % to 0.2 %   /    15 % to 0.2 %  
+4.0 mm, hole 60.0   123 MPa
+    water jet as cut                                   100 % to 100 %   /   100 % to 100 %  
+    drilled or ground, D64 to D151, chamfered          100 % to 100 %   /   100 % to 100 %  
+    fine ground last, D15 or 600 grit, chamfered       100 % to 5.1 %   /   100 % to 7.9 %  
+    polished after 600 (low end is a guess)             12 % to 0.2 %   /    18 % to 0.2 %  
+4.0 mm, hole 80.0   110 MPa
+    water jet as cut                                   100 % to 98 %    /   100 % to 100 %  
+    drilled or ground, D64 to D151, chamfered          100 % to 96 %    /   100 % to 99 %   
+    fine ground last, D15 or 600 grit, chamfered        98 % to 1.7 %   /   100 % to 2.7 %  
+    polished after 600 (low end is a guess)            7.0 % to 0.1 %   /    10 % to 0.1 %  
+5.0 mm, hole 18.0   115 MPa
+    water jet as cut                                   100 % to 100 %   /   100 % to 100 %  
+    drilled or ground, D64 to D151, chamfered          100 % to 100 %   /   100 % to 100 %  
+    fine ground last, D15 or 600 grit, chamfered       100 % to 2.7 %   /   100 % to 4.2 %  
+    polished after 600 (low end is a guess)            8.8 % to 0.1 %   /    13 % to 0.2 %  
+6.0 mm, hole 18.0   104 MPa
+    water jet as cut                                   100 % to 93 %    /   100 % to 98 %   
+    drilled or ground, D64 to D151, chamfered          100 % to 81 %    /   100 % to 94 %   
+    fine ground last, D15 or 600 grit, chamfered        88 % to 1.0 %   /    99 % to 1.5 %  
+    polished after 600 (low end is a guess)            5.1 % to <0.1 %  /   7.6 % to 0.1 %  
+check against ../glass-hole-strength/sweep.txt (133): PASS 132.5
+
+flaw that breaks at a given edge stress, toughness 0.9 MPa m^0.5 (glass-ceramic, assumed): a = (K / (Y s))^2, Y 1.26 (half-round) to 1.99 (long shallow)
+    43 MPa:   111 to   276 um
+    58 MPa:    61 to   152 um
+    64 MPa:    50 to   125 um
+    79 MPa:    33 to    82 um
+   108 MPa:    18 to    44 um
+   131 MPa:    12 to    30 um
+   160 MPa:     8 to    20 um
+   294 MPa:     2 to     6 um
+
+bushing held hard in the hole, heated 230 K; pressure p from its extra growth, thin glass plate round it, solid-ish bushing (upper figure)
+  titanium   grows 17.8 um on the radius; free gap 1 mm takes it; held hard   100 MPa round the hole
+  steel 304  grows 35.2 um on the radius; free gap 1 mm takes it; held hard   228 MPa round the hole
+  alumina    grows 15.5 um on the radius; free gap 1 mm takes it; held hard   111 MPa round the hole
+  same glass grows  0.0 um on the radius; free gap 1 mm takes it; held hard     0 MPa round the hole
+
+removal plan, mm on the radius; rule (TIE-33): take off 3 to 4 x the deepest crack left before; deepest crack = largest grain (TIE-33)
+  water jet at 5/8 in, deepest flaw seen 0.4 (Veer)    takes 0.00,  hole now 15.90
+  plated diamond 120 to 140 grit (D126)                takes 0.50, 1.2 x the crack before, hole now 16.90
+  loose SiC 220 (about 68 um)                          takes 0.38, 3.0 x the crack before, hole now 17.66
+  loose SiC 400 (about 23 um)                          takes 0.20, 2.9 x the crack before, hole now 18.06
+  loose SiC 600 (about 12 um at most)                  takes 0.07, 3.0 x the crack before, hole now 18.20
+  polish: cerium oxide or 3 um diamond                 takes 0.04, 3.3 x the crack before, hole now 18.28
+  glass removed 0.66 g
+
+test pieces 120 square, support ring 100, load ring 40, 81 MPa a kN (../glass-hole-strength/coupons.txt): what the slow strength must be for the 133 MPa drop
+  rate gain 1.21, one drop breaks 50 %: middle strength (63 %) 114 MPa = 144 kg
+  rate gain 1.21, one drop breaks 10 %: middle strength (63 %) 138 MPa = 174 kg
+  rate gain 1.21, one drop breaks 1 %: middle strength (63 %) 175 MPa = 220 kg
+  rate gain 1.38, one drop breaks 50 %: middle strength (63 %) 100 MPa = 126 kg
+  rate gain 1.38, one drop breaks 10 %: middle strength (63 %) 121 MPa = 152 kg
+  rate gain 1.38, one drop breaks 1 %: middle strength (63 %) 153 MPa = 193 kg
+chance that the lowest of five holds a slow stress, polished low end / high end:
+  70 MPa = 88 kg: water jet as cut 0 to 0 %, drilled or ground 0 to 3 %, fine ground last 27 to 98 %, polished after 600 (low end is a guess) 92 to 100 %
+  100 MPa = 126 kg: water jet as cut 0 to 0 %, drilled or ground 0 to 0 %, fine ground last 0 to 45 %, polished after 600 (low end is a guess) 56 to 98 %

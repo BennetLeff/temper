@@ -1,0 +1,17 @@
+   mesh 20: w 0.06347, thin plate 0.06337
+   mesh 40: w 0.06361, thin plate 0.06337
+   mesh 80: w 0.06376, thin plate 0.06337
+PASS square plate, even load, sag: 0.06376 against 0.063367 (+0.62 %, 1.0 allowed)
+PASS the same, stress in the middle: 2.8849 against 2.874 (+0.38 %, 1.0 allowed)
+PASS the same, first natural frequency: 3089 against 3099.4 (-0.34 %, 1.0 allowed)
+   first ring 1.4, 48 round: factor 2.0673
+   first ring 0.7, 96 round: factor 2.0446
+   first ring 0.35, 96 round: factor 2.0333
+   first ring 0.18, 192 round: factor 2.0265
+PASS hole bent all round, stress at its rim: 0.75992 against 0.75758 (+0.31 %, 1.0 allowed)
+PASS hole 18 in 4.0 plate bent one way: 1.9145 against 1.8966 (+0.94 %, 2.0 allowed)
+PASS hole 12 in 4.0 plate bent one way: 1.9754 against 1.9557 (+1.01 %, 2.0 allowed)
+PASS hole 18 in 0.2 plate bent one way: 1.781 against 1.7759 (+0.29 %, 3.0 allowed)
+   thin limit 1.769, thick 3
+PASS a mesh too coarse is seen: -16 %
+RESULT: PASS

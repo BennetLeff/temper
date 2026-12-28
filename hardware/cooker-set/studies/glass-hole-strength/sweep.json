@@ -1,0 +1,470 @@
+[
+{
+"sec": "A. The standard's vessel, 1.8 kg flat from 150 mm on the middle",
+"name": "as drawn, vessel stiff",
+"rim": 132.50312033882932,
+"away": 86.64983399999593,
+"F": 3396.2664255541267,
+"sink": 1.9481139078563645,
+"t": 3.4600000000000004
+},
+{
+"sec": "A. The standard's vessel, 1.8 kg flat from 150 mm on the middle",
+"name": "vessel's base 3000 N/mm (20000 above)",
+"rim": 120.97831539465535,
+"away": 80.31610721074978,
+"F": 1548.015954102324,
+"sink": 2.061917599447003,
+"t": 2.54
+},
+{
+"sec": "A. The standard's vessel, 1.8 kg flat from 150 mm on the middle",
+"name": "vessel's base 8000 N/mm (20000 above)",
+"rim": 138.02278556698792,
+"away": 89.98069544876275,
+"F": 2584.6387700075393,
+"sink": 1.9834087662797002,
+"t": 1.7200000000000002
+},
+{
+"sec": "A. The standard's vessel, 1.8 kg flat from 150 mm on the middle",
+"name": "vessel's base 100000 N/mm (20000 above)",
+"rim": 156.63539284885468,
+"away": 103.24822204353842,
+"F": 5545.809901922158,
+"sink": 1.850539487236985,
+"t": 1.84
+},
+{
+"sec": "A. The standard's vessel, 1.8 kg flat from 150 mm on the middle",
+"name": "bare vessel 0.5 kg, 1.3 kg loose sand (its real make-up)",
+"rim": 129.15338465204513,
+"away": 84.96155089713304,
+"F": 2781.1025242940304,
+"sink": 1.7994065452918218,
+"t": 0.9800000000000002
+},
+{
+"sec": "A. The standard's vessel, 1.8 kg flat from 150 mm on the middle",
+"name": "the same, sand twice as stiff",
+"rim": 127.40109707675529,
+"away": 84.05552238786535,
+"F": 2800.9989173534586,
+"sink": 1.803709311172748,
+"t": 0.9600000000000002
+},
+{
+"sec": "A. The standard's vessel, 1.8 kg flat from 150 mm on the middle",
+"name": "stiff deck, as the old study",
+"rim": 204.24853681951308,
+"away": 134.57814550623303,
+"F": 3943.319888758877,
+"sink": 2.3145018613583974,
+"t": 2.1
+},
+{
+"sec": "A. The standard's vessel, 1.8 kg flat from 150 mm on the middle",
+"name": "stiff deck, vessel stiff 100000",
+"rim": 203.50615042996031,
+"away": 132.6482801802939,
+"F": 5545.809915234596,
+"sink": 2.334880711819786,
+"t": 2.6000000000000005
+},
+{
+"sec": "A. The standard's vessel, 1.8 kg flat from 150 mm on the middle",
+"name": "deck moves with 0.8 kg only",
+"rim": 164.14017940067953,
+"away": 108.09393103832754,
+"F": 3975.929407390994,
+"sink": 1.9169371402656201,
+"t": 7.220000000000001
+},
+{
+"sec": "A. The standard's vessel, 1.8 kg flat from 150 mm on the middle",
+"name": "deck twice as stiff",
+"rim": 135.84995724953524,
+"away": 88.45228323641958,
+"F": 3395.543247008696,
+"sink": 1.9511165167144964,
+"t": 3.4000000000000004
+},
+{
+"sec": "A. The standard's vessel, 1.8 kg flat from 150 mm on the middle",
+"name": "10 % of critical damping at 300 Hz",
+"rim": 112.08773942218562,
+"away": 74.02947742063346,
+"F": 3313.520428716067,
+"sink": 1.7600882657280335,
+"t": 1.34
+},
+{
+"sec": "A. The standard's vessel, 1.8 kg flat from 150 mm on the middle",
+"name": "no hole: the glass as it is",
+"rim": 0.0,
+"away": 73.52509734279103,
+"F": 3441.0162378445148,
+"sink": 2.0793686302462917,
+"t": 2.4000000000000004
+},
+{
+"sec": "B. Other pans, solid (cast iron), flat",
+"name": "1.0 kg from 150 mm, base 120",
+"rim": 113.33618841543523,
+"away": 74.67665886227198,
+"F": 3336.899322255356,
+"sink": 1.4120313687030233,
+"t": 1.6
+},
+{
+"sec": "B. Other pans, solid (cast iron), flat",
+"name": "1.0 kg from 50 mm, base 120",
+"rim": 65.8354689236819,
+"away": 43.37805570107026,
+"F": 1934.4907177372718,
+"sink": 0.8158655347233071,
+"t": 1.6
+},
+{
+"sec": "B. Other pans, solid (cast iron), flat",
+"name": "2.5 kg from 150 mm, base 160",
+"rim": 155.5749039214611,
+"away": 103.19809008837579,
+"F": 4244.079338727893,
+"sink": 1.9511611765734747,
+"t": 2.02
+},
+{
+"sec": "B. Other pans, solid (cast iron), flat",
+"name": "2.5 kg from 50 mm, base 160",
+"rim": 90.23597720707195,
+"away": 59.875696969406164,
+"F": 2462.435735819299,
+"sink": 1.134132143821638,
+"t": 2.02
+},
+{
+"sec": "B. Other pans, solid (cast iron), flat",
+"name": "2.5 kg from 25 mm, base 160",
+"rim": 64.09136738406734,
+"away": 42.53995227564183,
+"F": 1749.5323297766886,
+"sink": 0.8072294820557333,
+"t": 2.02
+},
+{
+"sec": "B. Other pans, solid (cast iron), flat",
+"name": "5.0 kg from 50 mm, base 200",
+"rim": 115.26572162005283,
+"away": 76.39853215048223,
+"F": 3428.8269926001794,
+"sink": 1.7812290755271647,
+"t": 11.120000000000001
+},
+{
+"sec": "B. Other pans, solid (cast iron), flat",
+"name": "5.0 kg from 25 mm, base 200",
+"rim": 83.78105759829234,
+"away": 55.20202193788475,
+"F": 2449.2151399003574,
+"sink": 1.2907638709896763,
+"t": 11.080000000000002
+},
+{
+"sec": "B. Other pans, solid (cast iron), flat",
+"name": "1.8 kg from 25 mm, base 100",
+"rim": 55.060273064782265,
+"away": 36.46843608834123,
+"F": 1379.7271694390301,
+"sink": 0.8001835178451028,
+"t": 3.4400000000000004
+},
+{
+"sec": "B. Other pans, solid (cast iron), flat",
+"name": "1.8 kg from 50 mm, base 100",
+"rim": 76.93905046655686,
+"away": 50.901926965669176,
+"F": 1956.2809789034272,
+"sink": 1.1282278131843457,
+"t": 3.4400000000000004
+},
+{
+"sec": "B. Other pans, solid (cast iron), flat",
+"name": "1.8 kg from 75 mm, base 100",
+"rim": 93.99877087315858,
+"away": 61.91982739113756,
+"F": 2398.6130644227705,
+"sink": 1.379943522915539,
+"t": 3.4600000000000004
+},
+{
+"sec": "B. Other pans, solid (cast iron), flat",
+"name": "1.8 kg from 100 mm, base 100",
+"rim": 108.42664546164396,
+"away": 71.18591035426607,
+"F": 2771.3126406380043,
+"sink": 1.5921459396088262,
+"t": 3.4600000000000004
+},
+{
+"sec": "C. On its edge: the pan's lowest edge meets the glass at the distance given from the middle, then it slaps flat",
+"name": "1.8 kg from 150, tilted 2 deg, edge lands 12 from the middle",
+"rim": 149.31006996966917,
+"away": 104.40583595965323,
+"F": 3201.9654473996134,
+"sink": 2.13654513048995,
+"t": 1.26
+},
+{
+"sec": "C. On its edge: the pan's lowest edge meets the glass at the distance given from the middle, then it slaps flat",
+"name": "1.8 kg from 150, tilted 2 deg, edge lands 25 from the middle",
+"rim": 124.28077846137245,
+"away": 96.76441100406895,
+"F": 3781.538833618176,
+"sink": 2.4789668924060146,
+"t": 1.2000000000000002
+},
+{
+"sec": "C. On its edge: the pan's lowest edge meets the glass at the distance given from the middle, then it slaps flat",
+"name": "1.8 kg from 150, tilted 2 deg, edge lands 50 from the middle",
+"rim": 93.59684311225448,
+"away": 92.750716816151,
+"F": 2301.1518759331193,
+"sink": 2.487139865346549,
+"t": 1.0
+},
+{
+"sec": "C. On its edge: the pan's lowest edge meets the glass at the distance given from the middle, then it slaps flat",
+"name": "1.8 kg from 150, tilted 10 deg, edge lands 12 from the middle",
+"rim": 190.61759604419666,
+"away": 144.59885016812018,
+"F": 3783.195377562297,
+"sink": 1.7975851848138729,
+"t": 1.42
+},
+{
+"sec": "C. On its edge: the pan's lowest edge meets the glass at the distance given from the middle, then it slaps flat",
+"name": "1.8 kg from 150, tilted 10 deg, edge lands 25 from the middle",
+"rim": 129.9373180286512,
+"away": 146.3447286979512,
+"F": 4072.0060946051,
+"sink": 1.9023708993444128,
+"t": 1.3000000000000003
+},
+{
+"sec": "C. On its edge: the pan's lowest edge meets the glass at the distance given from the middle, then it slaps flat",
+"name": "1.8 kg from 150, tilted 10 deg, edge lands 50 from the middle",
+"rim": 93.0492704585289,
+"away": 79.50789010960358,
+"F": 911.3164890382862,
+"sink": 1.1320092714518266,
+"t": 1.0600000000000003
+},
+{
+"sec": "C. On its edge: the pan's lowest edge meets the glass at the distance given from the middle, then it slaps flat",
+"name": "1.8 kg from 150, tilted 25 deg, edge lands 12 from the middle",
+"rim": 190.6175960442062,
+"away": 121.67554449973645,
+"F": 786.0256874289261,
+"sink": 1.125270985924363,
+"t": 1.42
+},
+{
+"sec": "C. On its edge: the pan's lowest edge meets the glass at the distance given from the middle, then it slaps flat",
+"name": "1.8 kg from 150, tilted 25 deg, edge lands 25 from the middle",
+"rim": 129.93731802867285,
+"away": 100.62317061687209,
+"F": 852.0158027817379,
+"sink": 1.1829957824119277,
+"t": 1.3000000000000003
+},
+{
+"sec": "C. On its edge: the pan's lowest edge meets the glass at the distance given from the middle, then it slaps flat",
+"name": "1.8 kg from 150, tilted 25 deg, edge lands 50 from the middle",
+"rim": 93.04927045852008,
+"away": 79.50789010960582,
+"F": 911.3164890383079,
+"sink": 1.132009271451831,
+"t": 1.0600000000000003
+},
+{
+"sec": "C. On its edge: the pan's lowest edge meets the glass at the distance given from the middle, then it slaps flat",
+"name": "2.5 kg from 50, tilted 10 deg, edge lands 12 from the middle",
+"rim": 118.6563518099567,
+"away": 78.66710525861038,
+"F": 509.65043887119157,
+"sink": 0.7602354254055166,
+"t": 1.3800000000000001
+},
+{
+"sec": "C. On its edge: the pan's lowest edge meets the glass at the distance given from the middle, then it slaps flat",
+"name": "1.0 kg from 150, tilted 10 deg, edge lands 12 from the middle",
+"rim": 140.40938768573142,
+"away": 89.16894025548211,
+"F": 730.840351443424,
+"sink": 0.8843927149108242,
+"t": 0.28
+},
+{
+"sec": "D. Changes, against the first line of A",
+"name": "hole 12",
+"rim": 135.90306657576775,
+"away": 79.95563202470814,
+"F": 3434.5521810276796,
+"sink": 1.9489041520099475,
+"t": 3.4600000000000004
+},
+{
+"sec": "D. Changes, against the first line of A",
+"name": "hole 14",
+"rim": 134.75818665702076,
+"away": 82.32313060024254,
+"F": 3424.2973155501004,
+"sink": 1.948287524719358,
+"t": 3.4600000000000004
+},
+{
+"sec": "D. Changes, against the first line of A",
+"name": "hole 16",
+"rim": 133.63611704349478,
+"away": 84.56006370668858,
+"F": 3411.7025123922335,
+"sink": 1.9480477286736284,
+"t": 3.4600000000000004
+},
+{
+"sec": "D. Changes, against the first line of A",
+"name": "hole 20",
+"rim": 131.1107679367713,
+"away": 88.45318837876492,
+"F": 3376.5016120143064,
+"sink": 1.9484057958922874,
+"t": 3.4600000000000004
+},
+{
+"sec": "D. Changes, against the first line of A",
+"name": "hole 25",
+"rim": 128.29348636857662,
+"away": 91.78252592948827,
+"F": 3304.955631188817,
+"sink": 1.9793594362787421,
+"t": 3.4400000000000004
+},
+{
+"sec": "D. Changes, against the first line of A",
+"name": "thickness 3.8",
+"rim": 133.64932058372136,
+"away": 88.06934517409847,
+"F": 3230.014326406546,
+"sink": 2.09969883572083,
+"t": 3.4600000000000004
+},
+{
+"sec": "D. Changes, against the first line of A",
+"name": "thickness 4.3",
+"rim": 120.75660163508813,
+"away": 80.047670508511,
+"F": 3598.669801137417,
+"sink": 1.8095726225948445,
+"t": 3.4400000000000004
+},
+{
+"sec": "D. Changes, against the first line of A",
+"name": "thickness 5.0",
+"rim": 115.32978077820137,
+"away": 76.12747213425796,
+"F": 3957.0058941178177,
+"sink": 1.513474055280887,
+"t": 1.58
+},
+{
+"sec": "D. Changes, against the first line of A",
+"name": "thickness 6.0",
+"rim": 103.89131074887729,
+"away": 68.49431817886014,
+"F": 4211.154026206299,
+"sink": 1.148853633050344,
+"t": 1.54
+},
+{
+"sec": "D. Changes, against the first line of A",
+"name": "softer seat: silicone 5 mm foam, 0.1 N/mm3",
+"rim": 145.06032481059412,
+"away": 95.45772766892779,
+"F": 3768.1801026251483,
+"sink": 2.8444103790058928,
+"t": 3.06
+},
+{
+"sec": "D. Changes, against the first line of A",
+"name": "softer seat still, 0.03",
+"rim": 129.36172990394766,
+"away": 84.56861659096498,
+"F": 3130.160743711174,
+"sink": 3.4804445757326405,
+"t": 5.0600000000000005
+},
+{
+"sec": "E. The same changes for an edge landing 12 from the middle, 1.8 kg, 150, 10 deg",
+"name": "{}",
+"rim": 190.61759604419666,
+"away": 144.59885016812018,
+"F": 3783.195377562297,
+"sink": 1.7975851848138729,
+"t": 1.42
+},
+{
+"sec": "E. The same changes for an edge landing 12 from the middle, 1.8 kg, 150, 10 deg",
+"name": "{'d': 12}",
+"rim": 182.70979604324924,
+"away": 141.00980550110586,
+"F": 3802.878684216351,
+"sink": 1.7891132890016324,
+"t": 1.4000000000000001
+},
+{
+"sec": "E. The same changes for an edge landing 12 from the middle, 1.8 kg, 150, 10 deg",
+"name": "{'d': 14}",
+"rim": 185.44456490143344,
+"away": 141.90696780613024,
+"F": 3800.6779988131693,
+"sink": 1.7918486774444609,
+"t": 1.4000000000000001
+},
+{
+"sec": "E. The same changes for an edge landing 12 from the middle, 1.8 kg, 150, 10 deg",
+"name": "{'d': 25}",
+"rim": 214.35392093347247,
+"away": 148.98345116858093,
+"F": 3739.7127552464317,
+"sink": 1.8023884994302588,
+"t": 1.7400000000000002
+},
+{
+"sec": "E. The same changes for an edge landing 12 from the middle, 1.8 kg, 150, 10 deg",
+"name": "{'t': 5.0}",
+"rim": 158.22418893934127,
+"away": 101.88376343265014,
+"F": 1114.1424284341583,
+"sink": 0.8537177393027179,
+"t": 1.28
+},
+{
+"sec": "E. The same changes for an edge landing 12 from the middle, 1.8 kg, 150, 10 deg",
+"name": "{'t': 6.0}",
+"rim": 135.3368669954459,
+"away": 87.67924897950658,
+"F": 1514.329969156464,
+"sink": 0.6809606479392795,
+"t": 0.32
+},
+{
+"sec": "E. The same changes for an edge landing 12 from the middle, 1.8 kg, 150, 10 deg",
+"name": "{'ks': 0.1}",
+"rim": 161.39723410230425,
+"away": 102.73357724621515,
+"F": 785.9580563748541,
+"sink": 1.620598880925395,
+"t": 0.34
+}
+]

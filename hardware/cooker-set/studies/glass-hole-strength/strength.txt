@@ -1,0 +1,5 @@
+stress at the hole per kN: d 12 18.0, d 24 18.1 MPa
+water jet, no chamfer, d 12 (series 13): mean 52 MPa, scatter 15 %, characteristic 55, m 8.0; x 1.33 for glass-ceramic 73
+core drilled, 0.9 chamfer, d 12 (14): mean 55 MPa, scatter 10 %, characteristic 57, m 12.3; x 1.33 for glass-ceramic 76
+water jet, d 24 (15): mean 43 MPa, scatter 7 %, characteristic 44, m 17.1; x 1.33 for glass-ceramic 58
+ground Zerodur, SCHOTT TIE-33, flat faces, 113 mm2, 2 MPa/s: D251 48.8 (m 11.1), D151 53.7 (22.7), D64 64.0 (12.5), D35 78.7 (15.7), SiC 600 108.0 (16.0), D15A 130.6 (10.6), optical polish 293.8 (5.3)

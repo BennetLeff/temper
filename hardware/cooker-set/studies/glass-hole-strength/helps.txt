@@ -1,0 +1,21 @@
+jet plate, G10 3.2 thick, held at its edges 285 apart, pushed in the middle: 50 N/mm; four ribs 3.2 x 14 under it add 103
+PASS a ring as soft as nothing changes nothing: 107.2 / 107.2
+PASS a big equal ring, hard bond, shares evenly: 64.2 and 63.5
+                                                                   1 kN on 100 ring: hole, away, ring | dropped flat 1.8 kg 150: hole, away | on its edge at 12: hole
+as drawn                                                                    107      71       0                133     87                191
+ring at r 21 held up with 50 N/mm from the deck's frame                      92      61       0                121     80                191
+ring at r 21 held up with 120 N/mm from the deck's frame                     76      51       0                112     74                190
+ring at r 21 held up with 300 N/mm from the deck's frame                     48      35       0                107     69                185
+ring at r 21 held up with 1000 N/mm from the deck's frame                     6      25       0                 65     59                178
+alumina ring to r 22, 3 thick, 0.5 silicone                                 100      68      21                136     91                184
+alumina ring to r 22, 3 thick, thin hard cement                              57      57     147                 76     71                118
+alumina ring to r 30, 3 thick, 0.5 silicone                                  83      57      60                126     82                171
+alumina ring to r 30, 3 thick, thin hard cement                              50      60     155                 75     74                110
+alumina ring to r 22, 5 thick, 0.5 silicone                                 100      67       8                147     97                187
+alumina ring to r 22, 5 thick, thin hard cement                              30      63      82                 46     84                 81
+alumina ring to r 30, 5 thick, 0.5 silicone                                  80      55      25                117     80                169
+alumina ring to r 30, 5 thick, thin hard cement                              15      67      90                 26     90                 61
+glass-ceramic ring to r 22, 4 thick, 0.5 silicone                           100      68      11                135     88                185
+glass-ceramic ring to r 22, 4 thick, thin hard cement                        69      54      63                 91     71                135
+glass-ceramic ring to r 30, 4 thick, 0.5 silicone                            86      59      30                127     82                173
+glass-ceramic ring to r 30, 4 thick, thin hard cement                        64      58      66                 94     72                131

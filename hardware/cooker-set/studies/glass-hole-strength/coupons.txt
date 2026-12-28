@@ -1,0 +1,12 @@
+120 square, support 100, load 40: 81 MPa a kN; 70 MPa = 860 N = 88 kg
+150 square, support 130, load 40: 103 MPa a kN; 70 MPa = 683 N = 70 kg
+chance that the lowest of five holds 70 MPa, brought on in a minute:
+  water jet as cut                                0.0 % to   0.0 %
+  drilled or ground, D64 to D151, chamfered       0.0 % to   0.0 %
+  fine ground last, D15 or 600 grit, chamfered    0.9 % to  95.4 %
+  fine ground, middle figures                    60.6 % to  74.5 %
+a hand on the middle, glass against its seat above the coil's crossing lead: 1.27 mm a kN; the 0.5 free under the mica is used up at 393 N
+a person's hand on the middle, 10 s, stress and chance at the hole, worst to best corner:
+  250 N: 39 MPa; drilled or ground 7.4 to 0.2 %; fine ground last 0.2 to 0.0 %
+  500 N: 79 MPa; drilled or ground 100.0 to 99.0 %; fine ground last 85.7 to 2.4 %
+  1000 N: 158 MPa; drilled or ground 100.0 to 100.0 %; fine ground last 100.0 to 100.0 %

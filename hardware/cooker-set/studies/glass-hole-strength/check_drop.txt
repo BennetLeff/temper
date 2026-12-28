@@ -1,0 +1,13 @@
+   stiffness under a 100 mm ring 812 N/mm (old study 556 at its 350 x 340 glass), hole 84.6 MPa a kN
+PASS weightless glass: force against the energy sum: 2091 against 2092 (-0.0 %, 4 allowed)
+PASS weightless glass: hole stress: 176.9 against 177.1 (-0.1 %, 4 allowed)
+PASS energy kept (numerical damping takes the rest): 2523 against 2645 (-4.6 %, 6 allowed)
+PASS half the time step, hole stress: 136.2 against 135.7 (+0.3 %, 3 allowed)
+PASS finer mesh, hole stress: 135.9 against 135.7 (+0.2 %, 3 allowed)
+PASS edge landing 12 from the middle: sweep's mesh and step against twice as fine: 190.6 against 193.2 (-1.3 %, 5 allowed)
+PASS contents tied hard against a solid pan: 137.1 against 136.2 (+0.7 %, 5 allowed)
+   ball from 18 cm, frame spring 2.0: force 2086 N, rise 0.71 ms, underside about 321 MPa (static spread, upper figure)
+   ball from 46 cm, frame spring 2.0: force 3346 N, rise 0.71 ms, underside about 515 MPa (static spread, upper figure)
+   ball from 18 cm, frame spring 20.0: force 2396 N, rise 0.34 ms, underside about 369 MPa (static spread, upper figure)
+   ball from 46 cm, frame spring 20.0: force 3875 N, rise 0.34 ms, underside about 596 MPa (static spread, upper figure)
+RESULT: PASS
