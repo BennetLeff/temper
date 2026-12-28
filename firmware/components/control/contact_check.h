@@ -132,6 +132,7 @@ typedef struct {
     uint32_t trig_since;
     uint32_t holdoff_until;
     bool probe_requested;
+    bool lost_reported;
     /* bookkeeping for tests and logs */
     uint32_t probes;
     bool has_suspect;
@@ -168,6 +169,10 @@ bool cc_init(cc_t *c, const cc_params_t *p);
 
 /** Ask for a probe at the next NORMAL step outside the hold-off. */
 void cc_request_probe(cc_t *c);
+
+/** The reading has been that of the glass for so long that no probe is needed: LOST at the next NORMAL step, unless cold food
+ *  has just gone in. The retries find contact again as ever. */
+void cc_report_lost(cc_t *c);
 
 /**
  * One 10 Hz step, called after the estimator and the PID.

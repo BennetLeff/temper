@@ -20,14 +20,15 @@
 
 {%- set manifest_entries = manifest_entries | default([]) %}
 {%- set supplemental_entries = supplemental_entries | default([]) %}
+{%- set last_entries = last_entries | default([]) %}
 
 #define FAULT_LIST(X) \
 {%- for entry in supplemental_entries %}
     X({{ entry.name }}, "{{ entry.label }}") \
 {%- endfor %}
-{%- for entry in manifest_entries %}
+{%- for entry in manifest_entries + last_entries %}
     X({{ entry.name }}, "{{ entry.label }}") {% if not loop.last %}\{% endif %}
 {%- endfor %}
 
 /* FAULT_COUNT is derived from the above list — see state_machine.h.
-   After regeneration:  {{ manifest_entries | length }} manifest + {{ supplemental_entries | length }} supplemental = {{ manifest_entries | length + supplemental_entries | length }} total entries. */
+   After regeneration:  {{ manifest_entries | length }} manifest + {{ supplemental_entries | length + last_entries | length }} supplemental = {{ manifest_entries | length + supplemental_entries | length + last_entries | length }} total entries. */

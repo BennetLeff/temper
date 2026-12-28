@@ -24,6 +24,7 @@
 #if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
 #include "../components/control/thermal_mgmt.h"
 static pan_heat_watch_t s_watch;    /* a reading that does not follow the heat */
+static pan_bead_check_t s_bead;     /* the bead warms up, but the reading does not: contact is fading */
 static uint32_t s_proof_ticks;       /* since it was */
 static pan_sensor_proof_t s_proof;  /* is it the fast sensor, touching the pan? Anew in every cook */
 #endif
@@ -390,6 +391,7 @@ void pan_control_begin(void)
 #if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
     pan_heat_watch_init(&s_watch);
     pan_sensor_proof_init(&s_proof);
+    pan_bead_check_init(&s_bead);
 #ifdef TEMPER_TEST_SENSOR_PROVEN /* test_bench_cooker.c's one-lump pan cannot prove it: that test is about the loop */
 #ifdef ESP_PLATFORM
 #error "TEMPER_TEST_SENSOR_PROVEN is for the computer's tests only"
@@ -441,7 +443,21 @@ static float proof_cap_w(float pan_c)
 
 const pan_sensor_proof_t *pan_control_proof(void) { return &s_proof; }
 const pan_heat_watch_t *pan_control_watch(void) { return &s_watch; }
+const pan_bead_check_t *pan_control_bead(void) { return &s_bead; }
 #endif
+
+/* The reading does not answer the heat. If the bead saw the pan get hotter than the reading says, contact is the likely reason, and the
+ * user can do something about it. (Identical codes from the converter are ADC STUCK in any case: rtd_service.c.) */
+static void report_no_answer(void)
+{
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+    if (s_bead.gentle) {
+        state_machine_report_latched_fault(FAULT_PAN_CONTACT);
+        return;
+    }
+#endif
+    state_machine_report_rtd_frozen();
+}
 
 void pan_control_stop(void)
 {
@@ -483,7 +499,9 @@ pan_control_status_t pan_control_step(float setpoint_c, uint8_t intensity_level)
     const float cap_w = PAN_CONTROL_P_MAX_W * (float)(cap_pct > 1u ? cap_pct : 1u) / 100.0f;
     float p_lim = p_max < cap_w ? p_max : cap_w;
 #if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
-    const float proof_w = proof_cap_w(have ? smp.t_c : NAN);
+    const float bead_w = PAN_CONTROL_P_MAX_W * pan_bead_check_step(&s_bead, setpoint_c, have ? smp.t_c : NAN, s_rim_rd.state == RIM_NTC_VALID,
+                                                                   s_rim_rd.t_c, s_p_applied_w / PAN_CONTROL_P_MAX_W);
+    const float proof_w = fminf(proof_cap_w(have ? smp.t_c : NAN), bead_w);
     p_lim = fminf(p_lim, fmaxf(proof_w, 0.01f * PAN_CONTROL_P_MAX_W)); /* 1 %, as above */
 #endif
     /* The stage over the period that just ended, under s_p_applied_w. */
@@ -533,6 +551,10 @@ pan_control_status_t pan_control_step(float setpoint_c, uint8_t intensity_level)
     if (have) {
         s_last_seq = smp.seq;
     }
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+    if (s_bead.reads_glass) cc_report_lost(&s_loop.cc);
+    if (s_bead.doubt) pan_heat_watch_doubt(&s_watch);
+#endif
     ptl_output_t out;
     ptl_step(&s_loop, &in, &out);
     s_t_hat = out.t_hat_c;
@@ -618,13 +640,13 @@ pan_control_status_t pan_control_step(float setpoint_c, uint8_t intensity_level)
     }
 #if COOK_DRY_GUARD
     if (s_dry.dead) {
-        state_machine_report_rtd_frozen(); /* power off, latched: the sensor does not feel the pan */
+        report_no_answer(); /* power off, latched: the sensor does not feel the pan */
         return PAN_CONTROL_SENSOR_FAULT;
     }
 #endif
 #if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
     if (s_watch.state == PHW_STUCK) {
-        state_machine_report_rtd_frozen(); /* power off, latched */
+        report_no_answer(); /* power off, latched */
         return PAN_CONTROL_SENSOR_FAULT;
     }
 #endif

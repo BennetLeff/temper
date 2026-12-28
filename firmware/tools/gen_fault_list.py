@@ -101,12 +101,12 @@ def extract_manifest_faults(manifest_path):
     return entries
 
 
-def extract_supplemental_faults(supplemental_path):
-    """Extract supplemental fault entries from YAML."""
+def extract_supplemental_faults(supplemental_path, key="entries"):
+    """Extract supplemental fault entries from YAML: `entries` go before the manifest's, `last` after them."""
     with open(supplemental_path) as f:
         data = yaml.safe_load(f)
 
-    entries = data.get("entries", [])
+    entries = data.get(key) or []
     for entry in entries:
         if not entry.get("name") or not entry.get("label"):
             print(f"ERROR: supplemental entry missing name or label: {entry}",
@@ -138,13 +138,15 @@ def main():
 
     manifest_entries = extract_manifest_faults(manifest_path)
     supplemental_entries = extract_supplemental_faults(supplemental_path)
-    check_collisions(manifest_entries, supplemental_entries)
+    last_entries = extract_supplemental_faults(supplemental_path, "last")
+    check_collisions(manifest_entries, supplemental_entries + last_entries)
 
     env = Environment(loader=FileSystemLoader(template_path.parent))
     template = env.get_template(template_path.name)
     rendered = template.render(
         manifest_entries=manifest_entries,
         supplemental_entries=supplemental_entries,
+        last_entries=last_entries,
     )
 
     # Ensure trailing newline

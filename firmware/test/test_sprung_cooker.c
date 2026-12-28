@@ -1,5 +1,5 @@
 /* The bench cooker with the sprung sensor C1's limit of 250 C, on the ring pan: is it C1, does it still tell the truth, does it touch.
- * One group a run: sensor, frozen, lost, hold, cooking. Every number printed is the model's; nothing is measured.
+ * One group a run: sensor, frozen, lost, fading, hold, cooking. Every number printed is the model's; nothing is measured.
  * Two kinds of check. TEST_ASSERT on a worst number: no worse than now. goal_case() and goal_end() (goals.h): what it has to do before
  * this range is unlocked. A missed goal is printed, "GOAL MISSED:"; the misses of today are listed in sprung_known.h, and only a new
  * one fails, because the range is locked. */
@@ -396,6 +396,102 @@ static void test_holds(void)
     goal_end(&g_hot, "hottest ring under 280 C while holding 150 to 250 C", KNOWN_HOLD_RING);
 }
 
+/* Contact that fades to nothing over ten minutes, and a reading that freezes, both in a hold: the bead tells (pan_bead_check.h).
+ * Fixed limits, on 4 runs of random numbers each. */
+static bool held(float set, int kind, int load, int v, int seed)
+{
+    pan(kind, (load_t)load, v, 1750.0f);
+    P.rng += 104729u * (uint32_t)seed;
+    start(set, 10);
+    for (int s = 0; s < 2690 && state_machine_get_state() == STATE_PREHEAT; s++) run_s(1.0f);
+    if (!heating_state() || sm_get_context()->target_temperature < set) return false; /* undecided: 100 C */
+    run_s(60.0f + 60.0f * (float)seed);
+    P.peak_mid = P.t[0];
+    return heating_state();
+}
+static void test_contact_fades_in_ten_minutes(void)
+{
+    static const float set[] = {200.0f, 230.0f, 250.0f};
+    for (int i = 0; i < 3; i++) {
+        int n = 0, over = 0, untold = 0;
+        float mid = 0.0f;
+        for (int seed = 0; seed < 4; seed++) for (int k = 0; k < RP_KINDS; k++) for (int load = 0; load < 2; load++) for (int v = 0; v < 4; v++) {
+            if (!held(set[i], k, load, v, seed)) continue;
+            const float h0 = P.h_c;
+            bool told = false, obeyed = true;
+            for (int t = 1; t <= 1500 && heating_state(); t++) {
+                P.h_c = h0 * expf(logf(5.0f / h0) * fminf((float)t / 600.0f, 1.0f));
+                run_s(1.0f);
+                told |= says("PAN MUST TOUCH SENSOR");
+                obeyed &= pan_control_bead()->allow > 0.0f || mock_sm_get_power_level() == 0u; /* over any probe, too */
+            }
+            TEST_ASSERT_TRUE(obeyed);
+            n++;
+            over += P.peak_mid > PEAK_GOAL_C;
+            untold += !told && heating_state();
+            mid = fmaxf(mid, P.peak_mid);
+        }
+        printf("contact fades at %.0f C: %d cooks, pan's middle over 280 C in %d, at most %.0f C; not told %d\n", (double)set[i], n, over, (double)mid, untold);
+        TEST_ASSERT_TRUE(n >= 100);
+        TEST_ASSERT_TRUE(untold * 50 <= n);
+        TEST_ASSERT_TRUE(over * 100 <= n * (set[i] > 240.0f ? 15 : 2));
+    }
+}
+/* Contact that fades only partly often ends as "the reading does not answer the heat": the user is told what to do. */
+static void test_the_message_is_about_contact(void)
+{
+    int n = 0, touch = 0, stuck = 0, on = 0;
+    for (int seed = 0; seed < 4; seed++) for (int k = 0; k < RP_KINDS; k++) for (int load = 0; load < 2; load++) for (int v = 0; v < 4; v++) {
+        if (!held(230.0f, k, load, v, seed)) continue;
+        const float h0 = P.h_c;
+        for (int t = 1; t <= 2400 && heating_state(); t++) {
+            P.h_c = h0 * expf(logf(100.0f / h0) * fminf((float)t / 600.0f, 1.0f));
+            run_s(1.0f);
+        }
+        run_s(6.0f);
+        n++;
+        on += heating_state();
+        stuck += state_machine_get_fault() == FAULT_ADC_STUCK;
+        if (state_machine_get_fault() != FAULT_PAN_CONTACT) continue;
+        touch++;
+        TEST_ASSERT_TRUE(says("PAN MUST TOUCH SENSOR"));
+    }
+    printf("contact fades to a tenth at 230 C: %d cooks, stopped with \"touch\" %d, with \"ADC STUCK\" %d, still on %d\n", n, touch, stuck, on);
+    TEST_ASSERT_TRUE(touch >= 10);
+    TEST_ASSERT_TRUE(stuck * 10 <= touch);
+}
+/* Under 92 C the bead cannot be read, and what the driver then gives is only a limit. */
+static void test_an_unreadable_bead_is_not_learned(void)
+{
+    pan(RP_CLAD, OIL, 2, 1750.0f);
+    P.bead_err_k = -15.0f;
+    start(120.0f, 60);
+    run_s(900.0f);
+    TEST_ASSERT_TRUE(heating_state());
+    TEST_ASSERT_TRUE(s_smp.t_c > 110.0f);
+    TEST_ASSERT_TRUE(P.t_bead + P.bead_err_k < 88.0f);
+    TEST_ASSERT_FALSE(pan_control_bead()->learned);
+}
+static void test_reading_freezes_in_a_hold(void)
+{
+    int n = 0, over = 0, on = 0;
+    float mid = 0.0f;
+    for (int seed = 0; seed < 4; seed++) for (int k = 0; k < RP_KINDS; k++) for (int load = 0; load < 2; load++) for (int v = 0; v < 4; v++) {
+        if (!held(250.0f, k, load, v, seed)) continue;
+        P.stuck = true;
+        P.stuck_at = P.t_el;
+        for (int t = 0; t < 2400 && heating_state(); t++) run_s(1.0f);
+        n++;
+        on += heating_state();
+        over += P.peak_mid > PEAK_GOAL_C;
+        mid = fmaxf(mid, P.peak_mid);
+    }
+    printf("reading freezes in a hold at 250 C: %d cooks, pan's middle over 280 C in %d, at most %.0f C; not stopped after 40 minutes %d\n", n, over, (double)mid, on);
+    TEST_ASSERT_TRUE(n >= 100);
+    TEST_ASSERT_TRUE(over * 50 <= n);
+    TEST_ASSERT_TRUE(on * 100 <= n * 11); /* 9 %; 14 % if the bead check does not have the reading tested */
+}
+
 /* ---- 5. Ordinary cooking ---- */
 
 enum { NOTHING, COLD_FOOD, STIR_FRY, SLID, SPEED, WATER_IN, SETTING, OFF_5S, EVENTS };
@@ -504,13 +600,18 @@ int main(int argc, char **argv)
     } else if (strcmp(g, "lost") == 0) {
         RUN_TEST(test_lost_contact_by_power);
         RUN_TEST(test_partly_lifted);
+    } else if (strcmp(g, "fading") == 0) {
+        RUN_TEST(test_contact_fades_in_ten_minutes);
+        RUN_TEST(test_the_message_is_about_contact);
+        RUN_TEST(test_an_unreadable_bead_is_not_learned);
+        RUN_TEST(test_reading_freezes_in_a_hold);
     } else if (strcmp(g, "hold") == 0) {
         RUN_TEST(test_holds);
     } else if (strcmp(g, "cooking") == 0) {
         RUN_TEST(test_ordinary_cooking_goes_on);
         RUN_TEST(test_water_boils_on);
     } else {
-        printf("sensor, frozen, lost, hold or cooking?\n");
+        printf("sensor, frozen, lost, fading, hold or cooking?\n");
         return 2;
     }
     return UnityEnd();

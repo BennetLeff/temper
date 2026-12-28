@@ -43,9 +43,13 @@ void test_fault_adc_stuck_exists(void)
 
 void test_fault_count_expected(void)
 {
-    /* 13 manifest-derived + 5 supplemental = 18 total (the C1 port added FAULT_CURRENT_SENSE and
-     * FAULT_PROBE_LEAKAGE) */
-    TEST_ASSERT_EQUAL(18, FAULT_COUNT);
+    /* 13 manifest-derived + 7 supplemental = 20 total */
+    TEST_ASSERT_EQUAL(20, FAULT_COUNT);
+    /* The fault log in flash keeps numbers: these must never move. New codes go last. */
+    TEST_ASSERT_EQUAL(5, FAULT_POWER_STAGE);
+    TEST_ASSERT_EQUAL(6, FAULT_ADC_STUCK);
+    TEST_ASSERT_EQUAL(18, FAULT_THERMAL_RUNAWAY);
+    TEST_ASSERT_EQUAL(19, FAULT_PAN_CONTACT);
 }
 
 /* ---------------------------------------------------------------------------

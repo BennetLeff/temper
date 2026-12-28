@@ -37,7 +37,8 @@
     X(FAULT_PROBE_SHORT, "PROBE SHORT") \
     X(FAULT_RUNAWAY_BOUNDARY, "RUNAWAY BOUNDARY") \
     X(FAULT_SELF_TEST_FAILED, "SELF TEST FAIL") \
-    X(FAULT_THERMAL_RUNAWAY, "THERMAL RUNAWAY") 
+    X(FAULT_THERMAL_RUNAWAY, "THERMAL RUNAWAY") \
+    X(FAULT_PAN_CONTACT, "PAN MUST TOUCH SENSOR") 
 
 /* FAULT_COUNT is derived from the above list — see state_machine.h.
-   After regeneration:  13 manifest + 6 supplemental = 19 total entries. */
+   After regeneration:  13 manifest + 7 supplemental = 20 total entries. */

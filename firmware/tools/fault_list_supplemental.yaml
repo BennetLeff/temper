@@ -26,3 +26,9 @@ entries:
   # binding, which the SIL has not; test_state_machine.c covers it.
   - name: FAULT_POWER_STAGE
     label: "POWER STAGE"
+# New ones, at the end of the list. The fault log in flash keeps the numbers: a code put in between would give old entries another name.
+last:
+  # The pan reading stopped answering the heat while the rim bead says the pan got hotter (pan_bead_check.h). Raised only in builds
+  # with the sprung sensor's range, which the SIL has not; test_sprung_cooker.c, group fading, covers it.
+  - name: FAULT_PAN_CONTACT
+    label: "PAN MUST TOUCH SENSOR"

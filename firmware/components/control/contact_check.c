@@ -84,6 +84,11 @@ void cc_request_probe(cc_t *c)
     c->probe_requested = true;
 }
 
+void cc_report_lost(cc_t *c)
+{
+    c->lost_reported = true;
+}
+
 /* i = 0 is the newest sample, i = count-1 the oldest kept. */
 static const cc_sample_t *back(const cc_t *c, uint16_t i)
 {
@@ -438,6 +443,16 @@ void cc_step(cc_t *c, float t_hat_c, float y_c, float p_applied_w, float a_k_per
         c->trig_active = false;
     }
     if (k < c->food_until) c->probe_requested = false;
+    if (c->lost_reported && c->state == CC_NORMAL && k >= c->food_until) {
+        c->state = CC_LOST;
+        c->state_tick = k;
+        if (!c->has_lost) {
+            c->has_lost = true;
+            c->lost_tick = k;
+        }
+        out->event = CC_EVT_LOST;
+    }
+    c->lost_reported = false;
     if (c->state == CC_NORMAL && k >= c->holdoff_until) {
         bool start = false;
         if (c->probe_requested) {

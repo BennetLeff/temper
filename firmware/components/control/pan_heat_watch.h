@@ -43,6 +43,8 @@ typedef struct {
 } pan_heat_watch_t;
 
 void pan_heat_watch_init(pan_heat_watch_t *w);
+/** Something else says the pan is hotter than the reading (pan_bead_check.h): test the reading as soon as may be. */
+void pan_heat_watch_doubt(pan_heat_watch_t *w);
 /** One 0.1 s step. power_w: what the last period drew. may_dip: no other test is running.
  *  True: hold the power at 0. */
 bool pan_heat_watch_step(pan_heat_watch_t *w, bool fresh, float pan_c, bool rim_valid, float rim_c, float power_w, bool may_dip);

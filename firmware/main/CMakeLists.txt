@@ -38,6 +38,7 @@ idf_component_register(
         "../components/control/pan_cold_soak.c"
         "../components/control/pan_dry_guard.c"
         "../components/control/pan_heat_watch.c"
+        "../components/control/pan_bead_check.c"
         "../components/control/pan_leak_check.c"
         "../components/control/pan_rate_pid.c"
         "../components/control/pan_rim_limit.c"

@@ -55,6 +55,7 @@
 #endif
 #if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
 #include "../components/control/pan_heat_watch.h"
+#include "../components/control/pan_bead_check.h"
 #include "../components/control/pan_sensor_proof.h"
 #endif
 #include "hs_ntc.h"
@@ -210,9 +211,10 @@ const pan_dry_guard_t *pan_control_dry_guard(void);
 void pan_control_hold_off(bool off);
 #endif
 #if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
-/** The sprung sensor's own checks (pan_sensor_proof.h, pan_heat_watch.h) since pan_control_begin(). */
+/** The sprung sensor's own checks (pan_sensor_proof.h, pan_heat_watch.h, pan_bead_check.h) since pan_control_begin(). */
 const pan_sensor_proof_t *pan_control_proof(void);
 const pan_heat_watch_t *pan_control_watch(void);
+const pan_bead_check_t *pan_control_bead(void);
 #endif
 
 #ifdef __cplusplus

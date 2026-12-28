@@ -63,6 +63,13 @@ static void proven(pan_heat_watch_t *w)
     w->could_be_c = w->y[PHW_BLOCKS - 1u];
 }
 
+void pan_heat_watch_doubt(pan_heat_watch_t *w)
+{
+    if (w->state != PHW_RUN) return; /* a test is running: it answers this, too */
+    w->steady_w = w->gain = 0.0f;
+    w->could_be_c = 999.0f;
+}
+
 static void second(pan_heat_watch_t *w, bool may_dip)
 {
     const float y = w->y[PHW_BLOCKS - 1u], p = w->p[PHW_BLOCKS - 1u];
