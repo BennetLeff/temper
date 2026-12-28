@@ -56,6 +56,12 @@ It does not check the crimped cables themselves, stock, thermal behaviour, or an
 - **No crack-detecting line on the glass:** stopping the bridge takes away the current that would trip the GFCI, and the line would stand nearer to the live coil than the 8 mm rule allows.
 - **The sensor may be slower but must be more exact:** 2 s wanted, 3 allowed; 1 °C wanted, 2 allowed between pans at 250 °C. The controller of record reads it without a change.
 
+**The sprung sensor of choice: a thin titanium cap on a silicone ring** (an independent judge put three designs through one model; not drawn into the box yet, nothing measured). It scored 67 of 100; the ceramic disc on a post, C1 repaired, 65 and the fallback; a ceramic disc in a silicone hat, 62. What decided: when a pan lands on a crumb the cap dents, where the ceramics crack and let the pan reach the 24 V circuit.
+
+- About 1.4 °C between pans at 250 °C with bad luck, 1.1 to 1.7 s. One check on a hot plate near 250 °C is needed besides 0 and 100.
+- **It turns to the ceramic post if** the silicone fails 1000 h at 260 °C, its rating, or a reviewer refuses a loose metal part that people can touch.
+- C1 as drawn reads about 2 to 2.5 °C low on rough iron, not 1.6: its sum left out part of the heat it loses, and its leads.
+
 **After a lost-contact alarm the cooker can be used again** (sprung sensor only, still locked). Putting the pan back made its reading jump, and the runaway check took that for a runaway. The check now waits briefly after lost contact, and stops if the rise goes on. Two reviews: the first found that the change also acted in the first build's software, where cooks with a stuck power stage ran 2 to 13 s longer; now it is compiled out there, and 560 of 560 cooks are identical. Host tests 102 of 102, both images build. **Its price, two faults at once, is written in PARITY.md Q5; the owner accepted it on 2026-12-28.** That does not unlock the range.
 
 **Coil and glass sensor together: studied, and it does not replace the sprung sensor** (`studies/coil-glass-fusion/REPORT.md`; the owner's idea, agreed to on 2026-12-28; model only, not reviewed). In 400 fresh cooks the coil's resistance and inductance changed the error by less than 1 °C, with two unrelated estimators. Holding 150 to 250 °C, 90 % of the time within 17.5 °C, and it does not know when it is wrong. Why: heat moves the coil's reading by about 0.04 % per °C on stainless, while a 0.5 mm gap looks like 30 °C or more. The earlier figure of 17 °C for 1 % was hopeful; it is about 25.
