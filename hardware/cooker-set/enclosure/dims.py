@@ -21,7 +21,7 @@ DECK_SCREWS = [(-73.5, -62.5), (-73.5, 16.5), (-73.5, 199), (-73.5, 284.5), (130
 WALL_FEET = [(-73.5, -62.5), (-73.5, 19), (-73.5, 205), (-73.5, 284.5), (306.5, -62.5), (306.5, 77), (306.5, 201.4), (55, -62.5), (205, -62.5), (205, 285), (-40, 285)]
 # M3 up through the base: (x, y, which part)
 FLOOR = [(-24, 94, "duct"), (-24, 183, "duct"), (-24, 45, "duct"), (-5, 31, "lane"), (91, 31, "lane"), (-15.5, 40.5, "baffle"), (-15.5, 198.9, "baffle"), (56, -9, "dam"), (120, -8, "dam"), (165, -44, "dam"), (296, 118, "rear dam"), (296, 168, "rear dam"),
-         (-18, 245, "cradle"), (75, 245, "cradle"), (170, 245, "cradle"), (215, 209, "cradle")]
+         (-18, 245, "cradle"), (75, 245, "cradle"), (170, 245, "cradle"), (215, 209, "cradle"), (280, 200, "cradle")]
 RAIL_Y = 25.0                                       # the lane rail under the board; the dam's face is at -2.0
 # Drains, one printed pipe each, from flush with the shield to under the base: two at the front, in the 17 mm between the boards, and one at the right rear. Any one may be blocked (spill.py).
 DRAINS = [(37, 197.5), (78, 197.5), (240, 266)]
@@ -113,11 +113,34 @@ OUT_DROP = 0.5                                                # behind a strip t
 J4_PATH, J4_R = [(45, 181, 36), (45, 184, 50), (17, 184, 54), (12, 196, 55), (12, 206, 55), (8, 214, 53), (-32, 230, 40), (-52, 246, 24), (-50, 254.6, 17), (-40, 254.6, 16.7)], 4.0
 J4_NOTCH = (4, 20, 47.0)                                      # from, to, lower edge; open at the top, so that the cable is laid in; foam round it
 J4_LONG = sum(math.dist(a, b) for a, b in zip(J4_PATH, J4_PATH[1:]))
+long = lambda p: sum(math.dist(a, b) for a, b in zip(p, p[1:]))
+# J14 to J16 (wall current and relay K2) and the air bead's lead (J2, contacts 4 and 5) go together: along the cradle's wall on the low-voltage side, round the shelf's end, along the rear wall on the base, round the board's left rear corner, over the rear wall's middle foot. Never over the live board, never over the shield.
+# Tied to eyes printed on cradle (at EYES_C), rear wall (EYES_R) and left wall (AIR_BEAD). Heights: over the base. The bead's lead lies on J14's.
+TRUNK = [(182, 208.4, 37), (189, 211, 14), (209, 211.5, 11), (221, 211.5, 11), (229, 211.5, 6), (288, 211.5, 6), (296, 205, 6), (296, 197, 6), (304.8, 187, 6), (304.8, 90, 6), (306.5, 87, 6), (306.5, 84.7, 16.5), (306.5, 69.3, 16.5), (306.5, 67, 6), (307.6, 56, 6), (307.6, 26, 6), (304.8, 18, 6), (304.8, -38, 6)]
+J14_R, BEAD_R = 2.0, 1.25                                     # four 24 AWG wires, two twisted pairs, in one sleeve; two 28 AWG wires in theirs
+J14_PATH = [(78.5, 210.7, 22), (80, 208.4, 37)] + TRUNK + [(297, -47, 8), (270, -47, 12), (260, -40, 22), (259.2, -33, 22)]
+AIR_BEAD = dict(tip=(253.0, -49.0, 5.4), eyes=[(253.0, -56.5), (258.5, -63.0)], r=2.3)          # where the bead reads (bead_place.py), the two eyes on the left wall that hold its lead, one behind the other; radius of its double sleeve
+BEAD_PATH = [(-4.7, 212.4, 22), (-3, 208.4, 40.6)] + [(x, y, z + 3.6) for x, y, z in TRUNK] + [(299, -50, 9), (290, -61, 6), (282, -63, 5.4), (257.5, -63, 5.4), (253, -57.5, 5.4), (253, -49, 5.4)]
+EYES_C, EYES_R = [30, 110, 176], [150, 100, 22, -30]           # x on the cradle's wall; y on the rear wall
+# the programming lead: from the plug on the controller's J11 (Tag-Connect TC2050-IDC-NL, 32.7 long with its pins) to PROG_XZ; the sounder's own lead to J17; each tied once, to an eye on the cradle
+J11, J17 = (151.0, 278.0), (26.5, 278.7)
+PLUG = dict(body=(6.8, 12.5, 19.94), nose=(4.1, 10.2, 6.35), pins=6.0, z=14.2)          # along x, along y, tall; z: its nose's face over the base when it is pressed on, 2.6 over the board: contacts 4.5 long, pushed in by about half
+PROG_PATH = [(151, 278, 41), (150, 278.5, 50), (142, 282, 51.5), (112, 285.2, 40), (99, 285.2, 33), (80, 281, 28), (66, 274, 29), (62, 276, 30)]
+SOUND_PATH = [(26.5, 278.7, 27), (20, 281, 34), (-10, 285.2, 33), (-17, 285.2, 33), (-34, 272, 38), (-51, 245, 45), (-54.5, 242, 50)]
+PROG_LONG, SOUND_LONG = 150.0, 150.0
+EYES_P = {"programming": 99.0, "sounder": -14.0}               # x of their eyes on the cradle, y 285
 # mains inlet IO-C20SP-63, rear wall, its drawing rev D
 INLET_YZ = (-37, 79)
-JACK_XZ, PROBE_YZ = (60, 51), (272, 45)                      # 15 V jack in the right wall; food probe's 3.5 mm jack in the front wall
+JACK_XZ, PROBE_YZ = (60, 51), (272, 45)                      # 15 V jack in the right wall; food probe's BNC socket in the front wall
+# The BNC socket (Amphenol 31-7059, its drawing) stands in a pocket, so that nothing sticks out of the front: how deep its flange lies behind the wall's face, the pocket's radius there and at the face, the wall round and under it, the drawing's D-hole (its flat below)
+PROBE = dict(deep=12.2, bore=(12.0, 13.5), wall=2.2, web=4.0, hole=9.8, flat=8.95)
+# Programming socket under the 15 V jack: Same Sky SJ1-3513, 3.5 mm, three contacts, M6 x 0.5 thread 3.6 long, a nut 8 wide (its drawing). NOT a USB socket. Its nut and its cap lie in a round recess in the wall's outside; web: what is left of the wall there
+PROG_XZ, PROG = (60, 33), dict(recess=5.5, web=1.8, hole=3.1, body=(11.5, 6.0, 13.9))
+# Sounder Same Sky CPI-2825-95L150 behind louvres in the front wall: middle; louvred opening; body: radius, front to back, its front step's radius and length; its two ears: hole to hole, thickness
+SOUND_YZ, SOUND = (228, 52), dict(open=(11.0, 11.0), body=(14.0, 25.0, 13.3, 8.0), ears=(33.5, 4.0), foam=0.8)
 
 # where water must not come down: name: (side, from, to, top); whatever else is in a wall is plain
 OPENINGS = {k: ({"front": "front", "rear": "rear", "left": "left"}[k.split()[0]], *(v[2:4] if k.split()[0] != "left" else v[:2]), v[5]) for k, v in F["GRILLES"].items()}
-OPENINGS.update({"mains inlet": ("rear", INLET_YZ[0] - 26.35, INLET_YZ[0] + 26.35, INLET_YZ[1] + 14.8), "15 V jack": ("right", JACK_XZ[0] - 7, JACK_XZ[0] + 7, JACK_XZ[1] + 7), "probe jack": ("front", PROBE_YZ[0] - 5, PROBE_YZ[0] + 5, PROBE_YZ[1] + 5)})
+OPENINGS.update({"mains inlet": ("rear", INLET_YZ[0] - 26.35, INLET_YZ[0] + 26.35, INLET_YZ[1] + 14.8), "15 V jack": ("right", JACK_XZ[0] - 7, JACK_XZ[0] + 7, JACK_XZ[1] + 7), "probe socket": ("front", PROBE_YZ[0] - PROBE["bore"][1], PROBE_YZ[0] + PROBE["bore"][1], PROBE_YZ[1] + PROBE["bore"][1]), "sounder": ("front", SOUND_YZ[0] - SOUND["open"][0] / 2, SOUND_YZ[0] + SOUND["open"][0] / 2, SOUND_YZ[1] + SOUND["open"][1] / 2),
+                 "programming socket": ("right", PROG_XZ[0] - PROG["recess"], PROG_XZ[0] + PROG["recess"], PROG_XZ[1] + PROG["recess"])})
 SEAMS = {"left": (X0 + 22 - W, X1 - 6), "right": (X0 + 22 - W, X1 - 6)}        # upright joints between the walls (box.py's JOIN and rear_at)

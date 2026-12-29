@@ -41,7 +41,7 @@ FAR = {("controller", "J1"): (160, 141 + 119), ("controller", "J2"): (78, -8), (
        ("controller", "J12"): AXIS, ("controller", "J15"): (-49, -22), ("controller", "J13"): (60, 290),   # the adapter's jack, in the right-hand wall
        ("controller", "J14"): ("power", "J16"), ("power", "J16"): ("controller", "J14"), ("controller", "J10"): (-49, 112), ("power", "J3"): (-1, 2), ("power", "J18"): (275, 45), ("power", "J19"): (217, -4),   # the thermostats: heatsink, jet plate, relay
        ("controller", "J18"): STUD, ("controller", "J19"): STUD, ("power", "J6"): STUD, ("power", "J17"): STUD, ("power", "J1"): (300, -37), ("controller", "J7"): ("panel", "J7"),
-       ("panel", "J8"): ("tab", "J9"), ("panel", "J10"): (-78, 272)}   # J10 to the probe's socket in the front wall
+       ("panel", "J8"): ("tab", "J9"), ("panel", "J10"): (D.OUT[0] + D.PROBE["deep"] + 14.7, D.PROBE_YZ[0])}   # J10 to the probe's socket in the front wall. J2: the heatsink's sensor; its air bead, J11, J14, J16 and J17 by their drawn ways, below
 COIL_LEADS = {"J2": 310.0, "J5": 300.0}        # developed lengths, ../enclosure/layout.py section 6
 
 # ---- wiring against the boards
@@ -126,6 +126,20 @@ J4_NEED = D.J4_LONG * (3 if BREAK else 1) + J4_SPARE
 for b in ("power", "controller"):
     if float(wires[b, "J4"]["length_mm"]) < J4_NEED:
         bad.append(f"wiring: {b} J4 lead {wires[b, 'J4']['length_mm']} mm is short, its path with {J4_SPARE} to spare is {J4_NEED:.0f} mm")
+
+# and so do these: the air bead's lead (the longer of J2's two), J14 to J16, the programming lead, the sounder's
+TO = {("controller", "J2"): (D.BEAD_PATH, None, 40), ("controller", "J14"): (D.J14_PATH, ("power", "J16"), 60), ("power", "J16"): (D.J14_PATH[::-1], ("controller", "J14"), 60), ("controller", "J11"): (D.PROG_PATH, None, 10), ("controller", "J17"): (D.SOUND_PATH, None, 20)}
+for key, (path, far, spare) in TO.items():
+    if key not in wires or key not in where:
+        continue
+    need = D.long(path) * (3 if BREAK else 1) + spare
+    if not BREAK and (math.dist(path[0][:2], where[key]) > 9.5 or far and math.dist(path[-1][:2], where[far]) > 9.5):
+        bad.append(f"wiring: the drawn way of {key[0]} {key[1]} does not end at its plug")
+    if float(wires[key]["length_mm"]) < need:
+        bad.append(f"wiring: {key[0]} {key[1]} lead {wires[key]['length_mm']} mm is short, its path with {spare} to spare is {need:.0f} mm")
+for key, long_ in ((("controller", "J11"), D.PROG_LONG), (("controller", "J17"), D.SOUND_LONG)):       # these two must not be longer either: ../enclosure/boxcheck.py works out what they could reach
+    if key in wires and float(wires[key]["length_mm"]) != long_:
+        bad.append(f"wiring: {key[0]} {key[1]} lead is {wires[key]['length_mm']} mm, ../enclosure/dims.py says {long_:.0f}")
 
 for ref, need in COIL_LEADS.items():
     if ("power", ref) in where and float(wires["power", ref]["length_mm"]) < need:

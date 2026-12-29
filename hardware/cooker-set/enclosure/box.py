@@ -170,6 +170,20 @@ def insert(x, y, z, up):
     return C(x, y, z, z + 8.5, 2.8) if up else C(x, y, z - 8.5, z, 2.8)
 
 
+def rope(path, r):
+    """A lead, drawn round, along its middle line."""
+    return fuse([seg for a, b in zip(path, path[1:]) for seg in (tube(a, b, r), bd.Pos(b[1], b[0], b[2]) * bd.Sphere(r))])
+
+
+def eye(x0, x1, y0, y1, z0, z1, way):
+    """A bar, sticking out of a printed part along `way` (x or y), with a groove under it and a slot beside its root: a 2.5 mm tie goes round it and the lead that lies across it. The root is at x1 or y0 or, for a negative way, at the other end."""
+    b = B(x0, x1, y0, y1, z0, z1)
+    m = (y0 + y1) / 2 if way[-1] == "x" else (x0 + x1) / 2
+    g = {"-x": (x0 - 1, x1 - 2.0, m - 1.6, m + 1.6), "x": (x0 + 2.0, x1 + 1, m - 1.6, m + 1.6), "y": (m - 1.6, m + 1.6, y0 + 2.0, y1 + 1), "-y": (m - 1.6, m + 1.6, y0 - 1, y1 - 2.0)}[way]
+    k = {"-x": (x1 - 3.7, x1 - 2.0, *g[2:]), "x": (x0 + 2.0, x0 + 3.7, *g[2:]), "y": (*g[:2], y0 + 2.0, y0 + 3.7), "-y": (*g[:2], y1 - 3.7, y1 - 2.0)}[way]
+    return b - B(*g, z0 - 1, z0 + 1.3) - B(*k, z0 - 1, z1 + 1)
+
+
 def ring(a, b, z0, z1):
     """What lies between a and b inside the box's outline."""
     x0, x1, y0, y1 = OUT
@@ -244,6 +258,7 @@ def walls():
     adds["front"].append(ledge & B(x0, a, y0, y1, DZ - 9, DZ)); adds["rear"].append(ledge & B(b, x1, y0, y1, DZ - 9, DZ))
     adds["left"].append(ledge & B(a + 0.2, b - 0.2, y0, 100, DZ - 9, DZ)); adds["right"].append(ledge & B(a + 0.2, b - 0.2, 100, y1, DZ - 9, DZ))
     late = {k: [lap, deep] + drips() for k in pieces}
+    late_front = []
     for x, y in D.DECK_SCREWS:
         s = where(x, y)
         bx = [x - 5.5, x + 5.5, y - 5.5, y + 5.5]
@@ -273,8 +288,24 @@ def walls():
     cuts["rear"] += [Cx(iy + s * 21, iz, X1 - 1, OUT[1] + 1, 1.75) for s in (-1, 1)]
     cuts["right"].append(Cy(*D.JACK_XZ, Y1 - 1, OUT[3] + 1, 5.75))
     cuts["left"].append(B(HS[0] - 2, HS[1] + 2, Y0 - F["RECESS"], Y0 + 1, HS[4] - 2, HS[5] - 6))
-    py, pz = D.PROBE_YZ
-    cuts["front"].append(Cx(py, pz, X0 - W - 1, X0 + 1, 3.2))
+    py, pz = D.PROBE_YZ                              # the BNC socket in its pocket: a cup, wider at the face, so that its floor falls to the outside
+    pr = D.PROBE; (b0, b1), seat = pr["bore"], x0 + pr["deep"]
+    cone = lambda a, b, r0, r1: bd.Pos(py, (a + b) / 2, pz) * bd.Rot(90, 0, 0) * bd.Cone(r0, r1, b - a)
+    adds["front"].append(Cx(py, pz, x0 + 2, seat + pr["web"], b1 + pr["wall"] - 0.3))
+    late_front = [cone(x0 - 0.01, seat, b0, b1), Cx(py, pz, seat - 1, seat + 9, pr["hole"] / 2) & B(seat - 2, seat + 10, py - 9, py + 9, pz - pr["hole"] / 2 + (pr["hole"] - pr["flat"]), pz + 9)]
+    sy, sz = D.SOUND_YZ; so = D.SOUND; (sw, sh), (br, bl, fr, fl), (span, et) = so["open"], so["body"], so["ears"]      # the sounder: louvres, and two posts for its ears, over and under it
+    body, hole = grille("front", sy - sw / 2, sy + sw / 2, sz - sh / 2, sz + sh / 2)
+    cuts["front"].append(hole); adds["front"] += body
+    back = X0 + so["foam"] + bl - et
+    for k in (-1, 1):
+        q = B(X0 - 0.5, back, sy - 4.5, sy + 4.5, *sorted((sz + k * (br + 0.6), sz + k * (br + 8.0))))
+        adds["front"].append(q); late_front.append(Cx(sy, sz + k * span / 2, back - 10, back + 1, 1.25))
+    jx, jz = D.PROG_XZ; pg = D.PROG
+    cuts["right"] += [Cy(jx, jz, Y1 - 1, y1 + 1, pg["hole"]), Cy(jx, jz, Y1 + pg["web"], y1 + 1, pg["recess"])]
+    for y in D.EYES_R:                               # eyes for the leads on the base: along the rear wall, and at the left one for the air bead
+        adds["rear"].append(eye(302.0, X1 + 0.4, y - 3, y + 3, 0, 4.0, "-x"))
+    (ax, ay), (cx_, cy_) = D.AIR_BEAD["eyes"]
+    adds["left"] += [B(ax - 2.5, ax + 2.5, Y0 - 0.4, ay + 3, 0, 3.0) - B(ax - 3, ax + 3, ay - 1.6, ay + 1.6, -1, 1.3), eye(cx_ - 3, cx_ + 3, Y0 - 0.4, cy_ + 3.5, 0, 3.0, "y")]
     out = {}
     for k, s in pieces.items():
         s = s.solid() if hasattr(s, "solid") and len(s.solids()) == 1 else s
@@ -282,7 +313,7 @@ def walls():
             s = s.cut(*cuts[k])
         s = bd.Solid(s.solid().wrapped) if len(s.solids()) == 1 else s
         s = s.fuse(*adds[k])
-        out["wall_" + k] = s.cut(*late[k]) if late[k] else s
+        out["wall_" + k] = s.cut(*late[k], *(late_front if k == "front" else [])) if late[k] else s
     return out
 
 
@@ -455,9 +486,10 @@ PEGS = [117.6, 153.8]                               # the fan headers' plastic p
 
 
 def cradle(pegs=PEGS):
-    """The controller has no screw holes: it slides under three hooks at one edge and three washers hold the other. Its long side keeps the board's air in; a shelf on it closes the gap beside the power board, so the air under that board stays there."""
+    """The controller has no screw holes: it slides under three hooks at one edge and three washers hold the other. Its long side keeps the board's air in; a shelf on it closes the gap beside the power board as far as its rear edge, so the air under that board stays there: air.py counts that edge as closed. Rearward of x 226 the wall is only as high as the shelf.
+    On its rail beside J11: a post with a bar (prog_bar) that presses the programming plug on, and under the board a notch for the plug's pins. Eyes: for the leads that lie along it."""
     x0, x1, y0, y1 = CB[:4]
-    s = [B(-27.4, 226, 204.6, 206.2, 0, 61.5), B(0.3, 226, 190.5, 204.8, 10.0, 11.6), B(x0 - 2.4, x1 + 2, 206.2, 209.2, 0, 9.9), B(x0 - 2.4, x1 + 2, y1 - 2.2, y1 + 0.2, 0, 9.9)]
+    s = [B(-27.4, 226, 204.6, 206.2, 0, 61.5), B(0.3, 290, 190.5, 204.8, 10.0, 11.6), B(225.9, 290, 204.6, 206.2, 0, 11.6), B(x0 - 2.4, x1 + 2, 206.2, 209.2, 0, 9.9), B(x0 - 2.4, x1 + 2, y1 - 2.2, y1 + 0.2, 0, 9.9)]
     for x in (-20, 73, 168):
         s.append(B(x - 5 if x > -20 else x - 5, x + 9, 206.2, y1, 0, 2.5))
     for a, b in HOOKS:
@@ -467,9 +499,24 @@ def cradle(pegs=PEGS):
         s.append(B(x - 3, x + 3, y1 - 1, y1 + 3, 0, 9.9))
     for x, y, who in D.FLOOR:
         if who == "cradle":
-            s.append(C(x, y, 0, 7.5, 4.6) if y > 215 else B(x - 5, x + 5, 206, y + 5, 0, 8))
-    r = fuse(s)
+            s.append(C(x, y, 0, 7.5, 4.6) if y > 215 else B(x - 5, x + 5, 206, y + 5, 0, 8) if y > 206 else B(x - 5, x + 5, y - 4.5, 204.8, 0, 10.2))
+    s += [eye(x - 3, x + 3, 206.0, 211.6, 31.6, 35.0, "y") for x in D.EYES_C]
+    s += [B(x - 3, x + 3, y1 - 1, Y1 - 0.3, 0, 9.9) + B(x - 3, x + 3, y1 + 0.6, Y1 - 0.3, 0, 31.0) - B(x - 1.6, x + 1.6, y1, y1 + 3.6, 24, 25.8) - B(x - 1.6, x + 1.6, Y1 - 1.6, Y1, 24, 32) for x in D.EYES_P.values()]
+    px0, px1, py0 = BAR_POST
+    s += [B(px0, px1, y1 - 1, Y1 - 0.3, 0, 9.9), B(px0, px1, py0, Y1 - 0.3, 0, PLUG_TOP - 1.0)]
+    r = fuse(s).cut(C((px0 + px1) / 2, (py0 + Y1 - 0.3) / 2, PLUG_TOP - 14, PLUG_TOP, 1.25), B(D.J11[0] - 2.2, D.J11[0] + 2.2, y1 - 2.3, y1 + 0.3, 7.4, 10))
     return r.cut(*[C(x, y, -1, 6.5, 2.0) for x, y, who in D.FLOOR if who == "cradle"], *[C(x, y1 + 3.3, 4, 12, 1.3) for x in CLAMPS], *[B(x - 1.5, x + 1.5, 206.2, 209.3, 8.4, 10) for x in pegs], *[C(*F["POSTS"][p], 0, 70, 5.2) for p in ("P2", "P3")], *[oval(q, OUTSIDE(2.0), 0, 70) for q in D.DRAINS[:2]], B(*D.J4_NOTCH[:2], 204, 207, D.J4_NOTCH[2], 62))
+
+
+PLUG_TOP = D.PLUG["z"] + D.PLUG["nose"][2] + D.PLUG["body"][2]
+BAR_POST = (157.6, 165.0, 283.6)                    # beside J11, clear of its plug and of C91
+
+
+def prog_bar():
+    """Presses the programming plug (it has no legs of its own) onto the controller's J11: one M3 x 12 into the post, 1.0 of play under the bar taken up by a pad of silicone foam on the plug's end. Its slot is open to the front: the wires come out there."""
+    px0, px1, py0 = BAR_POST; (x, y), (a, b, _) = D.J11, D.PLUG["body"]
+    s = B(x - a / 2, px1, y - b / 2 - 1, Y1 - 0.4, PLUG_TOP, PLUG_TOP + 3.5)
+    return s - B(x - a / 2 - 1, x + 2.4, y - 4.6, y + 4.6, PLUG_TOP - 1, PLUG_TOP + 5) - C((px0 + px1) / 2, (py0 + Y1 - 0.3) / 2, PLUG_TOP - 1, PLUG_TOP + 5, 1.7)
 
 
 OUTSIDE = lambda more=0.0: tuple(v + 2 * D.PIPE["wall"] + more for v in D.PIPE["bore"])     # of a drain pipe, and the holes for it
@@ -656,7 +703,19 @@ def bought():
     out.update(seals())
     e = F["EARTH_SCREW"]
     out["earth_screws"] = bd.Compound([C(*q, z, PLATE + F["SILL"], 1.5) + C(*q, PLATE + F["SILL"], PLATE + F["SILL"] + 2.4, 2.8) + C(*q, lo - 4.0, lo, 4.0) for q, z, lo in ((e["rear"], 77.0, 82.8), (e["left"], 80.0, PLATE))])      # stainless M3 x 12 and x 8; below: the lug, a washer, the nut
-    out["cable_J4"] = fuse([seg for a, b in zip(D.J4_PATH, D.J4_PATH[1:]) for seg in (tube(a, b, D.J4_R), bd.Pos(b[1], b[0], b[2]) * bd.Sphere(D.J4_R))])
+    out["cable_J4"] = rope(D.J4_PATH, D.J4_R)
+    out["cable_J14_J16"], out["lead_air_bead"] = rope(D.J14_PATH, D.J14_R), rope(D.BEAD_PATH[:-2], D.BEAD_R)
+    out["air_bead"] = rope(D.BEAD_PATH[-3:], D.AIR_BEAD["r"])                    # in its double sleeve; the end closed
+    (a, b, h), (na, nb, nh), (x, y) = D.PLUG["body"], D.PLUG["nose"], D.J11
+    zn = D.PLUG["z"]
+    out["prog_plug"] = B(x - a / 2, x + a / 2, y - b / 2, y + b / 2, zn + nh, zn + nh + h) + B(x - na / 2, x + na / 2, y - nb / 2, y + nb / 2, zn, zn + nh)
+    out["prog_pins"] = bd.Compound([C(x + u, y + v, zn - D.PLUG["pins"], zn, 0.45) for u, v in ((0, 3.81), (-1.02, -3.81), (1.02, -3.81))])
+    out["prog_lead"], out["sound_lead"] = rope(D.PROG_PATH, 1.6), rope(D.SOUND_PATH, 1.2)
+    x, z = D.PROG_XZ; a, b, h = D.PROG["body"]
+    out["prog_socket"] = B(x - a / 2, x + a / 2, Y1 - h, Y1, z - b / 2, z + b / 2) + Cy(x, z, Y1 - 0.1, Y1 + 3.6, 3.0) + Cy(x, z, Y1 + D.PROG["web"], Y1 + D.PROG["web"] + 1.6, 4.0)
+    y, z = D.SOUND_YZ; (r_, l_, rf, lf), (span, et), xf = D.SOUND["body"], D.SOUND["ears"], X0 + D.SOUND["foam"]
+    ear = B(xf + l_ - et, xf + l_, y - 3.5, y + 3.5, z - 19.75, z + 19.75) - Cx(y, z - span / 2, X0, X0 + 40, 1.5) - Cx(y, z + span / 2, X0, X0 + 40, 1.5)
+    out["sounder"] = Cx(y, z, xf, xf + lf, rf) + Cx(y, z, xf + lf - 0.1, xf + l_, r_) + ear
     out["board_standoffs"] = bd.Compound([C(*q, 0, 10, 3.2) for q in F["board_holes"].values()])
     x, y = F["STUD"]
     out["earth_stud"] = C(x, y, 65, 76, 4) + C(x, y, 59, 62, 4)
@@ -664,8 +723,8 @@ def bought():
     out["inlet"] = B(OUT[1], OUT[1] + 3, iy - 26.35, iy + 26.35, iz - 14.8, iz + 14.8) + bd.Pos(iy, OUT[1] - 9.4, iz) * bd.Rot(90, 0, 0) * bd.extrude(bd.RectangleRounded(32.1, 24, 3), 9.4, both=True) + B(OUT[1] - 28.8, OUT[1] - 18, iy - 11, iy + 11, iz - 9, iz + 9)
     x, zj = D.JACK_XZ
     out["jack_15V"] = Cy(x, zj, 276, Y1, 7) + Cy(x, zj, Y1, OUT[3], 5.5) + Cy(x, zj, OUT[3], OUT[3] + 2, 7)
-    y, zj = D.PROBE_YZ
-    out["probe_jack"] = Cx(y, zj, X0, X0 + 20, 5) + Cx(y, zj, X0 - W, X0, 3)
+    y, zj = D.PROBE_YZ; xs = OUT[0] + D.PROBE["deep"]                              # Amphenol 31-7059: 12.0 before its flange's back, 14.7 behind; nut and washer inside
+    out["probe_socket"] = Cx(y, zj, xs - 1.2, xs, 6.35) + Cx(y, zj, xs - 12, xs - 1.1, 4.8) + ((Cx(y, zj, xs - 0.1, xs + 7.9, 4.7) - B(xs, xs + 9, y - 6, y + 6, zj - 6, zj - 3.95)) + Cx(y, zj, xs + D.PROBE["web"], xs + D.PROBE["web"] + 3.2, 7.0) + Cx(y, zj, xs + 7.8, xs + 10.2, 2.7) + Cx(y, zj, xs + 10.1, xs + 14.7, 1.05))
     out["magnet"] = C(*D.KNOB, D.MAGNET_Z, D.MAGNET_Z + 5, 5)
     x0, x1, y0, y1 = D.OLED
     zf = DZ - 0.2
@@ -702,7 +761,7 @@ def custom():
 
 def printed():
     out = walls()
-    out.update(**{f"rail_{a}_{b}": rail(a == "right", b == "rear") for a in ("left", "right") for b in ("front", "rear")}, hood=hood(), duct=duct(), dam=dam(), cradle=cradle(), baffle=baffle(), coil_duct=coil_duct(), lane_rail=lane_rail(), rear_dam=rear_dam(), skirt=skirt(), drip_rim=drip_rim(), air_duct=air_duct(), rear_sill=rear_sill(), **{"post_fence_" + n: post_fence(n) for n in F["PILLARS"]}, sensor_dish=sensor_dish(), **{f"drain_pipe_{i + 1}": drain_pipe(q) for i, q in enumerate(D.DRAINS)})
+    out.update(**{f"rail_{a}_{b}": rail(a == "right", b == "rear") for a in ("left", "right") for b in ("front", "rear")}, hood=hood(), duct=duct(), dam=dam(), cradle=cradle(), prog_bar=prog_bar(), baffle=baffle(), coil_duct=coil_duct(), lane_rail=lane_rail(), rear_dam=rear_dam(), skirt=skirt(), drip_rim=drip_rim(), air_duct=air_duct(), rear_sill=rear_sill(), **{"post_fence_" + n: post_fence(n) for n in F["PILLARS"]}, sensor_dish=sensor_dish(), **{f"drain_pipe_{i + 1}": drain_pipe(q) for i, q in enumerate(D.DRAINS)})
     out.update(bars()); out.update(panel_parts())
     return out
 

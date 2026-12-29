@@ -11,7 +11,7 @@ test "$("$cli" version)" = 10.0.4
 t=$(mktemp -d)
 trap 'kill $(jobs -p) 2>/dev/null || :; wait; rm -rf "$t"' EXIT
 shasum -a 256 --quiet -c SHA256SUMS
-find power-s57 power-s58/board power-s58/fab power-s59/board power-s59/fab controller-r8via panel -type f ! -name .DS_Store ! -name '*.kicad_prl' | sort > "$t/have"
+find power-s57 power-s58/board power-s58/fab power-s59/board power-s59/fab power-s59/models3d controller-r8via panel -type f ! -name .DS_Store ! -name '*.kicad_prl' | sort > "$t/have"
 awk '{print $2}' SHA256SUMS | grep '/' | sort > "$t/want"
 cmp "$t/have" "$t/want"
 echo "PASS files"
@@ -77,6 +77,7 @@ if [ -x "$cad" ]; then
   ("$cad" -B enclosure/board.py > "$t/board" 2>&1 && cmp -s "$t/board" enclosure/board.txt && echo yes > "$t/board.ok") &
   ("$cad" -B enclosure/corners.py > "$t/corners" 2>&1 && cmp -s "$t/corners" enclosure/corners.txt && echo yes > "$t/corners.ok") &
   ("$cad" -B enclosure/case_air.py --check > "$t/case_air" 2>&1 && cmp -s "$t/case_air" enclosure/case_air.txt && echo yes > "$t/case_air.ok") &
+  ("$cad" -B enclosure/bead_place.py > "$t/bead" 2>&1 && cmp -s "$t/bead" enclosure/bead_place.txt && echo yes > "$t/bead.ok") &
   (if "$cad" -B enclosure/box.py --break > "$t/solid.break" 2>&1; then exit 1; fi; grep -q "^  .*cradle.* share" "$t/solid.break" && echo yes > "$t/solid.break.ok") &
 else echo "SKIPPED box cutting files: no $cad"; fi
 python3 -I inrush.py | cmp - inrush.txt
@@ -142,6 +143,7 @@ if [ -x "$cad" ]; then
   [ -f "$t/board.ok" ] || { echo "FAIL enclosure/board.txt: s59's copper in the box's air"; exit 1; }
   [ -f "$t/corners.ok" ] || { echo "FAIL enclosure/corners.txt: cooling with several things wrong"; exit 1; }
   [ -f "$t/case_air.ok" ] || { echo "FAIL enclosure/case_air.txt: what the insides need from a case"; exit 1; }
+  [ -f "$t/bead.ok" ] || { echo "FAIL enclosure/bead_place.txt: what the air bead at relay K1 reads"; exit 1; }
   [ -f "$t/solid.break.ok" ] || { echo "box.py missed a moved part"; exit 1; }
   [ -f "$t/s1.ok" ] || { grep -v ^PASS "$t/s1"; exit 1; }
   echo "PASS sprung sensor S1 fits the box, a lowered one, blocked drains, a turned head, a joint on the cap and a short rim bead are caught"

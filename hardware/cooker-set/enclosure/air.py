@@ -137,6 +137,7 @@ def _gap_flow(q_under, q_lane, d):
     left = (p * go)[ways > 0].sum() - src.sum()
     assert abs(left) < 0.01 * src.sum(), "the gap's flow does not balance"
     GAPS['pa'] = p[(x < d - 10) & (y > 25)].mean()      # Pa at the front, for 10.1 l/s
+    GAPS['field'] = (x, y, vx, vy, out, ways, src, on)   # for bead_place.py
     a, b = np.zeros(on.shape), np.zeros(on.shape); a[:, :-1] += vx / 2; a[:, 1:] += vx / 2; b[:-1] += vy / 2; b[1:] += vy / 2
     return x, y, np.where(on, np.hypot(a, b), 0)
 

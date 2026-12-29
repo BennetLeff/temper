@@ -32,6 +32,23 @@ A pan that starts empty peaks at 200 °C in the model, 250 °C if it is put on h
 no oil; no ice and no frozen food, not even later; never empty or swap the pan while it heats or within 10 s of STOP; no cold food into a pot that has boiled down; never keep a pot warm and then boil it again; and somebody looks at it every second it heats.
 **STOP while at least 1 kg of water is left.** That ends the cook: let it cool, and start the next one from cold. Once the guard has lowered the power by itself, do not count on it again in that cook.
 
+## Programming lead
+
+The controller's flat plug J11 is under the lid. A fixed lead brings three of its ten contacts to a 3.5 mm socket under the 15 V jack; the lid stays shut. Its other seven stay cut off and sleeved **inside the plug's lead**, so no wire hangs on the reset, boot, console or 3.3 V contacts: those pick up nothing from the coil, and the chip starts as it does without a lead.
+
+| Cable end, by meter | Socket | USB isolator's plug |
+|---|---|---|
+| 5, ground | sleeve | black |
+| 6, D- through 22 Ω | ring | white |
+| 7, D+ through 22 Ω | tip | green |
+| none | none | red, +5 V: cut off, sleeved |
+
+1. Meter the Tag-Connect cable first: its ribbon is not numbered as its pins. Cut it to 150 mm, solder the two resistors in line 20 mm from the plug, twist the two data wires, sleeve each joint.
+2. Set the plug on J11 (its three pins find the holes one way only), a 1 mm silicone pad on its end, the printed `prog_bar` over it, one M3 x 12. The bar must touch the pad with 0.5 to 1 mm to spare. Tie the lead to its eye.
+3. Socket: nut outside, in its recess, silicone round the thread. Before the lid goes on: under 1 Ω from sleeve to TP9 (ground), none of the three to 3.3 V.
+4. **To load a program: no pan, coil off, only through the isolator, a second person in the room. Then unplug it and put the cap in.** Not an audio socket; a headphone plugged in does no harm, and neither does the food probe, whose plug is BNC.
+5. If a program ever switches the chip's USB off, this lead cannot wake it: that takes the boot and reset contacts. Then open the box, take the bar off and use the whole cable of T05.
+
 ## Cost
 
 See `summary.txt` for the totals. Three lines have no price: the controller, the panel with its knob tab, and shipping with duty. s59 has not been quoted: its line is a guess from s57's quote.

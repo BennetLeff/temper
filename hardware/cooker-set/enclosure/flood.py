@@ -71,7 +71,8 @@ def walls_level(P, walls):
     """Level cuts, a millimetre apart: from the room outside to the inside, through the four walls and round their corners."""
     tri, bad = mesh([P[n] for n in walls]), []
     y, z = D.INLET_YZ; j, k = D.JACK_XZ; p, q = D.PROBE_YZ
-    known = [(X1 - 0.2, OUT[1] + 0.2, y - 26.35, y + 26.35, z - 14.8, z + 14.8), (j - 7, j + 7, Y1 - 0.2, OUT[3] + 0.2, k - 7, k + 7), (OUT[0] - 0.2, X0 + 0.2, p - 5, p + 5, q - 5, q + 5)]
+    (u, v), g = D.PROG_XZ, D.PROG["recess"] + 0.1; (m, n), (sw, sh) = D.SOUND_YZ, D.SOUND["open"]
+    known = [(X1 - 0.2, OUT[1] + 0.2, y - 26.35, y + 26.35, z - 14.8, z + 14.8), (j - 7, j + 7, Y1 - 0.2, OUT[3] + 0.2, k - 7, k + 7), (OUT[0] - 0.2, OUT[0] + D.PROBE["deep"] + D.PROBE["web"] + 0.2, p - 5, p + 5, q - 5, q + 5), (u - g, u + g, Y1 - 0.2, OUT[3] + 0.2, v - g, v + g), (OUT[0] - 0.2, X0 + 0.2, m - sw / 2 - 0.3, m + sw / 2 + 0.3, n - sh / 2 - 2.6, n + sh / 2 + 0.3)]      # the food probe's pocket: only the socket's own hole in its floor
     for side, vents in M.VENTS.items():
         for a, b, lo, hi in vents:
             c = {"front": (OUT[0] - 0.2, X0 + 0.2, a - 0.3, b + 0.3), "rear": (X1 - 0.2, OUT[1] + 0.2, a - 0.3, b + 0.3), "left": (a - 0.3, b + 0.3, OUT[2] - 0.2, Y0 + 0.2), "right": (a - 0.3, b + 0.3, Y1 - 0.2, OUT[3] + 0.2)}[side]
@@ -101,7 +102,8 @@ def edge(P, walls, rails, foam):
         for k in range(1, 90, 4):
             c, s = u * math.cos(math.radians(k)), v * math.sin(math.radians(k)); todo.append((name, k, (cx + R * c, cy + R * s), (-c, -s)))
     y, z = D.INLET_YZ; j, k = D.JACK_XZ; p, q = D.PROBE_YZ
-    round_ = {"rear": [(y - 26.35, y + 26.35, z - 14.8, z + 14.8)], "right": [(j - 7, j + 7, k - 7, k + 7)], "front": [(p - 5, p + 5, q - 5, q + 5)]}
+    (u, v), e_ = D.PROG_XZ, D.PROG["recess"] + 0.1; (m, n), (sw, sh), pr = D.SOUND_YZ, D.SOUND["open"], D.PROBE["bore"][1] + 0.1
+    round_ = {"rear": [(y - 26.35, y + 26.35, z - 14.8, z + 14.8)], "right": [(j - 7, j + 7, k - 7, k + 7), (u - e_, u + e_, v - e_, v + e_)], "front": [(p - pr, p + pr, q - pr, q + pr), (m - sw / 2, m + sw / 2, n - sh / 2, n + sh / 2)]}
     domain = rect(-6, 0.3, 8.2, TOP + 9)
     for side, s, (x, y), (dx, dy) in todo:
         o = lines(cut(tri, (x, y, 0), (dx, dy, 0), (-dy, dx, 0)))

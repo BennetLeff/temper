@@ -87,6 +87,7 @@ STACK = {"H1": (283.5, 181.5), "H2": (217.5, -32.0), "H3": (6.0, 180.0), "H5": (
 POSTS = {"P1": (-20, 30), "P2": (-1.5, 197.5), "P3": (110, 198.5), "P4": (300, 40), "P5": (205, 270)}      # nylon M4 posts from the base do the rest
 QX = (9.95, 27.95, 50.05, 68.05)           # middles of Q5, Q6, Q3, Q2
 SINK_FEET = [(5, -20), (5, -53), (104, -20), (104, -53)]                                # four M4 screws up through the base into the heatsink's lowest fin; 8 mm holes let it float while it is clamped
+FILTER = (194, 300, 215, 259, 2, 56)        # kept free for a mains filter board of a later round, all live: box.py --check finds nothing in it. Behind the controller, before no grille, in still air: its own heat needs its own sum. What stands nearer than 8 to the leads in front of it (y 213.5) needs a case of its own
 STUD = (301, 60)                           # the shield's earth stud, off the end of the power board
 OPENS = {"heatsink thermostat": 85.0, "coil air thermostat": 90.0, "relay thermostat": 100.0}   # C, each +-5; the cutoff 105 to 110, not above 86 in use
 INLET = (266, 312, -67, -7, 65, 93)        # mains inlet in the rear wall, left corner, above the board outlet; its drawing: 31.8 long, 24 of it inside the wall; 22 more for plugs and the bend of the wires
@@ -191,6 +192,7 @@ def board_gap(o):
 
 hot = {n: v for n, v in BOX.items() if v[0] in NEED}
 hot["coil"] = ("tank", COIL)
+hot["mains filter's reserved space"] = ("mains", FILTER)
 for n, (cls, b) in hot.items():
     near = min((board_gap(o) if n == "power board" else gap(b, o), m) for m, (c, o) in BOX.items() if c == "selv")
     check(near[0] >= NEED[cls], f"{n} to {near[1]} (low voltage): {near[0]:.0f}, need {NEED[cls]:.1f}")
@@ -667,12 +669,40 @@ t += [ring(turn(127 * math.cos(math.radians(a)), 127 * math.sin(math.radians(a))
 t.append(f'<text x="{JET[0] + 5}" y="{JET[2] + 8}">Jet plate {JET[1] - JET[0]:.0f} x {JET[3] - JET[2]:.0f} x 3.2 G10, seen from above, front of the cooker at the left. Print at 100 %: check the outline. {len(holes)} holes of {HD:.1f}.</text>')
 t.append(f'<text x="{JET[0] + 5}" y="{JET[3] - 10}">Red: 12 mm lead holes. Blue: 38.4 mm middle hole with three notches, 5 mm coil sensor hole, four 3.4 mm lug holes. Screw holes at the edge: cut/jet_plate.dxf.</text><text x="{JET[0] + 5}" y="{JET[3] - 4}">Seal lead and sensor holes with silicone. Grey: spokes; match them to the real former.</text></svg>')
 open(os.path.join(HERE, "jet_plate.svg"), "w").write("\n".join(t) + "\n")
-FRAME = dict(DECK_Z=DECK_Z, DECK_T=DECK_T, PLATE=PLATE, GLASS=(GLASS_X, GLASS_Y, GLASS_T, GLASS_Z), SEAT=(SEAT_IN, SEAT, strip_z, STRIP), RAIL=RAIL, INLET=INLET, GRILLES=GRILLES, BOX={n: b for n, (_, b) in BOX.items()}, POST_UP=POST_UP, PAD=PAD, BLOCK=BLOCK, FENCE=FENCE, EARTH=EARTH, EARTH_T=EARTH_T, EARTH_SCREW=EARTH_SCREW, COVER_CUT=COVER_CUT,
+FRAME = dict(FILTER=FILTER, DECK_Z=DECK_Z, DECK_T=DECK_T, PLATE=PLATE, GLASS=(GLASS_X, GLASS_Y, GLASS_T, GLASS_Z), SEAT=(SEAT_IN, SEAT, strip_z, STRIP), RAIL=RAIL, INLET=INLET, GRILLES=GRILLES, BOX={n: b for n, (_, b) in BOX.items()}, POST_UP=POST_UP, PAD=PAD, BLOCK=BLOCK, FENCE=FENCE, EARTH=EARTH, EARTH_T=EARTH_T, EARTH_SCREW=EARTH_SCREW, COVER_CUT=COVER_CUT,
              AIR=AIR, AXIS=(AX, AY), IN=IN, WALL=WALL, BASE=BASE, RECESS=RECESS, SHIELD=SHIELD, LINING=LINING, SLOT=SLOT, NOTCH=NOTCH, SNOTCH=SNOTCH, INOTCH=INOTCH, LNOTCH=LNOTCH, HNOTCH=HNOTCH, SCOOP=SCOOP, SILL=SILL, OUTLET=OUTLET, SLICE_Z=SLICE_Z, FEET=FEET, NOZZLE=NOZZLE, N_DRAINS=N_DRAINS, MULLIONS=MULLIONS, MULLION=MULLION, CORNERS=CORNERS, PILLARS=PILLARS, PILLAR_R=PILLAR_R, HOLE_R=HOLE_R, MOUTH=MOUTH,
              COVER=COVER, JET=JET, VANES=VANES, STACK=STACK, POSTS=POSTS, ONMETAL=sorted(ONMETAL), STUD=STUD, SINK_FEET=SINK_FEET, QX=QX, THERMO=THERMO, CUTOFF=CUTOFF, HEATSINK=BOX["heatsink"][1],
              jet=dict(d=HD, holes=[turn(*q) for q in holes], leads=[turn(*q) for q in LEAD_HOLES], sensor=turn(*COIL_SENSOR), lugs=[turn(127 * math.cos(math.radians(a)), 127 * math.sin(math.radians(a))) for a in (45, 135, 225, 315)]),
              board_holes={f.GetReference(): (f.GetPosition().x / 1e6, f.GetPosition().y / 1e6) for f in pb.GetFootprints() if re.fullmatch(r"H\d+", f.GetReference())})
+
+
+
+def live_metal():
+    """The outermost millimetre squares of the power board with metal on the mains or in the bridge, either side, all nets but those of J4, J16 and the earth: (x, y, half a diagonal). For boxcheck.py. Only near the left, right and rear edges, where leads pass."""
+    off = {q.GetNetname() for n in ("J4", "J16", "J6", "J17") for q in pb.FindFootprintByReference(n).Pads()} | {""}
+    mm, cells = 1e6, set()
+    for t in list(pb.GetTracks()) + [q for f in pb.GetFootprints() for q in f.Pads()] + [z for z in pb.Zones() if not z.GetIsRuleArea()]:
+        if t.GetNetname() in off:
+            continue
+        for la in (pcbnew.F_Cu, pcbnew.B_Cu):
+            if not t.IsOnLayer(la):
+                continue
+            q = pcbnew.SHAPE_POLY_SET()
+            if isinstance(t, pcbnew.ZONE):
+                q = t.GetFilledPolysList(la)
+            else:
+                t.TransformShapeToPolygon(q, la, 0, 5000, pcbnew.ERROR_OUTSIDE)
+            b = q.BBox()
+            for i in range(math.floor(b.GetLeft() / mm), math.ceil(b.GetRight() / mm)):
+                for j in range(math.floor(b.GetTop() / mm), math.ceil(b.GetBottom() / mm)):
+                    if (i, j) not in cells and (j < -15 or j > 165 or i > 270) and q.Collide(pcbnew.VECTOR2I(int((i + 0.5) * mm), int((j + 0.5) * mm)), int(0.5 * mm)):
+                        cells.add((i, j))
+    return [(i + 0.5, j + 0.5, 0.71) for i, j in sorted(cells) if not all((i + a, j + b) in cells for a in (-1, 0, 1) for b in (-1, 0, 1))]
+
+
 if not BREAK:
+    with open(os.path.join(HERE, "cut/live.json"), "w") as f:
+        f.write("[" + ",\n".join(json.dumps(q) for q in live_metal()) + "]\n")
     json.dump(FRAME, open(os.path.join(HERE, "cut/frame.json"), "w"), indent=1, default=lambda v: round(v, 4))
     open(os.path.join(HERE, "cut/frame.json"), "a").write("\n")
 print("RESULT: " + ("PASS" if not fails else f"{fails} FAIL"))

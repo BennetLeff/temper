@@ -13,6 +13,8 @@ MEANT = {
     ("board_power", "board_standoffs"): 200, ("board_power", "tray_stacks"): 200, ("board_power", "post_J2"): 1e9, ("board_power", "post_J5"): 1e9,
     ("board_panel", "display"): 1e9,                # its pin row goes through the display's board
     ("knob", "knob_plug"): 5, ("coil_former", "winding"): 1e9, ("sink_plate", "thermo_sink"): 5, ("tray_stacks", "earth_stud"): 5,
+    ("cable_J14_J16", "lead_air_bead"): 1e9, ("cable_J14_J16", "board_power"): 1e9, ("cable_J14_J16", "board_controller"): 1e9, ("lead_air_bead", "board_controller"): 1e9, ("lead_air_bead", "air_bead"): 1e9,      # leads that lie on each other and end in the boards' plugs
+    ("prog_plug", "prog_lead"): 1e9, ("prog_plug", "prog_pins"): 1e9, ("prog_socket", "prog_lead"): 1e9, ("sounder", "sound_lead"): 1e9, ("board_controller", "sound_lead"): 1e9, ("board_controller", "prog_pins"): 5,
     ("board_power", "thermo_sink"): 1e9, ("base", "board_power"): 40,   # the transistors' leads, before they are cut off 3 under the board
 }
 
@@ -175,6 +177,36 @@ def files(parts, here):
     check(not missed, "each spoiled, swapped or missing file is found" + "".join("; missed: " + m for m in missed))
 
 
+LIVE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cut/live.json")          # bare or varnished live metal of the power board: (x, y, radius), written by layout.py
+
+
+def leads():
+    """The air bead and its leads, and the other two leads whose far ends hang in the box, against the power board's live metal, taken as reaching from the base to 10 over the board."""
+    metal = json.load(open(LIVE))
+    def away(q):
+        up = max(0.0, 8.0 - q[2], q[2] - 22.0)                                     # the solder side ends 2 under the board
+        return min(math.hypot(max(0.0, math.dist(q[:2], m[:2]) - m[2]), up) for m in metal)
+    along = lambda p: [tuple(a[i] + (b[i] - a[i]) * k / 20 for i in range(3)) for a, b in zip(p, p[1:]) for k in range(21)]
+    tip, eyes, r = D.AIR_BEAD["tip"], D.AIR_BEAD["eyes"], D.AIR_BEAD["r"]
+    near = min(away(q) for q in along(D.BEAD_PATH[-4:])) - r
+    check(near >= 8, f"the air bead and its lead at the board's left edge: {near:.1f} mm from live metal, outside of the sleeve, through air and so along any surface; 8 wanted")
+    for k, name in enumerate(("the eye nearest to it", "the other eye")):          # one eye gone: what the other still holds
+        e = eyes[1 - k]
+        loose = math.dist(e, eyes[0]) + math.dist(eyes[0], tip[:2]) + 2 if k == 0 else 0
+        left = away((*e, 3.0)) - loose - r if k == 0 else near
+        check(left >= 8, f"with {name} broken the end is still {left:.1f} mm or more from live metal" + (f": the other holds it, {loose:.0f} of it loose" if k == 0 else ""))
+    whole = min(min(away(q) for q in along(D.BEAD_PATH)) - D.BEAD_R, min(away(q) for q in along(D.J14_PATH[:-2])) - D.J14_R)
+    check(whole >= 8, f"all the way round, that lead and the J14 to J16 cable stay {whole:.1f} mm or more from the board's live metal, as far as J16's own plug; 8 wanted")
+    for name, path, ex in (("programming lead", D.PROG_PATH, D.EYES_P["programming"]), ("sounder's lead", D.SOUND_PATH, D.EYES_P["sounder"])):
+        long_ = {"programming lead": D.PROG_LONG, "sounder's lead": D.SOUND_LONG}[name]
+        k = min(range(len(path)), key=lambda i: abs(path[i][0] - ex)); a, b = D.long(path[:k + 1]), D.long(path[k:])
+        spare = long_ - a - b; check(spare >= 0, f"{name}: {long_:.0f} long, {a + b:.0f} as drawn")
+        e = (ex, 285.0, 32.0); wall = (ex, 205.0, 61.5)                              # shortest way to the power board: over the cradle's wall
+        need = math.dist(e, wall) + min(math.hypot(wall[2] - 22.0, max(0.0, math.hypot(m[0] - ex, m[1] - 205.0) - m[2])) for m in metal)
+        end = max(a, b) + spare
+        check(need - end >= 8, f"either end pulled off, the {name} is held by its eye and reaches {end:.0f} mm; the power board's live metal is {need:.0f} away over the cradle's wall")
+
+
 def run(custom, printed, bought, CHECK, BREAK, here):
     import box as M
     print("1. Each part")
@@ -218,6 +250,16 @@ def run(custom, printed, bought, CHECK, BREAK, here):
             f = t + "/board3d/from.json"; q = json.load(open(f)); q["controller.brep"]["board_sha256"] = "0" * 64; json.dump(q, open(f, "w"))
             late = M.board_copies(t)[0]
         check(v > least("cradle", "board_controller") and any("controller.brep" in q for q in late), f"planted faults are found: a cradle without notches meets the fan headers' pegs, {v:.2f} mm3, and a 3D copy older than its board")
+
+    print("2b. What is kept free, and the leads that must not reach live metal")
+    free = M.B(*F["FILTER"])
+    inside = [n for n in names if any(shared_slab(free, p) > 0.5 for p in SOL[n] if all(min(six(p)[k + 1], six(free)[k + 1]) - max(six(p)[k], six(free)[k]) > 0.02 for k in (0, 2, 4)))]
+    f = F["FILTER"]
+    check(not inside, f"the space kept for a mains filter board, x {f[0]} to {f[1]}, y {f[2]} to {f[3]}, z {f[4]} to {f[5]}, is free" + "".join("; " + n for n in inside))
+    if not BREAK:
+        v = M.B(*F["FILTER"][:2], F["FILTER"][2] - 6, *F["FILTER"][3:])
+        check(any(shared_slab(v, p) > 0.5 for n in ("cable_J14_J16", "cradle") for p in SOL[n]), "planted: 6 mm wider towards the board it is not")
+    leads()
 
     print("3. Grilles, screws and lifting")
     for side, vents in M.VENTS.items():

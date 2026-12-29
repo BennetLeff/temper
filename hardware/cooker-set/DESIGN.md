@@ -207,7 +207,7 @@ Ordered by how much a mistake would cost.
 6. **The coil's voltage inside its former and past its centre lead,** about 445 V peak to the turns it passes under, and up to about 850 V through its PTFE tube to leaked water.
 7. **C1:** glue at 260 C, 0.03 mm glass tolerance, spill past its lip into the space above the shield, and the wave spring 8.1 mm from the ferrite.
 8. **The pan at a 100 C setting.** The flat sensor reads low and late, so the pan is hotter than the display says; an empty one much hotter.
-9. **Buildability:** 958 filled vias, parts JLCPCB must buy in, tolerance stack from board to transistor clamp, printed walls 367 mm long.
+9. **Buildability:** 975 filled vias, parts JLCPCB must buy in, tolerance stack from board to transistor clamp, printed walls 367 mm long.
 10. **Cost:** boards, box, cooker and coil $3,656 to 6,546, mostly estimates, before shipping and with some boards unpriced (`bench-cooker/summary.txt`).
 
 `OPEN.md` is the one list of open decisions (D), reviewer questions (R), work (T, F) and measurements (H).

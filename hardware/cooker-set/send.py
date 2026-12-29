@@ -108,6 +108,7 @@ folder("2-printed-parts-mjf", "Ready to upload for a price; print one wall first
 
 - **The walls are long and may bow.** **Order `vane_sample` and `louvre_sample` alone first:** they are sprayed, and the first is blown through, before the front wall is ordered (`../../enclosure/README.md`, build order 1). Then `wall_front` alone, lay it on glass, and accept 1 mm. Glued into a ring with the base and deck screwed on, a small bow pulls straight.
 - **`drain_pipe_1` to `3` must hold water** (printed nylon can weep). We coat them inside and test each one full of water; no flaw may go through their 1.3 mm wall. The hole at the narrow end is 6 mm and must be open. They changed late on 2026-12-26. **All four walls, `baffle`, `coil_duct` and `rail_left_rear` changed on 2026-12-27, and `rear_dam` is new:** use only these files.
+- **All four walls and `cradle` changed again on 2026-12-29, and `prog_bar` is new.** New small features: eyes for cable ties on `wall_rear`, `wall_left` and `cradle`, slots 1.7 x 3.2 mm (a 1.2 mm feeler passes; no powder left in them); in `wall_front` two posts with 2.5 mm holes 0.9 mm from their inner face, and a pocket with a D-shaped hole 9.8 mm; in `wall_right` a 6.2 mm hole in a web 1.8 mm thick.
 - **`rail_*`: four pieces that meet in half-laps** with 0.1 mm to spare; keep the laps free of powder.
 - **Check on that first wall:** the slots are open (a 2.5 mm rod passes, a 3.5 mm one does not; between the vanes, turned 32 degrees, a 2.5 mm one passes too), no powder is left between vanes and dam, and the insert holes are 5.6 mm.
 - The checks for thin walls and gaps were general printing rules, not this shop's own.
@@ -123,6 +124,7 @@ folder("3-laminate-g10-g11", "Ready to ask for a price. Release the deck and sea
 | `former_g11.step` | 1; price for 2 as well | **G11, 10.0** |
 
 - Drawings are 1:1 in millimetres, seen from above. Layer CUT is cut; NOTE is not. In `deck.dxf` the POCKET layers are milled to the depth in their name and the TAP layers are blind holes; the STEP file governs.
+- `base` changed on 2026-12-29: one screw hole more, at the rear right. Do not use an older copy.
 - `jet_plate`: 133 holes of **2.2 mm**. They must be round and clean, or the coil runs hotter. **All of them changed on 2026-12-29;** older copies have 111 or 112 of 2.6 mm: do not use them.
 - `former_g11`: **a ring 1.5 mm thick between the spokes is new on 2026-12-29;** do not use a copy without it. It is flush with the spokes' tops: mill round it from both sides.
 - `deck` is 364.0 x 396.0 mm, smaller than the box: the printed rail covers its edge. **The pocket over the buttons is given by what is left under it: 5.75 mm, plus or minus 0.1,** not by its depth, because the sheet's own thickness varies more.

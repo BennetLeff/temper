@@ -221,13 +221,23 @@ def rail(P):
         if side == "rear":
             known.append(rect(D.INLET_YZ[0] - 26.35, D.INLET_YZ[1] - 14.8, D.INLET_YZ[0] + 26.35, D.INLET_YZ[1] + 14.8))      # its flange covers these
         if side == "right":
-            known.append(Point(D.JACK_XZ).buffer(7))
+            known += [Point(D.JACK_XZ).buffer(7), Point(D.PROG_XZ).buffer(D.PROG["recess"] + 0.1)]      # the programming socket's nut and cap fill its recess
         if side == "front":
-            known.append(Point(D.PROBE_YZ).buffer(5))
+            (sy, sz), (sw, sh) = D.SOUND_YZ, D.SOUND["open"]
+            known += [Point(D.PROBE_YZ).buffer(D.PROBE["bore"][1] + 0.1), rect(sy - sw / 2 - 0.3, sz - sh / 2 - 2.6, sy + sw / 2 + 0.3, sz + sh / 2 + 0.3)]      # the food probe's pocket, closed by its socket (below), and the sounder's louvres, closed behind by its face
         q = unary_union([section([P[n] for n in WALLS], e + k * d, axis) for d in (1.2, D.W - 1.2)]).buffer(0.12, join_style=2)      # the left wall has a recess for the heatsink on its inside
         odd = rect(lo + D.W + 1, 0.3, hi - D.W - 1, DZ - 0.3).difference(q).difference(unary_union(known))
         bad += [f"{side} at {p.centroid.x:.0f}, {p.centroid.y:.0f} up, {p.bounds[2] - p.bounds[0]:.1f} x {p.bounds[3] - p.bounds[1]:.1f}" for p in pieces(odd) if p.area > 0.3]
-    check(not bad, "no hole in the four walls but the grilles and what inlet, 15 V jack and probe jack cover" + some(bad))
+    check(not bad, "no hole in the four walls but the grilles and what inlet, 15 V jack, the two sockets and the sounder cover" + some(bad))
+    bad = []
+    pw, (b0, b1), seat = D.PROBE, D.PROBE["bore"], OUT[0] + D.PROBE["deep"]
+    q = section([P["wall_front"]], seat + pw["web"] / 2, "x")                       # the pocket's floor: whole but for the socket's own hole
+    gone = Point(D.PROBE_YZ).buffer(b1 + pw["wall"] - 0.4).difference(q.buffer(0.05)).difference(Point(D.PROBE_YZ).buffer(pw["hole"] / 2 + 0.1))
+    bad += [f"its floor, {gone.area:.1f} mm2"] if gone.area > 0.3 else []
+    low = lambda x: max(g.bounds[3] for g in pieces(section([P["wall_front"]], x, "x").intersection(rect(D.PROBE_YZ[0] - 0.5, D.PROBE_YZ[1] - 20, D.PROBE_YZ[0] + 0.5, D.PROBE_YZ[1]))))
+    a, b = low(OUT[0] + 0.5), low(seat - 0.5)
+    bad += [f"its floor falls inward, {a:.1f} at the face and {b:.1f} at the back"] if b < a + 0.5 else []
+    check(not bad, f"the food probe's pocket has a whole floor behind the socket's flange and falls {b - a:.1f} to the outside" + some(bad))
 
 
 def plate(P):
