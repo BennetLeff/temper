@@ -1,18 +1,22 @@
-What the two fans take from the 15 V adapter while they speed up. A plain sum; nothing is measured: python3 fan_peak.py > fan_peak.txt
+What the two fans take from the 15 V adapter while they speed up. A plain sum; nothing is measured.
 Everything but the fans 3.9 W; running at full speed 38 W. Adapter 60 W; it may switch off from 66 W on.
 
-rotor's J     fan draws at most    from rest, gentle climb     idle to full at once (START)
- kg m2          x its 1.2 A         peak W   to 95 % s           peak W   to 95 % s
-2e-05            1.5                   42       4.2                55        1.1
-2e-05            2.0                   42       4.2                72 *      0.8
-2e-05            3.0                   42       4.2                88 *      0.8
-4e-05            1.5                   52       4.2                55        2.1
-4e-05            2.0                   52       4.2                72 *      1.4
-4e-05            3.0                   52       4.2               106 *      1.0
-7e-05            1.5                   55       4.5                55        3.6
-7e-05            2.0                   66       4.2                72 *      2.4
-7e-05            3.0                   66       4.2               106 *      1.5
+rotor's J     fan draws at most    from rest, gentle climb     START from idle, gentle     START as it was, a jump
+ kg m2          x its 1.2 A         peak W   to 95 % s           peak W   to 95 % s          peak W   to 95 % s
+2e-05            1.5                   40        5.9             40        5.9             55        1.1
+2e-05            2.0                   40        5.9             40        5.9             72 *      0.8
+2e-05            3.0                   40        5.9             40        5.9             88 *      0.8
+4e-05            1.5                   46        5.9             46        5.9             55        2.1
+4e-05            2.0                   46        5.9             46        5.9             72 *      1.4
+4e-05            3.0                   46        5.9             46        5.9            106 *      1.0
+7e-05            1.5                   55        5.9             55        5.9             55        3.6
+7e-05            2.0                   56        5.9             56        5.9             72 *      2.4
+7e-05            3.0                   56        5.9             56        5.9            106 *      1.5
 
 * over 66 W: the adapter may switch off for a moment. The controller then restarts and the cook ends; nothing heats meanwhile.
-The step at START stays under 60 W only if a fan never draws over 1.7 x its 1.2 A (2.0 A). That is the fan's own affair: the program
-gives all the air at once as soon as anything heats. Measure one fan's current from 35 % to full (OPEN.md H16) before trusting it.
+A fan that never draws over 1.7 x its 1.2 A (2.0 A) stays under 60 W whatever it is told. Measure one from rest all the same (OPEN.md H16).
+
+What the later air costs: the fans taken as idling for 7.3 s after START (the climb and 1 s), and the coil at 28 A, the wall at 15 A from the first moment.
+Hottest copper, 40 C kitchen, K1 at 5 mohm: 94 C settled at full power; 91 after 33 s without the coil; 93 at the end of the 7.3 s;
+the most in the 5 min after: 94.2 C, against 94.2 with full air at once. Limit 105.
+Heatsink: 0.71 kg of aluminium. With no air at all its 88 W warm it by 1.0 K in that time.

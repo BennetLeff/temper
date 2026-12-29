@@ -245,15 +245,6 @@ static box_fans_t s_box_fans = {.speed = 1.0f, .order = BOX_FAN_MIN, .judged = B
 float thermal_box_fan_speed(void) { return s_box_fans.order; }   /* both: monitor task only */
 float thermal_box_fan_judged(void) { return s_box_fans.judged; }
 
-static bool box_fan_power(void) /* false: no power stage is bound, so none can heat */
-{
-#if CONFIG_TEMPER_POWER_HW_BINDING
-    return n21_hw_binding() != NULL;
-#else
-    return false;
-#endif
-}
-
 /* Coil and wall current for the fans: 0 with the gates off, NaN when heating and no half cycle has closed since the last tick. */
 static void box_fan_currents(float *tank_a, float *wall_a)
 {
@@ -372,8 +363,7 @@ void thermal_blower_tick(void)
     float tank_a, wall_a;
     box_fan_currents(&tank_a, &wall_a);
     (void)box_fans_step(&s_box_fans, tank_a, wall_a, sink_c, coil_c, COOK_COIL_TRIP_C, fault || s_air_warm, BLOWER_TICK_S);
-    /* No binding: nothing can heat. NaN: heating, or not known. */
-    (void)box_fans_order(&s_box_fans, !(tank_a == 0.0f && wall_a == 0.0f) && box_fan_power(), BLOWER_TICK_S);
+    (void)box_fans_order(&s_box_fans, BLOWER_TICK_S);
     s_blower.stall.min_rpm = box_fans_min_rpm(s_box_fans.judged);
 #endif
     blower_ctrl_finish(&s_blower, &cmd, ao.on, sink_c, coil_c, tach_ok, count, now_ms,

@@ -99,35 +99,35 @@ int main(void)
         assert(stuck ? lost_at > 0 && lost_at <= 11000 && stalled : !lost_at && !stalled);
         assert(u.judged == 1.0f);
     }
-    /* The climb from rest at power-up: from 0.35 to full in 4.4 s, never a step, never behind the speed the fans are judged by. */
+    /* The climb from rest at power-up: from 0.35 to full in 6.3 s, never a step, never behind the speed the fans are judged by. */
     {
         box_fans_t p;
         box_fans_init(&p);
         float was_o = 0.0f;
         int t = 0;
-        for (; !p.up; t++) {
+        for (; p.order < 1.0f; t++) {
             (void)box_fans_step(&p, 0, 0, 20, 20, COOK_COIL_TRIP_C, true, 0.1f); /* a fault asks for full: with nothing heating it can wait */
-            float o = box_fans_order(&p, false, 0.1f);
+            float o = box_fans_order(&p, 0.1f);
             if (t) assert(o * o - was_o * was_o < 2 * BOX_FAN_CLIMB * 0.1f * 1.1f);
             else assert(o < 0.38f);
             assert(o >= p.judged && o <= p.speed && box_fans_drive(o) >= box_fans_drive(0.35f));
             was_o = o;
         }
-        assert(t >= 40 && t <= 46 && p.order == 1.0f);
-        /* Over for good: after a slow idle START gets all the air at once. */
-        for (int k = 0; k < 400; k++) { (void)box_fans_step(&p, 0, 0, 40, 40, COOK_COIL_TRIP_C, false, 0.1f); (void)box_fans_order(&p, false, 0.1f); }
+        assert(t >= 58 && t <= 66 && p.order == 1.0f);
+        /* START after a slow idle: the same climb, for the adapter's sake (enclosure/fan_peak.txt). Down it follows at once. */
+        for (int k = 0; k < 400; k++) { (void)box_fans_step(&p, 0, 0, 40, 40, COOK_COIL_TRIP_C, false, 0.1f); (void)box_fans_order(&p, 0.1f); }
         assert(fabsf(p.order - BOX_FAN_MIN) < 1e-4f);
-        (void)box_fans_step(&p, 28, 0, 40, 40, COOK_COIL_TRIP_C, false, 0.1f);
-        assert(box_fans_order(&p, true, 0.1f) == 1.0f);
-        /* Power during the climb ends it at once. */
-        box_fans_init(&p);
-        (void)box_fans_step(&p, 0, 0, 20, 20, COOK_COIL_TRIP_C, false, 0.1f);
-        assert(box_fans_order(&p, false, 0.1f) < 0.4f);
-        (void)box_fans_step(&p, NAN, NAN, 20, 20, COOK_COIL_TRIP_C, false, 0.1f);
-        assert(box_fans_order(&p, true, 0.1f) == 1.0f && p.up);
+        was_o = p.order;
+        for (t = 0; p.order < 1.0f; t++) {
+            assert(box_fans_step(&p, t & 1 ? NAN : 28, 0, 40, 40, COOK_COIL_TRIP_C, false, 0.1f) == 1.0f);
+            float o = box_fans_order(&p, 0.1f);
+            assert(o * o - was_o * was_o < 2 * BOX_FAN_CLIMB * 0.1f * 1.1f && o > was_o && o >= p.judged);
+            was_o = o;
+        }
+        assert(t >= 58 && t <= 66);
         /* A bad time step neither stops the climb nor makes a step of it. */
         box_fans_init(&p);
-        float o1 = box_fans_order(&p, false, NAN), o2 = box_fans_order(&p, false, 100.0f);
+        float o1 = box_fans_order(&p, NAN), o2 = box_fans_order(&p, 100.0f);
         assert(o1 > 0.35f && o2 > o1 && o2 < 0.42f);
     }
     /* From power-up, both fans judged as main.c and thermal_io.c do it. The same fan told full speed at once, as before controller R2, beside it:
@@ -140,7 +140,7 @@ int main(void)
             box_fan_watch_t w = {0};
             float x = 0.0f, seen = 99.0f, lost = 99.0f;
             for (int k = 1; k <= 300; k++) {
-                float s = box_fans_step(&p, k > 60 ? 28 : 0, 0, 40, 40, COOK_COIL_TRIP_C, false, 0.1f), o = box_fans_order(&p, k > 60, 0.1f);
+                float s = box_fans_step(&p, k > 60 ? 28 : 0, 0, 40, 40, COOK_COIL_TRIP_C, false, 0.1f), o = box_fans_order(&p, 0.1f);
                 x += ((law ? o : s) * share - x) * 0.1f / 2.0f;     /* time constant 2 s; up to 3 s a sound one is seen by then */
                 if (k % 10 == 0) box_fan_note(&w, box_fans_rpm_ok(x * BOX_FAN_RPM, p.judged), k * 100);
                 bool turning = box_fan_turning(&w, k * 100);
@@ -153,6 +153,27 @@ int main(void)
             if (share < 0.75f) assert(lost < 13.0f);
             if (share > 0.95f) assert(seen < 4.9f && lost > 98.0f);
         }
+    /* The same at START after a long slow idle, the fan failing at that moment or before, for fans that follow in 0.3 to 3 s. */
+    for (int law = 0; law < 2; law++)
+        for (int lag = 0; lag < 4; lag++)
+            for (int i = 0; i <= 20; i++) {
+                static const float TAU[] = {0.3f, 1.0f, 2.0f, 3.0f};
+                static float bad_at[4][21];
+                const float share = (float)i / 20.0f;
+                box_fans_t p = {.speed = BOX_FAN_MIN, .order = BOX_FAN_MIN, .judged = BOX_FAN_MIN};
+                box_fan_watch_t w = {0};
+                float x = BOX_FAN_MIN, lost = 99.0f;
+                box_fan_note(&w, true, 1);
+                for (int k = 1; k <= 300; k++) {
+                    float s = box_fans_step(&p, 28, 0, 40, 40, COOK_COIL_TRIP_C, false, 0.1f), o = box_fans_order(&p, 0.1f);
+                    x += ((law ? o : s) * share - x) * 0.1f / TAU[lag];
+                    if (k % 10 == 0) box_fan_note(&w, box_fans_rpm_ok(x * BOX_FAN_RPM, p.judged), k * 100);
+                    if (!box_fan_turning(&w, k * 100) && lost > 98.0f) lost = (float)k / 10.0f;
+                }
+                if (!law) bad_at[lag][i] = lost;
+                else assert(lost <= bad_at[lag][i] && (share > 0.78f || lost < 14.0f) && (share < 0.95f || lost > 98.0f));
+                if (law && lag == 3 && (i == 0 || i == 10 || i == 14)) printf("fan at %.0f %% of its order from START on: lost after %.1f s, %.1f with the old jump\n", (double)(100 * share), (double)lost, (double)bad_at[lag][i]);
+            }
     /* Slowing down, the judged speed is never above the ordered one. */
     box_fans_t d = {.speed = 1.0f, .judged = 1.0f};
     for (int i = 0; i < 400; i++) {

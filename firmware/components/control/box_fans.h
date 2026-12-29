@@ -16,9 +16,9 @@
 #define BOX_FAN_MIN          0.35f     /* never slower while the cooker has power */
 #define BOX_FAN_AT_28A       1.0f      /* air.py's SPEED */
 #define BOX_FAN_WALL_FULL_A  15.0f     /* the wall limit counts as much as 28 A in the coil */
-#define BOX_FAN_FALL_PER_S   0.02f     /* it slows gently, and speeds up at once */
+#define BOX_FAN_FALL_PER_S   0.02f     /* it slows gently */
 #define BOX_FAN_SPIN_PER_S   0.08f     /* a fan is judged against a speed that climbs this fast, 35 % to full in 8 s. A guess: measure the fan (OPEN.md H4) */
-#define BOX_FAN_CLIMB        0.1f      /* the climb from rest at power-up: speed x its rise per second. From 0.35 to full in 4.4 s. This keeps the power the fans
+#define BOX_FAN_CLIMB        0.07f     /* every climb, from rest and at START: speed x its rise per second. From 0.35 to full in 6.3 s. This keeps the power the fans
                                         * need to speed up the same at every speed; the 15 V adapter gives 60 W (enclosure/fan_peak.txt) */
 #define BOX_FAN_STOPPED      0.8f      /* below this share of the ordered speed: no good reading. With both fans at 0.8 of any ordered speed in a 40 C kitchen the board stays just under 105 C (enclosure/board.txt) */
 #define BOX_FAN_LOST_MS      5500      /* no good reading for this long, for any reason: that fan counts as stopped */
@@ -30,7 +30,6 @@
 typedef struct {
     float speed;     /* 0.35..1, ordered */
     float order;     /* what the fans are told: box_fans_order() */
-    bool up;         /* the climb from rest is over */
     float judged;    /* what the fans can have reached by now: their readings are held against this */
 } box_fans_t;
 
@@ -48,10 +47,10 @@ void box_fans_init(box_fans_t *f);
 /* tank_a: coil current, A rms; wall_a: the power stage's share of the wall current. Both 0 when not heating, NaN when unknown.
  * The larger share of the two sets the speed: a pan can take the full wall current at a small coil current. Returns the speed to order. */
 float box_fans_step(box_fans_t *f, float tank_a, float wall_a, float sink_c, float coil_c, float coil_stop_c, bool fault, float dt_s);
-/* The speed to tell the fans, once after each step. They stand still at power-up (the EMC2301 starts at 0 %), and while nothing heats they
- * climb gently, whatever the step asks for. From the first power (`heating`: RUN_EN up, or not known), and once they are up,
- * they get what the step asks for at once. box_fans_t.judged does not wait for this climb: it is slower. */
-float box_fans_order(box_fans_t *f, bool heating, float dt_s);
+/* The speed to tell the fans, once after each step: up gently, down with the step. All the air at once can take more from the 15 V adapter
+ * than it gives, and then the controller restarts; the few seconds later warm the board by 3 K at most (enclosure/fan_peak.txt).
+ * box_fans_t.judged does not wait for this climb: it is slower. */
+float box_fans_order(box_fans_t *f, float dt_s);
 /* One tick of the fan service. *due: once every `period` ticks, also while `changed` writes the speed on each tick, so that a stopped
  * fan is seen while the speed climbs. Returns true when the fan chip is to be written now. */
 bool box_fans_service(uint32_t *ticks, uint32_t period, bool changed, bool *due);

@@ -22,15 +22,11 @@ float box_fans_step(box_fans_t *f, float tank_a, float wall_a, float sink_c, flo
     return f->speed;
 }
 
-float box_fans_order(box_fans_t *f, bool heating, float dt_s)
+float box_fans_order(box_fans_t *f, float dt_s)
 {
-    if (!f->up) {
-        float o = fmaxf(f->order, BOX_FAN_MIN);
-        o += BOX_FAN_CLIMB / o * (dt_s > 0.0f && dt_s < 5.0f ? dt_s : 0.1f);
-        f->up = heating || o >= f->speed;
-        f->order = o;
-    }
-    if (f->up) f->order = f->speed;
+    float o = fmaxf(f->order, BOX_FAN_MIN);
+    o += BOX_FAN_CLIMB / o * (dt_s > 0.0f && dt_s < 5.0f ? dt_s : 0.1f);
+    f->order = fminf(o, f->speed);
     return f->order;
 }
 
