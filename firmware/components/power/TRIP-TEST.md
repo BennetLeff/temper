@@ -75,11 +75,12 @@ If not, rent the probe. **Without the probe, ask for 200 A wherever this page sa
 
 ## One shot
 
-1. **Supply P on first,** 24 V present. Then power-cycle the controller: without P it sees a bus fault and stays latched. Then supply B on. When the bus meter is steady, write down supply and bus. **True bus = the monitor's reading x 1.02. It must be 0.89 to 0.93 of the supply.** Equal to the supply means the 1 kΩ or the 10 kΩ is missing: stop.
+1. **BENCH-S57's rule P: supply P and supply B at zero, then power-cycle the controller.** Wait for relay K2's click, **then raise P from zero to 150 V within 20 s.** `diag stage` must say `K2 closed`; if K2 let go first, P back to zero and wait for its next click.
+   Never the other way round: the controller closes K2 by itself, and with P already up that puts the whole surge on K2's contact. Then supply B on. When the bus meter is steady, write down supply and bus. **True bus = the monitor's reading x 1.02. It must be 0.89 to 0.93 of the supply.** Equal to the supply means the 1 kΩ or the 10 kΩ is missing: stop.
    The monitor must never read over 98 V.
 2. BENCH-S57's start sequence, ending in `bench start 200 CONFIRM`. **After a trip the console says `refused` and the fault is `hardware`. That is the expected answer: the shot was fired. Do not repeat the command.**
 3. Supply B off. Save the scope's samples. Write down: bus voltage, which trip was active, which way the current went, highest current, time from the trip's highest allowed level to the gate falling, highest transistor voltage.
-4. Supply P off as well, both unplugged, bus under 5 V. No transistor shorted: over 1 kΩ, meter + on the first point of each pair (C6.1 to Q2.3 and Q5.3; Q2.3 and Q5.3 to Q3.3). **At C6.1 use the bus lead's soldered tail, not the bus monitor's socket:** that has 100 kΩ in it and would hide a short. Then the next shot.
+4. Supply P off as well and turned to zero, both unplugged, bus under 5 V. No transistor shorted: over 1 kΩ, meter + on the first point of each pair (C6.1 to Q2.3 and Q5.3; Q2.3 and Q5.3 to Q3.3). **At C6.1 use the bus lead's soldered tail, not the bus monitor's socket:** that has 100 kΩ in it and would hide a short. Then the next shot.
 
 The outputs are released at a random point of the 50 kHz cycle. So the first pulse may be cut short, the trip may come in the second, and the direction varies from shot to shot.
 **The gate and the voltage kick can be judged only on the low transistor that was carrying the current:** Q6 when the current flows from sw_a to sw_b, Q3 the other way. The other one shows a gate already off and a diode's drop; count that shot for its current only.

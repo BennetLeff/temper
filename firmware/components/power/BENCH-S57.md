@@ -205,28 +205,35 @@ latches a `CT_MON` fault, and `diag power` calls the wall current `unplugged or 
 Join the boards through the breakout, and plug the J14 to J16 cable in: `diag power` must now say wall current `ok`, below 0.3 A. Supply B stays disconnected, with 10 kΩ across the bus. **PERMIT stays low.**
 
 **Relay K2 in C to F.** The 24 V reaches the board only through K2, which the controller closes. The `inhibited` and `bench` images do so without mains: 3.3 s after they start, once all sensors read well; if no 24 V follows within
-30 s, K2 opens and they try again 10 s later. `diag stage` says where they are. The gates stay off either way. **Turn supply P to zero before K2 closes again, every time:** at 150 V its output capacitors would go into PS2 without R153, the resistor that limits
-the surge, because the test lead comes in after it. So: P at zero, wait for K2's click, then raise P to 150 V within 20 s; if K2 has let go meanwhile, P back to zero and wait for the next click. To open K2 for a test, hold the controller in reset, then take P to zero before letting go.
-Once `diag stage` says `K2 closed` it stays closed until the controller restarts. A session is refused until K2 is proven and 0.2 s have passed since BUS_FAULT went low.
+30 s, K2 opens and they try again 10 s later. `diag stage` says where they are. The gates stay off either way.
+
+**Rule P, here and in TRIP-TEST: supply P goes up from zero, by hand, with K2 closed. Never close K2, or the switch in P's lead, onto a P that is up.** At 150 V its output capacitors would go into PS2 without R153, the resistor that limits
+the surge, because the test lead comes in after it. **Every start and restart of the controller opens K2 and closes it again by itself, 3.3 s later at the earliest.** So, each time:
+
+1. P at zero. **Only then** start or restart the controller, or close the switch in P's lead.
+2. Wait for K2's click. Then raise P to 150 V **within 20 s.** (The firmware allows 30 s from the click, `RELAY24_BENCH_RISE_US`; PS2 needs about 1.5 s of them to start, and the proof 0.25 s.)
+3. If K2 has let go meanwhile: P back to zero, and wait for the next click.
+4. `diag stage` must say `K2 closed`. It then stays closed until the controller restarts, also while P is off. A session is refused until then, and for 0.2 s after BUS_FAULT went low.
+
+To open K2 for a test, hold the controller in reset, then take P to zero before letting go. If the controller ever restarts by itself with P up, open the switch in P's lead at once.
 
 1. **Current direction, before supply P is on.** Controller on, so the comparator has its 3.3 V. Supply C at 5 A into Q2.3 (+) and out of C208.1 (−), **not J2, which is behind the capacitors on s59**. C208's place is empty: solder a lead into its hole nearer T1 from the top, and remove it afterwards.
    Scope TP22 (current signal) and TP21 to TP40, single shot. At the moment the current starts, TP22 must step **up** by about 75 mV and TP21 be high
    during that step. Judge by TP22: at zero current TP21 may rest at either level. If TP22 steps down, T1 is
    reversed: stop. The fix is to remove R72 on the controller and set `ct_zc_inverted` to 1; the reviewer decides. Otherwise set it to 0. Left wrong, the first
    powered cycle trips the latch and nothing says why. Remove supply C.
-2. Connect the PS2 test lead to J19 and J1.2. **Supply P stays at zero until K2 has closed, every time:** J19 comes after R153, so nothing would limit the
-   surge into PS2 through K2's contact. The controller closes K2 by the J14 to J16 cable once its own checks pass. If the image in use leaves it open, take that cable off and put 12 V, limited to 0.05 A, on J16.3 (+) and J16.4.
-   K2 closed: raise supply P to 150 V. Open K2 once: the 24 V must go. **Then P back to zero before K2 closes again.** If PS2 will not start against the 0.3 A limit,
+2. Connect the PS2 test lead to J19 and J1.2. Raise supply P to 150 V by rule P: J19 comes after R153, so nothing limits the surge into PS2 but that. Then open K2 once, by holding the
+   controller in reset: the 24 V must go. **P back to zero before you let go of it.** If PS2 will not start against the 0.3 A limit,
    stop and find out why; do not raise the limit past 0.5 A.
 3. The bus must read under 1 V. Anything more means something is feeding it: switch off.
 4. Check 24 V, the +15 V and −2 V supplies of all three gate domains, the 5 V rail and the 2.5 V reference.
 5. All four gates must sit at about −2 V from their sources, with both disable lines high.
-6. `diag power` must show fresh status, BUS_FAULT 0, rail_ok 1, and CT_MON near 1650 mV with no fault after a restart.
+6. `diag power` must show fresh status, BUS_FAULT 0, rail_ok 1, and CT_MON near 1650 mV with no fault after a restart (rule P: P at zero first).
    Each printed CT_MON value is the most extreme sample of its frame, so take the middle of ten readings as its zero setting.
 
 ## D. Trips and bus calibration
 
-INHIBITED build, so PERMIT stays low throughout. Restart the controller after every firmware fault.
+INHIBITED build, so PERMIT stays low throughout. Restart the controller after every firmware fault, **with P at zero first (rule P).**
 
 1. **Bus voltage and over-voltage.** Remove the 10 kΩ resistor. Supply B on the C6 tails, 50 mA limit. **Never above 295 V.**
    - At 0, 50, 100, 170 and 200 V record the meter, and the raw VBUS millivolts from `diag power`.
@@ -238,7 +245,7 @@ INHIBITED build, so PERMIT stays low throughout. Restart the controller after ev
      Round up. Above 20,835 µV, or 20,835 ÷ gain when the gain is over 1: stop, the bus reading is not good enough.
    - Raise slowly from 200 V, repeating `diag power`. `bus over-range` must latch between 217 and 245 V. Keep raising:
      BUS_FAULT at 271.9 to 288.3 V. If it has not tripped at 295 V, stop.
-   - Switch off, wait 60 s, confirm under 5 V with a meter. The firmware fault must still be there until the controller restarts.
+   - Switch off, wait 60 s, confirm under 5 V with a meter. The firmware fault must still be there until the controller restarts (rule P).
      Refit the 10 kΩ resistor and unplug supply B.
 2. **Tank-current trip.** Coil unplugged. Drive R39.1 against R39.2 from the floating source at 40 kHz through a capacitor of 10 µF
    or more, so no DC reaches T1. Raise in steps, in bursts under 2 s because R39 is a small part, and
@@ -248,14 +255,14 @@ INHIBITED build, so PERMIT stays low throughout. Restart the controller after ev
 3. **Over-current comparator.** Record TP5 to TP27 at rest. Connect the TP5 resistor at its maximum and lower it until BUS_FAULT
    rises, at about 82 kΩ. Record TP5 again. The fall, rest minus trip, must be between the two limits above. Disconnect it.
 4. **R5 itself.** Supply P off: pass 10.0 A from Q3.3 to C6.3 and read 10.0 mV ± 0.3 mV from TP27 to R33.2.
-   Supply P on, same current: TP5 must sit 5.7 mV ± 0.3 mV below its rest value. Remove supply C.
+   Supply P up again from zero (rule P), same current: TP5 must sit 5.7 mV ± 0.3 mV below its rest value. Remove supply C.
 
 **What D does not prove:** the response to a real 70 to 115 A current, including layout pickup, and T1's ratio. T1 is
 checked in F. The full-current test is [TRIP-TEST.md](TRIP-TEST.md), after F2; no mains image is built without it.
 
 ## E. Gates switching, bus still dead
 
-10 kΩ across the bus, supply B unplugged, coil unplugged, BENCH build with the settings above, controller freshly started.
+10 kΩ across the bus, supply B unplugged, coil unplugged, BENCH build with the settings above, controller freshly started by rule P.
 
 **Fit the stand-in for the current signal, and open J4.13 on the breakout.** The controller checks the tank current's direction in every
 cycle. With a dead bus there is no current, so without the stand-in it trips in the first cycle (from the netlist: U42 to U44, into the latch).
@@ -269,7 +276,7 @@ Session 0 is without it: the start must trip, and `diag power` should name the d
 3. Only if it shows `latch_ok 0`: `bench reset CONFIRM`. (A reset is refused when the latch is already good.)
 4. `bench start 200 CONFIRM` or `bench start 2000 CONFIRM`.
 
-Any trip also puts the controller in a fault state: power-cycle it before the next session.
+Any trip also puts the controller in a fault state: power-cycle it before the next session, **P at zero first (rule P).**
 
 1. **Pads only.** `bench qualify` drives the pads for a few milliseconds with PERMIT low, so set the scope to single-shot. 20.00 µs
    period, both legs complementary, at least 200 ns between any two edges of a pair. All four gates stay at −2 V.
@@ -277,7 +284,7 @@ Any trip also puts the controller in a fault state: power-cycle it before the ne
    pairs R10.1 / R12.1 and R18.1 / R20.1: driver dead time 340 to 600 ns on every edge, including the first and last. Then the
    gates themselves, at the transistor leads: no moment with both gates of a leg above 2 V.
 3. **Stops.** One 2000 ms session each, using the wired-out switches: open J4.10; `bench stop`; reset the controller over
-   USB; open the left fan's speed output (acts at once in a bench session); open the right fan's (the firmware waits 5 s, longer than a session: hold each open before the start instead, which must be refused); open supply P's switch. Each must drop PERMIT and all four gates. Record the delays. If a session
+   USB, **and open the switch in P's lead within 3 s, before K2 closes again**; open the left fan's speed output (acts at once in a bench session); open the right fan's (the firmware waits 5 s, longer than a session: hold each open before the start instead, which must be refused); open supply P's switch, then turn P to zero before closing it. Each must drop PERMIT and all four gates. Record the delays. If a session
    ends on its own time limit first, the case did not pass: write down that it takes longer than the session.
 4. **Trip delay.** During a session switch in the 47 kΩ from TP5 to TP27 (about 89 mV, past every limit). Scope TP5,
    BUS_FAULT, TP18 and a gate. This is the hardware path alone; the firmware does not see that signal. Then the same with one 100 ms
@@ -288,7 +295,7 @@ Any trip also puts the controller in a fault state: power-cycle it before the ne
 ## F. First power, 50 V
 
 Power everything off. **Remove the stand-in and close J4.13. Remove the R39 source, the TP5 resistor and its switch, and the 10 kΩ resistor.** Coil and a nominal pan
-in place, supply B at 50 V and 0.5 A. Same session sequence as E.
+in place, supply B at 50 V and 0.5 A. Start again by rule P. Same session sequence as E.
 
 **The coil, its leads and terminals are HOT, and resonance can put several hundred volts on them** even though supply B is
 limited to 0.5 A. Supply B off and the bus under 5 V before changing a pan or touching the coil.
@@ -316,7 +323,7 @@ Mains work continues in [MAINS-S57.md](MAINS-S57.md), and only after the qualifi
 
 Before mains: remove the bus tails and **every other test lead, HOT and SELV**, through the base windows, and inspect those joints. Only the
 bus monitor pair stays. A SELV pair left on is dangerous too: TP18 touching its return stops leg B from being disabled, and TP20 touching its return
-hides every bus fault from the controller. Remove the C208 lead too. Remove the PS2 lead last: with it still on and the board powered as in C, TP18, probed through its window,
+hides every bus fault from the controller. Remove the C208 lead too. Remove the PS2 lead last: with it still on and the board powered as in C (rule P), TP18, probed through its window,
 must be high with PERMIT low; with supply P then off, `diag power` must show BUS_FAULT high. Then
 fit J1's cord, the three thermostat plugs (J3, J18, J19), F4's 315 mA fuse and the F1 fuse chosen for the bench, and repeat A2 and the insulation test. The live lead goes **through T2** before J1.1; the neutral does not.
 

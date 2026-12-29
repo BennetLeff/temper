@@ -134,6 +134,9 @@ A reset never starts PWM. Each start needs a fresh explicit request.
 | `bench start 200 CONFIRM` or `bench start 2000 CONFIRM` | Request a bounded session in milliseconds including the gate-rise check |
 | `bench stop` | Remove permission and cancel the session |
 
+With the power board joined, every start of the controller, in the INHIBITED image too, closes relay K2 by itself after 3.3 s. Bring the 24 V supply's
+input up only after that click: [BENCH-S57.md](BENCH-S57.md), "Rule P".
+
 A stop, expiry or failed control request clears qualification. The independent
 cutoff runs on the ESP timer task. It shares the MCU and requires measured
 latency and fault-injection tests. It cannot replace a hardware cutoff.

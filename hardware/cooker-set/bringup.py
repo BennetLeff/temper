@@ -49,6 +49,7 @@ COOK_BY = {
 EXTRA = {"f_max_hz": "F1, bench image only: start frequency if the resonance map asks for another than 50000, Hz"}
 RELEASE = """Once for each new controller, or after its memory was erased: the panel says STAGE NOT RELEASED (`diag stage` says it too) and relay
 K2 keeps the 24 V away. After BENCH-S57 part A has passed, type `diag stage repaired` on the USB console, then switch off and on.
+On the bench, supply P stands at zero whenever the controller starts, now included: relay K2 closes by itself (BENCH-S57, rule P).
 POWER STAGE FAILED is another matter: the stage was found stuck on. Repair it first."""
 WALL_DRIFT_MAX = 1.010      # of the firmware's 2 %; the rest is for other pans' waveforms and the transformer (tank/wall_wave.txt part 4)
 COOK_EXTRA = {
