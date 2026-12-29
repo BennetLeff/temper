@@ -349,7 +349,7 @@ WRONG(sm_stop, fan_set_speed(FAN_SPEED_MAX))
 WRONG(hot_reset, B.sink = 54; B.coil = 69; B.air = 51; B.pan = 139)
 enum { FULL = 100, REST = 35 };
 static const struct fan_row { const char *is; void (*wrong)(void); int before, after; } ROW[] = { /* the settled speed, %; after: a cook, STOP, the latch clear.
-    * There nothing has changed but the pan's share and the row of power that flows; with the latch up it is full speed whatever the reason */
+    * There nothing has changed but the pan's share, a stopped fan (the other then has to do for both) and the row of power that flows; with the latch up it is full speed whatever the reason */
     {"nothing (control)", nothing, REST, REST},
     {"expander silent", exp_silent, FULL, FULL},
     {"heatsink comparator", sink_trip, FULL, FULL},
@@ -357,7 +357,7 @@ static const struct fan_row { const char *is; void (*wrong)(void); int before, a
     {"pan sensor's comparator", pan_trip, FULL, REST},
     {"3.3 V out of its window", rail_out, FULL, REST},
     {"supervisor / watchdog out", watchdog_out, FULL, REST},
-    {"left fan's supply PS3 out", ps3_out, FULL, REST},
+    {"left fan's supply PS3 out", ps3_out, FULL, FULL},
     {"heatsink bead open", sink_open, FULL, FULL},
     {"coil bead open", coil_open, FULL, FULL},
     {"heatsink too cold to read", sink_cold, FULL, FULL},
@@ -373,15 +373,15 @@ static const struct fan_row { const char *is; void (*wrong)(void); int before, a
     {"board air 70 C", air_70, FULL, FULL},
     {"U15 gone", u15_gone, FULL, REST},
     {"15 V adapter gives 12 V", v15_12, FULL, REST},
-    {"15 V adapter gone", v15_none, FULL, REST},
+    {"15 V adapter gone", v15_none, FULL, FULL},
     {"rim bead J12 not plugged in", rim_missing, FULL, REST},
     {"no pan reading, rim cool", pan_none, FULL, REST},
     {"no pan reading, no rim reading", pan_rim_none, FULL, 67},
     {"pan 250 C", pan_250, 67, 67},
     {"glass over 250 C, pan taken off", glass_hot, 67, 67},
-    {"left fan stopped", left_stops, FULL, REST},
-    {"right fan stopped", right_stops, FULL, REST},
-    {"fan chip silent", chip_silent, FULL, REST},
+    {"left fan stopped", left_stops, FULL, FULL},
+    {"right fan stopped", right_stops, FULL, FULL},
+    {"fan chip silent", chip_silent, FULL, FULL},
     {"power flows with the gates off", still_flows, FULL, FULL},
     {"power stage: any latched fault", stage_fault, FULL, REST},
     {"power service tripped", service_trip, FULL, REST},
@@ -402,7 +402,7 @@ _Static_assert(N21_FAULT_K1_OPEN == 15, "a new fault of the power stage: see the
 
 static enum { STORY, BEFORE, BEFORE_LATE, AFTER } mode;
 static void (*wrong)(void), (*right)(void);
-static double end_s, right_s = 2;
+static double end_s, right_s = 2, look_s = 90; /* look_s: when BEFORE is read */
 static void told(void)                                         /* one run of the table */
 {
     const double t = (double)B.us * 1e-6;
@@ -427,7 +427,7 @@ static int run(int m, void (*w)(void), void (*r)(void))
     assert(p >= 0);
     if (p == 0) {
         mode = m; wrong = w; right = r;
-        end_s = m == BEFORE ? 90 : m == BEFORE_LATE ? 110 : 240;
+        end_s = m == BEFORE ? look_s : m == BEFORE_LATE ? 110 : 240;
         B.sink = 45; B.coil = 60; B.pan = 90; B.rim = 3300; B.own_pan = true;
         if (m == BEFORE) wrong();
         init_peripherals();
@@ -465,6 +465,13 @@ static void table(bool only_print)
         bad += !ok;
     }
     if (only_print) return;
+    /* Soon, too: what is wrong from power-up on is at full speed 20 s after it. The three times in latch_counts() may be 10 s at most. */
+    look_s = 20;
+    for (unsigned k = 0; k < ROWS; k++) {
+        const int a = ROW[k].before == FULL ? run(BEFORE, ROW[k].wrong, NULL) : FULL;
+        if (a != FULL) { bad++; printf("%-40s %4d %% 20 s after power-up   WRONG\n", ROW[k].is, a); }
+    }
+    look_s = 90;
     /* All 16 pins of the expander the other way round: what is not in this list must give full speed. */
     const unsigned quiet = 1u << CTRL_EXP_CM_HA_OK_RB | 1u << CTRL_EXP_CM_LA_OK_RB | 1u << CTRL_EXP_SOUNDER | 1u << 4 | 1u << CTRL_EXP_RTD_FOOD_DRDY_N | 1u << CTRL_EXP_RTD_FOOD_CS_N
                          | 1u << CTRL_EXP_RTD_DRDY | 1u << CTRL_EXP_LATCHED_FAULT_RB | 1u << CTRL_EXP_FAN_OFF | 1u << CTRL_EXP_BAY_FAN_ALERT_N;

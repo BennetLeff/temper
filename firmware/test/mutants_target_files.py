@@ -36,7 +36,11 @@ MUTANTS = [
     ("latch_at_power_up_is_a_trip", TIO, "(in.latched_fault && counts)", "in.latched_fault"),
     ("latch_never_counts", TIO, "(in.latched_fault && counts)", "false"),
     ("later_latch_is_no_trip", TIO, "counts |= cleared || platform", "counts |= platform"),
-    ("power_flows_and_fans_do_not_care", TIO, "other || power_stage_still_on() ||", "other ||"),
+    ("power_flows_and_fans_do_not_care", TIO, "alone || power_stage_still_on() ||", "alone ||"),
+    ("a_stopped_fan_alone_does_not_care", TIO, "other || alone || power", "other || power"),
+    ("readings_judged_late", TIO, "{2000u, 6000u, 10000u}", "{60000u, 6000u, 10000u}"),
+    ("start_refusals_judged_late", TIO, "{2000u, 6000u, 10000u}", "{2000u, 60000u, 10000u}"),
+    ("stage_judged_late", TIO, "{2000u, 6000u, 10000u}", "{2000u, 6000u, 60000u}"),
     ("sm_stop_not_heard", TIO, "cleared || platform_fan_full_speed_requested() ||", "cleared ||"),
     ("service_trip_not_heard", TIO, "platform_fan_full_speed_requested() || power_stage_tripped()", "platform_fan_full_speed_requested()"),
     ("start_refusals_not_heard", TIO, "{readings, thermal_blower_start_permitted() && ", "{readings, "),
@@ -160,7 +164,7 @@ def main() -> int:
             print(f"{status:9s} {name:34s} {why[:120]}", flush=True)
             return status == "KILLED"
 
-        with ThreadPoolExecutor(4) as pool:
+        with ThreadPoolExecutor(3) as pool:
             ok = list(pool.map(one, [m for m in MUTANTS if k in m[0]]))
     print(f"{sum(ok)}/{len(ok)} mutants killed")
     return 0 if all(ok) else 1

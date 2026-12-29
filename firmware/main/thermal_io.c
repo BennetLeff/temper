@@ -393,7 +393,9 @@ void thermal_blower_tick(void)
     float tank_a, wall_a;
     box_fan_currents(&tank_a, &wall_a);
     const bool counts = latch_counts(exp_ok && !in.latched_fault, !other && isfinite(sink_c) && isfinite(coil_c) && !s_rim_sensor_fault, now_ms);
-    const bool trip = other || power_stage_still_on() || (in.latched_fault && counts);
+    /* A stopped fan: all the air of the other, in standby after a cook too (6 s after power-up for the first good reading). */
+    const bool alone = now_ms > 6000u && !both_fans(box_fan_turning);
+    const bool trip = other || alone || power_stage_still_on() || (in.latched_fault && counts);
     box_fans_pan(&s_box_fans, read_pan_temperature(), s_rim_glass_c);
     (void)box_fans_step(&s_box_fans, tank_a, wall_a, sink_c, coil_c, COOK_COIL_TRIP_C, trip || s_air_warm, BLOWER_TICK_S);
     (void)box_fans_order(&s_box_fans, BLOWER_TICK_S);
