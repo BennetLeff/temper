@@ -865,4 +865,10 @@ const cook_memory_t *cook_memory_store(void)
 static const char *s_food_fault;
 void mock_sm_set_food_fault(const char *w) { s_food_fault = w; }
 const char *food_probe_fault(void) { return s_food_fault; }
+/* The board's own hold on the wall current (pan_io.c on the target). */
+static bool s_wall_fitted;
+float mock_sm_wall_a = NAN;
+void mock_sm_set_wall_fitted(bool on) { s_wall_fitted = on; }
+bool wall_limit_fitted(void) { return s_wall_fitted; }
+void wall_limit_set(float a) { mock_sm_wall_a = a; }
 bool read_food_probe(float *t_c) { *t_c = s_food_c; return s_food_ok; }

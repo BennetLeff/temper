@@ -12,7 +12,7 @@
 typedef enum { COOK_END_STOP = 0, COOK_END_KEEP_WARM, COOK_END_CONTINUE, COOK_END_REPEAT,
                COOK_END_M1, COOK_END_M2, COOK_END_M3, COOK_END_M4, COOK_END_M5, COOK_END_COUNT } cook_end_t;
 typedef enum { COOK_FIELD_TEMP = 0, COOK_FIELD_TIMER, COOK_FIELD_END, COOK_FIELD_SPEED, COOK_FIELD_PROBE,
-               COOK_FIELD_MEMORY, COOK_FIELD_UNIT, COOK_FIELD_COUNT } cook_field_t;
+               COOK_FIELD_MEMORY, COOK_FIELD_UNIT, COOK_FIELD_WALL, COOK_FIELD_COUNT } cook_field_t;
 
 #define COOK_TIMER_MAX_MIN  (72u * 60u)
 #define COOK_KEEP_WARM_C    65.0f   /* keep warm never raises the target */
@@ -43,6 +43,11 @@ typedef struct {
 
 #define COOK_PREF_F      1u /* Fahrenheit on the panel. Every sum stays in whole degrees C: one knob step is 1 C, 2 F or so */
 #define COOK_PREF_LOCKED 2u /* cook_notes.h */
+/* The most the cooker takes from the wall, for a circuit it shares: 0: 15 A, all this program ever takes; 1: 12, 2: 10, 3: 8 A. */
+#define COOK_PREF_WALL_POS 2u
+#define COOK_PREF_WALL     (3u << COOK_PREF_WALL_POS)
+unsigned cook_wall_a(uint32_t prefs);
+float cook_wall_w(uint32_t prefs); /* about that in the pan, for the loop's sums; INFINITY: not limited */
 
 typedef struct {
     cook_field_t field;
@@ -55,6 +60,7 @@ typedef struct {
     uint32_t press_ms;
     uint32_t prefs;                /* COOK_PREF_*, as in the memory */
     cook_settings_t found;         /* what the slot holds, when full */
+    bool wall;                     /* the board measures its wall current, so a limit can be held */
     const uint32_t *steps;         /* the slots' words, for THEN M1 to M5; NULL: not offered */
 } cook_menu_t;
 

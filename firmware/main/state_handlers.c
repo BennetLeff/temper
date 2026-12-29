@@ -529,6 +529,9 @@ static bool cook_controls(void) {
     cook_settings_t s = was;
     cook_menu_memory(&c->menu, c->current_state == STATE_IDLE ? memory_by_hand() : NULL); /* a save writes flash */
     cook_menu_steps(&c->menu, s_slots);
+#ifdef TEMPER_PAN_CONTROL_C1
+    c->menu.wall = wall_limit_fitted() || (c->menu.prefs & COOK_PREF_WALL) != 0u;
+#endif
     const bool up = button_is_pressed(BUTTON_TEMP_UP), down = button_is_pressed(BUTTON_TEMP_DOWN);
     if (!cook_menu_step(&c->menu, &s, MIN_TEMP, c->keep_warm ? COOK_KEEP_WARM_C : COOK_MAX_TARGET_C, get_time_ms(),
                         button_is_pressed(BUTTON_BACK), up, down)) {
@@ -725,6 +728,10 @@ static void cook_begin(void) {
     arrival_init(&s_arrival);
     s_step_wait = s_step_ask = false;
     s_steps_timed_ms = 0u;
+#ifdef TEMPER_PAN_CONTROL_C1
+    wall_limit_set((float)cook_wall_a(c->menu.prefs)); /* for the whole cook: it can be set in READY only */
+    pan_control_set_wall_w(cook_wall_w(c->menu.prefs));
+#endif
     alone_init(&s_alone, get_time_ms(), panel_touches());
     s_cut[0] = '\0';
 }
@@ -1158,7 +1165,10 @@ void state_preheat_update(void) {
     }
 
     /* Update display */
-    cook_screen(sm_get_context()->use_probe ? "FOOD, PREHEATING" : "PREHEATING");
+    char wall[24];
+    snprintf(wall, sizeof wall, "WALL LIMIT %u A", cook_wall_a(sm_get_context()->menu.prefs));
+    const bool limited = (sm_get_context()->menu.prefs & COOK_PREF_WALL) != 0u; /* why it takes longer, in turn with the rest */
+    cook_screen(limited && get_time_ms() / 2000u % 2u ? wall : sm_get_context()->use_probe ? "FOOD, PREHEATING" : "PREHEATING");
     cook_reading(current_temp);
 
     /* Feed watchdog */

@@ -86,6 +86,12 @@ typedef struct {
     bool paused;     /* the power stage has switched itself off to wait for the mains (n21_binding.h "Line pause") */
 } pan_stage_power_t;
 bool read_stage_power(pan_stage_power_t *out);
+/** The person's limit of the wall current (cook_menu.h), as the board holds it: the lower of this and its own. */
+void wall_limit_set(float a);
+/** The board measures its wall current. */
+bool wall_limit_fitted(void);
+/** About the same in the pan, for the loop's own sums: it must not wind up on power it does not get. It only lowers. */
+void pan_control_set_wall_w(float w);
 
 typedef enum {
     PAN_CONTROL_HOLD = 0,       /**< between control periods: command held   */

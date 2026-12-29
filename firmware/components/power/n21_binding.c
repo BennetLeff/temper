@@ -383,7 +383,7 @@ static void half_closed(n21_binding_t *b, const n21_half_result_t *r)
     /* In a sag: no more than what stays under the trips when the line jumps back. Never under the loop's own least ceiling,
      * which it would take for a broken half. */
     lim.ceiling_a = fmaxf(n21_line_limit(ceiling, b->cfg.tank_rms_trip_a, share), fminf(ceiling, TANK_CEILING_MIN_A));
-    lim.inlet_max_a = n21_line_limit(b->cfg.inlet_target_a, bridge_inlet_trip_a(b->cfg.inlet_target_a), share);
+    lim.inlet_max_a = fminf(n21_line_limit(b->cfg.inlet_target_a, bridge_inlet_trip_a(b->cfg.inlet_target_a), share), b->wall_cap_a);
     tank_freq_reason_t why = tank_freq_step(&b->tf, &b->cfg.freq, &lim, &o);
     if (why == TF_FAULT_OVERRUN)
         latch(b, N21_FAULT_TANK_RMS); /* no-pan clamp (or ceiling) not held: latch */
@@ -895,6 +895,7 @@ n21_init_t n21_binding_init(n21_binding_t *b, const n21_config_t *c, const n21_h
     b->init_us = ops->now_us(ops->ctx);
     b->aux_now_a = c->limits.aux_max_a; /* worst case until the blower schedule reports */
     b->tm.aux_a = b->aux_now_a;
+    b->wall_cap_a = INFINITY;
     b->tm.wall_a = NAN;
     b->tm.wall_raw_a = NAN;
     line_zc_init(&b->zc, &c->line_zc);
@@ -963,6 +964,13 @@ bool n21_set_thermal_tank_limit(n21_binding_t *b, bool limited, float a)
     b->thermal_limit_a = limited ? a : 0.0f;
     unlock(b);
     return true;
+}
+
+void n21_set_wall_cap(n21_binding_t *b, float a)
+{
+    lock(b);
+    b->wall_cap_a = a >= N21_WALL_CAP_MIN_A ? a : N21_WALL_CAP_MIN_A; /* a NAN too */
+    unlock(b);
 }
 
 bool n21_set_aux_allowance(n21_binding_t *b, float a)

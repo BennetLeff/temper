@@ -134,13 +134,15 @@ bool cook_menu_step(cook_menu_t *m, cook_settings_t *s, float min_c, float max_c
     }
     if (press || up || down) {
         if (!m->showing) m->field = COOK_FIELD_TEMP;
-        else if (press) m->field = (cook_field_t)((m->field + 1) % (m->mem != NULL ? COOK_FIELD_COUNT : COOK_FIELD_MEMORY));
+        else if (press) m->field = (cook_field_t)((m->field + 1) % (m->mem == NULL ? COOK_FIELD_MEMORY : m->wall ? COOK_FIELD_COUNT : COOK_FIELD_WALL));
         m->showing = true;
         m->touched_ms = now_ms;
     }
     if (press || up == down) return false;
-    if (m->field == COOK_FIELD_UNIT) { /* up F, down C */
-        const uint32_t p = up ? m->prefs | COOK_PREF_F : m->prefs & ~COOK_PREF_F;
+    if (m->field == COOK_FIELD_UNIT || m->field == COOK_FIELD_WALL) { /* up F, down C; up more current, down less */
+        const uint32_t at = m->prefs & COOK_PREF_WALL, one = 1u << COOK_PREF_WALL_POS;
+        const uint32_t p = m->field == COOK_FIELD_UNIT ? (up ? m->prefs | COOK_PREF_F : m->prefs & ~COOK_PREF_F)
+                         : up ? m->prefs - (at > 0u ? one : 0u) : m->prefs + (at < COOK_PREF_WALL ? one : 0u);
         if (p != m->prefs) m->mem->prefs_save(p);
         m->prefs = p;
         return false;
@@ -206,6 +208,9 @@ void cook_menu_text(const cook_menu_t *m, const cook_settings_t *s, char *out, s
     case COOK_FIELD_UNIT:
         (void)snprintf(out, n, "SHOW DEGREES %c", f ? 'F' : 'C');
         break;
+    case COOK_FIELD_WALL:
+        (void)snprintf(out, n, "WALL LIMIT %u A", cook_wall_a(m->prefs));
+        break;
     case COOK_FIELD_MEMORY:
         if (m->slot == 0u) (void)snprintf(out, n, "MEMORY: TURN KNOB");
         else if (m->kept != 0) (void)snprintf(out, n, "M%u %s", (unsigned)m->slot, m->kept > 0 ? "SAVED" : "NOT SAVED");
@@ -240,6 +245,14 @@ void cook_menu_text(const cook_menu_t *m, const cook_settings_t *s, char *out, s
         break;
     }
 }
+
+unsigned cook_wall_a(uint32_t prefs)
+{
+    static const uint8_t a[4] = {15u, 12u, 10u, 8u};
+    return a[(prefs & COOK_PREF_WALL) >> COOK_PREF_WALL_POS];
+}
+/* What the board's model gives at 120 V: 1203, 987 and 765 W (test_wall_limit.c). The board holds the amps themselves. */
+float cook_wall_w(uint32_t prefs) { return prefs & COOK_PREF_WALL ? ((float)cook_wall_a(prefs) - 1.0f) * 110.0f : INFINITY; }
 
 int cook_shown(float c, bool f) { return (int)lroundf(f ? c * 1.8f + 32.0f : c); }
 

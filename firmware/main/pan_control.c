@@ -354,6 +354,9 @@ void pan_control_rate_reset(void)
     psup_rate_reset(&s_sup);
 }
 
+static float s_wall_w = INFINITY;
+void pan_control_set_wall_w(float w) { s_wall_w = w > 0.0f ? w : 0.01f * PAN_CONTROL_P_MAX_W; }
+
 void pan_control_begin(void)
 {
     ensure_init();
@@ -516,7 +519,7 @@ pan_control_status_t pan_control_step(float setpoint_c, uint8_t intensity_level)
 
     /* Intensity 1..10 limits the loop's power, as the legacy handlers did. */
     uint8_t level = intensity_level < 1u ? 1u : (intensity_level > 10u ? 10u : intensity_level);
-    const float p_max = PAN_CONTROL_P_MAX_W * (float)level / 10.0f;
+    const float p_max = fminf(PAN_CONTROL_P_MAX_W * (float)level / 10.0f, s_wall_w);
     rtd_sample_t smp;
     const bool have = latest(&smp);
     /* The thermal caps limit the loop itself: no wind-up behind a derate. At a 0 % cap the limit stays

@@ -54,6 +54,25 @@ static bool read_mv(unsigned idx, const ntc_channel_t *ch, float *mv)
 }
 #endif
 
+void wall_limit_set(float a)
+{
+#if CONFIG_TEMPER_POWER_HW_BINDING
+    n21_binding_t *b = n21_hw_binding();
+    if (b != NULL) n21_set_wall_cap(b, a);
+#else
+    (void)a;
+#endif
+}
+bool wall_limit_fitted(void)
+{
+#if CONFIG_TEMPER_POWER_HW_BINDING
+    const n21_binding_t *b = n21_hw_binding();
+    return b != NULL && b->cfg.wall_sensor;
+#else
+    return false;
+#endif
+}
+
 static bool rim_node_mv(void *ctx, rim_atten_t atten, float *mv)
 {
     (void)ctx;

@@ -620,6 +620,15 @@ target_include_directories(test_n21_binding_sprung PRIVATE ../components/power/i
 target_link_libraries(test_n21_binding_sprung m)
 target_compile_options(test_n21_binding_sprung PRIVATE -UNDEBUG -Wall -Wextra -Werror)
 add_test(NAME n21_binding_sprung_tests COMMAND test_n21_binding_sprung)
+# The person's limit of the wall current, on the board's model
+set(WALL_LIMIT_SOURCES ${N21_BINDING_SOURCES})
+list(REMOVE_ITEM WALL_LIMIT_SOURCES test_n21_binding.c) # included by test_wall_limit.c
+add_executable(test_wall_limit test_wall_limit.c ${WALL_LIMIT_SOURCES})
+target_compile_definitions(test_wall_limit PRIVATE CONFIG_TEMPER_BENCH_COOKER=1)
+target_include_directories(test_wall_limit PRIVATE ../components/power/include ../components/hal/include)
+target_link_libraries(test_wall_limit m)
+target_compile_options(test_wall_limit PRIVATE -UNDEBUG -Wall -Wextra -Werror -Wno-unused-function -Wno-unused-variable)
+add_test(NAME wall_limit_tests COMMAND test_wall_limit)
 # Relay K2 in the 24 V supply's mains feed and relay K1 on that 24 V, on the real binding with a model of the power board; also with
 # the owner's option TEMPER_LINE_PAUSE.
 set(BOARD_R2_SOURCES ${N21_BINDING_SOURCES})
@@ -1016,6 +1025,19 @@ target_link_libraries(test_steps_gate m)
 add_dependencies(test_steps_gate gen_config gen_fault_list gen_transition_table)
 add_test(NAME steps_gate_tests COMMAND test_steps_gate)
 
+add_executable(test_wall_menu ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES} ${PANEL_SOURCES}
+    ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
+    ../components/control/cook_menu.c ../components/control/cook_notes.c ../components/control/probe_loop.c
+    ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
+    ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
+    state_machine_stubs.c test_wall_menu.c)
+target_compile_definitions(test_wall_menu PRIVATE TEMPER_PAN_CONTROL_C1=1 CONFIG_TEMPER_BENCH_COOKER=1
+    CONFIG_TEMPER_BENCH_COIL_MAX_C=105)
+target_compile_options(test_wall_menu PRIVATE -O2 -ffp-contract=off)
+target_include_directories(test_wall_menu PRIVATE ${INCLUDE_DIRS} ${PANEL_INCLUDES})
+target_link_libraries(test_wall_menu m)
+add_dependencies(test_wall_menu gen_config gen_fault_list gen_transition_table)
+add_test(NAME wall_menu_tests COMMAND test_wall_menu)
 # The loud sounder, in the cook image and in the inhibited one
 add_executable(test_sounder_cook ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES} ${PANEL_SOURCES}
     ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c

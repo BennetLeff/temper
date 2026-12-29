@@ -324,6 +324,7 @@ typedef struct n21_binding {
     float pan_model_w;
     float thermal_limit_a;      /* thermal tank RMS clamp (coil-sensor fault), if thermal_limited */
     bool thermal_limited;
+    float wall_cap_a;           /* n21_set_wall_cap */
     float aux_set_a;            /* last scheduled allowance (n21_set_aux_allowance) */
     uint64_t aux_set_us;
     bool have_aux;
@@ -390,6 +391,11 @@ bool n21_set_pan_model(n21_binding_t *, float watts);
  * min(commissioned ceiling, clamp); the derived trips stay those of the commissioned ceiling.
  * limited=true requires tank_ceiling_ok(a) (else false, nothing changes); false clears. */
 bool n21_set_thermal_tank_limit(n21_binding_t *, bool limited, float a);
+/* The person's own limit of the wall current, for a shared circuit: the frequency loop holds the lower of this and the commissioned
+ * inlet_target_a. It never raises anything, and every trip stays that of the commissioned limit. Under N21_WALL_CAP_MIN_A or not a number:
+ * N21_WALL_CAP_MIN_A. */
+#define N21_WALL_CAP_MIN_A 8.0f
+void n21_set_wall_cap(n21_binding_t *, float a);
 /* Auxiliary inlet allowance scheduled from the blower drive (blower_aux_step(), every blower
  * tick). Out of range or NaN is stored as is and read as the worst case. False only for NULL. */
 bool n21_set_aux_allowance(n21_binding_t *, float aux_a);
