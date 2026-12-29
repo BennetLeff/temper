@@ -120,7 +120,20 @@ void rtd_service_set_drdy_source(rtd_drdy_level_fn f, void *c) { (void)f; (void)
 void rtd_service_set_cal_store(const rtd_cal_store_t *s) { (void)s; }
 void rtd_service_set_cal_permit_off(rtd_cal_permit_off_fn f, void *c) { (void)f; (void)c; }
 rtd_cal_state_t rtd_service_cal_state(uint8_t ch, float *g, rtd_cal_reject_t *w) { (void)ch; (void)w; *g = 1; return RTD_CAL_CALIBRATED; }
-bool rtd_service_latest_sample(rtd_sample_t *s) { *s = (rtd_sample_t){.t_c = 25, .r_ohm = 110, .spi_ok = true}; return true; }
+/* The pan sensor: good, then every way in which it may be dead. The outside watchdog lives on "fresh" alone. */
+static const struct { const char *is; bool have; rtd_sample_t s; } PAN[] = {
+    {"good", true, {.t_c = 25, .r_ohm = 110, .spi_ok = true}},
+    {"old, or never read", false, {.t_c = 25, .r_ohm = 110, .spi_ok = true}},
+    {"no answer", true, {.t_c = 25, .r_ohm = 110, .spi_ok = false}},
+    {"the converter's fault", true, {.t_c = 25, .r_ohm = 110, .spi_ok = true, .fault_status = 0x04}},
+    {"shorted", true, {.t_c = -240, .r_ohm = 2, .spi_ok = true}},
+    {"open", true, {.t_c = 850, .r_ohm = 390, .spi_ok = true}},
+    {"no number", true, {.t_c = NAN, .r_ohm = 110, .spi_ok = true}},
+    {"good again", true, {.t_c = 180, .r_ohm = 168, .spi_ok = true}},
+};
+enum { PANS = sizeof PAN / sizeof *PAN };
+static unsigned pan_now;
+bool rtd_service_latest_sample(rtd_sample_t *s) { *s = PAN[pan_now].s; return PAN[pan_now].have; }
 bool rtd_service_fault_status_clean(void) { return true; }
 bool rtd_service_is_ready(void) { return true; }
 bool platform_ui_fascia_temperature(float *t) { *t = 25; return true; }
@@ -133,7 +146,8 @@ void check_boot_reason(void) {}
 void watchdog_hardware_init(void) {}
 void state_machine_init(void) {}
 void state_machine_update(void) {}
-void state_machine_control_complete(bool m, bool r) { (void)m; (void)r; }
+static struct { bool monitor, fresh; unsigned n; } done;      /* what the last pass of the control task told the watchdog's keeper */
+void state_machine_control_complete(bool m, bool r) { done.monitor = m; done.fresh = r; done.n++; }
 void power_service_bootstrap(void) {}
 void power_service_tick(void) {}
 bool power_service_tripped(void) { return false; }
@@ -249,9 +263,22 @@ static void story(void)
         longjmp(over, 1);
     }
 }
+/* One pass of the control task with each of them; the monitor task has gone round before every second pass. */
+static bool in_control;
+static void control_pass(void)
+{
+    static unsigned pass;
+    assert(done.n == ++pass);
+    const bool good = pan_now == 0 || pan_now == PANS - 1;
+    if (done.fresh != good) printf("pan sensor %s: the watchdog is told %s\n", PAN[pan_now].is, done.fresh ? "fresh" : "not fresh");
+    assert(done.fresh == good && done.monitor == (pass % 2u == 0u) && !atomic_load(&monitor_progress));
+    if (pass % 2u == 0u && ++pan_now == PANS) longjmp(over, 1);
+    atomic_store(&monitor_progress, pass % 2u == 1u);
+}
 void vTaskDelayUntil(TickType_t *last, TickType_t ms)
 {
     (void)last;
+    if (in_control) { control_pass(); return; }
     for (TickType_t t = 0; t < ms; t += 10) {
         B.us += 10000;
         const double full = 10500, duty = B.chip_gone ? 1 : B.fan[EMC2301_REG_FAN_SETTING] / 255.0, want = 2000 + (full - 2000) * duty;
@@ -276,6 +303,10 @@ int main(void)
     init_peripherals();
     if (!setjmp(over)) monitor_task(NULL);
     assert(step == 17);
+    in_control = true;
+    atomic_store(&monitor_progress, false);
+    if (!setjmp(over)) control_task(NULL);
+    assert(pan_now == PANS);
     printf("the target's own files: ok, %.0f s of the box\n", (double)B.us * 1e-6);
     return 0;
 }

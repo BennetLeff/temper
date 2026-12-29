@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fault injection in the target's own files (test_target_files.c): a wrong channel, a swapped sign, a line that is gone. KILLED = the test failed.
+"""Fault injection in the target's own files (test_target_files.c, test_panel_task.c): a wrong channel, a swapped sign, a line that is gone. KILLED = one of the two failed.
 The first six are from the independent review of 2026-12-29, where nothing noticed them. Same method as mutants_k1_k2.py.
 
     python3 firmware/test/mutants_target_files.py [-k part of a name]        # about 1 min, four at a time
@@ -11,6 +11,8 @@ from pathlib import Path
 FW = Path(__file__).resolve().parent.parent
 TIO, PLAT, BRD, MAIN = "main/thermal_io.c", "main/platform/platform_esp32.c", "components/hal/esp32/controller_board_esp32.c", "main/main.c"
 PINS = "components/hal/include/controller_pins.h"
+UI = "main/platform/ui_esp32.c"
+TESTS = ("test_target_files", "test_panel_task")
 MUTANTS = [
     ("heatsink_takes_the_coils_channel", TIO, "in.sink = u.code[CTRL_U15_CH_SINK]", "in.sink = u.code[CTRL_U15_CH_COIL]"),
     ("15v_stop_dropped", TIO, "s_v15_stop = o->v15_stop;", "s_v15_stop = false;"),
@@ -40,28 +42,47 @@ MUTANTS = [
     ("glass_without_the_rim", TIO, "s_rim_glass_c = in.fresh ? board_rim_read(in.rim_mean) : NAN;", ""),
     ("map_air_is_15v", PINS, "#define CTRL_U15_CH_AIR             2", "#define CTRL_U15_CH_AIR             3"),
     ("map_sink_is_coil", PINS, "#define CTRL_U15_CH_SINK            4", "#define CTRL_U15_CH_SINK            5"),
+    # what the outside watchdog is told of the pan sensor (main.c's control task)
+    ("watchdog_dead_sensor_is_fresh", MAIN, "&monitor_progress, false), fresh);", "&monitor_progress, false), true);"),
+    ("watchdog_no_answer_is_fresh", MAIN, " && pan.spi_ok", ""),
+    ("watchdog_fault_is_fresh", MAIN, " && !pan.fault_status", ""),
+    ("watchdog_short_is_fresh", MAIN, " && pan.r_ohm > RTD_SHORT_FAULT_OHM", ""),
+    ("watchdog_open_is_fresh", MAIN, "pan.r_ohm < RTD_OPEN_FAULT_OHM;", "true;"),
+    ("watchdog_nan_is_fresh", MAIN, "isfinite(pan.t_c) && ", ""),
+    ("watchdog_monitor_always_alive", MAIN, "atomic_exchange(&monitor_progress, false)", "(atomic_store(&monitor_progress, false), true)"),
+    # the panel's task (test_panel_task.c)
+    ("knob_steps_dropped", UI, "s_knob.state, s_knob.pushed, steps);", "s_knob.state, s_knob.pushed, 0);"),
+    ("knob_steps_twice", UI, "s_knob.state, s_knob.pushed, steps);", "s_knob.state, s_knob.pushed, 2 * steps);"),
+    ("probe_time_stamped_once", UI, "    s_ui.food_ms = now;\n", "    if (changed) s_ui.food_ms = now;\n"),
+    ("panel_always_present", UI, "ui_panel_pass(&s_ui.panel, now, present, stable", "ui_panel_pass(&s_ui.panel, now, true, stable"),
+    ("probe_never_read", UI, "        rtd_food_service_tick(&s_food, (uint64_t)esp_timer_get_time());\n", ""),
+    ("buttons_not_passed_on", UI, "stable = platform_debounce_step(&s_deb, raw, UI_DEBOUNCE_POLLS);", "(void)platform_debounce_step(&s_deb, raw, UI_DEBOUNCE_POLLS);"),
 ]
 
 
-def command(root: Path) -> list[str]:
+def command(root: Path, test: str) -> list[str]:
     cm = (FW / "test/CMakeLists.txt").read_text()
     t = root / "test"
-    src = re.search(r"set\(TARGET_FILES (.*?)\)", cm, re.S)[1].split()
-    defs = re.search(r"target_compile_definitions\(test_target_files PRIVATE (.*?)\)", cm, re.S)[1].split()
-    inc = re.search(r"target_include_directories\(test_target_files BEFORE PRIVATE (.*?)\)", cm, re.S)[1].split()
+    src = re.search(rf"add_executable\({test} {test}\.c (.*?)\)", cm, re.S)[1]
+    src = src.replace("${TARGET_FILES}", re.search(r"set\(TARGET_FILES (.*?)\)", cm, re.S)[1]).split()
+    defs = re.search(rf"target_compile_definitions\({test} PRIVATE (.*?)\)", cm, re.S)[1].split()
+    inc = re.search(rf"target_include_directories\({test} BEFORE PRIVATE (.*?)\)", cm, re.S)[1].split()
     return ["cc", "-std=gnu11", "-O1", "-w", "-UNDEBUG", *[f"-D{d}" for d in defs], *[f"-I{t / i}" for i in inc], "-o", str(root / "x"),
-            str(t / "test_target_files.c"), *[str(t / s) for s in src], "-lm"]
+            str(t / f"{test}.c"), *[str(t / s) for s in src], "-lm"]
 
 
 def run(root: Path) -> tuple[str, str]:
-    c = subprocess.run(command(root), capture_output=True, text=True)
-    if c.returncode:
-        return "COMPILE", c.stderr.strip().splitlines()[0]
-    try:
-        r = subprocess.run([str(root / "x")], capture_output=True, text=True, timeout=60)
-    except subprocess.TimeoutExpired:
-        return "KILLED", "timeout"
-    return ("SURVIVED", "") if r.returncode == 0 else ("KILLED", (r.stderr.strip().splitlines() or ["?"])[-1])
+    for test in TESTS:
+        c = subprocess.run(command(root, test), capture_output=True, text=True)
+        if c.returncode:
+            return "COMPILE", c.stderr.strip().splitlines()[0]
+        try:
+            r = subprocess.run([str(root / "x")], capture_output=True, text=True, timeout=60)
+        except subprocess.TimeoutExpired:
+            return "KILLED", f"{test}: timeout"
+        if r.returncode:
+            return "KILLED", (r.stderr.strip().splitlines() or ["?"])[-1]
+    return "SURVIVED", ""
 
 
 def tree(root: Path) -> Path:
@@ -69,7 +90,8 @@ def tree(root: Path) -> Path:
         shutil.copytree(FW / d, root / d)
     (root / "test").mkdir()
     shutil.copytree(FW / "test/esp_stub", root / "test/esp_stub")
-    shutil.copy(FW / "test/test_target_files.c", root / "test")
+    for test in (*TESTS, "test_tmag5170"):
+        shutil.copy(FW / f"test/{test}.c", root / "test")
     shutil.copy(FW / "config.h", root)
     return root
 

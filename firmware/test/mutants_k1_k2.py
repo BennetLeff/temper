@@ -38,6 +38,7 @@ SUITES = {
     "watch": ("test/test_power_watch.c", ["main/platform/power_watch.c", "components/platform/platform_logic.c"] + POWER,
               INC + ["main/platform", "components/platform/include"], ["-lm", "-std=gnu99", "-DCONFIG_TEMPER_BENCH_COOKER=1"]),
     "pause": ("test/test_board_r2.c", POWER, INC, ["-lm", "-DCONFIG_TEMPER_BENCH_COOKER=1", "-DCONFIG_TEMPER_LINE_PAUSE=1"]),
+    "pwm": ("test/test_pwm_release.c", [], INC, ["-lm"]),
 }
 READY = "return b->k2.state == RELAY24_ON && now - b->k1_from_us >= K1_AFTER_BUS_FAULT_US && now >= b->k1_line_us;"
 
@@ -91,9 +92,15 @@ MUTANTS = [
     ("bad_half_forgotten", "board", BIND, "b->tm.halves_bad == b->k1_bad && ", ""),
     ("k1_line_floor_gone", "board", BIND, " && h->line_rms_v >= K1_LINE_V", ""),
     # K1 that never closes
-    ("k1_open_not_latched", "k1open", BIND, "if (b->k1_low_n >= (r ? K1_SAG_HALVES : 1u)) latch(b, N21_FAULT_K1_OPEN);", ""),
+    ("k1_open_not_latched", "k1open", BIND, "if (b->k1_low_n >= (r ? K1_SAG_HALVES : 1u)) {", "if (false) {"),
     ("k1_open_not_named_under_100_v", "k1open", BIND, "else if (!n21_half_low_line(&b->half, &b->cfg.limits, b->cfg.rectifier_drop_v, &line, &p)) return;", "else return;"),
-    ("k1_open_asked_once", "k1open", BIND, " b->k1_proven = false; }", " }"),
+    ("k1_open_asked_once", "k1open", BIND, "    b->k1_proven = false; /* whatever", "    /* whatever"),
+    ("k1_open_asked_at_every_stop", "k1open", BIND, "b->pan_refusal = N21_PAN_OK;", "{ b->pan_refusal = N21_PAN_OK; b->k1_proven = false; }"),
+    ("k1_open_never_locks", "k1open", BIND, "if (++b->k1_stops >= K1_STOPS) latch", "if (false) latch"),
+    ("k1_open_locks_at_once", "k1open", BINDH, "K1_STOPS       3u ", "K1_STOPS       1u "),
+    ("k1_open_locks_at_the_fifth", "k1open", BINDH, "K1_STOPS       3u ", "K1_STOPS       5u "),
+    ("k1_open_stops_add_up_for_ever", "k1open", BIND, " b->k1_stops = 0; }", " }"),
+    ("k1_open_not_named_when_the_line_locks", "k1open", BIND, "if (b->pan_refusal == N21_PAN_K1_OPEN) latch(b, N21_FAULT_K1_OPEN);", ""),
     ("k1_open_proof_by_guessed_lag", "k1open", BIND, "!low && sure_w >= K1_PROOF_W", "!low && p >= K1_PROOF_W"),
     ("k1_open_proof_at_20_w", "k1open", BINDH, "K1_PROOF_W     80.0f", "K1_PROOF_W     20.0f"),
     ("k1_open_never_proven", "k1open", BIND, "b->k1_proven = true;", "(void)0;"),
@@ -104,6 +111,15 @@ MUTANTS = [
     ("one_word_after_a_failure", "board", BIND, "    if (b->stuck_on_record && !replaced) return false;\n", ""),
     ("pause_opens_k2", "pause", K2, "case RELAY24_ON: return true;", "case RELAY24_ON: return in->mains || wait_from(r, now);"),
     ("pause_forgets_k1", "pause", BIND, "    *ready &= b->tm.halves_ok", "    *ready = b->tm.halves_ok"),
+    # at rest for a write to flash (test_board_r2.c)
+    ("rest_leaves_it_armed", "board", BIND, "    if (on) {\n        pads_off(b);\n        lock(b);", "    if (false) {\n        pads_off(b);\n        lock(b);"),
+    ("rest_is_not_kept", "board", BIND, "    } else if (b->resting) {", "    } else if (false) {"),
+    ("rest_never_ends", "board", BIND, "    b->resting = on;\n", "    b->resting = b->resting || on;\n"),
+    # what the sounder goes off for
+    ("alarm_not_for_k2", "board", "components/power/include/n21_binding.h", "f == N21_FAULT_STUCK_ON || f == N21_FAULT_K2_WELDED ||", "f == N21_FAULT_STUCK_ON ||"),
+    ("alarm_not_for_the_stage", "board", "components/power/include/n21_binding.h", " || f == N21_FAULT_STAGE_FAILED;", ";"),
+    ("first_pulse_both_ways_the_same", "pwm", "components/power/include/pwm_release.h", "return (leg == 0u) != q3;", "return leg == 0u;"),
+    ("first_pulse_ignores_the_leg", "pwm", "components/power/include/pwm_release.h", "return (leg == 0u) != q3;", "return !q3;"),
 ]
 
 

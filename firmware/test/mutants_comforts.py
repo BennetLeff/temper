@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fault injection in what the cooker tells the person (cook_notes.c, cook_menu.c and their places in state_handlers.c, the silent bench image).
-KILLED = test_comforts.c, test_cook_notes.c, test_sounder.c or test_start_gate.c failed. Each mutant gets its own copy of firmware/ and its own
-CMake build of those tests, four at a time; about 3 min.
+(and in what surrounds it: a wet START, writes to flash, the slow burst.) KILLED = one of TESTS failed. Each mutant gets its own copy of firmware/ and its own
+CMake build of those tests, four at a time; about 6 min.
 
     python3 firmware/test/mutants_comforts.py [-k part of a name]
 """
@@ -10,8 +10,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 FW = Path(__file__).resolve().parent.parent
+KN, PS, SB, PC = "components/sensors/knob.c", "components/control/pan_soak_store.c", "components/control/slow_burst.c", "main/pan_control.c"
 SH, CN, CM, SM, UP = "main/state_handlers.c", "components/control/cook_notes.c", "components/control/cook_menu.c", "main/state_machine.c", "main/platform/ui_panel.c"
-TESTS = ["test_comforts", "test_cook_notes", "test_sounder_setup", "test_sounder_cook", "test_start_gate_only", "test_ui_panel"]
+TESTS = ["test_comforts", "test_cook_notes", "test_sounder_setup", "test_sounder_cook", "test_start_gate_only", "test_ui_panel", "test_c1_units_only", "test_slow_burst",
+         "test_low_heat_sprung_cooker", "test_knob"]
 MUTANTS = [
     ("chime_never", SH, "    if (chime_step(&s_chime, get_time_ms(), panel_touches())) buzzer_beep(BEEP_PAN_REMOVED_MS);", ""),
     ("chime_for_ever", CN, "|| (uint32_t)(now_ms - c->since_ms) >= CHIME_FOR_MS", ""),
@@ -24,10 +26,43 @@ MUTANTS = [
     ("cut_used_twice", SH, "    m->cut_save(0u);\n", ""),
     ("cut_time_forgotten", SH, "c->cooking_timer_enabled ? c->cooking_time_ms : 0u", "0u"),
     ("cut_starts_by_itself", SH, "s_start_asked = start && !stop && s_cut[0] == '\\0';", "s_start_asked = start && !stop;"),
-    ("cut_target_not_set", SH, "    c->target_temperature = fminf(fmaxf(s.target_c, MIN_TEMP), COOK_MAX_TARGET_C);\n", ""),
+    ("cut_target_comes_back", SH, "    cook_cut_left_text(left, s_cut_left", "    c->target_temperature = s.target_c;\n    cook_cut_left_text(left, s_cut_left"),
+    ("cleared_fault_keeps_the_target", SH, "    c->target_temperature = COOK_FIRST_TARGET_C;\n", ""),
+    ("cleared_fault_keeps_the_timer", SH, "    state_machine_set_timer(false, 0u);\n    c->timer_end = COOK_END_STOP;\n", ""),
+    ("cut_not_heating_unsaid", SH, "s_cut, \"NOT HEATING\"}", "s_cut, s_cut}"),
+    ("cut_timer_unsaid", SH, "    if (s_cut_left[0] != '\\0') say[n++] = s_cut_left;\n", ""),
+    ("cut_hides_hot_glass", SH, "    if (s_glass.hot) say[n++] = \"HOT GLASS\";\n", ""),
+    ("cooling_shows_the_heatsink", SH, "    display_update_temperature(read_pan_temperature());\n", "    display_update_temperature(current_temp);\n"),
+    ("glass_cold_at_a_start", CN, "        g->hot = true;\n    }\n    if (warm)", "    }\n    if (warm)"),
+    ("glass_start_is_long_ago", CN, "        g->heat_ms = g->warm_ms = now_ms;\n        g->hot = true;\n    }", "        g->heat_ms = g->warm_ms = now_ms - GLASS_HOLD_MS;\n        g->hot = true;\n    }"),
+    ("max_in_the_wrong_unit", CN, "\"SLOW SENSOR: MAX %d%c\", cook_shown(max_c, f)", "\"SLOW SENSOR: MAX %d%c\", (int)max_c"),
+    # a START that goes down too often is wet
+    ("wet_never", KN, "g->wet || any >= KNOB_WET_ANY || unused >= KNOB_WET_UNUSED;", "g->wet || any > 99u || unused > 99u;"),
+    ("wet_only_unused", KN, "any >= KNOB_WET_ANY || unused", "any > 99u || unused"),
+    ("wet_only_many", KN, " || unused >= KNOB_WET_UNUSED;", " || unused > 99u;"),
+    ("wet_over_too_soon", KN, ">= KNOB_WET_QUIET_MS && g->wet", ">= 3000u && g->wet"),
+    ("wet_for_ever", KN, "        g->wet = false;\n        g->n_shut = 0u;\n", ""),
+    ("wet_heats_all_the_same", KN, "went_down && g->armed && !g->wet", "went_down && g->armed"),
+    ("wet_unsaid", UP, "START IS WET: WIPE IT", "START"),
+    # flash: only with the stage at rest
+    ("flash_prefs_while_armed", SH, "    if (power_stage_rest(true)) cook_memory_store()->prefs_save(w);", "    cook_memory_store()->prefs_save(w);"),
+    ("flash_memory_while_armed", SH, "power_stage_rest(true) && cook_memory_store()->save(slot, w);", "cook_memory_store()->save(slot, w);"),
+    ("flash_fault_log_while_armed", SH, "static void fault_keep(void) {\n    (void)power_stage_rest(true);", "static void fault_keep(void) {"),
+    ("flash_runaway_log_while_armed", SH, "    /* Log to EEPROM */\n    (void)power_stage_rest(true);", "    /* Log to EEPROM */"),
+    ("flash_token_while_armed", PS, "    if (armed || s->disabled", "    if (s->disabled"),
+    ("flash_revoke_while_armed", PS, "        if (armed) {", "        if (false) {"),
+    ("flash_failed_erase_again", PS, "    if (s->disabled) {\n        return false; /*", "    if (false) {\n        return false; /*"),
+    # less heat than the stage can give steadily
+    ("burst_not_used", PC, "    if (check) slow_burst_follow", "    if (true) slow_burst_follow"),
+    ("burst_no_off_time", SB, "b->off_s >= SLOW_BURST_OFF_S - 1e-3f && ", ""),
+    ("burst_over_the_limit", SB, "fmaxf(ask_w, fminf(SLOW_BURST_LEAST_W, most_w))", "fmaxf(ask_w, SLOW_BURST_LEAST_W)"),
+    ("burst_waits_at_a_limit", SB, "    if (!(most_w > 0.0f)) { /* a NAN too */", "    if (most_w < 0.0f) {"),
+    ("burst_dead_reading_heats", SB, "fmaxf(drew_w, SLOW_BURST_READ_W)", "drew_w"),
+    ("burst_debt_without_end", SB, "    b->owed_j = fminf(b->owed_j + dt_s * ask_w, SLOW_BURST_J);", "    b->owed_j = b->owed_j + dt_s * ask_w;"),
+    ("burst_follow_waits", SB, "    if (ask_w > 0.0f) *b = (slow_burst_t){.on = true};\n    else slow_burst_cut(b);", "    (void)ask_w;\n    slow_burst_cut(b);"),
     ("cooling_blind_silent", SH, "const bool blind = (uint32_t)(get_time_ms() - s_cool_read_ms) >= COOL_BLIND_MS;", "const bool blind = false;"),
     ("glass_not_in_ready", SH, 's_glass.hot ? "READY - HOT GLASS" : "READY"', '"READY"'),
-    ("glass_not_at_the_prompt", SH, "s_cut : with_hot_glass(ARM_PROMPT)", "s_cut : ARM_PROMPT"),
+    ("glass_not_at_the_prompt", SH, ": with_hot_glass(ARM_PROMPT); }", ": ARM_PROMPT; }"),
     ("glass_not_in_a_fault", SH, "with_hot_glass(why ? why : fault_name())", "why ? why : fault_name()"),
     ("glass_not_while_cooling", SH, 's_glass.hot ? "COOLING - HOT GLASS" : "COOLING"', '"COOLING"'),
     ("glass_pan_ignored", CN, "heating || pan_c >= GLASS_COOL_C || rim_c", "heating || rim_c"),
@@ -43,12 +78,12 @@ MUTANTS = [
     ("lock_does_not_lock", SH, "    if (cook_locked()) {", "    if (false) {"),
     ("lock_keeps_the_start", SH, "        s_start_asked = false;\n        cook_flush_knob();", "        cook_flush_knob();"),
     ("lock_keeps_the_knob", SH, "        cook_flush_knob();\n        const char *stuck", "        (void)cook_controls();\n        const char *stuck"),
-    ("lock_not_kept", SH, "        cook_memory_store()->prefs_save(sm_get_context()->menu.prefs);\n", ""),
+    ("lock_not_kept", SH, "        prefs_save_resting(sm_get_context()->menu.prefs);\n", ""),
     ("lock_by_a_jammed_back", CN, "held >= LOCK_HOLD_MS && held < LOCK_JAM_MS", "held >= LOCK_HOLD_MS"),
     ("unit_not_kept", CM, "if (p != m->prefs) m->mem->prefs_save(p);", ""),
     ("unit_wrong_sum", CM, "c * 1.8f + 32.0f", "c * 1.8f"),
-    ("setup_alarm", SM, "if (sm_ctx.fault_code == FAULT_SELF_TEST_FAILED && !power_stage_still_on()) return false;", ""),
-    ("setup_hides_power", SM, "FAULT_SELF_TEST_FAILED && !power_stage_still_on()", "FAULT_SELF_TEST_FAILED"),
+    ("setup_alarm", SM, "if (sm_ctx.fault_code == FAULT_SELF_TEST_FAILED && !power_stage_alarm()) return false;", ""),
+    ("setup_hides_power", SM, "FAULT_SELF_TEST_FAILED && !power_stage_alarm()", "FAULT_SELF_TEST_FAILED"),
     ("touch_not_counted", UP, "            p->touches++;\n", ""),
     ("turn_not_counted", UP, "if (steps != 0) p->touches++;", ""),
 ]
