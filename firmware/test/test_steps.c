@@ -12,6 +12,8 @@ extern uint32_t mock_sm_last_beep_ms;
 extern void mock_sm_set_fault_cause(const char *w);
 extern void mock_sm_set_stage_tripped(bool t);
 extern const cook_memory_t *cook_memory_store(void);
+extern const char *mock_sm_get_fault_line(void);
+extern bool mock_sm_fail_save;
 #define SAYS(w) TEST_ASSERT_EQUAL_STRING(w, words())
 #define STATE(s) TEST_ASSERT_EQUAL_INT(s, state_machine_get_state())
 #define TARGET(c) TEST_ASSERT_EQUAL_FLOAT(c, sm_get_context()->target_temperature)
@@ -73,6 +75,14 @@ static void test_words_and_storage(void)
     TEST_ASSERT_EQUAL_INT(9 * 8 * 8, n);
     for (uint32_t e = 0; e < 16u; e++) /* a word gone bad: an ending that is none, or an old one in the new layout */
         TEST_ASSERT_EQUAL_INT(e >= COOK_END_M1 && e < COOK_END_COUNT, cook_memory_unpack(3u << 30 | e << 25 | 7u << 22 | 60u, &r));
+    /* a word outside the limits is no memory, in both layouts */
+    for (int layout = 0; layout < 2; layout++) {
+        const uint32_t good = layout ? 3u << 30 | (uint32_t)COOK_END_M2 << 25 | 7u << 22 : 5u << 29 | 10u << 24;
+        TEST_ASSERT_TRUE(cook_memory_unpack(good | 300u, &r) && cook_memory_unpack(good | COOK_TIMER_MAX_MIN << 9 | 1u, &r));
+        TEST_ASSERT_FALSE(cook_memory_unpack(good | 301u, &r) || cook_memory_unpack(good | 511u, &r) || cook_memory_unpack(good, &r));
+        TEST_ASSERT_FALSE(cook_memory_unpack(good | (COOK_TIMER_MAX_MIN + 1u) << 9 | 60u, &r) || cook_memory_unpack(good | 8191u << 9 | 60u, &r));
+    }
+    for (uint32_t sp = 0; sp < 16u; sp++) TEST_ASSERT_EQUAL_INT(sp >= 3u && sp <= 10u, cook_memory_unpack(5u << 29 | sp << 24 | 60u, &r));
     /* every text fits the panel's 21 characters, at its longest */
     cook_menu_t m;
     cook_menu_init(&m);
@@ -84,14 +94,59 @@ static void test_words_and_storage(void)
     TEST_ASSERT_EQUAL_STRING("THEN M5: EMPTY", t);
     slot[4] = cook_memory_pack(&s);
     cook_menu_text(&m, &s, t, sizeof t);
-    TEST_ASSERT_EQUAL_STRING("THEN M5: 482F 72:00 P", t);
-    TEST_ASSERT_TRUE(strlen(t) <= 21u);
+    TEST_ASSERT_EQUAL_STRING("THEN M5 482F 72 H P", t);
+    /* every time, by itself and asking, by the probe and in F: it has its unit and fits */
+    for (uint32_t min = 0; min <= COOK_TIMER_MAX_MIN; min++)
+        for (int ask = 0; ask < 2; ask++) {
+            cook_settings_t next = {.target_c = 250.0f, .timer_min = min, .end = COOK_END_M5, .speed = (uint8_t)(9 + ask), .by_probe = true};
+            slot[4] = cook_memory_pack(&next);
+            s.speed = 9;
+            cook_menu_text(&m, &s, t, sizeof t);
+            TEST_ASSERT_TRUE(strlen(t) <= 21u && !strncmp(t, ask ? "M5 ASKS 482F" : "THEN M5 482F", 12));
+            TEST_ASSERT_TRUE(strchr(t, ':') == NULL && (min == 0u || strstr(t, " MIN") != NULL || strchr(t + 12, 'H') != NULL));
+            m.field = COOK_FIELD_MEMORY;
+            m.slot = 5;
+            m.full = true;
+            for (int k = 0; k < 2; k++) {
+                m.found = next;
+                m.found.end = k ? COOK_END_M5 : COOK_END_STOP;
+                cook_menu_text(&m, &s, t, sizeof t);
+                TEST_ASSERT_TRUE(strlen(t) <= 21u && strchr(t, ':') == NULL);
+            }
+            m.field = COOK_FIELD_END;
+        }
+    static const struct { uint32_t min; const char *is; } T[] = {{0, "THEN M5 100C"}, {1, "THEN M5 100C 1 MIN"}, {59, "THEN M5 100C 59 MIN"},
+        {60, "THEN M5 100C 1 H"}, {90, "THEN M5 100C 1H30"}, {65, "THEN M5 100C 1H05"}, {360, "THEN M5 100C 6 H"}, {4319, "THEN M5 100C 71H59"}};
+    m.prefs = 0u;
+    cook_settings_t from = S(100, 5, COOK_END_M5);
+    for (unsigned k = 0; k < sizeof T / sizeof *T; k++) {
+        cook_settings_t next = S(100, T[k].min, COOK_END_STOP);
+        slot[4] = cook_memory_pack(&next);
+        cook_menu_text(&m, &from, t, sizeof t);
+        TEST_ASSERT_EQUAL_STRING(T[k].is, t);
+    }
+    from.target_c = 99.0f; /* hotter */
+    cook_menu_text(&m, &from, t, sizeof t);
+    TEST_ASSERT_EQUAL_STRING("M5 ASKS 100C 71H59", t);
+    from = S(100, 0, COOK_END_M5); /* no time: it waits for the person, whichever way it goes */
+    cook_menu_text(&m, &from, t, sizeof t);
+    TEST_ASSERT_EQUAL_STRING("M5 ASKS 100C 71H59", t);
+    m.showing = true;
+    TEST_ASSERT_TRUE(cook_menu_asks(&m, &from));
+    cook_waits_text(&from, t, sizeof t);
+    TEST_ASSERT_EQUAL_STRING("M5 WAITS FOR START", t);
+    from.timer_min = 1u;
+    TEST_ASSERT_FALSE(cook_menu_asks(&m, &from));
+    cook_low_text(65.0f, true, t, sizeof t);
+    TEST_ASSERT_EQUAL_STRING("KEEP WARM 149 F", t);
+    m.prefs = COOK_PREF_F;
+    s.speed = 10;
     m.field = COOK_FIELD_MEMORY;
     m.slot = 5;
     m.full = true;
     m.found = s;
     cook_menu_text(&m, &s, t, sizeof t);
-    TEST_ASSERT_EQUAL_STRING("M5 482F 72:00 P>M5", t);
+    TEST_ASSERT_EQUAL_STRING("M5 482F 72 H P>M5", t);
     cook_then_text(72u * 3600000u, 250.0f, true, t, sizeof t);
     TEST_ASSERT_EQUAL_STRING("72:00:00 THEN 482 F", t);
     cook_ask_text(250.0f, true, t, sizeof t);
@@ -116,6 +171,15 @@ static void test_which_steps_ask(void)
     b.by_probe = true;
     b.target_c = NAN;
     TEST_ASSERT_TRUE(cook_step_asks(&a, &b));
+    a = S(95, 1, COOK_END_M1); /* faster: a slow first step may never have reached its 95 C */
+    b = S(95, 1, COOK_END_STOP);
+    a.speed = 3;
+    for (b.speed = 3; b.speed <= 10; b.speed++) TEST_ASSERT_EQUAL_INT(b.speed > 3, cook_step_asks(&a, &b));
+    b.target_c = 40;
+    b.speed = 4;
+    TEST_ASSERT_TRUE(cook_step_asks(&a, &b));
+    a.speed = 10;
+    TEST_ASSERT_FALSE(cook_step_asks(&a, &b));
 }
 static void test_where_a_chain_goes(void)
 {
@@ -170,7 +234,9 @@ static void test_entered_at_the_panel(void)
     knob(4);
     SAYS("THEN M1: EMPTY");
     knob(1);
-    SAYS("THEN M2: 43C 0:03");
+    SAYS("THEN M2 43C 3 MIN");
+    ticks(300);
+    SAYS("THEN M2 43C 3 MIN"); /* it goes on by itself: nothing about START */
     ticks(600);
     s_top = 85.0f;
     start_and_reach();
@@ -200,6 +266,26 @@ static void test_entered_at_the_panel(void)
     TARGET(43.0f); /* the first step's heat does not come back: load the memory for it */
 }
 
+/* A save that fails is said, and no step goes there. */
+static void test_a_save_that_fails(void)
+{
+    ready();
+    clear_slots();
+    dial(S(60, 1, COOK_END_STOP));
+    ticks(200); /* all slots read */
+    back(6);
+    knob(2);
+    SAYS("M2 EMPTY: HOLD BACK");
+    mock_sm_fail_save = true;
+    hold_back(200);
+    mock_sm_fail_save = false;
+    SAYS("M2 NOT SAVED");
+    ticks(600);
+    sm_get_context()->timer_end = COOK_END_M2;
+    back(3);
+    SAYS("THEN M2: EMPTY");
+}
+
 /* A step up waits for START: the present target stays, for hours; then the cook is over by itself. */
 static void test_a_step_up_asks(void)
 {
@@ -219,6 +305,7 @@ static void test_a_step_up_asks(void)
             watch(4 * 360000 - 3000);
             STATE(STATE_HEATING);
             TARGET(60.0f);
+            TEST_ASSERT_EQUAL_FLOAT(60.0f, sm_get_context()->warm_c); /* under keep warm already: it stays there */
             watch(6000);
             TEST_ASSERT_TRUE(state_machine_get_state() != STATE_HEATING);
             TARGET(60.0f);
@@ -281,7 +368,7 @@ static void test_a_question_that_is_covered(void)
     watch(6400);
     SAYS("PRESS START FOR 95 C");
     back(3);
-    SAYS("THEN M1: 95C");
+    SAYS("M1 ASKS 95C");
     press(BUTTON_START);
     TARGET(60.0f);
     for (int i = 0; i < 2000 && strcmp(words(), "PRESS START FOR 95 C"); i++) watch(1);
@@ -304,8 +391,9 @@ static void test_a_step_without_a_time_waits(void)
     begin(S(80, 0, COOK_END_M3));
     watch(100);
     SAYS("PRESS START FOR 50 C");
-    watch(60000);
+    watch(59000);
     TARGET(80.0f);
+    TEST_ASSERT_FALSE(sm_get_context()->keep_warm);
     press(BUTTON_START);
     watch(20);
     TARGET(50.0f);
@@ -369,7 +457,8 @@ static void test_a_start_at_once(void)
     STATE(STATE_IDLE);
 }
 
-/* A step up that the stage cannot reach (too much in the pot): its timer starts after 45 min, or it would wait for ever. */
+/* A step up that the stage cannot reach (too much in the pot): the cook ends after 45 min, as while heating up. Its timer never runs, or food that
+ * it was to make safe would look done. */
 static void test_a_heat_that_never_comes(void)
 {
     ready();
@@ -386,11 +475,378 @@ static void test_a_heat_that_never_comes(void)
     SAYS("HEATING TO 95 C");
     TEST_ASSERT_EQUAL_UINT32(300000u, sm_get_context()->cooking_time_ms);
     TEST_ASSERT_TRUE(s_pan.t_read < 80.0f);
-    watch(2 * 6000);
-    TEST_ASSERT_TRUE(strstr(words(), " LEFT") != NULL);
-    watch(5 * 6000);
+    STATE(STATE_HEATING);
+    for (int i = 0; i < 2 * 6000 && state_machine_get_state() == STATE_HEATING; i++) {
+        TEST_ASSERT_TRUE(strstr(words(), " LEFT") == NULL);
+        cook(1);
+    }
+    TEST_ASSERT_EQUAL_INT(FAULT_THERMAL_RUNAWAY, state_machine_get_fault());
+    TEST_ASSERT_EQUAL_STRING("TARGET NOT REACHED", mock_sm_get_fault_line());
+    TEST_ASSERT_EQUAL_UINT32(0u, mock_sm_get_power_level());
+}
+/* The same by the probe: far off after 45 min ends it. Within 10 K, as water that boils lower or a probe that reads low, its timer runs. */
+static void test_a_probe_that_never_gets_there(void)
+{
+    for (int k = 0; k < 2; k++) {
+        ready();
+        clear_slots();
+        cook_settings_t a = S(50, 1, COOK_END_M1), b = S(90, 2, COOK_END_STOP);
+        a.by_probe = b.by_probe = true;
+        keep(1, b);
+        ready();
+        cook(1);
+        begin(a);
+        for (int i = 0; i < 400000 && strcmp(words(), "PRESS START FOR 90 C"); i++) watch(1);
+        watch(200);
+        s_top = 90.0f;
+        press(BUTTON_START);
+        cook(5);
+        TARGET(90.0f);
+        int t = 0;
+        for (; t < 46 * 6000 && state_machine_get_state() == STATE_HEATING && sm_get_context()->cooking_time_ms == 120000u; t++) {
+            /* the food rises, as the probe loop wants to see, and then stays where it is */
+            const float to = k ? 83.0f : 76.0f;
+            const float at = 50.0f + (float)t / 6000.0f;
+            s_pan.t_water = fminf(s_pan.t_water, to);
+            s_probe_c = fminf(at, to);
+            mock_sm_set_food_probe(true, s_probe_c);
+            tick();
+        }
+        if (state_machine_get_state() != STATE_HEATING) printf("probe step, %d: %s after %.1f min\n", k, mock_sm_get_last_display_message(), t / 6000.0);
+        if (k) TEST_ASSERT_TRUE(t >= 45 * 6000 - 100 && state_machine_get_state() == STATE_HEATING && sm_get_context()->cooking_time_ms < 120000u);
+        else TEST_ASSERT_TRUE(state_machine_get_state() != STATE_HEATING && t <= 45 * 6000 && mock_sm_get_power_level() == 0u);
+    }
+}
+
+/* Slow, then fast at the same target: a pot that never got there. Nothing changes until a START. Finding 1 of the review of 2026-12-29. */
+static void test_a_faster_step_asks(void)
+{
+    ready();
+    clear_slots();
+    keep(1, S(60, 1, COOK_END_STOP)); /* speed 10 */
+    cook_settings_t slow = S(60, 1, COOK_END_M1);
+    slow.speed = 5;
+    begin(slow);
+    TEST_ASSERT_EQUAL_UINT32(5u, sm_get_context()->intensity_level);
+    watch_until_timer_is(500u, 200000);
+    for (int i = 0; i < 12000; i++) {
+        watch(1);
+        TEST_ASSERT_EQUAL_UINT32(5u, sm_get_context()->intensity_level);
+        TEST_ASSERT_TRUE(mock_sm_get_power_level() <= 50u);
+    }
+    SAYS("PRESS START FOR 60 C");
+    press(BUTTON_START);
+    watch(5);
+    TEST_ASSERT_EQUAL_UINT32(10u, sm_get_context()->intensity_level);
+    /* and a slower one goes on by itself, at its own speed */
+    ready();
+    clear_slots();
+    cook_settings_t next = S(60, 1, COOK_END_STOP);
+    next.speed = 4;
+    keep(1, next);
+    begin(S(60, 1, COOK_END_M1));
+    watch(6300);
+    TEST_ASSERT_EQUAL_UINT32(4u, sm_get_context()->intensity_level);
+    TEST_ASSERT_TRUE(sm_get_context()->timer_end == COOK_END_STOP);
+}
+
+/* Nobody answers: ten minutes at the old target, then keep warm. It says so, in turn with the question; the 4 h still end it; START still goes on. */
+static void test_nobody_answers(void)
+{
+    for (int k = 0; k < 3; k++) {
+        ready();
+        clear_slots();
+        keep(1, S(95, 1, COOK_END_STOP));
+        begin(S(85, 1, COOK_END_M1));
+        watch_until_timer_is(500u, 200000);
+        watch(60); /* the question comes in here */
+        const uint32_t b = mock_sm_get_buzzer_beeps();
+        if (k == 2) { /* somebody plays with the menu, for ever: it falls all the same */
+            for (int i = 0; i < 59; i++) { back(3); watch(960); }
+            watch(1500);
+        } else {
+            for (int i = 0; i < 59500; i++) { watch(1); TEST_ASSERT_FALSE(sm_get_context()->keep_warm); }
+            watch(600);
+        }
+        TEST_ASSERT_TRUE(sm_get_context()->keep_warm && mock_sm_get_buzzer_beeps() > b);
+        TEST_ASSERT_EQUAL_FLOAT(65.0f, sm_get_context()->warm_c);
+        int ask = 0, warm = 0, other = 0;
+        if (k == 2) watch(600);
+        for (int i = 0; i < 4000; i++) {
+            watch(1);
+            if (!strcmp(words(), "PRESS START FOR 95 C")) ask++;
+            else if (!strcmp(words(), "KEEP WARM 65 C")) warm++;
+            else other++;
+        }
+        TEST_ASSERT_TRUE(ask > 1500 && warm > 1500 && other == 0);
+        TEST_ASSERT_TRUE(mock_sm_get_power_level() == 0u); /* on its way down */
+        if (k == 0) {
+            knob(30); /* it can be turned down, not up */
+            TEST_ASSERT_EQUAL_FLOAT(65.0f, sm_get_context()->warm_c);
+            watch(700);
+            for (int i = 0; i < 5 * 360000 && state_machine_get_state() == STATE_HEATING; i++) {
+                watch(1);
+                TEST_ASSERT_TRUE(sm_get_context()->warm_c <= 65.0f && sm_get_context()->keep_warm);
+            }
+            TEST_ASSERT_TRUE(state_machine_get_state() != STATE_HEATING);
+            TEST_ASSERT_EQUAL_INT(FAULT_NONE, state_machine_get_fault());
+            continue;
+        }
+        cool_pot(66.0f);
+        watch(6000);
+        s_top = 95.0f;
+        press(BUTTON_START);
+        cook(5);
+        TARGET(95.0f);
+        TEST_ASSERT_FALSE(sm_get_context()->keep_warm);
+        SAYS("HEATING TO 95 C");
+        /* If it gets there is the empty-pan guard's to say: after a long wait it may keep the power low, and then the 45 min end the cook
+         * (OPEN.md R26). The knob in a plain cook does no better. */
+        for (int i = 0; i < 300000 && state_machine_get_state() == STATE_HEATING; i++) watch(1);
+        TEST_ASSERT_TRUE(state_machine_get_state() != STATE_HEATING);
+    }
+}
+
+/* At the question another ending is chosen: the timer is over, so it is due. The knob passes others on its way; the one that stays counts, when
+ * the setting leaves the screen. After the fall to keep warm nothing brings the old heat back. */
+static void end_chosen(cook_end_t e, uint32_t timer_min, bool fell)
+{
+    ready();
+    clear_slots();
+    keep(1, S(95, 1, COOK_END_STOP));
+    begin(S(85, timer_min, COOK_END_M1));
+    for (int i = 0; i < 200000 && strcmp(words(), "PRESS START FOR 95 C"); i++) watch(1);
+    watch(fell ? 60200 : 300);
+    TEST_ASSERT_EQUAL_INT(fell, sm_get_context()->keep_warm);
+    back(3);
+    knob(-(int)(COOK_END_M1 - e));
+    TEST_ASSERT_TRUE(sm_get_context()->timer_end == e);
+    STATE(STATE_HEATING);
+    watch(300); /* the setting still shows */
+    TEST_ASSERT_TRUE(cook_menu_showing(&sm_get_context()->menu) && state_machine_get_state() == STATE_HEATING);
+    watch(600);
+}
+static void test_another_ending_at_the_question(void)
+{
+    for (uint32_t min = 0; min < 2; min++)
+        for (int fell = 0; fell < 2; fell++) {
+            end_chosen(COOK_END_STOP, min, fell);
+            TEST_ASSERT_TRUE(state_machine_get_state() != STATE_HEATING && mock_sm_get_power_level() == 0u);
+            TEST_ASSERT_EQUAL_INT(FAULT_NONE, state_machine_get_fault());
+            end_chosen(COOK_END_KEEP_WARM, min, fell);
+            STATE(STATE_HEATING);
+            TEST_ASSERT_TRUE(sm_get_context()->keep_warm);
+            TEST_ASSERT_EQUAL_FLOAT(65.0f, sm_get_context()->warm_c);
+            SAYS("KEEP WARM");
+            end_chosen(COOK_END_CONTINUE, min, fell);
+            STATE(STATE_HEATING);
+            TEST_ASSERT_EQUAL_INT(fell, sm_get_context()->keep_warm);
+            TEST_ASSERT_FALSE(sm_get_context()->cooking_timer_enabled);
+            TARGET(85.0f);
+            watch(70000); /* it was answered: no ten minutes any more */
+            TEST_ASSERT_EQUAL_INT(fell, sm_get_context()->keep_warm);
+            end_chosen(COOK_END_REPEAT, min, fell);
+            STATE(STATE_HEATING);
+            TEST_ASSERT_EQUAL_INT(fell, sm_get_context()->keep_warm);
+            TEST_ASSERT_EQUAL_INT(!fell && min > 0u, sm_get_context()->cooking_timer_enabled);
+        }
+    /* looked at only: a cook without a timer, the knob to M1 and back to STOP before any question stood there. It cooks on */
+    ready();
+    clear_slots();
+    keep(1, S(95, 1, COOK_END_STOP));
+    begin(S(85, 0, COOK_END_STOP));
+    back(3);
+    knob(4);
+    TEST_ASSERT_TRUE(sm_get_context()->timer_end == COOK_END_M1);
+    knob(-4);
+    watch(2000);
+    STATE(STATE_HEATING);
+    /* a timer set by hand at the question runs, and its own end counts; taken away again, the cook goes on */
+    end_chosen(COOK_END_M1, 1u, false);
+    SAYS("PRESS START FOR 95 C");
+    back(2);
+    knob(1);
+    TEST_ASSERT_TRUE(sm_get_context()->cooking_timer_enabled);
+    knob(-2);
+    TEST_ASSERT_FALSE(sm_get_context()->cooking_timer_enabled);
+    back(1);
+    knob(-4);
+    watch(600);
+    STATE(STATE_HEATING);
+    TEST_ASSERT_FALSE(sm_get_context()->keep_warm);
+    /* and while it runs the ten minutes of the question are over: no fall, and the question again at its end, for ten new ones */
+    end_chosen(COOK_END_M1, 1u, false);
+    back(2);
+    knob(12);
+    TEST_ASSERT_TRUE(sm_get_context()->timer_set_ms >= 11u * 60000u && sm_get_context()->cooking_timer_enabled);
+    watch(64000);
+    TEST_ASSERT_TRUE(!sm_get_context()->keep_warm && sm_get_context()->cooking_timer_enabled);
+    TARGET(85.0f);
+    for (int i = 0; i < 100000 && sm_get_context()->cooking_timer_enabled; i++) watch(1);
+    watch(59000);
+    TEST_ASSERT_FALSE(sm_get_context()->keep_warm);
+    watch(1500);
+    TEST_ASSERT_TRUE(sm_get_context()->keep_warm);
+    /* kept warm because the cook chose it: a memory chosen now is no step, START or not */
+    end_chosen(COOK_END_KEEP_WARM, 1u, false);
+    back(3);
+    knob((int)(COOK_END_M1 - COOK_END_KEEP_WARM));
+    TEST_ASSERT_TRUE(sm_get_context()->timer_end == COOK_END_M1);
+    watch(700);
+    SAYS("KEEP WARM");
+    press(BUTTON_START);
+    watch(100);
+    TEST_ASSERT_TRUE(sm_get_context()->keep_warm);
+    TARGET(85.0f);
+    /* the menu open on the ending while the timer runs out: the question never showed, and STOP still ends it */
+    ready();
+    keep(1, S(95, 1, COOK_END_STOP));
+    begin(S(60, 1, COOK_END_M1));
+    watch_until_timer_is(600u, 200000);
+    back(3);
+    knob(-1);
+    knob(1);
+    watch(100);
+    TEST_ASSERT_FALSE(sm_get_context()->cooking_timer_enabled);
+    knob(-4);
+    watch(900);
     TEST_ASSERT_TRUE(state_machine_get_state() != STATE_HEATING);
-    TEST_ASSERT_EQUAL_INT(FAULT_NONE, state_machine_get_fault());
+}
+
+/* What the first step's screen says before START: this one will stop and wait. */
+static void test_the_entry_says_that_it_waits(void)
+{
+    ready();
+    clear_slots();
+    keep(1, S(95, 10, COOK_END_STOP));
+    dial(S(60, 10, COOK_END_CONTINUE));
+    ticks(20);
+    back(3);
+    knob(2);
+    SAYS("M1 ASKS 95C 10 MIN");
+    ticks(150);
+    SAYS("M1 ASKS 95C 10 MIN");
+    ticks(80);
+    SAYS("M1 WAITS FOR START");
+    ticks(400);
+    TEST_ASSERT_TRUE(!strncmp(words(), "READY", 5));
+}
+
+/* Pan, probe, pan, probe: the 4 h beyond the timers are one sum. Before, 10 h by the pan lent the probe 10 h more. Review, finding 2. */
+static void test_the_probes_four_hours(void)
+{
+    ready();
+    clear_slots();
+    cook_settings_t p = S(50, 1, COOK_END_M2);
+    p.by_probe = true;
+    keep(1, p);
+    keep(2, S(50, 1, COOK_END_M1));
+    ready();
+    cook(1);
+    begin(S(50, 600, COOK_END_M1));
+    probe_loop_t *q = &sm_get_context()->probe;
+    sm_get_context()->cooking_time_ms = 500u; /* its ten hours are over */
+    uint32_t sum = 0;
+    for (int leg = 0; leg < 6 && state_machine_get_state() == STATE_HEATING; leg++) {
+        for (int i = 0; i < 100000 && strncmp(words(), "PRESS START", 11) && state_machine_get_state() == STATE_HEATING; i++) cook(1);
+        cook(200);
+        press(BUTTON_START);
+        cook(5);
+        TEST_ASSERT_EQUAL_INT(leg % 2 == 0, sm_get_context()->use_probe);
+        TEST_ASSERT_TRUE(!sm_get_context()->use_probe || q->timer_ms == 60000u); /* its own minute, never the pan's ten hours */
+        TEST_ASSERT_TRUE(q->used_ms >= sum);
+        sum = q->used_ms;
+        if (leg % 2) TEST_ASSERT_TRUE(sum > 0u);
+    }
+    /* what is left is all it gets */
+    TEST_ASSERT_TRUE(sum > 0u && sm_get_context()->use_probe == false);
+    q->used_ms = 4u * 3600000u - 100000u;
+    for (int i = 0; i < 100000 && strncmp(words(), "PRESS START", 11); i++) cook(1);
+    cook(200);
+    press(BUTTON_START);
+    int t = 0;
+    for (; t < 60000 && state_machine_get_state() == STATE_HEATING; t++) cook(1);
+    TEST_ASSERT_TRUE(t > 15000 && t < 16500); /* 100 s, and the timer's minute */
+    ready(); /* the next cook has its own */
+    cook(1);
+    cook_settings_t n = S(50, 3, COOK_END_STOP);
+    n.by_probe = true;
+    begin(n);
+    TEST_ASSERT_TRUE(q->used_ms == 0u);
+}
+
+/* What the review planted and no test saw. */
+static void test_a_program_uses_its_copy(void)
+{
+    ready();
+    clear_slots();
+    keep(1, S(50, 1, COOK_END_STOP));
+    begin(S(60, 1, COOK_END_M1));
+    keep(1, S(55, 7, COOK_END_CONTINUE)); /* another hand on the memory during the cook */
+    watch(6300);
+    TARGET(50.0f);
+    TEST_ASSERT_TRUE(sm_get_context()->timer_end == COOK_END_STOP);
+    /* a START under a notice is no answer, though the question stood there */
+    ready();
+    clear_slots();
+    keep(1, S(95, 1, COOK_END_STOP));
+    begin(S(60, 1, COOK_END_M1));
+    watch(6500);
+    SAYS("PRESS START FOR 95 C");
+    state_handlers_notice("LOW HEAT: SEE WATER");
+    watch(200);
+    press(BUTTON_START);
+    watch(20);
+    TARGET(60.0f);
+    watch(700);
+    SAYS("PRESS START FOR 95 C");
+    /* the time counted up begins anew with a step that has none */
+    ready();
+    clear_slots();
+    keep(1, S(60, 0, COOK_END_STOP));
+    begin(S(60, 3, COOK_END_M1));
+    watch(18200);
+    TEST_ASSERT_TRUE(sm_get_context()->timer_end == COOK_END_STOP && !sm_get_context()->cooking_timer_enabled);
+    watch(4000);
+    SAYS("HEATING");
+    watch(2600);
+    TEST_ASSERT_TRUE(!strncmp(words(), "0:01:", 5) && strstr(words(), " COOKING") != NULL);
+    ready();
+    clear_slots();
+    keep(1, S(95, 1, COOK_END_STOP));
+    begin(S(60, 1, COOK_END_M1));
+    watch(6500);
+    SAYS("PRESS START FOR 95 C");
+    /* STOP there; the next cook has the same first step and is not asked before its own time */
+    watch(700);
+    SAYS("PRESS START FOR 95 C");
+    press(BUTTON_STOP);
+    for (int i = 0; i < 400000 && state_machine_get_state() != STATE_IDLE; i++) tick();
+    begin(S(60, 2, COOK_END_M1));
+    watch(700);
+    press(BUTTON_START);
+    watch(5);
+    TARGET(60.0f);
+    TEST_ASSERT_TRUE(sm_get_context()->cooking_timer_enabled);
+    /* STOP at the question again, then a plain cook: the question of the last one does not end it */
+    watch(13000);
+    SAYS("PRESS START FOR 95 C");
+    press(BUTTON_STOP);
+    for (int i = 0; i < 400000 && state_machine_get_state() != STATE_IDLE; i++) tick();
+    begin(S(60, 0, COOK_END_STOP));
+    watch(2000);
+    STATE(STATE_HEATING);
+    TEST_ASSERT_FALSE(sm_get_context()->keep_warm);
+    /* a way down that never comes to its end: the 4 h end it, although a timer is set */
+    ready();
+    clear_slots();
+    keep(1, S(45, 5, COOK_END_STOP));
+    begin(S(60, 1, COOK_END_M1));
+    watch(6200);
+    SAYS("COOLING TO 45 C");
+    int t = 0;
+    for (; t < 5 * 360000 && state_machine_get_state() == STATE_HEATING; t++) { cool_pot(60.0f); watch(1); }
+    TEST_ASSERT_TRUE(t > 3 * 360000 && t < 4 * 360000 + 6000);
 }
 
 /* STOP on the way to a step: the next cook knows nothing of it. */
@@ -604,6 +1060,7 @@ int main(void)
     RUN_TEST(test_which_steps_ask);
     RUN_TEST(test_where_a_chain_goes);
     RUN_TEST(test_entered_at_the_panel);
+    RUN_TEST(test_a_save_that_fails);
     RUN_TEST(test_a_step_up_asks);
     RUN_TEST(test_a_start_too_early_is_none);
     RUN_TEST(test_a_question_that_is_covered);
@@ -611,6 +1068,13 @@ int main(void)
     RUN_TEST(test_what_cannot_start);
     RUN_TEST(test_a_start_at_once);
     RUN_TEST(test_a_heat_that_never_comes);
+    RUN_TEST(test_a_probe_that_never_gets_there);
+    RUN_TEST(test_a_faster_step_asks);
+    RUN_TEST(test_nobody_answers);
+    RUN_TEST(test_another_ending_at_the_question);
+    RUN_TEST(test_the_entry_says_that_it_waits);
+    RUN_TEST(test_the_probes_four_hours);
+    RUN_TEST(test_a_program_uses_its_copy);
     RUN_TEST(test_a_new_cook_starts_clean);
     RUN_TEST(test_a_long_program_by_the_probe);
     RUN_TEST(test_a_program_that_goes_round_ends);

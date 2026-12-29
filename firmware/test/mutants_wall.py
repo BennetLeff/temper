@@ -16,6 +16,7 @@ MUTANTS = [
     ("it_raises", NB, "fminf(n21_line_limit(b->cfg.inlet_target_a, bridge_inlet_trip_a(b->cfg.inlet_target_a), share), b->wall_cap_a);", "isfinite(b->wall_cap_a) ? b->wall_cap_a : n21_line_limit(b->cfg.inlet_target_a, bridge_inlet_trip_a(b->cfg.inlet_target_a), share);"),
     ("a_bad_number_is_no_limit", NB, "a >= N21_WALL_CAP_MIN_A ? a : N21_WALL_CAP_MIN_A;", "a >= N21_WALL_CAP_MIN_A ? a : INFINITY;"),
     ("a_nan_passes", NB, "a >= N21_WALL_CAP_MIN_A ? a : N21_WALL_CAP_MIN_A;", "a < N21_WALL_CAP_MIN_A ? N21_WALL_CAP_MIN_A : a;"),
+    ("the_limit_moves_the_trips", NB, "    b->wall_cap_a = a >=", "    if (a >= 8.0f && a < b->cfg.inlet_target_a) b->cfg.inlet_target_a = a;\n    b->wall_cap_a = a >="),
     ("a_new_start_keeps_the_last", NB, "    b->wall_cap_a = INFINITY;\n", ""),
     # the loop's own sum
     ("loop_knows_nothing", PC, ", s_wall_w);", ", INFINITY);"),

@@ -10,8 +10,8 @@ static double most_a(n21_config_t c, double ohm, double volts, float cap, bool s
     s59_pan(ohm);
     F.vbus_peak = (float)(volts * 1.41421356);
     assert(bind_commissioned(c));
+    const n21_config_t was = B.cfg; /* before the limit is set, or a limit written into it would go unseen */
     if (set) n21_set_wall_cap(&B, cap);
-    const n21_config_t was = B.cfg;
     run_ms(200);
     power_set_level(100);
     run_ms(6000);

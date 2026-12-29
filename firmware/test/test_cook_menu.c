@@ -184,7 +184,7 @@ static void test_memory_save_and_load(void)
     step(500, false, true, false);
     TEST_ASSERT_EQUAL_STRING("M1 EMPTY: HOLD BACK", text());
     step(500, false, true, false);
-    TEST_ASSERT_EQUAL_STRING("M2 62C 1:30 PROBE", text());
+    TEST_ASSERT_EQUAL_STRING("M2 62C 1H30 PROBE", text());
     TEST_ASSERT_EQUAL_FLOAT(100.0f, s.target_c); /* looking changes nothing */
     step(100, true, false, false);
     TEST_ASSERT_TRUE(step(100, false, false, false));

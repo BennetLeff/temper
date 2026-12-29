@@ -167,7 +167,7 @@ bool cook_step_next(const uint32_t *slots, const cook_settings_t *s, float min_c
 
 bool cook_step_asks(const cook_settings_t *now, const cook_settings_t *next)
 {
-    return !(next->target_c <= now->target_c) || next->by_probe != now->by_probe;
+    return !(next->target_c <= now->target_c) || next->by_probe != now->by_probe || next->speed > now->speed;
 }
 
 cook_chain_t cook_chain(const uint32_t *slots, const cook_settings_t *s, unsigned *gap)
@@ -185,7 +185,27 @@ cook_chain_t cook_chain(const uint32_t *slots, const cook_settings_t *s, unsigne
     return COOK_CHAIN_ROUND; /* six steps and still going: a slot came twice */
 }
 
-/* THEN M2: 43C 6:00 */
+/* " 10 MIN", " 6 H" or " 1H30": with its unit, or 6:00 is read as six minutes. */
+static void min_text(uint32_t min, char *out, size_t n)
+{
+    const unsigned h = (unsigned)(min / 60u) % 100u, m = (unsigned)(min % 60u);
+    if (min == 0u) (void)snprintf(out, n, "%s", "");
+    else if (h == 0u) (void)snprintf(out, n, " %u MIN", m);
+    else if (m == 0u) (void)snprintf(out, n, " %u H", h);
+    else (void)snprintf(out, n, " %uH%02u", h, m);
+}
+
+static bool waits(const cook_settings_t *s, const cook_settings_t *next) { return s->timer_min == 0u || cook_step_asks(s, next); }
+
+bool cook_menu_asks(const cook_menu_t *m, const cook_settings_t *s)
+{
+    cook_settings_t next;
+    return m->showing && m->field == COOK_FIELD_END && cook_step_next(m->steps, s, 0.0f, 1000.0f, &next) && waits(s, &next);
+}
+
+void cook_waits_text(const cook_settings_t *s, char *out, size_t n) { (void)snprintf(out, n, "M%u WAITS FOR START", (unsigned)(s->end - COOK_END_M1) + 1u); }
+
+/* THEN M2 43C 6 H, when it goes on by itself; M2 ASKS 95C 10 MIN when it waits for START */
 static void step_text(const uint32_t *slots, const cook_settings_t *s, bool f, char *out, size_t n)
 {
     cook_settings_t next;
@@ -195,8 +215,8 @@ static void step_text(const uint32_t *slots, const cook_settings_t *s, bool f, c
         (void)snprintf(out, n, "THEN M%u: EMPTY", slot);
         return;
     }
-    if (next.timer_min > 0u) (void)snprintf(t, sizeof t, " %u:%02u", (unsigned)(next.timer_min / 60u) % 100u, (unsigned)(next.timer_min % 60u));
-    (void)snprintf(out, n, "THEN M%u: %d%c%s%s", slot, cook_shown(next.target_c, f), f ? 'F' : 'C', t, next.by_probe ? " P" : "");
+    min_text(next.timer_min, t, sizeof t);
+    (void)snprintf(out, n, waits(s, &next) ? "M%u ASKS %d%c%s%s" : "THEN M%u %d%c%s%s", slot, cook_shown(next.target_c, f), f ? 'F' : 'C', t, next.by_probe ? " P" : "");
 }
 
 void cook_menu_text(const cook_menu_t *m, const cook_settings_t *s, char *out, size_t n)
@@ -217,8 +237,7 @@ void cook_menu_text(const cook_menu_t *m, const cook_settings_t *s, char *out, s
         else if (!m->full) (void)snprintf(out, n, "M%u EMPTY: HOLD BACK", (unsigned)m->slot);
         else {
             char t[12] = "";
-            if (m->found.timer_min > 0u) (void)snprintf(t, sizeof t, " %u:%02u", (unsigned)(m->found.timer_min / 60u) % 100u,
-                                                        (unsigned)(m->found.timer_min % 60u));
+            min_text(m->found.timer_min, t, sizeof t);
             const int at = snprintf(out, n, "M%u %d%c%s%s", (unsigned)m->slot, cook_shown(m->found.target_c, f), f ? 'F' : 'C', t,
                                     !m->found.by_probe ? "" : m->found.end >= COOK_END_M1 ? " P" : " PROBE");
             if (m->found.end >= COOK_END_M1 && at > 0 && (size_t)at < n)
@@ -284,6 +303,7 @@ void cook_then_text(uint32_t ms, float c, bool f, char *out, size_t n)
     (void)snprintf(out, n, "%u:%02u:%02u THEN %d %c", t[0], t[1], t[2], cook_shown(c, f), f ? 'F' : 'C');
 }
 void cook_ask_text(float c, bool f, char *out, size_t n) { (void)snprintf(out, n, "PRESS START FOR %d %c", cook_shown(c, f), f ? 'F' : 'C'); }
+void cook_low_text(float c, bool f, char *out, size_t n) { (void)snprintf(out, n, "KEEP WARM %d %c", cook_shown(c, f), f ? 'F' : 'C'); }
 void cook_going_text(bool up, float c, bool f, char *out, size_t n)
 {
     (void)snprintf(out, n, "%s TO %d %c", up ? "HEATING" : "COOLING", cook_shown(c, f), f ? 'F' : 'C');

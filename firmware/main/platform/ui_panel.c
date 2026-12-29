@@ -29,12 +29,15 @@ void ui_panel_pass(ui_panel_t *p, uint32_t now_ms, bool present, uint8_t inputs,
     if (p->knob != KNOB_PRESENT) {
         p->steps = 0; /* no knob, no pending turns */
     } else {
-        int v = p->steps + steps;
         if (steps != 0) {
             p->touches++;
-            if (p->told) knob_gate_reuse(&p->gate); /* no click during the cook: a wet START may close again after it */
+            if (p->told && (uint32_t)(now_ms - p->told_ms) <= UI_TOLD_MS) { /* no click during the cook: a wet START may close again after it */
+                knob_gate_reuse(&p->gate);
+                steps = 0;
+            }
             p->told = false;
         }
+        int v = p->steps + steps;
         p->steps = (int16_t)(v > 100 ? 100 : v < -100 ? -100 : v);
     }
     const bool now_down[4] = {down(p->inputs, UI_BIT_BTN_START), down(p->inputs, UI_BIT_BTN_STOP), down(p->inputs, UI_BIT_BTN_BACK), p->pushed};
@@ -99,6 +102,7 @@ const char *ui_panel_words(ui_panel_t *p, uint32_t now_ms)
     if (unused && knob_gate_wet(&p->gate)) return "START IS WET: WIPE IT"; /* no click counts */
     if (unused) {
         p->told = true;
+        p->told_ms = now_ms;
         return "TURN KNOB, THEN START";
     }
     if (!p->gate.first && !p->gate.unused) return "WAIT, THEN START"; /* KNOB_FIRST_MS after the switch-on */

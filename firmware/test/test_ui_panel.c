@@ -124,6 +124,34 @@ static void test_disabled_and_steps(void)
     assert(!asked(BUTTON_TEMP_UP));
 }
 
+/* The click that the panel asks for frees START and is no setting: whichever way, and all of it that came in one reading. The next ones are. Asked for
+ * no longer, as in a cook or under another message: a setting, and it frees nothing. */
+static void test_the_click_it_asks_for(void)
+{
+    for (int k = 0; k < 6; k++) {
+        fresh();
+        knob_on = false;
+        raw = (uint8_t)~UI_BIT_BTN_START;
+        pass(100, 0);
+        raw = 0xFFu;
+        knob_on = true;
+        pass(100, 0);
+        assert(!strcmp(ui_panel_words(&p, now), "TURN KNOB, THEN START"));
+        const uint32_t t = p.touches;
+        if (k == 4) pass(900, 0);
+        if (k == 5) pass(1100, 0);
+        pass(1, k == 1 ? -1 : k == 2 ? 2 : k == 3 ? -3 : 1);
+        assert(p.touches == t + 1u); /* somebody is there, all the same */
+        if (k == 5) {
+            assert(asked(BUTTON_TEMP_UP) && !strcmp(ui_panel_words(&p, now), "TURN KNOB, THEN START"));
+            continue;
+        }
+        assert(!asked(BUTTON_TEMP_UP) && !asked(BUTTON_TEMP_DOWN) && ui_panel_words(&p, now) == NULL);
+        pass(1, -2);
+        assert(asked(BUTTON_TEMP_DOWN) && asked(BUTTON_TEMP_DOWN) && !asked(BUTTON_TEMP_DOWN));
+    }
+}
+
 /* What keeps START from working is named, by its control, after 5 s; and at once when the knob is off. */
 static void test_words(void)
 {
@@ -221,6 +249,7 @@ int main(void)
     test_disabled_and_steps();
     test_words();
     test_silent_sensor();
+    test_the_click_it_asks_for();
     test_food();
     test_touches();
     now = UINT32_MAX - 3000u; /* the clock turns over in the middle of it */

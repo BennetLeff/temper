@@ -36,11 +36,14 @@ typedef struct {
     float top_c;             /* the last new degree on the way up */
     float was_c, held_sp_c;  /* the reading to be back at after a fall; the pan target asked for before it, a minute's mean */
     uint32_t timer_ms; /* set after probe_loop_init(): the timer, added to PROBE_COOK_MAX_MS */
+    uint32_t used_ms;  /* and so is this: how much of those 4 h earlier steps of the same cook used up */
     uint32_t begun_ms, last_ms, lost_since_ms, idle_since_ms, fell_ms, top_ms, stall_ms;
     bool started, lost, reached, has_slow, fell, stalled;
 } probe_loop_t;
 
 void probe_loop_init(probe_loop_t *p);
+/* How much of PROBE_COOK_MAX_MS is gone: the time by the probe that no timer covered, with used_ms. */
+uint32_t probe_loop_used_ms(const probe_loop_t *p);
 /* The reading has been down for PROBE_IDLE_REACHED_MS: ask the person to look. The heat is as before the fall. */
 bool probe_loop_doubt(const probe_loop_t *p, uint32_t now_ms);
 /* pan_c: the pan loop's estimate. pan_sp_c is NAN unless OK. */

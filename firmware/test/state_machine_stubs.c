@@ -852,7 +852,8 @@ void mock_sm_set_food_probe(bool ok, float t_c) { s_food_ok = ok; s_food_c = t_c
 /* The cook's memories, as main/cook_memory_nvs.c keeps them; they outlive a reset here too. */
 static uint32_t s_memory[COOK_MEMORY_SLOTS + 1];
 static bool memory_load(unsigned slot, uint32_t *w) { *w = s_memory[slot]; return *w != 0u; }
-static bool memory_save(unsigned slot, uint32_t w) { mock_flash_write(); s_memory[slot] = w; return true; }
+bool mock_sm_fail_save; /* the flash refuses it */
+static bool memory_save(unsigned slot, uint32_t w) { mock_flash_write(); if (mock_sm_fail_save) return false; s_memory[slot] = w; return true; }
 static uint32_t prefs_load(void) { return s_prefs; }
 static void prefs_save(uint32_t w) { mock_flash_write(); s_prefs = w; mock_sm_flash_writes++; }
 static uint64_t cut_load(void) { return s_cut_word; }

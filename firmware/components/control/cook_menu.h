@@ -75,11 +75,16 @@ bool cook_memory_unpack(uint32_t word, cook_settings_t *s); /* false: not a set 
 
 /* A program is a chain of memories: each step's ending names the next. The step after s, from the slots' words; false: none, or it is empty.
  *
- * Nobody may be there when a step ends. So a step that could make the pan hotter only asks: the present target stays, a beep, and START goes
- * on. A step down goes by itself. A step without a time asks too, whichever way it goes: that is "wait for me". */
+ * Nobody may be there when a step ends. So a step that could make the pan hotter only asks: a beep, the present target for ten minutes, then
+ * keep warm, and START goes on. More speed can make it hotter too: at a low one the pan may never have reached its target. A step that is no
+ * hotter goes by itself. A step without a time asks too, whichever way it goes: that is "wait for me". */
 void cook_menu_steps(cook_menu_t *m, const uint32_t *slots); /* COOK_MEMORY_SLOTS words, 0: empty; read again whenever they are shown */
 bool cook_step_next(const uint32_t *slots, const cook_settings_t *s, float min_c, float max_c, cook_settings_t *next);
-bool cook_step_asks(const cook_settings_t *now, const cook_settings_t *next); /* hotter, or between pan and probe */
+bool cook_step_asks(const cook_settings_t *now, const cook_settings_t *next); /* hotter, faster, or between pan and probe */
+/* THEN M1 to M5 is on the screen, and that step will wait for START after s. Its words: M2 WAITS FOR START. */
+bool cook_menu_asks(const cook_menu_t *m, const cook_settings_t *s);
+#define COOK_ASKS_AFTER_MS 2000u /* they take the place of the step's own line after so long */
+void cook_waits_text(const cook_settings_t *s, char *out, size_t n);
 /* Where the chain goes. ROUND: it never ends by itself, like REPEAT. LONG: over COOK_TIMER_MAX_MIN in all, the most one timer can be set to. */
 typedef enum { COOK_CHAIN_ENDS = 0, COOK_CHAIN_ROUND, COOK_CHAIN_LONG, COOK_CHAIN_GAP } cook_chain_t;
 cook_chain_t cook_chain(const uint32_t *slots, const cook_settings_t *s, unsigned *gap); /* gap: the empty slot, 1 to 5 */
@@ -90,5 +95,6 @@ void cook_time_text(uint32_t ms, char *out, size_t n);
 void cook_up_text(uint32_t ms, char *out, size_t n);                                   /* 0:12:34 COOKING: no timer is set */
 void cook_then_text(uint32_t ms, float next_c, bool fahrenheit, char *out, size_t n);  /* 0:09:58 THEN 43 C */
 void cook_ask_text(float next_c, bool fahrenheit, char *out, size_t n);                /* PRESS START FOR 95 C */
+void cook_low_text(float c, bool fahrenheit, char *out, size_t n);                      /* KEEP WARM 65 C: nobody answered */
 void cook_going_text(bool up, float target_c, bool fahrenheit, char *out, size_t n);   /* COOLING TO 43 C */
 #endif

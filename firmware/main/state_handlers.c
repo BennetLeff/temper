@@ -391,9 +391,16 @@ extern bool read_food_probe(float *t_c); /* ui_esp32.c (panel, U11): true only w
 extern const char *food_probe_fault(void); /* a wrong or broken probe, in words; NULL: none, or simply not plugged in */
 static char s_screen[32]; /* the first line as cook_screen() last wrote it; empty after another message */
 
+static uint32_t s_steps_timed_ms; /* the timers of the steps done since the probe went on or off */
+/* The probe's 4 h are one sum for the whole cook: a step by the pan between two by the probe neither begins them anew nor adds its own time. */
 static void cook_use_probe(bool on) {
     sm_context_t *c = sm_get_context();
-    if (on != c->use_probe) probe_loop_init(&c->probe);
+    if (on != c->use_probe) {
+        const uint32_t used = probe_loop_used_ms(&c->probe);
+        probe_loop_init(&c->probe);
+        c->probe.used_ms = used;
+        s_steps_timed_ms = 0u;
+    }
     c->use_probe = on;
 }
 
@@ -610,14 +617,18 @@ static uint32_t s_heating_ms;
 
 /* A program: the timer's ending names a memory, and the cook goes on with it (cook_menu.h). Only in HEATING. */
 #define STEP_UP_NEAR_K  10.0f                /* the pan this near a hotter target has reached it, as PREHEAT has it */
-#define STEP_UP_MOST_MS COOK_MAX_PREHEAT_MS  /* the pan's, or the probe's that reads low, is then as hot as it gets: the timer starts */
+#define STEP_UP_MOST_MS COOK_MAX_PREHEAT_MS  /* not even that near by then: the cook ends, as PREHEAT does. A probe that near may read low, and its timer starts */
 #define STEP_ASK_MS     1500u                /* longer than a press counts (KNOB_PRESS_MS): START answers what was on the screen */
 static bool s_step_wait;                     /* on the way to a step's target: its timer stands still */
 static bool s_step_up;
 static uint32_t s_step_ms;
 static bool s_step_ask;                      /* the screen has asked for START */
 static uint32_t s_step_ask_ms;
-static uint32_t s_steps_timed_ms;            /* the timers of the steps done, for the probe's own limit */
+static bool s_step_due;                      /* the question stands, whatever covers it: from the end of the step's timer until START, another ending or a timer */
+static uint32_t s_step_due_ms;
+#define STEP_DUE_MOST_MS 600000u             /* nobody answered: keep warm, never hotter than now. The question stays */
+#define STEP_TURN_MS     2000u               /* the question, and what else there is to say, in turn: the question first */
+static bool s_preheat_too_long;              /* the limit for heating up latches the same fault as a stage that does not obey. The screen says which it was */
 
 static float step_at(void) { /* what cook_reading() shows */
     float t = read_pan_temperature();
@@ -626,7 +637,7 @@ static float step_at(void) { /* what cook_reading() shows */
 }
 static bool step_next(cook_settings_t *next) {
     const sm_context_t *c = sm_get_context();
-    if (c->profile.active || c->keep_warm) return false;
+    if (c->profile.active || (c->keep_warm && !s_step_due)) return false;
     const cook_settings_t s = cook_settings();
     return cook_step_next(s_slots, &s, MIN_TEMP, COOK_MAX_TARGET_C, next);
 }
@@ -635,6 +646,7 @@ static void step_take(const cook_settings_t *next) {
     sm_context_t *c = sm_get_context();
     const cook_settings_t was = cook_settings();
     s_steps_timed_ms += c->timer_set_ms;
+    c->keep_warm = false;
     c->target_temperature = next->target_c;
     c->timer_end = next->end;
     c->intensity_level = next->speed;
@@ -643,33 +655,65 @@ static void step_take(const cook_settings_t *next) {
     s_step_wait = true;
     s_step_up = cook_step_asks(&was, next) && !(step_at() > next->target_c); /* a pan that has sunk under a target no higher is not waited for */
     s_step_ms = get_time_ms();
-    s_step_ask = false;
+    s_step_ask = s_step_due = false;
     buzzer_beep(BEEP_STAGE_CHANGE_MS);
 }
 
-/* Is the step's target reached; and the person's answer when it asks. After STOP was looked at. */
-static void step_update(void) {
+static void step_ask_due(void) {
+    if (!s_step_due) s_step_due_ms = get_time_ms();
+    s_step_due = true;
+}
+
+/* The question stands: another ending chosen now is due at once, for the timer is over. And nobody may be there. */
+static void step_question(void) {
+    sm_context_t *c = sm_get_context();
+    if (c->cooking_timer_enabled) s_step_due = false; /* set by hand: it counts again */
+    if (!s_step_due) return;
+    if (c->timer_end < COOK_END_M1 && !cook_menu_showing(&c->menu)) { /* the knob passes others on its way: the one that stays */
+        s_step_due = false;
+        if (c->timer_end != COOK_END_STOP && (c->keep_warm || (c->timer_end == COOK_END_REPEAT && c->timer_set_ms == 0u))) return; /* goes on as it is */
+        c->cooking_timer_enabled = true;
+        c->cooking_time_ms = 0u; /* cook_timer_ended() does it */
+        return;
+    }
+    if (c->keep_warm || (uint32_t)(get_time_ms() - s_step_due_ms) < STEP_DUE_MOST_MS) return;
+    c->warm_c = fminf(c->target_temperature, COOK_KEEP_WARM_C);
+    c->keep_warm = true;
+    buzzer_beep(BEEP_PAN_REMOVED_MS);
+}
+
+/* Is the step's target reached; and the person's answer when it asks. After STOP was looked at. True when it ended the cook. */
+static bool step_update(void) {
     const sm_context_t *c = sm_get_context();
     const uint32_t now = get_time_ms();
     if (s_step_wait) {
         const float at = step_at(), near_k = c->use_probe ? PROBE_REACHED_C : STEP_UP_NEAR_K;
-        const bool hot = !s_step_up || at >= c->target_temperature - near_k || (uint32_t)(now - s_step_ms) >= STEP_UP_MOST_MS;
+        const bool late = (uint32_t)(now - s_step_ms) >= STEP_UP_MOST_MS;
+        const bool hot = !s_step_up || at >= c->target_temperature - (late ? STEP_UP_NEAR_K : near_k);
+        if (late && !hot) { /* food that this step was to make safe is not: the timer must not run as if it were */
+            s_preheat_too_long = true;
+            watchdog_feed();
+            enter_hardware_latched_fault(FAULT_THERMAL_RUNAWAY);
+            return true;
+        }
         if (hot && at <= c->target_temperature + ARRIVAL_NEAR_C) {
             s_step_wait = false;
             s_heating_ms = now;
             if (!s_step_up) buzzer_beep(BEEP_ARRIVED_MS); /* cooled down: the arrival's own beep is only for the way up */
         }
     }
+    step_question();
     cook_settings_t next;
     if (s_step_wait || c->cooking_timer_enabled || s_notice || cook_menu_showing(&c->menu) || !step_next(&next)) s_step_ask = false; /* step_words() sets it */
-    if (!s_step_ask || (uint32_t)(now - s_step_ask_ms) < STEP_ASK_MS || !button_is_pressed(BUTTON_START)) return;
+    if (!s_step_ask || (uint32_t)(now - s_step_ask_ms) < STEP_ASK_MS || !button_is_pressed(BUTTON_START)) return false;
     float probe_c;
     if (next.by_probe && !read_food_probe(&probe_c)) {
         const char *bad = food_probe_fault();
         state_handlers_notice(bad ? bad : "PLUG IN THE PROBE");
-        return;
+        return false;
     }
     step_take(&next);
+    return false;
 }
 
 /* The first line of a program under way. False: no program. */
@@ -681,11 +725,15 @@ static bool step_words(char *out, size_t n) {
     else if (!step_next(&next)) return false;
     else if (c->cooking_timer_enabled) cook_then_text(c->cooking_time_ms, next.target_c, f, out, n);
     else {
-        const char *stuck = panel_words(); /* START held or wet: it would do nothing */
-        if (stuck != NULL) (void)snprintf(out, n, "%s", stuck);
-        else cook_ask_text(next.target_c, f, out, n);
         if (!s_step_ask) s_step_ask_ms = get_time_ms();
         s_step_ask = true;
+        step_ask_due();
+        const uint32_t since = get_time_ms() - s_step_ask_ms;
+        const char *stuck = since >= STEP_TURN_MS ? panel_words() : NULL; /* START held or wet: it would do nothing */
+        const unsigned turn = since / STEP_TURN_MS % (1u + c->keep_warm + (stuck != NULL));
+        if (turn == 0u) cook_ask_text(next.target_c, f, out, n);
+        else if (stuck != NULL && turn == 1u) (void)snprintf(out, n, "%s", stuck);
+        else cook_low_text(c->warm_c, f, out, n);
     }
     return true;
 }
@@ -713,7 +761,8 @@ static void cook_screen(const char *base) {
     }
     if (cook_menu_showing(&c->menu)) {
         const cook_settings_t s = cook_settings();
-        cook_menu_text(&c->menu, &s, t, sizeof t);
+        if (cook_menu_asks(&c->menu, &s) && (uint32_t)(get_time_ms() - c->menu.touched_ms) >= COOK_ASKS_AFTER_MS) cook_waits_text(&s, t, sizeof t);
+        else cook_menu_text(&c->menu, &s, t, sizeof t);
     } else if (base == NULL && step_words(t, sizeof t)) { /* a program */
     } else if (base == NULL && c->cooking_timer_enabled) {
         cook_time_text(c->cooking_time_ms, t, sizeof t);
@@ -736,7 +785,7 @@ static void cook_begin(void) {
     probe_loop_init(&c->probe);
     arrival_init(&s_arrival);
     s_was_hot = false;
-    s_step_wait = s_step_ask = false;
+    s_step_wait = s_step_ask = s_step_due = false;
     s_steps_timed_ms = 0u;
 #ifdef TEMPER_PAN_CONTROL_C1
     wall_limit_set((float)cook_wall_a(c->menu.prefs)); /* for the whole cook: it can be set in READY only */
@@ -806,7 +855,8 @@ static bool cook_timer_ended(void) {
             step_take(&next);
             return false;
         }
-        c->cooking_timer_enabled = false; /* the present target goes on, for 4 h at most (cook_left_alone); step_update() asks */
+        c->cooking_timer_enabled = false; /* the present target goes on for ten minutes, then keep warm, for 4 h at most (cook_left_alone); step_update() asks */
+        step_ask_due();
         chime_start(&s_chime, get_time_ms(), panel_touches());
         return false;
     }
@@ -1066,11 +1116,9 @@ static bool preheat_goes_on(float pan_c, bool due) {
 }
 #endif
 
-/* The preheat limit latches the same fault as a stage that does not obey. The screen says which it was: nothing ran away. */
-static bool s_preheat_too_long;
-
 void state_preheat_entry(void) {
     s_preheat_too_long = false;
+    s_step_ask = false;
 #if COOK_BY_PROGRESS
     preheat_progress_init(&s_progress);
 #endif
@@ -1329,7 +1377,7 @@ void state_heating_update(void) {
         return;
     }
 
-    step_update();
+    if (step_update()) return;
     if (cook_timer_ended() || cook_left_alone()) return;
     cook_screen(NULL);
 

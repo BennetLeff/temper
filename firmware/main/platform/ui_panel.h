@@ -12,6 +12,7 @@
 #define UI_HELD_MS       5000u /* a control held this long is named on the panel: jammed, or wet */
 #define UI_NO_KNOB_MS    3000u /* how long "PUT THE KNOB ON" stays after a START without it */
 #define UI_SILENT_MS     3000u /* the knob's sensor: no reading for so long, or from the switch-on */
+#define UI_TOLD_MS       1000u /* the panel asks for a click of the knob: every pass, or in turn with another line. Older than this, it no longer does */
 #define UI_FOOD_FRESH_MS 1000u /* a probe reading older than this is none */
 
 typedef struct {
@@ -28,7 +29,8 @@ typedef struct {
     bool no_knob;            /* START was pressed without the knob */
     uint32_t no_knob_ms;
     bool sensor_silent;      /* the knob's sensor gives no reading: ui_panel_sensor() */
-    bool told;               /* the panel asked for a click of the knob */
+    bool told;               /* the panel asked for a click of the knob, */
+    uint32_t told_ms;        /* last at this time. That click is the answer and no setting: it changes nothing else */
     uint32_t touches;        /* presses and knob steps so far, whatever they did */
 } ui_panel_t;
 

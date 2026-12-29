@@ -819,7 +819,7 @@ static void test_memory_in_the_cooker(void)
     knob(-1);
     back(5);
     knob(1);
-    TEST_ASSERT_EQUAL_STRING("M1 85C 0:03", mock_sm_get_last_display_message());
+    TEST_ASSERT_EQUAL_STRING("M1 85C 3 MIN", mock_sm_get_last_display_message());
     back(1);
     TEST_ASSERT_EQUAL_FLOAT(85.0f, sm_get_context()->target_temperature);
     TEST_ASSERT_EQUAL_UINT32(180000u, sm_get_context()->timer_set_ms);

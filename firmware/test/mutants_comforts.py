@@ -67,7 +67,7 @@ MUTANTS = [
     ("silent_sensor_unsaid", UP, "if (p->sensor_silent && p->present)", "if (false)"),
     ("reuse_never", KN, "    if (g->start_down || knob_gate_wet(g)) return;", "    return;"),
     ("reuse_while_start_is_down", KN, "if (g->start_down || knob_gate_wet(g)) return;", "if (knob_gate_wet(g)) return;"),
-    ("reuse_by_a_click_in_the_cook", UP, "if (p->told) knob_gate_reuse", "if (true) knob_gate_reuse"),
+    ("reuse_by_a_click_in_the_cook", UP, "if (p->told && (uint32_t)(now_ms - p->told_ms) <= UI_TOLD_MS) {", "if (true) {"),
     ("reuse_asked_once_for_all", UP, "            p->told = false;\n", ""),
     ("reuse_by_back", UP, "    if (now_down[HELD_START] && p->knob", "    if (now_down[HELD_BACK]) knob_gate_reuse(&p->gate);\n    if (now_down[HELD_START] && p->knob"),
     ("unused_unsaid", UP, 'return "TURN KNOB, THEN START";', "return NULL;"),
@@ -118,7 +118,7 @@ MUTANTS = [
     ("setup_alarm", SM, "if (sm_ctx.fault_code == FAULT_SELF_TEST_FAILED && !power_stage_alarm()) return false;", ""),
     ("setup_hides_power", SM, "FAULT_SELF_TEST_FAILED && !power_stage_alarm()", "FAULT_SELF_TEST_FAILED"),
     ("touch_not_counted", UP, "            p->since_ms[k] = now_ms;\n            p->touches++;\n", "            p->since_ms[k] = now_ms;\n"),
-    ("turn_not_counted", UP, "            p->touches++;\n            if (p->told)", "            if (p->told)"),
+    ("turn_not_counted", UP, "            p->touches++;\n            if (p->told &&", "            if (p->told &&"),
 ]
 
 

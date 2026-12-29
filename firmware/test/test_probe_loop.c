@@ -213,6 +213,23 @@ static void test_on_the_way_up(void)
     }
 }
 /* Whatever the probe says, true or not: never a pan target over the pan's own limit, nor over the food's target + 50. */
+/* What earlier steps of the same cook used up counts, their timers do not, and a new loop has used nothing. */
+static void test_the_whole_cook_has_one_time_limit(void)
+{
+    setUp();
+    TEST_ASSERT_EQUAL_UINT32(0u, probe_loop_used_ms(&p));
+    p.used_ms = 3u * 3600000u;
+    TEST_ASSERT_EQUAL_INT(PROBE_LOOP_OK, run(3590, 95.0f, true, 90.0f, 100.0f, 250.0f));
+    TEST_ASSERT_TRUE(probe_loop_used_ms(&p) > 14385000u && probe_loop_used_ms(&p) <= 14390000u);
+    TEST_ASSERT_EQUAL_INT(PROBE_LOOP_TIME_OUT, run(30, 95.0f, true, 90.0f, 100.0f, 250.0f));
+    setUp();
+    p.used_ms = 3u * 3600000u;
+    p.timer_ms = 3600000u;
+    TEST_ASSERT_EQUAL_INT(PROBE_LOOP_OK, run(3500, 95.0f, true, 90.0f, 100.0f, 250.0f));
+    TEST_ASSERT_EQUAL_UINT32(3u * 3600000u, probe_loop_used_ms(&p)); /* all of it under the timer */
+    TEST_ASSERT_EQUAL_INT(PROBE_LOOP_OK, run(3600, 95.0f, true, 90.0f, 100.0f, 250.0f));
+    TEST_ASSERT_EQUAL_INT(PROBE_LOOP_TIME_OUT, run(200, 95.0f, true, 90.0f, 100.0f, 250.0f));
+}
 static void test_never_over_the_pans_limit(void)
 {
     unsigned seed = 1u;
@@ -243,6 +260,7 @@ int main(void)
     RUN_TEST(test_reached_latches);
     RUN_TEST(test_too_hot_for_the_probe);
     RUN_TEST(test_time_limit);
+    RUN_TEST(test_the_whole_cook_has_one_time_limit);
     RUN_TEST(test_a_fall_asks_for_no_more_heat);
     RUN_TEST(test_a_reading_just_under_the_target_cannot_wind_up);
     RUN_TEST(test_a_fall_starts_no_clock_over);

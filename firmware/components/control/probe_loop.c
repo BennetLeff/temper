@@ -17,6 +17,12 @@
 
 void probe_loop_init(probe_loop_t *p) { memset(p, 0, sizeof *p); }
 
+uint32_t probe_loop_used_ms(const probe_loop_t *p)
+{
+    const uint32_t ran = p->started ? p->last_ms - p->begun_ms : 0u;
+    return p->used_ms + (ran > p->timer_ms ? ran - p->timer_ms : 0u);
+}
+
 bool probe_loop_doubt(const probe_loop_t *p, uint32_t now_ms) { return p->fell && (uint32_t)(now_ms - p->fell_ms) > PROBE_IDLE_REACHED_MS; }
 
 probe_loop_status_t probe_loop_step(probe_loop_t *p, float target_c, bool probe_ok, float probe_c, float pan_c,
@@ -32,7 +38,7 @@ probe_loop_status_t probe_loop_step(probe_loop_t *p, float target_c, bool probe_
     const float dt = fminf((float)(uint32_t)(now_ms - p->last_ms) / 1000.0f, 1.0f);
     p->last_ms = now_ms;
 
-    if ((uint32_t)(now_ms - p->begun_ms) > PROBE_COOK_MAX_MS + p->timer_ms) {
+    if (probe_loop_used_ms(p) > PROBE_COOK_MAX_MS) {
         *pan_sp_c = NAN;
         return PROBE_LOOP_TIME_OUT;
     }
