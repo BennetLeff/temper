@@ -3,7 +3,7 @@
 
 static float ramp(float x, float lo, float hi) { return x <= lo ? 0.0f : x >= hi ? 1.0f : (x - lo) / (hi - lo); }
 
-void box_fans_init(box_fans_t *f) { f->speed = 1.0f; f->judged = BOX_FAN_MIN; }
+void box_fans_init(box_fans_t *f) { *f = (box_fans_t){.speed = 1.0f, .order = BOX_FAN_MIN, .judged = BOX_FAN_MIN}; }
 
 float box_fans_step(box_fans_t *f, float tank_a, float wall_a, float sink_c, float coil_c, float coil_stop_c, bool fault, float dt_s)
 {
@@ -20,6 +20,18 @@ float box_fans_step(box_fans_t *f, float tank_a, float wall_a, float sink_c, flo
     else f->speed = fmaxf(want, f->speed - (dt_ok ? BOX_FAN_FALL_PER_S * dt_s : 0.0f));
     f->judged = fminf(f->speed, f->judged + BOX_FAN_SPIN_PER_S * (dt_ok ? dt_s : 0.1f));
     return f->speed;
+}
+
+float box_fans_order(box_fans_t *f, bool heating, float dt_s)
+{
+    if (!f->up) {
+        float o = fmaxf(f->order, BOX_FAN_MIN);
+        o += BOX_FAN_CLIMB / o * (dt_s > 0.0f && dt_s < 5.0f ? dt_s : 0.1f);
+        f->up = heating || o >= f->speed;
+        f->order = o;
+    }
+    if (f->up) f->order = f->speed;
+    return f->order;
 }
 
 bool box_fans_service(uint32_t *ticks, uint32_t period, bool changed, bool *due)

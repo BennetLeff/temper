@@ -188,7 +188,7 @@ static void ui_task(void *arg) {
  */
 extern void thermal_blower_tick(void); /* thermal_io.c */
 extern void thermal_board_fan_note(bool turning); /* thermal_io.c */
-extern float thermal_box_fan_speed(void); /* thermal_io.c: 1 = full */
+extern float thermal_box_fan_speed(void); /* thermal_io.c: the order, 1 = full */
 extern float thermal_box_fan_judged(void); /* what the fans can have reached */
 
 extern bool read_bay_temperature(float *temp_c); /* thermal_io.c */
@@ -232,7 +232,7 @@ static void monitor_task(void *arg) {
         uint8_t fan_drive = diag_console_facefan_drive(&fan_changed);
 #if CONFIG_TEMPER_BENCH_COOKER
         /* Both box fans take this drive. A speed-up is written now, a slow-down with the next service. */
-        static uint8_t fan_was = EMC2301_DRIVE_FULL;
+        static uint8_t fan_was = 0u; /* the chip starts at 0 %: write its first speed on the first tick */
         float fan_speed = thermal_box_fan_speed();
         if (fan_drive == EMC2301_DRIVE_FULL) fan_drive = box_fans_drive(fan_speed);
         fan_changed |= fan_drive > fan_was;
