@@ -9,21 +9,26 @@
 extern bool (*mock_sm_buttons)(button_id_t);
 extern void (*mock_sm_enable)(button_id_t, bool);
 extern const char *(*mock_sm_words)(void);
+extern void (*mock_sm_hold_start)(void);
+extern void power_set_level(uint8_t level);
 
 static ui_panel_t P;
 static platform_debounce_t D;
 static uint32_t U;            /* the panel's own clock, ms */
 static uint8_t R = 0xFFu;     /* the expander's byte */
 static bool pushed_, knob_ = true;
+static int turn_;             /* clicks of the knob, in the next pass */
 static bool on_button(button_id_t b) { return ui_panel_pressed(&P, b, U); }
 static void on_enable(button_id_t b, bool on) { ui_panel_enable(&P, b, on); }
 static const char *on_words(void) { return ui_panel_words(&P, U); }
+static void on_hold(void) { ui_panel_hold_start(&P); }
 
 static void t10(void)
 {
     for (int k = 0; k < 10; k++) {
         U++;
-        ui_panel_pass(&P, U, true, platform_debounce_step(&D, R, UI_DEBOUNCE_POLLS), U % 5u == 0u, knob_ ? KNOB_PRESENT : KNOB_ABSENT, pushed_, 0);
+        ui_panel_pass(&P, U, true, platform_debounce_step(&D, R, UI_DEBOUNCE_POLLS), U % 5u == 0u, knob_ ? KNOB_PRESENT : KNOB_ABSENT, pushed_, k ? 0 : turn_);
+        turn_ = 0;
     }
     tick();
 }
@@ -41,9 +46,23 @@ static bool says(const char *w) /* over hot glass the words take turns with that
     return !strcmp(is, w) || (!strcmp(w, "READY") && !strcmp(is, "READY - HOT GLASS"));
 }
 
+/* After a START that did nothing: it says what to do, nothing else helps, and then a press heats. */
+static void click_and_start(void)
+{
+    TEST_ASSERT_TRUE(says("TURN KNOB, THEN START"));
+    tap(UI_BIT_BTN_START);
+    TEST_ASSERT_FALSE(heats());
+    TEST_ASSERT_TRUE(says("TURN KNOB, THEN START"));
+    turn_ = 1;
+    run(0.5);
+    TEST_ASSERT_TRUE(!heats() && !says("TURN KNOB, THEN START"));
+    tap(UI_BIT_BTN_START);
+    TEST_ASSERT_TRUE(heats());
+}
+
 static void on(void)
 {
-    R = 0xFFu; pushed_ = false; knob_ = true;
+    R = 0xFFu; turn_ = 0; pushed_ = false; knob_ = true;
     platform_debounce_init(&D);
     ui_panel_init(&P, U, true);
     power_up(1.0f, 1800.0f, 0.0f, 1000.0f);
@@ -97,9 +116,8 @@ static void test_stuck_start_after_stop(void)
         if (k < 2) TEST_ASSERT_TRUE(says("START IS HELD OR WET"));
         UP(UI_BIT_BTN_START);
         run(0.5);
-        TEST_ASSERT_TRUE(says("READY"));
-        tap(UI_BIT_BTN_START);
-        TEST_ASSERT_TRUE(heats());
+        if (k == 0) { TEST_ASSERT_TRUE(says("READY")); tap(UI_BIT_BTN_START); TEST_ASSERT_TRUE(heats()); } /* that press had started a cook */
+        else click_and_start();
     }
 }
 
@@ -143,43 +161,77 @@ static void test_stuck_start_after_a_fault(void)
     TEST_ASSERT_TRUE(never_heats(600));
 }
 
-/* A wet START closes for 20 to 210 ms at random gaps, all through a cook and after its STOP. even: gaps from 20 ms to twice the mean; else any
- * length, mostly short. Returns how many of n cooks are followed by heat within 60 s of STOP; *said: the panel names it. */
-static int wet_cooks(int mean_ms, bool even, int n, bool *said)
+/* A wet START closes for 20 to 210 ms at random gaps, from 5 s into a cook on and after its STOP. even: gaps from 20 ms to twice the mean;
+ * else any length, mostly short. back: BACK is as wet. turn: somebody turns the knob twice a minute in the cook, and right before STOP. lift:
+ * the cook is ended by lifting the knob, which is put back 2 s later. Returns how many of n cooks are followed by heat within 60 s; *said: the
+ * panel says what to do. */
+typedef struct { int mean_ms, cook_s; bool even, back, turn, lift; } wet_t;
+static void wet(uint8_t bit, const wet_t *w, int *left)
+{
+    if ((*left -= 10) > 0) return;
+    if (R & bit) { DOWN(bit); *left = 20 + 10 * (rand() % 20); }
+    else { UP(bit); *left = w->even ? 20 + rand() % (2 * w->mean_ms) : 20 + (int)(-w->mean_ms * log((rand() + 1.0) / (RAND_MAX + 2.0))); }
+}
+static int wet_cooks(wet_t w, int n, bool *said)
 {
     int again = 0;
     for (int seed = 1; seed <= n; seed++) {
-        srand((unsigned)seed);
+        srand((unsigned)(seed * 7 + w.mean_ms));
         idle();
         tap(UI_BIT_BTN_START);
         run(5);
         TEST_ASSERT_TRUE(heats());
-        int left = 0;
-        bool stopped = false;
-        for (int t = 0; t < 90000; t += 10) {
-            if ((left -= 10) <= 0) {
-                if (R & UI_BIT_BTN_START) { DOWN(UI_BIT_BTN_START); left = 20 + 10 * (rand() % 20); }
-                else { UP(UI_BIT_BTN_START); left = even ? 20 + rand() % (2 * mean_ms) : 20 + (int)(-mean_ms * log((rand() + 1.0) / (RAND_MAX + 2.0))); }
-            }
-            if (t == 30000) DOWN(UI_BIT_BTN_STOP);
-            if (t == 30200) { UP(UI_BIT_BTN_STOP); stopped = true; }
+        int left = 0, left_back = 0;
+        const int stop = 1000 * w.cook_s;
+        for (int t = 0; t < stop + 60000; t += 10) {
+            wet(UI_BIT_BTN_START, &w, &left);
+            if (w.back) wet(UI_BIT_BTN_BACK, &w, &left_back);
+            if (w.turn && t < stop && t % 30000 == 29900) turn_ = 1;
+            if (w.lift) knob_ = t < stop || t >= stop + 2000;
+            else if (t == stop) DOWN(UI_BIT_BTN_STOP);
+            if (t == stop + 200) UP(UI_BIT_BTN_STOP);
             t10();
-            if (stopped && heats()) { again++; break; }
+            TEST_ASSERT_TRUE(t >= stop || heats());
+            if (t > stop + 200 && heats()) { again++; break; }
         }
-        *said = says("START IS WET: WIPE IT") || says("START IS HELD OR WET");
+        *said = says("TURN KNOB, THEN START") || says("START IS HELD OR WET");
     }
     return again;
 }
 static void test_wet_start_after_stop(void)
 {
-    static const int MEAN[] = {100, 200, 400, 800, 1600, 3000, 5000, 10000};
-    for (int even = 1; even >= 0; even--) for (int m = 0; m < 8; m++) {
+    static const int MEAN[] = {100, 400, 1600, 5000, 10000, 20000, 40000};
+    static const char *const K[] = {"START wet", "START wet, even gaps", "START and BACK wet", "START wet, the knob turned in the cook", "START wet, the knob lifted and put back"};
+    for (int k = 0; k < 5; k++) for (int c = 0; c < (k ? 1 : 2); c++) for (int m = 0; m < 7; m++) {
         bool said = false;
-        const int again = wet_cooks(MEAN[m], even, 20, &said);
-        printf("START wet all along, %s, mean %.1f s: heat again within 60 s of STOP in %d of 20\n", even ? "even gaps" : "gaps of any length", MEAN[m] * 1e-3, again);
-        if (MEAN[m] <= (even ? 10000 : 3000)) TEST_ASSERT_EQUAL_INT(0, again);
-        else TEST_ASSERT_TRUE(MEAN[m] > 5000 || again <= 3); /* a gap of 30 s now and then: a person, as far as anything can tell */
-        if (MEAN[m] <= 5000 && again == 0) TEST_ASSERT_TRUE(said);
+        const int again = wet_cooks((wet_t){MEAN[m], c ? 300 : 30, k == 1, k == 2, k == 3, k == 4}, 40, &said);
+        printf("%s, mean gap %.1f s, cook %d s: heat again within 60 s of its end in %d of 40\n", K[k], MEAN[m] * 1e-3, c ? 300 : 30, again);
+        TEST_ASSERT_EQUAL_INT(0, again);
+        TEST_ASSERT_TRUE(said || k == 2); /* a wet BACK opens the menu over it */
+    }
+}
+/* START, or START and BACK, wet for an hour after the cook: still nothing. Then one click of the knob, and a press heats. */
+static void test_wet_for_an_hour(void)
+{
+    for (int k = 0; k < 2; k++) {
+        const wet_t w = {20000, 0, false, k == 1, false, false};
+        int left = 0, left_back = 0;
+        srand(11u);
+        idle();
+        tap(UI_BIT_BTN_START);
+        run(5);
+        for (int t = 0; t < 3600000; t += 10) {
+            wet(UI_BIT_BTN_START, &w, &left);
+            if (k) wet(UI_BIT_BTN_BACK, &w, &left_back);
+            if (t == 30000) DOWN(UI_BIT_BTN_STOP);
+            if (t == 30200) UP(UI_BIT_BTN_STOP);
+            t10();
+            if (t > 30200) TEST_ASSERT_FALSE(heats());
+        }
+        R = 0xFFu;
+        run(8); /* the menu that BACK opened closes */
+        TEST_ASSERT_TRUE(says("TURN KNOB, THEN START"));
+        click_and_start();
     }
 }
 /* What people do goes on working, and where it does not, the panel says why and it comes back by itself. */
@@ -193,7 +245,7 @@ static void test_honest_presses_still_start(void)
         TEST_ASSERT_TRUE(heats());
         run(3);
     }
-    /* a double press starts, and so does the next one after STOP */
+    /* a double press starts; the second one did nothing, so after STOP it takes the click */
     for (int k = 0; k < 2; k++) {
         idle();
         DOWN(UI_BIT_BTN_START); run(0.08); UP(UI_BIT_BTN_START); run(0.15 + 0.2 * k); DOWN(UI_BIT_BTN_START); run(0.08); UP(UI_BIT_BTN_START);
@@ -201,36 +253,105 @@ static void test_honest_presses_still_start(void)
         TEST_ASSERT_TRUE(heats());
         tap(UI_BIT_BTN_STOP);
         TEST_ASSERT_TRUE(until(STATE_IDLE, 5));
-        tap(UI_BIT_BTN_START);
-        TEST_ASSERT_TRUE(heats());
+        click_and_start();
     }
-    /* once every 20 s, for as long as it takes; START without the knob, twice, and then with it */
+    /* once every 20 s, for as long as it takes; START without the knob, twice, and then with it: the click */
     idle();
-    for (int k = 0; k < 12; k++) { run(20); tap(UI_BIT_BTN_START); TEST_ASSERT_TRUE(k > 2 || heats()); tap(UI_BIT_BTN_STOP); (void)until(STATE_IDLE, 5); }
+    for (int k = 0; k < 12; k++) { run(20); tap(UI_BIT_BTN_START); TEST_ASSERT_TRUE(heats()); tap(UI_BIT_BTN_STOP); (void)until(STATE_IDLE, 5); }
     idle();
     knob_ = false;
     run(0.5);
     tap(UI_BIT_BTN_START); tap(UI_BIT_BTN_START);
+    run(10);
+    TEST_ASSERT_TRUE(says("PUT THE KNOB ON"));
+    turn_ = 1; /* a click that cannot be: no knob */
+    run(0.1);
     knob_ = true;
     run(1);
-    tap(UI_BIT_BTN_START);
-    TEST_ASSERT_TRUE(heats());
-    /* START twice in the cook, STOP, START: refused, named, and right again after 30 s of rest */
+    click_and_start();
+}
+
+/* START where it does nothing: in a cook, without a pan, while COOLING, during a fault, beside a held STOP. The screen goes on saying what it said, and
+ * asks for the click as soon as a START would be right. A click before that, or BACK, does not do. */
+static void test_a_start_that_did_nothing(void)
+{
+    for (int k = 0; k < 5; k++) {
+        idle();
+        if (k != 4) { tap(UI_BIT_BTN_START); run(3); TEST_ASSERT_TRUE(heats()); }
+        if (k == 1) { mock_sm_set_pan_status(0); TEST_ASSERT_TRUE(until(STATE_NO_PAN, 20)); }
+        if (k == 2) { mock_sm_set_heatsink_temperature(55.0f); tap(UI_BIT_BTN_STOP); TEST_ASSERT_TRUE(until(STATE_COOLDOWN, 5)); }
+        if (k == 3) { mock_sm_set_fan_running(false); TEST_ASSERT_TRUE(until(STATE_FAULT, 5)); }
+        if (k == 4) DOWN(UI_BIT_BTN_STOP);
+        run(1);
+        tap(UI_BIT_BTN_START);
+        TEST_ASSERT_FALSE(says("TURN KNOB, THEN START") && k != 4);
+        if (k != 4) { turn_ = 1; run(0.5); } /* there it has been asked for already */
+        if (k < 2) { tap(UI_BIT_BTN_STOP); mock_sm_set_pan_status(MOCK_PAN_PRESENT); }
+        mock_sm_set_heatsink_temperature(35.0f);
+        if (k == 3) {
+            mock_sm_set_fan_running(true);
+            mock_sm_set_arm(POWER_ARM_NEEDS_RESET, true);
+            tap(UI_BIT_BTN_BACK);
+            TEST_ASSERT_EQUAL_INT(STATE_INIT, state_machine_get_state());
+            tap(UI_BIT_BTN_START); /* does not even arm */
+            TEST_ASSERT_EQUAL_INT(STATE_INIT, state_machine_get_state());
+            bool stopped = false, prompt = false;
+            for (int n = 0; n < 1000; n++) {
+                t10();
+                stopped = stopped || !strncmp(mock_sm_get_last_display_message(), "STOPPED: WAS", 12);
+                prompt = prompt || !strcmp(mock_sm_get_last_display_message(), "TURN KNOB, THEN START");
+            }
+            TEST_ASSERT_TRUE(stopped && prompt); /* in turn */
+            turn_ = 1;
+            run(0.5);
+            tap(UI_BIT_BTN_START); /* arms only: a cook was cut off */
+            mock_sm_set_arm(POWER_ARM_READY, false);
+            TEST_ASSERT_TRUE(until(STATE_IDLE, 10) && never_heats(10));
+            tap(UI_BIT_BTN_START);
+            TEST_ASSERT_TRUE(heats());
+            continue;
+        }
+        UP(UI_BIT_BTN_STOP);
+        TEST_ASSERT_TRUE(until(STATE_IDLE, 5));
+        tap(UI_BIT_BTN_BACK);
+        run(8);
+        click_and_start();
+        /* and the next cook asks anew: that click was for the last time only */
+        mock_sm_set_pan_status(MOCK_PAN_PRESENT);
+        run(3);
+        tap(UI_BIT_BTN_START);
+        turn_ = 1;
+        run(0.5);
+        tap(UI_BIT_BTN_STOP);
+        TEST_ASSERT_TRUE(until(STATE_IDLE, 5));
+        run(8); /* the setting that the click showed goes away */
+        click_and_start();
+    }
+}
+
+/* The processor starts again in the middle of a cook, START wet: no heat for an hour, and the panel says that a cook was stopped. */
+static void test_wet_start_over_a_restart(void)
+{
+    const wet_t w = {5000, 0, false, false, false, false};
+    int left = 0;
+    srand(5u);
     idle();
     tap(UI_BIT_BTN_START);
-    run(3);
-    tap(UI_BIT_BTN_START); tap(UI_BIT_BTN_START);
-    tap(UI_BIT_BTN_STOP);
-    TEST_ASSERT_TRUE(until(STATE_IDLE, 5));
-    tap(UI_BIT_BTN_START);
-    TEST_ASSERT_FALSE(heats());
-    TEST_ASSERT_TRUE(says("START IS WET: WIPE IT"));
-    run(25);
-    TEST_ASSERT_TRUE(says("START IS WET: WIPE IT"));
-    run(5);
-    TEST_ASSERT_TRUE(says("READY"));
-    tap(UI_BIT_BTN_START);
-    TEST_ASSERT_TRUE(heats());
+    TEST_ASSERT_TRUE(until(STATE_HEATING, 1200));
+    platform_debounce_init(&D);
+    ui_panel_init(&P, U, true);
+    power_set_level(0); /* a reset drops the request */
+    state_machine_init();
+    mock_sm_set_arm(POWER_ARM_NEEDS_RESET, true);
+    bool stopped = false;
+    for (int t = 0; t < 3600000; t += 10) {
+        wet(UI_BIT_BTN_START, &w, &left);
+        t10();
+        TEST_ASSERT_FALSE(heats());
+        stopped = stopped || !strncmp(mock_sm_get_last_display_message(), "STOPPED: WAS", 12);
+        if (t == 60000) mock_sm_set_arm(POWER_ARM_READY, false);
+    }
+    TEST_ASSERT_TRUE(stopped);
 }
 
 /* Held at power-up, by a power dip in the middle of a cook too. */
@@ -291,9 +412,8 @@ static void test_other_controls_stuck(void)
         if (k != 1) TEST_ASSERT_TRUE(says(W[k]));
         for (int n = 0; n < 5; n++) { tap(UI_BIT_BTN_START); TEST_ASSERT_TRUE(never_heats(8)); }
         pushed_ = false; UP(UI_BIT_BTN_BACK | UI_BIT_BTN_STOP);
-        run(31); /* five STARTs for nothing: they look wet, and need a rest */
-        tap(UI_BIT_BTN_START);
-        TEST_ASSERT_TRUE(heats());
+        run(8);
+        click_and_start();
         if (k == 0) { DOWN(UI_BIT_BTN_STOP); run(0.2); TEST_ASSERT_TRUE(never_heats(600) && says(W[0])); }
         if (k == 1) {
             DOWN(UI_BIT_BTN_BACK);
@@ -321,14 +441,17 @@ static void test_knob_back_with_start_stuck(void)
 
 int main(void)
 {
-    mock_sm_buttons = on_button; mock_sm_enable = on_enable; mock_sm_words = on_words;
+    mock_sm_buttons = on_button; mock_sm_enable = on_enable; mock_sm_words = on_words; mock_sm_hold_start = on_hold;
     UnityBegin("test_start_gate.c");
     RUN_TEST(test_two_presses_two_cooks);
     RUN_TEST(test_stuck_start_after_stop);
     RUN_TEST(test_stuck_start_after_the_timer);
     RUN_TEST(test_stuck_start_after_a_fault);
     RUN_TEST(test_wet_start_after_stop);
+    RUN_TEST(test_wet_for_an_hour);
     RUN_TEST(test_honest_presses_still_start);
+    RUN_TEST(test_a_start_that_did_nothing);
+    RUN_TEST(test_wet_start_over_a_restart);
     RUN_TEST(test_stuck_start_at_power_up);
     RUN_TEST(test_the_arming_press_jams);
     RUN_TEST(test_a_refused_start_is_used_up);

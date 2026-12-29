@@ -26,6 +26,7 @@ typedef struct {
     uint32_t since_ms[4];
     bool no_knob;            /* START was pressed without the knob */
     uint32_t no_knob_ms;
+    bool told;               /* the panel asked for a click of the knob */
     uint32_t touches;        /* presses and knob steps so far, whatever they did */
 } ui_panel_t;
 
@@ -35,8 +36,10 @@ void ui_panel_pass(ui_panel_t *p, uint32_t now_ms, bool present, uint8_t inputs,
 /* For the control task. STOP reads pressed as well while the panel is lost or the knob is off. START reads true once a press, and only for a
  * fresh press (knob_gate). TEMP_UP and TEMP_DOWN take one step each. */
 bool ui_panel_pressed(ui_panel_t *p, button_id_t button, uint32_t now_ms);
+/* A cook was cut off: START counts after a click of the knob only. */
+void ui_panel_hold_start(ui_panel_t *p);
 void ui_panel_enable(ui_panel_t *p, button_id_t button, bool on);
-/* Why START does nothing, for the panel, or NULL. */
+/* Why START does nothing, for the panel, or NULL. To be asked only where a START would be right. */
 const char *ui_panel_words(ui_panel_t *p, uint32_t now_ms);
 /* The food probe's temperature, if it was good and is fresh; else false and NaN. */
 bool ui_panel_food(rtd_food_state_t state, float t_c, uint32_t at_ms, uint32_t now_ms, float *out);

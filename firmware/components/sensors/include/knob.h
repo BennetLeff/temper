@@ -38,11 +38,6 @@ extern "C" {
 #define KNOB_BASELINE_TAU_MS  10000u
 #define KNOB_RELEASE_MS       300u   /* before a START counts */
 #define KNOB_PRESS_MS         1000u  /* a START down for longer is held, not pressed */
-/* A START that goes down too often is wet, not pressed. It counts again after KNOB_WET_QUIET_MS without one. */
-#define KNOB_WET_WINDOW_MS    60000u
-#define KNOB_WET_ANY          3u     /* so many before it within the window, whatever they did */
-#define KNOB_WET_UNUSED       2u     /* or so many that started nothing: during a cook, in COOLING, too soon after another */
-#define KNOB_WET_QUIET_MS     30000u
 #define KNOB_CW_SIGN          (-1)   /* +1 step (TEMP_UP) per clockwise detent = -1 x d(atan2) sign */
 
 typedef enum { KNOB_ABSENT = 0, KNOB_ACQUIRING, KNOB_PRESENT } knob_state_t;
@@ -83,9 +78,10 @@ void knob_update(knob_t *k, uint32_t now_ms, bool valid, float x_mt, float y_mt,
  *   (START, STOP, BACK, the knob's push) seen released for the KNOB_RELEASE_MS right before it, and taken
  *   within KNOB_PRESS_MS of going down. So a START that jams or stays wet, at any moment, starts nothing: not
  *   after STOP, a timer's end, a cleared fault or at power-up. Nor does any START while STOP is held.
- * - A wet START that opens for longer than that looks like a finger each time. So they are counted (KNOB_WET_*): one that kept closing
- *   during the cook starts nothing after STOP. What is left: gaps of more than 30 s, and the first two closures of a START that gets wet
- *   when nothing heats. No program can tell those from a person.
+ * - A wet START that opens for longer than that looks like a finger each time. So a START that did nothing (during a cook, in COOLING, without
+ *   the knob) blocks every later one until knob_gate_reuse(): a click of the knob, which water cannot do. BACK is no such sign: it gets wet
+ *   with START. What is left: the first closure of a START that gets wet where a START would be right, and one during a cook that never closed
+ *   before STOP. No program can tell those from a finger.
  * - An accepted Start clears a STOP latched while nothing was heating (START is read in IDLE only). */
 typedef struct {
     bool seated;
@@ -95,11 +91,9 @@ typedef struct {
     bool press;       /* START went down while armed, and nobody took it yet */
     bool stop_pending;
     uint32_t last_sample_ms, released_ms, press_ms;
-    bool wet;         /* START goes down too often: none counts */
-    bool taken;       /* the last START down started or armed something */
-    uint8_t n_shut;   /* START downs before the last one, newest first */
-    uint32_t shut_ms[KNOB_WET_ANY], up_ms;
-    bool unused[KNOB_WET_ANY];
+    bool begun;       /* START was up once, begin_ms being long enough ago */
+    uint32_t begin_ms;
+    bool unused;      /* a START went down and nobody took it: none counts */
 } knob_gate_t;
 
 void knob_gate_init(knob_gate_t *g, uint32_t now_ms);
@@ -109,6 +103,8 @@ bool knob_gate_take_stop(knob_gate_t *g, uint32_t now_ms);
 bool knob_gate_start_permitted(knob_gate_t *g, uint32_t now_ms);
 /* START for the control task: `pressed` is the debounced button; true once for each fresh press. */
 bool knob_gate_take_start(knob_gate_t *g, uint32_t now_ms, bool pressed);
+/* The knob was turned where the panel asked for it. If START is up, it counts again. */
+void knob_gate_reuse(knob_gate_t *g);
 
 #ifdef __cplusplus
 }

@@ -3,7 +3,7 @@
 #define main bench_main
 #include "test_bench_cooker.c"
 #undef main
-extern uint64_t s_cut_word;
+extern uint64_t s_cut_word, mock_sm_live;
 extern unsigned mock_sm_flash_writes;
 extern float mock_sm_shown_c;
 extern uint32_t mock_sm_last_beep_ms;
@@ -134,6 +134,39 @@ static void test_after_a_mains_dip(void)
     TEST_ASSERT_EQUAL_FLOAT(100.0f, sm_get_context()->target_temperature);
 }
 
+/* The processor starts again in the middle of a cook, without a fault: told in the same way, and nothing was written while it cooked. Not after a
+ * cook that had ended, nor twice, nor from a word that is none. */
+static void test_after_a_processor_reset(void)
+{
+    set_timer(30, COOK_END_KEEP_WARM);
+    knob(0);
+    sm_get_context()->target_temperature = 85.0f;
+    const unsigned w0 = mock_sm_flash_writes;
+    start_and_reach();
+    ticks(65 * 100);
+    restart();
+    TEST_ASSERT_TRUE(mock_sm_live == 0u && mock_sm_flash_writes == w0);
+    TEST_ASSERT_EQUAL_INT(PROMPT | WAS | LEFT | NOT | HOT, said("STOPPED: WAS 85 C", "TIMER: 0:29 LEFT"));
+    as_new();
+    press(BUTTON_START); /* arms, and no more */
+    mock_sm_set_arm(POWER_ARM_READY, false);
+    for (int i = 0; i < 6000; i++) { tick(); TEST_ASSERT_FALSE(heats()); }
+    STATE(STATE_IDLE);
+    restart(); /* in READY */
+    TEST_ASSERT_EQUAL_INT(PROMPT | HOT, said("STOPPED: WAS 85 C", "TIMER: 0:29 LEFT"));
+    mock_sm_set_arm(POWER_ARM_READY, false);
+    ticks(400);
+    press(BUTTON_START);
+    ticks(500);
+    TEST_ASSERT_TRUE(heats() && mock_sm_live != 0u);
+    press(BUTTON_STOP);
+    ticks(50);
+    TEST_ASSERT_TRUE(mock_sm_live == 0u);
+    mock_sm_live = 0x5123456789ABCDEFull;
+    restart();
+    TEST_ASSERT_EQUAL_INT(PROMPT | HOT, said("STOPPED: WAS 85 C", "TIMER: 0:29 LEFT"));
+}
+
 /* A hot cook with every setting changed, ended by a fault; then the program starts again, or the fault is cleared by hand. Whatever single
  * control is pressed then, nothing is set over the first target. */
 static void test_no_press_brings_the_old_heat_back(void)
@@ -144,6 +177,8 @@ static void test_no_press_brings_the_old_heat_back(void)
         const float old_c = COOK_MAX_TARGET_C > 100.0f ? COOK_MAX_TARGET_C : 85.0f;
         sm_get_context()->target_temperature = old_c;
         sm_get_context()->intensity_level = 5;
+        sm_get_context()->use_probe = true;
+        mock_sm_set_food_probe(true, 22.0f);
         state_machine_set_timer(true, 1800000u);
         sm_get_context()->timer_end = COOK_END_REPEAT;
         if (!(k & 4)) { press(BUTTON_START); ticks(500); TEST_ASSERT_TRUE(heats()); } /* else not even started */
@@ -401,6 +436,7 @@ int main(void)
     RUN_TEST(test_target_reached_is_heard);
     RUN_TEST(test_probe_cook_shows_the_food);
     RUN_TEST(test_after_a_mains_dip);
+    RUN_TEST(test_after_a_processor_reset);
     RUN_TEST(test_no_press_brings_the_old_heat_back);
     RUN_TEST(test_cooling_without_a_reading);
     RUN_TEST(test_hot_glass_is_said);

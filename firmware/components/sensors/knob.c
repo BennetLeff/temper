@@ -131,7 +131,7 @@ done:
 void knob_gate_init(knob_gate_t *g, uint32_t now_ms)
 {
     memset(g, 0, sizeof *g); /* boot: not seated, not armed, no STOP of its own */
-    g->last_sample_ms = now_ms;
+    g->last_sample_ms = g->begin_ms = now_ms;
 }
 
 static void gate_unseat(knob_gate_t *g)
@@ -148,38 +148,15 @@ static bool gate_refresh(knob_gate_t *g, uint32_t now_ms)
     return true;
 }
 
-/* Every START that goes down, with the knob on or off. */
-static void gate_wet(knob_gate_t *g, uint32_t now_ms, bool seated, bool went_down, bool down)
-{
-    if (went_down) {
-        if (g->n_shut > 0u) g->unused[0] = !g->taken;
-        unsigned any = 0, unused = 0;
-        for (unsigned i = 0; i < g->n_shut; i++) {
-            if ((uint32_t)(now_ms - g->shut_ms[i]) > KNOB_WET_WINDOW_MS) continue;
-            any++;
-            unused += g->unused[i];
-        }
-        g->wet = g->wet || any >= KNOB_WET_ANY || unused >= KNOB_WET_UNUSED;
-        for (unsigned i = KNOB_WET_ANY - 1u; i > 0u; i--) { g->shut_ms[i] = g->shut_ms[i - 1u]; g->unused[i] = g->unused[i - 1u]; }
-        g->shut_ms[0] = now_ms;
-        g->unused[0] = false;
-        g->taken = !seated; /* pressed without the knob: the panel asks for it, and that is no sign of water */
-        if (g->n_shut < KNOB_WET_ANY) g->n_shut++;
-    }
-    if (down) g->up_ms = now_ms;
-    else if ((uint32_t)(now_ms - g->up_ms) >= KNOB_WET_QUIET_MS && g->wet) {
-        g->wet = false;
-        g->n_shut = 0u;
-    }
-}
-
 void knob_gate_sample(knob_gate_t *g, uint32_t now_ms, bool seated, bool start_down, bool others_down)
 {
     bool stalled = gate_refresh(g, now_ms);
     const bool went_down = start_down && !g->start_down;
+    const bool fresh = went_down && g->armed && !g->unused;
+    if (!start_down && (uint32_t)(now_ms - g->begin_ms) >= KNOB_RELEASE_MS) g->begun = true; /* one held since the switch-on has asked for nothing yet */
+    if (went_down && g->begun) g->unused = true; /* until it is taken; with the knob off too */
     g->start_down = start_down;
     g->last_sample_ms = now_ms;
-    gate_wet(g, now_ms, seated, went_down, start_down);
     /* The sample that ends a stall does not re-seat (knob.c restarts its 200 ms there too). */
     if (!seated || stalled) {
         gate_unseat(g);
@@ -193,7 +170,7 @@ void knob_gate_sample(knob_gate_t *g, uint32_t now_ms, bool seated, bool start_d
         if ((uint32_t)(now_ms - g->released_ms) >= KNOB_RELEASE_MS) g->armed = true;
         return;
     }
-    if (went_down && g->armed && !g->wet) {
+    if (fresh) {
         g->press = true;
         g->press_ms = now_ms;
     }
@@ -220,6 +197,11 @@ bool knob_gate_take_start(knob_gate_t *g, uint32_t now_ms, bool pressed)
     if (!pressed || !knob_gate_start_permitted(g, now_ms)) return false;
     g->stop_pending = false;
     g->press = false;
-    g->taken = true;
+    g->unused = false;
     return true;
+}
+
+void knob_gate_reuse(knob_gate_t *g)
+{
+    if (!g->start_down) g->unused = false;
 }

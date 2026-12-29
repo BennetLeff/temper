@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fault injection in what the cooker tells the person (cook_notes.c, cook_menu.c and their places in state_handlers.c, the silent bench image).
-(and in what surrounds it: a wet START, writes to flash, the slow burst.) KILLED = one of TESTS failed. Each mutant gets its own copy of firmware/ and its own
-CMake build of those tests, four at a time; about 6 min.
+(and in what surrounds it: a START that did nothing, writes to flash, the slow burst.) KILLED = one of TESTS failed. Each mutant gets its own copy of firmware/ and its own
+CMake build of those tests, three at a time; about 8 min.
 
     python3 firmware/test/mutants_comforts.py [-k part of a name]
 """
@@ -23,7 +23,7 @@ MUTANTS = [
     ("probe_cook_shows_the_pan", SH, "if (c->use_probe) (void)read_food_probe(&at);", ""),
     ("cut_not_kept", SH, "    cut_keep();\n", ""),
     ("cut_kept_from_ready", SH, "was != STATE_PREHEAT && was != STATE_HEATING && was != STATE_NO_PAN", "false"),
-    ("cut_used_twice", SH, "    m->cut_save(0u);\n", ""),
+    ("cut_used_twice", SH, "    if (kept) m->cut_save(0u);\n", ""),
     ("cut_time_forgotten", SH, "c->cooking_timer_enabled ? c->cooking_time_ms : 0u", "0u"),
     ("cut_starts_by_itself", SH, "s_start_asked = start && !stop && s_cut[0] == '\\0';", "s_start_asked = start && !stop;"),
     ("cut_target_comes_back", SH, "    cook_cut_left_text(left, s_cut_left", "    c->target_temperature = s.target_c;\n    cook_cut_left_text(left, s_cut_left"),
@@ -36,14 +36,30 @@ MUTANTS = [
     ("glass_cold_at_a_start", CN, "        g->hot = true;\n    }\n    if (warm)", "    }\n    if (warm)"),
     ("glass_start_is_long_ago", CN, "        g->heat_ms = g->warm_ms = now_ms;\n        g->hot = true;\n    }", "        g->heat_ms = g->warm_ms = now_ms - GLASS_HOLD_MS;\n        g->hot = true;\n    }"),
     ("max_in_the_wrong_unit", CN, "\"SLOW SENSOR: MAX %d%c\", cook_shown(max_c, f)", "\"SLOW SENSOR: MAX %d%c\", (int)max_c"),
-    # a START that goes down too often is wet
-    ("wet_never", KN, "g->wet || any >= KNOB_WET_ANY || unused >= KNOB_WET_UNUSED;", "g->wet || any > 99u || unused > 99u;"),
-    ("wet_only_unused", KN, "any >= KNOB_WET_ANY || unused", "any > 99u || unused"),
-    ("wet_only_many", KN, " || unused >= KNOB_WET_UNUSED;", " || unused > 99u;"),
-    ("wet_over_too_soon", KN, ">= KNOB_WET_QUIET_MS && g->wet", ">= 3000u && g->wet"),
-    ("wet_for_ever", KN, "        g->wet = false;\n        g->n_shut = 0u;\n", ""),
-    ("wet_heats_all_the_same", KN, "went_down && g->armed && !g->wet", "went_down && g->armed"),
-    ("wet_unsaid", UP, "START IS WET: WIPE IT", "START"),
+    ("max_in_c_all_the_same", SH, "cook_max_text(COOK_FLAT_TARGET_C, (c->menu.prefs & COOK_PREF_F) != 0u,", "cook_max_text(COOK_FLAT_TARGET_C, false,"),
+    ("max_covered_by_heating", SH, "if (!s_notice || (uint32_t)(get_time_ms() - s_notice_ms) >= NOTICE_MS) display_show_message(\"HEATING\");", "display_show_message(\"HEATING\");"),
+    ("cleared_fault_keeps_the_probe", SH, "    cook_use_probe(false);\n    display_update", "    display_update"),
+    ("cleared_fault_keeps_the_speed", SH, "    c->intensity_level = 10;\n    cook_use_probe(false);", "    cook_use_probe(false);"),
+    # a processor reset in a cook
+    ("live_not_kept", SH, "    cook_live_set(cut_word(st));\n", ""),
+    ("live_not_told", SH, "    if (!kept) w = cook_live();", "    if (false) w = cook_live();"),
+    ("live_after_stop", SH, "    cook_live_set(cut_word(st));\n", "    if (cut_word(st) != 0u) cook_live_set(cut_word(st));\n"),
+    ("live_writes_flash", SH, "    if (kept) m->cut_save(0u);", "    m->cut_save(0u);"),
+    # a START that did nothing blocks the next
+    ("unused_never", KN, "    if (went_down && g->begun) g->unused = true;", "    if (went_down && g->begun) g->unused = false;"),
+    ("unused_heats_all_the_same", KN, "went_down && g->armed && !g->unused", "went_down && g->armed"),
+    ("unused_only_with_the_knob", KN, "if (went_down && g->begun)", "if (went_down && g->begun && seated)"),
+    ("unused_when_held_at_power_up", KN, "if (went_down && g->begun)", "if (went_down)"),
+    ("unused_though_it_started", KN, "    g->press = false;\n    g->unused = false;\n", "    g->press = false;\n"),
+    ("reuse_never", KN, "    if (!g->start_down) g->unused = false;", "    (void)g;"),
+    ("reuse_while_start_is_down", KN, "    if (!g->start_down) g->unused = false;", "    g->unused = false;"),
+    ("reuse_by_a_click_in_the_cook", UP, "if (p->told) knob_gate_reuse", "if (true) knob_gate_reuse"),
+    ("reuse_asked_once_for_all", UP, "            p->told = false;\n", ""),
+    ("reuse_by_back", UP, "    if (now_down[HELD_START] && p->knob", "    if (now_down[HELD_BACK]) knob_gate_reuse(&p->gate);\n    if (now_down[HELD_START] && p->knob"),
+    ("unused_unsaid", UP, 'return "TURN KNOB, THEN START";', "return NULL;"),
+    ("unused_says_turn_without_a_knob", UP, "p->no_knob || (unused && p->knob != KNOB_PRESENT)", "p->no_knob"),
+    ("unused_hides_the_cut_off_cook", SH, "(words == NULL || s_cut[0] != '\\0')", "words == NULL"),
+    ("cut_leaves_start_free", SH, "    panel_hold_start();", "    ;"),
     # flash: only with the stage at rest
     ("flash_prefs_while_armed", SH, "    if (power_stage_rest(true)) cook_memory_store()->prefs_save(w);", "    cook_memory_store()->prefs_save(w);"),
     ("flash_memory_while_armed", SH, "power_stage_rest(true) && cook_memory_store()->save(slot, w);", "cook_memory_store()->save(slot, w);"),
@@ -62,7 +78,7 @@ MUTANTS = [
     ("burst_follow_waits", SB, "    if (ask_w > 0.0f) *b = (slow_burst_t){.on = true};\n    else slow_burst_cut(b);", "    (void)ask_w;\n    slow_burst_cut(b);"),
     ("cooling_blind_silent", SH, "const bool blind = (uint32_t)(get_time_ms() - s_cool_read_ms) >= COOL_BLIND_MS;", "const bool blind = false;"),
     ("glass_not_in_ready", SH, 's_glass.hot ? "READY - HOT GLASS" : "READY"', '"READY"'),
-    ("glass_not_at_the_prompt", SH, ": with_hot_glass(ARM_PROMPT); }", ": ARM_PROMPT; }"),
+    ("glass_not_at_the_prompt", SH, ": with_hot_glass(ARM_PROMPT);", ": ARM_PROMPT;"),
     ("glass_not_in_a_fault", SH, "with_hot_glass(why ? why : fault_name())", "why ? why : fault_name()"),
     ("glass_not_while_cooling", SH, 's_glass.hot ? "COOLING - HOT GLASS" : "COOLING"', '"COOLING"'),
     ("glass_pan_ignored", CN, "heating || pan_c >= GLASS_COOL_C || rim_c", "heating || rim_c"),
@@ -84,8 +100,8 @@ MUTANTS = [
     ("unit_wrong_sum", CM, "c * 1.8f + 32.0f", "c * 1.8f"),
     ("setup_alarm", SM, "if (sm_ctx.fault_code == FAULT_SELF_TEST_FAILED && !power_stage_alarm()) return false;", ""),
     ("setup_hides_power", SM, "FAULT_SELF_TEST_FAILED && !power_stage_alarm()", "FAULT_SELF_TEST_FAILED"),
-    ("touch_not_counted", UP, "            p->touches++;\n", ""),
-    ("turn_not_counted", UP, "if (steps != 0) p->touches++;", ""),
+    ("touch_not_counted", UP, "            p->since_ms[k] = now_ms;\n            p->touches++;\n", "            p->since_ms[k] = now_ms;\n"),
+    ("turn_not_counted", UP, "            p->touches++;\n            if (p->told)", "            if (p->told)"),
 ]
 
 
@@ -136,7 +152,7 @@ def main() -> int:
             print(f"{status:9s} {name:28s} {why[-120:]}", flush=True)
             return status == "KILLED"
 
-        with ThreadPoolExecutor(4) as pool:
+        with ThreadPoolExecutor(3) as pool:
             ok = list(pool.map(one, [m for m in MUTANTS if k in m[0]]))
     print(f"{sum(ok)}/{len(ok)} mutants killed")
     return 0 if all(ok) else 1

@@ -844,6 +844,13 @@ uint32_t panel_touches(void)
     return n;
 }
 
+void panel_hold_start(void)
+{
+    portENTER_CRITICAL(&s_mux);
+    ui_panel_hold_start(&s_ui.panel);
+    portEXIT_CRITICAL(&s_mux);
+}
+
 const char *panel_words(void)
 {
     const uint32_t now = get_time_ms();

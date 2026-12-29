@@ -259,6 +259,9 @@ static uint32_t s_start_asked_ms;
 static power_arm_t s_arm_shown;
 static const char *s_arm_words; /* a control held or wet, or no knob: why START does nothing */
 extern const char *panel_words(void); /* ui_esp32.c: those words, or NULL */
+extern void panel_hold_start(void); /* START counts after a click of the knob only */
+extern uint64_t cook_live(void); /* cook_memory_nvs.c: the cook that runs, in memory that outlives a reset of the processor; 0: none */
+extern void cook_live_set(uint64_t word);
 
 /* true: carry on to POST (armed, not used on this build, or it cannot arm: POST then fails and the
  * fault shows). */
@@ -272,18 +275,20 @@ static const char *cut_words(const char *prompt) {
     return say[get_time_ms() / 2000u % n];
 }
 /* The first line while the latch waits for its press. */
-static const char *arm_prompt(void) { return s_cut[0] != '\0' ? cut_words(ARM_PROMPT) : with_hot_glass(ARM_PROMPT); }
+static const char *arm_prompt(const char *words) {
+    return s_cut[0] != '\0' ? cut_words(words ? words : ARM_PROMPT) : with_hot_glass(ARM_PROMPT);
+}
 static bool power_arm_ready(void) {
     power_arm_t a = power_arm_state();
     if (a == POWER_ARM_READY || a == POWER_ARM_BLOCKED) return true;
     if (a != s_arm_shown) {
         s_arm_shown = a;
-        s_arm_words = a == POWER_ARM_NEEDS_RESET ? arm_prompt() : NULL;
+        s_arm_words = a == POWER_ARM_NEEDS_RESET ? arm_prompt(NULL) : NULL;
         display_show_message(s_arm_words ? s_arm_words : "SELF TEST");
     }
     uint32_t now = get_time_ms();
     const char *words = panel_words();
-    if (words == NULL && a == POWER_ARM_NEEDS_RESET) words = arm_prompt();
+    if (a == POWER_ARM_NEEDS_RESET && (words == NULL || s_cut[0] != '\0')) words = arm_prompt(words);
     if (words != s_arm_words) display_show_message(words ? words : "SELF TEST");
     s_arm_words = words;
     bool stop = COOK_START_ARMS && button_is_pressed(BUTTON_STOP); /* also true while the knob is off */
@@ -417,25 +422,32 @@ static void cut_recall(void) {
     cook_use_probe(false);
     display_update_temperature(c->target_temperature);
     const cook_memory_t *m = cook_memory_store();
-    const uint64_t w = m->cut_load();
+    uint64_t w = m->cut_load();
+    const bool kept = w != 0u;
+    if (!kept) w = cook_live(); /* no fault, but the program began again in the middle of a cook. The first pass clears it */
     cook_settings_t s;
     uint32_t left;
     c->menu.prefs = m->prefs_load();
     display_set_fahrenheit((c->menu.prefs & COOK_PREF_F) != 0u);
     s_cut[0] = s_cut_left[0] = '\0';
     if (w == 0u) return;
-    m->cut_save(0u);
+    if (kept) m->cut_save(0u);
     if (!cook_cut_unpack(w, &s, &left)) return;
+    panel_hold_start(); /* START may be wet since that cook, and nobody has seen it */
     cook_cut_text(&s, (c->menu.prefs & COOK_PREF_F) != 0u, s_cut, sizeof s_cut);
     cook_cut_left_text(left, s_cut_left, sizeof s_cut_left);
 }
+/* The cook of that state in one word; 0: none. */
+static uint64_t cut_word(system_state_t was) {
+    const sm_context_t *c = sm_get_context();
+    if ((was != STATE_PREHEAT && was != STATE_HEATING && was != STATE_NO_PAN) || c->profile.active) return 0u;
+    const cook_settings_t s = cook_settings();
+    return cook_cut_pack(&s, c->cooking_timer_enabled ? c->cooking_time_ms : 0u);
+}
 /* At the fault itself, with its log entry: the power is off, and the bridge has tripped. */
 static void cut_keep(void) {
-    const sm_context_t *c = sm_get_context();
-    const system_state_t was = c->previous_state;
-    if ((was != STATE_PREHEAT && was != STATE_HEATING && was != STATE_NO_PAN) || c->profile.active) return;
-    const cook_settings_t s = cook_settings();
-    cook_memory_store()->cut_save(cook_cut_pack(&s, c->cooking_timer_enabled ? c->cooking_time_ms : 0u));
+    const uint64_t w = cut_word(sm_get_context()->previous_state);
+    if (w != 0u) cook_memory_store()->cut_save(w);
 }
 /* The log entry with it. Nothing arms again before INIT, except for a failed self test, which is run again from the fault. */
 static void fault_keep(void) {
@@ -457,6 +469,7 @@ void state_handlers_notes_reset(void) {
 }
 void state_handlers_notes(void) {
     const system_state_t st = sm_get_context()->current_state;
+    cook_live_set(cut_word(st));
     (void)glass_step(&s_glass, get_time_ms(), st == STATE_PREHEAT || st == STATE_HEATING, read_pan_temperature(), read_glass_rim());
     if (st == STATE_FAULT || st == STATE_RUNAWAY_FAULT) s_chime.on = false;
     if (chime_step(&s_chime, get_time_ms(), panel_touches())) buzzer_beep(BEEP_PAN_REMOVED_MS);
@@ -767,8 +780,7 @@ void state_idle_update(void) {
     if (cook_controls()) display_update_temperature(sm_get_context()->target_temperature);
     if (panel_touches() != s_cut_touches) s_cut[0] = '\0';
     const char *words = panel_words();
-    const bool cut = words == NULL && s_cut[0] != '\0';
-    cook_screen(cut ? cut_words(NULL) : words ? with_hot_glass(words) : s_glass.hot ? "READY - HOT GLASS" : "READY");
+    cook_screen(s_cut[0] != '\0' ? cut_words(words) : words ? with_hot_glass(words) : s_glass.hot ? "READY - HOT GLASS" : "READY");
 
     /* Background monitoring */
     (void)read_heatsink_temperature();

@@ -7,6 +7,7 @@
 
 #include <stdio.h>
 
+#include "esp_attr.h"
 #include "esp_log.h"
 #include "nvs.h"
 
@@ -58,6 +59,16 @@ static void prefs_save(uint32_t w)
     if (nvs_open("cook_mem", NVS_READWRITE, &h) != ESP_OK) return;
     if (nvs_set_u32(h, "prefs", w) == ESP_OK) (void)nvs_commit(h);
     nvs_close(h);
+}
+
+/* The cook that runs, for a processor that starts again in the middle of it. Not flash: the bridge is armed. The start of the program does not
+ * clear this memory; after a loss of power it holds anything, and the second word tells. */
+static RTC_NOINIT_ATTR uint64_t s_live, s_live_not;
+uint64_t cook_live(void) { return s_live == ~s_live_not ? s_live : 0u; }
+void cook_live_set(uint64_t word)
+{
+    s_live = word;
+    s_live_not = ~word;
 }
 
 const cook_memory_t *cook_memory_store(void)

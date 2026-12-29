@@ -30,7 +30,11 @@ void ui_panel_pass(ui_panel_t *p, uint32_t now_ms, bool present, uint8_t inputs,
         p->steps = 0; /* no knob, no pending turns */
     } else {
         int v = p->steps + steps;
-        if (steps != 0) p->touches++;
+        if (steps != 0) {
+            p->touches++;
+            if (p->told) knob_gate_reuse(&p->gate); /* no click during the cook: a wet START may close again after it */
+            p->told = false;
+        }
         p->steps = (int16_t)(v > 100 ? 100 : v < -100 ? -100 : v);
     }
     const bool now_down[4] = {down(p->inputs, UI_BIT_BTN_START), down(p->inputs, UI_BIT_BTN_STOP), down(p->inputs, UI_BIT_BTN_BACK), p->pushed};
@@ -74,6 +78,8 @@ bool ui_panel_pressed(ui_panel_t *p, button_id_t button, uint32_t now_ms)
     }
 }
 
+void ui_panel_hold_start(ui_panel_t *p) { p->gate.unused = true; }
+
 void ui_panel_enable(ui_panel_t *p, button_id_t button, bool on)
 {
     if ((unsigned)button >= 8u) return;
@@ -83,10 +89,14 @@ void ui_panel_enable(ui_panel_t *p, button_id_t button, bool on)
 const char *ui_panel_words(ui_panel_t *p, uint32_t now_ms)
 {
     static const char *const LET_GO[4] = {"START IS HELD OR WET", "STOP IS HELD OR WET", "BACK IS HELD OR WET", "KNOB IS PRESSED DOWN"};
-    if (p->no_knob) return "PUT THE KNOB ON"; /* or START looks dead */
+    const bool unused = p->gate.unused && !p->gate.press; /* not the one that is about to be taken */
+    if (p->no_knob || (unused && p->knob != KNOB_PRESENT)) return "PUT THE KNOB ON"; /* or START looks dead */
     for (unsigned k = 0; k < 4u; k++)
         if ((p->held & 1u << k) && (uint32_t)(now_ms - p->since_ms[k]) >= UI_HELD_MS) return LET_GO[k];
-    if (p->gate.wet) return "START IS WET: WIPE IT"; /* until it has been quiet for KNOB_WET_QUIET_MS */
+    if (unused) {
+        p->told = true;
+        return "TURN KNOB, THEN START";
+    }
     return NULL;
 }
 

@@ -175,8 +175,11 @@ float read_glass_rim(void) { return mock_glass_rim_c; }
 bool mock_sm_fahrenheit;
 void display_set_fahrenheit(bool on) { mock_sm_fahrenheit = on; }
 uint64_t s_cut_word; /* the cook a fault cut off: gone with mock_sm_reset, kept over state_machine_init */
+uint64_t mock_sm_live; /* the cook that runs, in memory that a reset leaves alone: likewise */
+uint64_t cook_live(void) { return mock_sm_live; }
+void cook_live_set(uint64_t w) { mock_sm_live = w; }
 void mock_sm_reset(void) {
-    s_cut_word = 0u;
+    s_cut_word = mock_sm_live = 0u;
     s_prefs = 0u;
     mock_glass_rim_c = 20.0f;
     extern void mock_sm_set_arm(int state, bool grants);
@@ -464,6 +467,8 @@ bool (*mock_sm_buttons)(button_id_t); /* test_start_gate.c: the real panel logic
 static const char *s_panel_words;
 void mock_sm_set_panel_words(const char *w) { s_panel_words = w; }
 const char *(*mock_sm_words)(void);
+void (*mock_sm_hold_start)(void);
+void panel_hold_start(void) { if (mock_sm_hold_start) mock_sm_hold_start(); }
 const char *panel_words(void) { return mock_sm_words ? mock_sm_words() : s_panel_words; }
 
 bool button_is_pressed(button_id_t button) {

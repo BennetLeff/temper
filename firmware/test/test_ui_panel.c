@@ -90,7 +90,10 @@ static void test_start_beside_another(void)
         raw = (uint8_t)~UI_BIT_BTN_START; pushed = false;
         for (int n = 0; n < 1000; n++) { pass(1, 0); assert(!asked(BUTTON_START)); }
         raw = 0xFFu;
-        pass(400, 0);
+        pass(400, 1); /* a click before the panel asked for it does not do */
+        assert(!strcmp(ui_panel_words(&p, now), "TURN KNOB, THEN START"));
+        pass(1, 1);
+        pass(1, 0);
         raw = (uint8_t)~UI_BIT_BTN_START;
         pass(25, 0);
         assert(asked(BUTTON_START));
@@ -134,6 +137,16 @@ static void test_words(void)
         assert(!strcmp(ui_panel_words(&p, now), W[k]));
         raw = 0xFFu; pushed = false;
         pass(20, 0);
+        if (k == 0) { /* that START did nothing. It takes a click, with START up */
+            assert(!strcmp(ui_panel_words(&p, now), "TURN KNOB, THEN START"));
+            raw = (uint8_t)~UI_BIT_BTN_START;
+            pass(20, 0);
+            pass(1, 1);
+            raw = 0xFFu;
+            pass(20, 0);
+            assert(!strcmp(ui_panel_words(&p, now), "TURN KNOB, THEN START"));
+            pass(1, -1);
+        }
         assert(ui_panel_words(&p, now) == NULL);
     }
     fresh();
@@ -146,8 +159,11 @@ static void test_words(void)
     raw = 0xFFu;
     pass(2500, 0);
     assert(!strcmp(ui_panel_words(&p, now), "PUT THE KNOB ON"));
-    pass(1000, 0);
-    assert(ui_panel_words(&p, now) == NULL);
+    pass(3600000, 0);
+    assert(!strcmp(ui_panel_words(&p, now), "PUT THE KNOB ON")); /* START takes the knob twice over: on, and turned */
+    knob_on = true;
+    pass(20, 0);
+    assert(!strcmp(ui_panel_words(&p, now), "TURN KNOB, THEN START") && strlen("TURN KNOB, THEN START") <= 21u);
 }
 
 static void test_food(void)
