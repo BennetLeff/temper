@@ -217,6 +217,8 @@ add_executable({TARGET}
     ${{TEST_DIR}}/unity/unity.c
     ${{TEST_DIR}}/../main/state_machine.c
     ${{TEST_DIR}}/../main/state_handlers.c
+    ${{TEST_DIR}}/../components/control/cook_menu.c
+    ${{TEST_DIR}}/../components/control/probe_loop.c
     ${{TEST_DIR}}/../components/control/thermal_mgmt.c
     ${{TEST_DIR}}/../components/control/low_temp_control.c
     ${{TEST_DIR}}/../components/control/pid_control.c
@@ -657,7 +659,7 @@ def main(argv=None):
         gen = load_generator()
         expanded = expand_transitions(list(gen.TRANSITIONS), gen.ACTIVE_STATES)
         emit_mutated_c(gen, expanded, scratch_dir)
-        if not ensure_configured(scratch_dir):
+        if not ensure_configured(scratch_dir)[0]:
             print("cmake configure failed", file=sys.stderr)
             return 3
         ok, err = build_mutant(scratch_dir)

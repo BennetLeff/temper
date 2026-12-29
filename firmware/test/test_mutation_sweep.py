@@ -55,7 +55,7 @@ def scratch_build(tmp_path_factory):
     g = mtt.load_generator()
     expanded_rows = mtt.expand_transitions(list(g.TRANSITIONS), g.ACTIVE_STATES)
     mtt.emit_mutated_c(g, expanded_rows, scratch)
-    assert mtt.ensure_configured(scratch), "scratch cmake configure failed"
+    assert mtt.ensure_configured(scratch)[0], "scratch cmake configure failed"
     ok, err = mtt.build_mutant(scratch)
     assert ok, f"scratch baseline build failed:\n{err}"
     ret, tail = mtt.run_mutant_binary(scratch)
