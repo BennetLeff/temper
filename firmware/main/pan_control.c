@@ -468,11 +468,12 @@ static float proof_cap_w(float pan_c)
 
 /* The coil heats a ring, the sensor feels the middle: the most power that keeps the hottest ring at COOK_RING_C. Per watt the ring stands over the
  * middle by 0.056 K on 2 mm steel and 0.12 on 1 mm, by less on clad and iron (model, steady). An empty thin pan shows as one: it warms
- * faster per joule, by the same factor. With food in it, it does not. Not after a warning only: by then the ring has mostly been that hot
+ * faster per joule (COOK_RING_THIN_K_J). With food in it, it does not. Not after a warning only: by then the ring has mostly been that hot
  * already. Cold food makes the middle read low: then this does not hold. */
 static float ring_cap_w(float pan_c)
 {
-    const float k = pg_valid(&s_loop.pg) ? fmaxf(COOK_RING_K_PER_W, COOK_RING_S * pg_gain(&s_loop.pg)) : COOK_RING_K_PER_W;
+    const float g = pg_valid(&s_loop.pg) ? pg_gain(&s_loop.pg) : 0.0f;
+    const float k = fmaxf(COOK_RING_K_PER_W, (g > COOK_RING_THIN_K_J ? COOK_RING_THIN_S : COOK_RING_S) * g);
     return isfinite(pan_c) ? fmaxf(COOK_RING_C - pan_c, 0.0f) / k : 0.0f;
 }
 

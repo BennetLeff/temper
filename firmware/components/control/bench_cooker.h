@@ -24,6 +24,8 @@
 #define COOK_RING_C              280.0f    /* the hottest ring of the pan: the power is limited for it (pan_control.c) */
 #define COOK_RING_K_PER_W        0.06f     /* ring over middle, for each watt: at least this, */
 #define COOK_RING_S              32.0f     /* and this times the pan's K per joule */
+#define COOK_RING_THIN_K_J       3.0e-3f   /* an empty pan of 1 mm steel: it learns 3.2 to 4.1e-3, one of 2 mm at most 2.7e-3 (model) */
+#define COOK_RING_THIN_S         37.0f     /* its ring stands 0.12 to 0.13 K over the middle for each watt */
 #define COOK_SENSOR_LOW          0.012f    /* the sprung sensor loses heat to the glass beside it and reads low by so much of (pan - room): the loop aims lower by that. C1 as
                                             * drawn (4.9 mW/K, sensor-c1/study/thermal-axisym.json, G_hot and G_cold; 59 of contact): 0.004 to 0.02 by its contact. S1, which
                                             * replaces C1: 0.0056 (1.3 K at 250 C, pan-sensor/README.md). Put in what the bench measures. With 0 the pan's middle stood
