@@ -83,6 +83,7 @@ static void open_grid(double soft, unsigned phases, unsigned level, bool print)
         else if (o.no_pan) pan++;
         else { other++; if (print) printf("  other: %s\n", n21_fault_name(o.fault)); }
         longest = fmax(longest, o.ms);
+        assert(!o.on && (o.fault == N21_FAULT_K1_OPEN || s.line == 108)); /* on a low line the 100 V floor may come first, and says so */
         if (o.share > worst) { worst = o.share; worst_s = s; worst_o = o; }
     }
     printf("K1 open, %.1f ohm, level %u: %u starts: %u RELAY K1, %u under 100 V, %u no pan, %u other, %u run on. Longest %.0f ms. F3 worst %.2f of its curve "
@@ -111,6 +112,7 @@ static unsigned closed_grid(double wire, double sag, double sag_ms, double sag_f
     printf("K1 closed, wiring %.1f ohm, sag %2.0f %% from %3.0f ms after RUN_EN for %4.0f ms, level %3u: %u starts, %u stopped as RELAY K1 (%u of the 48 with 2 ohm or more), %u stopped otherwise, line/idle at least %.3f; %u proven, half of them within %.0f ms, the slowest %.0f\n",
            wire, sag * 100, sag_ms, sag_for, level ? level : 100, n, wrong, pans, stopped, least, proofs, proofs ? proof[proofs / 2] : 0, proofs ? proof[proofs - 1] : 0);
     *starts += n;
+    assert(pans <= (sag < 0.12 ? 12 : 28)); /* only with a sag, and at 12 of 48 the check still tells most pans from R147 */
     return wrong;
 }
 /* One cook after another on the same controller: K1 is asked again at each, and its fault keeps everything off until a restart. */
@@ -160,8 +162,13 @@ int main(int argc, char **argv)
     for (unsigned g = 0; g < 2; g++) for (unsigned d = 0; d < (wide ? 7 : 2); d++)
         (void)closed_grid(1, (double[]){0.10, 0.15}[g], (double[]){10, 200, -100, 0, 30, 60, 1000}[d], 300, 100, &n);
 #endif
+    /* Far from the pans the coil is made for: under 2 A the lag is not measured and the power is reckoned with cos = 1, far too high: that must not count as proof. */
+    for (int k = 0; k < 12; k++) {
+        run_t o = start((start_t){.line = 120, .l = 130e-6 + 20e-6 * (k / 3), .r = 2 + 2 * (k % 3), .soft = 36.2, .dead = true}, 3000);
+        assert(o.ran && !(o.proof_ms > 0) && o.share < 0.5);
+    }
     test_second_cook();
-    assert(c39_gate_rise_with_pads_live == 0 && c39_pads_released_early == 0);
+    assert(c39_gate_rise_with_pads_live == 0 && c39_pads_released_early == 0 && pads_low_under_gate == 0);
     printf("K1 open: passed, %u starts with K1 closed\n", n);
     return 0;
 }

@@ -102,6 +102,7 @@ static n21_binding_t B;
  * RUN_EN rising while the pads are live (controller DECISIONS C39), and pads released with RUN_EN
  * up before the start check (start_check_us after the rise, and BIAS_GOOD read if fitted). */
 static unsigned c39_gate_rise_with_pads_live, c39_pads_released_early;
+static unsigned pads_low_under_gate; /* RUN_EN falls first, always: at each driver input a stop is one edge, not four */
 
 static uint64_t f_now(void *c) {
     (void)c;
@@ -149,7 +150,7 @@ static bool f_outputs(void *c, bool live)
         if (!F.pads_live) F.pads_rise_us = F.now;
         F.pads_live = true;
     }
-    else { F.outputs_off++; F.pads_live = false; } /* low even if reporting failure */
+    else { F.outputs_off++; pads_low_under_gate += F.pads_live && F.gate; F.pads_live = false; } /* low even if reporting failure */
     return !F.outputs_fail;
 }
 static bool f_gate(void *c, bool on)
@@ -1907,7 +1908,7 @@ static void test_start_refused_bias_low(void)
     run_ms(200);
     t = tele();
     assert(!t.bias_refused && F.gate && t.gate_rises == 2 && test_pwm_generation());
-    assert(c39_gate_rise_with_pads_live == 0 && c39_pads_released_early == 0);
+    assert(c39_gate_rise_with_pads_live == 0 && c39_pads_released_early == 0 && pads_low_under_gate == 0);
     tests++;
 }
 
@@ -1958,7 +1959,7 @@ static void test_start_not_fitted(void)
     run_ms(200);
     n21_telemetry_t t = tele();
     assert(F.gate && !t.bias_refused && F.bias_reads == 0 && F.delays >= 1 && t.gate_rises == 1);
-    assert(c39_gate_rise_with_pads_live == 0 && c39_pads_released_early == 0);
+    assert(c39_gate_rise_with_pads_live == 0 && c39_pads_released_early == 0 && pads_low_under_gate == 0);
     tests++;
 }
 
@@ -3202,7 +3203,7 @@ int main(void)
     test_pause_rides_through();
     test_pause_gives_up();
     test_pause_never_hides_a_fault();
-    assert(c39_gate_rise_with_pads_live == 0 && c39_pads_released_early == 0);
+    assert(c39_gate_rise_with_pads_live == 0 && c39_pads_released_early == 0 && pads_low_under_gate == 0);
     printf("n21 line pause: %u tests passed\n", tests);
     return 0;
 }
@@ -3285,7 +3286,7 @@ int main(void)
     test_bench_start_order();
     /* Over every test above: RUN_EN never rose with the pads live, and the pads were never
      * released with RUN_EN up before the start check. */
-    assert(c39_gate_rise_with_pads_live == 0 && c39_pads_released_early == 0);
+    assert(c39_gate_rise_with_pads_live == 0 && c39_pads_released_early == 0 && pads_low_under_gate == 0);
     printf("n21 binding: %u tests passed\n", tests);
     return 0;
 }

@@ -325,6 +325,11 @@ static void test_control_and_capture(void)
     assert(!fullbridge_apply(&b, 16667, &f, 1));
     run(&b);
     assert(!fullbridge_line_cycle(&b, 16667, 120, 1, 1000));
+    run(&b);                                               /* 100 to 140 V, both ends and just outside */
+    assert(fullbridge_line_cycle(&b, 33334, 100, 1, 1000) && fullbridge_line_cycle(&b, 50001, 140, 1, 1000));
+    assert(!fullbridge_line_cycle(&b, 66668, 99.9f, 1, 1000) && b.tripped);
+    run(&b);
+    assert(!fullbridge_line_cycle(&b, 33334, 140.1f, 1, 1000) && b.tripped);
     run(&b);
     assert(!fullbridge_request(&b, NAN));
     run(&b);

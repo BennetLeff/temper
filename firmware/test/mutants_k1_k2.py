@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Fault injection for relays K1 and K2 (relay24.h, n21_binding.h "Relay K1"): each mutant takes away one wait or one order that
-keeps heat off the soft start's fuse F3 or K2 from opening under load; test_relay24.c, test_board_r2.c must catch it. Same
+keeps heat off the soft start's fuse F3 or K2 from opening under load, or one stop; test_relay24.c, test_board_r2.c, test_k1_open.c or
+test_power_adapter.c must catch it. Same
 method as mutants_diag_cmd.py: a copy, one exact replacement (it must match once), compile, run. KILLED = the test failed.
 
-    python3 firmware/test/mutants_k1_k2.py          # about 2 min
+    python3 firmware/test/mutants_k1_k2.py          # about 3 min, four at a time
     python3 firmware/test/mutants_k1_k2.py -k pause
 """
 from __future__ import annotations
@@ -13,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 FW = Path(__file__).resolve().parent.parent
@@ -20,14 +22,18 @@ CFLAGS = ["-std=c99", "-UNDEBUG", "-O1"]
 P = "components/power/"
 BIND = P + "n21_binding.c"
 K2 = P + "relay24.c"
+BINDH = P + "include/n21_binding.h"
 POWER = [P + f + ".c" for f in ("wall_current", "n21_signal", "n21_binding", "power_service", "fullbridge_adapter", "burst_scheduler",
                                 "input_limits", "blower_aux", "line_zc", "tank_freq", "off_check", "relay24")]
+ADAPTER = [P + f + ".c" for f in ("power_service", "fullbridge_adapter", "burst_scheduler", "energy_supervisor", "energy_link")]
 INC = [P + "include", "components/hal/include", "test"]
 
 # test name -> (test source, other sources, include dirs, extra flags)
 SUITES = {
     "relay24": ("test/test_relay24.c", [K2], INC, ["-lm"]),
     "board": ("test/test_board_r2.c", POWER, INC, ["-lm", "-DCONFIG_TEMPER_BENCH_COOKER=1"]),
+    "k1open": ("test/test_k1_open.c", POWER, INC, ["-lm", "-O2", "-DCONFIG_TEMPER_BENCH_COOKER=1"]),
+    "adapter": ("test/test_power_adapter.c", ADAPTER, INC, ["-lm"]),
     "pause": ("test/test_board_r2.c", POWER, INC, ["-lm", "-DCONFIG_TEMPER_BENCH_COOKER=1", "-DCONFIG_TEMPER_LINE_PAUSE=1"]),
 }
 READY = "return b->k2.state == RELAY24_ON && now - b->k1_from_us >= K1_AFTER_BUS_FAULT_US && now >= b->k1_line_us;"
@@ -52,6 +58,35 @@ MUTANTS = [
     ("bench_needs_mains", "board", BIND, ".mains = b->zc.locked || bench,", ".mains = b->zc.locked,"),
     ("bench_needs_quiet_halves", "board", BIND, "(b->quiet_n >= OFF_FAULT_HALVES || no_line)", "b->quiet_n >= OFF_FAULT_HALVES"),
     ("cook_without_mains", "board", BIND, "bench = b->mode != N21_MODE_COMMISSIONED", "bench = true"),
+    # planted by the independent review of 2026-12-29; nothing noticed these before
+    ("unreadable_inputs_keep_k1_wait", "board", BIND, ".sup_run_ok = false, .permit_rb = false};\n        b->k1_from_us = now_us(b);", ".sup_run_ok = false, .permit_rb = false};"),
+    ("k1_wait_20_ms", "board", BINDH, "K1_AFTER_BUS_FAULT_US 200000u", "K1_AFTER_BUS_FAULT_US 20000u"),
+    ("pads_before_run_en", "board", BIND, """    if (b->ops.run_gate && !gate_set(b, false)) ok = false;
+    b->gate_on = false;
+    if (!b->ops.pwm_outputs(b->ops.ctx, false)) ok = false;
+    b->pads_live = false;
+""", """    if (!b->ops.pwm_outputs(b->ops.ctx, false)) ok = false;
+    b->pads_live = false;
+    if (b->ops.run_gate && !gate_set(b, false)) ok = false;
+    b->gate_on = false;
+"""),
+    ("k2_net_gone", "board", BIND, "    if (!close && (b->gate_on || b->pads_live)) { pads_off(b); latch(b, N21_FAULT_HW); }", ""),
+    ("floor_60_v", "adapter", P + "fullbridge_adapter.c", "v < 100 ||", "v < 60 ||"),
+    ("ceiling_150_v", "adapter", P + "fullbridge_adapter.c", "v > 140 ||", "v > 150 ||"),
+    ("bench_ignores_k1", "board", BIND, " || !k1_shut(b, now_us(b))) return false;", ") return false;"),
+    ("bad_half_forgotten", "board", BIND, "b->tm.halves_bad == b->k1_bad && ", ""),
+    ("k1_line_floor_gone", "board", BIND, " && h->line_rms_v >= K1_LINE_V", ""),
+    # K1 that never closes
+    ("k1_open_not_latched", "k1open", BIND, "if (b->k1_low_n >= (r ? K1_SAG_HALVES : 1u)) latch(b, N21_FAULT_K1_OPEN);", ""),
+    ("k1_open_not_named_under_100_v", "k1open", BIND, "else if (!n21_half_low_line(&b->half, &b->cfg.limits, b->cfg.rectifier_drop_v, &line, &p)) return;", "else return;"),
+    ("k1_open_asked_once", "k1open", BIND, " b->k1_proven = false; }", " }"),
+    ("k1_open_proof_by_guessed_lag", "k1open", BIND, "!low && sure_w >= K1_PROOF_W", "!low && p >= K1_PROOF_W"),
+    ("k1_open_proof_at_20_w", "k1open", BINDH, "K1_PROOF_W     80.0f", "K1_PROOF_W     20.0f"),
+    ("k1_open_never_proven", "k1open", BIND, "b->k1_proven = true;", "(void)0;"),
+    ("k1_open_any_power", "k1open", BIND, "low && p < K1_MARGIN * line * (b->k1_idle_v - line) / K1_OPEN_OHM", "low"),
+    ("k1_open_idle_from_a_loaded_half", "k1open", BIND, "if (b->half_idle) b->k1_idle_v = line;", "b->k1_idle_v = line;"),
+    ("k1_open_sag_80", "k1open", BINDH, "K1_SAG         0.92f", "K1_SAG         0.80f"),
+    ("k1_open_sag_98", "k1open", BINDH, "K1_SAG         0.92f", "K1_SAG         0.98f"),
     ("pause_opens_k2", "pause", K2, "case RELAY24_ON: return true;", "case RELAY24_ON: return in->mains || wait_from(r, now);"),
     ("pause_forgets_k1", "pause", BIND, "    *ready &= b->tm.halves_ok", "    *ready = b->tm.halves_ok"),
 ]
@@ -60,8 +95,8 @@ MUTANTS = [
 def build_and_run(suite: str, mutated: dict[str, Path], work: Path) -> tuple[str, str]:
     test, others, incs, link = SUITES[suite]
     srcs = [str(mutated.get(f, FW / f)) for f in [test] + others]
-    exe = work / f"m_{suite}"
-    cmd = ["cc", *CFLAGS, *[f"-I{FW / i}" for i in incs], "-o", str(exe), *srcs, *link]
+    exe = (next(iter(mutated.values())).parent if mutated else work) / f"m_{suite}"
+    cmd = ["cc", *CFLAGS, *[f"-I{m.parent}" for f, m in mutated.items() if f.endswith(".h")], *[f"-I{FW / i}" for i in incs], "-o", str(exe), *srcs, *link]
     cp = subprocess.run(cmd, capture_output=True, text=True, cwd=FW / "test")
     if cp.returncode != 0:
         return "COMPILE", cp.stderr.strip().splitlines()[0] if cp.stderr else ""
@@ -79,8 +114,6 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("-k", default="", help="only mutants whose name contains this")
     args = ap.parse_args()
-    bad = 0
-    n = 0
     with tempfile.TemporaryDirectory() as td:
         work = Path(td)
         for suite in SUITES:  # the unmutated suite must pass first
@@ -88,24 +121,26 @@ def main() -> int:
             if status != "SURVIVED":
                 print(f"BASELINE {suite}: {status} {why}")
                 return 1
-        for name, suite, f, old, new in MUTANTS:
-            if args.k and args.k not in name:
-                continue
-            n += 1
+
+        def one(m: tuple[str, str, str, str, str]) -> bool:
+            name, suite, f, old, new = m
             text = (FW / f).read_text()
             if text.count(old) != 1:
-                print(f"NOT-APPLIED {name}: pattern found {text.count(old)} times")
-                bad += 1
-                continue
+                print(f"NOT-APPLIED {name}: pattern found {text.count(old)} times", flush=True)
+                return False
             mdir = work / name
             mdir.mkdir()
             shutil.copytree(FW / Path(f).parent, mdir / "src", dirs_exist_ok=True)
             mfile = mdir / "src" / Path(f).name
             mfile.write_text(text.replace(old, new))
             status, why = build_and_run(suite, {f: mfile}, work)
-            print(f"{status:9s} {name:32s} {why[:100]}")
-            if status != "KILLED":
-                bad += 1
+            print(f"{status:9s} {name:34s} {why[:110]}", flush=True)
+            return status == "KILLED"
+
+        todo = [m for m in MUTANTS if args.k in m[0]]
+        with ThreadPoolExecutor(4) as pool:
+            killed = list(pool.map(one, todo))
+        n, bad = len(killed), killed.count(False)
     print(f"{n - bad}/{n} mutants killed")
     return 1 if bad else 0
 

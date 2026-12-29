@@ -497,6 +497,71 @@ static void test_images_that_cannot_heat(void)
     }
     tests++;
 }
+/* The waits for K1 one by one, each where nothing else would hold the start back. */
+static void bench_start_wait(bool unreadable)
+{
+    board();
+    restart();
+    n21_hw_ops_t o = ops();
+    o.relay_24v = k_pin; o.stage_record_read = k_read; o.stage_record_write = k_write;
+    n21_config_t c = s59_cfg();
+    c.mode = N21_MODE_BENCH;
+    power_service_bootstrap();
+    assert(n21_binding_init(&B, &c, &o, NULL) == N21_INIT_BENCH);
+    assert(until(is_on, 10000));
+    go(1000);
+    if (unreadable) F.status_fail = true; else K.other_fault = true;
+    go(11);
+    uint64_t low = F.now;
+    F.status_fail = K.other_fault = false;
+    F.now += 125; board_step(); n21_acquire_step(&B); /* BUS_FAULT is low again; the next control tick is up to 10 ms away */
+    F.permit = true;                                  /* granted at once */
+    bool ran = false;
+    for (int k = 0; k < 300 && !ran; k++) { ran = n21_bench_start(&B, 50, true); assert(!has_fault()); if (!ran) go(1); }
+    assert(ran && F.now - low >= 190000);             /* from the last control tick that saw it */
+    n21_bench_stop(&B);
+}
+static void test_k1_waits(void)
+{
+    bench_start_wait(false);
+    bench_start_wait(true);
+    /* The 24 V's feed opens before START and closes again. On a board whose 24 V is slow to rise K1 closes last. */
+    for (int n = 0; n < 12; n++) {
+        board(); K.ramp_s = 0.09; restart();
+        assert(until(is_on, 10000)); go(3000);
+        K.dead = true; go(1000); assert(F.bus_fault);
+        K.dead = false; K.rise_s = 0.3 + 0.001 * n; go(1);
+        assert(fault_low_to_run_en() >= 200);
+    }
+    /* One bad half cycle: a gap that short can be all that is seen of the mains being away. At every phase of the control tick. */
+    for (int n = 0; n < 40; n++) {
+        board(); restart();
+        assert(until(is_on, 10000)); go(3000 + n);
+        uint32_t bad = tele().halves_bad;
+        F.adc_fail = true; F.now += 125; board_step(); wall_sample();
+        while (F.now % 625) F.now += 125;
+        n21_acquire_step(&B); F.adc_fail = false;
+        while (tele().halves_bad == bad) go(1);
+        uint64_t from = F.now;
+        (void)fault_low_to_run_en();
+        assert(F.now - from >= 1780000);
+    }
+    /* The supply starts at 80 V; under 85 K1 counts as open. No half closes under 100 V today, so this asks the rule itself. */
+    board(); restart(); assert(until(is_on, 10000)); go(3000);
+    assert(B.k1_line_us < F.now);
+    B.tm.last_half.line_rms_v = 85.1f; power_service_tick(); assert(B.k1_line_us < F.now);
+    B.tm.last_half.line_rms_v = 84.9f; power_service_tick(); assert(B.k1_line_us == F.now + K1_AFTER_LINE_US);
+    tests++;
+}
+/* The net under K2: whatever makes relay24.c ask for the pin with the bridge running, RUN_EN and the pads are low first. */
+static void test_k2_net(void)
+{
+    ready(); cook();
+    B.k2.state = RELAY24_OFF;
+    n21_relay_tick(&B);                                              /* before the adapter's own tick would stop it; k_pin() asserts the order */
+    assert(!K.pin && !F.gate && !F.pads_live && tele().fault == N21_FAULT_HW);
+    tests++;
+}
 #if CONFIG_TEMPER_LINE_PAUSE
 /* The pause and the relays: K2 stays closed through every one, a gap that empties the 24 V ends in the lock and is not called a
  * welded or a dead K2, and K1 has closed before the bridge runs again. */
@@ -533,6 +598,8 @@ int main(void)
 #endif
     test_k1_is_closed_first();
     test_k1_after_a_gap_before_start();
+    test_k1_waits();
+    test_k2_net();
     test_what_opens_k2();
     test_images_that_cannot_heat();
     test_ordinary_start();
@@ -543,7 +610,7 @@ int main(void)
     test_stuck_stage();
     test_the_record();
     test_mains_comes_and_goes();
-    assert(c39_gate_rise_with_pads_live == 0 && c39_pads_released_early == 0);
+    assert(c39_gate_rise_with_pads_live == 0 && c39_pads_released_early == 0 && pads_low_under_gate == 0);
     printf("board R2: %u tests passed\n", tests);
     return 0;
 }
