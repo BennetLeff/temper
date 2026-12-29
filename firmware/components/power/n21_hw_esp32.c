@@ -44,6 +44,8 @@
 #include "components/control/thermal_mgmt.h" /* C53 sensor-specific upper limits */
 #include "driver/gpio.h"
 #include "driver/mcpwm_prelude.h"
+#include "soc/mcpwm_struct.h"
+#include "pwm_release.h"
 #include "driver/spi_master.h"
 #include "esp_adc/adc_cali.h"
 #include "esp_adc/adc_cali_scheme.h"
@@ -185,6 +187,12 @@ static bool hw_bench_guard(void *ctx, uint32_t ms)
     return err == ESP_OK || err == ESP_ERR_INVALID_STATE; /* already expired */
 }
 
+/* The driver can only release a pad at once, so the release goes to the force registers. pwm_create makes the first
+ * two operators and the first timer of group 0; pwm_release_at_zero refuses if they do not hold this bridge's forced state. */
+static uint32_t pwm_count(void *ctx) { (void)ctx; return MCPWM0.timer[MCPWM0.operator_timersel.operator0_timersel].timer_status.timer_value; }
+static uint32_t pwm_read_force(void *ctx, unsigned leg) { (void)ctx; return MCPWM0.operators[leg].gen_force.val; }
+static void pwm_write_force(void *ctx, unsigned leg, uint32_t v) { (void)ctx; MCPWM0.operators[leg].gen_force.val = v; }
+
 static bool hw_pwm_outputs(void *ctx, bool live)
 {
     (void)ctx;
@@ -194,20 +202,15 @@ static bool hw_pwm_outputs(void *ctx, bool live)
         return false;
     }
     if (!hw.timer_running) return false;
-    /* Release the low-side (inverting) paths last: until then LA/LB read low. HIL: confirm the
-     * first period after release is a truncated but dead-time-correct pulse. */
-    bool ok = true;
-    const unsigned order[4] = {HA, HB, LA, LB};
-    /* Expiry revokes permission under this same mux before forcing the
-     * outputs low. A suspended release must not undo the timer cutoff.
+    /* All four pads together at the timer's zero (pwm_release.h), and out before this returns: at most
+     * two periods with interrupts off. Expiry revokes permission under this same mux before forcing
+     * the outputs low, so a suspended release cannot undo the timer cutoff.
      * Keep GPIO fallback and all blocking work outside the critical section. */
-    if (hw.bench_timer) {
-        portENTER_CRITICAL(&bench_mux);
-        ok = bench_armed && esp_timer_is_active(hw.bench_timer);
-    }
-    for (unsigned k = 0; ok && k < 4; k++)
-        if (mcpwm_generator_set_force_level(hw.gen[order[k]], -1, true) != ESP_OK) ok = false;
-    if (hw.bench_timer) portEXIT_CRITICAL(&bench_mux);
+    const pwm_release_ops_t ops = {.count = pwm_count, .read_force = pwm_read_force, .write_force = pwm_write_force};
+    portENTER_CRITICAL(&bench_mux);
+    bool ok = !hw.bench_timer || (bench_armed && esp_timer_is_active(hw.bench_timer));
+    if (ok) ok = pwm_release_at_zero(&ops, hw.cycle.period);
+    portEXIT_CRITICAL(&bench_mux);
     if (!ok) { (void)force_off(); (void)pads_gpio_low(); }
     return ok;
 }
