@@ -30,6 +30,7 @@ idf_component_register(
         "../components/control/box_fans.c"
         "../components/control/cascade_pid.c"
         "../components/control/cook_menu.c"
+        "../components/control/cook_notes.c"
         "../components/control/probe_loop.c"
         "../components/control/low_temp_control.c"
         "../components/control/pid_control.c"

@@ -218,6 +218,7 @@ add_executable({TARGET}
     ${{TEST_DIR}}/../main/state_machine.c
     ${{TEST_DIR}}/../main/state_handlers.c
     ${{TEST_DIR}}/../components/control/cook_menu.c
+    ${{TEST_DIR}}/../components/control/cook_notes.c
     ${{TEST_DIR}}/../components/control/probe_loop.c
     ${{TEST_DIR}}/../components/control/thermal_mgmt.c
     ${{TEST_DIR}}/../components/control/low_temp_control.c

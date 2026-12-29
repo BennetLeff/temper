@@ -834,6 +834,14 @@ void button_set_enabled(button_id_t button, bool enabled)
     portEXIT_CRITICAL(&s_mux);
 }
 
+uint32_t panel_touches(void)
+{
+    portENTER_CRITICAL(&s_mux);
+    const uint32_t n = s_ui.panel.touches;
+    portEXIT_CRITICAL(&s_mux);
+    return n;
+}
+
 const char *panel_words(void)
 {
     const uint32_t now = get_time_ms();

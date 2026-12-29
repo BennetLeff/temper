@@ -241,6 +241,9 @@ static const char *s_arm_why;
 static bool s_arm_granted; /* a reset was sent; its result is due within POWER_ARM_RESULT_MS */
 static uint32_t s_arm_granted_ms;
 static uint32_t s_arm_wait_since_ms;
+extern uint32_t panel_touches(void); /* ui_esp32.c */
+static char s_cut[24]; /* the cook a fault cut off, in words, until something is touched in READY; else empty */
+static uint32_t s_cut_touches;
 static bool s_start_asked; /* the arming press was START: heat once the self-test has passed */
 static uint32_t s_start_asked_ms;
 #define START_AFTER_ARM_MS 5000u
@@ -250,16 +253,20 @@ extern const char *panel_words(void); /* ui_esp32.c: those words, or NULL */
 
 /* true: carry on to POST (armed, not used on this build, or it cannot arm: POST then fails and the
  * fault shows). */
+/* The first line while the latch waits for its press. After a cut-off cook that and the prompt take turns, 2 s each. */
+static const char *arm_prompt(void) { return s_cut[0] != '\0' && get_time_ms() / 2000u % 2u != 0u ? s_cut : ARM_PROMPT; }
 static bool power_arm_ready(void) {
     power_arm_t a = power_arm_state();
     if (a == POWER_ARM_READY || a == POWER_ARM_BLOCKED) return true;
     if (a != s_arm_shown) {
         s_arm_shown = a;
-        display_show_message(a == POWER_ARM_NEEDS_RESET ? ARM_PROMPT : "SELF TEST");
+        s_arm_words = a == POWER_ARM_NEEDS_RESET ? arm_prompt() : NULL;
+        display_show_message(s_arm_words ? s_arm_words : "SELF TEST");
     }
     uint32_t now = get_time_ms();
     const char *words = panel_words();
-    if (words != s_arm_words) display_show_message(words ? words : a == POWER_ARM_NEEDS_RESET ? ARM_PROMPT : "SELF TEST");
+    if (words == NULL && a == POWER_ARM_NEEDS_RESET) words = arm_prompt();
+    if (words != s_arm_words) display_show_message(words ? words : "SELF TEST");
     s_arm_words = words;
     bool stop = COOK_START_ARMS && button_is_pressed(BUTTON_STOP); /* also true while the knob is off */
     if (stop) {
@@ -274,7 +281,7 @@ static bool power_arm_ready(void) {
         if (fresh && !s_arm_granted && power_arm_request()) {
             s_arm_granted = true;
             s_arm_granted_ms = now;
-            s_start_asked = start && !stop; /* BACK arms only */
+            s_start_asked = start && !stop && s_cut[0] == '\0'; /* BACK arms only; so does START until the old target was seen in READY */
             s_start_asked_ms = now;
         }
         /* The reset did not hold: something the read-backs do not show keeps the latch tripped. */
@@ -300,6 +307,7 @@ static bool power_arm_ready(void) {
 #endif
 }
 
+static void cut_recall(void);
 void state_init_entry(void) {
     s_arm_released = false;
     s_start_asked = false;
@@ -310,6 +318,8 @@ void state_init_entry(void) {
     s_arm_shown = POWER_ARM_READY;
     /* Initialize all peripherals */
     peripherals_init();
+
+    cut_recall();
 
     /* Initialize thermal mass estimation */
     thermal_mass_init(&sm_get_context()->thermal_mass, NULL);
@@ -356,6 +366,58 @@ static void cook_use_probe(bool on) {
     sm_context_t *c = sm_get_context();
     if (on != c->use_probe) probe_loop_init(&c->probe);
     c->use_probe = on;
+}
+
+static cook_settings_t cook_settings(void);
+/* A cook that a fault ended is kept for the next start of the program; here it is set again, and shown. It is used once. Nothing is armed yet,
+ * so the write may take its time. */
+static void cut_recall(void) {
+    sm_context_t *c = sm_get_context();
+    const cook_memory_t *m = cook_memory_store();
+    const uint64_t w = m->cut_load();
+    cook_settings_t s;
+    uint32_t left;
+    s_cut[0] = '\0';
+    if (w == 0u) return;
+    m->cut_save(0u);
+    if (!cook_cut_unpack(w, &s, &left)) return;
+    c->target_temperature = fminf(fmaxf(s.target_c, MIN_TEMP), COOK_MAX_TARGET_C);
+    const uint32_t min = s.end == COOK_END_REPEAT ? s.timer_min : (left + 59999u) / 60000u;
+    state_machine_set_timer(min > 0u, min * 60000u);
+    c->timer_end = s.end;
+    c->intensity_level = s.speed;
+    cook_use_probe(s.by_probe);
+    s.target_c = c->target_temperature;
+    cook_cut_text(&s, left, s_cut, sizeof s_cut);
+    display_update_temperature(c->target_temperature);
+}
+/* At the fault itself, with its log entry: the power is off, and the bridge has tripped. */
+static void cut_keep(void) {
+    const sm_context_t *c = sm_get_context();
+    const system_state_t was = c->previous_state;
+    if ((was != STATE_PREHEAT && was != STATE_HEATING && was != STATE_NO_PAN) || c->profile.active) return;
+    const cook_settings_t s = cook_settings();
+    cook_memory_store()->cut_save(cook_cut_pack(&s, c->cooking_timer_enabled ? c->cooking_time_ms : 0u));
+}
+
+static chime_t s_chime;
+static arrival_t s_arrival;
+void state_handlers_notes_reset(void) {
+    s_chime.on = false;
+    arrival_init(&s_arrival);
+}
+void state_handlers_notes(void) {
+    if (sm_get_context()->current_state == STATE_FAULT || sm_get_context()->current_state == STATE_RUNAWAY_FAULT) s_chime.on = false;
+    if (chime_step(&s_chime, get_time_ms(), panel_touches())) buzzer_beep(BEEP_PAN_REMOVED_MS);
+}
+/* What the loop is after: the food with the probe, else the pan. On the second line, and one beep when it is there. */
+static void cook_reading(float pan_c) {
+    const sm_context_t *c = sm_get_context();
+    float at = pan_c;
+    if (c->use_probe) (void)read_food_probe(&at); /* NaN when it fails */
+    display_update_temperature(at);
+    if (!c->profile.active && !c->keep_warm &&
+        arrival_step(&s_arrival, c->target_temperature, c->use_probe ? PROBE_REACHED_C : ARRIVAL_NEAR_C, at)) buzzer_beep(BEEP_ARRIVED_MS);
 }
 
 static cook_settings_t cook_settings(void) {
@@ -473,7 +535,7 @@ static void cook_screen(const char *base) {
     } else if (base == NULL && c->cooking_timer_enabled) {
         cook_time_text(c->cooking_time_ms, t, sizeof t);
     } else {
-        snprintf(t, sizeof t, "%s", base != NULL ? base : c->keep_warm ? "KEEP WARM" : "HEATING");
+        snprintf(t, sizeof t, "%s", base != NULL ? base : c->keep_warm ? "KEEP WARM" : c->use_probe ? "FOOD, HEATING" : "HEATING");
     }
     if (strcmp(t, s_screen) == 0) return;
     memcpy(s_screen, t, sizeof t);
@@ -487,6 +549,8 @@ static void cook_begin(void) {
     c->cooking_time_ms = c->timer_set_ms;
     c->keep_warm = false;
     probe_loop_init(&c->probe);
+    arrival_init(&s_arrival);
+    s_cut[0] = '\0';
 }
 
 bool state_handlers_timer_counts(void) {
@@ -529,7 +593,7 @@ static bool cook_pan_target(float pan_c, float *target) {
 static bool cook_timer_ended(void) {
     sm_context_t *c = sm_get_context();
     if (!c->cooking_timer_enabled || c->cooking_time_ms > 0u) return false;
-    buzzer_beep(BEEP_PAN_REMOVED_MS);
+    chime_start(&s_chime, get_time_ms(), panel_touches());
     if (c->timer_end == COOK_END_REPEAT && c->timer_set_ms > 0u) {
         c->cooking_time_ms = c->timer_set_ms;
         return false;
@@ -564,6 +628,8 @@ void state_idle_entry(void) {
     led_set_pattern(LED_STEADY_GREEN);
     display_show_message("READY");
     s_screen[0] = '\0';
+    s_cut_touches = panel_touches();
+    display_update_temperature(sm_get_context()->target_temperature); /* not what COOLING last showed */
     sm_get_context()->keep_warm = false; /* the knob sets the next cook's temperature again */
     cook_flush_knob();
 
@@ -607,8 +673,9 @@ void state_idle_update(void) {
 
     /* Temperature, timer, speed and probe settings */
     if (cook_controls()) display_update_temperature(sm_get_context()->target_temperature);
+    if (panel_touches() != s_cut_touches) s_cut[0] = '\0';
     const char *words = panel_words();
-    cook_screen(words ? words : "READY");
+    cook_screen(words ? words : s_cut[0] != '\0' ? s_cut : "READY");
 
     /* Background monitoring */
     (void)read_heatsink_temperature();
@@ -851,8 +918,8 @@ void state_preheat_update(void) {
     }
 
     /* Update display */
-    cook_screen("PREHEATING");
-    display_update_temperature(current_temp);
+    cook_screen(sm_get_context()->use_probe ? "FOOD, PREHEATING" : "PREHEATING");
+    cook_reading(current_temp);
 
     /* Feed watchdog */
     watchdog_feed();
@@ -913,6 +980,7 @@ void state_heating_update(void) {
         
         if (sm_get_context()->profile.completed) {
             watchdog_feed();
+            chime_start(&s_chime, get_time_ms(), panel_touches());
             show_message_then_transition("COMPLETE", STATE_COOLDOWN);
             return;
         }
@@ -1002,8 +1070,7 @@ void state_heating_update(void) {
     if (cook_timer_ended()) return;
     cook_screen(NULL);
 
-    /* Update display */
-    display_update_temperature(current_temp);
+    cook_reading(current_temp);
 
     /* Feed watchdog */
     watchdog_feed();
@@ -1084,7 +1151,12 @@ void state_no_pan_update(void) {
  * STATE_COOLDOWN Implementation
  * ============================================================================ */
 
+#define COOL_BLIND_MS 5000u
+static uint32_t s_cool_read_ms;
+static bool s_cool_blind;
 void state_cooldown_entry(void) {
+    s_cool_read_ms = get_time_ms();
+    s_cool_blind = false;
     /* Disable all power */
     power_set_level(0);
     pwm_set_duty_cycle(0);
@@ -1127,6 +1199,12 @@ void state_cooldown_update(void) {
         enter_hardware_latched_fault(FAULT_COOLDOWN_OVERHEAT);
         return;
     }
+
+    /* A bead that reads nothing never gets under 50 C: say which, or COOLING stays for ever without a word. No heat until it reads. */
+    if (isfinite(current_temp)) s_cool_read_ms = get_time_ms();
+    const bool blind = (uint32_t)(get_time_ms() - s_cool_read_ms) >= COOL_BLIND_MS;
+    if (blind != s_cool_blind) display_show_message(blind ? "HEATSINK SENSOR J2" : "COOLING");
+    s_cool_blind = blind;
 
     /* Update display */
     display_update_temperature(current_temp);
@@ -1211,6 +1289,7 @@ void state_fault_entry(void) {
 
     /* Log to EEPROM */
     eeprom_log_fault(sm_get_context()->fault_code, get_time_ms());
+    cut_keep();
 
     /* Set watchdog */
     watchdog_set_timeout(WDT_TIMEOUT_EXTENDED_MS);

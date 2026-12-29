@@ -140,6 +140,7 @@ static const event_name_entry_t event_name_table[] = {
 #define BEEP_STAGE_CHANGE_MS     200
 #define BEEP_PAN_REMOVED_MS      500
 #define BEEP_FAULT_PERSISTS_MS   1000
+#define BEEP_ARRIVED_MS          1000
 
 /**
  * @brief Button identifiers

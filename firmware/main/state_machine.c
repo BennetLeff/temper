@@ -258,6 +258,8 @@ void state_machine_init(void) {
     /* Reset profile */
     profile_init_status(&sm_ctx.profile);
 
+    state_handlers_notes_reset();
+
     /* L3 rim / coil sensor plausibility */
     state_handlers_thermal_plaus_reset();
 
@@ -314,6 +316,8 @@ void state_machine_update(void) {
     /* Cold-soak history (D-SOAK), in every state. */
     pan_control_soak_note(now);
 #endif
+
+    state_handlers_notes();
 
     /* Runaway boundary interlock: check before ALL state-specific logic.
      * This fires even during message display to ensure safety-critical

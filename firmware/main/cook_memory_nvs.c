@@ -1,7 +1,7 @@
 /**
  * @file cook_memory_nvs.c
  * @brief The cook's memories (components/control/cook_menu.h) in NVS: namespace "cook_mem", keys "m1" to "m5" (u32).
- *        Used from READY only, where nothing heats. A write cut short by a power loss leaves the old settings or none.
+ *        Used from READY only, where nothing heats; the cook that was cut off ("cut", u64) at a fault and in the self test. A write cut short by a power loss leaves the old settings or none.
  */
 #include "cook_menu.h"
 
@@ -27,8 +27,25 @@ static bool nvs_word(unsigned slot, uint32_t *w, bool write)
 static bool load(unsigned slot, uint32_t *w) { return nvs_word(slot, w, false); }
 static bool save(unsigned slot, uint32_t w) { return nvs_word(slot, &w, true); }
 
+static uint64_t cut_load(void)
+{
+    uint64_t w = 0u;
+    nvs_handle_t h;
+    if (nvs_open("cook_mem", NVS_READONLY, &h) != ESP_OK) return 0u;
+    if (nvs_get_u64(h, "cut", &w) != ESP_OK) w = 0u;
+    nvs_close(h);
+    return w;
+}
+static void cut_save(uint64_t w)
+{
+    nvs_handle_t h;
+    if (nvs_open("cook_mem", NVS_READWRITE, &h) != ESP_OK) return;
+    if (nvs_set_u64(h, "cut", w) == ESP_OK) (void)nvs_commit(h);
+    nvs_close(h);
+}
+
 const cook_memory_t *cook_memory_store(void)
 {
-    static const cook_memory_t m = {load, save};
+    static const cook_memory_t m = {load, save, cut_load, cut_save};
     return &m;
 }

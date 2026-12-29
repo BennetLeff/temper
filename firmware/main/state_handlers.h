@@ -11,6 +11,7 @@
 #define STATE_HANDLERS_H
 
 #include "../components/control/cook_menu.h"
+#include "../components/control/cook_notes.h"
 #include "../components/control/probe_loop.h"
 #include "state_machine.h"
 #include <stdint.h>
@@ -70,6 +71,9 @@ typedef struct {
 sm_context_t *sm_get_context(void);
 /* The timer runs once the pan (or with probe control the liquid) has reached its target, and stands still otherwise. */
 bool state_handlers_timer_counts(void);
+/* Every tick, in every state: the repeated beep at the timer's end (cook_notes.h). */
+void state_handlers_notes(void);
+void state_handlers_notes_reset(void);
 /* A message the cooking screen leaves up for 5 s. */
 void state_handlers_notice(const char *msg);
 

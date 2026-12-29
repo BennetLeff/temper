@@ -26,6 +26,7 @@ typedef struct {
     uint32_t since_ms[4];
     bool no_knob;            /* START was pressed without the knob */
     uint32_t no_knob_ms;
+    uint32_t touches;        /* presses and knob steps so far, whatever they did */
 } ui_panel_t;
 
 void ui_panel_init(ui_panel_t *p, uint32_t now_ms, bool present);

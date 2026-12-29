@@ -30,11 +30,15 @@ void ui_panel_pass(ui_panel_t *p, uint32_t now_ms, bool present, uint8_t inputs,
         p->steps = 0; /* no knob, no pending turns */
     } else {
         int v = p->steps + steps;
+        if (steps != 0) p->touches++;
         p->steps = (int16_t)(v > 100 ? 100 : v < -100 ? -100 : v);
     }
     const bool now_down[4] = {down(p->inputs, UI_BIT_BTN_START), down(p->inputs, UI_BIT_BTN_STOP), down(p->inputs, UI_BIT_BTN_BACK), p->pushed};
     for (unsigned k = 0; k < 4u; k++) {
-        if (now_down[k] && !(p->held & 1u << k)) p->since_ms[k] = now_ms;
+        if (now_down[k] && !(p->held & 1u << k)) {
+            p->since_ms[k] = now_ms;
+            p->touches++;
+        }
         p->held = (uint8_t)(now_down[k] ? p->held | 1u << k : p->held & ~(1u << k));
     }
     if (now_down[HELD_START] && p->knob != KNOB_PRESENT) {

@@ -24,6 +24,7 @@ coil value below is calculated or taken from earlier design work. No part has be
 2. Turn the mains switch on. The panel says `PRESS START` after a few seconds, or says what is missing.
 3. Press START once. It tests itself, finds the pan and heats. In the model, water boils in 8 to 25 minutes, depending on
    the amount and on the power the pan really takes.
+   One long beep: the target is reached. When the timer ends it beeps every 3 seconds until you touch a control, for 5 minutes at most. With the food probe the second line shows the food (`FOOD, HEATING`), not the pan.
 4. STOP, lifting the pan or lifting the knob ends it. For the next pan, press START again. After a latched trip, turn the switch off and on.
 
 `firmware/test/test_bench_cooker.c` runs steps 2 to 4 through the real control code against a model of the pan and sensor. The
@@ -151,6 +152,8 @@ The 15 V adapter plugs in straight after the stop switch.
 | NO 24 V: J3 14 18 19 | the three thermostats' plugs J3, J18, J19, then fuse F4, then the J14 to J16 cable, which carries relay K2's coil. Thermostats: let it cool |
 | 24 V LOST: TOO HOT? | the 24 V went away while it was heating. Shown up to 5 s after the stop (POWER STAGE until then). First the thermostats on J3, J18 and J19: heatsink, coil air, relay K1. Touch nothing, let it cool, and find out why it was hot: fans, openings. Then fuse F4, the plugs, the J14 to J16 cable. **A burnt power stage can look the same:** if nothing was hot and the plugs are in, measure Q2, Q3, Q5 and Q6 before the next START. It stays until the switch is turned off and on |
 | RELAY K2 STUCK CLOSED | the 24 V was there though K2 was told to be open. Switch off; K2 or its lead needs repair |
+| CUT OFF 85C 0:29 | not a fault: a fault or a mains dip ended the last cook at that target, with that much time left. Both are set again. The first START only arms, the second one heats. If the power was gone for longer, the controller may have lost its own supply too soon to note it: then it starts as new |
+| HEATSINK SENSOR J2, while cooling | that bead reads nothing, so the cooker cannot know when it is cool: plug J2, then the bead |
 | NO MAINS AT THE BOARD | fuse F1, J1, the lead |
 | WAITING: WALL SENSOR | the J14 to J16 cable, if it stays longer than a few seconds |
 | 15 V ADAPTER J13, WRONG 15 V ADAPTER | the adapter: missing, or its voltage is outside 13.5 to 16.0 V |

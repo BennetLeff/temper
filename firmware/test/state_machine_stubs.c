@@ -168,7 +168,9 @@ void mock_soak_nvs_erase(void);
 
 static bool s_alarm; /* the continuous one; a beep never ends it (platform_logic.c) */
 bool mock_sm_get_alarm(void) { return s_alarm; }
+uint64_t s_cut_word; /* the cook a fault cut off: gone with mock_sm_reset, kept over state_machine_init */
 void mock_sm_reset(void) {
+    s_cut_word = 0u;
     extern void mock_sm_set_arm(int state, bool grants);
     mock_sm_set_arm(POWER_ARM_READY, false);
     extern void mock_sm_set_stage_tripped(bool t);
@@ -304,7 +306,10 @@ void mock_sm_set_fan_running(bool running) {
     mock_sm_state.fan_running = running;
 }
 
+static uint32_t s_touches;
+uint32_t panel_touches(void) { return s_touches; }
 void mock_sm_press_button(button_id_t button) {
+    s_touches++;
     switch (button) {
         case BUTTON_START: mock_sm_state.button_start_pressed = true; break;
         case BUTTON_STOP: mock_sm_state.button_stop_pressed = true; break;
@@ -404,8 +409,9 @@ void display_show_message(const char *msg) {
     }
 }
 
+float mock_sm_shown_c;
 void display_update_temperature(float temp) {
-    (void)temp;
+    mock_sm_shown_c = temp;
 }
 
 void display_update_countdown(uint16_t seconds) {
@@ -421,7 +427,9 @@ void display_show_fault_name(const char *name) {
 void display_show_fault(fault_code_t code) { display_show_fault_name(state_machine_get_fault_string(code)); }
 
 /* Buzzer */
+uint32_t mock_sm_last_beep_ms;
 void buzzer_beep(uint32_t duration_ms) {
+    mock_sm_last_beep_ms = duration_ms;
     mock_sm_state.buzzer_beep_calls++;
     (void)duration_ms;
 }
@@ -796,6 +804,7 @@ config_t g_config = {
     .runaway = RUNAWAY_DEFAULT,
 };
 
+unsigned mock_sm_flash_writes;
 /* Food probe (ui_esp32.c on the target). */
 static bool s_food_ok;
 static float s_food_c;
@@ -804,9 +813,11 @@ void mock_sm_set_food_probe(bool ok, float t_c) { s_food_ok = ok; s_food_c = t_c
 static uint32_t s_memory[COOK_MEMORY_SLOTS + 1];
 static bool memory_load(unsigned slot, uint32_t *w) { *w = s_memory[slot]; return *w != 0u; }
 static bool memory_save(unsigned slot, uint32_t w) { s_memory[slot] = w; return true; }
+static uint64_t cut_load(void) { return s_cut_word; }
+static void cut_save(uint64_t w) { s_cut_word = w; mock_sm_flash_writes++; }
 const cook_memory_t *cook_memory_store(void)
 {
-    static const cook_memory_t m = {memory_load, memory_save};
+    static const cook_memory_t m = {memory_load, memory_save, cut_load, cut_save};
     return &m;
 }
 static const char *s_food_fault;

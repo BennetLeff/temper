@@ -164,7 +164,7 @@ add_executable(test_state_machine_only
     ${UNITY_SOURCES}
     ${CMAKE_CURRENT_SOURCE_DIR}/../main/state_machine.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../main/state_handlers.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/cook_menu.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/cook_menu.c ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/cook_notes.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/probe_loop.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/thermal_mgmt.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/low_temp_control.c
@@ -192,7 +192,7 @@ add_executable(test_max31865_only
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/rtd_cal.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../main/state_machine.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../main/state_handlers.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/cook_menu.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/cook_menu.c ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/cook_notes.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/probe_loop.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/thermal_mgmt.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/low_temp_control.c
@@ -325,7 +325,7 @@ add_executable(test_integration_only
     ${UNITY_SOURCES}
     ${CMAKE_CURRENT_SOURCE_DIR}/../main/state_machine.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../main/state_handlers.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/cook_menu.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/cook_menu.c ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/cook_notes.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/probe_loop.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/thermal_mgmt.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/low_temp_control.c
@@ -504,7 +504,7 @@ add_executable(test_sil_fault_injection
     ${UNITY_SOURCES}
     ${CMAKE_CURRENT_SOURCE_DIR}/../main/state_machine.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../main/state_handlers.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/cook_menu.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/cook_menu.c ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/cook_notes.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/probe_loop.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/thermal_mgmt.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/low_temp_control.c
@@ -712,6 +712,10 @@ target_link_libraries(test_target_files m)
 set_target_properties(test_target_files PROPERTIES C_STANDARD 11 C_EXTENSIONS ON)
 target_compile_options(test_target_files PRIVATE -UNDEBUG -Wno-unused-parameter)
 add_test(NAME target_files_tests COMMAND test_target_files)
+add_executable(test_cook_notes test_cook_notes.c ../components/control/cook_notes.c ../components/control/cook_menu.c)
+target_compile_options(test_cook_notes PRIVATE -UNDEBUG)
+target_link_libraries(test_cook_notes m)
+add_test(NAME cook_notes_tests COMMAND test_cook_notes)
 add_executable(test_box_fans test_box_fans.c ../components/control/box_fans.c ../components/control/thermal_mgmt.c)
 target_compile_definitions(test_box_fans PRIVATE CONFIG_TEMPER_BENCH_COOKER=1 CONFIG_TEMPER_BENCH_COIL_MAX_C=105)
 target_include_directories(test_box_fans PRIVATE ${INCLUDE_DIRS} ../components/power/include)
@@ -872,7 +876,7 @@ endforeach()
 # main/pan_control.c with the native-21 stage power. The other targets build without it.
 add_executable(test_c1_runtime_only ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES}
     ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
-    ../components/control/cook_menu.c ../components/control/probe_loop.c
+    ../components/control/cook_menu.c ../components/control/cook_notes.c ../components/control/probe_loop.c
     ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
     ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
     state_machine_stubs.c test_c1_runtime.c test_main_c1_runtime.c)
@@ -887,7 +891,7 @@ add_test(NAME c1_runtime_tests COMMAND test_c1_runtime_only)
 # The bench cooker's limits and its single START press, on a modelled pan of water.
 add_executable(test_bench_cooker_only ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES}
     ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
-    ../components/control/cook_menu.c ../components/control/probe_loop.c
+    ../components/control/cook_menu.c ../components/control/cook_notes.c ../components/control/probe_loop.c
     ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
     ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
     state_machine_stubs.c test_bench_cooker.c)
@@ -914,7 +918,7 @@ add_dependencies(test_ui_panel gen_config gen_fault_list gen_transition_table)
 add_test(NAME ui_panel_tests COMMAND test_ui_panel)
 add_executable(test_start_gate_only ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES} ${PANEL_SOURCES}
     ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
-    ../components/control/cook_menu.c ../components/control/probe_loop.c
+    ../components/control/cook_menu.c ../components/control/cook_notes.c ../components/control/probe_loop.c
     ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
     ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
     state_machine_stubs.c test_start_gate.c)
@@ -926,10 +930,25 @@ target_link_libraries(test_start_gate_only m)
 add_dependencies(test_start_gate_only gen_config gen_fault_list gen_transition_table)
 add_test(NAME start_gate_tests COMMAND test_start_gate_only)
 
+# What a cook tells the person
+add_executable(test_comforts ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES} ${PANEL_SOURCES}
+    ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
+    ../components/control/cook_menu.c ../components/control/cook_notes.c ../components/control/probe_loop.c
+    ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
+    ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
+    state_machine_stubs.c test_comforts.c)
+target_compile_definitions(test_comforts PRIVATE TEMPER_PAN_CONTROL_C1=1 CONFIG_TEMPER_BENCH_COOKER=1
+    CONFIG_TEMPER_BENCH_COIL_MAX_C=105)
+target_compile_options(test_comforts PRIVATE -O2 -ffp-contract=off)
+target_include_directories(test_comforts PRIVATE ${INCLUDE_DIRS} ${PANEL_INCLUDES})
+target_link_libraries(test_comforts m)
+add_dependencies(test_comforts gen_config gen_fault_list gen_transition_table)
+add_test(NAME comforts_tests COMMAND test_comforts)
+
 # The loud sounder, in the cook image and in the inhibited one
 add_executable(test_sounder_cook ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES} ${PANEL_SOURCES}
     ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
-    ../components/control/cook_menu.c ../components/control/probe_loop.c
+    ../components/control/cook_menu.c ../components/control/cook_notes.c ../components/control/probe_loop.c
     ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
     ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
     state_machine_stubs.c test_sounder.c)
@@ -942,7 +961,7 @@ add_dependencies(test_sounder_cook gen_config gen_fault_list gen_transition_tabl
 add_test(NAME sounder_tests COMMAND test_sounder_cook)
 add_executable(test_sounder_setup ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES} ${PANEL_SOURCES}
     ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
-    ../components/control/cook_menu.c ../components/control/probe_loop.c
+    ../components/control/cook_menu.c ../components/control/cook_notes.c ../components/control/probe_loop.c
     ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
     ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
     state_machine_stubs.c test_sounder.c)
@@ -957,7 +976,7 @@ add_test(NAME sounder_setup_tests COMMAND test_sounder_setup)
 # An empty pan, and one that boils dry, at up to 1800 W; and what the guard costs. One group a run, on each of two pan models.
 add_executable(test_dry_pan_only ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES}
     ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
-    ../components/control/cook_menu.c ../components/control/probe_loop.c
+    ../components/control/cook_menu.c ../components/control/cook_notes.c ../components/control/probe_loop.c
     ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
     ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
     state_machine_stubs.c test_dry_pan.c)
@@ -988,7 +1007,7 @@ endforeach()
 # The same with the sprung sensor's higher limit, on modelled oil and empty pans.
 add_executable(test_bench_cooker_hot_only ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES} ${SPRUNG_SOURCES}
     ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
-    ../components/control/cook_menu.c ../components/control/probe_loop.c
+    ../components/control/cook_menu.c ../components/control/cook_notes.c ../components/control/probe_loop.c
     ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
     ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
     state_machine_stubs.c test_bench_cooker.c)
@@ -1004,7 +1023,7 @@ add_test(NAME bench_cooker_hot_tests COMMAND test_bench_cooker_hot_only)
 # The sprung sensor's own checks, on a pan with a hot ring (test_sprung_cooker.c). One group a run.
 add_executable(test_sprung_cooker_only ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES} ${SPRUNG_SOURCES}
     ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
-    ../components/control/cook_menu.c ../components/control/probe_loop.c
+    ../components/control/cook_menu.c ../components/control/cook_notes.c ../components/control/probe_loop.c
     ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
     ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
     state_machine_stubs.c test_sprung_cooker.c)
@@ -1026,7 +1045,7 @@ foreach(v "off;0" "on;250")
     set(t test_runaway_rule_${name})
     add_executable(${t} ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES} ${SPRUNG_SOURCES}
         ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
-        ../components/control/cook_menu.c ../components/control/probe_loop.c
+        ../components/control/cook_menu.c ../components/control/cook_notes.c ../components/control/probe_loop.c
         ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
         ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
         state_machine_stubs.c test_runaway_rule.c)
@@ -1047,7 +1066,7 @@ foreach(v "off;0;0" "on;1;0" "on_sprung;1;250")
     set(t test_preheat_progress_${name})
     add_executable(${t} ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES} ${SPRUNG_SOURCES}
         ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
-        ../components/control/cook_menu.c ../components/control/probe_loop.c
+        ../components/control/cook_menu.c ../components/control/cook_notes.c ../components/control/probe_loop.c
         ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
         ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
         state_machine_stubs.c test_preheat_progress.c)

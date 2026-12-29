@@ -913,7 +913,7 @@ static void test_the_probe_is_asked_about(void)
     TEST_ASSERT_TRUE(n > 11000 && n < 13000 && (int)mock_sm_get_buzzer_beeps() == beeps + 1);
     TEST_ASSERT_EQUAL_INT(STATE_HEATING, state_machine_get_state());
     for (n = 0; n < 1000; n++) { mock_sm_set_food_probe(true, 54.0f); tick(); }
-    TEST_ASSERT_EQUAL_STRING("HEATING", mock_sm_get_last_display_message()); /* it goes again, and comes back */
+    TEST_ASSERT_EQUAL_STRING("FOOD, HEATING", mock_sm_get_last_display_message()); /* it goes again, and comes back */
     for (n = 0; n < 6000 && strcmp(mock_sm_get_last_display_message(), "IS THE PROBE IN?"); n++) { mock_sm_set_food_probe(true, 54.0f); tick(); }
     TEST_ASSERT_TRUE(n < 6000 && (int)mock_sm_get_buzzer_beeps() == beeps + 1);
 }

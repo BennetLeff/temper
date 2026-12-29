@@ -34,6 +34,8 @@ typedef struct {
 typedef struct {
     bool (*load)(unsigned slot, uint32_t *word); /* false: empty */
     bool (*save)(unsigned slot, uint32_t word);
+    uint64_t (*cut_load)(void);                  /* cook_notes.h; 0: none */
+    void (*cut_save)(uint64_t word);
 } cook_memory_t;
 
 typedef struct {
