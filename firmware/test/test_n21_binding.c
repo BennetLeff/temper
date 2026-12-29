@@ -75,6 +75,7 @@ typedef struct {
      * 63 V again; once low it takes 55 V to rise (U24 is a Schmitt buffer; the 8 V are assumed). */
     double (*line_amp)(uint64_t us);
     double flat, source_ohm, load_v, bus_noise, held_v, wall_mv;
+    float stuck_a; /* coil current with the gates off: a stage that stays on */
     uint64_t scan_us;
     bool zc_high;
 } fake_t;
@@ -223,7 +224,7 @@ static bool burst_edge(void)
 /* True tank-current envelope now (the AD8436 would read it), A RMS over a carrier period. */
 static float env_a(void)
 {
-    if (F.line_amp) return running() ? (float)(0.900316316 * line_v(F.now) / model_z(NULL)) : 0;
+    if (F.line_amp) return running() ? (float)(0.900316316 * line_v(F.now) / model_z(NULL)) : F.stuck_a;
     float on = F.model_L > 0 ? (float)(0.900316316 * F.vbus_peak / model_z(NULL)) : F.tank_rms_on;
     return running() && burst_on() ? on * fabsf(sinf(6.28318530718f * 60.0f * (float)F.now * 1e-6f)) : 0;
 }
@@ -2662,6 +2663,142 @@ static void test_line_loss_is_named(void)
     assert(power_service_tripped() && t.line_loss == N21_LINE_OK);
     tests++;
 }
+#if CONFIG_TEMPER_LINE_PAUSE
+/* ============================================================ a pause for a lost line (owner's option) */
+static uint64_t lose(double depth, unsigned halves, unsigned quarter)
+{
+    dip_depth = depth; dip_from = next_line_zero() + (uint64_t)quarter * 2083; dip_to = dip_from + (uint64_t)halves * 8333;
+    return dip_to;
+}
+/* Runs until the gate is up again or ms are over. */
+static bool gate_back(unsigned ms) { for (unsigned i = 0; i < ms && !F.gate; i += 10) run_ms(10); return F.gate; }
+
+static void test_pause_rides_through(void)
+{
+    static const struct { double depth; unsigned halves; } LOSS[] = {{1, 1}, {1, 2}, {1, 5}, {0.25, 1}, {0.25, 6}, {0.3, 60}, {1, 120}};
+    unsigned paused = 0;
+    for (int raised = 0; raised < 2; raised++) for (unsigned d = 0; d < sizeof LOSS / sizeof LOSS[0]; d++) for (unsigned q = 0; q < 4; q++) {
+        dip_start(raised, 3.6);
+        n21_telemetry_t t;
+        n21_telemetry(&B, &t);
+        float before = t.last_half.est.tank_rms_a;
+        uint32_t rises = t.gate_rises;
+        uint64_t back = lose(LOSS[d].depth, LOSS[d].halves, q);
+        while (F.now < dip_from) run_ms(1);
+        uint64_t off = 0;
+        while (F.now < back || F.now < dip_from + 45000) { run_ms(1); if (!F.gate && !off) off = F.now; }
+        assert(!power_service_tripped());
+        if (!off) { assert(LOSS[d].depth < 1); continue; }              /* a single low half can be too short to see */
+        paused++;
+        assert(off <= dip_from + 45000 && !F.pads_live && n21_line_paused(&B));                /* off as fast as the lock-out was */
+        while (F.now < back + 950000) { run_ms(1); assert(!F.gate && !F.pads_live); }
+        assert(gate_back(400) && !power_service_tripped() && !n21_line_paused(&B));
+        assert(NEAR(80e6 / F.programmed.period, 60000, 700));           /* from the top frequency, the least current */
+        run_ms(500);
+        n21_telemetry(&B, &t);
+        assert(t.last_half.est.p_inv_w > 60);                           /* before current_sense_check.h could call it dead */
+        run_ms(5000);
+        n21_telemetry(&B, &t);
+        assert(t.gate_rises == rises + 1 && t.fault == N21_FAULT_NONE && t.last_half.est.tank_rms_a > 0.95f * before);
+        assert(t.line_loss == N21_LINE_OK);                             /* a later stop is not the mains' */
+    }
+    assert(paused >= 48);
+    tests++;
+}
+
+static void test_pause_gives_up(void)
+{
+    /* The fourth loss in ten minutes locks, as every loss does without the option; ten minutes later there are new tries. */
+    dip_start(false, 3.6);
+    for (int i = 0; i < 4; i++) {
+        (void)lose(1, 3, (unsigned)i);
+        run_ms(4000);
+        assert(power_service_tripped() == (i == 3) && F.gate == (i < 3));
+    }
+    run_ms(20000);
+    assert(power_service_tripped() && inhibited());
+    dip_start(false, 3.6);
+    for (int i = 0; i < 5; i++) { (void)lose(1, 3, 0); run_ms(210000); assert(!power_service_tripped() && F.gate); }
+    /* The line stays away, comes back too late, or stays too low. */
+    static const struct { double depth; unsigned halves; } BAD[] = {{1, 100000}, {1, 400}, {0.16, 100000}};
+    for (int i = 0; i < 3; i++) {
+        dip_start(false, 3.6);
+        if (i == 2) { (void)lose(1, 3, 0); run_ms(60); dip_depth = 0.16; dip_from = 0; dip_to = UINT64_MAX; F.held_v = 0; }
+        else (void)lose(BAD[i].depth, BAD[i].halves, 0);
+        run_ms(3200);
+        assert(power_service_tripped() && inhibited());
+        run_ms(5000);
+        assert(inhibited());
+    }
+    /* STOP in the pause stays a stop. */
+    dip_start(false, 3.6);
+    (void)lose(1, 3, 0);
+    run_ms(200);
+    power_set_level(0);
+    run_ms(4000);
+    assert(!power_service_tripped() && !F.gate);
+    power_set_level(100);
+    run_ms(4000);
+    assert(F.gate);
+    tests++;
+}
+
+/* A fault of the power stage, a sensor or the controller, before, in and at the end of a pause, for one tick or for good: never a restart. */
+enum { PF_BUS, PF_BUS_NO_LATCH, PF_LATCH, PF_RAIL, PF_SUP, PF_PERMIT, PF_STATUS, PF_ADC, PF_EXT, PF_CT, PF_OVERV, PF_STUCK, PF_N };
+static void pause_fault(int f, bool on)
+{
+    switch (f) {
+    case PF_BUS: F.bus_fault = on; if (on) F.permit = false; break;     /* the hardware latch drops with it */
+    case PF_BUS_NO_LATCH: F.bus_fault = on; break;
+    case PF_LATCH: if (on) F.permit = false; break;                     /* a trip that came and went: only the latch tells */
+    case PF_RAIL: F.rail_ok = !on; break;
+    case PF_SUP: F.sup_run_ok = !on; break;
+    case PF_PERMIT: F.permit_stuck_high = on; break;
+    case PF_STATUS: F.status_fail = on; break;
+    case PF_ADC: F.adc_fail = on; break;
+    case PF_EXT: F.ext_fail = on; break;
+    case PF_CT: F.ct_mon_extra_a = on ? 80 : 0; break;
+    case PF_OVERV: F.vbus_force_mv = on ? 3000 : 0; break;
+    case PF_STUCK: F.stuck_a = on ? 5 : 0; break;
+    }
+}
+static void test_pause_never_hides_a_fault(void)
+{
+    /* When: with the loss, inside it, as the line comes back, half way through the good halves, just before the restart. */
+    static const int AT_MS[] = {0, 15, 30, 60, 550, 1020};
+    unsigned runs = 0, restarts = 0, named = 0;
+    for (int f = 0; f < PF_N; f++) for (unsigned a = 0; a < sizeof AT_MS / sizeof AT_MS[0]; a++) for (int stays = 0; stays < 2; stays++) for (unsigned q = 0; q < 4; q++) {
+        if (f == PF_STUCK && !stays && AT_MS[a] < 60) continue;         /* gone before the coil's own current has died down */
+        dip_start(q & 1, 3.6);
+        (void)lose(1, 4, q);
+        while (F.now < dip_from + (uint64_t)AT_MS[a] * 1000) run_ms(1);
+        n21_telemetry_t t;
+        n21_telemetry(&B, &t);
+        uint32_t rises = t.gate_rises;
+        pause_fault(f, true);
+        while (f == PF_PERMIT && F.gate) run_ms(1);                      /* PERMIT up with the gate up is how it should be */
+        run_ms(20);                                                     /* two control ticks see it */
+        if (!stays) pause_fault(f, false);
+        run_ms(20000);
+        n21_telemetry(&B, &t);
+        runs++;
+        named += AT_MS[a] >= 60 && t.fault == N21_FAULT_NONE && t.line_loss != N21_LINE_OK;
+        if (t.gate_rises != rises || F.gate || !power_service_tripped()) { restarts++; printf("fault %d at %d ms, stays %d, quarter %u: restart\n", f, AT_MS[a], stays, q); }
+    }
+    printf("faults in a pause: %u runs, %u restarts, %u blamed on the mains\n", runs, restarts, named);
+    assert(runs == PF_N * 2 * 24 - 12 && restarts == 0 && named == 0);
+    tests++;
+}
+int main(void)
+{
+    test_pause_rides_through();
+    test_pause_gives_up();
+    test_pause_never_hides_a_fault();
+    assert(c39_gate_rise_with_pads_live == 0 && c39_pads_released_early == 0);
+    printf("n21 line pause: %u tests passed\n", tests);
+    return 0;
+}
+#else
 int main(void)
 {
     test_line_loss_is_named();
@@ -2729,3 +2866,4 @@ int main(void)
     printf("n21 binding: %u tests passed\n", tests);
     return 0;
 }
+#endif

@@ -1,3 +1,6 @@
+#ifdef ESP_PLATFORM
+#include "sdkconfig.h"
+#endif
 #include "n21_binding.h"
 #include <math.h>
 #include <string.h>
@@ -491,6 +494,57 @@ static bool report(n21_binding_t *b, uint64_t now, bool *line, float *v, float *
     return true;
 }
 
+#if CONFIG_TEMPER_LINE_PAUSE
+/* The line alone is lost: wait for it, unless there were too many. The adapter takes gate and pads down in this same tick. */
+static bool pause_begin(n21_binding_t *b, uint64_t now)
+{
+    uint64_t *slot = &b->pause_us[b->pauses % LINE_PAUSE_TRIES];
+    if (b->pauses >= LINE_PAUSE_TRIES && now - *slot < LINE_PAUSE_WINDOW_US) return false;
+    *slot = now;
+    b->pauses++;
+    b->line_paused = true;
+    b->armed_line = false;
+    b->pause_ok = b->tm.halves_ok;
+    b->pause_bad = b->tm.halves_bad;
+    /* The next start is a first start: top frequency, whatever the cycle was. */
+    tank_freq_reset(&b->tf, &b->cfg.freq);
+    b->freq_cmd_hz = b->cfg.freq.f_max_hz;
+    b->programmed = false;
+    return true;
+}
+/* false: something else is wrong, or it took too long. *ready: the line has been good for long enough to arm. */
+static bool pause_step(n21_binding_t *b, uint64_t now, const n21_status_rb_t *s, bool *ready)
+{
+    uint64_t since = b->pause_us[(b->pauses - 1u) % LINE_PAUSE_TRIES];
+    if (now - since > LINE_PAUSE_MAX_US) return false;
+    n21_line_loss_t was = b->tm.line_loss;
+    b->tm.line_loss = N21_LINE_OK; /* what stops it from here on is not the line */
+    if (!adc_ready(b, now) || !interlock_healthy(b, s) || s->trip_input) return false;
+    const n21_half_result_t *h = &b->tm.last_half;
+    /* Current with the gates off, once the coil's own has died down: a stage that stays on. */
+    if (now - since > LINE_PAUSE_QUIET_US && (b->tm.tank_rms_a > LINE_PAUSE_NO_COIL_A ||
+        (h->end_us > since + LINE_PAUSE_QUIET_US + 8834u && h->est.tank_rms_a > LINE_PAUSE_NO_COIL_A))) return false;
+    b->tm.line_loss = was;
+    if (!b->zc.locked || !line_ready(b, now) || b->tm.halves_bad != b->pause_bad || h->line_rms_v < LINE_PAUSE_BACK_V) {
+        b->pause_ok = b->tm.halves_ok;
+        b->pause_bad = b->tm.halves_bad;
+        memset(&b->agg, 0, sizeof b->agg); /* the line record will hold the good halves only */
+    }
+    *ready = b->tm.halves_ok - b->pause_ok >= LINE_PAUSE_GOOD_HALVES;
+    return true;
+}
+static bool line_paused(void *ctx) { return n21_line_paused(ctx); }
+#endif
+bool n21_line_paused(const n21_binding_t *b)
+{
+#if CONFIG_TEMPER_LINE_PAUSE
+    return b && b->line_paused;
+#else
+    (void)b;
+    return false;
+#endif
+}
+
 static bool sample(void *ctx, uint32_t *now32, bridge_feedback_t *f, bool *line,
                    float *v, float *a, float *w)
 {
@@ -504,12 +558,16 @@ static bool sample(void *ctx, uint32_t *now32, bridge_feedback_t *f, bool *line,
     else if (!b->gate_on && s.permit_rb) latch(b, N21_FAULT_HW);
     lock(b);
     bool ok = true;
-    if (b->fault != N21_FAULT_NONE) {
+    bool may_arm = true;
+#if CONFIG_TEMPER_LINE_PAUSE
+    if (b->line_paused) ok = pause_step(b, now, &s, &may_arm);
+#endif
+    if (!ok || b->fault != N21_FAULT_NONE) {
         ok = false;
     } else if (!b->armed_line) {
         /* Pre-arm: the adapter has no line record, so power_service never reaches apply and the
          * pads stay low. Readback and invalid-sample conditions only delay arming here. */
-        if (adc_ready(b, now) && interlock_healthy(b, &s) && line_ready(b, now) && (b->wall_seen || !b->cfg.wall_sensor)) {
+        if (may_arm && adc_ready(b, now) && interlock_healthy(b, &s) && line_ready(b, now) && (b->wall_seen || !b->cfg.wall_sensor)) {
             if (!b->pads_live) {
                 /* With the run gate low the drivers stay disabled (hardware gap H1 otherwise,
                  * where init has already refused to bind). */
@@ -520,14 +578,24 @@ static bool sample(void *ctx, uint32_t *now32, bridge_feedback_t *f, bool *line,
                     b->pads_live = true;
                 }
             }
-            if (ok && report(b, now, line, v, a, w)) b->armed_line = true;
+            if (ok && report(b, now, line, v, a, w)) {
+                b->armed_line = true;
+#if CONFIG_TEMPER_LINE_PAUSE
+                b->line_paused = false;
+                b->tm.line_loss = N21_LINE_OK;
+#endif
+            }
         }
     } else if (!adc_ready(b, now) || !interlock_healthy(b, &s)) {
         ok = false;
     } else if (now - b->last_report_us >= REPORT_MIN_US) {
         if (!line_ready(b, now) || !report(b, now, line, v, a, w)) { /* LINE_ZC lost, or under 100 V */
             b->tm.line_loss = line_loss(b, now);
+#if CONFIG_TEMPER_LINE_PAUSE
+            ok = !s.trip_input && pause_begin(b, now);
+#else
             ok = false;
+#endif
         }
     }
     unlock(b);
@@ -738,6 +806,9 @@ n21_init_t n21_binding_init(n21_binding_t *b, const n21_config_t *c, const n21_h
     out->backend = (bridge_backend_t){apply_cycle, set_request, inhibit, b};
     out->sample = sample;
     out->frequency = frequency;
+#if CONFIG_TEMPER_LINE_PAUSE
+    out->line_paused = line_paused;
+#endif
     out->context = b;
     /* burst stays zero-initialised: burst_enabled = false */
     return N21_INIT_BIND;

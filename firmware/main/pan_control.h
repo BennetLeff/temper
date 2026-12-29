@@ -83,6 +83,7 @@ typedef struct {
     bool valid;     /**< a half line cycle closed since the last control period */
     float p_inv_w;
     float wall_w;   /**< the same from the wall: volts x amps x PAN_WALL_PART; 0 or NaN without that sensor */
+    bool paused;     /* the power stage has switched itself off to wait for the mains (n21_binding.h "Line pause") */
 } pan_stage_power_t;
 bool read_stage_power(pan_stage_power_t *out);
 

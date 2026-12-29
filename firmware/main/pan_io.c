@@ -34,6 +34,7 @@ bool read_stage_power(pan_stage_power_t *out)
     if (b == NULL) return false;
     n21_telemetry_t t;
     n21_telemetry(b, &t);
+    out->paused = n21_line_paused(b);
     /* About 12 half cycles close per 100 ms control period; none means the estimate is stale. */
     out->valid = platform_stage_power(t.have_half, t.halves_ok, &s_halves, t.last_half.est.tank_rms_a,
                                       t.last_half.est.p_inv_w, &out->p_inv_w);

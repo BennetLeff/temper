@@ -21,6 +21,9 @@ typedef struct {
      * independent and internal captures active during idle. Enabling requires
      * a reviewed controller implementation; the prototype has none. */
     bool (*set_burst_gate)(void *, bool enabled);
+    /* TEMPER_LINE_PAUSE only. After a good sample: true while the binding waits for the line. All off, and the adapter starts
+     * afresh after it. No #if in this struct or the binding's: a file that reads it before sdkconfig.h would see another layout. */
+    bool (*line_paused)(void *);
 } power_binding_t;
 void power_service_bootstrap(void);
 bool power_service_bind(const power_binding_t *binding);

@@ -177,6 +177,23 @@ typedef enum {
 /* Why sample() gave up on the line, for the panel's words: no LINE_ZC timing, or timing but no half cycle of 100 V or more. */
 typedef enum { N21_LINE_OK = 0, N21_LINE_LOST, N21_LINE_LOW } n21_line_loss_t;
 
+/* Line pause (CONFIG_TEMPER_LINE_PAUSE, off by default). When the line is the only thing lost, the control tick that would have
+ * locked the stage takes the gate and the pads down instead and drops the line record, so the stage must arm again. It may after
+ * LINE_PAUSE_GOOD_HALVES in a row, each with its timing, LINE_PAUSE_BACK_V or more. Everything else locks as it
+ * does without the option, at once: a latched fault, the interlock, its trip or fault inputs, PERMIT up with the gate down, coil
+ * current with the gates off, a bad reading; so do LINE_PAUSE_MAX_US without a restart, and a loss after LINE_PAUSE_TRIES in LINE_PAUSE_WINDOW_US.
+ * Relay K1 hangs on the board's 24 V. If that goes, the 5 V behind it goes and BUS_FAULT locks: a pause never spans the bus filling
+ * again. If the 24 V only sags, K1 may open and close again on a bus that is still full; the second of good halves covers that. */
+#define LINE_PAUSE_GOOD_HALVES 120u
+#define LINE_PAUSE_BACK_V      104.0f
+#define LINE_PAUSE_NO_COIL_A   1.0f
+#define LINE_PAUSE_QUIET_US    20000u
+#define LINE_PAUSE_MAX_US      3000000u
+#define LINE_PAUSE_TRIES       3u
+#define LINE_PAUSE_WINDOW_US   600000000u
+struct n21_binding;
+bool n21_line_paused(const struct n21_binding *); /* control context; always false without the option */
+
 typedef enum {
     N21_INIT_ERROR = 0,      /* bad config/HAL: pads low, nothing bound */
     N21_INIT_INHIBITED,      /* default: pads low, acquisition for telemetry only */
@@ -221,7 +238,7 @@ typedef struct {
     wall_state_t wall_state;
 } n21_telemetry_t;
 
-typedef struct {
+typedef struct n21_binding {
     n21_config_t cfg;
     n21_hw_ops_t ops;
     n21_mode_t mode;
@@ -267,6 +284,9 @@ typedef struct {
     uint64_t init_us;
     uint32_t wall_bad_n;        /* consecutive halves without a believable wall reading */
     uint32_t rms_implaus_n;     /* consecutive stuck-low halves (tank_rms_implausible) */
+    bool line_paused;           /* TEMPER_LINE_PAUSE only; control context, as the next three */
+    uint64_t pause_us[LINE_PAUSE_TRIES]; /* when the last ones began */
+    uint32_t pauses, pause_ok, pause_bad; /* how many; halves counted when the good ones began */
 } n21_binding_t;
 
 n21_config_t n21_config_default(void);

@@ -519,6 +519,7 @@ pan_control_status_t pan_control_step(float setpoint_c, uint8_t intensity_level)
     /* The stage over the period that just ended, under s_p_applied_w. */
     pan_stage_power_t stage = {0};
     const bool stage_ok = read_stage_power(&stage);
+    if (stage.paused) s_p_applied_w = 0.0f; /* nothing is on by our own doing: no current is then no dead current sense */
 #if COOK_DRY_GUARD
     /* Two measurements: the most of them for the hottest pan, the least for the coolest. Without one: what was asked for. */
     const float drew_w = stage_ok ? stage.p_inv_w : s_p_applied_w;

@@ -1,3 +1,6 @@
+#ifdef ESP_PLATFORM
+#include "sdkconfig.h"
+#endif
 #include "power_service.h"
 #include <string.h>
 static fullbridge_adapter_t bridge;
@@ -42,6 +45,15 @@ void power_service_tick(void)
         bridge.tripped = true;
         return;
     }
+#if CONFIG_TEMPER_LINE_PAUSE
+    if (owner.line_paused && owner.line_paused(owner.context)) {
+        if (bridge.have_line) { /* first tick of the pause: pads and gate off, nothing kept but the request */
+            float requested_w = bridge.requested_w;
+            if (fullbridge_init(&bridge, &owner.config, &owner.backend)) bridge.requested_w = requested_w;
+        }
+        return;
+    }
+#endif
     if (line && !fullbridge_line_cycle(&bridge, now, v, current, pan))
         return;
     /* Remain inhibited until at least one complete line estimate is available. */

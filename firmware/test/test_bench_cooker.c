@@ -111,12 +111,13 @@ static void set_reading(float t_c)
  * default an obeying stage on a 120 V line, as main's tests (P_cmd / 120 V). */
 static float s_i_force = NAN;
 static float s_stage_w;
-static bool s_stage_valid = true;
+static bool s_stage_valid = true, s_stage_paused;
 
 bool read_stage_power(pan_stage_power_t *out)
 {
     out->p_inv_w = s_stage_w;
     out->valid = s_stage_valid;
+    out->paused = s_stage_paused;
     return s_stage_valid;
 }
 
@@ -352,6 +353,36 @@ static void test_fault_names_the_plug(void)
     ticks(500);
     TEST_ASSERT_EQUAL_INT(STATE_FAULT, state_machine_get_state());
     TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
+}
+
+/* The power stage may stop by itself for up to 3 s when the mains dips (TEMPER_LINE_PAUSE): with readings of nothing, or with none.
+ * The cook goes on, before and at temperature, and the pan does not end hotter for it. */
+static void test_a_line_pause_goes_unnoticed(void)
+{
+    for (int late = 0; late < 2; late++) {
+        power_up(1.0f, 1800.0f, 0.0f, 1000.0f);
+        one_press_start();
+        ticks(late ? 60000 : 1500);
+        const int st = state_machine_get_state();
+        TEST_ASSERT_TRUE(st == STATE_PREHEAT || st == STATE_HEATING);
+        for (int p = 0; p < 6; p++) {
+            for (int i = 0; i < 300; i++) {
+                water_pan_step(&s_pan, 0.0f, 0.01f);
+                s_i_force = 0.0f;
+                s_stage_paused = true;
+                s_stage_valid = i >= 100;           /* the line gone for 1 s, then halves with no current */
+                s_rim = s_pan.t_under + 5.0f;
+                s_hold_t = s_pan.t_read;
+                run_ms(10u, hold, &s_clock);
+            }
+            s_stage_valid = true;
+            s_stage_paused = false;
+            ticks(3000);
+        }
+        TEST_ASSERT_EQUAL_INT(FAULT_NONE, state_machine_get_fault());
+        TEST_ASSERT_TRUE(state_machine_get_state() == STATE_PREHEAT || state_machine_get_state() == STATE_HEATING);
+        TEST_ASSERT_TRUE(s_pan.t_under < 130.0f);
+    }
 }
 
 /* With the mains off it waits and says so, then one press still works. */
@@ -831,6 +862,7 @@ static void test_hot_limits(void)
 int main(void)
 {
     UnityBegin("test_bench_cooker.c, hot");
+    RUN_TEST(test_a_line_pause_goes_unnoticed);
     RUN_TEST(test_fault_names_the_plug);
     RUN_TEST(test_hot_limits);
     RUN_TEST(test_hot_oil_and_empty_pans);
@@ -842,6 +874,7 @@ int main(void)
 int main(void)
 {
     UnityBegin("test_bench_cooker.c");
+    RUN_TEST(test_a_line_pause_goes_unnoticed);
     RUN_TEST(test_fault_names_the_plug);
     RUN_TEST(test_one_press_boils_water);
     RUN_TEST(test_dry_pan_stays_below_220);

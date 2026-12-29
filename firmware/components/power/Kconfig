@@ -64,6 +64,17 @@ config TEMPER_BENCH_PREHEAT_BY_PROGRESS
         if not, the same latched fault. Asked again every 10 min. A pan or sensor that stops answering after it passed is
         caught up to 10 min later. See components/control/preheat_progress.h.
 
+config TEMPER_LINE_PAUSE
+    bool "Pause for a lost mains half cycle instead of locking (loosens a latch: the owner's decision)"
+    depends on TEMPER_POWER_HW_BINDING
+    default n
+    help
+        Off: one missing half cycle, or one under 100 V, locks the power stage until the cooker is switched off.
+        On: the gates go off just as fast, but if nothing else is found, and the line is good again for 1 s inside 3 s, the
+        stage starts afresh from the top frequency. Three times in ten minutes; then it locks. Any other finding locks
+        at once. A loose mains contact or a relay K1 that does not close can look like a poor line and is then loaded up
+        to three times more. See n21_binding.h "Line pause".
+
 config TEMPER_POWER_CALIBRATED
     bool "Calibration record complete (COMMISSIONING.md section 'Commissioning record')"
     depends on TEMPER_POWER_HW_BINDING
