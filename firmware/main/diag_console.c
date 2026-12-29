@@ -383,9 +383,9 @@ static void status_dump(void)
 #else
     const char *mode = "OTHER";
 #endif
-    ESP_LOGI(TAG, "state %s, fault %s (%d) | RUN_EN low %d, killed %d | monitor stack min free %u B | mode %s",
+    ESP_LOGI(TAG, "state %s, fault %s (%d) | RUN_EN low %d, killed %d | least free stack: monitor %u B, control %u B | mode %s",
              state_machine_get_state_string(st), state_machine_get_fault_string(f), (int)f, ctrl_board_run_en_low(),
-             ctrl_board_run_en_killed(), (unsigned)uxTaskGetStackHighWaterMark(NULL), mode);
+             ctrl_board_run_en_killed(), (unsigned)uxTaskGetStackHighWaterMark(NULL), (unsigned)uxTaskGetStackHighWaterMark(xTaskGetHandle("control")), mode);
 
     /* TCA9555 U8 (0x20): the control task's cached input snapshot, decoded; F5 keeper counters. */
     ctrl_exp_cache_t c;

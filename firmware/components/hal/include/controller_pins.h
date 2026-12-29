@@ -39,7 +39,7 @@
 
 /* ---------------------------------------------------------------- interlock (C2, C4, C23) */
 #define CTRL_GPIO_IL_RESET_N       17   /* reset request, falling edge, idle high */
-#define CTRL_GPIO_IL_WDI           18   /* TPS3823 heartbeat (state machine) */
+#define CTRL_GPIO_IL_WDI           18   /* heartbeat of the watchdog U21, a MAX823 (state machine); R69, 1 k to ground, so an idle pin does not stop it */
 #define CTRL_GPIO_RUN_EN           14   /* C23: PERMIT = latch AND RUN_EN (U37). 4.7 k pull-down
                                          * (R102); high = permitted. Output, push-pull, preset low.
                                          * Firmware can only REMOVE permission with it. */

@@ -8,7 +8,7 @@ the 17.5 A ceiling, then raising the ceiling to the 28 A that 1800 W needs (part
 
 | # | Item | Signed |
 |---|---|---|
-| 1 | BENCH-S57 A to F passed, with the readings in `hardware/cooker-set/bringup.json` | |
+| 1 | BENCH-S57 A to F passed, with the readings in `hardware/cooker-set/bringup.json`, **the pictures of the outputs' release (E2a) and of BIAS_GOOD stopping the bridge under load (F1)** | |
 | 2 | The bus error bound for mains (`mains_bound_uv`), with temperature and drift added to D1's | |
 | 3 | The hardware trip test at 180 A or more has passed (`OPEN.md` R2), by [TRIP-TEST.md](TRIP-TEST.md), which the reviewer agrees to first. `bringup.py` refuses every cook image without `trip_test_a` of 180 or more | |
 | 4 | The rows R0 to R11 in `hardware/cooker-set/OPEN.md` | |

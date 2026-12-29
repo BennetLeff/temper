@@ -82,7 +82,7 @@ If not, rent the probe. **Without the probe, ask for 200 A wherever this page sa
 3. Supply B off. Save the scope's samples. Write down: bus voltage, which trip was active, which way the current went, highest current, time from the trip's highest allowed level to the gate falling, highest transistor voltage.
 4. Supply P off as well and turned to zero, both unplugged, bus under 5 V. No transistor shorted: over 1 kΩ, meter + on the first point of each pair (C6.1 to Q2.3 and Q5.3; Q2.3 and Q5.3 to Q3.3). **At C6.1 use the bus lead's soldered tail, not the bus monitor's socket:** that has 100 kΩ in it and would hide a short. Then the next shot.
 
-The outputs are released at a random point of the 50 kHz cycle. So the first pulse may be cut short, the trip may come in the second, and the direction varies from shot to shot.
+**Changed on 2026-12-29:** the outputs are now released at a zero of the timer, so the first pulse is always whole and always the same: Q2 and Q6, current from sw_a to sw_b. The trip comes inside it. **So the other direction, which Q3 carries, does not come by itself any more,** and pass rules 3, 4 and 6 cannot be met for Q3 with today's image: `hardware/cooker-set/OPEN.md` R18. Settle that before the first shot.
 **The gate and the voltage kick can be judged only on the low transistor that was carrying the current:** Q6 when the current flows from sw_a to sw_b, Q3 the other way. The other one shows a gate already off and a diode's drop; count that shot for its current only.
 
 ## The shots, in this order

@@ -283,6 +283,18 @@ Any trip also puts the controller in a fault state: power-cycle it before the ne
 2. **First reset and session.** The reset must bring `latch_ok 1` with PERMIT still low until the start. In a 200 ms session probe the
    pairs R10.1 / R12.1 and R18.1 / R20.1: driver dead time 340 to 600 ns on every edge, including the first and last. Then the
    gates themselves, at the transistor leads: no moment with both gates of a leg above 2 V.
+   **2a. The release of the four outputs, before any heat.** The firmware holds all four low with PERMIT already high, then lets them go at a zero of its timer (`pwm_release.h`). No document of the chip's maker says that this leaves them low
+   until then. Ordinary probes on the breakout (SELV), clips on J4.2: J4.5 (A high), J4.6 (A low), J4.7 (B high), J4.8 (B low); with two channels, J4.5 first with J4.8, then with J4.6, then J4.7 with J4.8. Trigger once on J4.5 rising, 5 ms before and 0.1 ms after it on the screen, 10 ns a sample or finer around the edge. Ten sessions, since each comes at another moment of the cycle.
+
+   | Look at | Must show |
+   |---|---|
+   | from PERMIT (J4.9) rising to the first edge, 2 ms or more | all four lines flat and low; no pulse of any width |
+   | the first edge | J4.5 and J4.8 rise together, within 0.1 µs. J4.6 and J4.7 stay low |
+   | the first pulse | 9.8 µs wide, like all after it. J4.6 and J4.7 rise 0.2 µs after it ends, never sooner |
+   | every later edge of a pair | 0.2 µs or more with both lines low |
+   | the end of a session | the last pulse may be short; after it all four stay low, and no pair was ever high together |
+
+   Then the same first and last pulse at the driver outputs, R10.1 / R12.1 and R18.1 / R20.1: 340 to 600 ns with both low, in both legs. **A pulse before the first whole one, or one leg starting without the other: stop, no mains.** Send the pictures to the reviewer.
 3. **Stops.** One 2000 ms session each, using the wired-out switches: open J4.10; `bench stop`; reset the controller over
    USB, **and open the switch in P's lead within 3 s, before K2 closes again**; open the left fan's speed output (acts at once in a bench session); open the right fan's (the firmware waits 5 s, longer than a session: hold each open before the start instead, which must be refused); open supply P's switch, then turn P to zero before closing it. Each must drop PERMIT and all four gates. Record the delays. If a session
    ends on its own time limit first, the case did not pass: write down that it takes longer than the session.
@@ -304,7 +316,10 @@ Before the first session, `diag power` must agree with the meter at 50 V within 
 wrongly.
 
 1. COMMISSIONING step 4 items 1 to 3, and item 4 except its last sentence: first edges, zero-voltage switching, resonance map,
-   phase calibration. Up to 170 V in steps, current limit unchanged. Read the phase with `diag power` about half a
+   phase calibration. **At 50 V, before going higher, open the 24 V supply's feed under load, five times:** the switch in supply P's lead, which is the same loop as the plugs J3, J18 and J19, about a second into a 2000 ms session with 2 A or more in the coil. Supply B stays on, so the bus stays good.
+   Scope TP19 (BIAS_GOOD, to TP34), TP17 (PERMIT, to TP37) and, isolated, Q6.1 to Q6.3. TP19 must fall first, PERMIT within 40 ms after it, and the gates must stop while they still swing to 10 V or more. The console says the session ended, and a new start is refused until the feed is back.
+   Nothing else stops the bridge when a thermostat opens and the mains stay good. If TP19 stays high, or BUS_FAULT was what stopped it: no mains. If the session ends before anything falls, the 24 V supply holds longer than that: open the switch earlier. P to zero before the switch is closed again (rule P).
+   Up to 170 V in steps, current limit unchanged. Read the phase with `diag power` about half a
    second into a 2000 ms session. It shows how old the measurement is, and needs at least 2 A of tank current: with an empty
    coil at 50 V that may take a lower frequency or a higher voltage.
 2. T1's ratio: compare TP22 with the calibrated probe on the coil lead at 5 A peak or more. 15.0 mV per amp, within 3 %.
