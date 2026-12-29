@@ -41,6 +41,9 @@ static const char *TAG = "platform";
 /* thermal_io.c (no header) */
 extern bool is_fan_running(void);
 extern blower_diag_t thermal_blower_diag(void);
+extern float read_heatsink_temperature_status(bool *cold_or_open);
+extern float read_coil_temperature_status(bool *cold_or_open);
+extern void thermal_box_fans_turning(bool *left, bool *right);
 
 /* ---------------------------------------------------------------- time */
 uint32_t get_time_ms(void)
@@ -237,18 +240,56 @@ power_arm_t power_arm_state(void)
 #endif
 }
 
+static void fault_seen(platform_fault_seen_t *s)
+{
+    *s = (platform_fault_seen_t){0};
+    ctrl_exp_cache_t c = {0};
+    s->trips_known = ctrl_board_expander(&c) && ctrl_exp_fresh(&c, (uint64_t)esp_timer_get_time(), CTRL_EXP_MAX_AGE_US);
+    ctrl_exp_inputs_t in = ctrl_exp_decode(c.raw);
+    s->hs_trip = in.hs_fault;
+    s->coil_trip = in.coil_fault;
+    s->rtd_trip = in.rtd_fault;
+    bool cold = false;
+    s->hs_read = isfinite(read_heatsink_temperature_status(&cold)) && !cold;
+    s->coil_read = isfinite(read_coil_temperature_status(&cold)) && !cold;
+    thermal_box_fans_turning(&s->left_fan, &s->right_fan);
+    s->bus_fault = true; /* unknown: name no plug */
+#if CONFIG_TEMPER_POWER_HW_BINDING
+    n21_binding_t *b = n21_hw_binding();
+    if (b == NULL) return;
+    n21_telemetry_t t;
+    n21_telemetry(b, &t);
+    s->bus_fault = gpio_get_level((gpio_num_t)CTRL_GPIO_BUS_FAULT_RB) == 1;
+    s->binding_fault = t.fault != N21_FAULT_NONE;
+    s->line = t.line_loss == N21_LINE_LOST ? PLATFORM_LINE_LOST : t.line_loss == N21_LINE_LOW ? PLATFORM_LINE_LOW : PLATFORM_LINE_OK;
+#endif
+}
+
+const char *power_fault_cause(int fault_code)
+{
+    platform_fault_seen_t s;
+    fault_seen(&s);
+    switch (fault_code) {
+    case FAULT_OVER_TEMP:   return platform_fault_word(PLATFORM_FAULT_HEAT, &s);
+    case FAULT_IGBT_SHORT:  return platform_fault_word(PLATFORM_FAULT_BUS, &s);
+    case FAULT_POWER_STAGE: return platform_fault_word(PLATFORM_FAULT_STAGE, &s);
+    case FAULT_FAN_FAILURE: return platform_fault_word(PLATFORM_FAULT_FAN, &s);
+    default:                return NULL;
+    }
+}
+
 const char *power_arm_reason(void)
 {
 #if !CONFIG_TEMPER_POWER_HW_BINDING
     return NULL;
 #elif CONFIG_TEMPER_POWER_MODE_INHIBITED
-    return "SETUP IMAGE: NO HEATING";
+    return "SETUP: NO HEATING";
 #else
     n21_binding_t *b = n21_hw_binding();
     n21_status_rb_t s;
     if (b == NULL) {
 #if CONFIG_TEMPER_POWER_CALIBRATED && CONFIG_TEMPER_POWER_VBUS_TRIPS_VERIFIED
-        return CONFIG_TEMPER_POWER_VBUS_ERROR_BOUND_UV > 0 ? "POWER SETTINGS REFUSED" : "NOT CALIBRATED";
+        return CONFIG_TEMPER_POWER_VBUS_ERROR_BOUND_UV > 0 ? "SETTINGS REFUSED" : "NOT CALIBRATED";
 #else
         return "NOT CALIBRATED";
 #endif
@@ -256,16 +297,21 @@ const char *power_arm_reason(void)
     n21_telemetry_t t;
     n21_telemetry(b, &t);
     if (t.fault != N21_FAULT_NONE) return n21_fault_name(t.fault);
-    if (!b->ops.read_status(b->ops.ctx, &s)) return "CONTROLLER INPUTS UNREADABLE";
-    if (s.bus_fault) return "MAINS OFF OR POWER BOARD FAULT";
-    if (!s.rail_ok) return "3.3 V SUPPLY OUT OF RANGE";
-    if (s.trip_input) return "SENSOR FAULT OR TOO HOT";
+    if (!b->ops.read_status(b->ops.ctx, &s)) return "INPUTS UNREADABLE";
+    if (s.bus_fault) return "MAINS OR POWER BOARD";
+    if (!s.rail_ok) return "3.3 V OUT OF RANGE";
+    if (s.trip_input) {
+        platform_fault_seen_t seen;
+        fault_seen(&seen);
+        const char *plug = platform_fault_word(PLATFORM_FAULT_BUS, &seen); /* only the sensor whose trip is up */
+        return plug ? plug : "SENSOR OFF OR TOO HOT";
+    }
     if (!s.sup_run_ok) return "NO PAN SENSOR READING";
-    if (t.sample_invalid || t.sample_us == 0) return "NO BUS VOLTAGE READING";
+    if (t.sample_invalid || t.sample_us == 0) return "NO BUS READING";
     if (!s.latch_ok) return NULL;
-    if (t.bus_v < 141.0f || t.bus_v > 198.0f) return "MAINS VOLTAGE NOT 100-140 V"; /* idle bus = line peak */
-    if (!t.zc_locked) return "NO MAINS TIMING SIGNAL";
-    return b->cfg.wall_sensor && !b->wall_seen ? "WAITING FOR WALL SENSOR" : "SELF TEST";
+    if (t.bus_v < 141.0f || t.bus_v > 198.0f) return "MAINS NOT 100-140 V"; /* idle bus = line peak */
+    if (!t.zc_locked) return "NO MAINS TIMING";
+    return b->cfg.wall_sensor && !b->wall_seen ? "WAITING: WALL SENSOR" : "SELF TEST";
 #endif
 }
 

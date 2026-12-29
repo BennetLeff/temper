@@ -10,7 +10,9 @@ typedef enum {
     POWER_ARM_NEEDS_RESET  /* healthy: an operator press may clear the latch */
 } power_arm_t;
 power_arm_t power_arm_state(void);
-/* What keeps the power stage from arming, for the display (at most 31 characters). NULL: nothing known. */
+/* What to look at for this fault, when the read-backs show it: a plug, a fan, the mains. NULL: nothing better than its name. */
+const char *power_fault_cause(int fault_code);
+/* What keeps the power stage from arming, for the display (at most 21 characters: its width). NULL: nothing known. */
 const char *power_arm_reason(void);
 /* The power service latched a trip: no output until the MCU resets. */
 bool power_stage_tripped(void);

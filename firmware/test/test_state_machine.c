@@ -166,7 +166,7 @@ void test_sm_init_to_fault_on_adc_fail(void) {
     TEST_ASSERT_EQUAL(STATE_FAULT, state_machine_get_state());
     TEST_ASSERT_EQUAL(FAULT_SELF_TEST_FAILED, state_machine_get_fault());
     state_machine_update(); /* the panel names the test that failed */
-    TEST_ASSERT_EQUAL_STRING("COIL OR HEATSINK SENSOR", mock_sm_get_last_display_message());
+    TEST_ASSERT_EQUAL_STRING("SENSOR J1 OR J2", mock_sm_get_last_display_message());
 }
 
 /**

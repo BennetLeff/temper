@@ -44,6 +44,21 @@ bool platform_power_bus_trip(bool status_known, bool bus_fault, bool permit, boo
  * channel (N21_FAULT_CT_MON, N21_FAULT_RMS_CHANNEL: the current is unknown), or when unknown. */
 bool platform_power_tank_trip(bool known, int n21_fault);
 
+/* ---------------------------------------------------------------- which plug, or the mains */
+/* Words for the panel, at most 21 characters, in place of a fault's general name: a plug that came off trips the same latches as a
+ * burnt stage. They change no stop and no latch. NULL: nothing better is known, the general name stays. */
+typedef enum { PLATFORM_FAULT_HEAT, PLATFORM_FAULT_BUS, PLATFORM_FAULT_STAGE, PLATFORM_FAULT_FAN } platform_fault_kind_t;
+typedef enum { PLATFORM_LINE_OK = 0, PLATFORM_LINE_LOST /* no timing */, PLATFORM_LINE_LOW /* timing, but under 100 V */ } platform_line_t;
+typedef struct {
+    bool trips_known;                   /* a fresh expander snapshot: the next three mean something */
+    bool hs_trip, coil_trip, rtd_trip;  /* the hardware's trips, open sensor included */
+    bool hs_read, coil_read;            /* a temperature, not cold or open */
+    bool bus_fault, binding_fault;      /* the power board's fault line; any latched fault of the binding */
+    bool left_fan, right_fan;           /* turning */
+    platform_line_t line;               /* why the binding gave up on the line */
+} platform_fault_seen_t;
+const char *platform_fault_word(platform_fault_kind_t kind, const platform_fault_seen_t *s);
+
 /* ---------------------------------------------------------------- BIAS_GOOD read-back (B13 H2) */
 /* Power board BIAS_GOOD (U40, the heartbeat hold node) reaches J4.1 through R146 220 k (stage 48,
  * DECISIONS 67). Under option P (power-stage validation-results/11-candidates/c50-permit-gate) the

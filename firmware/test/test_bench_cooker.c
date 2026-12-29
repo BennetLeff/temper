@@ -310,15 +310,59 @@ static void test_fan_return_does_not_restart(void)
     TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
 }
 
+/* The panel names the plug or the mains when the read-backs do; the stop, the fault and the way out stay as they were. */
+static void test_fault_names_the_plug(void)
+{
+    extern void mock_sm_set_fault_cause(const char *w);
+    extern const char *mock_sm_get_fault_line(void);
+    extern void mock_sm_set_stage_tripped(bool t);
+    power_up(1.0f, 1000.0f, 0.0f, 1000.0f);
+    one_press_start();
+    mock_sm_set_coil_temperature(NAN);                      /* J1 off: the expander shows it one poll later */
+    ticks(1);
+    TEST_ASSERT_EQUAL_INT(FAULT_OVER_TEMP, state_machine_get_fault());
+    TEST_ASSERT_EQUAL_STRING("OVER TEMP", mock_sm_get_fault_line());
+    mock_sm_set_fault_cause("COIL SENSOR J1");
+    ticks(2);
+    TEST_ASSERT_EQUAL_STRING("COIL SENSOR J1", mock_sm_get_fault_line());
+    TEST_ASSERT_EQUAL_STRING("COIL SENSOR J1", mock_sm_get_last_display_message());
+    mock_sm_set_fault_cause("HEATSINK SENSOR J2");          /* someone tries the plugs: the first cause stays */
+    ticks(100);
+    TEST_ASSERT_EQUAL_STRING("COIL SENSOR J1", mock_sm_get_last_display_message());
+    TEST_ASSERT_EQUAL_INT(FAULT_OVER_TEMP, state_machine_get_fault());
+    TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
+
+    power_up(1.0f, 1000.0f, 0.0f, 1000.0f);                 /* a late change of the inputs is not a cause */
+    one_press_start();
+    mock_sm_set_coil_temperature(NAN);
+    ticks(100);
+    mock_sm_set_fault_cause("PAN SENSOR J3");
+    ticks(100);
+    TEST_ASSERT_EQUAL_STRING("OVER TEMP", mock_sm_get_last_display_message());
+
+    power_up(1.0f, 1000.0f, 0.0f, 1000.0f);
+    one_press_start();
+    mock_sm_set_fault_cause("MAINS DIPPED");
+    mock_sm_set_stage_tripped(true);
+    ticks(5);
+    TEST_ASSERT_EQUAL_INT(FAULT_POWER_STAGE, state_machine_get_fault());
+    TEST_ASSERT_EQUAL_STRING("MAINS DIPPED", mock_sm_get_fault_line());
+    TEST_ASSERT_EQUAL_STRING("OFF 10 S, THEN ON", mock_sm_get_last_display_message());
+    press(BUTTON_BACK);                                     /* still locked until the switch is turned */
+    ticks(500);
+    TEST_ASSERT_EQUAL_INT(STATE_FAULT, state_machine_get_state());
+    TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
+}
+
 /* With the mains off it waits and says so, then one press still works. */
 static void test_waits_for_mains(void)
 {
     power_up(1.0f, 1000.0f, 0.0f, 1000.0f);
     mock_sm_set_arm(POWER_ARM_WAITING, true);
-    mock_sm_set_arm_reason("MAINS OFF OR POWER BOARD FAULT");
+    mock_sm_set_arm_reason("MAINS OR POWER BOARD");
     ticks(6000);
     TEST_ASSERT_EQUAL_INT(STATE_INIT, state_machine_get_state());
-    TEST_ASSERT_EQUAL_STRING("MAINS OFF OR POWER BOARD FAULT", mock_sm_get_last_display_message());
+    TEST_ASSERT_EQUAL_STRING("MAINS OR POWER BOARD", mock_sm_get_last_display_message());
     mock_sm_set_arm(POWER_ARM_NEEDS_RESET, true);
     one_press_start();
 }
@@ -787,6 +831,7 @@ static void test_hot_limits(void)
 int main(void)
 {
     UnityBegin("test_bench_cooker.c, hot");
+    RUN_TEST(test_fault_names_the_plug);
     RUN_TEST(test_hot_limits);
     RUN_TEST(test_hot_oil_and_empty_pans);
     RUN_TEST(test_stop_beats_start);
@@ -797,6 +842,7 @@ int main(void)
 int main(void)
 {
     UnityBegin("test_bench_cooker.c");
+    RUN_TEST(test_fault_names_the_plug);
     RUN_TEST(test_one_press_boils_water);
     RUN_TEST(test_dry_pan_stays_below_220);
     RUN_TEST(test_arming_without_heating);

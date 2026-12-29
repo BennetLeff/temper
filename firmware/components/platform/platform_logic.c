@@ -40,6 +40,28 @@ bool platform_power_tank_trip(bool known, int n21_fault)
     }
 }
 
+/* ---------------------------------------------------------------- which plug, or the mains */
+const char *platform_fault_word(platform_fault_kind_t kind, const platform_fault_seen_t *s)
+{
+    switch (kind) {
+    case PLATFORM_FAULT_HEAT:
+        if (!s->coil_read && !s->hs_read) return "SENSORS J1 AND J2";
+        return !s->coil_read ? "COIL SENSOR J1" : !s->hs_read ? "HEATSINK SENSOR J2" : NULL;
+    case PLATFORM_FAULT_BUS: /* permission lost: a plug only if the power board itself reports nothing */
+        if (s->bus_fault || !s->trips_known) return NULL;
+        if (s->coil_trip && !s->coil_read) return "COIL SENSOR J1";
+        if (s->hs_trip && !s->hs_read) return "HEATSINK SENSOR J2";
+        return s->rtd_trip ? "PAN SENSOR J3" : NULL;
+    case PLATFORM_FAULT_STAGE:
+        if (s->bus_fault || s->binding_fault) return NULL;
+        return s->line == PLATFORM_LINE_LOST ? "MAINS DIPPED" : s->line == PLATFORM_LINE_LOW ? "MAINS UNDER 100 V" : NULL;
+    case PLATFORM_FAULT_FAN:
+        if (!s->left_fan && !s->right_fan) return "FANS J10 AND J15";
+        return !s->left_fan ? "LEFT FAN J10" : !s->right_fan ? "RIGHT FAN J15" : NULL;
+    }
+    return NULL;
+}
+
 /* ---------------------------------------------------------------- BIAS_GOOD read-back (B13 H2) */
 uint64_t platform_permit_step(platform_permit_t *p, bool permit_high, uint64_t now_us,
                               uint64_t edge_us)

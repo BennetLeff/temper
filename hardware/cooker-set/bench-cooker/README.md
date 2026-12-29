@@ -137,9 +137,12 @@ The 15 V adapter plugs in straight after the stop switch.
 
 | Words | Look at |
 |---|---|
-| MAINS OFF OR POWER BOARD FAULT | the switch; then fuse F1; then F4 and the plugs J3, J18 and J19, each of which takes the 24 V away; then F3 on the board, which opens if K1 fails: the board then stays dead |
-| COIL OR HEATSINK SENSOR | a plug off, or a coil colder than about 8 °C, at worst 22: warm the room or the coil |
-| SENSOR OPEN OR TOO HOT | coil, heatsink or pan sensor over its limit or unplugged |
+| MAINS OR POWER BOARD | the switch; then fuse F1; then F4 and the plugs J3, J18 and J19, each of which takes the 24 V away; then F3 on the board, which opens if K1 fails: the board then stays dead |
+| SENSOR J1 OR J2 | a plug off, or a coil colder than about 8 °C, at worst 22: warm the room or the coil |
+| SENSOR OFF OR TOO HOT | coil, heatsink or pan sensor over its limit or unplugged |
+| COIL SENSOR J1, HEATSINK SENSOR J2, SENSORS J1 AND J2, PAN SENSOR J3 | that plug, then that sensor. J1 and J2: no reading at all, so not heat. J3: the pan sensor's own trip, which can also be real heat |
+| LEFT FAN J10, RIGHT FAN J15, FANS J10 AND J15 | that fan or its plug |
+| MAINS DIPPED, MAINS UNDER 100 V | the mains failed for a moment or sagged. Off at the switch for 10 s, then on. If it comes back often: the socket, the lead, another load on the circuit |
 | NO BLOWER PWR | the fans' 12 V supply on the controller, or J13 |
 | PWM NOT RUNNING, SETTINGS MEMORY | the controller itself: `diag status` |
 | A FAN IS NOT TURNING, A FAN HAS STOPPED | either fan, or its plug |

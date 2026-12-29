@@ -1113,13 +1113,20 @@ static void accept_fault_reset(void) {
     transition_to(STATE_INIT);
 }
 
+/* A plug or the mains instead of the fault's name (power_fault_cause). The read-backs trail the stop by a poll or two, so it is
+ * looked for during CAUSE_MS after it, never later: by then someone may have touched the plugs. */
+#define CAUSE_MS 300u
+static const char *s_cause;
+
 static const char *fault_name(void) {
     const fault_code_t f = sm_get_context()->fault_code;
+    if (s_cause != NULL) return s_cause;
     return f == FAULT_THERMAL_RUNAWAY && s_preheat_too_long ? "TARGET NOT REACHED" : state_machine_get_fault_string(f);
 }
 
 void state_fault_entry(void) {
     s_reset_armed = false;
+    s_cause = power_fault_cause(sm_get_context()->fault_code);
     /* EMERGENCY SHUTDOWN */
     power_set_level(0);
     pwm_disable_all();
@@ -1147,7 +1154,10 @@ void state_fault_update(void) {
     power_set_level(0);
 
     /* Display fault info */
+    if (s_cause == NULL && sm_get_context()->state_duration <= CAUSE_MS &&
+        (s_cause = power_fault_cause(sm_get_context()->fault_code)) != NULL) display_show_fault_name(s_cause);
     const char *why = sm_get_context()->fault_code == FAULT_SELF_TEST_FAILED ? power_arm_reason() : NULL;
+    if (sm_get_context()->fault_code == FAULT_POWER_STAGE && s_cause != NULL) why = "OFF 10 S, THEN ON"; /* it was the mains */
     if (sm_get_context()->fault_code == FAULT_SELF_TEST_FAILED && (why == NULL || !strcmp(why, "SELF TEST"))) why = self_test_failure();
     display_show_message(why ? why : fault_name());
 

@@ -438,14 +438,14 @@ const char *self_test_failure(void) { return s_self_test_why; }
 
 bool run_self_test(void) {
     static const struct { bool (*run)(void); const char *fails; } TESTS[] = {
-        {test_adc_calibration, "COIL OR HEATSINK SENSOR"}, /* open, shorted, or a coil in a cold room */
+        {test_adc_calibration, "SENSOR J1 OR J2"}, /* open, shorted, or a coil in a cold room */
 #if CONFIG_TEMPER_POWER_MODE_BENCH
-        {bench_pwm_qualified, "PWM PADS NOT QUALIFIED"}, /* measured pad captures with RUN_EN low */
+        {bench_pwm_qualified, "PWM PADS NOT CHECKED"}, /* measured pad captures with RUN_EN low */
 #else
         {test_pwm_generation, "PWM NOT RUNNING"},
 #endif
         {test_fan_operation, "A FAN IS NOT TURNING"},
-        {test_hardware_comparators, "SENSOR OPEN OR TOO HOT"},
+        {test_hardware_comparators, "SENSOR OFF OR TOO HOT"},
         {test_rtd_sensor, "NO PAN SENSOR READING"},
         {test_display_communication, "PANEL NOT ANSWERING"},
         {test_eeprom_read, "SETTINGS MEMORY"},

@@ -31,7 +31,7 @@ Do not rely on `diag power` for this: the controller goes off with the same swit
 
 1. Every test lead except the bus monitor pair, HOT and SELV, the stand-in and the 10 kΩ resistor are gone; J4.13 is closed. Insulation test and earth check repeated. Covers on. Fuse in. J3's cutoff
    connected. J14 to J16 cable in. Meter from F1's clip nearest the heatsink to RV1's lead nearest J1: 33 to 45 Ω, or K1 is welded: stop.
-2. Lamp in circuit, variable transformer at zero, pan with water on. Switch on. The panel says `SETUP IMAGE: NO HEATING`.
+2. Lamp in circuit, variable transformer at zero, pan with water on. Switch on. The panel says `SETUP: NO HEATING`.
 3. Raise slowly to 120 V. The relay K1 clicks once, somewhere under 100 V, when the 24 V comes up. It must not chatter: if it does, switch off. The lamp may flash, then goes dark. If it stays lit: switch off.
    **Then, before any START,** with the isolated meter: 24 V present (TP4 to TP26, 22.8 to 25.2 V) and under 0.1 V AC and DC across R147. More means K1 has not closed, and
    the first heating would open F3, which is soldered. No 24 V with 170 V on the bus means the cutoff loop on J3 is open.

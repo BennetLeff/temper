@@ -728,8 +728,60 @@ static void test_ui_lost_clock_wrap(void)
     assert(stop);
 }
 
+/* A fault names the plug to look at, or the mains, and only when the readings say so. */
+#define PANEL_CHARS 21u /* two lines of a 256 pixel display, 12 pixels a character */
+static const char *word(platform_fault_kind_t k, platform_fault_seen_t s)
+{
+    const char *w = platform_fault_word(k, &s);
+    assert(!w || strlen(w) <= PANEL_CHARS);
+    return w ? w : "-";
+}
+static void test_fault_words(void)
+{
+    const platform_fault_seen_t ok = {.trips_known = true, .hs_read = true, .coil_read = true, .left_fan = true, .right_fan = true};
+    platform_fault_seen_t s = ok;
+    /* A plug off: no reading, and the hardware's own open-sensor trip. */
+    s.coil_read = false; s.coil_trip = true;
+    assert(!strcmp(word(PLATFORM_FAULT_HEAT, s), "COIL SENSOR J1") && !strcmp(word(PLATFORM_FAULT_BUS, s), "COIL SENSOR J1"));
+    s = ok; s.hs_read = false; s.hs_trip = true;
+    assert(!strcmp(word(PLATFORM_FAULT_HEAT, s), "HEATSINK SENSOR J2") && !strcmp(word(PLATFORM_FAULT_BUS, s), "HEATSINK SENSOR J2"));
+    s.coil_read = false; s.coil_trip = true;
+    assert(!strcmp(word(PLATFORM_FAULT_HEAT, s), "SENSORS J1 AND J2"));
+    s = ok; s.rtd_trip = true;
+    assert(!strcmp(word(PLATFORM_FAULT_BUS, s), "PAN SENSOR J3"));
+    /* Hot for real, or no reason seen: the old words stay. */
+    s = ok; s.coil_trip = true;
+    assert(!strcmp(word(PLATFORM_FAULT_HEAT, s), "-") && !strcmp(word(PLATFORM_FAULT_BUS, s), "-"));
+    assert(!strcmp(word(PLATFORM_FAULT_HEAT, ok), "-") && !strcmp(word(PLATFORM_FAULT_BUS, ok), "-"));
+    /* The power board's own fault line wins over any sensor: never send someone to a plug then. */
+    s = ok; s.bus_fault = true; s.coil_read = false; s.coil_trip = s.rtd_trip = true;
+    assert(!strcmp(word(PLATFORM_FAULT_BUS, s), "-"));
+    /* Permission lost with both readings gone but no trip seen: not a plug. And a stale expander says nothing. */
+    s = ok; s.coil_read = false;
+    assert(!strcmp(word(PLATFORM_FAULT_BUS, s), "-"));
+    s.trips_known = false; s.coil_trip = s.rtd_trip = true;
+    assert(!strcmp(word(PLATFORM_FAULT_BUS, s), "-"));
+    /* The line: only when it is all that was found. */
+    s = ok; s.line = PLATFORM_LINE_LOST;
+    assert(!strcmp(word(PLATFORM_FAULT_STAGE, s), "MAINS DIPPED"));
+    s.line = PLATFORM_LINE_LOW;
+    assert(!strcmp(word(PLATFORM_FAULT_STAGE, s), "MAINS UNDER 100 V"));
+    s.binding_fault = true;
+    assert(!strcmp(word(PLATFORM_FAULT_STAGE, s), "-"));
+    s.binding_fault = false; s.bus_fault = true;
+    assert(!strcmp(word(PLATFORM_FAULT_STAGE, s), "-") && !strcmp(word(PLATFORM_FAULT_STAGE, ok), "-"));
+    /* Which fan. */
+    s = ok; s.left_fan = false;
+    assert(!strcmp(word(PLATFORM_FAULT_FAN, s), "LEFT FAN J10"));
+    s.right_fan = false;
+    assert(!strcmp(word(PLATFORM_FAULT_FAN, s), "FANS J10 AND J15"));
+    s.left_fan = true;
+    assert(!strcmp(word(PLATFORM_FAULT_FAN, s), "RIGHT FAN J15") && !strcmp(word(PLATFORM_FAULT_FAN, ok), "-"));
+}
+
 int main(void)
 {
+    TEST(test_fault_words);
     TEST(test_word_to_ohm);
     TEST(test_fault_bit_and_bad_rref_are_infinite);
     TEST(test_rref_matches_threshold_words);

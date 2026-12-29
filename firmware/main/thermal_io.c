@@ -367,6 +367,18 @@ void thermal_board_fan_note(bool turning)
 #endif
 }
 
+/* Which fan, for the panel's words. The product's one blower counts as the left. */
+void thermal_box_fans_turning(bool *left, bool *right)
+{
+#if CONFIG_TEMPER_BENCH_COOKER
+    int64_t now = esp_timer_get_time() / 1000;
+    *left = box_fan_turning(&s_left_fan, now) && thermal_blower_diag() == BLOWER_DIAG_OK;
+    *right = box_fan_turning(&s_right_fan, now);
+#else
+    *left = *right = true;
+#endif
+}
+
 uint8_t thermal_power_cap_pct(void)
 {
 #if CONFIG_TEMPER_BENCH_COOKER

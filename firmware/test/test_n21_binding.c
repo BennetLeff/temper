@@ -2640,8 +2640,31 @@ static void test_sag_does_not_trip(void)
     assert(F.gate && !power_service_tripped() && t.freq_reason != TF_UP_INVALID && t.last_half.est.tank_rms_a > 8.5);
     tests++;
 }
+/* Why it stopped, for the panel: a missing half cycle, or one under 100 V with the timing still there. */
+static void test_line_loss_is_named(void)
+{
+    static const double DEPTH[] = {1.0, 0.25};
+    n21_telemetry_t t;
+    for (int d = 0; d < 2; d++) for (int k = 0; k < 4; k++) {
+        dip_start(false, 3.6);
+        n21_telemetry(&B, &t);
+        assert(t.line_loss == N21_LINE_OK);
+        dip_depth = DEPTH[d]; dip_from = next_line_zero() + (uint64_t)k * 2083; dip_to = dip_from + 6 * 8333;
+        run_ms(200);
+        n21_telemetry(&B, &t);
+        assert(power_service_tripped() && inhibited() && t.fault == N21_FAULT_NONE);
+        assert(t.line_loss == (d ? N21_LINE_LOW : N21_LINE_LOST));
+    }
+    dip_start(false, 3.6);                                            /* another cause is not the line's */
+    F.permit = false; F.trip_input = true;
+    run_ms(100);
+    n21_telemetry(&B, &t);
+    assert(power_service_tripped() && t.line_loss == N21_LINE_OK);
+    tests++;
+}
 int main(void)
 {
+    test_line_loss_is_named();
     test_line_share();
     test_sag_does_not_trip();
     test_s59_limits();

@@ -174,6 +174,9 @@ typedef enum {
     N21_PAN_NO_PAN_STOP,      /* no pan (or lifted) while running: the loop's no-pan stop */
 } n21_pan_refusal_t;
 
+/* Why sample() gave up on the line, for the panel's words: no LINE_ZC timing, or timing but no half cycle of 100 V or more. */
+typedef enum { N21_LINE_OK = 0, N21_LINE_LOST, N21_LINE_LOW } n21_line_loss_t;
+
 typedef enum {
     N21_INIT_ERROR = 0,      /* bad config/HAL: pads low, nothing bound */
     N21_INIT_INHIBITED,      /* default: pads low, acquisition for telemetry only */
@@ -199,6 +202,7 @@ typedef struct {
     uint64_t gate_edge_us;     /* last RUN_EN change (0 = none yet) */
     uint32_t gate_rises;       /* start sequences run */
     n21_fault_t fault;
+    n21_line_loss_t line_loss; /* set with the stop, kept */
     /* frequency loop */
     uint32_t freq_hz, freq_target_hz, floor_hz;
     float f_res_hz, q, ceiling_eff_a;

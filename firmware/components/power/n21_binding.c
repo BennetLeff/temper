@@ -475,6 +475,13 @@ static bool adc_ready(n21_binding_t *b, uint64_t now)
     return ok;
 }
 
+/* A LINE_ZC pulse that never ends is a dead line, before the estimator drops its lock. */
+static n21_line_loss_t line_loss(const n21_binding_t *b, uint64_t now)
+{
+    bool dead = !b->zc.locked || (b->zc.high && now - b->zc.rise_us > b->cfg.line_zc.max_width_us);
+    return dead ? N21_LINE_LOST : N21_LINE_LOW;
+}
+
 static bool report(n21_binding_t *b, uint64_t now, bool *line, float *v, float *a, float *w)
 {
     if (!n21_line_report(&b->agg, b->pan_model_w, b->cfg.startup_budget_w, v, a, w)) return false;
@@ -518,7 +525,10 @@ static bool sample(void *ctx, uint32_t *now32, bridge_feedback_t *f, bool *line,
     } else if (!adc_ready(b, now) || !interlock_healthy(b, &s)) {
         ok = false;
     } else if (now - b->last_report_us >= REPORT_MIN_US) {
-        if (!line_ready(b, now) || !report(b, now, line, v, a, w)) ok = false; /* LINE_ZC lost */
+        if (!line_ready(b, now) || !report(b, now, line, v, a, w)) { /* LINE_ZC lost, or under 100 V */
+            b->tm.line_loss = line_loss(b, now);
+            ok = false;
+        }
     }
     unlock(b);
     capture(b, now, &s, f);
