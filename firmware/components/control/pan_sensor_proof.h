@@ -11,6 +11,7 @@
  * The bead reads nothing below about 92 C, so the check itself has to hold the pan at 106 to 122 C as read. A pan that never
  * gets there (water) is never decided. Nor is one whose middle follows the power like a single lump: then T' and P are the same
  * signal and tau1 cannot be told from g. An undecided sensor is treated as the flat one.
+ * On the way up a flat sensor also falls far behind the bead (PROOF_BEHIND_K). That decides at once, and only against C1.
  */
 #ifndef PAN_SENSOR_PROOF_H
 #define PAN_SENSOR_PROOF_H
@@ -20,13 +21,15 @@
 #define PROOF_HI_C        122.0f  /* as read; the unproven sensor's stop is 130 */
 #define PROOF_LO_C        106.0f
 #define PROOF_START_C     100.0f  /* until the pan reads warm: a slow sensor lags most while the pan heats up */
+#define PROOF_BEHIND_K    12.0f   /* until then: this far under the bead for 2 s, and it does not touch the pan. C1 at most 8 (poor contact, bead 5
+                                 * high), a flat one 10 to 100 */
 #define PROOF_TIME_S      600.0f  /* with the pan hot enough to tell, up to twice that at the boil; then it counts as flat */
 #define PROOF_TAU1_MAX_S  8.0f    /* C1 -1 to 4 s in the model, flat 18 s and up */
 #define PROOF_TAU2_MIN_S  10.0f   /* the bead: 18 to 99 s */
 #define PROOF_SIGMAS      3.0f
 #define PROOF_W_MAX       0.93f   /* the bead's share of the pan; two flat sensors side by side give 1 */
 #define PROOF_MOVED_K_S   0.10f   /* the pan reading's rate must have varied this much, rms, or nothing can be told */
-#define PROOF_WINDOWS_MIN 40u     /* one every 2 s */
+#define PROOF_WINDOWS_MIN 60u   /* one every 2 s. With 40 the flat sensor passed in 9 of 10080 cooks, on iron with oil; with 60 in none */
 #define PROOF_N           5
 #define PROOF_WIN         60      /* half seconds in a window */
 
@@ -35,7 +38,7 @@ typedef enum { PROOF_CHECKING = 0, PROOF_FAST, PROOF_NOT_FAST } proof_state_t;
 typedef struct {
     proof_state_t state;
     bool warm, high;
-    float clock_s, phase_s;
+    float clock_s, phase_s, behind_s;
     /* half-second means, the newest last; a bead that did not read is NAN */
     float y[PROOF_WIN], z[PROOF_WIN], pw[PROOF_WIN];
     float acc[3];

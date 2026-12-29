@@ -127,9 +127,11 @@ static void ensure_init(void)
     s_params.cc.glass_tau_s = 8.0f;
     s_params.cc.food_s = 120.0f;
     s_params.cc.cool_c = 125.0f;
+    s_params.cc.retry_cool_c = 130.0f;
     s_params.cc.again_k = 10.0f; /* a touching pan falls 6 K at most */
     s_params.cc.decay_rms_k = 0.8f;
     s_params.cc.decay_min_change_k = 4.0f; /* off the pan it falls 6 K or more in a probe; a heavy pan cooling, less than 4 */
+    s_params.pid.stall_s = 30.0f; /* a check empties the integral: an empty thin pan then stood 15 K under its setting for the rest of the cook */
 #endif
 #if COOK_DRY_GUARD
     pan_dry_guard_init(&s_dry, s_pss.boot_credit_s > 0u);
@@ -441,6 +443,16 @@ static float proof_cap_w(float pan_c)
     return PAN_CONTROL_P_MAX_W * fmaxf(0.0f, fminf(part, 1.0f));
 }
 
+/* The coil heats a ring, the sensor feels the middle: the most power that keeps the hottest ring at COOK_RING_C. Per watt the ring stands over the
+ * middle by 0.056 K on 2 mm steel and 0.12 on 1 mm, by less on clad and iron (model, steady). An empty thin pan shows as one: it warms
+ * faster per joule, by the same factor. With food in it, it does not. Not after a warning only: by then the ring has mostly been that hot
+ * already. Cold food makes the middle read low: then this does not hold. */
+static float ring_cap_w(float pan_c)
+{
+    const float k = pg_valid(&s_loop.pg) ? fmaxf(COOK_RING_K_PER_W, COOK_RING_S * pg_gain(&s_loop.pg)) : COOK_RING_K_PER_W;
+    return isfinite(pan_c) ? fmaxf(COOK_RING_C - pan_c, 0.0f) / k : 0.0f;
+}
+
 const pan_sensor_proof_t *pan_control_proof(void) { return &s_proof; }
 const pan_heat_watch_t *pan_control_watch(void) { return &s_watch; }
 const pan_bead_check_t *pan_control_bead(void) { return &s_bead; }
@@ -501,7 +513,7 @@ pan_control_status_t pan_control_step(float setpoint_c, uint8_t intensity_level)
 #if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
     const float bead_w = PAN_CONTROL_P_MAX_W * pan_bead_check_step(&s_bead, setpoint_c, have ? smp.t_c : NAN, s_rim_rd.state == RIM_NTC_VALID,
                                                                    s_rim_rd.t_c, s_p_applied_w / PAN_CONTROL_P_MAX_W);
-    const float proof_w = fminf(proof_cap_w(have ? smp.t_c : NAN), bead_w);
+    const float proof_w = fminf(fminf(proof_cap_w(have ? smp.t_c : NAN), ring_cap_w(have ? smp.t_c : NAN)), bead_w);
     p_lim = fminf(p_lim, fmaxf(proof_w, 0.01f * PAN_CONTROL_P_MAX_W)); /* 1 %, as above */
 #endif
     /* The stage over the period that just ended, under s_p_applied_w. */
@@ -547,6 +559,9 @@ pan_control_status_t pan_control_step(float setpoint_c, uint8_t intensity_level)
         .setpoint_c = setpoint_c,
         .power_applied_w = s_p_applied_w,
         .power_source = PG_POWER_ESTIMATED,
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+        .sensor_unproven = s_proof.state != PROOF_FAST && have && smp.t_c < 95.0f,
+#endif
     };
     if (have) {
         s_last_seq = smp.seq;
@@ -554,6 +569,11 @@ pan_control_status_t pan_control_step(float setpoint_c, uint8_t intensity_level)
 #if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
     if (s_bead.reads_glass) cc_report_lost(&s_loop.cc);
     if (s_bead.doubt) pan_heat_watch_doubt(&s_watch);
+    /* No contact window (contact_shift.h) once the pan is warm. It takes any fall of the reading that the power does not explain for worse
+     * contact. The checks here take the heat off for up to 45 s, and the middle of steel or iron goes on falling for a while when it is back:
+     * each pause started a probe, that is one more pause (at 230 C 10 in half an hour), and the pan held up to 25 K low. The bead check
+     * watches the contact. */
+    s_loop.csw.p.enable = false;
 #endif
     ptl_output_t out;
     ptl_step(&s_loop, &in, &out);

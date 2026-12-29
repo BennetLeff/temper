@@ -75,6 +75,35 @@ static void test_flat_sensor_is_never_taken_for_c1(void)
     TEST_ASSERT_TRUE(worst_230 <= worst_100 + 5.0f);
 }
 
+/* On the way up: 12 K under the bead for 2 s, and it does not touch the pan. The C1 sensor is at most 8 K under it, and one odd reading is no proof. */
+static void test_far_under_the_bead_is_not_c1(void)
+{
+    pan_sensor_proof_t p;
+    pan_sensor_proof_init(&p);
+    for (int k = 0; k < 600; k++) pan_sensor_proof_step(&p, 80.0f, true, 91.0f, 1000.0f);
+    TEST_ASSERT_EQUAL_INT(PROOF_CHECKING, p.state);
+    for (int k = 0; k < 600; k++) pan_sensor_proof_step(&p, 80.0f, k % 20 < 15, 95.0f, 1000.0f); /* 1.5 s at a time */
+    TEST_ASSERT_EQUAL_INT(PROOF_CHECKING, p.state);
+    for (int k = 0; k < 25; k++) pan_sensor_proof_step(&p, 80.0f, true, 95.0f, 1000.0f);
+    TEST_ASSERT_EQUAL_INT(PROOF_NOT_FAST, p.state);
+}
+
+/* Iron with oil, the hardest to tell: these random numbers are the ones on which the flat sensor passed for C1, and the pan was heated to 265 C
+ * for a reading of 232, while the proof took 80 s of windows for enough (PROOF_WINDOWS_MIN 40). 9 of 10080 cooks then, 0 of 18720 now. */
+static void test_flat_sensor_on_iron_with_oil(void)
+{
+    static const int seed[] = {7, 8, 9, 107, 127, 138, 151};
+    for (int i = 0; i < 7; i++) {
+        pan(RP_THICK, OIL, 3, 1750.0f);
+        P.rng += 104729u * (uint32_t)seed[i];
+        P.sensor = RP_FLAT;
+        P.flat_gap_mm = 0.0f;
+        start(230.0f, 10);
+        for (int s = 0; s < 1500 && heating_state(); s++) run_s(1.0f);
+        TEST_ASSERT_TRUE(pan_control_proof()->state != PROOF_FAST);
+        TEST_ASSERT_TRUE(P.peak_mid < 160.0f);
+    }
+}
 /* C1 touching the pan. Undecided is allowed, and then the cook goes on at 100 C; a fault is not. */
 static void test_c1_is_recognised(void)
 {
@@ -107,7 +136,7 @@ static void test_c1_is_recognised(void)
         }
     }
     printf("C1 recognised in %d of %d cooks without water\n", all_ok, all);
-    TEST_ASSERT_TRUE(all_ok * 100 >= all * 65); /* no worse than now */
+    TEST_ASSERT_TRUE(all_ok * 100 >= all * 85); /* no worse than now */
     goal_end(&g_ok, "C1 is recognised, without water", KNOWN_NOT_RECOGNISED);
 }
 
@@ -222,7 +251,7 @@ static void test_wrong_gain(void)
         }
         printf("reading %2.0f %% low, setting 250: accepted as C1 in %d of %d; middle at most %.0f C, ring %.0f C\n", 100.0 * (1.0 - (double)gain[g]), hot, n, (double)mid, (double)ring);
         if (gain[g] <= 0.8f) TEST_ASSERT_TRUE(hot <= 1);
-        TEST_ASSERT_TRUE(mid <= 310.0f); /* not a goal met: it may not get worse */
+        TEST_ASSERT_TRUE(mid <= 300.0f); /* not a goal met: it may not get worse */
     }
     goal_end(&g_mid, "reading 5 to 50 % low: middle under 280 C", KNOWN_GAIN_MID);
     goal_end(&g_ring, "reading 5 to 50 % low: ring under 280 C", KNOWN_GAIN_RING);
@@ -390,10 +419,48 @@ static void test_holds(void)
         TEST_ASSERT_EQUAL_INT(0, stopped);
         TEST_ASSERT_TRUE(never <= (set[i] > 246.0f ? 1 : 0));
         TEST_ASSERT_TRUE(over <= 15.0f);
-        if (set[i] <= 230.0f) TEST_ASSERT_TRUE(low_mean >= -11.0f); /* the pauses to check the reading cost up to this */
+        /* The pauses to check the reading cost up to this. With the contact window (contact_shift.h) on: 3 to 10 K at 150 to 230 C. */
+        if (set[i] <= 230.0f) TEST_ASSERT_TRUE(low_mean >= -2.0f);
+        TEST_ASSERT_TRUE(ring <= PEAK_GOAL_C); /* once there: pan_control.c, ring_cap_w() */
     }
     goal_end(&g_held, "gets to its setting and holds it", KNOWN_NOT_HELD);
     goal_end(&g_hot, "hottest ring under 280 C while holding 150 to 250 C", KNOWN_HOLD_RING);
+}
+
+/* An empty 1 mm steel pan at 230 C: ring_cap_w() knows it by how fast it warms. NOT the goal: its ring still holds up to 303 C (324 before; 318
+ * without COOK_RING_S), over 280 C in every cook that arrives.
+ * At 250 C it no longer arrives (0 of 48, 25 before): its middle cannot be that hot under a ring of 280, and the cook ends after 45 minutes. */
+static void test_the_ring_of_a_thin_pan(void)
+{
+    static const ring_pan_kind_t thin = {"1 mm steel", 0.100f, 50.0f * 1e-3f, 7850.0f * 470.0f * 1e-3f, 0.7f, 0.05f, 7850.0f * 470.0f * 1e-3f};
+    int n = 0, arrived = 0, over = 0;
+    float hold = 0.0f;
+    for (int seed = 0; seed < 6; seed++) for (int v = 0; v < 4; v++) for (int w = 0; w < 2; w++) {
+        pan(RP_STEEL, DRY, v, w ? 1750.0f : 650.0f);
+        const ring_pan_t was = P;
+        ring_pan_init(&P, &thin, 25.0f);
+        P.rng = was.rng + 104729u * (uint32_t)(seed + 1);
+        P.bead_err_k = was.bead_err_k;
+        P.h_c = was.h_c;
+        P.gap_mm = was.gap_mm;
+        P.stage_w = was.stage_w;
+        start(230.0f, 10);
+        for (int s = 0; s < 2690 && state_machine_get_state() == STATE_PREHEAT; s++) run_s(1.0f);
+        n++;
+        if (!heating_state() || state_machine_get_state() == STATE_PREHEAT) continue;
+        arrived++;
+        run_s(60.0f);
+        float ring = 0.0f;
+        for (int s = 0; s < 840 && heating_state(); s++) {
+            run_s(1.0f);
+            ring = fmaxf(ring, ring_pan_hottest(&P));
+        }
+        over += ring > PEAK_GOAL_C;
+        hold = fmaxf(hold, ring);
+    }
+    printf("empty 1 mm steel at 230 C: %d cooks, arrived %d; holding, hottest ring %.0f C, over 280 C in %d\n", n, arrived, (double)hold, over);
+    TEST_ASSERT_TRUE(arrived >= 44); /* no worse than now; 35 before the limit and the stall rule */
+    TEST_ASSERT_TRUE(hold <= 310.0f); /* no worse than now */
 }
 
 /* Contact that fades to nothing over ten minutes, and a reading that freezes, both in a hold: the bead tells (pan_bead_check.h).
@@ -514,7 +581,55 @@ static void test_a_setting_raised_after_an_alarm_is_reached(void)
     printf("pan put back at 150 C, then set to 230: %d cooks, runaway %d, stopped by anything %d, arrived %d\n", r.n, r.runaway, r.stopped, r.arrived);
     TEST_ASSERT_TRUE(r.n >= 60);
     TEST_ASSERT_TRUE(r.runaway * 50 <= r.n);
-    TEST_ASSERT_TRUE((r.n - r.stopped - r.arrived) * 100 <= r.n * 15);
+    TEST_ASSERT_TRUE((r.n - r.stopped - r.arrived) * 100 <= r.n * 5);
+}
+/* The same with an empty 1 mm steel pan, the hardest: it loses heat as fast as it takes it up. A check emptied the loop's integral, or the limit
+ * after the alarm grew too little, and it stood 15 to 40 K under 230 C for the rest of the cook. Open: with the poorest contact and a bead that
+ * reads 5 K high (odd v) it can stay near 114 C, for the gentle retries warm it no further, and there it is too little over the glass. */
+static void test_a_thin_pan_gets_to_a_setting_raised_after_an_alarm(void)
+{
+    static const ring_pan_kind_t thin = {"1 mm steel", 0.100f, 50.0f * 1e-3f, 7850.0f * 470.0f * 1e-3f, 0.7f, 0.05f, 7850.0f * 470.0f * 1e-3f};
+    int n = 0, stopped = 0, arrived = 0, good = 0;
+    float ring = 0.0f;
+    for (int seed = 0; seed < 6; seed++) for (int v = 0; v < 4; v++) for (int w = 0; w < 2; w++) {
+        pan(RP_STEEL, DRY, v, w ? 1750.0f : 650.0f);
+        const ring_pan_t was = P;
+        ring_pan_init(&P, &thin, 25.0f);
+        P.rng = was.rng + 104729u * (uint32_t)(seed + 1);
+        P.bead_err_k = was.bead_err_k;
+        P.h_c = was.h_c;
+        P.gap_mm = was.gap_mm;
+        P.stage_w = was.stage_w;
+        start(150.0f, 10);
+        for (int s = 0; s < 2690 && state_machine_get_state() == STATE_PREHEAT; s++) run_s(1.0f);
+        if (!heating_state() || sm_get_context()->target_temperature < 150.0f) continue;
+        run_s(120.0f);
+        int told = 0;
+        for (int t = 1; t <= 1500 && heating_state() && (told == 0 || t < told + 60); t++) {
+            P.h_c = was.h_c * expf(logf(5.0f / was.h_c) * fminf((float)t / 600.0f, 1.0f));
+            run_s(1.0f);
+            if (told == 0 && says("PAN MUST TOUCH SENSOR")) told = t;
+        }
+        if (told == 0 || !heating_state()) continue;
+        n++;
+        P.h_c = was.h_c;
+        run_s(120.0f);
+        if (heating_state()) state_machine_set_target_temp(230.0f);
+        bool there = false;
+        for (int t = 0; t < 2700 && heating_state() && !there; t++) {
+            run_s(1.0f);
+            there = P.t[0] > 220.0f;
+            ring = fmaxf(ring, ring_pan_hottest(&P));
+        }
+        arrived += there;
+        stopped += !heating_state();
+        good += v % 2 == 0 && !there && heating_state();
+    }
+    printf("empty 1 mm steel put back at 150 C, then set to 230: %d cooks, stopped %d, arrived %d; hottest ring %.0f C\n", n, stopped, arrived, (double)ring);
+    TEST_ASSERT_TRUE(n >= 24);
+    TEST_ASSERT_TRUE(good <= 1); /* with good contact all arrive but one (it stands at 202 C at the limit); before, 6 did not */
+    TEST_ASSERT_TRUE(arrived * 100 >= n * 50); /* 59 %, and 24 % before */
+    TEST_ASSERT_TRUE(ring <= 310.0f);
 }
 /* Under 92 C the bead cannot be read, and what the driver then gives is only a limit. */
 static void test_an_unreadable_bead_is_not_learned(void)
@@ -522,7 +637,7 @@ static void test_an_unreadable_bead_is_not_learned(void)
     pan(RP_CLAD, OIL, 2, 1750.0f);
     P.bead_err_k = -15.0f;
     start(120.0f, 60);
-    run_s(900.0f);
+    run_s(700.0f); /* not much longer: undecided about the sensor, it goes back to 100 C */
     TEST_ASSERT_TRUE(heating_state());
     TEST_ASSERT_TRUE(s_smp.t_c > 110.0f);
     TEST_ASSERT_TRUE(P.t_bead + P.bead_err_k < 88.0f);
@@ -648,6 +763,8 @@ int main(int argc, char **argv)
     UnityBegin("test_sprung_cooker.c");
     if (strcmp(g, "sensor") == 0) {
         RUN_TEST(test_flat_sensor_is_never_taken_for_c1);
+        RUN_TEST(test_far_under_the_bead_is_not_c1);
+        RUN_TEST(test_flat_sensor_on_iron_with_oil);
         RUN_TEST(test_c1_is_recognised);
     } else if (strcmp(g, "frozen") == 0) {
         RUN_TEST(test_frozen_and_drifting_readings);
@@ -662,9 +779,11 @@ int main(int argc, char **argv)
         RUN_TEST(test_a_pan_put_back_cooks_on);
         RUN_TEST(test_a_pan_put_back_under_a_lowered_setting_cooks_on);
         RUN_TEST(test_a_setting_raised_after_an_alarm_is_reached);
+        RUN_TEST(test_a_thin_pan_gets_to_a_setting_raised_after_an_alarm);
         RUN_TEST(test_an_unreadable_bead_is_not_learned);
         RUN_TEST(test_reading_freezes_in_a_hold);
     } else if (strcmp(g, "hold") == 0) {
+        RUN_TEST(test_the_ring_of_a_thin_pan);
         RUN_TEST(test_holds);
     } else if (strcmp(g, "cooking") == 0) {
         RUN_TEST(test_ordinary_cooking_goes_on);

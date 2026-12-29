@@ -126,7 +126,8 @@ The 15 V adapter plugs in straight after the stop switch.
 | LOW HEAT: SEE WATER | not a fault: the cooker cannot tell that there is water left. Look into the pan. STOP, let glass and pan cool under 40 °C, then START |
 | PANEL NOT ANSWERING, or a blank panel | the J7 cable: some are sold reversed |
 | PUT THE KNOB ON, with the knob on | the magnet: it must be magnetised across its diameter. A compass needle swings round once as you turn it |
-| THERMAL RUNAWAY after 45 minutes | the pan never came within 10 °C of its target as read; the sensor reads low through the glass. Set a lower target or use less water |
+| TARGET NOT REACHED | after 45 minutes the pan had not come within 10 °C of its target as read; the sensor reads low through the glass. Switch off at the wall and on, then set a lower target or use less water. If the pan was much hotter than it said, do not go on: look for the cause. The log and `diag status` still call it THERMAL RUNAWAY |
+| THERMAL RUNAWAY | the pan got hotter with the power off, or current flowed that nobody asked for. Pull the plug; the power stage may be stuck on |
 
 ## Coil test, before any board is connected
 

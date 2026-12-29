@@ -111,7 +111,11 @@ float pan_sensor_proof_step(pan_sensor_proof_t *p, float pan_c, bool rim_valid, 
     if (p->state != PROOF_CHECKING) return PROOF_LO_C;
     if (!isfinite(pan_c)) return p->high ? PROOF_HI_C : PROOF_LO_C;
     p->warm |= pan_c >= 95.0f;
-    if (!p->warm) return PROOF_START_C;
+    if (!p->warm) {
+        p->behind_s = rim_valid && rim_c > pan_c + PROOF_BEHIND_K ? p->behind_s + DT_S : 0.0f;
+        if (p->behind_s >= 2.0f) p->state = PROOF_NOT_FAST;
+        return PROOF_START_C;
+    }
 
     p->acc[0] += pan_c;
     p->acc[1] += rim_valid ? rim_c : 0.0f;

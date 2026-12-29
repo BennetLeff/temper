@@ -649,6 +649,38 @@ static void test_csw_lowers_contact_after_abrupt_drop(void)
 }
 
 /* A power cut explains a falling reading: no window. */
+/* An empty thin pan: 232 J/K, losing 1.9 W/K. After a check has emptied the integral the setpoint is far off, and KP e alone holds it 13 K low. */
+static float thin_pan(float stall_s, bool held_back, float *peak)
+{
+    prp_params_t p;
+    prp_t c;
+    prp_default_params(&p);
+    p.lpg_enable = false;
+    p.stall_s = stall_s;
+    TEST_ASSERT_TRUE(prp_init(&c, &p));
+    prp_start(&c, 200.0f);
+    c.sp_eff = 230.0f;
+    float t = 200.0f;
+    *peak = 0.0f;
+    for (int i = 0; i < 9000; i++) {
+        if (held_back) prp_not_all_power(&c);
+        t += 0.1f * (0.92f * prp_step(&c, 230.0f, t, 4e-3f) - 1.9f * (t - 25.0f)) / 232.0f;
+        *peak = fmaxf(*peak, t);
+    }
+    return t;
+}
+static void test_pid_stalled_far_below_ramps_again(void)
+{
+    float peak;
+    prp_params_t p;
+    prp_default_params(&p);
+    TEST_ASSERT_EQUAL_FLOAT(0.0f, p.stall_s); /* the first cooker does without */
+    TEST_ASSERT_TRUE(thin_pan(0.0f, false, &peak) < 219.0f);
+    TEST_ASSERT_FLOAT_WITHIN(1.0f, 230.0f, thin_pan(30.0f, false, &peak));
+    TEST_ASSERT_TRUE(peak < 233.0f);
+    TEST_ASSERT_TRUE(thin_pan(30.0f, true, &peak) < 219.0f); /* less went in than it asked for: nothing learned */
+}
+
 static void test_csw_power_change_vetoes_the_trigger(void)
 {
     const csw_run_t r = csw_run(1300.0f, 400.0f, 600, 1000.0f, 590, 0.0f, 1 << 30, 900);
@@ -787,6 +819,7 @@ void run_pan_temp_loop_tests(void)
     RUN_TEST(test_rate_pid_integrator_clamp_scales_with_gain);
     RUN_TEST(test_rate_pid_latent_plateau_guard);
     RUN_TEST(test_csw_lowers_contact_after_abrupt_drop);
+    RUN_TEST(test_pid_stalled_far_below_ramps_again);
     RUN_TEST(test_csw_power_change_vetoes_the_trigger);
     RUN_TEST(test_csw_escalates_on_contact_loss);
     RUN_TEST(test_csw_gate_reverts_and_reset_returns_nominal);

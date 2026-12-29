@@ -31,6 +31,7 @@ void psup_default_params(psup_params_t *p)
     p->rise_window_s = 5.0f;
     p->rise_min_k = 2.0f;
     p->regain_s = 10.0f;
+    p->regood_s = 30.0f;
 }
 
 bool psup_init(psup_t *s, const psup_params_t *p)
@@ -66,7 +67,7 @@ void psup_r2_reset(psup_t *s)
     s->over_s = 0.0f;
     s->low_c = NOT_SETTLED;
     s->since_lost_s = LONG_AGO_S;
-    s->regaining = s->again = false;
+    s->regaining = s->again = s->fell = false;
 }
 
 bool psup_rate_sample(psup_t *s, float t_raw_c, uint32_t now_ms)
@@ -151,11 +152,16 @@ void psup_step(psup_t *s, const psup_input_t *in, psup_output_t *out)
     /* A sensor that finds the pan again jumps from the glass's temperature to the pan's, at power 0 for long: a rise, but one that is
      * over in seconds. A stage that is on keeps it rising. */
     s->since_lost_s = in->contact_lost ? 0.0f : s->since_lost_s + p->dt_s;
+    if (s->since_lost_s >= p->regood_s) {
+        s->waited_s = 0.0f;
+        s->fell = false;
+    } else if (s->waited_s > 0.0f || (over && s->regaining)) s->waited_s += p->dt_s; /* also under the target */
     if (!over) {
         s->over_s = 0.0f;
         s->low_c = NOT_SETTLED;
         s->again = false;
         s->regaining = s->since_lost_s < p->regain_s;
+        s->fell = s->waited_s > 0.0f;
     } else {
         s->over_s += p->dt_s;
     }
@@ -214,7 +220,9 @@ void psup_step(psup_t *s, const psup_input_t *in, psup_output_t *out)
         const float now_b = s->blk[(s->blk_head + PSUP_MAX_BLOCKS - 1u) % PSUP_MAX_BLOCKS];
         const float old_b = s->blk[(s->blk_head + PSUP_MAX_BLOCKS - 1u - w) % PSUP_MAX_BLOCKS];
         out->rise_k = now_b - old_b;
-        if (s->latched == PSUP_OK && over && s->zero_cmd_s >= p->rise_hold_s && out->rise_k >= p->rise_min_k && !s->regaining) {
+        /* One wait for one loss of contact: contact that flickers takes the reading under the target and over it again, each time to wait anew. */
+        const bool waits = s->regaining && !(s->fell && s->waited_s >= p->regain_s);
+        if (s->latched == PSUP_OK && over && s->zero_cmd_s >= p->rise_hold_s && out->rise_k >= p->rise_min_k && !waits) {
             s->latched = PSUP_LATCH_RISING;
         }
         if (over && s->regaining) step_regaining(s, in, now_b, out->rise_k);

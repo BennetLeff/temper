@@ -21,6 +21,9 @@
 #if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C < 100 || CONFIG_TEMPER_BENCH_SPRUNG_MAX_C > 250
 #error "sprung sensor: 100 to 250 C"
 #endif
+#define COOK_RING_C              280.0f    /* the hottest ring of the pan: the power is limited for it (pan_control.c) */
+#define COOK_RING_K_PER_W        0.06f     /* ring over middle, for each watt: at least this, */
+#define COOK_RING_S              32.0f     /* and this times the pan's K per joule */
 #define COOK_MAX_TARGET_C        ((float)CONFIG_TEMPER_BENCH_SPRUNG_MAX_C)
 #define COOK_PAN_CAP_C           (CONFIG_TEMPER_BENCH_SPRUNG_MAX_C + 30 > 250 ? 250.0f : (float)(CONFIG_TEMPER_BENCH_SPRUNG_MAX_C + 30))
 #else

@@ -83,6 +83,8 @@ typedef struct {
     float retry_lag_s;        /**< 3 */
     float probe_frac;         /**< 0.25 of a*1000 */
     float retry_s;            /**< 20 */
+    float retry_cool_c;       /**< reading under this: a retry after half of retry_s. An empty thin pan cools as fast as it is warmed, and never got hotter
+                                   than the glass by glass_retry_k. 0: off */
     float holdoff_s;          /**< 30 */
     float decay_tau_s;        /**< C_cap / G_leak */
     float decay_tau_tol;      /**< 0.4 -> tau x [0.6, 1.4] */

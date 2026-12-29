@@ -72,6 +72,14 @@ It does not check the crimped cables themselves, stock, thermal behaviour, or an
 
 **After a lost-contact alarm the cooker can be used again** (sprung sensor only, still locked). Putting the pan back made its reading jump, and the runaway check took that for a runaway. The check now waits briefly after lost contact, and stops if the rise goes on. Two reviews: the first found that the change also acted in the first build's software, where cooks with a stuck power stage ran 2 to 13 s longer; now it is compiled out there, and 560 of 560 cooks are identical. Host tests 102 of 102, both images build. **Its price, two faults at once, is written in PARITY.md Q5; the owner accepted it on 2026-12-28.** That does not unlock the range.
 
+**The control software for the later pan sensor went one round further** (model only; the range above 100 °C stays locked). Decided:
+
+- **It was merged although two rare cases got worse,** because it is better in more and larger ones, and nothing above 100 °C can be switched on. Every number, better and worse, is in PARITY.md Q5, with the one case to solve before unlocking.
+- **An empty 1 mm steel pan no longer reaches 250 °C:** its hottest ring would pass 280. Accepted.
+- **After 45 minutes without arriving the screen says TARGET NOT REACHED.** It said THERMAL RUNAWAY, which is nearly always wrong there. The fault and the power cut are unchanged, and the log and `diag status` keep the old name; this holds for the first cooker too.
+- The independent review found one change that had leaked into the first cooker (contact retried twice as soon below 0 °C). Fixed: 3,000 random runs, half of them cold, give the same output as before, bit for bit; without the fix 50 differ. Four planted faults that no test noticed now have one.
+- Turned down: 60 % power for 15 s after a lost contact. It cures the food-probe case, but the pan then recovers too slowly and "must touch" comes wrongly more often.
+
 **Coil and glass sensor together: studied, and it does not replace the sprung sensor** (`studies/coil-glass-fusion/REPORT.md`; the owner's idea, agreed to on 2026-12-28; model only, not reviewed). In 400 fresh cooks the coil's resistance and inductance changed the error by less than 1 °C, with two unrelated estimators. Holding 150 to 250 °C, 90 % of the time within 17.5 °C, and it does not know when it is wrong. Why: heat moves the coil's reading by about 0.04 % per °C on stainless, while a 0.5 mm gap looks like 30 °C or more. The earlier figure of 17 °C for 1 % was hopeful; it is about 25.
 
 **Infrared through solid glass: now the second choice, if no shop will drill the glass** or the drilled glass fails its test (`studies/infrared-under-glass/REPORT.md`; model and published sources, not reviewed). It does not replace the sprung sensor. The study before this one had left out the 3 to 5 µm band.

@@ -29,6 +29,7 @@ void prp_default_params(prp_params_t *p)
     p->lpg_margin_k = 5.0f;
     p->lpg_rate_k_per_s = 0.2f;
     p->lpg_budget = true;
+    p->stall_s = 0.0f;
 }
 
 bool prp_init(prp_t *c, const prp_params_t *p)
@@ -49,6 +50,8 @@ bool prp_init(prp_t *c, const prp_params_t *p)
     c->lpg_steps = 0u;
     c->lpg_e_j = 0.0;
     c->lpg_no_budget = false;
+    c->stall_n = 0u;
+    c->stall_c = 0.0f;
     return true;
 }
 
@@ -156,5 +159,18 @@ static float pid_core(prp_t *c, float sp_c, float t_hat_c, float a_k_per_j)
     if (fabsf(e) < p->i_band_k) {
         c->integ = clampf(c->integ + p->ki_per_s2 * e * p->dt_s, 0.0f, p->p_max_w * a_k_per_j);
     }
-    return clampf((p->kp_per_s * e + c->integ - p->kd * c->dtf) / a_k_per_j, 0.0f, p->p_max_w);
+    const float rate = p->kp_per_s * e + c->integ - p->kd * c->dtf;
+    if (p->stall_s > 0.0f) {
+        /* Beyond the band only KP e works. That can be just what a light pan loses: it then stands under the setpoint for good. Ramp again from here,
+         * and at this power. Only while that power goes in. */
+        if (e < p->i_band_k || rate / a_k_per_j >= 0.98f * p->p_max_w || c->lpg_active || c->stall_n == 0u || t_hat_c > c->stall_c + 1.0f) {
+            c->stall_c = t_hat_c;
+            c->stall_n = 1u;
+        } else if ((float)++c->stall_n * p->dt_s >= p->stall_s) {
+            c->stall_n = 0u;
+            c->sp_eff = t_hat_c;
+            c->integ = clampf(rate, 0.0f, p->p_max_w * a_k_per_j);
+        }
+    }
+    return clampf(rate / a_k_per_j, 0.0f, p->p_max_w);
 }

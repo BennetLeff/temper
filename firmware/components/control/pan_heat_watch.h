@@ -21,6 +21,7 @@
 #define PHW_BEND_K         0.8f    /* and 0.04 K per second of the dip: the line's own error grows */
 #define PHW_DIP_S          45u
 #define PHW_BACK_S         10u     /* after lost contact: heat for so long before a test, or twice that with breaks */
+#define PHW_SHORT_S        6u      /* the reading's last seconds before a dip */
 #define PHW_BLOCKS         20u
 
 typedef enum { PHW_RUN = 0, PHW_DIP, PHW_STUCK } phw_state_t;
@@ -38,7 +39,9 @@ typedef struct {
     float extra_j;        /* put in since, beyond that power */
     bool steady_cold;     /* the bead was too cold to read then */
     float line_c, line_rate; /* the reading before the dip */
-    uint8_t dip_s, bent;
+    float short_c, short_rate; /* and in its last seconds */
+    uint8_t dip_s, bent, bent_long;
+    bool unsure;          /* bent only away from the longer line */
     bool back;            /* contact has just come back: a test now would find no bend, for there was no heat before it */
     uint8_t back_on_s, back_all_s; /* power since, in one go and in all */
     uint32_t dips;

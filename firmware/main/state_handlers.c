@@ -36,6 +36,7 @@ extern void display_show_message(const char *msg);
 extern void display_update_temperature(float temp);
 extern void display_update_countdown(uint16_t seconds);
 extern void display_show_fault(fault_code_t code);
+extern void display_show_fault_name(const char *name);
 extern void buzzer_beep(uint32_t duration_ms);
 extern void buzzer_beep_continuous(void);
 extern void buzzer_stop(void);
@@ -695,7 +696,11 @@ static bool preheat_goes_on(float pan_c, bool due) {
 }
 #endif
 
+/* The preheat limit latches the same fault as a stage that does not obey. The screen says which it was: nothing ran away. */
+static bool s_preheat_too_long;
+
 void state_preheat_entry(void) {
+    s_preheat_too_long = false;
 #if COOK_BY_PROGRESS
     preheat_progress_init(&s_progress);
 #endif
@@ -746,6 +751,7 @@ void state_preheat_update(void) {
 #else
     if (sm_get_context()->state_duration > COOK_MAX_PREHEAT_MS) {
 #endif
+        s_preheat_too_long = true;
         enter_hardware_latched_fault(FAULT_THERMAL_RUNAWAY);
         return;
     }
@@ -811,6 +817,7 @@ void state_preheat_update(void) {
  * ============================================================================ */
 
 void state_heating_entry(void) {
+    s_preheat_too_long = false;
 #ifdef TEMPER_PAN_CONTROL_C1
     /* PREHEAT started the loop; it continues here. Any other way in starts it. */
     if (sm_get_context()->previous_state != STATE_PREHEAT || !pan_control_is_running()) {
@@ -1106,6 +1113,11 @@ static void accept_fault_reset(void) {
     transition_to(STATE_INIT);
 }
 
+static const char *fault_name(void) {
+    const fault_code_t f = sm_get_context()->fault_code;
+    return f == FAULT_THERMAL_RUNAWAY && s_preheat_too_long ? "TARGET NOT REACHED" : state_machine_get_fault_string(f);
+}
+
 void state_fault_entry(void) {
     s_reset_armed = false;
     /* EMERGENCY SHUTDOWN */
@@ -1120,7 +1132,7 @@ void state_fault_entry(void) {
 
     /* Alert user */
     led_set_pattern(LED_FAULT);
-    display_show_fault(sm_get_context()->fault_code);
+    display_show_fault_name(fault_name()); /* the panel's second line keeps it as long as the fault lasts */
     buzzer_beep_continuous();
 
     /* Log to EEPROM */
@@ -1137,7 +1149,7 @@ void state_fault_update(void) {
     /* Display fault info */
     const char *why = sm_get_context()->fault_code == FAULT_SELF_TEST_FAILED ? power_arm_reason() : NULL;
     if (sm_get_context()->fault_code == FAULT_SELF_TEST_FAILED && (why == NULL || !strcmp(why, "SELF TEST"))) why = self_test_failure();
-    display_show_message(why ? why : state_machine_get_fault_string(sm_get_context()->fault_code));
+    display_show_message(why ? why : fault_name());
 
     /* Check for user reset */
     if (button_is_pressed(BUTTON_BACK)) {

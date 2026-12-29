@@ -60,6 +60,7 @@ typedef struct {
     float lpg_margin_k;       /**< 5 */
     float lpg_rate_k_per_s;   /**< 0.2 */
     bool lpg_budget;          /**< true: the energy budget above */
+    float stall_s;            /**< under sp_eff by i_band or more, and up by less than 1 K in this long: ramp again from there. 0: off */
 } prp_params_t;
 
 #define PRP_LPG_MAX 128u
@@ -78,6 +79,8 @@ typedef struct {
     double lpg_e_j;           /**< PID energy since the estimate entered the band */
     bool lpg_no_budget;       /**< entered the band from above */
     uint32_t lpg_steps;       /**< periods the guard has limited */
+    uint32_t stall_n;         /**< periods without a rise of 1 K */
+    float stall_c;
 } prp_t;
 
 void prp_default_params(prp_params_t *p);
@@ -92,7 +95,9 @@ void prp_start(prp_t *c, float t_hat_c);
 /** One control period. Returns the PID's power request (W). */
 float prp_step(prp_t *c, float sp_c, float t_hat_c, float a_k_per_j);
 
-static inline void prp_reset_integrator(prp_t *c) { c->integ = 0.0f; }
+static inline void prp_reset_integrator(prp_t *c) { c->integ = 0.0f; c->stall_n = 0u; }
+/** Less power went in than was asked for: a pan that does not get hotter then says nothing about the request (stall_s). */
+static inline void prp_not_all_power(prp_t *c) { c->stall_n = 0u; }
 static inline float prp_sp_eff(const prp_t *c) { return c->sp_eff; }
 static inline bool prp_ramping(const prp_t *c) { return c->ramping; }
 static inline bool prp_lpg_active(const prp_t *c) { return c->lpg_active; }

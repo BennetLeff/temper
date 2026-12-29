@@ -92,6 +92,62 @@ static void test_a_higher_setting_after_a_doubt_gets_more_power(void)
     go(10.0f, 140.0f, 141.0f, 120.0f, 120.0f);
     TEST_ASSERT_FLOAT_WITHIN(0.02f, PBC_GENTLE * 0.25f * 205.0f / 125.0f, part);
 }
+/* A thin pan loses more than in proportion when hotter: it stood still under its new setting for good. While it stands, the reading and the bead
+ * agree, and it takes all it may have: go on from the power that holds it there. Not without a higher setting, nor while the bead stands high. */
+static void doubt_at_150(void)
+{
+    pan_bead_check_init(&B);
+    power = 0.25f;
+    set_c = 150.0f;
+    go(200.0f, 100.0f, 150.0f, 95.0f, 125.0f);
+    go(400.0f, 150.0f, 150.0f, 125.0f, 125.0f);
+    go(100.0f, 150.0f, 150.0f, 125.0f, 137.0f);
+    go(100.0f, 150.0f, 140.0f, 137.0f, 120.0f);
+}
+static void stands(float raised_to, float rim)
+{
+    doubt_at_150();
+    set_c = raised_to;
+    power = PBC_GENTLE * 0.25f * (raised_to - 25.0f) / 125.0f;
+    go(600.0f, 140.0f, 200.0f, 120.0f, rim);
+    go(1200.0f, 200.0f, 200.0f, rim, rim);
+}
+static void test_a_pan_that_stands_under_a_raised_setting_gets_more(void)
+{
+    stands(230.0f, 165.0f);
+    TEST_ASSERT_FLOAT_WITHIN(0.02f, PBC_GENTLE * power * 205.0f / 175.0f, part);
+    stands(230.0f, 181.4f); /* 3 K more than explained */
+    TEST_ASSERT_FLOAT_WITHIN(0.02f, power, part);
+    go(300.0f, 200.0f, 200.0f, 165.0f, 165.0f);
+    TEST_ASSERT_TRUE(part > power + 0.05f);
+    go(60.0f, 200.0f, 200.0f, 185.5f, 185.5f); /* a new doubt: the old limit at most */
+    TEST_ASSERT_TRUE(part <= power + 0.01f);
+}
+/* The doubt at 150 is over once a hold is good again. The next one, at 230, counts from 230: no lift under a setting that was not raised since. */
+static void test_a_doubt_that_is_over_leaves_no_setting_behind(void)
+{
+    doubt_at_150();
+    go(200.0f, 150.0f, 150.0f, 124.0f, 124.0f);
+    TEST_ASSERT_FALSE(B.gentle);
+    set_c = 230.0f;
+    power = 0.4f;
+    go(200.0f, 150.0f, 230.0f, 124.0f, 190.0f);
+    go(400.0f, 230.0f, 230.0f, 190.0f, 190.0f);
+    go(100.0f, 230.0f, 230.0f, 190.0f, 206.0f);
+    TEST_ASSERT_TRUE(B.gentle);
+    go(100.0f, 230.0f, 200.0f, 206.0f, 160.0f);
+    const float old = part;
+    power = old;
+    go(1200.0f, 200.0f, 200.0f, 160.0f, 160.0f);
+    TEST_ASSERT_FLOAT_WITHIN(0.005f, old, part);
+}
+static void test_a_pan_that_stands_under_the_old_setting_gets_no_more(void)
+{
+    doubt_at_150();
+    power = PBC_GENTLE * 0.25f;
+    go(1200.0f, 140.0f, 140.0f, 120.0f, 120.0f);
+    TEST_ASSERT_FLOAT_WITHIN(0.02f, PBC_GENTLE * 0.25f, part);
+}
 static void test_after_a_doubt_a_limit_though_the_bead_cannot_be_read(void)
 {
     hold();
@@ -262,6 +318,42 @@ static void test_a_report_is_lost_contact(void)
     TEST_ASSERT_EQUAL_INT(CC_EVT_LOST, cc(1));
     TEST_ASSERT_EQUAL_INT(CC_LOST, C.state);
 }
+/* A retry warms a cool empty pan by a few kelvin, and 20 s take them away: it never got hotter than the glass by enough. */
+static int s_waited; /* 0.1 s steps from lost contact to the first retry */
+static int retries(float y, float cool_c)
+{
+    cc_params_t p;
+    cc_default_params(&p);
+    p.retry_cool_c = cool_c;
+    TEST_ASSERT_TRUE(cc_init(&C, &p));
+    int n = 0, lost_at = -1;
+    s_waited = -1;
+    cc_state_t was = CC_NORMAL;
+    for (int i = 0; i < 3000; i++) {
+        cc_output_t o;
+        if (i == 100) cc_report_lost(&C);
+        cc_step(&C, y, y, 0.0f, 1e-3f, y, &o);
+        n += C.state == CC_RETRY && was != CC_RETRY;
+        if (C.state == CC_LOST && lost_at < 0) lost_at = i;
+        if (C.state == CC_RETRY && s_waited < 0) s_waited = i - lost_at;
+        was = C.state;
+        if (C.state == CC_NORMAL && i > 100) { /* keep it lost: this counts only how often it asks */
+            C.state = CC_LOST;
+            C.state_tick = C.tick;
+        }
+    }
+    return n;
+}
+static void test_a_cool_pan_is_tried_twice_as_soon(void)
+{
+    const int hot = retries(200.0f, 130.0f);
+    TEST_ASSERT_INT_WITHIN(1, 200, s_waited);
+    const int cool = retries(100.0f, 130.0f);
+    TEST_ASSERT_INT_WITHIN(1, 100, s_waited); /* twice as soon, no sooner */
+    TEST_ASSERT_EQUAL_INT(hot, retries(100.0f, 0.0f));
+    TEST_ASSERT_TRUE(cool >= hot + 2);
+    TEST_ASSERT_EQUAL_INT(hot, retries(-5.0f, 0.0f)); /* 0 is off, also below 0 C */
+}
 static void test_a_report_just_after_cold_food_is_ignored_for_good(void)
 {
     contact();
@@ -314,6 +406,66 @@ static void test_after_lost_contact_heat_first_then_the_test(void)
     TEST_ASSERT_TRUE(broken > steady && broken <= 4 * PHW_BACK_S + 2);
 }
 
+/* The reading climbs with the pan and stops s_before seconds before the power goes off for the test: the line before it is crooked, and
+ * standing still leaves it. That is no answer: heat for a moment, and the next test finds it. drift: K/s once it has stopped. Returns the
+ * seconds of heat from the first test to the fault, or 999. */
+static int stops_before_the_test(int s_before, float drift, float climb)
+{
+    pan_heat_watch_t w;
+    pan_heat_watch_init(&w);
+    float y = 180.0f;
+    for (int t = 0; t < 40; t++) {
+        if (t == 39) pan_heat_watch_doubt(&w);
+        for (int i = 0; i < 10; i++) {
+            y += 0.1f * (t < 40 - s_before ? climb : drift);
+            pan_heat_watch_step(&w, true, y, true, 150.0f, 900.0f, t == 39);
+        }
+    }
+    TEST_ASSERT_EQUAL_INT(PHW_DIP, w.state);
+    int heat = 0;
+    for (int i = 0; i < 3000 && w.state != PHW_STUCK; i++) {
+        y += 0.1f * drift;
+        const bool on = w.state == PHW_RUN;
+        heat += on;
+        pan_heat_watch_step(&w, true, y, true, 150.0f, on ? 900.0f : 0.0f, true);
+    }
+    return w.state == PHW_STUCK ? heat / 10 : 999;
+}
+/* A good reading that turned round s_before seconds before the test, as after a lowered setting, and goes on falling as it did: it leaves the
+ * longer line and not the last one. No proof, but no fault either: this was a false ADC STUCK in 34 of 692 cooks. */
+static void test_a_reading_that_turned_before_the_test_is_no_fault(void)
+{
+    int asked = 0;
+    for (int s = 5; s <= 8; s++) {
+        pan_heat_watch_t w;
+        pan_heat_watch_init(&w);
+        float y = 180.0f;
+        for (int t = 0; t < 40; t++) {
+            if (t == 39) pan_heat_watch_doubt(&w);
+            for (int i = 0; i < 10; i++) {
+                y += 0.1f * (t < 40 - s ? 0.8f : -0.05f);
+                pan_heat_watch_step(&w, true, y, true, 150.0f, 900.0f, t == 39);
+            }
+        }
+        TEST_ASSERT_EQUAL_INT(PHW_DIP, w.state);
+        for (int i = 0; i < 1000 && w.state == PHW_DIP; i++) {
+            y -= 0.005f;
+            pan_heat_watch_step(&w, true, y, true, 150.0f, 0.0f, true);
+        }
+        if (w.unsure) TEST_ASSERT_EQUAL_INT(PHW_RUN, w.state);
+        asked += w.unsure && w.back;
+    }
+    TEST_ASSERT_TRUE(asked >= 2);
+}
+static void test_a_reading_that_stops_just_before_the_test_is_found(void)
+{
+    for (int s = 1; s <= 12; s++) for (int d = -1; d <= 1; d++) {
+        const int fast = stops_before_the_test(s, 0.1f * (float)d, 1.2f), slow = stops_before_the_test(s, 0.1f * (float)d, 0.4f);
+        if (s >= 7) TEST_ASSERT_TRUE(fast <= PHW_BACK_S + 4 && slow <= PHW_BACK_S + 4);
+        TEST_ASSERT_TRUE(fast < 60 && slow < 60); /* it stops in the last seconds: a bend, and the next test finds it */
+    }
+}
+
 int main(void)
 {
     UnityBegin("test_pan_bead_check.c");
@@ -322,6 +474,9 @@ int main(void)
     RUN_TEST(test_the_bead_rises_alone_the_reading_is_tested_every_three_minutes);
     RUN_TEST(test_after_a_doubt_no_full_power);
     RUN_TEST(test_a_higher_setting_after_a_doubt_gets_more_power);
+    RUN_TEST(test_a_pan_that_stands_under_a_raised_setting_gets_more);
+    RUN_TEST(test_a_doubt_that_is_over_leaves_no_setting_behind);
+    RUN_TEST(test_a_pan_that_stands_under_the_old_setting_gets_no_more);
     RUN_TEST(test_after_a_doubt_a_limit_though_the_bead_cannot_be_read);
     RUN_TEST(test_a_pan_cooled_by_a_probe_is_no_doubt);
     RUN_TEST(test_a_reading_no_hotter_than_the_glass_is_lost_contact);
@@ -340,7 +495,10 @@ int main(void)
     RUN_TEST(test_a_missing_reading_leaves_no_trace);
     RUN_TEST(test_a_report_is_lost_contact);
     RUN_TEST(test_a_report_just_after_cold_food_is_ignored_for_good);
+    RUN_TEST(test_a_cool_pan_is_tried_twice_as_soon);
     RUN_TEST(test_a_doubt_does_not_disturb_a_running_test);
     RUN_TEST(test_after_lost_contact_heat_first_then_the_test);
+    RUN_TEST(test_a_reading_that_stops_just_before_the_test_is_found);
+    RUN_TEST(test_a_reading_that_turned_before_the_test_is_no_fault);
     return UnityEnd();
 }

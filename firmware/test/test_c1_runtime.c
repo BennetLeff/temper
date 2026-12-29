@@ -20,6 +20,8 @@
 #include "../components/sensors/include/rtd_service.h"
 
 extern void mock_sm_reset(void);
+extern const char *mock_sm_get_last_display_message(void);
+extern const char *mock_sm_get_fault_line(void);
 extern void mock_sm_advance_time(uint32_t ms);
 extern void mock_sm_set_pan_status(int status);
 extern uint32_t mock_sm_get_power_level(void);
@@ -406,6 +408,25 @@ static void test_still_rising_with_power_off_latches_thermal_runaway(void)
     TEST_ASSERT_EQUAL_INT(STATE_FAULT, state_machine_get_state());
     TEST_ASSERT_EQUAL_INT(FAULT_THERMAL_RUNAWAY, state_machine_get_fault());
     TEST_ASSERT_TRUE(elapsed >= 20000u && elapsed <= 21000u);
+    run_ms(200u, hold, &s_clock);
+    TEST_ASSERT_EQUAL_STRING("THERMAL RUNAWAY", mock_sm_get_last_display_message());
+    TEST_ASSERT_EQUAL_STRING("THERMAL RUNAWAY", mock_sm_get_fault_line()); /* the panel has two lines */
+}
+/* The same latched fault for a pan that never arrives, but the screen does not call it a runaway. The next one has its own name again. */
+static void test_the_preheat_limit_says_so(void)
+{
+    start(STATE_PREHEAT, 200.0f, 10u, 100.0f);
+    s_hold_t = 100.0f;
+    for (uint32_t t = 0u; state_machine_get_state() == STATE_PREHEAT && t <= COOK_MAX_PREHEAT_MS + 60000u; t += 10u) {
+        s_hold_t = 100.0f + 0.05f * (float)((t / 10u) % 50u);
+        run_ms(10u, hold, &s_clock);
+    }
+    TEST_ASSERT_EQUAL_INT(STATE_FAULT, state_machine_get_state());
+    TEST_ASSERT_EQUAL_INT(FAULT_THERMAL_RUNAWAY, state_machine_get_fault());
+    run_ms(200u, hold, &s_clock);
+    TEST_ASSERT_EQUAL_STRING("TARGET NOT REACHED", mock_sm_get_last_display_message());
+    TEST_ASSERT_EQUAL_STRING("TARGET NOT REACHED", mock_sm_get_fault_line()); /* the panel has two lines */
+    test_still_rising_with_power_off_latches_thermal_runaway();
 }
 
 static void test_rtd_resistance_interlock_uses_the_c1_window(void)
@@ -792,6 +813,7 @@ void run_c1_runtime_tests(void)
     RUN_TEST(test_lowered_target_does_not_latch);
     RUN_TEST(test_power_stage_drawing_current_with_power_off_latches_thermal_runaway);
     RUN_TEST(test_still_rising_with_power_off_latches_thermal_runaway);
+    RUN_TEST(test_the_preheat_limit_says_so);
     RUN_TEST(test_rtd_resistance_interlock_uses_the_c1_window);
     RUN_TEST(test_bus_sense_dead_while_heating_latches_current_sense);
     RUN_TEST(test_dead_sense_fails_the_start_up_pulse);

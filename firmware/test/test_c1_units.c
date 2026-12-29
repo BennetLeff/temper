@@ -289,6 +289,100 @@ static void test_r2_2b_a_pan_put_back_under_a_lowered_setting(void)
     TEST_ASSERT_TRUE(twice > 40.0f && twice < 43.0f);
 }
 
+/* Contact that comes and goes, up_s on, dn_s off, while a stage that is on heats the pan at heat K/s; the target lies between the glass and the pan. */
+static float r2_flicker(float up_s, float dn_s, float heat, float set, float phase, float good_after_s)
+{
+    float c = 190.0f;
+    for (int k = -600; k < 3000; k++) {
+        const float t = 0.1f * (float)k, glass = 190.0f + heat * fmaxf(t, 0.0f);
+        const bool on = t > 0.0f && (t > good_after_s || fmodf(t + phase, up_s + dn_s) < up_s);
+        c += (glass + (on ? 40.0f : 0.0f) - c) * 0.1f;
+        const psup_input_t in = {.t_hat_c = c, .t_raw_c = c, .setpoint_c = k < -590 ? 230.0f : set, .p_cmd_w = 0.0f, .bus_current_a = 0.0f, .current_valid = true, .contact_lost = t < good_after_s + 5.0f};
+        psup_output_t o;
+        psup_step(&sup, &in, &o);
+        if (o.latch == PSUP_LATCH_RISING) return t;
+    }
+    return -1.0f;
+}
+/* One wait for one loss of contact: a new one for every touch let a stage that is on heat for up to 73 s. */
+static void test_r2_2b_flickering_contact_gets_one_wait(void)
+{
+    static const float c[][4] = {{2, 4, 0.4f, 195}, {4, 3, 0.4f, 195}, {2, 4, 2.0f, 195}, {12, 5, 0.4f, 195}, {6, 3, 0.4f, 195}, {2, 4, 0.4f, 150}, {6, 3, 0.4f, 150}};
+    float worst = 0.0f;
+    for (unsigned i = 0; i < sizeof c / sizeof c[0]; i++) for (int ph = 0; ph < 20; ph++) {
+        sup_new();
+        const float t = r2_flicker(c[i][0], c[i][1], c[i][2], c[i][3], 0.05f * (float)ph * (c[i][0] + c[i][1]), 1000.0f);
+        TEST_ASSERT_TRUE(t > 0.0f);
+        worst = fmaxf(worst, t);
+    }
+    printf("flickering contact, stage stuck on: latched after %.1f s at the latest\n", (double)worst);
+    TEST_ASSERT_TRUE(worst < 25.0f);
+}
+/* A reading that goes with the target: under it for a while with the contact lost, over it at each touch. */
+static float r2_touches(float t, float second_s)
+{
+    const float up = t < 0.0f ? -1.0f : (t < 8.0f ? t : (t > second_s ? t - second_s : -1.0f));
+    return up < 0.0f ? 190.0f : 230.0f - 40.0f * expf(-up / 1.0f) - 0.05f * up;
+}
+static float r2_second_touch(float good_s)
+{
+    const float second = 8.0f + good_s + 5.0f;
+    for (int k = -600; k < 1200; k++) {
+        const float t = 0.1f * (float)k, c = r2_touches(t, second);
+        const psup_input_t in = {.t_hat_c = c, .t_raw_c = c, .setpoint_c = k < -590 ? 230.0f : 200.0f, .p_cmd_w = 0.0f, .bus_current_a = 0.0f, .current_valid = true,
+                                 .contact_lost = t < 0.0f || (t > 8.0f + good_s && t < second)};
+        psup_output_t o;
+        psup_step(&sup, &in, &o);
+        if (o.latch == PSUP_LATCH_RISING) return t;
+    }
+    return -1.0f;
+}
+/* The next wait is earned by contact that was good for 30 s in one piece, not for less. */
+/* Contact stays lost, and the reading passes the target a second time, after the wait: from there it creeps up by 0.1 K/s, too slow for
+ * the rule without lost contact. (A stage of 650 W stuck on: this was missed in 65 of 678 cooks while the flicker was first mended.) */
+static void test_r2_2b_a_slow_rise_after_the_wait_latches(void)
+{
+    sup_new();
+    float t2 = -1.0f;
+    for (int k = 0; k < 3000 && t2 < 0.0f; k++) {
+        const float t = 0.1f * (float)k, c = t < 40.0f ? 190.0f + t : t < 60.0f ? 228.0f : 228.0f + 0.1f * (t - 60.0f);
+        const psup_input_t in = {.t_hat_c = c, .t_raw_c = c, .setpoint_c = 200.0f + (t >= 40.0f && t < 60.0f ? 40.0f : 0.0f), .p_cmd_w = t < 20.0f ? 100.0f : 0.0f, .bus_current_a = 0.0f, .current_valid = true, .contact_lost = true};
+        psup_output_t o;
+        psup_step(&sup, &in, &o);
+        if (o.latch == PSUP_LATCH_RISING) t2 = t;
+        TEST_ASSERT_TRUE(t2 < 0.0f || t > 60.0f);
+    }
+    TEST_ASSERT_TRUE(t2 > 60.0f && t2 < 100.0f);
+}
+/* The one wait runs on while the reading is under the target: 4 s over it, dn_s under it, then a stage that is on, contact lost all along. */
+static float r2_over_again(float dn_s)
+{
+    sup_new();
+    for (int k = -600; k < 1200; k++) {
+        const float t = 0.1f * (float)k, up = t - 4.0f - dn_s;
+        const float c = t < 0.0f || (t >= 4.0f && up < 0.0f) ? 190.0f : (up < 0.0f ? 215.0f : 215.0f + 0.9f * up);
+        const psup_input_t in = {.t_hat_c = c, .t_raw_c = c, .setpoint_c = 200.0f, .p_cmd_w = 0.0f, .bus_current_a = 0.0f, .current_valid = true, .contact_lost = true};
+        psup_output_t o;
+        psup_step(&sup, &in, &o);
+        if (o.latch == PSUP_LATCH_RISING) return up;
+    }
+    return 999.0f;
+}
+static void test_r2_2b_the_wait_runs_on_under_the_target(void)
+{
+    const float a = r2_over_again(3.0f), b = r2_over_again(12.0f), c = r2_over_again(20.0f);
+    printf("over again after 3, 12, 20 s under the target: latched %.1f, %.1f, %.1f s later\n", (double)a, (double)b, (double)c);
+    TEST_ASSERT_TRUE(a < 4.0f && b < a - 1.0f); /* 7 s waited of the 10; and all of them: none left */
+    TEST_ASSERT_EQUAL_FLOAT(b, c);
+}
+static void test_r2_2b_good_contact_earns_the_wait_again(void)
+{
+    sup_new();
+    TEST_ASSERT_EQUAL_FLOAT(-1.0f, r2_second_touch(40.0f));
+    sup_new();
+    TEST_ASSERT_TRUE(r2_second_touch(20.0f) > 0.0f);
+}
+
 static void test_r2_2b_hot_pan_placement_transient_does_not_latch(void)
 {
     sup_new();
@@ -1318,6 +1412,10 @@ void run_c1_units_tests(void)
     RUN_TEST(test_r2_2b_a_new_cook_forgets_lost_contact);
     RUN_TEST(test_r2_2b_a_slow_rise_latches_while_contact_is_lost);
     RUN_TEST(test_r2_2b_a_pan_put_back_under_a_lowered_setting);
+    RUN_TEST(test_r2_2b_flickering_contact_gets_one_wait);
+    RUN_TEST(test_r2_2b_a_slow_rise_after_the_wait_latches);
+    RUN_TEST(test_r2_2b_the_wait_runs_on_under_the_target);
+    RUN_TEST(test_r2_2b_good_contact_earns_the_wait_again);
     RUN_TEST(test_r2_2b_hot_pan_placement_transient_does_not_latch);
     RUN_TEST(test_rtd_convert_split_and_fault_flag);
     RUN_TEST(test_rtd_convert_cvd_points_within_half_an_lsb);

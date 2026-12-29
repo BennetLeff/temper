@@ -44,8 +44,10 @@
  *            rise like that one. If the reading passed the target within regain_s of lost contact, 2b looks at it otherwise. Over the
  *            target it waits until the reading has settled, at most regain_s; from there on any rise of rise_min_k above its lowest
  *            latches, however slow. In the wait a rise that does not die away latches. If it was over the target all along (the setting
- *            was lowered) and the jump comes only then, it gets the wait once more. So a stage that is on is found a few seconds
- *            later than without lost contact. 2a, R1 and the absolute limit do not wait.
+ *            was lowered) and the jump comes only then, it gets the wait once more. One loss of contact earns this one time: when
+ *            the contact flickers, and the reading passes the target again, the rule of the first sentence counts beside this one as soon
+ *            as regain_s are over since the first time. The next wait is earned by regood_s of contact in one piece.
+ *            So a stage that is on is found a few seconds later than without lost contact. 2a, R1 and the absolute limit do not wait.
  *            Without the sprung sensor's range (CONFIG_TEMPER_BENCH_SPRUNG_MAX_C) lost contact is not told here: 2b as before.
  *
  * Hardware protection is unchanged and independent: the runaway comparator
@@ -84,6 +86,7 @@ typedef struct {
     float rise_window_s;         /**< stage 2b rise window (whole seconds) */
     float rise_min_k;            /**< stage 2b minimum rise */
     float regain_s;              /**< 2b: a reading that comes back to the pan gets this long over the target to settle */
+    float regood_s;              /**< 2b: contact this long, and lost contact earns that wait anew: contact lost in the check's hold-off (10 s) is found within about 25 s */
 } psup_params_t;
 
 typedef enum {
@@ -123,6 +126,8 @@ typedef struct {
     float since_lost_s;          /**< since the contact was last known or thought to be gone */
     bool again;                  /**< a jump that came while it was over already has had its wait */
     bool regaining;              /**< it was, when the reading passed the target */
+    float waited_s;              /**< since this loss of contact's first wait began, 0: none */
+    bool fell;                   /**< the reading was under the target since: not over it all along */
 } psup_t;
 
 typedef struct {

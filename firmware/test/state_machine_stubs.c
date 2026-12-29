@@ -403,9 +403,13 @@ void display_update_countdown(uint16_t seconds) {
     (void)seconds;
 }
 
-void display_show_fault(fault_code_t code) {
-    (void)code;
+/* The panel's second line (ui_esp32.c) after a fault. */
+static char s_fault_line[32];
+const char *mock_sm_get_fault_line(void) { return s_fault_line; }
+void display_show_fault_name(const char *name) {
+    strncpy(s_fault_line, name, sizeof s_fault_line - 1);
 }
+void display_show_fault(fault_code_t code) { display_show_fault_name(state_machine_get_fault_string(code)); }
 
 /* Buzzer */
 void buzzer_beep(uint32_t duration_ms) {

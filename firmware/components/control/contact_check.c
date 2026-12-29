@@ -40,7 +40,7 @@ void cc_default_params(cc_params_t *p)
     p->retry_decay_only = true;
     p->probe_min_sigma = 3.0f;
     p->probe_end_s = 0.0f;
-    p->glass_k = p->glass_retry_k = p->glass_cold_k = p->glass_tau_s = p->food_s = p->again_k = p->cool_c = 0.0f; /* C1 only */
+    p->glass_k = p->glass_retry_k = p->glass_cold_k = p->glass_tau_s = p->food_s = p->again_k = p->cool_c = p->retry_cool_c = 0.0f; /* C1 only */
 }
 
 static uint32_t ticks(float s, float dt)
@@ -507,7 +507,7 @@ void cc_step(cc_t *c, float t_hat_c, float y_c, float p_applied_w, float a_k_per
     if (c->state == CC_LOST) {
         out->override = true;
         out->p_override_w = 0.0f;
-        if (k - c->state_tick >= c->retry_ticks) {
+        if (k - c->state_tick >= (p->retry_cool_c > 0.0f && y_c < p->retry_cool_c ? c->retry_ticks / 2u : c->retry_ticks)) {
             c->state = CC_RETRY;
             c->shape = 1u;
             c->state_tick = k;

@@ -63,6 +63,7 @@ typedef struct {
     float setpoint_c;
     float power_applied_w;          /**< input power over the last period */
     pg_power_source_t power_source; /**< measured or estimated            */
+    bool sensor_unproven;    /**< on the way up: a slow sensor is far behind and shows a gain too low, and the power would be too high */
 } ptl_input_t;
 
 typedef struct {

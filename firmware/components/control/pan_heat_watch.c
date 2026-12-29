@@ -86,15 +86,24 @@ static void second(pan_heat_watch_t *w, bool may_dip)
         if (p > 50.0f) return; /* the power is still going off */
         w->dip_s++;
         w->dip_total_s++;
-        const float off_line = y - (w->line_c + w->line_rate * (float)(w->dip_s + 1u));
-        w->bent = fabsf(off_line) >= fmaxf(PHW_BEND_K, 0.04f * (float)w->dip_s) ? (uint8_t)(w->bent + 1u) : 0u;
+        /* Bent away from its last 10 s, and from the last 6 s alone: a reading that stopped a moment before has a crooked line, and leaves
+         * it by standing still. */
+        const float off_long = y - (w->line_c + w->line_rate * (float)(w->dip_s + 1u)), off_short = y - (w->short_c + w->short_rate * (float)(w->dip_s + 1u));
+        const float enough = fmaxf(PHW_BEND_K, 0.04f * (float)w->dip_s);
+        w->bent_long = fabsf(off_long) >= enough ? (uint8_t)(w->bent_long + 1u) : 0u;
+        w->bent = w->bent_long > 0u && off_long * off_short > 0.0f && fabsf(off_short) >= enough ? (uint8_t)(w->bent + 1u) : 0u;
+        w->unsure |= w->bent_long >= 2u;
         if (w->bent >= 2u) proven(w);
         else if (w->dip_s >= PHW_DIP_S) {
             /* The unheated middle of a steel or iron pan of boiling water stays at 100 C, power or not. The bead then has to say
              * that no pan is hot. */
             const float most = bead_allows(w);
             if (w->line_c > 130.0f || most > fmaxf(w->line_c + 60.0f, 180.0f)) {
-                w->state = PHW_STUCK;
+                w->state = w->unsure ? PHW_RUN : PHW_STUCK;
+                if (!w->unsure) return;
+                /* No proof and no fault: heat for a moment, and test again. */
+                pan_heat_watch_doubt(w);
+                pan_heat_watch_no_contact(w);
                 return;
             }
             proven(w);
@@ -128,9 +137,11 @@ static void second(pan_heat_watch_t *w, bool may_dip)
 
     if (w->could_be_c >= fmaxf(PHW_LIMIT_C, y + PHW_ROOM_K) && may_dip && !w->back && mean(w->p, 3u) >= 200.0f) {
         w->state = PHW_DIP;
-        w->dip_s = w->bent = 0u;
+        w->dip_s = w->bent = w->bent_long = 0u;
+        w->unsure = false;
         w->dips++;
         w->line_rate = rate(w->y, 10u, &w->line_c);
+        w->short_rate = rate(w->y, PHW_SHORT_S, &w->short_c);
         w->gain = up >= 0.02f ? up / p10 : 0.0f; /* used only if the dip proves it */
         w->steady_w = w->extra_j = 0.0f;
         if (fabsf(up) < 0.05f && (bead_ok || cold_bead)) {

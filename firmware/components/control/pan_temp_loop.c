@@ -124,8 +124,10 @@ void ptl_step(ptl_t *l, const ptl_input_t *in, ptl_output_t *out)
         l->later_phase_open = false;
     }
     pg_update(&l->pg, t_hat, in->power_applied_w, in->power_source, gate);
-    const float a = p->identify_gain ? pg_gain(&l->pg) : p->fixed_gain_k_per_j;
+    float a = p->identify_gain ? pg_gain(&l->pg) : p->fixed_gain_k_per_j;
+    if (in->sensor_unproven) a = fmaxf(a, p->pg.a0_k_per_j);
 
+    if (in->power_applied_w < l->last_p_cmd - 0.02f * l->pid_p_max_cfg_w) prp_not_all_power(&l->pid);
     float p_cmd = prp_step(&l->pid, sp, t_hat, a);
     out->p_pid_w = p_cmd;
 

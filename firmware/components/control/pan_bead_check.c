@@ -11,6 +11,28 @@ void pan_bead_check_init(pan_bead_check_t *b) { memset(b, 0, sizeof *b); }
 
 static void follow(float *v, float x, float tau_s) { *v += 0.1f / tau_s * (x - *v); }
 
+/* The setting was raised after the doubt. The power that held the pan before, grown with the setting, may not get it there: a thin pan loses more
+ * than that when hotter. So it stood under its new setting for good. While the bead agrees with the reading, and the pan stands still at the
+ * limit, that power is what holds it as hot as it is now: go on from there. Slowly, for the bead is late; back to the old limit in a new doubt. */
+static float raised_since(pan_bead_check_t *b, float set_c, float most)
+{
+    if (!b->gentle) b->doubt_set = 0.0f;
+    else if (b->doubt_set <= 0.0f) b->doubt_set = set_c;
+    if (!b->gentle || b->rise > PBC_FREE_K || set_c <= b->doubt_set + PBC_SET_K) {
+        b->lift = 0.0f;
+        b->stands = 0u;
+        return most;
+    }
+    most = fmaxf(most, fminf(b->lift, 1.0f));
+    const bool stands = b->rise <= 0.0f && b->y < set_c - 3.0f && fabsf(b->y - b->y_late) < PBC_STANDS_K && b->part > 0.8f * most;
+    b->stands = stands ? b->stands + 1u : 0u;
+    if (b->stands >= PBC_STANDS_S * 10u) {
+        b->stands = 0u;
+        b->lift = PBC_GENTLE * b->part * (set_c - 25.0f) / fmaxf(b->y - 25.0f, 50.0f);
+    }
+    return fmaxf(most, fminf(b->lift, 1.0f));
+}
+
 float pan_bead_check_step(pan_bead_check_t *b, float set_c, float pan_c, bool rim_valid, float rim_c, float power_part)
 {
     b->rise = 0.0f;
@@ -71,7 +93,7 @@ float pan_bead_check_step(pan_bead_check_t *b, float set_c, float pan_c, bool ri
      * would take the pan far over before the reading shows it. */
     /* What holds a pan grows with how far it is over the room. Never eased with time: a poor contact learned as good would then heat on. */
     const float hotter = fmaxf(1.0f, (set_c - 25.0f) / fmaxf(b->set_c - 25.0f, 50.0f));
-    const float most = b->gentle ? fminf(1.0f, fmaxf(PBC_GENTLE * b->ref_part, 0.1f) * hotter) : 1.0f;
+    float most = b->gentle ? fminf(1.0f, fmaxf(PBC_GENTLE * b->ref_part, 0.1f) * hotter) : 1.0f;
     b->allow = most;
     if (!b->learned) return most;
     /* The bead is late: after a probe has cooled the pan it still stands where the hotter pan had it. */
@@ -82,7 +104,8 @@ float pan_bead_check_step(pan_bead_check_t *b, float set_c, float pan_c, bool ri
         b->ask_in = PBC_ASK_S * 10u;
     }
     if (b->rise > PBC_FREE_K) b->gentle = true;
-    else if (b->rise <= 0.0f && b->steady >= PBC_STEADY_S * 10u && b->y > set_c - 3.0f) b->gentle = false;
+    most = raised_since(b, set_c, most);
+    if (b->rise <= 0.0f && b->steady >= PBC_STEADY_S * 10u && b->y > set_c - 3.0f) b->gentle = false;
     b->allow = fmaxf(0.0f, fminf(most, 1.0f - (b->rise - PBC_FREE_K) / PBC_BAND_K));
     return b->allow;
 }

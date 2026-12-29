@@ -692,15 +692,16 @@ void display_update_countdown(uint16_t seconds)
     portEXIT_CRITICAL(&s_mux);
 }
 
-void display_show_fault(fault_code_t code)
+void display_show_fault_name(const char *name)
 {
-    const char *name = state_machine_get_fault_string(code);
     portENTER_CRITICAL(&s_mux);
     set_line(s_ui.line1, sizeof s_ui.line1, "FAULT");
     set_line(s_ui.line2, sizeof s_ui.line2, name);
     s_ui.dirty = true;
     portEXIT_CRITICAL(&s_mux);
 }
+
+void display_show_fault(fault_code_t code) { display_show_fault_name(state_machine_get_fault_string(code)); }
 
 void buzzer_beep(uint32_t duration_ms)
 {

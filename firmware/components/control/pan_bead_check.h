@@ -12,7 +12,8 @@
  * 30 s means the contact is gone: power off, "must touch", and the usual retries (contact_check.h, cc_report_lost).
  * Blind in the first 30 s of a hold, under about 92 C (bead unreadable), and to contact that was already partly bad then. A pan that is
  * slid so that it sits closer to the glass looks the same, and is then held a few kelvin low.
- * After a doubt the limit grows with the setting if it is raised, as holding power does, and with nothing else. While the bead is too cold to read it is
+ * After a doubt the limit grows with the setting if it is raised, as holding power does. If the pan then stands still under the setting, and the bead
+ * agrees with the reading, it goes on from the power that holds it there (raised_since()). While the bead is too cold to read it is
  * PBC_BLIND times the holding power, at least 35 %.
  * Not covered: a bead that comes loose or drifts down in a cook hides fading contact (it needs a plausibility check of its own); one
  * that drifts up by 5 K an hour, or reads 15 K high, takes power from good cooks and may say "must touch"; contact that is gone within one to three
@@ -44,6 +45,8 @@
 #define PBC_GENTLE     1.2f   /* for as long after that no more than this times the power that held the pan */
 #define PBC_BLIND      2.5f   /* the same while the bead cannot be read, */
 #define PBC_BLIND_LEAST 0.35f /* but no less than this share of full power */
+#define PBC_STANDS_K   5.0f   /* slower than 0.05 K/s, with nearly all the power it may have, */
+#define PBC_STANDS_S   120u   /* for this long: the pan gets no hotter at this limit */
 #define PBC_NEW_PAN_K  30.0f  /* a reading this far down: food, or another pan. Learn again */
 
 typedef struct {
@@ -59,6 +62,9 @@ typedef struct {
     bool doubt;               /* for one step: is the reading stuck? */
     uint32_t ask_in;
     bool gentle;              /* in doubt since; until the hold is steady at the setting again */
+    float doubt_set;          /* the setting when the doubt began, 0: none */
+    float lift;               /* raised since, and the old limit does not get it there: this one, as a share of full power */
+    uint32_t stands;          /* steps */
     float allow;              /* what the last step returned */
     float rise;               /* unexplained rise of the bead, K */
 } pan_bead_check_t;
