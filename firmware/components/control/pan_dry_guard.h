@@ -62,6 +62,7 @@
 #define PDG_WAIT_KG   0.6f
 #define PDG_COOL_J_K  1350.0f /* the heat of 1 K in PDG_LOAD_KG of water and a thin pan */
 #define PDG_LOW_S     660.0f  /* power kept at PDG_LOOK_W or less for this long: the display says so. A big pot may take 600 s to be known as a load */
+#define PDG_MEAN_S     15.0f
 #define PDG_LIFT_S    2.0f    /* asked for and no power drawn for this long in a wait ends the cook: the pan may be another. Under 2 PDG_NONE_W asked for: it starts over with what is left */
 #define PDG_NONE_W    50.0f   /* less is no power drawn, when at least twice this was asked for: into 1.4 ohm the stage gives 73 W at least */
 #define PDG_NEAR_C    84.0f   /* it waits when the pan can be this hot by the reading alone; */
@@ -131,7 +132,9 @@ typedef struct {
     uint8_t off_s, look_s;
     float rest_s;                     /* without power */
     float most_w;                     /* what it allows now */
+    float mean_w;                     /* what was asked for, over some slow bursts (slow_burst.h); for low_s */
     float low_s;                      /* how long it was this guard that kept the power low; for the display only */
+    float want_w;                     /* what the loop wanted last, where that is more than was asked for (slow_burst.h); for the display only */
     bool loaded;
     bool again;                       /* it started over within the cook */
     bool cooled;                      /* the reading was under PDG_COOL_C since the last START */

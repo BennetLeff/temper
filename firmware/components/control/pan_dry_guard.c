@@ -196,6 +196,7 @@ void pan_dry_guard_begin(pan_dry_guard_t *g, float pan_c)
     if (g->y[10] < PDG_COOL_C) g->feels = false; /* else it felt this pan, or this heat, a moment ago */
     g->most_w = 0.0f;
     g->low_s = 0.0f;
+    g->mean_w = 1800.0f;
     g->restarts = 0u;
 }
 
@@ -526,8 +527,9 @@ float pan_dry_guard_step(pan_dry_guard_t *g, float s, float pan_c, bool rim_vali
     if (g->again && g->left_j <= 0.0f) most = fminf(most, PDG_LOOK_W);
     if (g->dead || most < 180.0f) most = 0.0f; /* the stage's least is about 175 W */
     if (most > g->most_w) most = fminf(most, fmaxf(g->most_w, PDG_LOOK_W) + PDG_UP_W_S * s);
-    /* none allowed, or all it allowed was asked for, and that is little. A short burst does not start the count again */
-    const bool low = most <= PDG_LOOK_W && (most <= 0.0f || asked_w >= 0.9f * fminf(most, g->most_w));
+    /* little heat goes in, and that is all it allowed, or it allows none: what was asked for, over some slow bursts. A short burst does not start the count again */
+    g->mean_w += (asked_w - g->mean_w) * fminf(s / PDG_MEAN_S, 1.0f);
+    const bool low = g->mean_w <= PDG_LOOK_W + 1.0f && (most <= 0.0f || fmaxf(asked_w, g->want_w) >= 0.9f * fminf(most, g->most_w));
     g->low_s = low ? fminf(g->low_s + s, PDG_LOW_S + 120.0f) : fmaxf(0.0f, g->low_s - 2.0f * s);
     g->most_w = most;
     return g->most_w;

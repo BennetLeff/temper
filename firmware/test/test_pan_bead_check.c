@@ -466,6 +466,23 @@ static void test_a_reading_that_stops_just_before_the_test_is_found(void)
     }
 }
 
+/* The slow bursts keep out of its line: it says so before each test, and not without one coming. */
+static void test_it_says_when_a_test_is_near(void)
+{
+    pan_heat_watch_t w;
+    pan_heat_watch_init(&w);
+    TEST_ASSERT_FALSE(pan_heat_watch_soon(&w));
+    int soon = -1, test = -1;
+    for (int i = 0; i < 6000 && test < 0; i++) {
+        pan_heat_watch_step(&w, true, 230.0f, true, 150.0f, 1750.0f, true);
+        if (w.state == PHW_DIP) test = i;
+        else if (pan_heat_watch_soon(&w) && soon < 0) soon = i;
+        if (i < 20) TEST_ASSERT_FALSE(pan_heat_watch_soon(&w));
+    }
+    TEST_ASSERT_TRUE(test > 0 && soon > 0 && test - soon >= 50); /* 5 s at full power */
+    TEST_ASSERT_FALSE(pan_heat_watch_soon(&w));
+}
+
 int main(void)
 {
     UnityBegin("test_pan_bead_check.c");
@@ -497,6 +514,7 @@ int main(void)
     RUN_TEST(test_a_report_just_after_cold_food_is_ignored_for_good);
     RUN_TEST(test_a_cool_pan_is_tried_twice_as_soon);
     RUN_TEST(test_a_doubt_does_not_disturb_a_running_test);
+    RUN_TEST(test_it_says_when_a_test_is_near);
     RUN_TEST(test_after_lost_contact_heat_first_then_the_test);
     RUN_TEST(test_a_reading_that_stops_just_before_the_test_is_found);
     RUN_TEST(test_a_reading_that_turned_before_the_test_is_no_fault);

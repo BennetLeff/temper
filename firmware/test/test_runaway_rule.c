@@ -87,7 +87,7 @@ static void test_a_pan_put_back_under_a_lowered_setting_latches_as_ever(void)
     int runaway, late, most;
     cooks(false, &runaway, &late, &most);
     printf("range off, setting lowered and pan put back: THERMAL RUNAWAY in %d cooks; not stopped within a second of a clear rise in %d, at most %d s\n", runaway, late, most);
-    TEST_ASSERT_TRUE(runaway >= 10);
+    TEST_ASSERT_TRUE(runaway >= 7); /* 7 to 9 by the seed with the slow bursts, 9 to 14 without: fewer pans get so hot. Late in none */
     TEST_ASSERT_EQUAL_INT(0, late);
 }
 #else

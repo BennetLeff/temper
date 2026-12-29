@@ -51,6 +51,9 @@ typedef struct {
 void pan_heat_watch_init(pan_heat_watch_t *w);
 /** Something else says the pan is hotter than the reading (pan_bead_check.h): test the reading as soon as may be. */
 void pan_heat_watch_doubt(pan_heat_watch_t *w);
+/** A test is due within seconds: its line is being measured now, so the heat must not go on and off for other reasons (slow_burst.h). */
+#define PHW_SOON_K 20.0f
+bool pan_heat_watch_soon(const pan_heat_watch_t *w);
 /** The sensor does not touch the pan, as far as is known (contact_check.h). Call in each step while it is so. */
 void pan_heat_watch_no_contact(pan_heat_watch_t *w);
 /** One 0.1 s step. power_w: what the last period drew. may_dip: no other test is running.

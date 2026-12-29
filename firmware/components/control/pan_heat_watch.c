@@ -70,6 +70,11 @@ void pan_heat_watch_doubt(pan_heat_watch_t *w)
     w->could_be_c = 999.0f;
 }
 
+bool pan_heat_watch_soon(const pan_heat_watch_t *w)
+{
+    return w->state == PHW_RUN && w->blocks > 0u && w->could_be_c >= fmaxf(PHW_LIMIT_C, w->y[PHW_BLOCKS - 1u] + PHW_ROOM_K) - PHW_SOON_K;
+}
+
 void pan_heat_watch_no_contact(pan_heat_watch_t *w)
 {
     w->back = true;

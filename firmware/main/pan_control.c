@@ -17,6 +17,7 @@
 #include "pan_supervisor.h"
 #include "pan_temp_loop.h"
 #include "rim_ntc.h"
+#include "slow_burst.h"
 #include "rtd_service.h"
 #include "state_machine.h"
 #include "state_handlers.h"
@@ -39,6 +40,8 @@ static bool s_hold_off;
 void pan_control_hold_off(bool off) { s_hold_off = off; }
 #endif
 
+#define SOFT_ZERO_K 2.0f /* this near its setting the loop's 0 may wait a few seconds at the least power (slow_burst.h) */
+
 extern uint32_t get_time_ms(void);
 extern void power_set_level(uint8_t level);
 /* The heatsink NTC driver's reading (main/board_peripherals.c on the target,
@@ -53,6 +56,7 @@ static bool s_running;
 static uint32_t s_last_ms;
 static uint32_t s_last_seq;
 static float s_p_applied_w;
+static slow_burst_t s_burst;        /* less than the stage can give steadily */
 static float s_t_hat = NAN;
 static rim_ntc_t s_rim;
 static rim_ntc_reading_t s_rim_rd;
@@ -389,6 +393,7 @@ void pan_control_begin(void)
     s_last_ms = get_time_ms();
     s_last_seq = latest(&smp) ? smp.seq : 0u;
     s_p_applied_w = 0.0f;
+    slow_burst_init(&s_burst);
     s_t_hat = t0;
 #if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
     pan_heat_watch_init(&s_watch);
@@ -530,6 +535,7 @@ pan_control_status_t pan_control_step(float setpoint_c, uint8_t intensity_level)
     p_lim = fminf(p_lim, fmaxf(dry_w, 0.01f * PAN_CONTROL_P_MAX_W)); /* 1 %, as above */
 #endif
     ptl_set_power_limit(&s_loop, p_lim);
+    float most_w = cap_pct == 0u ? 0.0f : p_lim; /* 0: no heat now */
     const float i_bus = stage_ok ? stage.p_inv_w / PAN_CONTROL_I_REF_V : NAN;
     /* Rim NTC: one driver period; the open rule uses the last estimate. */
     rim_ntc_step(&s_rim, rim_ntc_board_hal(), s_t_hat, &s_rim_rd);
@@ -603,17 +609,30 @@ pan_control_status_t pan_control_step(float setpoint_c, uint8_t intensity_level)
     if (out.cc_state == CC_LOST || out.cc_state == CC_RETRY) pan_heat_watch_no_contact(&s_watch);
     if (pan_heat_watch_step(&s_watch, in.fresh, in.t_pt100_c, s_rim_rd.state == RIM_NTC_VALID, s_rim_rd.t_c, drawn_w,
                             out.cc_state == CC_NORMAL && !csc_pulse_active(&s_csc))) {
-        p_cmd = 0.0f;
+        p_cmd = most_w = 0.0f;
     }
     p_cmd = fminf(p_cmd, proof_w);
+    most_w = fminf(most_w, proof_w);
 #endif
 #if COOK_DRY_GUARD
     p_cmd = fminf(p_cmd, dry_w);
+    most_w = fminf(most_w, dry_w);
 #endif
 #if CONFIG_TEMPER_BENCH_PREHEAT_BY_PROGRESS
-    if (s_hold_off) p_cmd = 0.0f;
+    if (s_hold_off) p_cmd = most_w = 0.0f;
 #endif
-    const psup_input_t si = {
+    /* The contact check's own 0 is a measurement, and over the setting there is nothing to pay back: these are obeyed at once too. */
+    if (p_cmd <= 0.0f && (out.cc_state != CC_NORMAL || !(out.t_hat_c < setpoint_c + SOFT_ZERO_K))) most_w = 0.0f;
+#if COOK_DRY_GUARD
+    s_dry.want_w = p_cmd;
+#endif
+    bool check = out.cc_state != CC_NORMAL || csc_pulse_active(&s_csc); /* a check times its own heat */
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+    check = check || pan_heat_watch_soon(&s_watch) || (s_proof.state == PROOF_CHECKING && setpoint_c > COOK_FLAT_TARGET_C); /* 10 min at most: its statistics are made on this */
+#endif
+    if (check) slow_burst_follow(&s_burst, p_cmd);
+    else p_cmd = slow_burst_step(&s_burst, 0.001f * PAN_CONTROL_PERIOD_MS, p_cmd, most_w, stage_ok ? stage.p_inv_w : NAN);
+    const psup_input_t si = { /* it judges what the stage was really asked for */
         .t_hat_c = out.t_hat_c,
         .t_raw_c = in.t_pt100_c,
         .setpoint_c = setpoint_c,
@@ -641,6 +660,7 @@ pan_control_status_t pan_control_step(float setpoint_c, uint8_t intensity_level)
     pct = pct < 0 ? 0 : (pct > 100 ? 100 : pct);
     pct = state_handlers_apply_thermal_caps((uint8_t)pct, in.t_pt100_c);
     power_set_level((uint8_t)pct);
+    if (pct == 0) slow_burst_cut(&s_burst); /* whoever took the power away */
     s_p_applied_w = (float)pct / 100.0f * PAN_CONTROL_P_MAX_W;
 
     if (so.latch != PSUP_OK) {

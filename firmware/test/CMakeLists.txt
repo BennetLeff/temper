@@ -833,6 +833,7 @@ set(PAN_TEMP_LOOP_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/contact_check.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/pan_sensor_guard.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/pan_temp_loop.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/slow_burst.c
 )
 set(C1_CHECK_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/pan_supervisor.c
@@ -1087,3 +1088,19 @@ foreach(t cook_menu probe_loop)
     target_link_libraries(test_${t}_only m)
     add_test(NAME ${t}_tests COMMAND test_${t}_only)
 endforeach()
+
+# How often the stage starts at little heat, on both pan models, with the flags of their own tests
+foreach(rig dry_pan sprung_cooker)
+  get_target_property(low_src test_${rig}_only SOURCES)
+  list(REMOVE_ITEM low_src test_${rig}.c)
+  get_target_property(low_def test_${rig}_only COMPILE_DEFINITIONS)
+  get_target_property(low_inc test_${rig}_only INCLUDE_DIRECTORIES)
+  add_executable(test_low_heat_${rig} ${low_src} test_low_heat.c)
+  target_compile_definitions(test_low_heat_${rig} PRIVATE ${low_def})
+  target_compile_options(test_low_heat_${rig} PRIVATE -O2 -ffp-contract=off)
+  target_include_directories(test_low_heat_${rig} PRIVATE ${low_inc})
+  target_link_libraries(test_low_heat_${rig} m)
+  add_dependencies(test_low_heat_${rig} gen_config gen_fault_list gen_transition_table)
+  add_test(NAME low_heat_${rig}_tests COMMAND test_low_heat_${rig})
+endforeach()
+target_compile_definitions(test_low_heat_sprung_cooker PRIVATE SPRUNG=1)

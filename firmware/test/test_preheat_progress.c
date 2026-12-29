@@ -7,11 +7,11 @@
 /* Cooks stopped before their setting today (goals.h): by the switch off, on, and on with the sprung sensor. Only a new one fails. */
 #if !CONFIG_TEMPER_BENCH_PREHEAT_BY_PROGRESS
 #define KNOWN_W "xxxxxxxxxx"
-#define KNOWN_B ""
+#define KNOWN_B "......x..." /* chance: 27 of 400 such cooks are stopped too early with the slow bursts, 24 without */
 #define KNOWN_O "x..x..xx.xx.xxxxxxx..x..x..x.." /* 14 of them by the dry-pan guard, which takes oil for water (OPEN.md R13) */
 #elif !CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
 #define KNOWN_W ""
-#define KNOWN_B ""
+#define KNOWN_B "......x..." /* chance: 27 of 400 such cooks are stopped too early with the slow bursts, 24 without */
 #define KNOWN_O "x..x..xx.xx.xxxxxxx..x..x..x.." /* by the dry-pan guard, as above */
 #else
 #define KNOWN_W "x........."

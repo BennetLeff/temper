@@ -54,6 +54,7 @@ idf_component_register(
         "../components/control/pan_temp_loop.c"
         "../components/control/plant_gain.c"
         "../components/control/preheat_progress.c"
+        "../components/control/slow_burst.c"
         "../components/control/thermal_mass.c"
         "../components/control/zvs_monitor.c"
         "../components/safety/safety.c"
