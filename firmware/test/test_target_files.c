@@ -137,6 +137,7 @@ void state_machine_control_complete(bool m, bool r) { (void)m; (void)r; }
 void power_service_bootstrap(void) {}
 void power_service_tick(void) {}
 bool power_service_tripped(void) { return false; }
+bool power_service_rest(bool on) { (void)on; return true; }
 bool test_pwm_generation(void) { return true; }
 n21_init_t n21_hw_start(bool (*p)(void)) { (void)p; return N21_INIT_BIND; }
 n21_arm_t n21_arm_state(n21_binding_t *b) { (void)b; return N21_ARM_ARMED; }

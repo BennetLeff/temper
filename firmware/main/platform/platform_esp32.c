@@ -218,10 +218,33 @@ bool power_pan_refused(void)
 #endif
 }
 
+const char *power_refusal_word(void)
+{
+#if CONFIG_TEMPER_POWER_HW_BINDING
+    n21_binding_t *b = n21_hw_binding();
+    if (b == NULL) return NULL;
+    n21_telemetry_t t;
+    n21_telemetry(b, &t);
+    return t.pan_refusal == N21_PAN_K1_OPEN ? N21_K1_AGAIN_WORDS : NULL;
+#else
+    return NULL;
+#endif
+}
+
 bool power_stage_tripped(void)
 {
 #if CONFIG_TEMPER_POWER_HW_BINDING
     return power_service_tripped();
+#else
+    return false;
+#endif
+}
+
+bool power_stage_rest(bool on) { return power_service_rest(on); }
+bool power_stage_armed(void)
+{
+#if CONFIG_TEMPER_POWER_HW_BINDING
+    return n21_arm_state(n21_hw_binding()) == N21_ARM_ARMED;
 #else
     return false;
 #endif
@@ -243,6 +266,15 @@ bool power_stage_stuck(void)
     n21_telemetry_t t;
     n21_telemetry(b, &t);
     return t.fault == N21_FAULT_STUCK_ON;
+}
+
+bool power_stage_alarm(void)
+{
+    n21_binding_t *b = n21_hw_binding();
+    if (b == NULL) return false;
+    n21_telemetry_t t;
+    n21_telemetry(b, &t);
+    return t.still_on || n21_fault_is_alarm(t.fault);
 }
 
 static const char *s_24v_word;

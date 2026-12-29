@@ -55,6 +55,14 @@ for s in ("TEMPER_POWER_NO_OFF_CHECK", "TEMPER_LINE_PAUSE"):
     refused(B.finished, "cook", text, got + [f"CONFIG_{s}=y"])
     B.finished("cook", text, got + [f"# CONFIG_{s} is not set"])
     B.finished("bench", text, got + [f"CONFIG_{s}=y"])
+# the other direction for the trip test: a bench image, and no other image holds it
+q3 = B.settings("bench-q3", B.load())
+assert set(q3) - set(bench) == {"TEMPER_BENCH_FIRST_PULSE_Q3=y"} and not set(bench) - set(q3) and "TEMPER_POWER_MODE_BENCH=y" in q3
+refused(B.settings, "bench-q3", {})
+assert "config TEMPER_BENCH_FIRST_PULSE_Q3\n" in kconfig and not any("FIRST_PULSE" in s for s in bench + cook)
+for image in ("inhibited", "bench", "cook"):
+    refused(B.finished, image, text, got + ["CONFIG_TEMPER_BENCH_FIRST_PULSE_Q3=y"])
+B.finished("bench-q3", text, got + ["CONFIG_TEMPER_BENCH_FIRST_PULSE_Q3=y"])
 # s59: the wall sensor is always on; the coil limit starts at 17.5 A and rises only with a new release
 assert "TEMPER_POWER_WALL_SENSOR=y" in cook and "TEMPER_POWER_WALL_SENSOR=y" in B.settings("inhibited", {})
 assert "TEMPER_POWER_TANK_CEILING_DA=175" in cook and "TEMPER_POWER_WALL_TRIM_PPM=0" in cook

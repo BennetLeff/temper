@@ -182,6 +182,8 @@ bool pan_control_rim_limit_latched(void);
 void pan_control_soak_note(uint32_t now_ms);
 /** Power-up / state_machine_init(): the coil counts as just active (no soak). */
 void pan_control_soak_restart(void);
+/* At START, before any power: the coil-off token is erased, with the power stage at rest for it. */
+void pan_control_soak_spend(void);
 /** The cold-soak result of the last heating session's first period
  *  (verdict PCS_NONE before one ran). Read-only diagnostics. */
 /** The coil-off token store's state (D-SOAKNV diagnostics and tests). */

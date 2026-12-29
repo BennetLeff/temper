@@ -22,8 +22,14 @@ bool power_stage_tripped(void);
 bool power_stage_still_on(void);
 /* The stuck-on fault itself is latched: it outranks BUS_FAULT, which follows when K2 takes the 24 V away. */
 bool power_stage_stuck(void);
+/* That, relay K2 welded, or a power stage once found stuck and not repaired: heard in the setup image too (n21_fault_is_alarm). */
+bool power_stage_alarm(void);
 /* K2 and the stored verdict, once per control tick after power_service_tick(). */
 void power_relay_tick(void);
+/* Every write to flash goes with nothing armed: rest(true), write, rest(false) (power_service.h). false: do not write. */
+bool power_stage_rest(bool on);
+/* The bridge has its line record: a hole in its readings, such as a write to flash makes, would lock it. */
+bool power_stage_armed(void);
 /* One reset request, for a deliberate operator press only. Never starts heating. */
 bool power_arm_request(void);
 #endif

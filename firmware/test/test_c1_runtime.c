@@ -207,15 +207,20 @@ static void test_invalid_stage_power_while_heating_latches_current_sense(void)
 
 /* The binding holds the request refused (no pan, or lifted): power 0, COOLDOWN, the user starts
  * again (UL 858 47.8), and not a current-sense fault although the stage draws nothing. */
-static void refused_in(system_state_t st)
+extern void mock_sm_set_refusal_word(const char *w);
+extern const char *mock_sm_get_last_display_message(void);
+static void refused_in(system_state_t st, const char *word)
 {
     start(st, 200.0f, 10u, 100.0f);
     s_hold_t = 100.0f;
     TEST_ASSERT_TRUE(heat_until_power(20u));
     s_i_force = 0.0f;
     mock_sm_set_pan_refused(true);
+    mock_sm_set_refusal_word(word);
     run_ms(200u, hold, &s_clock);
     TEST_ASSERT_EQUAL_UINT32(0u, mock_sm_get_power_level());
+    TEST_ASSERT_EQUAL_STRING(word ? word : "PAN REMOVED", mock_sm_get_last_display_message());
+    mock_sm_set_refusal_word(NULL);
     mock_sm_set_pan_refused(false);         /* the pan is back: it must not resume on its own */
     for (int k = 0; k < 1000; k++) {
         run_ms(10u, hold, &s_clock);
@@ -224,8 +229,8 @@ static void refused_in(system_state_t st)
     TEST_ASSERT_TRUE(state_machine_get_state() == STATE_COOLDOWN || state_machine_get_state() == STATE_IDLE);
     TEST_ASSERT_EQUAL_INT(FAULT_NONE, state_machine_get_fault());
 }
-static void test_pan_refusal_while_heating_stops_without_a_fault(void) { refused_in(STATE_HEATING); }
-static void test_pan_refusal_in_preheat_stops_without_a_fault(void) { refused_in(STATE_PREHEAT); }
+static void test_pan_refusal_while_heating_stops_without_a_fault(void) { refused_in(STATE_HEATING, NULL); refused_in(STATE_HEATING, "RELAY K1? START AGAIN"); }
+static void test_pan_refusal_in_preheat_stops_without_a_fault(void) { refused_in(STATE_PREHEAT, NULL); refused_in(STATE_PREHEAT, "RELAY K1? START AGAIN"); }
 
 /* Every command still passes the 250 C cap and the coil / blower derate. */
 static void test_thermal_cap_limits_the_loop(void)

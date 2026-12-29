@@ -55,6 +55,9 @@ bool pss_revoke(pss_t *s, const pss_hal_t *hal)
     if (!s->token_present) {
         return true;
     }
+    if (s->disabled) {
+        return false; /* it failed once: not again, least of all with power flowing */
+    }
     if (!hal_ok(hal) || !hal->clear(hal->ctx)) {
         s->failures++;
         s->disabled = true;
@@ -72,16 +75,20 @@ bool pss_revoke(pss_t *s, const pss_hal_t *hal)
     return true;
 }
 
-void pss_note(pss_t *s, const pss_hal_t *hal, bool coil_active, float off_s)
+void pss_note(pss_t *s, const pss_hal_t *hal, bool coil_active, bool armed, float off_s)
 {
     if (s == NULL) {
         return;
     }
     if (coil_active) {
-        (void)pss_revoke(s, hal);
+        if (armed) {
+            s->written_this_off = false;
+        } else {
+            (void)pss_revoke(s, hal);
+        }
         return;
     }
-    if (s->disabled || s->written_this_off || s->token_present || !(off_s >= (float)PSS_TOKEN_OFF_S) ||
+    if (armed || s->disabled || s->written_this_off || s->token_present || !(off_s >= (float)PSS_TOKEN_OFF_S) ||
         !hal_ok(hal)) {
         return;
     }

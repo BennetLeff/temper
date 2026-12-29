@@ -31,6 +31,7 @@
 #include "food_rtd.h"
 #include "knob.h"
 #include "platform/platform_esp32.h"
+#include "power_arm.h"
 #include "rtd_cal.h"
 #include "rtd_service.h"
 #include "state_machine.h"
@@ -652,6 +653,7 @@ bool diag_console_line(const char *line, bool overflow)
     case DIAG_CMD_FOOD_ICE:
     case DIAG_CMD_FOOD_CLEAR:
         if ((g = gate_now(&run_en_low, &st)) != DIAG_GATE_OK) refused("food", g);
+        else if (power_stage_armed()) ESP_LOGW(TAG, "food: REFUSED: it is written to flash. Switch off and on, and do it before START or BACK");
         else platform_ui_food_ice(k == DIAG_CMD_FOOD_ICE); /* the UI task answers */
         break;
     case DIAG_CMD_BLOWER: set_override(&s_blower, &c, "blower"); break;

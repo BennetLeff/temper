@@ -293,6 +293,63 @@ static void test_a_cook_left_alone_ends(void)
     }
 }
 
+/* A write to flash can hold both cores for 45 ms, and an armed stage takes that for a fault (OPEN.md R19): it goes down first. */
+extern void mock_sm_set_armed(bool a);
+extern unsigned mock_sm_armed_writes(void);
+extern bool mock_sm_rest_with_power(void);
+extern bool power_stage_armed(void);
+extern void mock_soak_nvs_put(uint32_t v);
+extern bool mock_soak_nvs_get(uint32_t *v);
+extern uint32_t mock_soak_nvs_saves(void);
+static void test_nothing_is_written_with_the_stage_armed(void)
+{
+    const uint32_t s0 = mock_soak_nvs_saves();
+    mock_soak_nvs_put(900u); /* off for 15 minutes before this start */
+    set_timer(3, COOK_END_KEEP_WARM);
+    mock_sm_set_armed(true);
+    unsigned w = mock_sm_flash_writes;
+    start_and_reach();
+    TEST_ASSERT_FALSE(mock_soak_nvs_get(NULL)); /* spent at START, before any power */
+    ticks(60 * 100);
+    press(BUTTON_STOP);
+    ticks(20 * 60 * 100); /* 20 minutes in the empty kitchen */
+    STATE(STATE_IDLE);
+    TEST_ASSERT_EQUAL_UINT32(s0, mock_soak_nvs_saves());
+    TEST_ASSERT_EQUAL_UINT32(w, mock_sm_flash_writes);
+    /* by hand: the lock, the unit, a memory */
+    hold_back(320);
+    SAYS("LOCKED");
+    hold_back(320);
+    SAYS("UNLOCKED");
+    TEST_ASSERT_TRUE(mock_sm_flash_writes == w + 2u && power_stage_armed());
+    ticks(700);
+    knob(-1);
+    back(5);
+    knob(1);
+    hold_back(200);
+    TEST_ASSERT_TRUE(strstr(mock_sm_get_last_display_message(), "SAVED") != NULL);
+    TEST_ASSERT_TRUE(power_stage_armed());
+    ticks(700);
+    /* a fault in a cook that is no trip of the stage's own: its log and the cut-off cook. It stays down until the next self test. */
+    press(BUTTON_START);
+    ticks(1000);
+    TEST_ASSERT_TRUE(heats());
+    w = mock_sm_flash_writes;
+    mock_sm_set_heatsink_temperature(120.0f);
+    ticks(20);
+    STATE(STATE_FAULT);
+    TEST_ASSERT_TRUE(mock_sm_flash_writes == w + 1u && s_cut_word != 0u && !power_stage_armed());
+    ticks(1000);
+    TEST_ASSERT_FALSE(power_stage_armed());
+    restart();
+    TEST_ASSERT_TRUE(s_cut_word == 0u && power_stage_armed());
+    state_machine_force_state(STATE_RUNAWAY_FAULT); /* and one that only a power cycle ends */
+    ticks(20);
+    TEST_ASSERT_FALSE(power_stage_armed());
+    TEST_ASSERT_EQUAL_UINT32(0u, mock_sm_armed_writes());
+    TEST_ASSERT_FALSE(mock_sm_rest_with_power());
+}
+
 int main(void)
 {
     UnityBegin("test_comforts.c");
@@ -305,5 +362,6 @@ int main(void)
     RUN_TEST(test_fahrenheit_is_kept);
     RUN_TEST(test_lock_against_children);
     RUN_TEST(test_a_cook_left_alone_ends);
+    RUN_TEST(test_nothing_is_written_with_the_stage_armed);
     return UnityEnd();
 }

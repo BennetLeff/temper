@@ -216,6 +216,14 @@ static bool hw_pwm_outputs(void *ctx, bool live)
     return ok;
 }
 
+#if CONFIG_TEMPER_BENCH_FIRST_PULSE_Q3
+#if !CONFIG_TEMPER_POWER_MODE_BENCH || CONFIG_TEMPER_POWER_MODE_COMMISSIONED
+#error "TEMPER_BENCH_FIRST_PULSE_Q3 is for the bench image only"
+#endif
+#define FIRST_PULSE_Q3 true
+#else
+#define FIRST_PULSE_Q3 false
+#endif
 static bool pwm_create(void)
 {
     mcpwm_timer_config_t tc = {.group_id = 0, .clk_src = MCPWM_TIMER_CLK_SRC_DEFAULT,
@@ -235,9 +243,11 @@ static bool pwm_create(void)
             if (mcpwm_new_generator(hw.op[leg], &gc, &hw.gen[i]) != ESP_OK) return false;
             /* Force before anything else happens on the new generator. */
             if (mcpwm_generator_set_force_level(hw.gen[i], 0, true) != ESP_OK) return false;
-            /* Leg A raw: high at TEZ, low at half. Leg B raw: inverse (180 degrees). */
-            int at_zero = leg ? MCPWM_GEN_ACTION_LOW : MCPWM_GEN_ACTION_HIGH;
-            int at_half = leg ? MCPWM_GEN_ACTION_HIGH : MCPWM_GEN_ACTION_LOW;
+            /* Leg A raw: high at TEZ, low at half. Leg B raw: inverse (180 degrees). For TRIP-TEST's other direction the two change over;
+             * captures and CT_ZC go by HA's own edge, not by the timer's zero. */
+            const bool first = pwm_leg_high_first(leg, FIRST_PULSE_Q3);
+            int at_zero = first ? MCPWM_GEN_ACTION_HIGH : MCPWM_GEN_ACTION_LOW;
+            int at_half = first ? MCPWM_GEN_ACTION_LOW : MCPWM_GEN_ACTION_HIGH;
             if (mcpwm_generator_set_action_on_timer_event(hw.gen[i],
                     MCPWM_GEN_TIMER_EVENT_ACTION(MCPWM_TIMER_DIRECTION_UP, MCPWM_TIMER_EVENT_EMPTY, at_zero)) != ESP_OK ||
                 mcpwm_generator_set_action_on_compare_event(hw.gen[i],

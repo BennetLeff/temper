@@ -191,6 +191,7 @@ typedef enum {
 typedef enum {
     N21_PAN_OK = 0,
     N21_PAN_NO_PAN_STOP,      /* no pan (or lifted) while running: the loop's no-pan stop */
+    N21_PAN_K1_OPEN,          /* not about the pan: relay K1 looks open. Held the same way; K1_STOPS in a row are N21_FAULT_K1_OPEN */
 } n21_pan_refusal_t;
 
 /* Why sample() gave up on the line, for the panel's words: no LINE_ZC timing, or timing but no half cycle of 100 V or more. */
@@ -205,12 +206,14 @@ typedef enum { N21_LINE_OK = 0, N21_LINE_LOST, N21_LINE_LOW } n21_line_loss_t;
 #define K1_LINE_V             85.0f   /* MPM-20: from 80 V */
 /* And K1 that never closes at all (coil, contact, R152). R147 and F3, at least 33 ohm, then stand between the line and the bus: the power is
  * line x (idle - line) / 33 ohm at most, 130 W at the very best, and over about 35 W the bus peaks K1_SAG under its idle value. A house with 2 ohm
- * of wiring loses 5 % where that check would believe in K1. So at each cook's first start the line's reading under load is compared with
+ * of wiring loses 5 % where that check would believe in K1. So from the first start after arming the line's reading under load is compared with
  * the last idle one:
  *   under K1_SAG of it, and no more power than K1_MARGIN times what fits through K1_OPEN_OHM, for K1_SAG_HALVES in a row, or once
- *   under 100 V, where the stage stops anyway: N21_FAULT_K1_OPEN, until a restart. Not stored.
- *   not under it, at K1_PROOF_W or more by a measured lag, as often in a row: K1 is closed. It hangs on the same 24 V until the next
- *   restart, so it is not asked again before the request has been withdrawn.
+ *   under 100 V, where the stage stops anyway: the stage stops, and the request is held refused like
+ *   one without a pan (N21_PAN_K1_OPEN): a new START is enough. The third such stop with no proof in between is N21_FAULT_K1_OPEN, until
+ *   a restart. Not stored.
+ *   not under it, at K1_PROOF_W or more by a measured lag, as often in a row: K1 is closed. It hangs on the same 24 V, whose
+ *   loss takes the pads down, and so does a gap in the mains; until then it is not asked again, however often the heat goes off and on.
  * It only ever stops. Another appliance that pulls the line down by 8 % just before or within those few halves looks the same, and the
  * cook is stopped by mistake (test_k1_open.c, `wide`). */
 #define K1_SAG         0.92f
@@ -218,7 +221,9 @@ typedef enum { N21_LINE_OK = 0, N21_LINE_LOST, N21_LINE_LOW } n21_line_loss_t;
 #define K1_MARGIN      2.0f
 #define K1_PROOF_W     80.0f
 #define K1_SAG_HALVES  2u
+#define K1_STOPS       3u      /* three starts 2.5 s apart take F3 to 0.36 of its typical melting curve (test_k1_open.c) */
 #define N21_K1_OPEN_WORDS "RELAY K1 NOT CLOSED"
+#define N21_K1_AGAIN_WORDS "RELAY K1? START AGAIN"
 #define K2_WALL_US            30000u  /* 20 ms after K2 moved (power board R2), and the half cycle that was open */
 
 /* Line pause (CONFIG_TEMPER_LINE_PAUSE, off by default). When the line is the only thing lost, the control tick that would have
@@ -350,6 +355,7 @@ typedef struct n21_binding {
     uint64_t k2_moved_us;       /* under the lock */
     uint64_t k1_from_us, k1_line_us; /* BUS_FAULT was last up then; the line is good enough for K1 from then on */
     uint32_t k1_bad;
+    uint8_t k1_stops;           /* K1 looked open so often, with no proof in between */
     float k1_idle_v;            /* the line in the last half without RUN_EN, 0 = none */
     bool half_idle;             /* RUN_EN low at every sample of the open half */
     atomic_bool k1_proven;
@@ -360,6 +366,7 @@ typedef struct n21_binding {
     uint64_t init_us;
     uint32_t wall_bad_n;        /* consecutive halves without a believable wall reading */
     uint32_t rms_implaus_n;     /* consecutive stuck-low halves (tank_rms_implausible) */
+    bool resting;               /* power_service_rest(): nothing arms */
     bool line_paused;           /* TEMPER_LINE_PAUSE only; control context, as the next three */
     uint64_t pause_us[LINE_PAUSE_TRIES]; /* when the last ones began */
     uint32_t pauses, pause_ok, pause_bad; /* how many; halves counted when the good ones began */
@@ -409,6 +416,8 @@ void n21_relay_tick(n21_binding_t *);
  * new controller is no answer to that. */
 bool n21_stage_repaired(n21_binding_t *, bool replaced);
 const char *n21_fault_name(n21_fault_t);
+/* Faults that must be heard even in an image that never heats: power that will not go off, or a part that failed that way. */
+static inline bool n21_fault_is_alarm(n21_fault_t f) { return f == N21_FAULT_STUCK_ON || f == N21_FAULT_K2_WELDED || f == N21_FAULT_STAGE_FAILED; }
 /* Bench sessions (N21_MODE_BENCH only, adapter not bound): bounded live PWM with every fault
  * check of the acquisition path plus capture timing checked against the programmed cycle. */
 bool n21_bench_qualify(n21_binding_t *, bool operator_confirmed);

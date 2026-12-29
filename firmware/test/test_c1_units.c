@@ -1313,11 +1313,11 @@ static void test_store_writes_once_per_off_period_and_revokes_before_power(void)
     pss_t st;
     TEST_ASSERT_EQUAL_UINT32(0u, pss_boot(&st, &nv_hal));   /* nothing stored: unknown */
     for (int s = 0; s < 899; s++) {
-        pss_note(&st, &nv_hal, false, (float)s);
+        pss_note(&st, &nv_hal, false, false, (float)s);
     }
     TEST_ASSERT_EQUAL_UINT(0u, nv.saves);
     for (int s = 900; s < 4000; s++) {
-        pss_note(&st, &nv_hal, false, (float)s);
+        pss_note(&st, &nv_hal, false, false, (float)s);
     }
     TEST_ASSERT_EQUAL_UINT(1u, nv.saves);                  /* once, not periodically */
     TEST_ASSERT_TRUE(nv.present);
@@ -1326,7 +1326,7 @@ static void test_store_writes_once_per_off_period_and_revokes_before_power(void)
     /* power cycle: the token credits 900 s; the period already has its token */
     TEST_ASSERT_EQUAL_UINT32(PSS_TOKEN_OFF_S, pss_boot(&st, &nv_hal));
     for (int s = 0; s < 4000; s++) {
-        pss_note(&st, &nv_hal, false, 900.0f + (float)s);
+        pss_note(&st, &nv_hal, false, false, 900.0f + (float)s);
     }
     TEST_ASSERT_EQUAL_UINT(1u, nv.saves);
     /* before power: revoked and verified */
@@ -1336,15 +1336,32 @@ static void test_store_writes_once_per_off_period_and_revokes_before_power(void)
     /* coil activity with no token: no flash traffic */
     const unsigned c0 = nv.clears;
     for (int k = 0; k < 100; k++) {
-        pss_note(&st, &nv_hal, true, 0.0f);
+        pss_note(&st, &nv_hal, true, false, 0.0f);
     }
     TEST_ASSERT_EQUAL_UINT(c0, nv.clears);
     /* the next off period writes again */
-    pss_note(&st, &nv_hal, false, 950.0f);
+    pss_note(&st, &nv_hal, false, false, 950.0f);
     TEST_ASSERT_EQUAL_UINT(2u, nv.saves);
     /* a power cycle mid-cook would find no token: revoke came first */
     TEST_ASSERT_TRUE(pss_revoke(&st, &nv_hal));
     TEST_ASSERT_EQUAL_UINT32(0u, pss_boot(&st, &nv_hal));
+}
+
+/* Armed, a write to flash would lock the stage (OPEN.md R19). */
+static void test_store_leaves_flash_alone_while_armed(void)
+{
+    memset(&nv, 0, sizeof(nv));
+    pss_t st;
+    (void)pss_boot(&st, &nv_hal);
+    for (int s = 0; s < 4000; s++) {
+        pss_note(&st, &nv_hal, false, true, (float)s);
+    }
+    TEST_ASSERT_EQUAL_UINT(0u, nv.saves);
+    pss_note(&st, &nv_hal, false, false, 4000.0f);          /* no longer armed */
+    TEST_ASSERT_EQUAL_UINT(1u, nv.saves);
+    pss_note(&st, &nv_hal, true, true, 0.0f);
+    TEST_ASSERT_EQUAL_UINT(0u, nv.clears);
+    TEST_ASSERT_EQUAL_UINT32(0u, pss_credit_s(&st));        /* and that token is worth nothing now */
 }
 
 static void test_store_failures_are_unknown_never_soaked(void)
@@ -1372,21 +1389,27 @@ static void test_store_failures_are_unknown_never_soaked(void)
     memset(&nv, 0, sizeof(nv));
     nv.fail_save = true;
     (void)pss_boot(&st, &nv_hal);
-    pss_note(&st, &nv_hal, false, 1000.0f);
-    pss_note(&st, &nv_hal, false, 1001.0f);
+    pss_note(&st, &nv_hal, false, false, 1000.0f);
+    pss_note(&st, &nv_hal, false, false, 1001.0f);
     TEST_ASSERT_EQUAL_UINT(1u, nv.saves);
     TEST_ASSERT_TRUE(st.disabled);
     TEST_ASSERT_EQUAL_UINT32(0u, pss_credit_s(&st));
     /* a failed or unverified erase: reported, the store disabled */
     memset(&nv, 0, sizeof(nv));
     (void)pss_boot(&st, &nv_hal);
-    pss_note(&st, &nv_hal, false, 1000.0f);
+    pss_note(&st, &nv_hal, false, false, 1000.0f);
     nv.fail_clear = true;
     TEST_ASSERT_FALSE(pss_revoke(&st, &nv_hal));
     TEST_ASSERT_TRUE(st.disabled);
+    TEST_ASSERT_EQUAL_UINT(1u, nv.clears);
+    for (int k = 0; k < 100; k++) {                /* the whole cook after it: flash is left alone */
+        TEST_ASSERT_FALSE(pss_revoke(&st, &nv_hal));
+        pss_note(&st, &nv_hal, true, false, 0.0f);
+    }
+    TEST_ASSERT_EQUAL_UINT(1u, nv.clears);
     memset(&nv, 0, sizeof(nv));
     (void)pss_boot(&st, &nv_hal);
-    pss_note(&st, &nv_hal, false, 1000.0f);
+    pss_note(&st, &nv_hal, false, false, 1000.0f);
     nv.clear_lies = true;
     TEST_ASSERT_FALSE(pss_revoke(&st, &nv_hal));   /* read back: still there */
     TEST_ASSERT_EQUAL_UINT32(1u, st.failures);
@@ -1463,5 +1486,6 @@ void run_c1_units_tests(void)
     RUN_TEST(test_soak_threshold_follows_the_rail_through_the_window);
     RUN_TEST(test_soak_credit_counts_coil_off_time_but_not_history);
     RUN_TEST(test_store_writes_once_per_off_period_and_revokes_before_power);
+    RUN_TEST(test_store_leaves_flash_alone_while_armed);
     RUN_TEST(test_store_failures_are_unknown_never_soaked);
 }

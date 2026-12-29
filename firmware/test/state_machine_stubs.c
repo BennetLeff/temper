@@ -161,6 +161,7 @@ static struct {
  * Mock Control Functions (called from tests)
  * ============================================================================ */
 
+void mock_flash_write(void); /* below */
 #ifdef TEMPER_PAN_CONTROL_C1
 void mock_sm_set_heatsink_ntc_state(int state);
 void mock_soak_nvs_erase(void);
@@ -182,12 +183,16 @@ void mock_sm_reset(void) {
     mock_sm_set_arm(POWER_ARM_READY, false);
     extern void mock_sm_set_stage_tripped(bool t);
     mock_sm_set_stage_tripped(false);
+    extern void mock_sm_set_armed(bool a);
+    mock_sm_set_armed(false);
     extern void mock_sm_set_board(const char *stop, const char *notice);
     mock_sm_set_board(NULL, NULL);
     extern void mock_sm_set_still_on(bool s);
     mock_sm_set_still_on(false);
     extern void mock_sm_set_stuck(bool s);
     mock_sm_set_stuck(false);
+    extern void mock_sm_set_alarm(bool a);
+    mock_sm_set_alarm(false);
     s_alarm = false;
 #ifdef TEMPER_PAN_CONTROL_C1
     mock_sm_set_heatsink_ntc_state(-1);
@@ -580,6 +585,7 @@ static bool mock_nvs_load(void *ctx, uint32_t *v) {
 }
 static bool mock_nvs_save(void *ctx, uint32_t v) {
     (void)ctx;
+    mock_flash_write();
     s_mock_nvs.saves++;
     if (s_mock_nvs.fail_save) {
         return false;
@@ -590,6 +596,7 @@ static bool mock_nvs_save(void *ctx, uint32_t v) {
 }
 static bool mock_nvs_clear(void *ctx) {
     (void)ctx;
+    mock_flash_write();
     s_mock_nvs.clears++;
     if (s_mock_nvs.fail_clear) {
         return false;
@@ -668,12 +675,29 @@ const char *power_fault_cause(int fault_code) { (void)fault_code; return mock_ca
 static bool mock_stage_tripped;
 void mock_sm_set_stage_tripped(bool t) { mock_stage_tripped = t; if (!t) mock_cause = NULL; /* mock_sm_reset */ }
 bool power_stage_tripped(void) { return mock_stage_tripped; }
+/* The board's stage, armed or at rest. A write to flash with it armed can lock it: counted. */
+static bool mock_armed, mock_rest, mock_powered_rest;
+static unsigned mock_armed_writes;
+void mock_sm_set_armed(bool a) { mock_armed = a; mock_rest = mock_powered_rest = false; mock_armed_writes = 0; }
+bool power_stage_armed(void) { return mock_armed && !mock_rest; }
+bool power_stage_rest(bool on)
+{
+    if (on && mock_sm_get_power_level() > 0) { mock_powered_rest = true; return false; }
+    mock_rest = on;
+    return true;
+}
+void mock_flash_write(void) { mock_armed_writes += power_stage_armed(); }
+unsigned mock_sm_armed_writes(void) { return mock_armed_writes; }
+bool mock_sm_rest_with_power(void) { return mock_powered_rest; }
 static bool mock_still_on;
 void mock_sm_set_still_on(bool s) { mock_still_on = s; }
 static bool mock_stuck;
 void mock_sm_set_stuck(bool s) { mock_stuck = s; }
 bool power_stage_stuck(void) { return mock_stuck; }
 bool power_stage_still_on(void) { return mock_still_on; }
+static bool mock_alarm;
+void mock_sm_set_alarm(bool a) { mock_alarm = a; }
+bool power_stage_alarm(void) { return mock_alarm || mock_still_on; }
 bool power_arm_request(void) {
     mock_arm_requests++;
     if (mock_arm_grants) mock_arm = POWER_ARM_WAITING;
@@ -683,6 +707,9 @@ bool power_arm_request(void) {
 bool power_pan_refused(void) {
     return mock_sm_state.pan_refused;
 }
+static const char *mock_refusal_word;
+void mock_sm_set_refusal_word(const char *w) { mock_refusal_word = w; }
+const char *power_refusal_word(void) { return mock_sm_state.pan_refused ? mock_refusal_word : NULL; }
 
 bool power_bias_start_refused(void) {
     return mock_sm_state.bias_refused;
@@ -795,6 +822,7 @@ bool test_eeprom_read(void) { return mock_sm_state.test_eeprom_pass; }
 
 /* EEPROM */
 void eeprom_log_fault(fault_code_t code, uint32_t timestamp) {
+    mock_flash_write();
     mock_sm_state.eeprom_log_fault_calls++;
     mock_sm_state.last_logged_fault = code;
     (void)timestamp;
@@ -819,11 +847,11 @@ void mock_sm_set_food_probe(bool ok, float t_c) { s_food_ok = ok; s_food_c = t_c
 /* The cook's memories, as main/cook_memory_nvs.c keeps them; they outlive a reset here too. */
 static uint32_t s_memory[COOK_MEMORY_SLOTS + 1];
 static bool memory_load(unsigned slot, uint32_t *w) { *w = s_memory[slot]; return *w != 0u; }
-static bool memory_save(unsigned slot, uint32_t w) { s_memory[slot] = w; return true; }
+static bool memory_save(unsigned slot, uint32_t w) { mock_flash_write(); s_memory[slot] = w; return true; }
 static uint32_t prefs_load(void) { return s_prefs; }
-static void prefs_save(uint32_t w) { s_prefs = w; mock_sm_flash_writes++; }
+static void prefs_save(uint32_t w) { mock_flash_write(); s_prefs = w; mock_sm_flash_writes++; }
 static uint64_t cut_load(void) { return s_cut_word; }
-static void cut_save(uint64_t w) { s_cut_word = w; mock_sm_flash_writes++; }
+static void cut_save(uint64_t w) { mock_flash_write(); s_cut_word = w; mock_sm_flash_writes++; }
 const cook_memory_t *cook_memory_store(void)
 {
     static const cook_memory_t m = {memory_load, memory_save, cut_load, cut_save, prefs_load, prefs_save};

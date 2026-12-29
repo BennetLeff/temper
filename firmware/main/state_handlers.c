@@ -93,6 +93,8 @@ extern bool power_bias_start_refused(void);
 /* The native-21 binding holds the request refused: no pan, or lifted (n21_binding.h). */
 extern bool power_pan_refused(void);
 #define MSG_PAN_REMOVED "PAN REMOVED"
+extern const char *power_refusal_word(void); /* when it is not about the pan: what it is; else NULL */
+static const char *refused_word(const char *pan) { const char *w = power_refusal_word(); return w ? w : pan; }
 
 
 /* Pan temperature cap and glass protection (250 C, R32 / R36): every tank power request in
@@ -196,12 +198,13 @@ static bool bias_start_refused_exit(system_state_t next) {
  * Checked before the loop runs: a refused stage draws nothing, which is not a dead current sense. */
 static bool pan_refused_exit(void) {
     if (!power_pan_refused()) return false;
+    const char *why = refused_word(MSG_PAN_REMOVED); /* before the request is withdrawn: that clears it */
 #ifdef TEMPER_PAN_CONTROL_C1
     pan_control_stop();
 #else
     power_set_level(0);
 #endif
-    show_message_then_transition(MSG_PAN_REMOVED, STATE_COOLDOWN);
+    show_message_then_transition(why, STATE_COOLDOWN);
     watchdog_feed();
     return true;
 }
@@ -328,7 +331,8 @@ void state_init_entry(void) {
     /* Initialize all peripherals */
     peripherals_init();
 
-    cut_recall();
+    cut_recall(); /* it may write: a fault's rest ends after it */
+    (void)power_stage_rest(false);
 
     /* Initialize thermal mass estimation */
     thermal_mass_init(&sm_get_context()->thermal_mass, NULL);
@@ -377,6 +381,23 @@ static void cook_use_probe(bool on) {
     c->use_probe = on;
 }
 
+/* A save by hand: the stage goes down for the write and arms again after it (power_arm.h). */
+static bool memory_save_resting(unsigned slot, uint32_t w) {
+    const bool ok = power_stage_rest(true) && cook_memory_store()->save(slot, w);
+    (void)power_stage_rest(false);
+    return ok;
+}
+static void prefs_save_resting(uint32_t w) {
+    if (power_stage_rest(true)) cook_memory_store()->prefs_save(w);
+    (void)power_stage_rest(false);
+}
+static const cook_memory_t *memory_by_hand(void) {
+    static cook_memory_t m;
+    m = *cook_memory_store();
+    m.save = memory_save_resting;
+    m.prefs_save = prefs_save_resting;
+    return &m;
+}
 static cook_settings_t cook_settings(void);
 /* A cook that a fault ended is kept for the next start of the program; here it is set again, and shown. It is used once. Nothing is armed yet,
  * so the write may take its time. */
@@ -409,6 +430,13 @@ static void cut_keep(void) {
     if ((was != STATE_PREHEAT && was != STATE_HEATING && was != STATE_NO_PAN) || c->profile.active) return;
     const cook_settings_t s = cook_settings();
     cook_memory_store()->cut_save(cook_cut_pack(&s, c->cooking_timer_enabled ? c->cooking_time_ms : 0u));
+}
+/* The log entry with it. Nothing arms again before INIT, except for a failed self test, which is run again from the fault. */
+static void fault_keep(void) {
+    (void)power_stage_rest(true);
+    eeprom_log_fault(sm_get_context()->fault_code, get_time_ms());
+    cut_keep();
+    if (sm_get_context()->fault_code == FAULT_SELF_TEST_FAILED) (void)power_stage_rest(false);
 }
 
 static chime_t s_chime;
@@ -465,7 +493,7 @@ static bool cook_controls(void) {
     const cook_settings_t was = cook_settings();
     const uint32_t prefs = c->menu.prefs;
     cook_settings_t s = was;
-    cook_menu_memory(&c->menu, c->current_state == STATE_IDLE ? cook_memory_store() : NULL); /* a save writes flash */
+    cook_menu_memory(&c->menu, c->current_state == STATE_IDLE ? memory_by_hand() : NULL); /* a save writes flash */
     const bool up = button_is_pressed(BUTTON_TEMP_UP), down = button_is_pressed(BUTTON_TEMP_DOWN);
     if (!cook_menu_step(&c->menu, &s, MIN_TEMP, c->keep_warm ? COOK_KEEP_WARM_C : COOK_MAX_TARGET_C, get_time_ms(),
                         button_is_pressed(BUTTON_BACK), up, down)) {
@@ -695,7 +723,7 @@ void state_idle_update(void) {
     }
     if (lock == LOCK_CHANGE) {
         sm_get_context()->menu.prefs ^= COOK_PREF_LOCKED;
-        cook_memory_store()->prefs_save(sm_get_context()->menu.prefs);
+        prefs_save_resting(sm_get_context()->menu.prefs);
         state_handlers_notice(cook_locked() ? "LOCKED" : "UNLOCKED");
     }
     if (cook_locked()) {
@@ -764,6 +792,9 @@ void state_pan_det_entry(void) {
      * RUN_EN rises once, so BIAS_GOOD check 2 runs once per start (the binding's start sequence),
      * not per detection sample. The legacy ping (power_service_pan_pulse) is disabled; a ping
      * design must pulse the PWM with PERMIT held high, never pulse PERMIT. */
+#ifdef TEMPER_PAN_CONTROL_C1
+    pan_control_soak_spend();
+#endif
     power_set_level(5);
 
     /* Visual feedback */
@@ -798,8 +829,9 @@ void state_pan_det_update(void) {
     /* The binding found an empty coil and stopped: a pan placed now cannot be seen, so say so and let the
      * user start again. */
     if (power_pan_refused()) {
+        const char *why = refused_word("NO PAN");
         power_set_level(0);
-        show_message_then_transition("NO PAN", STATE_IDLE);
+        show_message_then_transition(why, STATE_IDLE);
         watchdog_feed();
         return;
     }
@@ -1346,8 +1378,7 @@ void state_fault_entry(void) {
     if (state_machine_sounder()) buzzer_beep_continuous();
 
     /* Log to EEPROM */
-    eeprom_log_fault(sm_get_context()->fault_code, get_time_ms());
-    cut_keep();
+    fault_keep();
 
     /* Set watchdog */
     watchdog_set_timeout(WDT_TIMEOUT_EXTENDED_MS);
@@ -1428,6 +1459,7 @@ void state_runaway_fault_entry(void) {
     buzzer_beep_continuous();
 
     /* Log to EEPROM */
+    (void)power_stage_rest(true);
     eeprom_log_fault(sm_get_context()->fault_code, get_time_ms());
 
     /* Set watchdog */

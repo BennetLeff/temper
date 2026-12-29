@@ -24,6 +24,8 @@ typedef struct {
     /* TEMPER_LINE_PAUSE only. After a good sample: true while the binding waits for the line. All off, and the adapter starts
      * afresh after it. No #if in this struct or the binding's: a file that reads it before sdkconfig.h would see another layout. */
     bool (*line_paused)(void *);
+    /* true: gate and pads down and nothing armed until rest(false). Control context, only while no power is asked. */
+    bool (*rest)(void *, bool on);
 } power_binding_t;
 void power_service_bootstrap(void);
 bool power_service_bind(const power_binding_t *binding);
@@ -36,5 +38,9 @@ void power_enable(void);
 void pwm_set_duty_cycle(uint8_t percent);
 void pwm_disable_all(void);
 bool power_service_tripped(void); /* latched until MCU reset */
+/* Before a write to flash, and after it. A flash erase stops both cores for about 45 ms; an armed bridge takes such a hole in its
+ * readings for a fault and locks. true: nothing is armed now. false: power is asked for, do not write. rest(false) lets the
+ * bridge arm again by itself, in 0.1 to 2 s, if its interlock latch still stands; it never clears that latch. */
+bool power_service_rest(bool on);
 bool test_pwm_generation(void);
 #endif

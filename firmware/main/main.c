@@ -68,7 +68,7 @@ static bool expander_drdy_level(void *context, bool refresh, bool *drdy_low)
 static bool cal_permit_off(void *context)
 {
     (void)context;
-    return ctrl_board_run_en_low();
+    return ctrl_board_run_en_low() && !power_stage_armed(); /* the result is written to flash */
 }
 
 /* The pan RTD's calibration state, once at boot: anything but CALIBRATED is a warning or an error. */

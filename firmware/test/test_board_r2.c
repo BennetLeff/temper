@@ -123,6 +123,7 @@ static bool is_on(void) { return tele().k2 == RELAY24_ON; }
 static bool is_closed(void) { return K.pin; }
 static bool is_open(void) { return !K.pin; }
 static bool has_fault(void) { return tele().fault != N21_FAULT_NONE; }
+static bool is_heating(void) { return F.gate; }
 static bool is_armed(void) { return n21_arm_state(&B) == N21_ARM_ARMED; }
 static double secs(uint64_t from) { return (double)(F.now - from) * 1e-6; }
 static void press_start(void) { assert(n21_request_interlock_reset(&B, true)); assert(until(is_armed, 2000)); }
@@ -193,7 +194,7 @@ static void test_bridged_contact(void)
         restart();
         assert(until(has_fault, 20000));
         printf("K2 bridged, case %d: %s after %.1f s\n", k, n21_fault_name(tele().fault), secs(t));
-        assert(tele().fault == N21_FAULT_K2_WELDED && !K.makes && K.writes == 0);
+        assert(n21_fault_is_alarm(tele().fault) && tele().fault == N21_FAULT_K2_WELDED && !K.makes && K.writes == 0);
         go(60000);
         assert(!K.makes);
         /* It lets go: the next restart is a good one. */
@@ -280,7 +281,7 @@ static void test_stuck_stage(void)
     for (unsigned k = 0; k < 3; k++) { stuck_while_cooking(W[k], false, 0); stuck_while_cooking(W[k], true, 0); stuck_while_cooking(W[k], true, 1); }
     /* It is remembered through every restart, until somebody says it was repaired, and that counts from the next one. */
     F.stuck_w = 0;
-    for (int n = 0; n < 5; n++) { restart(); go(20000); assert(!K.pin && tele().fault == N21_FAULT_STAGE_FAILED); }
+    for (int n = 0; n < 5; n++) { restart(); go(20000); assert(!K.pin && tele().fault == N21_FAULT_STAGE_FAILED && n21_fault_is_alarm(tele().fault)); }
     assert(K.makes == 1 && K.writes == 1);
     assert(!n21_stage_repaired(&B, false) && K.writes == 1 && K.word == N21_STAGE_STUCK); /* the word for a new controller is not enough */
     assert(n21_stage_repaired(&B, true) && K.writes == 2);
@@ -498,7 +499,7 @@ static void test_images_that_cannot_heat(void)
         assert(n21_binding_init(&B, &c, &o, NULL) != N21_INIT_ERROR);
         unsigned makes = K.makes;
         go(20000);
-        assert(K.makes == makes && tele().fault == N21_FAULT_STAGE_UNKNOWN && !strcmp(n21_fault_name(tele().fault), "STAGE NOT RELEASED"));
+        assert(K.makes == makes && tele().fault == N21_FAULT_STAGE_UNKNOWN && !n21_fault_is_alarm(tele().fault) && !strcmp(n21_fault_name(tele().fault), "STAGE NOT RELEASED"));
     }
     tests++;
 }
@@ -593,6 +594,47 @@ static void test_pause_and_the_relays(void)
 }
 #endif
 #ifndef NO_MAIN
+/* A flash erase stops both cores: nothing of the firmware runs, the board goes on. */
+static void stall(double ms) { for (unsigned k = 0; k < ms * 8; k++) { F.now += 125; board_step(); wall_sample(); } }
+static void test_a_write_to_flash_with_the_stage_at_rest(void)
+{
+    const double T[] = {1, 6, 20, 45, 100, 400};
+    unsigned locked = 0, n = 0;
+    double slowest = 0;
+    for (int how = 0; how < 3; how++) for (unsigned i = 0; i < sizeof T / sizeof T[0]; i++) for (int ph = 0; ph < 9; ph += 2) {
+        ready();
+        if (how) { cook(); power_set_level(0); go(300); }            /* after a cook as well */
+        go(ph);
+        if (how == 2) { assert(is_armed()); stall(T[i]); go(500); locked += power_service_tripped(); n++; continue; } /* as it was */
+        assert(power_service_rest(true) && !is_armed() && !F.pads_live && !F.gate);
+        stall(T[i]);
+        assert(power_service_rest(false));
+        go(5);                                                       /* START comes at once */
+        power_set_level(100);
+        uint64_t from = F.now;
+        assert(until(is_heating, 2000));                             /* a hole in the line readings counts as a gap in the mains for K1 */
+        slowest = fmax(slowest, secs(from));
+        go(1000);
+        assert(F.gate && !power_service_tripped() && !has_fault() && F.resets == 1);
+        assert(!power_service_rest(true) && F.gate);                 /* never under power */
+        power_set_level(0); go(300);
+        assert(power_service_rest(true));
+        go(3000);
+        assert(!is_armed() && !F.pads_live);                         /* it stays down until it is let go */
+        power_set_level(100); go(1000);
+        assert(!F.gate && !power_service_tripped());
+        power_set_level(0); go(100);
+    }
+    printf("a write of 1 to 400 ms with the stage armed: %u of %u lock it; at rest none, and heat starts %.2f s after START at the latest\n", locked, n, slowest);
+    assert(locked > n / 2 && slowest < 2.1);
+    /* power that flows all the same is still found while it rests */
+    ready(); cook(); power_set_level(0); go(300);
+    assert(power_service_rest(true));
+    F.stuck_w = 650; go(1000);
+    assert(tele().still_on);
+    tests++;
+}
+
 int main(void)
 {
     tests = 0;
@@ -606,6 +648,7 @@ int main(void)
     test_k1_waits();
     test_k2_net();
     test_what_opens_k2();
+    test_a_write_to_flash_with_the_stage_at_rest();
     test_images_that_cannot_heat();
     test_ordinary_start();
     test_nothing_closes_before_the_checks();

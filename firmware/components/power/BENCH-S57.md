@@ -189,7 +189,7 @@ latches a `CT_MON` fault, and `diag power` calls the wall current `unplugged or 
    (`hardware/cooker-set/controller-r8via/beads.txt`). Then warm the coil sensor alone, the heatsink sensor alone and the air sensor alone: the matching reading must move. J1 has 2 ways and J2 has 5, so
    the plugs cannot change places, but contacts can, and all three read alike when cold.
    **2a. Release the power stage, once for each controller.** The controller remembers whether the power stage was ever found stuck on. A new one has no record, says `STAGE NOT RELEASED` and keeps relay K2 open, so no 24 V ever comes.
-   After section A's checks have passed, type `diag stage repaired` on the USB console. It answers `stored as sound`. Switch off and on: `diag stage` must now say fault `none`, and the panel no longer shows the words.
+   After section A's checks have passed, type `diag stage repaired` on the USB console. It answers `stored as sound`. Switch off and on: `diag stage` must no longer say `STAGE NOT RELEASED`, nor the panel. **`CT_MON` is expected here:** it is gone at the first start with J4 plugged in.
    It does not get past `POWER STAGE FAILED`: there it is refused. Measure Q2, Q3, Q5 and Q6, replace the bad ones, then type `diag stage repaired REPLACED`. `STAGE NOT RELEASED` on a board that has already heated means the controller's memory was lost, and a failure with it: measure the four then too. `bringup.py flash` reminds of it.
 3. Unplug one sensor at a time and read `diag status`; PERMIT must stay low. Coil: `coil_fault 1`. Heatsink: `hs_fault 1`. Pan:
    `rtd_fault 1` or no sample. The rim, J12: the console logs `box: RIM SENSOR: PLUG J12` within a few seconds; a cook image shows that on the panel and refuses START. Air sensor, J2 contacts 4 and 5: `air` gives no reading, and START is refused.
@@ -204,7 +204,7 @@ latches a `CT_MON` fault, and `diag power` calls the wall current `unplugged or 
    | press START, STOP, BACK and then the knob, one at a time | line `UI:`: that one shows 1, or `pushed`, and no other. Lift the knob off: `knob` says so |
    | plug in a 12 V adapter (same plug, plus inside), then none, on USB alone | `15 V input` about 12, then about 0 |
    | food probe: in a hand; in ice water; pulled out; its plug's two contacts joined | line `food probe (panel)`: rises within a minute; 0 °C within 1; no reading; a fault |
-   | listen | the loud sounder J17 and the panel's small buzzer are silent with this image. J17 is heard first in MAINS-S57 2.3 |
+   | listen | the loud sounder J17 and the panel's small buzzer are silent with this image, unless power flows that should not, relay K2 is stuck closed or the stage is stored as failed: then J17 sounds, and the mains plug comes out. J17 is heard first in MAINS-S57 2.3 |
 4. COMMISSIONING step 1:
    - Item 1: rails from `diag power`. The SUP_RUN_OK drop needs a debugger to halt the processor and a scope on expander pin P14.
    - Item 3: only that BUS_FAULT is high and PERMIT low with J4.10 open. Tying J4.10 low is allowed only here, with no power board on

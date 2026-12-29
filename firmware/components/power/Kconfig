@@ -26,6 +26,15 @@ config TEMPER_POWER_MODE_COMMISSIONED
     bool "Commissioned (held pending board-specific sign-off)"
 endchoice
 
+config TEMPER_BENCH_FIRST_PULSE_Q3
+    bool "Bench: the first pulse goes through Q5 and Q3 instead of Q2 and Q6"
+    depends on TEMPER_POWER_MODE_BENCH
+    default n
+    help
+        For the other direction of components/power/TRIP-TEST.md. The two legs change halves of the period (pwm_release.h
+        pwm_leg_high_first); dead time, release and pads stay the same. bringup.py builds it as "bench-q3" and refuses it in a cook image;
+        without TEMPER_POWER_MODE_BENCH it does not compile.
+
 config TEMPER_BENCH_COOKER
     bool "Bench cooker limits (undrilled glass, own coil, water only)"
     depends on TEMPER_POWER_HW_BINDING

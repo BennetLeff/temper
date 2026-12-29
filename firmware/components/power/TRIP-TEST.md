@@ -82,7 +82,9 @@ If not, rent the probe. **Without the probe, ask for 200 A wherever this page sa
 3. Supply B off. Save the scope's samples. Write down: bus voltage, which trip was active, which way the current went, highest current, time from the trip's highest allowed level to the gate falling, highest transistor voltage.
 4. Supply P off as well and turned to zero, both unplugged, bus under 5 V. No transistor shorted: over 1 kΩ, meter + on the first point of each pair (C6.1 to Q2.3 and Q5.3; Q2.3 and Q5.3 to Q3.3). **At C6.1 use the bus lead's soldered tail, not the bus monitor's socket:** that has 100 kΩ in it and would hide a short. Then the next shot.
 
-**Changed on 2026-12-29:** the outputs are now released at a zero of the timer, so the first pulse is always whole and always the same: Q2 and Q6, current from sw_a to sw_b. The trip comes inside it. **So the other direction, which Q3 carries, does not come by itself any more,** and pass rules 3, 4 and 6 cannot be met for Q3 with today's image: `hardware/cooker-set/OPEN.md` R18. Settle that before the first shot.
+**Which way the current goes (changed on 2026-12-29).** The outputs are released at a zero of the timer, so the first pulse is always whole, and the trip comes inside it. The image decides its direction, not chance:
+`bringup.py flash bench PORT` sends it through Q2 and Q6, from sw_a to sw_b; **`bringup.py flash bench-q3 PORT` through Q5 and Q3, from sw_b to sw_a.** Nothing else differs between the two. Do rows 1 to 5 with the first, then again with the second.
+**Prove the direction on the first shot after each change of image:** the sign of R39's signal turns over. Flash `bench` again when done; F3 and everything after it use that one.
 **The gate and the voltage kick can be judged only on the low transistor that was carrying the current:** Q6 when the current flows from sw_a to sw_b, Q3 the other way. The other one shows a gate already off and a diode's drop; count that shot for its current only.
 
 ## The shots, in this order
@@ -93,7 +95,7 @@ Go to the next row only if every shot in the row passed. Before each row, prove 
 |---|---|---|---|---|
 | 1 | **neither**: both blinded. Trigger on Q6's gate | 40 V | 2 | **120 to 190 A,** and `diag power`, read **before supply P goes off,** shows BUS_FAULT 0 and no fault. No current means nothing was tested |
 | 2 | shunt trip; coil trip blinded | 55 V, then 65, 75, 85. Trigger on BUS_FAULT | 2 each | trips every time |
-| 3 | the same | 100 V, or less once 180 A is passed | until 3 each way are over 180 A and pass rule 6 is met, 24 at most | the result for the shunt trip |
+| 3 | the same | 100 V, or less once 180 A is passed | until 3 with each image are over 180 A and pass rule 6 is met, 24 at most | the result for the shunt trip |
 | 4 | coil trip; shunt trip blinded | 40 V, then 55, 65, 75, 85 | 2 each | trips every time |
 | 5 | the same | 100 V, or less once 180 A is passed | as row 3 | the result for the coil trip |
 | 6 | both; **all blinding and raising off, stand-in out, J4.13 closed** | the highest used above | 5 | trips every time, from the board as it will be used |

@@ -6,8 +6,9 @@
   bringup.py step AMPS coil= coil_read= sink= cap= cap_air= br1= other= under= wall=
                                        temperatures (C) after five minutes at that coil limit, and the power meter's highest amps;
                                        coil: thermocouple on the INNER section's middle turns, coil_read: the coil sensor in `diag status` then
-  bringup.py build inhibited|bench|cook
-  bringup.py flash inhibited|bench|cook PORT
+  bringup.py build inhibited|bench|bench-q3|cook
+  bringup.py flash inhibited|bench|bench-q3|cook PORT
+                                       bench-q3: the bench image whose first pulse goes through Q3, for TRIP-TEST.md only
   bringup.py watch PORT                read `diag power` once a second and print it plainly
 
 Readings live in bringup.json beside this file (not in git). Settings follow firmware/components/power/BENCH-S57.md.
@@ -150,10 +151,12 @@ def settings(image, r):
     rms = round(1e6 * r["rms_true_a"] / r["rms_read_a"])
     if not 900000 <= rms <= 1100000:
         stop("the tank current reading is more than 10 % off")
-    lines += [f"TEMPER_POWER_MODE_{'BENCH' if image == 'bench' else 'COMMISSIONED'}=y", f"TEMPER_POWER_RMS_GAIN_PPM={rms}",
+    lines += [f"TEMPER_POWER_MODE_{'COMMISSIONED' if image == 'cook' else 'BENCH'}=y", f"TEMPER_POWER_RMS_GAIN_PPM={rms}",
               f"TEMPER_POWER_CT_MON_ZERO_MV={round(r['ct_zero_mv'])}", f"TEMPER_POWER_VBUS_OFFSET_UV={offset}",
               f"TEMPER_POWER_VBUS_GAIN_PPM={gain}", f"TEMPER_POWER_VBUS_ERROR_BOUND_UV={bound}",
               "TEMPER_POWER_VBUS_TRIPS_VERIFIED=y", "TEMPER_POWER_CT_ZC_INVERTED=" + ("y" if r["ct_zc_inverted"] else "n"), "TEMPER_POWER_F_MAX_HZ=" + ("60000" if image == "cook" else str(int(r.get("f_max_hz", 50000))))]   # cook: every tank check starts at 60 kHz; from 50, 5 to 22 % of pans trip at 17.5 A (tank/noise_check.txt)
+    if image == "bench-q3":
+        lines.append("TEMPER_BENCH_FIRST_PULSE_Q3=y")                       # TRIP-TEST.md's other direction
     if image == "cook":
         pair = [r.get("wall_meter_a"), r.get("wall_untrimmed_a")]
         if (None in pair) != (pair == [None, None]):
@@ -199,6 +202,8 @@ def finished(image, text, got):
     never = [s for s in ("CONFIG_TEMPER_POWER_NO_OFF_CHECK=y", "CONFIG_TEMPER_LINE_PAUSE=y") if s in got]
     if image == "cook" and never:
         stop("no cooking with " + ", ".join(never) + ": take it out of sdkconfig.defaults")
+    if image != "bench-q3" and "CONFIG_TEMPER_BENCH_FIRST_PULSE_Q3=y" in got:
+        stop("TEMPER_BENCH_FIRST_PULSE_Q3 is for the bench-q3 image only")
 
 
 def build(image):
@@ -355,7 +360,7 @@ def put(name, value):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    images = ("inhibited", "bench", "cook")
+    images = ("inhibited", "bench", "bench-q3", "cook")
     if a == ["show"]:
         show()
     elif len(a) == 3 and a[0] == "set":

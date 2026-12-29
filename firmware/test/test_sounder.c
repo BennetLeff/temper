@@ -4,6 +4,7 @@
 #include "test_bench_cooker.c"
 #undef main
 extern void mock_sm_set_still_on(bool s);
+extern void mock_sm_set_alarm(bool a);
 extern bool state_machine_sounder(void);
 static void test_sounder(void)
 {
@@ -16,6 +17,10 @@ static void test_sounder(void)
     mock_sm_set_still_on(true);
     TEST_ASSERT_TRUE(state_machine_sounder());
     mock_sm_set_still_on(false);
+    TEST_ASSERT_FALSE(state_machine_sounder());
+    mock_sm_set_alarm(true); /* K2 STUCK CLOSED, POWER STAGE FAILED */
+    TEST_ASSERT_TRUE(state_machine_sounder());
+    mock_sm_set_alarm(false);
     TEST_ASSERT_FALSE(state_machine_sounder());
 #else
     TEST_ASSERT_TRUE(state_machine_sounder());

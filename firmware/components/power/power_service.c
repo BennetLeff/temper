@@ -115,6 +115,14 @@ void pwm_disable_all(void){
     burst.on = false;
 }
 bool power_service_tripped(void) { return bridge.tripped; }
+bool power_service_rest(bool on)
+{
+    if (!bound || bridge.tripped || !owner.rest) return true; /* nothing that could arm */
+    if (on && (bridge.armed || bridge.requested_w > 0)) return false;
+    if (!owner.rest(owner.context, on)) { pwm_disable_all(); bridge.tripped = true; return true; }
+    if (on) (void)fullbridge_init(&bridge, &owner.config, &owner.backend); /* no line record: it waits for one */
+    return true;
+}
 bool test_pwm_generation(void)
 {
     /* Initialization/readback alone is not measured PWM qualification. */

@@ -16,6 +16,7 @@
 #include "pan_rim_limit.h"
 #include "pan_supervisor.h"
 #include "pan_temp_loop.h"
+#include "power_arm.h"
 #include "rim_ntc.h"
 #include "slow_burst.h"
 #include "rtd_service.h"
@@ -287,7 +288,15 @@ void pan_control_soak_note(uint32_t now_ms)
     hs_ntc_reading_t hs;
     const bool hs_valid = read_heatsink_ntc(&hs);
     pcs_note_rail(&s_pcs, now_ms, coil_active, soak_reading(), hs_valid, hs.t_c, !hs.rail_nominal);
-    pss_note(&s_pss, pan_soak_store_hal(), coil_active, pcs_off_s(&s_pcs, now_ms));
+    pss_note(&s_pss, pan_soak_store_hal(), coil_active, power_stage_armed(), pcs_off_s(&s_pcs, now_ms));
+}
+
+void pan_control_soak_spend(void)
+{
+    ensure_init();
+    if (!s_pss.token_present || s_pss.disabled) return;
+    if (power_stage_rest(true)) (void)pss_revoke(&s_pss, pan_soak_store_hal());
+    (void)power_stage_rest(false);
 }
 
 void pan_control_soak_restart(void)
@@ -375,7 +384,7 @@ void pan_control_begin(void)
      * A failed revoke is counted and the store disabled; heating goes on
      * (pan_soak_store.h: a stale token can only cause a false, clearable
      * cold-soak latch after a later power cycle). */
-    (void)pss_revoke(&s_pss, pan_soak_store_hal());
+    if (!power_stage_armed()) (void)pss_revoke(&s_pss, pan_soak_store_hal()); /* START did it: pan_control_soak_spend() */
     /* D-SOAK: freeze the coil-off history before this session marks the coil
      * active; the first control period evaluates it with the rim's reading. */
     s_pcs_begin = s_pcs;

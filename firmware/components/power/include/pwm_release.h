@@ -19,6 +19,11 @@
 #define PWM_RELEASE_GUARD   480u                /* ticks (6 us at 80 MHz) kept between the two writes and the next zero */
 #define PWM_RELEASE_POLLS   4000u
 
+/* Which leg's raw waveform is high in the first half of the timer's period; the other one is high in the second half. The first pulse after a
+ * release goes from this leg's upper transistor to the other leg's lower one: Q2 and Q6, or (q3) Q5 and Q3. Each leg's two pads come from its
+ * one raw waveform through the dead-time stage, so they cannot meet either way. */
+static inline bool pwm_leg_high_first(unsigned leg, bool q3) { return (leg == 0u) != q3; }
+
 typedef struct {
     uint32_t (*count)(void *);                       /* timer value, 0 to period - 1, counting up */
     uint32_t (*read_force)(void *, unsigned leg);

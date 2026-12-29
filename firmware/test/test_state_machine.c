@@ -2511,6 +2511,15 @@ void test_sm_pan_unknown(void) {
     TEST_ASSERT_EQUAL_STRING("NO PAN", mock_sm_get_last_display_message());
     arm_tick(400);
     TEST_ASSERT_EQUAL(STATE_IDLE, state_machine_get_state());
+    extern void mock_sm_set_refusal_word(const char *w); /* the stage stopped for another reason: say that one */
+    state_machine_force_state(STATE_PAN_DET);
+    mock_sm_set_pan_refused(true);
+    mock_sm_set_refusal_word("RELAY K1? START AGAIN");
+    arm_tick(1);
+    TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
+    TEST_ASSERT_EQUAL_STRING("RELAY K1? START AGAIN", mock_sm_get_last_display_message());
+    mock_sm_set_refusal_word(NULL);
+    arm_tick(400);
     state_machine_set_target_temp(100.0f);
     state_machine_force_state(STATE_HEATING);
     mock_sm_set_pan_status(2);

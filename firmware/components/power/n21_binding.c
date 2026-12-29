@@ -146,6 +146,7 @@ static void pads_off(n21_binding_t *b)
     if (!b->ops.pwm_outputs(b->ops.ctx, false)) ok = false;
     b->pads_live = false;
     b->bias_refused = false;
+    b->k1_proven = false; /* whatever could let K1 go ends here: it is asked again at the next first start */
     if (!ok) latch(b, N21_FAULT_HW);
 }
 
@@ -320,14 +321,17 @@ static void k1_half(n21_binding_t *b, const n21_half_result_t *r)
     if (r) { line = r->line_rms_v; p = r->est.p_in_w; }
     else if (!n21_half_low_line(&b->half, &b->cfg.limits, b->cfg.rectifier_drop_v, &line, &p)) return;
     if (b->half_idle) b->k1_idle_v = line;
-    if (!loop_active(b) || (r && !b->half_live) || b->k1_proven || !(b->k1_idle_v > 0)) { b->k1_low_n = b->k1_fine_n = 0; return; }
+    if (!loop_active(b) || (r && !b->half_live) || b->k1_proven || b->pan_refusal != N21_PAN_OK || !(b->k1_idle_v > 0)) { b->k1_low_n = b->k1_fine_n = 0; return; }
     bool low = line < K1_SAG * b->k1_idle_v;
     b->k1_low_n = low && p < K1_MARGIN * line * (b->k1_idle_v - line) / K1_OPEN_OHM ? b->k1_low_n + 1u : 0u;
     /* Proof takes the measured lag alone: where there was none (under 2 A), p was reckoned with cos = 1 and is far too high. */
     float sure_w = r && r->phi_n >= 8u ? 0.900316316f * line * r->est.tank_rms_a * cosf(r->phi_mean_rad) : 0.0f;
     b->k1_fine_n = !low && sure_w >= K1_PROOF_W ? b->k1_fine_n + 1u : 0u;
-    if (b->k1_low_n >= (r ? K1_SAG_HALVES : 1u)) latch(b, N21_FAULT_K1_OPEN);
-    if (b->k1_fine_n >= K1_SAG_HALVES) b->k1_proven = true;
+    if (b->k1_low_n >= (r ? K1_SAG_HALVES : 1u)) { /* the control tick drops RUN_EN either way */
+        if (++b->k1_stops >= K1_STOPS) latch(b, N21_FAULT_K1_OPEN);
+        else b->pan_refusal = N21_PAN_K1_OPEN;
+    }
+    if (b->k1_fine_n >= K1_SAG_HALVES) { b->k1_proven = true; b->k1_stops = 0; }
 }
 
 /* Once per half line cycle, r == NULL when the half failed to close (stale or broken samples). */
@@ -644,6 +648,24 @@ bool n21_line_paused(const n21_binding_t *b)
 #endif
 }
 
+/* power_service_rest(). The latch, K2 and the stuck-stage check stay as they are. */
+static bool rest(void *ctx, bool on)
+{
+    n21_binding_t *b = ctx;
+    if (on) {
+        pads_off(b);
+        lock(b);
+        b->armed_line = b->line_paused = false;
+        memset(&b->agg, 0, sizeof b->agg);
+        tank_freq_reset(&b->tf, &b->cfg.freq); /* the next start is a first start */
+        unlock(b);
+        b->freq_cmd_hz = b->cfg.freq.f_max_hz;
+        b->programmed = false;
+    }
+    b->resting = on;
+    return b->fault != N21_FAULT_HW;
+}
+
 static bool sample(void *ctx, uint32_t *now32, bridge_feedback_t *f, bool *line,
                    float *v, float *a, float *w)
 {
@@ -664,6 +686,8 @@ static bool sample(void *ctx, uint32_t *now32, bridge_feedback_t *f, bool *line,
 #endif
     if (!ok || b->fault != N21_FAULT_NONE) {
         ok = false;
+    } else if (b->resting) {
+        (void)adc_ready(b, now); /* what the readings lost meanwhile is over with */
     } else if (!b->armed_line) {
         /* Pre-arm: the adapter has no line record, so power_service never reaches apply and the
          * pads stay low. Readback and invalid-sample conditions only delay arming here. */
@@ -691,6 +715,7 @@ static bool sample(void *ctx, uint32_t *now32, bridge_feedback_t *f, bool *line,
     } else if (now - b->last_report_us >= REPORT_MIN_US) {
         if (!line_ready(b, now) || !report(b, now, line, v, a, w)) { /* LINE_ZC lost, or under 100 V */
             b->tm.line_loss = line_loss(b, now);
+            if (b->pan_refusal == N21_PAN_K1_OPEN) latch(b, N21_FAULT_K1_OPEN); /* locked in any case: then name the part */
 #if CONFIG_TEMPER_LINE_PAUSE
             ok = !s.trip_input && pause_begin(b, now);
 #else
@@ -808,7 +833,7 @@ static bool set_request(void *ctx, bool on)
         /* A pan refusal needs the request itself withdrawn, not just the drive paused (header
          * "Pan refusals"): frequency() hands over the adapter's requested power every tick. */
         lock(b);
-        if (b->request_w <= 0) { b->pan_refusal = N21_PAN_OK; b->k1_proven = false; }
+        if (b->request_w <= 0) b->pan_refusal = N21_PAN_OK;
         unlock(b);
         return ok;
     }
@@ -912,6 +937,7 @@ n21_init_t n21_binding_init(n21_binding_t *b, const n21_config_t *c, const n21_h
     out->backend = (bridge_backend_t){apply_cycle, set_request, inhibit, b};
     out->sample = sample;
     out->frequency = frequency;
+    out->rest = rest;
 #if CONFIG_TEMPER_LINE_PAUSE
     out->line_paused = line_paused;
 #endif
