@@ -1,6 +1,6 @@
 /* What test_dry_pan.c gets today on each model: the worst temperature of each group (no worse than now), and the misses, one letter a case
  * (goals.h). An x is an open problem (hardware/cooker-set/OPEN.md R13), not a pass. Take one out when it is solved; add none to get a pass.
- * The slow bursts (slow_burst.h) moved single runs both ways: 300 to 407 C here for "ladled out, boiling" is one cook, and two more pass 220 C in that group (5 of 54). Ten runs with other
+ * The slow bursts (slow_burst.h) moved single runs both ways: 300 to 407 C here for "ladled out, boiling" is one cook (the reviewer, 12 other seeds: 555 C before this change and 557 after, so the old 300 was luck), and two more pass 220 C in that group (5 of 54). Ten runs with other
  * noise, 30,600 cooks before and 30,600 after, over 280 C 1,930 and 1,937: the worst of each group within 5 K of before or better, the
  * group's mean moved by -2.1 to +1.8 K. The largest rise that is more than the noise: 1.6 +- 0.6 K, 2 kg ladled out at 5 min, ring model. */
 #ifndef DRY_KNOWN_H
