@@ -192,6 +192,9 @@ ROLES = {
     "hb.buf": "U46", "u_bias_flt": "U40", "r_bias_good_j4": "R146", "j_selv": "J4", "ps_gate": "PS2", "br1": "BR1",
     "c_res1": "C21", "c_res2": "C22", "c_res3": "C23", "c_res4": "C151", "c_res5": "C152",
 }
+# What power board s59 R2 has otherwise than native-21, whose frozen files the rest is read from (hardware/cooker-set/power-s59/ORDER.md)
+S59_R2_U40 = "74LVC1G17GV"
+S59_R2_PROBES = {"ct_zc": "; s59 R2 also on top: TP64. Its inputs: TP65 and C43's left end (1.65 V middle), ground TP66"}
 PROBE_NETS = ["v3v3", "permit", "leg_b-driver_dis", "leg_a-driver_dis", "bias_good", "bus_fault", "ct_zc",
               "ct_mon", "ocp_node", "ref25", "hot5", "v24_raw", "v15_ls", "bus_fault_hot", "line_zc"]
 NO_PAD_NETS = ["hsb_good", "hb_hold"]
@@ -558,7 +561,7 @@ def render() -> tuple[str, list[str]]:
         "DT_WINDOW_NS")
     row("B14", "Resonant bank, fit mark, ladder stop", f"C21–C23 / C151 / C152 {bank_mpn}: tick **{mark}**; the "
         f"commissioned ceiling stops at **{stop_a:g} A** on this part ({bank_basis})", "frozen BOM; DECISIONS 73 / 74")
-    row("B15", "BIAS_GOOD path (c50 option P)", f"U40 {bom['U40']} → R146 {fmt_ohm(ohm['R146'])} → J4.1; U46.A "
+    row("B15", "BIAS_GOOD path (c50 option P)", f"U40 ({S59_R2_U40} on s59 R2; {bom['U40']} before) → R146 {fmt_ohm(ohm['R146'])} → J4.1; U46.A "
         f"(hsb_good) from PERMIT through R135 {fmt_ohm(ohm['R135'])}; hold node C166; BIAS_GOOD = bias_ok AND PERMIT",
         "frozen BOM / netlist; DECISIONS 71")
     for i, item, val in facts["bias_good_timing"]:
@@ -618,7 +621,7 @@ def render() -> tuple[str, list[str]]:
     for n in PROBE_NETS:
         if n not in probe_rows:
             raise GateError(f"BRINGUP-PROBES.md has no probe for {n}")
-        L.append(f"| {n} | {probe_rows[n]} |")
+        L.append(f"| {n} | {probe_rows[n]}{S59_R2_PROBES.get(n, '')} |")
     for n in NO_PAD_NETS:
         pads = sorted(f"{r}.{p}" for r, p in nets[n] if r[0] in "RC")
         L.append(f"| {n} | no pad: {' / '.join(pads)} |")
