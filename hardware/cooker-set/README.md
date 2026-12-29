@@ -51,6 +51,7 @@ Nothing is ordered, so each board gets one last, well-chosen change. Five studie
 
 - **Panel R2 is drawn and reviewed by someone who had only the files:** its own input for the food probe, a plug in parallel with the three buttons so that the case may put them where it likes, and buttons that can be bought (`panel/edit.py`, `build.sh`). Outline, holes, display and every old track stay. No new copper asked for; the finish became ENIG, because one new part has no legs.
 - **The food probe may only ever lower the heat.** A wet plug reads far too cold and no electrical test sees it.
+- **Restart by itself after a very short gap in the mains: written, and OFF** (the owner left the choice to me). It would cut lock-outs in simulated dips of 18 to 30 % from 3,404 to 384 of 3,840, but a loose mains contact, or a relay K1 that does not close, could be loaded up to three more times in ten minutes. Ordinary dips no longer lock the cooker without it. **It may be switched on after three things are seen on the real board:** how long the 24 V lasts and at what voltage K1 lets go; that a gap really ends in a pause and a soft start on the scope; and that a fault set by hand during a pause never restarts. Until then a deep dip means: switch off for ten seconds, then on.
 - **Turned down for the panel:** the buzzer on 5 V (at most 3.6 dB; a loud sounder comes with the controller) and a new pin order for its cable (a meter check does it).
 
 ## Decisions, 2026-12-29
