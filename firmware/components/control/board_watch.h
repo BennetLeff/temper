@@ -8,7 +8,8 @@
  * - 15 V: outside 13.5 to 16.0 V no START; for 3 s, the same stop as a fan that has stopped.
  * - Air bead between K1 and the board: warning and full fans at 52 C, less power up to 62 C, stop at 65 C. The limits come from
  *   hardware/cooker-set/enclosure/air_bead.py: with the openings nearly shut the copper under K1 is at its laminate's 130 C with the
- *   bead at only 51 to 58 C. CALCULATED; not known: what K1's own heat adds to the bead. A fan that blows the wrong way makes the air
+ *   bead at only 49 to 57 C. In the place drawn for it (bead_place.txt) it reads less still: thermostat K18 on
+ *   the copper opens before these limits act. CALCULATED; not known: what K1's own heat adds to the bead. A fan that blows the wrong way makes the air
  *   come in past K1, so this bead reads cool and does not see it.
  * - Rim bead (J12): open and cold read alike, so "open" counts only once a fitted bead must be warm: the pan was hot for long enough, or
  *   the processor's own input reads the bead. Then a stop, and no START until it reads right or everything is cold again: with U15

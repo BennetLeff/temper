@@ -17,6 +17,6 @@ rotor's J     fan draws at most    from rest, gentle climb     START from idle, 
 A fan that never draws over 1.7 x its 1.2 A (2.0 A) stays under 60 W whatever it is told. Measure one from rest all the same (OPEN.md H16).
 
 What the later air costs: the fans taken as idling for 7.3 s after START (the climb and 1 s), and the coil at 28 A, the wall at 15 A from the first moment.
-Hottest copper, 40 C kitchen, K1 at 5 mohm: 94 C settled at full power; 91 after 33 s without the coil; 93 at the end of the 7.3 s;
-the most in the 5 min after: 94.2 C, against 94.2 with full air at once. Limit 105.
+Hottest copper, 40 C kitchen, K1 at 5 mohm: 96 C settled at full power; 92 after 33 s without the coil; 94 at the end of the 7.3 s;
+the most in the 5 min after: 95.9 C, against 95.9 with full air at once. Limit 105.
 Heatsink: 0.71 kg of aluminium. With no air at all its 88 W warm it by 1.0 K in that time.

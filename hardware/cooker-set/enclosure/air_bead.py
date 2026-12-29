@@ -11,6 +11,7 @@ H = open(os.path.join(B.HERE, "../../../firmware/components/control/board_watch.
 WARN, FULL, NONE, STOP = (float(re.search(r"AIR_BEAD_%s_C\s+([\d.]+)f" % n, H).group(1)) for n in ("WARN", "FULL", "NONE", "STOP"))
 cap = lambda t: min(1.0, max(0.0, (NONE - t) / (NONE - FULL)))
 print("Limits read from the firmware: warning %.0f C, less power from %.0f, none at %.0f, stop %.0f" % (WARN, FULL, NONE, STOP))
+print("The place drawn for the bead (bead_place.txt) reads less when the openings clog: 45.8 C at 18 % open, 48.9 at 9 %. The limits then act only at about 6 % open (13 in a 40 C kitchen); thermostat K18 on the copper opens before them, at 25 to 18 %, or 50 to 25 with a bad contact.")
 print("openings: share of what is drawn. Copper: hottest place with K1's contact at 5 and 10 mohm; limit %.0f C, laminate 130" % B.LIMIT)
 print("                 air through    without the limit          with it: share of full power, bead, copper")
 for room in (35.0, 40.0):

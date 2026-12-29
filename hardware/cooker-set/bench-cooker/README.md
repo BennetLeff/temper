@@ -189,7 +189,7 @@ stops at its own sensor's `coil_max_c` in `bringup.py`: 105 °C at first and nev
 |---|---|---|
 | Coil, J1 | on the winding between two turns, in PTFE tube inside a silicone-glass sleeve | it is a low-voltage part touching a mains part. The reviewer must accept this insulation |
 | Heatsink, J2 | screwed to the sink as in `bench-sink-r1` | loose, it reads a believable 25 to 45 °C and takes the hardware trip with it; only the thermostat on J3 is left. Tug it at each assembly |
-| Air, J2, contacts 4 and 5 | in the air between relay K1 and the board | the program expects it there: a warning and less power from 52 °C, none at 62, stop at 65. **Not in the coil's outgoing air:** that is at 72 °C in use, and the cooker would stop on every long cook. Its holder and insulation are being drawn (2026-12-29), and the limits may move with them. Tug it too |
+| Air, J2, contacts 4 and 5 | in the air between relay K1 and the board | the program expects it there: a warning and less power from 52 °C, none at 62, stop at 65. **Not in the coil's outgoing air:** that is at 72 °C in use, and the cooker would stop on every long cook. Place, holder and insulation: the box drawing (`../enclosure`). By its sums the bead warns only with the openings nearly shut; thermostat K18 on the copper acts before it. Tug it too |
 | Pan, J3 | flat Pt100 pressed up against the glass by a 30 mm disc of extra-soft silicone foam in the printed `sensor_dish`, which sits in the coil's eye | keep 10 mm or more from the winding |
 | Rim, J12 | glass bead beside the Pt100, against the glass | reads `cold/open` below about 92 °C: normal |
 
