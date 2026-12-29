@@ -22,5 +22,5 @@ if __name__ == "__main__":
         if n == 4: a.text(84, ys[1] + 2.2, "1 twisted with 4, 2 with 3", ha="center", fontsize=9)
         a.text(108, max(ys.values()) + 5.2, f"{w['ref']}, plug {w['mate']}, label: {w['label']}", weight="bold", color="#a00" if w["ref"] == "J9" else "k", **F)
     a.text(60, 77.5, "splices, crimped\nor common solder", ha="center", fontsize=9); a.text(30, 74, "crimp tubes\n0.6 / 0.4", ha="center", fontsize=9)
-    a.text(2, 2.2, f"J3 and J9 take the same plug. Swapped, the Pt1000 reads full scale in J3 and the cooker stops. Two thin wires in series make the Pt1000 read {2 * ohm / 3.85:.1f} C high, always: the software takes off the figure measured in ice.", fontsize=10, va="center")
+    a.text(2, 2.2, f"The two plugs differ: J9 is 2.0 mm pitch with 5 ways, the last one empty, and does not fit J3. Two thin wires in series make the Pt1000 read {2 * ohm / 3.85:.1f} C high, always: the software takes off the figure measured in ice.", fontsize=10, va="center")
     f.savefig(HERE + "/wiring.png", dpi=100, bbox_inches="tight")

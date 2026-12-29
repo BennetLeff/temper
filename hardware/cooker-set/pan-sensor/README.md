@@ -8,7 +8,7 @@ A 9 mm titanium cap with two platinum chips stands 1.0 mm over the glass on a so
 - `crimps.png`: how the crimps lie. `drawings/` stem, head, cap, hole. `wiring.csv`, `wiring.png`: every wire to its contact. `study/`: heat, coil field (runs from this folder alone), ring, ageing, `hand.py` (crimps, rim bead). [BUILD.md](BUILD.md), [BUY.csv](BUY.csv), [TESTS.md](TESTS.md).
 - **Hand-made where it can be:** the stem from 8 mm PEEK rod with a drill and a file; the head printed in PEEK by a service. No contact boards. **About $490 for one, $640 for three** (of that $140 and $260 are guesses; test ovens and block not in it).
 
-**Second chip.** Controller input J9 belongs to the Pt1000 in the tip. Its plug is made and labelled, and **stays out of J9 until the software reads it:** today's software would take it for the food probe, and in probe control steer the heat by it. **Until then nothing over 100 C.** The software must take off its two thin wires, 10.8 ohm or 2.8 C, by the figure measured in ice. The food probe gets a small module of its own.
+**Second chip.** Controller input J9 belongs to the Pt1000 in the tip. Its plug is made and labelled, and **stays out of J9 until the software reads it:** the software only shows its reading and steers nothing by it. **Until then nothing over 100 C.** The software must take off its two thin wires, 10.8 ohm or 2.8 C, by the figure measured in ice. The food probe gets a small module of its own.
 
 ## What it holds on to: glass hole, jet plate, coil's middle
 Nothing in it depends on the outer case. **The case must give it** (heights from the glass's underside, down is minus; angles with 0 at the box's right):

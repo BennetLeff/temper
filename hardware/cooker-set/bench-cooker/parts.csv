@@ -25,7 +25,7 @@ C13,cooker,15 V plug-in adapter for controller and fans,Mean Well SGA60U15-P1J,1
 C15,cooker,Pan sensor Pt100 4-wire 260 C 1 m lead,Omega SA1-RTD-4W,1,88.87,132.13,read,2026-12-22,Newark; Global Test Supply,
 C16,cooker,Glass-bead sensor 100 k,Semitec 104GT-2,8,0.82,4.56,read,2026-12-22,Mouser; resellers,Coil; rim; spares. Mouser marks it obsolete with 2343 in stock
 C17,cooker,PTFE tube; silicone-glass sleeve; potting silicone,,1,30,60,estimate,,,Coil sensor insulation
-C18,cooker,JST housings and contacts,XHP-2/3/4/5/6/12; PHR-4; VHR-2N; VHR-3N; SXH-001T; SPH-002T; SVH-21T-P1.1,1,20,40,estimate,,DigiKey,Quantities in wiring.csv plus spares
+C18,cooker,JST housings and contacts,XHP-2/3/4/5/6/12; PHR-4/5; VHR-2N; VHR-3N; SXH-001T; SPH-002T; SVH-21T-P1.1,1,20,40,estimate,,DigiKey,Quantities in wiring.csv plus spares
 C19,cooker,Micro-Fit housings and contacts for J4,Molex 43025-1600 x 2; 43030-0007 x 40,1,10,25,estimate,,DigiKey,
 C20,cooker,Panel to knob tab cable 10-way 1.0 mm 200 mm,JST SH female to female,2,1.79,1.79,read,2026-12-22,Abra Electronics,Meter pin 1 to pin 1 before use; seller gives no pinout
 C22,cooker,14 and 18 AWG wire; 22 AWG for the fans; 24 AWG signal wire; PTFE-insulated 28 AWG for sensors; PE stud and ring lugs; conduit,,1,60,120,estimate,,,XH; PH and Micro-Fit contacts take the thin wire only

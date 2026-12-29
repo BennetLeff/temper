@@ -116,7 +116,8 @@ mine, board = rows("wiring.csv"), rows("../bench-cooker/wiring.csv")    # that t
 if 10 in FAULT: mine["controller", "J9"]["far_end"] = mine["controller", "J9"]["far_end"].replace("2=A 3=B", "2=B 3=A")
 for k, w in mine.items():
     e = dict(re.findall(r"(\d)=([AB])", w["far_end"])); same = w["nets"] == board[k]["nets"]; ok = e == ({"1": "A", "2": "A", "3": "B", "4": "B"} if k[1] != "J12" else {"1": "A", "2": "B"})
-    check(same and ok, f"wires to {k[1]}: contacts as on the controller, one end of the part on {', '.join(p for p in e if e[p] == 'A')}, the other on {', '.join(p for p in e if e[p] == 'B')}")
+    size = int(w["mate"].split("-")[1]) == len(w["nets"].split())        # the plug has as many ways as the board's connector
+    check(same and ok and size, f"wires to {k[1]}: contacts as on the controller, one end of the part on {', '.join(p for p in e if e[p] == 'A')}, the other on {', '.join(p for p in e if e[p] == 'B')}")
 hub = rest["wires_slack"].distance_to(rest["spring"]); check(hub >= 1, f"the spare wire lies {hub:.1f} from the spring, need 1")
 top = G["cap_Ti2"].bounding_box().max.Z - D.GZ - D.GT
 check(abs(top - S.PROUD) < .02, f"cap {top:.2f} over 4.0 glass at rest, pressed all the way {top - S.STROKE:.2f}")

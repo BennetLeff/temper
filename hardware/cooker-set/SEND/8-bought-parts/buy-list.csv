@@ -3,7 +3,7 @@ C05,Spacer M4 x 12 mm,RAF M05xx class,4,1.29,2.00,estimate,,DigiKey,12 mm becaus
 C06,Thermal grease,Wakefield 120-SA,1,5.55,5.55,read,2026-10-18,DigiKey,
 C07,Thermal cutoff 110 C,Cantherm SDF DF110S,5,0.87,0.87,read,2026-10-18,DigiKey,One used; 10 A rating; feeds PS2 only. On the heatsink above BR1. Its metal is live: two layers of C09 and a cushioned clamp
 C09,Polyimide tape,3M 5413,1,33.04,33.04,read,2026-10-18,DigiKey,
-C18,JST housings and contacts,XHP-2/3/4/5/6/12; PHR-4; VHR-2N; VHR-3N; SXH-001T; SPH-002T; SVH-21T-P1.1,1,20,40,estimate,,DigiKey,Quantities in wiring.csv plus spares
+C18,JST housings and contacts,XHP-2/3/4/5/6/12; PHR-4/5; VHR-2N; VHR-3N; SXH-001T; SPH-002T; SVH-21T-P1.1,1,20,40,estimate,,DigiKey,Quantities in wiring.csv plus spares
 C19,Micro-Fit housings and contacts for J4,Molex 43025-1600 x 2; 43030-0007 x 40,1,10,25,estimate,,DigiKey,
 C08,Heatsink sensor,Vishay NTCALUG01A104GA,2,2.19,2.85,read,2026-12-22,DigiKey; Mouser,Mouser price is for the suffix G; check before substituting
 C02,Insulating pad sheet,Bergquist SP2000-0.010-00-1212,1,171.85,214.61,read,2026-12-22,DigiKey; Sager,29 at DigiKey; one strip of 114.5 x 30 mm is used
