@@ -6,7 +6,8 @@
  * power into the lightest pan. At PHW_LIMIT_C it takes the power off (a dip) and looks for the bend that this makes in a true
  * reading: 1 to 4 s after a clad pan, 8 to 40 s after iron or steel, whose middle is heated only from the ring. A bend is proof; no
  * bend is a fault. A pan proven to rise by so much per joule, and still rising so, counts at 1.5 times that, not as the lightest.
- * A pan proven steady at some power counts only the energy beyond it, while the rim bead does not start to rise.
+ * A pan proven steady at some power counts only the energy beyond it, while the rim bead does not start to rise. Steady is a reading that
+ * stands still before the dip, or that has not risen from one proof to the next: that round's mean power holds the pan.
  * It does not see a reading that is wrong by a constant factor, or a sensor that reads the glass instead of the pan.
  */
 #ifndef PAN_HEAT_WATCH_H
@@ -23,6 +24,11 @@
 #define PHW_BACK_S         10u     /* after lost contact: heat for so long before a test, or twice that with breaks */
 #define PHW_SHORT_S        6u      /* the reading's last seconds before a dip */
 #define PHW_BLOCKS         20u
+#define PHW_FLAT_K_S       0.02f   /* 20 s flatter than this: they are the line, for 10 s and 6 s of noise can hide the bend of a heavy pan at low power */
+#define PHW_ROUND_S        20u     /* the shortest round that says anything */
+#define PHW_OLD_S          600u    /* "steady" is believed for so long, then tested again: a reading that stops in a steady hold shows in nothing else */
+#define PHW_OLD_C          100.0f  /* over this */
+#define PHW_STEADY_K_S     0.05f
 
 typedef enum { PHW_RUN = 0, PHW_DIP, PHW_STUCK } phw_state_t;
 
@@ -38,6 +44,9 @@ typedef struct {
     float steady_c, steady_rim_rate;
     float extra_j;        /* put in since, beyond that power */
     bool steady_cold;     /* the bead was too cold to read then */
+    float round_c, round_j; /* the reading at the last proof, and the energy since */
+    uint16_t round_s;     /* the time since, 0: no proof to count from */
+    uint16_t proof_s;     /* for so long it has counted as steady */
     float line_c, line_rate; /* the reading before the dip */
     float short_c, short_rate; /* and in its last seconds */
     uint8_t dip_s, bent, bent_long;

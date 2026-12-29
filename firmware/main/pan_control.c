@@ -451,6 +451,12 @@ static float proof_setpoint(float setpoint_c, float pan_c, float power_w)
     return s_proof.state == PROOF_CHECKING ? fminf(hold, setpoint_c) : COOK_FLAT_TARGET_C;
 }
 
+/* What the loop aims at. Only the aim: every check and limit goes on with the setting and the reading as they are. */
+static float aim_c(float setpoint_c)
+{
+    return s_proof.state == PROOF_FAST && setpoint_c > COOK_FLAT_TARGET_C ? setpoint_c - COOK_SENSOR_LOW * (setpoint_c - 25.0f) : setpoint_c;
+}
+
 static float proof_cap_w(float pan_c)
 {
     if (s_proof.state == PROOF_FAST) return PAN_CONTROL_P_MAX_W;
@@ -575,7 +581,11 @@ pan_control_status_t pan_control_step(float setpoint_c, uint8_t intensity_level)
         .fresh = have && smp.seq != s_last_seq,
         .spi_ok = have && smp.spi_ok,
         .fault_status = have ? smp.fault_status : 0u,
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+        .setpoint_c = aim_c(setpoint_c),
+#else
         .setpoint_c = setpoint_c,
+#endif
         .power_applied_w = s_p_applied_w,
         .power_source = PG_POWER_ESTIMATED,
 #if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C

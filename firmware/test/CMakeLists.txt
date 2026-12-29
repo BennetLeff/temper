@@ -752,6 +752,10 @@ add_executable(test_cook_notes test_cook_notes.c ../components/control/cook_note
 target_compile_options(test_cook_notes PRIVATE -UNDEBUG)
 target_link_libraries(test_cook_notes m)
 add_test(NAME cook_notes_tests COMMAND test_cook_notes)
+add_executable(test_pan_heat_watch test_pan_heat_watch.c ../components/control/pan_heat_watch.c)
+target_compile_options(test_pan_heat_watch PRIVATE -UNDEBUG)
+target_link_libraries(test_pan_heat_watch m)
+add_test(NAME pan_heat_watch_tests COMMAND test_pan_heat_watch)
 add_executable(test_cook_live test_cook_live.c)
 target_include_directories(test_cook_live BEFORE PRIVATE esp_stub ../components/control)
 target_compile_options(test_cook_live PRIVATE -UNDEBUG)
@@ -1144,7 +1148,7 @@ foreach(g sensor frozen lost fading hold cooking unplug)
     add_test(NAME sprung_${g}_tests COMMAND test_sprung_cooker_only ${g})
 endforeach()
 
-# The same: a power stage stuck on (test_sprung_quiet.c).
+# The same: how quietly a hold goes on, and a power stage stuck on (test_sprung_quiet.c).
 add_executable(test_sprung_quiet_only ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES} ${SPRUNG_SOURCES}
     ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
     ../components/control/cook_menu.c ../components/control/cook_notes.c ../components/control/probe_loop.c
@@ -1159,7 +1163,7 @@ target_include_directories(test_sprung_quiet_only PRIVATE ${INCLUDE_DIRS}
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/include ${CMAKE_CURRENT_SOURCE_DIR}/../components/power/include)
 target_link_libraries(test_sprung_quiet_only m)
 add_dependencies(test_sprung_quiet_only gen_config gen_fault_list gen_transition_table)
-foreach(g stuck)
+foreach(g quiet stuck)
     add_test(NAME sprung_${g}_tests COMMAND test_sprung_quiet_only ${g})
 endforeach()
 

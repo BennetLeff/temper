@@ -59,14 +59,30 @@ static float bead_allows(const pan_heat_watch_t *w)
 
 static void proven(pan_heat_watch_t *w)
 {
+    const float y = w->y[PHW_BLOCKS - 1u];
+    const bool bent = w->bent >= 2u; /* or only the bead's word */
+    float bead;
+    if (bent && w->steady_w <= 0.0f && w->round_s >= PHW_ROUND_S && fabsf(y - w->round_c) < PHW_STEADY_K_S * (float)w->round_s && rim_rate(w, &bead)) {
+        /* The dips themselves keep a thin or slow pan from ever standing still before one, so each called for the next, 45 s later. */
+        w->steady_w = w->round_j / (float)w->round_s;
+        w->steady_c = fmaxf(y, w->line_c);
+        w->steady_cold = false;
+        w->steady_rim_rate = 0.0f;
+        w->extra_j = -w->steady_w * (float)w->dip_s;
+    }
+    w->round_s = bent ? 1u : 0u;
+    w->round_j = 0.0f;
+    w->round_c = y;
     w->state = PHW_RUN;
-    w->could_be_c = w->y[PHW_BLOCKS - 1u];
+    w->proof_s = 0u;
+    w->could_be_c = y;
 }
 
 void pan_heat_watch_doubt(pan_heat_watch_t *w)
 {
     if (w->state != PHW_RUN) return; /* a test is running: it answers this, too */
     w->steady_w = w->gain = 0.0f;
+    w->round_s = 0u;
     w->could_be_c = 999.0f;
 }
 
@@ -78,6 +94,7 @@ bool pan_heat_watch_soon(const pan_heat_watch_t *w)
 void pan_heat_watch_no_contact(pan_heat_watch_t *w)
 {
     w->back = true;
+    w->round_s = 0u;
     w->back_on_s = w->back_all_s = 0u;
 }
 
@@ -85,6 +102,12 @@ static void second(pan_heat_watch_t *w, bool may_dip)
 {
     const float y = w->y[PHW_BLOCKS - 1u], p = w->p[PHW_BLOCKS - 1u];
     if (!isfinite(w->could_be_c)) w->could_be_c = y;
+    if (w->round_s > 0u) {
+        w->round_s = w->round_s < 1800u ? (uint16_t)(w->round_s + 1u) : 0u;
+        w->round_j += p;
+    }
+
+    w->proof_s = w->steady_w > 0.0f ? (w->proof_s < PHW_OLD_S ? (uint16_t)(w->proof_s + 1u) : PHW_OLD_S) : 0u;
 
     if (w->state == PHW_DIP) {
         w->extra_j -= w->steady_w;
@@ -140,13 +163,22 @@ static void second(pan_heat_watch_t *w, bool may_dip)
     }
     if (w->could_be_c < y) w->could_be_c = y;
 
-    if (w->could_be_c >= fmaxf(PHW_LIMIT_C, y + PHW_ROOM_K) && may_dip && !w->back && mean(w->p, 3u) >= 200.0f) {
+    /* An old proof is renewed when the reading does not fall: a falling one may go on as it was, and a stopped one stands still. */
+    const bool old = w->proof_s >= PHW_OLD_S && y > PHW_OLD_C && rate(w->y, PHW_BLOCKS, NULL) > -PHW_FLAT_K_S && up > -PHW_FLAT_K_S;
+    if ((w->could_be_c >= fmaxf(PHW_LIMIT_C, y + PHW_ROOM_K) || old) && may_dip && !w->back && mean(w->p, 3u) >= 200.0f) {
         w->state = PHW_DIP;
         w->dip_s = w->bent = w->bent_long = 0u;
         w->unsure = false;
         w->dips++;
         w->line_rate = rate(w->y, 10u, &w->line_c);
         w->short_rate = rate(w->y, PHW_SHORT_S, &w->short_c);
+        float end = 0.0f;
+        const float flat = rate(w->y, PHW_BLOCKS, &end);
+        if (fabsf(flat) < PHW_FLAT_K_S) {
+            /* A reading that stops now leaves this line by 0.9 K in 45 s at most, half of what counts as a bend. */
+            w->line_rate = w->short_rate = flat;
+            w->line_c = w->short_c = end;
+        }
         w->gain = up >= 0.02f ? up / p10 : 0.0f; /* used only if the dip proves it */
         w->steady_w = w->extra_j = 0.0f;
         if (fabsf(up) < 0.05f && (bead_ok || cold_bead)) {
