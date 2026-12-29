@@ -21,6 +21,8 @@ static struct {
      * close_s: 15 ms by the sheet at rated voltage; twice that here. ramp_s: the supply's rise time at full load. */
     double v, ramp_s, hold_s, drop_v, close_s, pulled_s; bool k1, was_fed;
     unsigned k1_open_heat, opened;
+    bool k1_dead;                        /* K1 never closes: coil, contact, R152 */
+    double wire_ohm, soft_ohm;           /* the house's wiring; R147 and F3, which K1 bridges. 0 and 0: the ideal line */
     uint64_t opened_us;
 } K;
 static bool k_pin(void *c, bool on)
@@ -56,6 +58,8 @@ static void board_step(void)
     K.pulled_s = K.v >= 20.4 ? K.pulled_s + 125e-6 : 0;
     if (K.v < K.drop_v) K.k1 = false;
     if (K.pulled_s >= K.close_s) K.k1 = true;
+    if (K.k1_dead) K.k1 = false;
+    F.series_ohm = K.wire_ohm + (K.k1 ? 0 : K.soft_ohm);
     if (F.gate && !K.k1 && F.line_present) K.k1_open_heat++;                           /* the load runs through R147 and F3 */
     K.up_s = K.v24 ? K.up_s + 125e-6 : 0;
     bool surge = K.v24 && K.up_s < K.surge_s;
@@ -79,7 +83,7 @@ static void go(unsigned ms)
             /* Rules without an exception. */
             assert(!(K.pin && B.tm.still_on));
             assert(!F.gate || B.k2.state == RELAY24_ON);             /* never a drive before the proof */
-            assert(K.k1_open_heat == 0);                             /* nor one through the soft start's fuse */
+            assert(K.k1_open_heat == 0 || K.k1_dead);                             /* nor one through the soft start's fuse */
             K.masked |= F.bus_fault && !relay24_bus_fault_counts(tele().k2);
             K.reported |= F.bus_fault && relay24_bus_fault_counts(tele().k2);
             assert(!K.pin || K.word == N21_STAGE_SOUND || B.k2.state == RELAY24_JUDGE);
@@ -518,6 +522,7 @@ static void test_pause_and_the_relays(void)
     tests++;
 }
 #endif
+#ifndef NO_MAIN
 int main(void)
 {
     tests = 0;
@@ -542,3 +547,4 @@ int main(void)
     printf("board R2: %u tests passed\n", tests);
     return 0;
 }
+#endif

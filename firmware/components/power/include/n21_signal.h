@@ -168,6 +168,10 @@ bool n21_half_close(n21_half_t *, const input_limits_cfg_t *, uint64_t zero_us,
 bool n21_half_close_aux(n21_half_t *, const input_limits_cfg_t *, float aux_a, uint64_t zero_us,
                         uint32_t max_gap_us, float rectifier_drop_v, n21_half_result_t *);
 
+/* A half that did not close, only because its line was under 100 V: that line and the power drawn, from the same readings. For relay K1's
+ * check alone. false: it failed for another reason. Ask before the next n21_half_begin(). */
+bool n21_half_low_line(const n21_half_t *, const input_limits_cfg_t *, float rectifier_drop_v, float *line_rms_v, float *p_in_w);
+
 /* ---- What the line may jump back to -------------------------------------------------------------
  * A sag ends within one half cycle, and the coil and wall currents then rise by the same share: too fast for the frequency
  * loop, and the RMS trip sits only 5 % over the coil limit. So the loop must not refill a sag. This keeps the line's level of

@@ -142,7 +142,8 @@ The 15 V adapter plugs in straight after the stop switch.
 | SENSOR OFF OR TOO HOT | coil, heatsink or pan sensor over its limit or unplugged |
 | COIL SENSOR J1, HEATSINK SENSOR J2, SENSORS J1 AND J2, PAN SENSOR J3 | that plug, then that sensor. J1 and J2: no reading at all, so not heat. J3: the pan sensor's own trip, which can also be real heat |
 | LEFT FAN J10, RIGHT FAN J15, FANS J10 AND J15 | that fan or its plug |
-| MAINS DIPPED, MAINS UNDER 100 V | the mains failed for a moment or sagged. Off at the switch for 10 s, then on. If it comes back often: the socket, the lead, another load on the circuit |
+| MAINS DIPPED, MAINS UNDER 100 V | the mains failed for a moment or sagged. Off at the switch for 10 s, then on. If it comes back often: the socket, the lead, another load on the circuit. If the socket itself reads well over 100 V under load: relay K1, next row |
+| RELAY K1 NOT CLOSED | the line sagged at the first few watts, as it does through the soft start's resistor R147. Off at the switch for 10 s, then on, **once**. A big motor that started at that moment does the same. If it comes back: relay K1, R152 or their 24 V. **Do not go on trying:** each try heats F3, which is soldered, and once F3 has opened the board stays dead |
 | **UNPLUG THE COOKER NOW**, POWER IS STILL ON | pull the plug at once: power still flows after every stop the program has. The power stage must be repaired |
 | POWER STAGE FAILED | the same was found before. It stays until the stage is repaired and `diag stage repaired` is typed |
 | STAGE NOT RELEASED | a new controller, or one whose memory was erased: BENCH-S57 B2a |

@@ -88,6 +88,13 @@ typedef struct {
     double stuck_w, film_v, wall_noise_a, dip;
     uint64_t film_t;
     bool film;
+    /* What the current has to come through, when it is more than nothing: the wiring, and the soft start (R147, F3) while K1 is open.
+     * The bus then sags under the load, and coil and wall currents with it. i2: 1 ms means of the square of the line current. */
+    double series_ohm, half_sq, half_rms;
+    unsigned half_n;
+    double i2[8000], ms_sq;
+    unsigned i2_n, ms_n;
+    bool record;
 } fake_t;
 static fake_t F;
 static n21_binding_t B;
@@ -221,6 +228,23 @@ static float bus_at(uint64_t t)
         F.held_v = v;
         return (float)(v * (1 + F.bus_noise * noise()));
     }
+    if (F.series_ohm > 0) { /* 18.4 uF behind it, the tank as a resistor, and 6 W for the 24 V supply */
+        for (; F.film_t < t; F.film_t += 125) {
+            double req = 1e9;
+            if (running() && F.model_L > 0) { double z = model_z(NULL); req = z * z / (0.8106 * F.model_R); }
+            for (int q = 0; q < 5; q++) {
+                double line = (F.line_present ? 1 - F.dip : 0) * F.vbus_peak * fabs(sin(6.283185307179586 * 60e-6 * ((double)F.film_t + 25.0 * q)));
+                double c = 18.4e-6 / 25e-6, draw = F.film_v > 40 ? 6 / F.film_v : 0; /* implicit step: 0.3 ohm is far quicker than 25 us */
+                double free = fmax(0, (c * F.film_v - draw) / (c + 1 / req)), v = (c * F.film_v - draw + line / F.series_ohm) / (c + 1 / req + 1 / F.series_ohm);
+                double i = line > free ? (line - v) / F.series_ohm : 0;
+                F.film_v = line > free ? v : free;
+                F.half_sq += i * i; F.ms_sq += i * i;
+            }
+            if (++F.half_n == 67) { F.half_rms = sqrt(F.half_sq / (5 * F.half_n)); F.half_sq = F.half_n = 0; }
+            if (++F.ms_n == 8) { if (F.record && F.i2_n < 8000) F.i2[F.i2_n++] = F.ms_sq / 40; F.ms_sq = F.ms_n = 0; }
+        }
+        return (float)F.film_v;
+    }
     if (F.film) { /* it follows the line up, and down only as fast as something draws */
         for (; F.film_t < t; F.film_t += 125) {
             double line = (F.line_present ? 1 - F.dip : 0) * F.vbus_peak * fabs(sin(6.283185307179586 * 60e-6 * (double)F.film_t)), V = F.vbus_peak / sqrt(2);
@@ -247,6 +271,7 @@ static bool burst_edge(void)
 static float env_a(void)
 {
     if (F.line_amp) return running() ? (float)(0.900316316 * line_v(F.now) / model_z(NULL)) : F.stuck_a;
+    if (F.series_ohm > 0) return running() ? (float)(0.900316316 * F.film_v / model_z(NULL)) : 0;
     float on = F.model_L > 0 ? (float)(0.900316316 * F.vbus_peak / model_z(NULL)) : F.tank_rms_on;
     return running() && burst_on() ? on * fabsf(sinf(6.28318530718f * 60.0f * (float)F.now * 1e-6f)) : 0;
 }
@@ -355,6 +380,7 @@ static size_t f_edges(void *c, uint64_t *t, bool *lv, size_t max)
 static double wall_true_rms(void)
 {
     if (!F.line_present) return 0;
+    if (F.series_ohm > 0) return fmax(F.half_rms, 0.3);
     if (stuck_draws()) return F.stuck_w / 0.95 / (F.vbus_peak / sqrt(2)) + 0.3;
     if (!running() || F.model_L <= 0) return 0.3;
     double lag, i = 0.900316316 * F.vbus_peak / sqrt(2) / model_z(&lag);

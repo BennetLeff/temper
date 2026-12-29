@@ -1195,7 +1195,7 @@ void state_fault_update(void) {
     if (s_cause == NULL && sm_get_context()->state_duration <= CAUSE_MS &&
         (s_cause = power_fault_cause(sm_get_context()->fault_code)) != NULL) display_show_fault_name(s_cause);
     const char *why = sm_get_context()->fault_code == FAULT_SELF_TEST_FAILED ? power_arm_reason() : NULL;
-    if (sm_get_context()->fault_code == FAULT_POWER_STAGE && s_cause != NULL) why = "OFF 10 S, THEN ON"; /* it was the mains */
+    if (sm_get_context()->fault_code == FAULT_POWER_STAGE && s_cause != NULL) why = "OFF 10 S, THEN ON"; /* it was the mains, or relay K1 */
     if (sm_get_context()->fault_code == FAULT_SELF_TEST_FAILED && (why == NULL || !strcmp(why, "SELF TEST"))) why = self_test_failure();
     display_show_message(why ? why : fault_name());
 

@@ -270,6 +270,16 @@ bool n21_half_close_aux(n21_half_t *h, const input_limits_cfg_t *cfg, float aux_
     return true;
 }
 
+bool n21_half_low_line(const n21_half_t *h, const input_limits_cfg_t *cfg, float drop, float *line, float *p)
+{
+    input_estimate_t e;
+    if (h->broken || h->n < 8 || h->last_us - h->start_us < 7000) return false;
+    *line = n21_line_rms_from_bus_peak(h->bus_peak_v, drop);
+    if (!(*line < 100) || !input_limits_half_cycle(cfg, h->s, h->n, 100, &e)) return false; /* the power does not depend on that 100 */
+    *p = e.p_in_w;
+    return true;
+}
+
 float n21_line_share(n21_line_ref_t *l, float v)
 {
     if (!isfinite(v) || v <= 0) return 1.0f;

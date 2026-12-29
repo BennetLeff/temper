@@ -184,6 +184,7 @@ typedef enum {
     N21_FAULT_K2_WELDED,      /* the 24 V is there with K2 open */
     N21_FAULT_STAGE_FAILED,   /* stored: a stage was stuck on, and nobody has said it was repaired */
     N21_FAULT_STAGE_UNKNOWN,  /* no readable record */
+    N21_FAULT_K1_OPEN,        /* the line sags under a small load as if it came through R147 */
 } n21_fault_t;
 
 /* Why the current request is held refused (n21_binding.h "Pan refusals"). */
@@ -202,6 +203,22 @@ typedef enum { N21_LINE_OK = 0, N21_LINE_LOST, N21_LINE_LOW } n21_line_loss_t;
 #define K1_AFTER_BUS_FAULT_US 200000u
 #define K1_AFTER_LINE_US      1800000u
 #define K1_LINE_V             85.0f   /* MPM-20: from 80 V */
+/* And K1 that never closes at all (coil, contact, R152). R147 and F3, at least 33 ohm, then stand between the line and the bus: the power is
+ * line x (idle - line) / 33 ohm at most, 130 W at the very best, and over about 35 W the bus peaks K1_SAG under its idle value. A house with 2 ohm
+ * of wiring loses 5 % where that check would believe in K1. So at each cook's first start the line's reading under load is compared with
+ * the last idle one:
+ *   under K1_SAG of it, and no more power than K1_MARGIN times what fits through K1_OPEN_OHM, for K1_SAG_HALVES in a row, or once
+ *   under 100 V, where the stage stops anyway: N21_FAULT_K1_OPEN, until a restart. Not stored.
+ *   not under it, at K1_PROOF_W or more by a measured lag, as often in a row: K1 is closed. It hangs on the same 24 V until the next
+ *   restart, so it is not asked again before the request has been withdrawn.
+ * It only ever stops. Another appliance that pulls the line down by 8 % just before or within those few halves looks the same, and the
+ * cook is stopped by mistake (test_k1_open.c, `wide`). */
+#define K1_SAG         0.92f
+#define K1_OPEN_OHM    33.0f
+#define K1_MARGIN      2.0f
+#define K1_PROOF_W     80.0f
+#define K1_SAG_HALVES  2u
+#define N21_K1_OPEN_WORDS "RELAY K1 NOT CLOSED"
 #define K2_WALL_US            30000u  /* 20 ms after K2 moved (power board R2), and the half cycle that was open */
 
 /* Line pause (CONFIG_TEMPER_LINE_PAUSE, off by default). When the line is the only thing lost, the control tick that would have
@@ -332,6 +349,10 @@ typedef struct n21_binding {
     uint64_t k2_moved_us;       /* under the lock */
     uint64_t k1_from_us, k1_line_us; /* BUS_FAULT was last up then; the line is good enough for K1 from then on */
     uint32_t k1_bad;
+    float k1_idle_v;            /* the line in the last half without RUN_EN, 0 = none */
+    bool half_idle;             /* RUN_EN low at every sample of the open half */
+    atomic_bool k1_proven;
+    uint8_t k1_low_n, k1_fine_n;
     uint64_t store_us;
     wall_t wall;
     bool wall_seen;             /* one believable wall reading since init: needed to arm */

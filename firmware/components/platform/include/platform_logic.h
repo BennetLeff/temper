@@ -55,6 +55,7 @@ typedef struct {
     bool hs_read, coil_read;            /* a temperature, not cold or open */
     bool bus_fault, binding_fault;      /* the power board's fault line; any latched fault of the binding */
     bool left_fan, right_fan;           /* turning */
+    bool k1_open;                       /* the binding's fault is N21_FAULT_K1_OPEN */
     platform_line_t line;               /* why the binding gave up on the line */
     const char *v15;                    /* board_watch_v15(): the adapter is out; both fans stop with it */
     const char *board;                  /* board_watch_stop(): the air over the board, or the rim bead */

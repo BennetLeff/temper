@@ -774,6 +774,8 @@ static void test_fault_words(void)
     assert(!strcmp(word(PLATFORM_FAULT_STAGE, s), "-"));
     s.binding_fault = false; s.bus_fault = true;
     assert(!strcmp(word(PLATFORM_FAULT_STAGE, s), "-") && !strcmp(word(PLATFORM_FAULT_STAGE, ok), "-"));
+    s.binding_fault = s.k1_open = true;
+    assert(!strcmp(word(PLATFORM_FAULT_STAGE, s), "RELAY K1 NOT CLOSED") && !strcmp(word(PLATFORM_FAULT_BUS, s), "-"));
     /* Which fan. */
     s = ok; s.left_fan = false;
     assert(!strcmp(word(PLATFORM_FAULT_FAN, s), "LEFT FAN J10"));

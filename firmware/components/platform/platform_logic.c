@@ -53,6 +53,7 @@ const char *platform_fault_word(platform_fault_kind_t kind, const platform_fault
         if (s->hs_trip && !s->hs_read) return "HEATSINK SENSOR J2";
         return s->rtd_trip ? "PAN SENSOR J3" : NULL;
     case PLATFORM_FAULT_STAGE:
+        if (s->k1_open) return N21_K1_OPEN_WORDS; /* first: it names the part, and the 24 V it hangs on may be what failed */
         if (s->bus_fault || s->binding_fault) return NULL;
         return s->line == PLATFORM_LINE_LOST ? "MAINS DIPPED" : s->line == PLATFORM_LINE_LOW ? "MAINS UNDER 100 V" : NULL;
     case PLATFORM_FAULT_FAN:

@@ -290,6 +290,7 @@ static void fault_seen(platform_fault_seen_t *s)
     n21_telemetry(b, &t);
     s->bus_fault = gpio_get_level((gpio_num_t)CTRL_GPIO_BUS_FAULT_RB) == 1 && relay24_bus_fault_counts(t.k2);
     s->binding_fault = t.fault != N21_FAULT_NONE;
+    s->k1_open = t.fault == N21_FAULT_K1_OPEN;
     s->line = t.line_loss == N21_LINE_LOST ? PLATFORM_LINE_LOST : t.line_loss == N21_LINE_LOW ? PLATFORM_LINE_LOW : PLATFORM_LINE_OK;
 #endif
 }

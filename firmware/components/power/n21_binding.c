@@ -225,7 +225,8 @@ static bool status(n21_binding_t *b, n21_status_rb_t *s)
 }
 
 /* The soft start's relay K1 hangs on the 24 V and nothing reports it. Heat before it has closed runs through R147 and blows F3,
- * which is soldered. So count from the last moment it may have been open (n21_binding.h "Relay K1"). Every way to RUN_EN asks here. */
+ * which is soldered. So count from the last moment it may have been open (n21_binding.h "Relay K1"). Asked before arming and at every step
+ * of a bench session. Not again at each start of an armed stage: whatever could let K1 go in between, the 24 V or the mains, disarms it. */
 static bool k1_shut(const n21_binding_t *b, uint64_t now)
 {
     return b->k2.state == RELAY24_ON && now - b->k1_from_us >= K1_AFTER_BUS_FAULT_US && now >= b->k1_line_us;
@@ -310,6 +311,23 @@ static void off_bus(n21_binding_t *b, float bus)
     b->bus_lo = b->bus_n ? fminf(b->bus_lo, bus) : bus;
     b->bus_hi = b->bus_n ? fmaxf(b->bus_hi, bus) : bus;
     b->bus_n++;
+}
+
+/* K1 that never closed (n21_binding.h). Once per half line cycle, r == NULL when the half failed to close. */
+static void k1_half(n21_binding_t *b, const n21_half_result_t *r)
+{
+    float line, p;
+    if (r) { line = r->line_rms_v; p = r->est.p_in_w; }
+    else if (!n21_half_low_line(&b->half, &b->cfg.limits, b->cfg.rectifier_drop_v, &line, &p)) return;
+    if (b->half_idle) b->k1_idle_v = line;
+    if (!loop_active(b) || (r && !b->half_live) || b->k1_proven || !(b->k1_idle_v > 0)) { b->k1_low_n = b->k1_fine_n = 0; return; }
+    bool low = line < K1_SAG * b->k1_idle_v;
+    b->k1_low_n = low && p < K1_MARGIN * line * (b->k1_idle_v - line) / K1_OPEN_OHM ? b->k1_low_n + 1u : 0u;
+    /* Proof takes the measured lag alone: where there was none (under 2 A), p was reckoned with cos = 1 and is far too high. */
+    float sure_w = r && r->phi_n >= 8u ? 0.900316316f * line * r->est.tank_rms_a * cosf(r->phi_mean_rad) : 0.0f;
+    b->k1_fine_n = !low && sure_w >= K1_PROOF_W ? b->k1_fine_n + 1u : 0u;
+    if (b->k1_low_n >= (r ? K1_SAG_HALVES : 1u)) latch(b, N21_FAULT_K1_OPEN);
+    if (b->k1_fine_n >= K1_SAG_HALVES) b->k1_proven = true;
 }
 
 /* Once per half line cycle, r == NULL when the half failed to close (stale or broken samples). */
@@ -405,9 +423,11 @@ void n21_acquire_step(n21_binding_t *b)
                 b->tm.last_half = r;
                 b->tm.have_half = true;
                 b->tm.halves_ok++;
+                k1_half(b, &r);
                 half_closed(b, &r);
             } else {
                 b->tm.halves_bad++;
+                k1_half(b, NULL);
                 wall_half(b, NULL);
                 half_closed(b, NULL);
             }
@@ -423,6 +443,7 @@ void n21_acquire_step(n21_binding_t *b)
         }
         n21_half_begin(&b->half, zero);
         b->half_live = b->pads_live;
+        b->half_idle = !b->gate_on;
     }
     b->tm.zc_locked = b->zc.locked;
 
@@ -488,6 +509,7 @@ void n21_acquire_step(n21_binding_t *b)
     if (b->samples % REF_REFRESH_SAMPLES == REF_REFRESH_SAMPLES / 2) u15_other(b, now); /* never beside a reference read */
 
     b->half_live = b->half_live && b->pads_live;
+    b->half_idle = b->half_idle && !b->gate_on;
     bool good = !invalid && b->fault == N21_FAULT_NONE && isfinite(bus) && isfinite(rms);
     if (good) {
         input_sample_t s = {.bus_v = bus, .tank_rms_a = rms, .cos_phi = cos_phi};
@@ -786,7 +808,7 @@ static bool set_request(void *ctx, bool on)
         /* A pan refusal needs the request itself withdrawn, not just the drive paused (header
          * "Pan refusals"): frequency() hands over the adapter's requested power every tick. */
         lock(b);
-        if (b->request_w <= 0) b->pan_refusal = N21_PAN_OK;
+        if (b->request_w <= 0) { b->pan_refusal = N21_PAN_OK; b->k1_proven = false; }
         unlock(b);
         return ok;
     }
@@ -975,6 +997,7 @@ const char *n21_fault_name(n21_fault_t f)
                                        "tank RMS", "phase", "CT_ZC stale", "PWM", "wall sensor",
                                        "power on while off",
                                        "RELAY K2 STUCK CLOSED", "POWER STAGE FAILED", "STAGE NOT RELEASED",
+                                       N21_K1_OPEN_WORDS,
     };
     return (unsigned)f < sizeof NAME / sizeof NAME[0] ? NAME[f] : "?";
 }
