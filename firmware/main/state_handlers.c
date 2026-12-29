@@ -419,6 +419,22 @@ static void say_low_heat(void) {
 }
 #endif
 
+/* The food probe's reading went down and stayed down (probe_loop.h): the heat is held at what it was, and the person is asked. */
+#define PROBE_ASK_EVERY_MS 60000u
+static bool s_asked_probe;
+static uint32_t s_asked_probe_ms;
+static void ask_probe(void) {
+    const sm_context_t *c = sm_get_context();
+    const uint32_t now = get_time_ms();
+    const bool doubt = c->use_probe && (c->current_state == STATE_PREHEAT || c->current_state == STATE_HEATING) && probe_loop_doubt(&c->probe, now);
+    if (doubt && (!s_asked_probe || (uint32_t)(now - s_asked_probe_ms) >= PROBE_ASK_EVERY_MS)) {
+        if (!s_asked_probe) buzzer_beep(BEEP_PAN_REMOVED_MS);
+        s_asked_probe_ms = now;
+        state_handlers_notice("IS THE PROBE IN?");
+    }
+    s_asked_probe = doubt;
+}
+
 /* The air over the board is warm: said at once and then every minute, after any other message. */
 #define BOARD_EVERY_MS 60000u
 static bool s_board_said;
@@ -444,6 +460,7 @@ static void cook_screen(const char *base) {
 #if COOK_DRY_GUARD
     say_low_heat();
 #endif
+    ask_probe();
     say_board();
     if (s_notice) {
         if ((uint32_t)(get_time_ms() - s_notice_ms) < NOTICE_MS && !cook_menu_showing(&c->menu)) return;

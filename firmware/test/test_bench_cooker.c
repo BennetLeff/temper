@@ -835,7 +835,54 @@ static void test_probe_lifted_out_is_caught_before_boiling(void)
     while (k < 60000 && state_machine_get_state() == STATE_HEATING) { cook(1); k++; }
     ticks(300);
     printf("probe lifted out: stopped after %.1f min, water %.0f C\n", k / 6000.0, (double)s_pan.t_water);
-    TEST_ASSERT_TRUE(k < 20000 && s_pan.t_water < 80.0f);
+    TEST_ASSERT_TRUE(k < 20000 && s_pan.t_water < 65.0f);
+}
+/* It falls out while holding, or on the way up, and reads the air from then on: cold, warm over the pot, or just under the target. This
+ * sensor reads the pan up to 17 C low, so the water still gets warmer; before 2026-12-29 it went to 100. */
+static void test_a_fallen_probe_never_boils_the_food(void)
+{
+    static const float AIR[] = {25.0f, 45.0f, 55.0f, 59.4f}, LAG[] = {8.0f, 200.0f};
+    float worst[2] = {0.0f, 0.0f};
+    for (int k = 0; k < 16; k++) {
+        const bool up = k & 8;
+        ready();
+        s_pan.stage_w = 1800.0f;
+        probe_on(60);
+        press(BUTTON_START);
+        if (up) while (s_pan.t_water < 45.0f) cook(1);
+        else cook(120000);
+        const float air = fminf(AIR[k & 3], up ? 44.4f - 2.0f * (float)(k & 3) : 60.0f);
+        for (int n = 0; n < 90000; n++) {
+            s_probe_c += (air - s_probe_c) * 0.01f / LAG[k >> 2 & 1];
+            mock_sm_set_food_probe(true, s_probe_c);
+            tick();
+            worst[up] = fmaxf(worst[up], s_pan.t_water);
+        }
+    }
+    printf("fallen probe, target 60 C: water at most %.1f C from a hold, %.1f on the way up\n", (double)worst[0], (double)worst[1]);
+    TEST_ASSERT_TRUE(worst[0] < 73.0f && worst[1] < 76.0f);
+}
+/* Down for two minutes and near enough not to stop: asked once with a beep, then every minute. */
+static void test_the_probe_is_asked_about(void)
+{
+    extern uint32_t mock_sm_get_buzzer_beeps(void);
+    ready();
+    probe_on(60);
+    press(BUTTON_START);
+    cook(120000);
+    const int beeps = (int)mock_sm_get_buzzer_beeps();
+    int n = 0;
+    for (; n < 20000 && strcmp(mock_sm_get_last_display_message(), "IS THE PROBE IN?"); n++) {
+        s_probe_c = 54.0f;
+        mock_sm_set_food_probe(true, s_probe_c);
+        tick();
+    }
+    TEST_ASSERT_TRUE(n > 11000 && n < 13000 && (int)mock_sm_get_buzzer_beeps() == beeps + 1);
+    TEST_ASSERT_EQUAL_INT(STATE_HEATING, state_machine_get_state());
+    for (n = 0; n < 1000; n++) { mock_sm_set_food_probe(true, 54.0f); tick(); }
+    TEST_ASSERT_EQUAL_STRING("HEATING", mock_sm_get_last_display_message()); /* it goes again, and comes back */
+    for (n = 0; n < 6000 && strcmp(mock_sm_get_last_display_message(), "IS THE PROBE IN?"); n++) { mock_sm_set_food_probe(true, 54.0f); tick(); }
+    TEST_ASSERT_TRUE(n < 6000 && (int)mock_sm_get_buzzer_beeps() == beeps + 1);
 }
 static void test_probe_left_on_the_counter_stops(void)
 {
@@ -953,6 +1000,8 @@ int main(void)
     RUN_TEST(test_clicks_during_cooldown_are_dropped);
     RUN_TEST(test_probe_does_not_stretch_preheat);
     RUN_TEST(test_probe_lifted_out_is_caught_before_boiling);
+    RUN_TEST(test_a_fallen_probe_never_boils_the_food);
+    RUN_TEST(test_the_probe_is_asked_about);
     return UnityEnd();
 }
 #endif

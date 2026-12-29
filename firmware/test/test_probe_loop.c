@@ -1,5 +1,6 @@
 /* The probe's loop alone: limits, lost probe, probe on the counter. The closed loop is in test_bench_cooker.c. */
 #include <math.h>
+#include <stdio.h>
 #include "unity/unity.h"
 #include "../components/control/probe_loop.h"
 
@@ -46,8 +47,10 @@ static void test_eases_off_while_the_liquid_still_rises(void)
     float w = 50.0f;
     for (int i = 0; i < 600; i++, w += 0.01f) run(0.1f, 60.0f, true, w, 80.0f, 250.0f); /* 0.1 C/s, now at 56 */
     const float rising = sp;
-    run(300, 60.0f, true, 56.0f, 80.0f, 250.0f);
+    run(20, 60.0f, true, 56.0f, 80.0f, 250.0f);
     TEST_ASSERT_TRUE(rising < 60.0f && sp > 75.0f);
+    run(20, 60.0f, true, 56.0f, 80.0f, 250.0f); /* 30 s without a new degree: it stopped rising */
+    TEST_ASSERT_EQUAL_FLOAT(60.0f + PROBE_OVER_C, sp);
 }
 static void test_lost_probe(void)
 {
@@ -109,6 +112,85 @@ static void test_time_limit(void)
     TEST_ASSERT_EQUAL_INT(PROBE_LOOP_OK, run(PROBE_COOK_MAX_MS / 1000u + 3590, 95.0f, true, 90.0f, 100.0f, 250.0f));
     TEST_ASSERT_EQUAL_INT(PROBE_LOOP_TIME_OUT, run(20, 95.0f, true, 90.0f, 100.0f, 250.0f));
 }
+/* Held at 60 for ten minutes with the pan at 62, then the reading falls to `to`, a kelvin in s seconds. Highest pan target from then on. */
+static float after_a_fall(float to, float s)
+{
+    setUp();
+    run(60, 60.0f, true, 60.0f, 62.0f, 250.0f);
+    for (int k = 0; k < 600; k++) run(1, 60.0f, true, 59.9f, 62.0f, 250.0f);
+    float w = 59.9f, most = 0.0f;
+    for (int k = 0; k < 6000 && run(0.1f, 60.0f, true, w, 62.0f, 250.0f) == PROBE_LOOP_OK; k++) {
+        w = fmaxf(to, w - 0.1f / s);
+        if (w <= 58.9f) most = fmaxf(most, sp); /* from one kelvin down */
+    }
+    return most;
+}
+static void test_a_fall_asks_for_no_more_heat(void)
+{
+    static const float TO[] = {58.5f, 55.0f, 50.0f, 40.0f, 25.0f, 5.0f}, S[] = {0.05f, 1.0f, 10.0f, 60.0f};
+    for (int a = 0; a < 6; a++)
+        for (int b = 0; b < 4; b++) {
+            const float most = after_a_fall(TO[a], S[b]);
+            if (most > 66.0f) printf("to %.1f, %.2f s a K: pan target %.1f\n", (double)TO[a], (double)S[b], (double)most);
+            TEST_ASSERT_TRUE(most <= 66.0f); /* 60.8 to 62 before it; the first kelvin still counts as cooling */
+        }
+}
+static void test_a_reading_just_under_the_target_cannot_wind_up(void)
+{
+    run(60, 60.0f, true, 60.0f, 62.0f, 250.0f);
+    run(7200, 60.0f, true, 59.4f, 62.0f, 250.0f);
+    TEST_ASSERT_TRUE(sp <= 60.0f + PROBE_OVER_C);
+}
+static void test_a_fall_starts_no_clock_over(void)
+{   /* a slowly cooling probe: a kelvin every 20 s, for ever. Stopped two minutes after it got to 10 K off */
+    run(600, 60.0f, true, 60.0f, 85.0f, 250.0f);
+    float w = 60.0f;
+    int k = 0;
+    while (k < 2000 && run(1, 60.0f, true, w, 85.0f, 250.0f) == PROBE_LOOP_OK) { w -= 0.05f; k++; }
+    TEST_ASSERT_TRUE(k > 100 && k <= 260);
+}
+static void test_doubt(void)
+{
+    run(600, 60.0f, true, 60.0f, 62.0f, 250.0f);
+    run(119, 60.0f, true, 55.0f, 62.0f, 250.0f);
+    TEST_ASSERT_FALSE(probe_loop_doubt(&p, now));
+    run(3, 60.0f, true, 55.0f, 62.0f, 250.0f);
+    TEST_ASSERT_TRUE(probe_loop_doubt(&p, now));
+    run(1, 60.0f, true, 59.5f, 62.0f, 250.0f);
+    TEST_ASSERT_FALSE(probe_loop_doubt(&p, now));
+}
+static void test_full_heat_again_after_cold_food_and_for_a_new_target(void)
+{
+    run(600, 60.0f, true, 60.0f, 62.0f, 250.0f);
+    run(30, 60.0f, true, 45.0f, 62.0f, 250.0f);
+    for (float w = 45.0f; w < 59.6f; w += 0.05f) run(1, 60.0f, true, w, 66.0f, 250.0f);
+    TEST_ASSERT_FALSE(p.fell);
+    run(60, 60.0f, true, 60.0f, 62.0f, 250.0f);
+    run(1, 80.0f, true, 60.0f, 62.0f, 250.0f); /* the knob asks for more */
+    TEST_ASSERT_EQUAL_FLOAT(130.0f, sp);
+    for (float w = 60.0f; w < 65.0f; w += 0.1f) run(1, 80.0f, true, w, 90.0f, 250.0f);
+    TEST_ASSERT_EQUAL_FLOAT(130.0f, sp);
+    run(600, 50.0f, true, 62.0f, 50.0f, 250.0f); /* less: the food cools down to it. That is no fall */
+    for (float w = 62.0f; w > 50.0f; w -= 0.05f) { run(1, 50.0f, true, w, 50.0f, 250.0f); TEST_ASSERT_FALSE(p.fell); }
+}
+static void test_on_the_way_up(void)
+{   /* 20 to 45 C at 0.3 K a second, then the reading stops there, creeps on, or falls by 2 K */
+    static const float RATE[] = {0.0f, 0.005f, -0.05f};
+    for (int k = 0; k < 3; k++) {
+        setUp();
+        float w = 20.0f;
+        for (; w < 45.0f; w += 0.03f) run(0.1f, 60.0f, true, w, 90.0f, 250.0f);
+        TEST_ASSERT_EQUAL_FLOAT(110.0f, fmaxf(sp, 110.0f)); /* never held down on the way */
+        TEST_ASSERT_FALSE(p.stalled);
+        const float from = w;
+        run(16, 60.0f, true, w, 90.0f, 250.0f);
+        for (int s = 0; s < 250; s++) {
+            w = fmaxf(from - 2.0f, w + RATE[k]);
+            run(1, 60.0f, true, w, 90.0f, 250.0f);
+            TEST_ASSERT_TRUE(sp <= 60.0f + PROBE_OVER_C);
+        }
+    }
+}
 /* Whatever the probe says, true or not: never a pan target over the pan's own limit, nor over the food's target + 50. */
 static void test_never_over_the_pans_limit(void)
 {
@@ -140,6 +222,12 @@ int main(void)
     RUN_TEST(test_reached_latches);
     RUN_TEST(test_too_hot_for_the_probe);
     RUN_TEST(test_time_limit);
+    RUN_TEST(test_a_fall_asks_for_no_more_heat);
+    RUN_TEST(test_a_reading_just_under_the_target_cannot_wind_up);
+    RUN_TEST(test_a_fall_starts_no_clock_over);
+    RUN_TEST(test_doubt);
+    RUN_TEST(test_full_heat_again_after_cold_food_and_for_a_new_target);
+    RUN_TEST(test_on_the_way_up);
     RUN_TEST(test_never_over_the_pans_limit);
     return UnityEnd();
 }
