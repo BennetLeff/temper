@@ -1144,6 +1144,25 @@ foreach(g sensor frozen lost fading hold cooking unplug)
     add_test(NAME sprung_${g}_tests COMMAND test_sprung_cooker_only ${g})
 endforeach()
 
+# The same: a power stage stuck on (test_sprung_quiet.c).
+add_executable(test_sprung_quiet_only ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES} ${SPRUNG_SOURCES}
+    ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
+    ../components/control/cook_menu.c ../components/control/cook_notes.c ../components/control/probe_loop.c
+    ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
+    ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
+    ../components/power/off_check.c ../components/power/wall_current.c
+    state_machine_stubs.c test_sprung_quiet.c)
+target_compile_definitions(test_sprung_quiet_only PRIVATE TEMPER_PAN_CONTROL_C1=1 CONFIG_TEMPER_BENCH_COOKER=1
+    CONFIG_TEMPER_BENCH_COIL_MAX_C=105 CONFIG_TEMPER_BENCH_SPRUNG_MAX_C=250)
+target_compile_options(test_sprung_quiet_only PRIVATE -O2 -ffp-contract=off)
+target_include_directories(test_sprung_quiet_only PRIVATE ${INCLUDE_DIRS}
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/include ${CMAKE_CURRENT_SOURCE_DIR}/../components/power/include)
+target_link_libraries(test_sprung_quiet_only m)
+add_dependencies(test_sprung_quiet_only gen_config gen_fault_list gen_transition_table)
+foreach(g stuck)
+    add_test(NAME sprung_${g}_tests COMMAND test_sprung_quiet_only ${g})
+endforeach()
+
 # The runaway supervisor's rule in a whole cook, with that range compiled off and on.
 foreach(v "off;0" "on;250")
     list(GET v 0 name)

@@ -32,6 +32,7 @@ static float s_rim, s_stage_w;
 static ring_pan_t P;
 static uint32_t s_ms;
 static float s_meter = 1.0f; /* the stage's measured power, times this */
+static bool s_lies;          /* a stage stuck on (P.stuck_w): its reading shows what was asked for */
 
 bool rtd_service_latest_sample(rtd_sample_t *out)
 {
@@ -76,7 +77,7 @@ static void tick(void) /* 10 ms */
         ring_pan_step(&P, (float)mock_sm_get_power_level());
         reading();
     }
-    s_stage_w = P.p_w;
+    s_stage_w = s_lies && P.stuck_w > 0.0f ? 18.0f * (float)mock_sm_get_power_level() : P.p_w;
     s_rim = P.t_bead + P.bead_err_k;
     /* the same bead, as main's cap reads it: nothing below about 70 C */
     if (s_rim > 70.0f) mock_sm_set_rim_temperature(s_rim, true);

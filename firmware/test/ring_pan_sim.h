@@ -36,6 +36,7 @@ typedef struct {
     float g_side, g_cold; /* C1's leaks, W/K: to the glass beside it, and down */
     float gain, stuck_at, drift_k_s; /* faults: reading times gain over 25 C; held at stuck_at; or drifting from there */
     bool stuck;
+    float stuck_w;      /* a power stage that ignores its command: this much all the time. 0: it obeys */
     /* state */
     float t[RP_N], c[RP_N], area[RP_N], loss_a[RP_N], g[RP_N], heat[RP_N];
     float t_bulk, bulk_c, bulk_h, food_c, t_food;
@@ -106,6 +107,7 @@ static inline void ring_pan_step(ring_pan_t *p, float cmd_pct)
 {
     const float want = cmd_pct * 18.0f, amb = 25.0f;
     p->p_w = want <= 0.0f ? 0.0f : fminf(fmaxf(want, 175.0f), p->stage_w);
+    if (p->stuck_w > 0.0f) p->p_w = fminf(p->stuck_w, p->stage_w);
     const float sink = amb + 50.0f * (1.0f - expf(-p->t_s / 300.0f)), q_in = p->eta * p->p_w;
     const float bulk_kg = p->water_kg + p->oil_kg;
     const float h = p->water_kg > 0.0f ? 2000.0f * (float)g_wet : 550.0f, cb = p->water_kg > 0.0f ? 4186.0f * p->water_kg : 2100.0f * p->oil_kg;
