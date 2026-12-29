@@ -45,6 +45,24 @@ The boards and firmware that belong together for the 120 V bench cooker. Power b
 
 It does not check the crimped cables themselves, stock, thermal behaviour, or anything on real hardware.
 
+## Decisions, 2026-12-29
+
+**The knob is on the right, and the insides come before the case** (owner: "Redesigns are better. Knob should be right handed. Let's keep focusing on internals for now"). Now in H7, and `layout.py` checks it. The insides already have the knob at the front right. Of the three rimless forms only Half had it on the left, over the heatsink and its fan. Mirrored it would be about 60 mm wider (a rough sum), because the coil cannot move over the heatsink: so Half gets its plain strip across the front, with the knob at the right, when the case is taken up again.
+
+**Every coil temperature written here before today was worked out with a wrong formula** (found by an independent review; calculated, nothing built). The formula for air jets had lost a factor of one half, so the jets were taken as twice as good as they are. It came from an older study of ours and is as old as the jet plate. The sum also left out air that cools the turns' sides and the winding's top, and heat from the pan through the glass. My first correction counted half the wire twice; the reviewer found that too. Figures in older entries below are left as they were written; do not use them.
+
+- **By the corrected sum:** the coil as expected runs at 91 °C at 28 A, the worst one we accept at 101 at the 29.4 A trip, of 130, over water at 100 °C. With jets 40 % weaker 116; with every tolerance and a bare patch too, 123.
+- **If half of the cooling by the turns' sides and top is missing as well, 144.** Only the coil sensor's stop covers that, and that sensor sits between the two sections, cooler than the inner turns. So **the stop starts at 105 °C and is then set from the difference measured on the real coil:** `bringup.py` asks for both readings at each step, keeps 10 °C more for cooling that gets weaker later, and never allows over 115.
+- **How sure:** two published formulas are compared at every run and the lower one is taken; both are meant for jets more than twice as fast as ours. A thermocouple settles it (OPEN.md H24).
+- **The jet plate is redrawn: 133 holes of 2.2 mm,** 74 of them under the inner section, which makes half the heat and had 47 of 112. In the worst case above, 144, the old plate gives 157. More holes in the same space would look better, but outside what either formula was measured for.
+- **The coil's former gets a web, 1.5 mm thick, that closes the ring between the two sections.** Through it up to half the air slipped out without cooling. Without it the coil had no margin if the front vanes cost more air than planned. No extra part; new files for the former.
+- **A coil is now accepted up to 105 mΩ at 40 kHz, not 115;** 96 is expected. That takes a tenth of the worst coil's heat away and costs nothing.
+- **Turned down in review:** a taller opening for the coil's air, which left a printed strip 0.8 mm thin, and two less cautious guesses about air.
+- **New, for the range over 100 °C:** at full current under a pan at 250 °C the air behind the coil would reach about 103 °C, and the thermostat there opens at 85 to 95. To be solved before that range is unlocked.
+- Price: if the glass fails, water can stand up to 6.1 mm deep on the plate at full fan speed, not 5.3; the winding starts 6.0 above it. It is live either way: switch off.
+
+**What the insides need from any case is now a number** (`enclosure/case_air.py`): all four together, clear, 100 cm² in, and out 60 for the board, 35 for the heatsink, 20 for the coil. **The rimless forms' ways out are big enough for the board; their 77 to 85 cm² in are just at the limit,** so ask for 100 when they are drawn on: at 80 the board has 4.0 °C to spare and the coil's air 0.1 to our own limit. Of the warm air 45 % may come round again. Not covered: the way the air really takes inside a new case, and drops drawn in from below.
+
 ## Decisions, 2026-12-28
 
 **The drilled glass and the sprung sensor are being worked out in full on the computer** (the owner's choice, 2026-12-28). Three designs compete against one specification; glass, circuit and firmware are studied beside them. First results, on a model, nothing measured:

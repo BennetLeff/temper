@@ -18,6 +18,12 @@ LANE_HOLD = 0.88                                       # h over the lane's rear 
 SLOTS = 7.6e-4                                           # m2 open in the baffle to the board's top, fit gaps and the clamp bar's hole included; boxcheck.py measures the drawn one
 LOW_SLOTS = 9.0e-4                                     # m2 open in the baffle to the gap under the board
 VANE_LOSS = 2.0                                        # velocity heads lost in the vanes before the right fan, on the speed between them. A guess, 1.5 to 3; the sample print measures it (README.md, order of work)
+JET_CD = 0.65                                          # flow through the jet holes against the ideal, a cautious figure: NASA CR-3373 (Florschuetz, Metzger, Truman 1981), table 2.1, measured 0.73 to 0.85, at three times our speed or more
+MOUTH_LOSS = 1.5                                       # velocity heads lost in the opening from the coil's duct into the space under the jet plate
+WIRE_D, TURN_STEP = 2.35, dict(inner=3.815, outer=3.31)      # the winding, mm: wire, and from turn to turn (../coil/cad.py)
+WOUND = dict(inner=(32.0, 81.5), outer=(94.5, 119.3))        # copper from, to, mm
+MISS = 0.2                                             # share of the jets' air that rises past the turns. The former's web closes the ring between the sections; 4 % of the open ways are left (../coil/check.py), the rest is for the edges, a guess
+MICA_U = 50.0                                          # W/m2K from the glass to the mica that lies against it: a guess, for 1 mm of poor contact
 GAP_END = 2.1                                          # heads lost where the gap under the board ends: its ways out are narrower than the gap (_gap_flow; layout.py compares)
 LEFT_OPEN, REAR_DAM, DAM_LEAK = (210, 261), (100, 186), 0.04      # along the board, mm: where the gap's left edge has a grille before it; where a printed strip closes the rear edge, so that more goes past relay K1; what still gets over it
 ROOF = 0.050                                            # board to lining
@@ -146,10 +152,10 @@ def coil_path(q, g):
     what the shield's drains lose from the closed space comes on top, up to there. Pa."""
     ch = q / (0.312 * 0.005)
     rim = 2 * math.pi * 0.122 * (g["GLASS_Z"] - g["MICA"] - g["RIM_TOP"]) * 1e-3
-    after = (RHO / 2 * (q / g["a_jet"] / 0.65) ** 2
+    after = (RHO / 2 * (q / g["a_jet"] / JET_CD) ** 2
             + 12 * MU * 0.047 * ch / 0.005 ** 2 + RHO / 2 * ch ** 2 + dyn(q, rim, 1.5) + dyn(q, g["a_out"], 1.5))
     t = q + drained(after, g)
-    return after + dyn(t, g["a_slice"], 1.0) + dyn(t, g["a_skirt"], 1.5) + dyn(t, 0.110 * g["PLENUM"] * 1e-3, 1.5), t - q
+    return after + dyn(t, g["a_slice"], 1.0) + dyn(t, g["a_skirt"], MOUTH_LOSS) + dyn(t, 0.110 * g["PLENUM"] * 1e-3, 1.5), t - q
 
 
 def drained(pa, g):
@@ -157,16 +163,70 @@ def drained(pa, g):
     return 0.6 * g["a_drain"] * math.sqrt(2 * pa / RHO)
 
 
-def winding(q, watts, factor, air, g):
-    """Coil copper, C: Martin 1977 jet array, as R43's coil_thermal.py."""
-    hd0, pitch = g["HD"], g["PITCH"]
-    f = math.pi * hd0 ** 2 / (4 * pitch ** 2)
-    hd, sf = 6.0 / hd0, math.sqrt(f)
+def martin(v, d, f, cd):
+    """h under an array of round jets, Martin 1977, as printed by Zuckerman and Lior 2006 (Advances in Heat Transfer 39, appendix), with their change for sharp-edged holes. For Re 2000 to 100 000, hole share f
+    0.004 to 0.04, distance 2 to 12 holes; ours is at Re 900, so outside. Until 2026-12-29 its factor 0.5 was missing here (and in R32's coil_thermal.py, where this came from): twice the true h."""
+    c = math.sqrt(cd); d, f, re = d * c, f * cd, v * d / NU / c
+    hd, sf = 6.0e-3 / d, math.sqrt(f)
     k = (1 + (hd / (0.6 / sf)) ** 6) ** -0.05
-    gg = 2 * sf * (1 - 2.2 * sf) / (1 + 0.2 * (hd - 6) * sf)
-    h = factor * k * gg * (q / g["a_jet"] * hd0 * 1e-3 / NU) ** (2 / 3) * PR ** 0.42 * KA / (hd0 * 1e-3)
-    rise = watts / (RHO * CP * q)
-    return air + rise / 2 + watts / (h * g["a_open"]), rise, h
+    return k * 2 * sf * (1 - 2.2 * sf) / (1 + 0.2 * (hd - 6) * sf) * 0.5 * re ** (2 / 3) * PR ** 0.42 * KA / d
+
+
+def florschuetz(v, d, f, cross=0.05):
+    """The same from measurements of sharp-edged holes: NASA CR-3373, eq. 5.1 and table 5.1, staggered holes. For Re 2500 to 70 000, 5 to 10 holes apart, 1 to 3 away. cross: speed of the used air across the jets, of theirs."""
+    x, z = math.sqrt(math.pi / 4 / f), min(max(6.0e-3 / d, 1), 3)
+    a, m, b, n = (c * x ** (i + j) * z ** k for c, i, j, k in ((1.87, -0.771, -0.999, -0.257), (0.571, 0.028, 0.092, 0.039), (1.03, -0.243, -0.307, 0.059), (0.442, 0.098, -0.003, 0.304)))
+    return a * (v * d / NU) ** m * (1 - b * (z * cross) ** n) * PR ** (1 / 3) * KA / d
+
+
+def jet_h(q, g):
+    """Each section's h by both formulas."""
+    d, v = g["HD"] * 1e-3, q / g["a_jet"]
+    share = {k: n * math.pi / 4 * g["HD"] ** 2 / a for k, (n, a, _) in g["SECTIONS"].items()}
+    return {k: (martin(v, d, f, JET_CD), florschuetz(v, d, f)) for k, f in share.items()}
+
+
+def coil_heat(q, watts, jets, tin, g, rest=1.0, pan=100.0, miss=None):
+    """The wound coil's heat balance: dict of the two sections' copper, C, the mica's, and the air's as it leaves. watts: with all copper at 100 C; it grows with the copper's temperature.
+    Takes the air as it goes: from the jets onto the underside (the lower of the two formulas, times `jets`), up between the turns, over the winding under the mica, the inner section's over the outer.
+    rest: how much of the sums for the turns' sides and for the winding's top is believed. The glass is 5 C under the pan and heats the mica, which heats the air and shines on the coil.
+    Left out: heat into bars and former, heat along the wire from one section to the other."""
+    mc, total, hs = RHO * CP * q, sum(n for n, _, _ in g["SECTIONS"].values()), jet_h(q, g)
+    room, S = (g["GLASS_Z"] - g["MICA"] - g["RIM_TOP"]) * 1e-3 - 1.0e-3, []          # over the winding, which stands 1 mm over the former's rim
+    inside = 0.0
+    for k, (n, area, u) in g["SECTIONS"].items():
+        a, m, (r0, r1) = area * 1e-6, mc * n / total, WOUND[k]
+        past, step = m * (1 - (MISS if miss is None else miss)), TURN_STEP[k]
+        re = past / (RHO * CP) / (a * (1 - WIRE_D / step)) * WIRE_D * 1e-3 / NU
+        side = (0.3 + 0.62 * re ** 0.5 * PR ** (1 / 3) / (1 + (0.4 / PR) ** (2 / 3)) ** 0.25) * KA / (WIRE_D * 1e-3)      # round wire across the air (Churchill and Bernstein), at its speed between the turns
+        plan = math.pi * (r1 ** 2 - r0 ** 2) * 1e-6
+        over = inside + past / 2                              # what flows over this section: all that came from within, and half of its own that rose between its turns
+        inside += m
+        ht = tube(over / (RHO * CP) / (2 * math.pi * (r0 + r1) / 2e3 * room), 2 * room, (r1 - r0) * 1e-3, 4.86)[1]
+        top, lid = rest * (plan - a) * ht, plan * ht          # the winding's top only where bars close it from below: elsewhere `side` has the wire's whole upper half already. The mica: all of it
+        S.append((k, u, min(hs[k]) * jets * a, m, past * (1 - math.exp(-rest * side * a * (math.pi * WIRE_D / step - 1) / past)), top, lid, inside, 0.8 * 4 * 5.67e-8 * plan))
+    T, mica, ug = {k: 100.0 for k in g["SECTIONS"]}, 85.0, MICA_U * sum(math.pi * (b * b - a * a) * 1e-6 for a, b in WOUND.values())
+    for _ in range(300):
+        came, gain, off = None, ug * (pan - 5 - mica), 0.0
+        for k, u, jet, m, side, top, lid, flow, shine in S:
+            t = T[k]
+            qj = jet * (t - tin) / (1 + jet / 2 / m)
+            t1 = tin + qj / m; qs = side * (t - t1); t2 = t1 + qs / m
+            mix = t2 if came is None else (m * t2 + (flow - m) * came) / flow
+            cut = flow / (flow + (top + lid) / 2)
+            qt, qm, qr = top * cut * (t - mix), lid * cut * (mica - mix), shine * ((t + mica) / 2 + 273) ** 3 * (t - mica)
+            came, gain = mix + (qt + qm) / flow, gain + qr - qm
+            d = (watts * u * (1 + 0.00393 * (t - 25)) / (1 + 0.00393 * 75) - qj - qs - qt - qr) / (jet + side + top + 0.3)
+            T[k] += 0.5 * d; off = max(off, abs(d))
+        mica += 0.5 * gain / (ug + 1); off = max(off, abs(gain / ug))
+        if off < 0.005: break
+    return dict(T, mica=mica, air=came)
+
+
+def winding(q, watts, factor, air, g, rest=1.0, pan=100.0):
+    """Coil copper, C, of the hotter section; the air's rise from `air` to where it leaves the coil."""
+    r = coil_heat(q, watts, factor, air, g, rest, pan)
+    return max(r[k] for k in g["SECTIONS"]), r["air"] - air
 
 
 def right_fan(g, speed=SPEED, share=SHARE, openings=1.0):

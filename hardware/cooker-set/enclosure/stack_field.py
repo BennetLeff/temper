@@ -13,7 +13,7 @@ if "STACK_T" not in os.environ:
     os.environ["STACK_T"] = T
 sys.path.insert(0, T + "/output/temper-coil-r1/model")
 import numpy as np
-import coil_geometry as G, coil_model as CM, materials as M
+import coil_geometry as G, coil_model as CM, materials as M, litz
 K = json.load(open(T + "/output/temper-coil-r1/model/results/compare_3d.json"))["factors"]
 W, grid, I = G.with_spare(G.R1), CM.make_grid, 28 * math.sqrt(2)
 RING, GAP, SMALL = 145, 21, 146                   # mm; GAP from the ferrite's underside (z 93 in the study) to the sheet
@@ -43,6 +43,9 @@ def case(a):
     if ring:
         m.add_conductor("ring", ring / 1e3, RAD / 1e3, top / 1e3, .1, M.SIGMA["Al5052"])
     r = m.solve(f)
+    ac = litz.winding_rac(m, f, 100.0); dc = 1e3 * (ac["R_dc_ohm"] - litz.R_TERM) / ac["length_m"] * 2e-3 * math.pi       # copper's heat by turn: mohm of each, field losses and plain resistance
+    part = [(t["r_mm"], dc * t["r_mm"] * t["weight"] + t["R_prox_mohm"]) for t in ac["per_turn"]]
+    inner = sum(w for q, w in part if q < 88) / sum(w for _, w in part)
 
     def b(rr, z):
         rr = np.asarray(rr, float)
@@ -52,7 +55,7 @@ def case(a):
     knob = float(b([200], 97)[0])
     rr = np.linspace(141, 152, 23)                                        # where the earthed strip in the rear outlet lies, 1.6 above the ferrite's underside: the field square to it
     strip = float(abs(m.B_at(rr / 1e3, np.full_like(rr, .0946))[1]).max()) * I
-    return a, r["L"] * 1e6 * K["k_L_pan" if pan else "k_free"], r["losses"].get("sheet", 0) * I * I, r["losses"].get("ring", 0) * I * I, board, knob, edge, strip * 1e3
+    return a, r["L"] * 1e6 * K["k_L_pan" if pan else "k_free"], r["losses"].get("sheet", 0) * I * I, r["losses"].get("ring", 0) * I * I, board, knob, edge, strip * 1e3, inner
 
 
 if __name__ == "__main__":
@@ -63,4 +66,4 @@ if __name__ == "__main__":
     for a, v in R.items():
         print(f"{a[0]:3d} {a[1]:4d} {'cast iron 220' if a[2] else 'no pan       '} {a[3] / 1e3:.0f} {a[4]} | {v[0]:5.1f} | {v[1]:5.1f} | {v[2]:5.1f} | {v[3]:.2f} | {v[4]:.2f} | {v[5]:.2f}")
     o, p, g, m = R[GAP, 0, 0, 40e3, 175], R[GAP, 0, 1, 40e3, 175], R[GAP, RING, 0, 40e3, 175], R[GAP, 0, 0, 40e3, SMALL]
-    print(f"\nsheet_gap = {GAP}\nring_r = {RING}\nL_free = {o[0]:.1f}\nL_ring = {g[0]:.1f}\nW_free = {o[1]:.1f}\nW_pan = {p[1]:.1f}\nmT_board = {max(o[3], p[3], m[3]):.2f}\nmT_edge = {m[5]:.2f}\nmT_knob = {max(o[4], p[4], m[4]):.2f}\nsmall_r = {SMALL}\nL_small = {m[0]:.1f}\nW_small = {m[1]:.1f}\nmT_open = {R[200, 0, 0, 40e3, 175][3]:.2f}\nL_open = {R[200, 0, 0, 40e3, 175][0]:.1f}\nmT_strip = {max(o[6], p[6], m[6]):.2f}")
+    print(f"\nsheet_gap = {GAP}\nring_r = {RING}\nL_free = {o[0]:.1f}\nL_ring = {g[0]:.1f}\nW_free = {o[1]:.1f}\nW_pan = {p[1]:.1f}\nmT_board = {max(o[3], p[3], m[3]):.2f}\nmT_edge = {m[5]:.2f}\nmT_knob = {max(o[4], p[4], m[4]):.2f}\nsmall_r = {SMALL}\nL_small = {m[0]:.1f}\nW_small = {m[1]:.1f}\nmT_open = {R[200, 0, 0, 40e3, 175][3]:.2f}\nL_open = {R[200, 0, 0, 40e3, 175][0]:.1f}\nmT_strip = {max(o[6], p[6], m[6]):.2f}\ninner_heat = {max(v[7] for v in R.values()):.3f}\nouter_heat = {1 - min(v[7] for v in R.values()):.3f}")

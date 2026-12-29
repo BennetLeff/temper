@@ -132,7 +132,7 @@ The 15 V adapter plugs in straight after the stop switch.
 ## Coil test, before any board is connected
 
 Steps 8 and 11 of [`../coil/BUILD.md`](../coil/BUILD.md). The winding's limit is 130 °C; stop by hand from a separate thermocouple as well. The bench image
-stops there too: set `coil_max_c` in `bringup.py`. The saturation test (98 A) is not done, which the reviewer must accept before any step above 17.5 A.
+stops at its own sensor's `coil_max_c` in `bringup.py`: 105 °C at first and never over 115, because the inner turns run hotter than that sensor. The saturation test (98 A) is not done, which the reviewer must accept before any step above 17.5 A.
 
 ## Sensors
 

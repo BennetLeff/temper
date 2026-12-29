@@ -23,7 +23,8 @@
 | `former_g11.step` | 1; price for 2 as well | **G11, 10.0** |
 
 - Drawings are 1:1 in millimetres, seen from above. Layer CUT is cut; NOTE is not. In `deck.dxf` the POCKET layers are milled to the depth in their name and the TAP layers are blind holes; the STEP file governs.
-- `jet_plate`: 112 holes of **2.6 mm**. They must be round and clean, or the coil runs hotter. **All of them moved late on 2026-12-26;** an older copy has 111, one of them over a live post.
+- `jet_plate`: 133 holes of **2.2 mm**. They must be round and clean, or the coil runs hotter. **All of them changed on 2026-12-29;** older copies have 111 or 112 of 2.6 mm: do not use them.
+- `former_g11`: **a ring 1.5 mm thick between the spokes is new on 2026-12-29;** do not use a copy without it. It is flush with the spokes' tops: mill round it from both sides.
 - `deck` is 364.0 x 396.0 mm, smaller than the box: the printed rail covers its edge. **The pocket over the buttons is given by what is left under it: 5.75 mm, plus or minus 0.1,** not by its depth, because the sheet's own thickness varies more.
 - `deck`, new on 2026-12-27: **a step all round the edge of its underside, 2.9 mm wide, 2.0 along two stretches, and 2.1 +-0.15 mm deep,** outside the line on the layer STEP_BELOW. A foam strip lies in it.
 - `deck`: the pocket over the knob's sensor leaves 2.0 mm. Keep that within 0.1 mm.

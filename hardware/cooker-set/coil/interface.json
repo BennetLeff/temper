@@ -132,8 +132,8 @@
   "live": "all of it, including the ferrite bars and both leads",
   "coil_volts_rms_max": 393,
   "coil_volts_peak_max": 850,
-  "winding_heat_max_W": 143,
-  "ac_resistance_max_mohm": 115,
+  "winding_heat_max_W": 129,
+  "ac_resistance_max_mohm": 105,
   "winding_limit_C": 130
  }
 }

@@ -3,8 +3,9 @@
 
   bringup.py show                      what is recorded, what is missing, what comes next
   bringup.py set NAME VALUE            record one reading (names are in `show`)
-  bringup.py step AMPS coil= sink= cap= cap_air= br1= other= under= wall=
-                                       temperatures (C) after five minutes at that coil limit, and the power meter's highest amps
+  bringup.py step AMPS coil= coil_read= sink= cap= cap_air= br1= other= under= wall=
+                                       temperatures (C) after five minutes at that coil limit, and the power meter's highest amps;
+                                       coil: thermocouple on the INNER section's middle turns, coil_read: the coil sensor in `diag status` then
   bringup.py build inhibited|bench|cook
   bringup.py flash inhibited|bench|cook PORT
   bringup.py watch PORT                read `diag power` once a second and print it plainly
@@ -25,10 +26,10 @@ ZERO_MV, MV_PER_V = 247.77, 4.1667
 MAX_BOUND_UV = 20835
 ROOT_FILES = ("CMakeLists.txt", "config.c", "config.h", "config.yaml", "partitions.csv", "sdkconfig.defaults", "transition_table.yaml")
 STEPS = (17.5, 20.0, 22.0, 24.0, 26.0, 28.0)                       # tank_a, MAINS-S57.md part 3
-STEP_MAX = {"coil": 120, "sink": 75, "cap": 100, "cap_air": 80, "br1": 123, "other": 100, "under": 45, "wall": 15.0}      # its item 2: C, and A on the power meter
+STEP_MAX = {"coil": 120, "coil_read": 120, "sink": 75, "cap": 100, "cap_air": 80, "br1": 123, "other": 100, "under": 45, "wall": 15.0}      # its item 2: C, and A on the power meter
 WHOLE = ("trips_ok", "ct_zc_inverted", "coil_max_c", "f_max_hz", "vsw_delay_ns", "ct_zc_delay_ns")
 BENCH_BY = {
-    "coil_max_c": "coil limit: 105 for a bought coil, 130 for a wound one",
+    "coil_max_c": "coil sensor's stop, C: 105 until the first `step` is recorded; then what `step` prints, never over 115",
     "rms_true_a": "B4: tank current you injected, amps", "rms_read_a": "B4: tank current the board printed, amps",
     "ct_zero_mv": "C6: middle of ten CT_MON readings, mV",
     **{f"v{p}_meter": f"D1: meter, volts, at the {p} V point" for p in POINTS},
@@ -105,12 +106,25 @@ def calibration(r):
     return round(offset * 1000), round(gain * 1e6), bound
 
 
+def coil_stop_max(r, amps):
+    """Highest stop for the coil's sensor at that coil limit, C. It sits between the two sections and reads less than the inner turns. Off the winding's 130 come the difference found at the highest step
+    so far, grown with the current's square to the trip 5 % over the limit, and 10 more, because weaker cooling widens it at the same current (9 by enclosure/air.py); at least 15 in all."""
+    done = {float(a): s for a, s in r.get("steps", {}).items() if float(a) <= amps and "coil_read" in s}
+    if not done:
+        return 105
+    a = max(done)
+    return math.floor(130 - max(15.0, 10 + (done[a]["coil"] - done[a]["coil_read"]) * (1.05 * amps / a) ** 2))
+
+
 def settings(image, r):
     """The image's build settings, or stop with what is missing."""
     lines = ["TEMPER_POWER_HW_BINDING=y", "TEMPER_BENCH_COOKER=y", f"TEMPER_BENCH_COIL_MAX_C={int(r.get('coil_max_c', 105))}",
              "TEMPER_POWER_WALL_SENSOR=y"]                                  # power board s59
     amps = r.get("tank_a", 17.5) if image == "cook" else 17.5
     lines.append(f"TEMPER_POWER_TANK_CEILING_DA={round(amps * 10)}")
+    most = coil_stop_max(r, amps)
+    if r.get("coil_max_c", 105) > most:
+        stop(f"coil_max_c {r['coil_max_c']:g} could let the coil's inner turns pass 130 C at {amps:g} A: {most} at most")
     if image == "inhibited":
         return lines
     need = list(BENCH_BY) + (list(COOK_BY) if image == "cook" else [])
@@ -148,7 +162,7 @@ def settings(image, r):
                 stop("over 17.5 A allows 15 A from the wall: compare the wall sensor cold and hot first, `set wall_drift` (MAINS-S57.md part 3 item 1)")
             if r.get("reviewer_raised_firmware") != firmware_id() or "reviewer_raised" not in r:
                 stop("over 17.5 A needs reviewer_raised, for this firmware")
-            left = [f"{a:g}" for a in STEPS if a < amps and f"{a:g}" not in done]
+            left = [f"{a:g}" for a in STEPS if a < amps and "coil_read" not in done.get(f"{a:g}", {})]
             if left:
                 stop("no temperatures recorded yet at " + ", ".join(left) + " A: `step`")
             if pair[0] < 12 <= max(s["wall"] for s in done.values()):
@@ -266,6 +280,8 @@ def step(amps, got):
     except ValueError:
         stop("those are not numbers")
     over = [f"{k} {x:g} (most {STEP_MAX[k]})" for k, x in v.items() if not 0 < x <= STEP_MAX[k]]
+    if v["coil"] < v["coil_read"]:
+        stop("the inner turns cannot be cooler than the coil's sensor: swapped, or the thermocouple has come off")
     if v["cap"] - v["cap_air"] > 20:
         over.append("the capacitor is over 20 C above its air")
     if over:
@@ -273,6 +289,8 @@ def step(amps, got):
     r.setdefault("steps", {})[f"{float(amps):g}"] = v
     save(r)
     print(f"{amps} A recorded")
+    up = [a for a in STEPS if a > float(amps)][:1] or [float(amps)]
+    print(f"coil_max_c for {up[0]:g} A: {coil_stop_max(r, up[0])} at most")
 
 
 def show():

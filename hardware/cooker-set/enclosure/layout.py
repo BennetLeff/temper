@@ -171,6 +171,8 @@ edge = min(AX - SHIELD[0], SHIELD[1] - AX, SHIELD[3] - AY, AY - SHIELD[2])
 check(edge >= F["small_r"], f"shield reaches {edge:.0f} or more from the axis, but for its cut corners ({math.dist((AX, AY), (SNOTCH[1], SNOTCH[3])):.0f} at the nearest); {F['small_r']:.0f} was solved too: {F['L_small']:.1f} uH, {F['W_small']:.0f} W in it with no pan")
 for n, least in (("panel", 150), ("knob tab", 190)):
     check(axis_gap(BOX[n][1]) >= least, f"{n}: {axis_gap(BOX[n][1]):.0f} from the axis, own rule {least}")
+kx, ky = (BOX["knob tab"][1][0] + BOX["knob tab"][1][1]) / 2, (BOX["knob tab"][1][2] + BOX["knob tab"][1][3]) / 2
+check(ky > AY + 60 and kx < 0, f"the knob is at the front right as the cook sees it: {ky - AY:.0f} right of the coil's axis, {AX - kx:.0f} before it (REQUIREMENTS.md, H7)")
 print(f"  -- stray field with no pan: {F['mT_board']:.2f} mT at most well under the shield, {F['mT_edge']:.2f} mT under its nearest edge, {F['mT_knob']:.2f} mT at the knob sensor; its magnet gives tens of mT")
 print(f"  -- under the opening, as if there were no shield: {F['mT_open']:.2f} mT at most, about {2 * math.pi * 40e3 * F['mT_open'] * 1e-3 * 1e-4 * 1e3:.0f} mV peak in each cm2 of loop at 40 kHz; coil {F['L_open']:.1f} uH with no shield at all")
 
@@ -317,24 +319,40 @@ ROOM = 35.0                                # a hot kitchen
 BACK = 5.0                                 # some warm air comes round to the fans again
 
 
-HD, PITCH, SPOKE = 2.6, 12.0, 20.0         # jet holes (3.0 before 2026-12-26: 2.6 cools better with this fan and leaves more air for the board); spokes over the ferrite bars are 19.2 wide
-OFF = (5.0, 7.0)                           # where the grid starts, coil frame: of all steps of 0.5 the most jets under the inner section with none over a post (was 3, 3 with 111 holes, one of them 7.6 from J5's live post)
-holes, dropped = [], 0
-n = int(130 / PITCH) + 1
-for i in range(-n, n + 1):
-    for j in range(-n, n + 1):
-        x, y = i * PITCH + OFF[0], j * PITCH + OFF[1]
-        r = math.hypot(x, y)
-        a = (math.degrees(math.atan2(y, x)) + 113) % 36               # bars at -113 + 36 k degrees
-        a = min(a, 36 - a)
-        if (30 < r < 81.5 or 94.5 < r < 117.5) and r * math.sin(math.radians(a)) > SPOKE / 2 + 1.5:
-            if min(math.dist((x, y), p) for p in [*LEAD_HOLES, COIL_SENSOR]) > 6 + 4 * (min(math.dist((x, y), p) for p in LEAD_HOLES) < 10):
-                over = min(math.dist((AX - y, AY - x), q) for q in PILLARS.values()) < FENCE[0] + HD / 2      # none over a live post's fence: water that drips from it must not land on the post
-                dropped += over
-                if not over:
+HD, SPOKE = 2.2, 20.0                       # jet holes, one drill for all; spokes over the ferrite bars are 19.2 wide
+# Each section's own grid: hexagonal or square, step, where it starts in the coil's frame (of all steps of 0.5 the most holes for the inner one). Until 2026-12-29 one square grid of 12 with holes of 2.6 lay under both:
+# 47 jets for the inner section, 65 for the outer, though each makes half the heat. The inner has room for fewer: the bars stand closest there.
+GRIDS = {"inner": (True, 9.5, (0.0, 7.0), 30.0, 81.5), "outer": (True, 15.0, (4.5, 8.0), 94.5, 117.5)}
+BANDS = {"inner": (32.0, 81.5), "outer": (94.5, WIND_R)}               # copper, for the area that jets can reach
+LEAD_WAY = (-95.0, 3.4, 20.0, 88.0, 1.8)   # the centre lead under the inner section (../coil/cad.py: LEAD, HOLD; ../coil/check.py holds it against the real one): its ray, beside it, from and to, half its sleeve
+LEAD_HOLD = (56.5, 62.5, -0.6, 12.0)       # the block that holds it: along the ray, beside it
+
+
+def blocked(x, y, more=0.0):
+    """Is a point (coil's frame), or a hole that reaches `more` round it, under a bar's spoke, the centre lead or its block?"""
+    r, a = math.hypot(x, y), (math.degrees(math.atan2(y, x)) + 113) % 36            # bars at -113 + 36 k degrees
+    ray = math.radians(LEAD_WAY[0]); u, v = x * math.cos(ray) + y * math.sin(ray), y * math.cos(ray) - x * math.sin(ray)
+    return (r * math.sin(math.radians(min(a, 36 - a))) <= (SPOKE - 0.8) / 2 + more or LEAD_WAY[2] < u < LEAD_WAY[3] and abs(v - LEAD_WAY[1]) < LEAD_WAY[4] + more
+            or LEAD_HOLD[0] - more < u < LEAD_HOLD[1] + more and LEAD_HOLD[2] - more < v < LEAD_HOLD[3])
+
+
+on_post = lambda x, y, more=0.0: min(math.dist((AX - y, AY - x), q) for q in PILLARS.values()) < FENCE[0] + more      # none over a live post's fence: water that drips from it must not land on the post
+holes, dropped, SECTIONS = [], 0, {}
+for name, (hexa, step, off, r0, r1) in GRIDS.items():
+    n, had = int(130 / step) + 3, len(holes)
+    for i in range(-n, n + 1):
+        for j in range(-n, n + 1):
+            x, y = (i + (0.5 * (j % 2) if hexa else 0)) * step + off[0], j * step * (math.sqrt(3) / 2 if hexa else 1) + off[1]
+            if r0 < math.hypot(x, y) < r1 and not blocked(x, y, HD / 2 + 0.6) and min(math.dist((x, y), p) for p in [*LEAD_HOLES, COIL_SENSOR]) > 6 + 4 * (min(math.dist((x, y), p) for p in LEAD_HOLES) < 10):
+                dropped += on_post(x, y, HD / 2)
+                if not on_post(x, y, HD / 2):
                     holes.append((x, y))
+    b0, b1 = BANDS[name]; near = range(-240, 241)
+    reach = sum(b0 < math.hypot(i / 2, j / 2) < b1 and not blocked(i / 2, j / 2) and not on_post(i / 2, j / 2) and min(math.dist((i / 2, j / 2), p) for p in LEAD_HOLES) >= 6 for i in near for j in near) / 4
+    SECTIONS[name] = (len(holes) - had, reach, F[name + "_heat"])      # jets, winding open to them in mm2, share of the coil's heat (stack_field.py; the two shares are each the worst of its cases)
 a_jet = len(holes) * math.pi / 4 * HD ** 2 * 1e-6
-a_open = len(holes) * PITCH ** 2 * 1e-6                                # winding underside that jets reach
+a_open = sum(v[1] for v in SECTIONS.values()) * 1e-6
+WAS = dict(HD=2.6, a_jet=112 * math.pi / 4 * 2.6e-3 ** 2, SECTIONS={k: (m, *SECTIONS[k][1:]) for k, m in (("inner", 47), ("outer", 65))})      # as it was until 2026-12-29
 a_out = 0.65e-6 * (OUTLET - SILL) * sum(max(b[1] - b[0], b[3] - b[2]) for n, b in GRILLES.items() if "coil out" in n)                                          # slots in the rear and left walls, 65 % open
 MOUTH = (24, 160, 74.2, 72.8, 79.5)                                    # the opening in the skirt's front: y from, to; its sill at the left end and at the right; its top. The sill is higher on the left, where water stands deeper when the box leans that way (spill.py)
 MULLIONS, MULLION = (69.0, 115.0), 1.6                                 # two thin posts in it carry the skirt's top edge
@@ -346,23 +364,23 @@ SHORT = lambda less=0.0: (MOUTH[1] - MOUTH[0] - 2 * MULLION - less) * (MOUTH[4] 
 a_skirt = SHORT()
 NOZZLE, N_DRAINS = 6.0, 3                                              # the shield's drains leak the coil's air through these; dims.py places them
 drain = lambda more=0.0: N_DRAINS * math.pi / 4 * (NOZZLE + more) ** 2 * 1e-6
-COIL_W = 105 * (28 / 24) ** 2                                         # the enclosure's 105 W at 24 A, at the 28 A limit
+COIL_W = C["electrical"]["winding_heat_max_W"]                         # the worst coil that is accepted, hot, at the 29.4 A trip (../coil/check.py): 5 % over the 28 A limit
 AREA = lambda n: 0.65 * max(GRILLES[n][1] - GRILLES[n][0], GRILLES[n][3] - GRILLES[n][2]) * (GRILLES[n][5] - GRILLES[n][4]) * 1e-6      # 65 % open; the printed louvres must reach it
 A_OUT = AREA("rear grille (board out)") + AREA("left grille (board out)")
 g_ = GRILLES["front grille (right fan in)"]
 A_IN = 0.95 * VANES["n"] * VANES["way"] * (g_[5] - VANES["dam"][0] - VANES["ties"][1] / math.cos(math.radians(20)) * int((g_[5] - g_[4]) / VANES["ties"][0])) * 1e-6      # between the vanes, above the dam, less the ties and 5 % for the print; the vanes end 6.1 before the right fan's face, the wall's outside is 12.7 before it
-AIR = dict(HD=HD, PITCH=PITCH, a_jet=a_jet, a_open=a_open, a_out=a_out, a_skirt=a_skirt, a_slice=a_slice, a_drain=drain(), PLENUM=PLENUM, GLASS_Z=GLASS_Z, MICA=MICA, RIM_TOP=RIM_TOP, COIL_W=COIL_W, A_IN=A_IN, A_OUT=A_OUT)
+AIR = dict(HD=HD, SECTIONS=SECTIONS, a_jet=a_jet, a_out=a_out, a_skirt=a_skirt, a_slice=a_slice, a_drain=drain(), PLENUM=PLENUM, GLASS_Z=GLASS_Z, MICA=MICA, RIM_TOP=RIM_TOP, COIL_W=COIL_W, A_IN=A_IN, A_OUT=A_OUT)
 BOARD_W = 45.0                                                         # heat into the board's air; the board's model has 30 in its copper and small parts at 28 A and 16.5 A (../heat-1800/lane.txt)
 LIMIT = C["electrical"]["winding_limit_C"]
 
 
-def right(speed, share=0.7, openings=1.0, jets=1.0, **other):
+def right(speed, share=0.7, openings=1.0, jets=1.0, rest=1.0, pan=100.0, **other):
     """Coil temperature, air at the board, h of the rest, the lane and the board's top, the pressure, and the flows. other: areas in place of AIR's."""
     g = {**AIR, **other}
     p, q = AIRFLOW.right_fan(g, speed, share, openings)
     board = q["lane"] + q["under"] + q["over"]
     warm = ROOM + BACK + BOARD_W / (AIRFLOW.RHO * AIRFLOW.CP * board) / 2
-    return AIRFLOW.winding(q["coil"], COIL_W, jets, ROOM + BACK, g)[0], warm, AIRFLOW.board_h(q), p, q
+    return AIRFLOW.winding(q["coil"], COIL_W, jets, ROOM + BACK, g, rest, pan)[0], warm, AIRFLOW.board_h(q), p, q
 
 
 rf = BOX["right fan"][1]
@@ -372,18 +390,31 @@ t, warm, (rest, fast, top_h), p, q = right(S0)
 Q_COIL = q["coil"]
 hot = right(1.0, jets=0.6)[0]
 print(f"  -- right fan at {S0 * 100:.0f} %: {p:.0f} Pa behind it; " + ", ".join(f"{k} {v / CFM:.0f}" for k, v in q.items()) + " CFM")
-check(t <= LIMIT - 20, f"coil at 28 A, {COIL_W:.0f} W: winding {t:.0f} C at {S0 * 100:.0f} % speed, limit {LIMIT}")
-check(hot <= LIMIT, f"the same with jets 40 % weaker and the fan at full speed: {hot:.0f} C")
+both = AIRFLOW.jet_h(Q_COIL, AIR)
+check(all(0.65 < a / b < 1.7 for a, b in both.values()), "the jets' h by two published formulas, W/m2K: " + ", ".join(f"{k} {a:.0f} and {b:.0f}" for k, (a, b) in both.items()) + "; the lower is taken. Both are meant for jets more than twice as fast. A factor 2 lost in either, as until 2026-12-29, would show here")
+check(t <= LIMIT - 20, f"coil at the 29.4 A trip, the worst one accepted, {COIL_W:.0f} W: hotter section {t:.0f} C, limit {LIMIT}; pan at 100 C")
+check(hot <= LIMIT, f"the same with jets 40 % weaker: {hot:.0f} C")
 PRINT = 0.3                                                             # powder printing, each edge
 worst = max(right(1.0, jets=0.6, a_skirt=SHORT(2 * PRINT), a_drain=drain(PRINT), HD=HD + d, a_jet=a_jet * ((HD + d) / HD) ** 2)[0] for d in (-0.1, 0.0, 0.1))
 BARE_R = FENCE[0] + HD / 2                                             # no jet over a post's fence: along its turns the winding carries that patch's heat to both sides
 WOUND = math.pi * (81.5 ** 2 - 32 ** 2 + WIND_R ** 2 - 94.5 ** 2) * 1e-6                 # the two sections' area
 patch = COIL_W / WOUND * (2 * BARE_R * 1e-3) ** 2 / 8 / (0.4 * 400 * (WIND_TOP - PLATE - Z["winding"][0]) * 1e-3)
-print(f"  -- {len(holes)} jets, {sum(math.hypot(*q) < 88 for q in holes)} under the inner section and {sum(math.hypot(*q) > 88 for q in holes)} under the outer; {dropped} places over the two posts are left empty; the winding over the middle of such a patch, {2 * BARE_R:.0f} across, runs about {patch:.0f} C above its mean (copper 40 % of its height, along the turns only)")
+print(f"  -- {len(holes)} jets, {SECTIONS['inner'][0]} under the inner section and {SECTIONS['outer'][0]} under the outer; {dropped} places over the two posts are left empty; the winding over the middle of such a patch, {2 * BARE_R:.0f} across, runs about {patch:.0f} C above its mean (copper 40 % of its height, along the turns only)")
 check(worst + patch <= LIMIT - 1, f"and that patch on top of the worst case below: {worst + patch:.0f} C, 1 to spare wanted")
 check(worst <= LIMIT - 3, f"and with the air's opening over the shield {2 * PRINT:.1f} lower and narrower than drawn too, the drains' nozzles {PRINT} wider and the jet holes 0.1 off: {worst:.0f} C, 3 to spare wanted")
-was = right(1.0, jets=0.6, a_slice=5.988e-4, a_skirt=6.678e-4, a_drain=2 * math.pi / 4 * 7.0 ** 2 * 1e-6, A_IN=0.65 * 0.096 * 0.079, HD=3.0, a_jet=a_jet * (3.0 / HD) ** 2)[0]
-check(was > LIMIT - 3, f"that check finds the box as it was until 2026-12-26: {was:.0f} C with the jets 40 % weaker, everything else exact. Its two open drain tubes, 7 bore, had been left out of the sum")
+def worst_of(**g):
+    """The hotter section with jets 40 % weaker, only half the cooling that the turns' sides and top are worked out to give, the opening, the drains and the holes off by their tolerances, and a bare patch over a post."""
+    g = {**AIR, **g}
+    return patch + max(right(1.0, jets=0.6, rest=0.5, **{**g, "a_skirt": SHORT(2 * PRINT), "a_drain": drain(PRINT), "HD": g["HD"] + d, "a_jet": g["a_jet"] * ((g["HD"] + d) / g["HD"]) ** 2})[0] for d in (-0.1, 0.0, 0.1))
+
+
+far_all, was = worst_of(), worst_of(**WAS)
+print(f"  -- NOT COVERED BY THE AIR: all of that at once and the winding's sides and top half as good as worked out, {far_all:.0f} C. Only the coil sensor's stop covers it, and that sensor sits between the sections and reads less than the inner turns: bringup.py sets the stop by the difference measured on the real coil")
+check(was > far_all + 5, f"that sum finds the plate as it was until 2026-12-29, 112 holes of 2.6 on one grid, 47 of them under the inner section, worse: {was:.0f} C")
+part_, calm_ = AIRFLOW.coil_heat(Q_COIL, COIL_W, 1.0, ROOM + BACK, AIR), AIRFLOW.coil_heat(Q_COIL, COIL_W * (1.266 * 96 + 16) / (1.266 * 105 + 16) * (28 / 29.4) ** 2, 1.0, ROOM + BACK, AIR)
+print(f"  -- inner and outer section: {part_['inner']:.0f} and {part_['outer']:.0f} C; the coil as expected, 96 mohm at 28 A: {calm_['inner']:.0f} and {calm_['outer']:.0f}")
+far_pan = AIRFLOW.coil_heat(Q_COIL, COIL_W, 1.0, ROOM + BACK, AIR, pan=250.0)
+print(f"  -- NOT COVERED, for the later range over 100 C: at full current under a pan at 250 C the inner section would reach {far_pan['inner']:.0f} C and the air behind the coil {far_pan['air']:.0f}, where the thermostat opens at {OPENS['coil air thermostat'] - 5:.0f} or more (OPEN.md H24)")
 sharp = min(d for d in (k / 10 for k in range(1, 60)) if right(1.0, jets=0.6, a_skirt=SHORT(d))[0] > LIMIT) if right(1.0, jets=0.6, a_skirt=SHORT(5.9))[0] > LIMIT else 6.0
 print(f"  -- with the jets that weak the opening may be {sharp:.1f} lower and narrower before the coil passes {LIMIT}; air lost through the three drains: {q['drains'] / CFM:.1f} CFM")
 def held(loss):
@@ -419,7 +450,7 @@ shut = right(S0, 0.7, 0.45 / 0.65)
 low = AIRFLOW.spare(shut[1], *shut[2])
 check(low is not None and low >= 0, f"grilles 45 % open or partly blocked: {'nothing solved is that weak' if low is None else round(low, 1)} C to spare there")
 check((q["lane"] + q["under"] + q["over"]) / A_OUT <= 5, f"air leaves the board's grilles at {(q['lane'] + q['under'] + q['over']) / A_OUT:.1f} m/s, own rule 5")
-print(f"  -- {len(holes)} jet holes of {HD:.1f} mm; without the plate, about 0.4 m/s under the coil gives h near 6 W/m2K; {COIL_W / (130 - ROOM - BACK) / a_open:.0f} is needed. The jet plate is not optional")
+print(f"  -- {len(holes)} jet holes of {HD:.1f} mm; without the plate, about 0.4 m/s under the coil gives h near 6 W/m2K. The jet plate is not optional")
 print("  -- either fan stopped: heating ends, each has its own speed input. No case with one fan is claimed")
 print(f"  -- noise: {AIRFLOW.FAN['dba']:.0f} dBA each at full speed by the maker; two at {S0 * 100:.0f} % about {AIRFLOW.noise(S0):.0f}, at 50 % {AIRFLOW.noise(0.5):.0f}, at 35 % {AIRFLOW.noise(0.35):.0f} (usual rule, 50 log of speed; free air, not in a box)")
 
@@ -493,8 +524,8 @@ tj = lambda face: 122 + 1.2 * (face - 80)                             # ../one-b
 check(tj(hi + K["cut_below"]) <= 150, f"when it opens the hottest transistor is at {tj(lo + K['cut_below']):.0f} to {tj(hi + K['cut_below']):.0f} C; its rating is 150")
 check(K["cut_use"] <= 86, f"one-shot cutoff: {K['cut_use']:.0f} C in use, may stand 86; opens at 105 to 110, which is a fire stop and too late for the transistors")
 lo, hi = OPENS["coil air thermostat"] - 5, OPENS["coil air thermostat"] + 5
-air = ROOM + BACK + AIRFLOW.winding(Q_COIL, COIL_W, 1.0, ROOM + BACK, AIR)[1]
-check(air + 10 <= lo, f"coil air thermostat: {air:.0f} C there at 28 A, opens at {lo:.0f} to {hi:.0f}")
+air, trip_ = (ROOM + BACK + AIRFLOW.winding(Q_COIL, w, 1.0, ROOM + BACK, AIR)[1] for w in (COIL_W * (28 / 29.4) ** 2, COIL_W))
+check(air + 10 <= lo, f"coil air thermostat: {air:.0f} C there at 28 A with the worst coil accepted, {trip_:.0f} at the 29.4 A trip, pan at 100 C; opens at {lo:.0f} to {hi:.0f}")
 print(f"  -- at 28 A in a {ROOM:.0f} C room it opens once the coil's air falls to {(air - ROOM - 5) / (hi - ROOM - 5) * 100:.0f} to {(air - ROOM - 5) / (lo - ROOM - 5) * 100:.0f} % of its flow. With no flow at all it is slow: the coil's own sensor is the first guard")
 
 LOOP_R = 82.0                                                         # plain wirewound resistor, 5 %: the same hot or cold

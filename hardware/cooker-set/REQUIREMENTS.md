@@ -11,7 +11,7 @@ A design that misses one is **not finished**; nobody lowers a number here to mak
 | H4 | **We wind the coil ourselves**, on our own jig | `coil` | Coil and jig designed, turn count settled. Not wound |
 | H5 | **It has its own box and glass** | `enclosure` | Designed for 28 A and this board: 367 x 399 x 122 mm. Not built |
 | H6 | **Parity or near parity with a Breville Control Freak** | `PARITY.md`, row by row against its published figures | Power, size, timer and probe control near, on paper. The sprung sensor for 250 °C is drawn into the box but not made, and its software limit is locked until a review's findings are solved (`PARITY.md` Q5); noise is unmeasured; spill protection is drawn, and was redrawn after each of three outside reviews found gaps in it, last on 2026-12-27; never wetted |
-| H7 | **The case is easy to clean first, easy to make second;** looks come after both | Clean: no groove, slot or tight inside corner on top that a cloth over a finger does not wipe out. Make: fewest parts, processes and tight fits; flat cut sheets and prints before milling. Looks: no sharp corners, no raised rim, no detail that has no job | **Not met by today's box:** its rail and glass joint catch dirt. Concept B2 wipes clean on paper, but the owner turned it down for its rim; rimless forms are being drawn |
+| H7 | **The case is easy to clean first, easy to make second;** looks come after both | Clean: no groove, slot or tight inside corner on top that a cloth over a finger does not wipe out. Make: fewest parts, processes and tight fits; flat cut sheets and prints before milling. Looks: no sharp corners, no raised rim, no detail that has no job. **The knob is on the right,** as the cook sees it | **Not met by today's box:** its rail and glass joint catch dirt. Concept B2 wipes clean on paper, but the owner turned it down for its rim; the owner prefers the rimless forms drawn since; none is chosen yet, and the insides come first |
 
 Owner's words, 2026-12-23: H1 and H2, "minimum 1200 w to match a realistic induction cooker, ideally 1800 w", then "these are hard requirements" about the 1800 W changes.
 H3, "ordering and assembling and turning on to just go". H4 and H5, "we're going to wind our own coil and need to work on a jig for that in parallel to this as well as the enclosure and glass".
@@ -25,6 +25,7 @@ Commercial ratings are also given for a good pan: no 15 A cooker draws 1800 W wi
 
 ## Changes
 
+- 2026-12-29: H7, the knob is on the right. Owner: "Knob should be right handed", and of the rimless forms: "Redesigns are better".
 - 2026-12-28: H7 added. Owner: "we need to definitely focus on ease of cleaning in the design and complement with ease of manufacturing". How it is judged is Claude's wording.
 - 2026-12-28: H7, looks. Owner: "i also don't like the sharp corners".
 - 2026-12-28: H7, looks, after concept B2. Owner: the rim "feels weird and excessive"; focus on "stripping away excessive detail and just making it a bit more beautiful and clean".

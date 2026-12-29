@@ -12,18 +12,21 @@ F = json.load(open(os.path.join(HERE, "cut/frame.json")))
 #        name                         good, taken, bad
 RANGE = {"room": ("kitchen, C", 20, 35, 40), "back": ("warm air coming round again, C", 3, 5, 10), "fan": ("fans against a line between their two figures", 0.85, 0.7, 0.55),
          "jets": ("jets, uneven flow", 1.1, 1.0, 0.6), "heat": ("heat of coil, board, heatsink", 0.85, 1.0, 1.1), "open": ("openings", 1.0, 1.0, 0.7),
-         "k1": ("relay K1's contact, mohm", 3, 5, 8), "strip": ("air at relay K1 against the solved flow", 1.0, 1.0, 0.5)}
+         "k1": ("relay K1's contact, mohm", 3, 5, 8), "rest": ("cooling by the turns' sides and top against the sum", 1.0, 1.0, 0.5),
+         "miss": ("share of the jets' air that misses the turns", 0.05, 0.2, 0.5),
+         "strip": ("air at relay K1 against the solved flow", 1.0, 1.0, 0.5)}
 TAKEN = {k: v[2] for k, v in RANGE.items()}
 LIMIT = {"coil": 130.0, "board": 0.0, "copper": 105.0, "transistors": 125.0}
 BOARD_W = 45.0                                          # as layout.py
-WARM = (115.0, 69.6)                                    # coil, and hottest face (the sensor reads 4.6 less): firmware box_fans.h is at full speed there. One signal drives both fans.
-# The coil's is 15 below its stop at 130, the highest that bringup.py sets, and only after calibration; at the first stop of 105 the fans are full from 90 and the coil runs cooler
+WARM = (100.0, 69.6)                                    # coil, and hottest face (the sensor reads 4.6 less): firmware box_fans.h is at full speed there. One signal drives both fans.
+# The coil's is 15 below its stop at 115, the highest that bringup.py sets, and only after a measured step; at the first stop of 105 the fans are full from 90
 
 
 def right(v, speed):
     g = dict(F["AIR"])
     _, q = air.right_fan(g, speed, v["fan"], v["open"])
-    return q, air.winding(q["coil"], g["COIL_W"] * v["heat"], v["jets"], v["room"] + v["back"], g)[0]
+    r = air.coil_heat(q["coil"], g["COIL_W"] * v["heat"], v["jets"], v["room"] + v["back"], g, v["rest"], miss=v["miss"])
+    return q, max(r["inner"], r["outer"])
 
 
 def face(v, speed):

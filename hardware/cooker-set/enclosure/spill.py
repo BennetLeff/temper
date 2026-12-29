@@ -304,7 +304,7 @@ print("3. If the glass fails while the fans run")
 A_ = F["AIR"]
 for sp in (1.0, 0.5):
     q = air.right_fan(A_, sp)[1]["coil"]
-    pa = air.RHO / 2 * (q / A_["a_jet"] / 0.65) ** 2
+    pa = air.RHO / 2 * (q / A_["a_jet"] / air.JET_CD) ** 2
     print(f"  -- fans at {100 * sp:.0f} %: the air loses {pa:.0f} Pa through the jet holes and holds {pa / G:.1f} mm of water up on the plate, more as water covers holes" + (f". The outlets' floor is {F['SILL']} up, so the water leaves there and hardly any falls into the tray" if pa / G > F["SILL"] else "; the outlets' floor is higher, so some of it falls through"))
     if sp == 1.0:
         full = pa

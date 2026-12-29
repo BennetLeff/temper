@@ -57,17 +57,17 @@ tests the turn count before the costly wire and the G11 are bought.
 
 ## Air from the jet plate
 
-The former stands on the enclosure's G10 plate, whose 112 holes of 2.6 mm blow at the winding (`../enclosure/jet_plate.svg`).
+The former stands on the enclosure's G10 plate, whose 133 holes of 2.2 mm blow at the winding (`../enclosure/jet_plate.svg`).
 
-- **The former, bars and lugs block none of them:** all 112 are clear over their full width, 47 under the inner section and 65 under the outer (none over the two live posts, since 2026-12-26).
-- **The air can leave.** Each gap between two spokes is a closed pocket, so the air must go up between the turns: about 99 cm² of gaps against 5.9 cm² of jets.
-  About 30 cm² of that is the open ring between the sections, so some air will slip out there without cooling much.
+- **The former, bars and lugs block none of them:** all 133 are clear over their full width, 74 under the inner section and 59 under the outer (none over the two live posts; redrawn 2026-12-29).
+- **The air can leave.** Each gap between two spokes is a closed pocket, so the air must go up between the turns: about 69 cm² of gaps against 5.1 cm² of jets.
+  **The ring between the sections is closed since 2026-12-29** by a 1.5 mm web in the former, but for the centre lead's way: 30 cm² through which much of the air slipped out without cooling.
 - **Keep it so:** glue only at the combs, never across the space between spokes. Tape left between turns blocks air; remove it.
-- This checks the openings only. The temperature is the enclosure's estimate, 97 to 124 °C at 28 A, not checked here.
+- This checks the openings only. The temperature is the enclosure's estimate, 91 to 123 °C at 28 to 29.4 A, not checked here.
 
 ## Not settled
 
-1. **Coil temperature at 28 A (143 W) is only the enclosure's estimate,** 97 to 124 °C. Start at 17.5 A with a thermocouple on the winding.
+1. **Coil temperature at 28 A is only the enclosure's estimate,** 91 to 123 °C, corrected on 2026-12-29. Start at 17.5 A with a thermocouple on the winding.
 2. **The 41.5 µH pan limit was derived for 0.50 µF.** The same rule at 0.375 µF asks for 55 µH, and this coil should read about 50.
    The evidence that it still works is the firmware-loop run in `../tank/loop_check.txt`, not that rule. The specification needs re-deriving.
 3. **Insulation of the centre lead:** up to about 445 V peak to the turns it crosses. 0.4 mm of air and a solid PTFE tube of 0.33 mm or more lie between. Leaked water can stand round the tube (`../OPEN.md` R14). The reviewer must accept it. The coil's sensor also touches a live part.

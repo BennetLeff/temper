@@ -111,10 +111,10 @@ solid, mine = import_step(str(HERE / "step/former_g11.step")), c.former()
 vol = lambda s: sum(x.volume for w in (s if isinstance(s, list) else [s]) for x in w.solids()) if s else 0.0
 diff = abs(vol(solid) + vol(mine) - 2 * vol(solid.intersect(mine)))
 check("former_g11.step is this model", diff < 1, f"difference {diff:.3f} mm3 of {solid.volume:.0f}")
-rest = c.ring(0, 200, -1, 20) - c.radial(-41, 81, 93, 26, c.ROOF - 0.1, 20) - c.ring(24, 33.5, -1, 20) - c.radial(-95, 25, 63, 32, -1, 20) - c.radial(-77, 25, 45, 21, -1, 20)
+rest = c.ring(0, 200, -1, 20) - c.radial(-41, 81, 93, 26, c.ROOF - 0.1, 20) - c.ring(24, 33.5, -1, 20) - c.radial(-95, 25, 63, 32, -1, 20) - c.radial(-77, 25, 45, 21, -1, 20) - c.ring(c.WEB[0] - 0.1, c.WEB[1] + 0.1, c.ROOF - c.WEB[2] - 0.1, c.ROOF + 0.01)
 a, b = solid & rest, theirs & rest
 diff = abs(vol(a) + vol(b) - 2 * vol(solid & theirs & rest))
-check("away from the sensor's slot, the lead's way and the second turn's teeth it is the study's former", diff < 1, f"difference {diff:.3f} mm3")
+check("away from the sensor's slot, the lead's way, the second turn's teeth and the web between the sections it is the study's former", diff < 1, f"difference {diff:.3f} mm3")
 # can a cutter get to the slot? straight up from its floor nothing may be in the way; the study's bore, along its own axis, was blocked
 from build123d import Plane, Solid, Vector
 er, et, sl = Vector(*c.P(1, -41)), Vector(*c.P(1, 49)), math.radians(15)
@@ -127,7 +127,8 @@ d = et * -math.cos(sl) + er * math.sin(sl)
 old = Solid.make_cylinder(1.25, 100, Plane(origin=er * (max(c.crossings(c.INNER, -41)) + 4.1 + 2.5 * math.sin(sl)) + d * 12.4 + Vector(0, 0, 7.2), z_dir=d))
 check("and this test sees that the study's bore could not be drilled", vol(theirs & old) > 5, f"{vol(theirs & old):.1f} mm3 of rim in the drill's way")
 hot = 1.266 * c.AC_MAX + 16                      # copper at 100 C over 25 C and the box's share, coil-r1-tables.md and tank_design.py
-check("a coil at the AC limit makes no more heat than the cooling was worked out for", hot <= 165 and abs(0.165 * 29.4 ** 2 - 143) < 1, f"{hot:.0f} mOhm when hot, {hot * 29.4 ** 2 / 1000:.0f} W at the 29.4 A trip; the old limit of 193 would be {1.266 * 193 + 16:.0f} mOhm and {(1.266 * 193 + 16) * 29.4 ** 2 / 1000:.0f} W")
+kept_w = json.loads((HERE / "interface.json").read_text())["electrical"]["winding_heat_max_W"]
+check("a coil at the AC limit makes no more heat than the cooling is worked out for", abs(hot * 29.4 ** 2 / 1000 - kept_w) < 1, f"{hot:.0f} mOhm when hot, {hot * 29.4 ** 2 / 1000:.0f} W at the 29.4 A trip, {kept_w} taken by ../enclosure/layout.py")
 tab = [(float(q["spoke_deg"]), q["section"], float(q["r_mm"])) for q in csv.DictReader(io.StringIO(study("cad/out/notch_table_R1.csv").decode()))]
 mineN = c.notches()
 allN = [(p, n, x) for p in c.SPOKES for n, s in (("inner", c.INNER), ("outer", c.OUTER)) for x in c.crossings(s, p)]
@@ -192,9 +193,10 @@ note(f"outer teeth are {c.pitch(c.OUTER) - 2.6:.2f} mm thick machined, {c.pitch(
 
 # ---- 3b. the air jets under the former (enclosure/jet_plate.svg is drawn with the coil's (x, y) at (AX - y, AY - x), AX and AY from layout.py)
 AX, AY = map(float, re.search(r"^AX, AY = ([\d.]+), ([\d.]+)", (HERE.parent / "enclosure/layout.py").read_text(), re.M).groups())
+JETS = json.loads((HERE.parent / "enclosure/cut/frame.json").read_text())["jet"]; JR = JETS["d"] / 2
 svg = HERE.parent / "enclosure/jet_plate.svg"
-holes = [(AY - float(q[1]), AX - float(q[0])) for q in re.findall(r'<circle cx="([-\d.]+)" cy="([-\d.]+)" r="1.3"', svg.read_text())] if svg.exists() else []
-ring3 = [(0, 0)] + [(q * math.cos(a), q * math.sin(a)) for q in (0.7, 1.3) for a in np.arange(12) * math.pi / 6]
+holes = [(AY - float(q[1]), AX - float(q[0])) for q in re.findall(rf'<circle cx="([-\d.]+)" cy="([-\d.]+)" r="{JR}"', svg.read_text())] if svg.exists() else []
+ring3 = [(0, 0)] + [(q * math.cos(a), q * math.sin(a)) for q in (JR / 2, JR) for a in np.arange(12) * math.pi / 6]
 
 
 def blocked(pts):
@@ -209,9 +211,9 @@ def blocked(pts):
     return hit
 
 
-check("jet plate read", len(holes) == 112, f"{len(holes)} holes of 2.6 mm")
+check("jet plate read", len(holes) == len(JETS["holes"]) > 100, f"{len(holes)} holes of {JETS['d']} mm")
 check("the blocking test itself works", list(blocked([c.P(60, -113), c.P(121.5, -95 + 5), c.P(130, 45), c.P(60, -59)])) == [True, True, True, False], "bar, rim and lug seen; open gap seen as open")
-under = [h for h in holes if np.hypot(*(np.array(c.centre_lead())[:, :2] - h).T).min() < 3 or np.hypot(*(np.concatenate([np.linspace(p, q, 20) for p, q in zip(c.centre_lead(), c.centre_lead()[1:])])[:, :2] - h).T).min() < c.SLEEVE / 2 + 1.3]
+under = [h for h in holes if np.hypot(*(np.array(c.centre_lead())[:, :2] - h).T).min() < 3 or np.hypot(*(np.concatenate([np.linspace(p, q, 20) for p, q in zip(c.centre_lead(), c.centre_lead()[1:])])[:, :2] - h).T).min() < c.SLEEVE / 2 + JR]
 check("no jet lies under the centre lead", not under)
 shut = [h for h, s in zip(holes, blocked([(h[0] + dx, h[1] + dy) for h in holes for dx, dy in ring3]).reshape(len(holes), -1)) if s.any()]
 check("former, bars and lugs leave every jet open", holes and not shut, f"{len(holes) - len(shut)} of {len(holes)} clear over their whole width")
@@ -225,10 +227,12 @@ opened = (rad2 > 26.2) & (rad2 < 120)
 for q in np.radians(c.SPOKES):                                           # spokes are 19.2 wide
     opened &= ~((X * np.cos(q) + Y * np.sin(q) > 0) & (np.abs(Y * np.cos(q) - X * np.sin(q)) < 9.6))
 free_pts = rad2[opened]
-gapf = lambda r: (1 - c.WIRE / c.pitch(c.INNER)) if r < 83.8 else 1.0 if r < 92.2 else 1 - c.WIRE / c.pitch(c.OUTER)
-out_area, jet_area = sum(map(gapf, free_pts)) * 0.25, len(holes) * math.pi * 1.3 ** 2
-through = sum(83.8 < r < 92.2 for r in free_pts) * 0.25
-check("the air has room to leave between the turns", out_area > 5 * jet_area, f"{out_area / 100:.0f} cm2 of gaps, {through / 100:.0f} of them in the open ring between the sections, against {jet_area / 100:.1f} cm2 of jets")
+gapf = lambda r: (1 - c.WIRE / c.pitch(c.INNER)) if r < 83.8 else 0.0 if r < 92.2 else 1 - c.WIRE / c.pitch(c.OUTER)
+out_area, jet_area = sum(map(gapf, free_pts)) * 0.25, len(holes) * math.pi * JR ** 2
+ringed = np.c_[X[opened], Y[opened]][(free_pts > 83.8) & (free_pts < 92.2)]
+through = (~inside(np.c_[ringed, np.full(len(ringed), c.ROOF - c.WEB[2] / 2)])).sum() * 0.25          # what the web leaves open: its edges, the lead's way
+check("the web closes the ring between the sections", through < 0.2 * out_area, f"{through / 100:.1f} cm2 left open of 30, {100 * through / (through + out_area):.0f} % of all ways up; the cooling sum lets 20 % of the air miss the turns")
+check("the air has room to leave between the turns", out_area > 5 * jet_area, f"{out_area / 100:.0f} cm2 of gaps between the turns, against {jet_area / 100:.1f} cm2 of jets")
 
 # ---- 4. interface.json says what the CAD says
 j = json.loads((HERE / "interface.json").read_text())

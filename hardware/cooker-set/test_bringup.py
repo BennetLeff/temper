@@ -46,11 +46,20 @@ assert "TEMPER_POWER_CALIBRATED=y" in cook and "TEMPER_BENCH_COOKER=y" in cook
 assert "TEMPER_POWER_WALL_SENSOR=y" in cook and "TEMPER_POWER_WALL_SENSOR=y" in B.settings("inhibited", {})
 assert "TEMPER_POWER_TANK_CEILING_DA=175" in cook and "TEMPER_POWER_WALL_TRIM_PPM=0" in cook
 assert not any("S59_RAISED" in s for s in cook + bench)                     # 13.5 A and 45 degrees until the second release
-good = dict(coil=110, sink=70, cap=80, cap_air=65, br1=100, other=90, under=40, wall=13.0)
+good = dict(coil=100, coil_read=90, sink=70, cap=80, cap_air=65, br1=100, other=90, under=40, wall=13.0)
 steps = {f"{a:g}": good for a in B.STEPS[:-1]}
 r2 = {**B.load(), "tank_a": 28.0, "wall_meter_a": 12.5, "wall_untrimmed_a": 12.25, "wall_drift": 1.004, "steps": steps, "reviewer_raised": "A", "reviewer_raised_firmware": B.firmware_id()}
 assert "TEMPER_POWER_S59_RAISED=y" in B.settings("cook", r2)
 refused(B.settings, "cook", {**r2, "steps": {k: v for k, v in steps.items() if k != "24"}})     # a step skipped
+# the coil's sensor reads less than the inner turns: its stop comes down by that much, grown to the next current
+assert B.coil_stop_max({}, 17.5) == 105 and B.coil_stop_max(r2, 24.0) == 108 and B.coil_stop_max({"steps": {"20": good}}, 28.0) == 98
+even = {"steps": {"26": {**good, "coil_read": 100}}}
+assert B.coil_stop_max(even, 28.0) == 115                          # never over 115, however alike they read
+B.settings("cook", {**r2, "coil_max_c": 107})
+refused(B.settings, "cook", {**r2, "coil_max_c": 108})             # 10 over at 26 A is 12.8 at 29.4
+for image in ("inhibited", "bench", "cook"):
+    refused(B.settings, image, {**B.load(), "coil_max_c": 106})    # nothing measured yet, in any image
+refused(B.settings, "cook", {**r2, "steps": {**steps, "24": {k: v for k, v in good.items() if k != "coil_read"}}})      # a step without the sensor's reading
 refused(B.settings, "cook", {k: v for k, v in r2.items() if k != "reviewer_raised"})
 refused(B.settings, "cook", {**r2, "wall_meter_a": 10.0, "wall_untrimmed_a": 9.8})                     # trimmed below 12 A, and more has flowed since
 refused(B.settings, "cook", {**r2, "tank_a": 21.0})
@@ -72,6 +81,7 @@ refused(B.step, "17.5", {k: str(v) for k, v in good.items()})     # not the step
 B.put("tank_a", "17.5"); B.put("reviewer_mains", "A")
 refused(B.put, "reviewer_raised", "A")                             # before the first step and the wall meter
 refused(B.step, "17.5", {k: str(v) for k, v in {**good, "coil": 121}.items()})
+refused(B.step, "17.5", {k: str(v) for k, v in {**good, "coil": 89}.items()})      # cooler than the sensor: swapped
 refused(B.step, "17.5", {k: str(v) for k, v in {**good, "cap": 90}.items()})      # over 20 above its air
 refused(B.step, "17.5", {k: str(v) for k, v in good.items() if k != "br1"})
 B.step("17.5", {k: str(v) for k, v in good.items()})

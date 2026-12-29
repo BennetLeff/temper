@@ -29,12 +29,13 @@ HUB, RIM, GAP = (22.0, 25.5), (120.0, 123.5), (84.0, 92.0)
 LUGS, LUG_R, LUG_END = (45, 135, 225, 315), 127.0, 134.0
 BAR = dict(n=10, r=(29.5, 119.5), w=15.0, t=5.0)
 SLOT = 2.5                      # the winding sensor's slot: a 2.5 mm end mill from above
+WEB = (84.2, 91.8, 1.5)          # closes the open ring between the sections from below: from, to, thick, its top at the winding's underside. The jets' air must go up between the turns (2026-12-29)
 LEAD = dict(ray=-95.0, off=3.4, r=26.8, bend=12.0, dip=13.6, low=2.95, high=3.85)     # the centre lead under the winding: pocket, beside its ray (clear of the jets), start radius, bends, heights of its centre
 SHORT, SHORT_R = -77.0, 44.5    # this one bar is cut to 75 long and starts here: the lead passes its inner end
 SLEEVE = 3.6                    # largest outside diameter of a sleeved lead (solid PTFE tube AWG 11, standard wall: 3.0 to 3.53)
 HOLD = (56.5, 62.5)             # block between two spokes that holds the lead, along its ray
-# most AC resistance at 40 kHz, 25 C, coil alone: 165 mohm when working (105 W at 25.2 A) less 16 for the box, over 1.266 for 100 C copper
-AC_MAX = 115
+# most AC resistance at 40 kHz, 25 C, coil alone: 9 % over the 96 expected; the DC limit of 100 and the 4 that 40 kHz adds. 149 mohm when working: times 1.266 for 100 C copper, and 16 for the box. 115 until 2026-12-29
+AC_MAX = 105
 # ---- jig
 PLATE, FELT, BOARD = 8.0, 3.0, 18.0
 Z_BOARD = -PLATE - FELT         # top of the board
@@ -138,6 +139,10 @@ def former(wire=WIRE, clearance=0.2):
                 comb -= radial(a, r - (wire + clearance) / 2, r + (wire + clearance) / 2, 6, ROOF - 0.01, top + 1)
         add += [radial(a, 27.5, RIM[0] + 0.5, 19.2, 0, 5), radial(a, HUB[1] - 0.5, RIM[0] + 0.5, 19.2, 5, ROOF), comb]
         cut.append(radial(a, (SHORT_R if a == SHORT else BAR["r"][0]) - 0.1, BAR["r"][1] + 0.1, BAR["w"] + 0.2, -1, 5))
+    lead_way = slot([p for p in centre_lead() if math.hypot(*p[:2]) > 74 and p[2] > -1], SLEEVE + 1.5, -1, ROOF + 0.01)
+    web = ring(WEB[0], WEB[1], ROOF - WEB[2], ROOF)
+    for s in lead_way: web -= s
+    add.append(web)
     # way for the centre lead: from below, 5.0 deep, under the 1 mm roof; open to the top where the lead comes down
     wide = SLEEVE + 0.5
     add.append(Rot(0, 0, LEAD["ray"]) * block(*HOLD, -0.6, 10.0, 0, ROOF))                       # holds the lead: joined to the -77 degree spoke, clear of the jets
@@ -279,7 +284,7 @@ def interface():
         "sensor_pocket": {"pan_sensor_eye": {"bore": 2 * HUB[0], "keep_from_winding": 10, "note": "a sensor up to 32 mm across at z 6 or higher keeps 10 mm from the first turn"},
                           "winding_sensor": {"spoke": -41, "slot": SLOT, "wall_to_winding": 2.0, "glass_bead": "104GT-2"}},
         "no_metal_zone": {"radius": 158, "z": [-82, 17], "note": "The nearest metal the inductance study included (enclosure R43): seat ring at r 158, base at z -82. Closer metal is allowed only as solved in ../enclosure/stack_field.txt: the earthed flat shield 21 below the bars, and the heatsink beside the coil at 144"},
-        "electrical": {"live": "all of it, including the ferrite bars and both leads", "coil_volts_rms_max": 393, "coil_volts_peak_max": 850, "winding_heat_max_W": 143, "ac_resistance_max_mohm": AC_MAX, "winding_limit_C": 130}}
+        "electrical": {"live": "all of it, including the ferrite bars and both leads", "coil_volts_rms_max": 393, "coil_volts_peak_max": 850, "winding_heat_max_W": 129, "ac_resistance_max_mohm": AC_MAX, "winding_limit_C": 130}}
 
 
 # ---- pictures -----------------------------------------------------------------------------------------------------------
