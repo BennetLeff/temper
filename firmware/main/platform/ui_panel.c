@@ -78,6 +78,8 @@ bool ui_panel_pressed(ui_panel_t *p, button_id_t button, uint32_t now_ms)
     }
 }
 
+void ui_panel_sensor(ui_panel_t *p, bool silent) { p->sensor_silent = silent; }
+
 void ui_panel_hold_start(ui_panel_t *p) { p->gate.unused = true; }
 
 void ui_panel_enable(ui_panel_t *p, button_id_t button, bool on)
@@ -90,13 +92,16 @@ const char *ui_panel_words(ui_panel_t *p, uint32_t now_ms)
 {
     static const char *const LET_GO[4] = {"START IS HELD OR WET", "STOP IS HELD OR WET", "BACK IS HELD OR WET", "KNOB IS PRESSED DOWN"};
     const bool unused = p->gate.unused && !p->gate.press; /* not the one that is about to be taken */
+    if (p->sensor_silent && p->present) return "KNOB SENSOR SILENT";
     if (p->no_knob || (unused && p->knob != KNOB_PRESENT)) return "PUT THE KNOB ON"; /* or START looks dead */
     for (unsigned k = 0; k < 4u; k++)
         if ((p->held & 1u << k) && (uint32_t)(now_ms - p->since_ms[k]) >= UI_HELD_MS) return LET_GO[k];
+    if (unused && knob_gate_wet(&p->gate)) return "START IS WET: WIPE IT"; /* no click counts */
     if (unused) {
         p->told = true;
         return "TURN KNOB, THEN START";
     }
+    if (!p->gate.first && !p->gate.unused) return "WAIT, THEN START"; /* KNOB_FIRST_MS after the switch-on */
     return NULL;
 }
 

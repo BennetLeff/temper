@@ -131,7 +131,7 @@ done:
 void knob_gate_init(knob_gate_t *g, uint32_t now_ms)
 {
     memset(g, 0, sizeof *g); /* boot: not seated, not armed, no STOP of its own */
-    g->last_sample_ms = g->begin_ms = now_ms;
+    g->last_sample_ms = g->begin_ms = g->down_ms = now_ms;
 }
 
 static void gate_unseat(knob_gate_t *g)
@@ -152,9 +152,14 @@ void knob_gate_sample(knob_gate_t *g, uint32_t now_ms, bool seated, bool start_d
 {
     bool stalled = gate_refresh(g, now_ms);
     const bool went_down = start_down && !g->start_down;
-    const bool fresh = went_down && g->armed && !g->unused;
-    if (!start_down && (uint32_t)(now_ms - g->begin_ms) >= KNOB_RELEASE_MS) g->begun = true; /* one held since the switch-on has asked for nothing yet */
-    if (went_down && g->begun) g->unused = true; /* until it is taken; with the knob off too */
+    const bool fresh = went_down && g->armed && g->first && !g->unused;
+    if (start_down) g->down_ms = now_ms;
+    if (!start_down && (uint32_t)(now_ms - g->begin_ms) >= KNOB_RELEASE_MS) g->begun = true;
+    if (!start_down && (uint32_t)(now_ms - g->down_ms) >= KNOB_FIRST_MS) g->first = true;
+    if (went_down && g->begun) {
+        g->unused = true; /* until it is taken; with the knob off too */
+        if (g->shut < KNOB_WET_SHUT) g->shut++;
+    }
     g->start_down = start_down;
     g->last_sample_ms = now_ms;
     /* The sample that ends a stall does not re-seat (knob.c restarts its 200 ms there too). */
@@ -198,10 +203,19 @@ bool knob_gate_take_start(knob_gate_t *g, uint32_t now_ms, bool pressed)
     g->stop_pending = false;
     g->press = false;
     g->unused = false;
+    g->shut = 0u;
     return true;
 }
 
 void knob_gate_reuse(knob_gate_t *g)
 {
-    if (!g->start_down) g->unused = false;
+    if (g->start_down || knob_gate_wet(g)) return;
+    g->unused = false;
+    g->shut = 0u;
+    g->first = true;
+}
+
+bool knob_gate_wet(const knob_gate_t *g)
+{
+    return g->unused && g->shut >= KNOB_WET_SHUT && (uint32_t)(g->last_sample_ms - g->down_ms) < KNOB_WET_QUIET_MS;
 }

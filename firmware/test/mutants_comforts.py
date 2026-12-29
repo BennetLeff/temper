@@ -12,8 +12,9 @@ from pathlib import Path
 FW = Path(__file__).resolve().parent.parent
 KN, PS, SB, PC = "components/sensors/knob.c", "components/control/pan_soak_store.c", "components/control/slow_burst.c", "main/pan_control.c"
 SH, CN, CM, SM, UP = "main/state_handlers.c", "components/control/cook_notes.c", "components/control/cook_menu.c", "main/state_machine.c", "main/platform/ui_panel.c"
+NV = "main/cook_memory_nvs.c"
 TESTS = ["test_comforts", "test_cook_notes", "test_sounder_setup", "test_sounder_cook", "test_start_gate_only", "test_ui_panel", "test_c1_units_only", "test_slow_burst",
-         "test_low_heat_sprung_cooker", "test_knob"]
+         "test_low_heat_sprung_cooker", "test_knob", "test_cook_live"]
 MUTANTS = [
     ("chime_never", SH, "    if (chime_step(&s_chime, get_time_ms(), panel_touches())) buzzer_beep(BEEP_PAN_REMOVED_MS);", ""),
     ("chime_for_ever", CN, "|| (uint32_t)(now_ms - c->since_ms) >= CHIME_FOR_MS", ""),
@@ -46,19 +47,35 @@ MUTANTS = [
     ("live_after_stop", SH, "    cook_live_set(cut_word(st));\n", "    if (cut_word(st) != 0u) cook_live_set(cut_word(st));\n"),
     ("live_writes_flash", SH, "    if (kept) m->cut_save(0u);", "    m->cut_save(0u);"),
     # a START that did nothing blocks the next
-    ("unused_never", KN, "    if (went_down && g->begun) g->unused = true;", "    if (went_down && g->begun) g->unused = false;"),
-    ("unused_heats_all_the_same", KN, "went_down && g->armed && !g->unused", "went_down && g->armed"),
+    ("unused_never", KN, "        g->unused = true; /* until", "        g->unused = false; /* until"),
+    ("unused_heats_all_the_same", KN, "g->armed && g->first && !g->unused", "g->armed && g->first"),
     ("unused_only_with_the_knob", KN, "if (went_down && g->begun)", "if (went_down && g->begun && seated)"),
     ("unused_when_held_at_power_up", KN, "if (went_down && g->begun)", "if (went_down)"),
     ("unused_though_it_started", KN, "    g->press = false;\n    g->unused = false;\n", "    g->press = false;\n"),
-    ("reuse_never", KN, "    if (!g->start_down) g->unused = false;", "    (void)g;"),
-    ("reuse_while_start_is_down", KN, "    if (!g->start_down) g->unused = false;", "    g->unused = false;"),
+    ("first_at_once", KN, "g->armed && g->first && !g->unused", "g->armed && !g->unused"),
+    ("first_counts_from_the_switch_on", KN, "(uint32_t)(now_ms - g->down_ms) >= KNOB_FIRST_MS", "(uint32_t)(now_ms - g->begin_ms) >= KNOB_FIRST_MS"),
+    ("first_not_after_a_click", KN, "    g->shut = 0u;\n    g->first = true;\n", "    g->shut = 0u;\n"),
+    ("first_unsaid", UP, 'return "WAIT, THEN START";', "return NULL;"),
+    ("first_hides_what_is_missing", SH, "        if (words == NULL) s_arm_why = NULL; /*", "        ; /*"),
+    ("what_is_missing_covers_the_words", SH, "        if (words == NULL) s_arm_why = NULL; /*", "        s_arm_why = NULL; /*"),
+    ("wet_click_counts_at_once", KN, "if (g->start_down || knob_gate_wet(g)) return;", "if (g->start_down) return;"),
+    ("wet_after_two", KN, "g->shut >= KNOB_WET_SHUT &&", "g->shut >= 2u &&"),
+    ("wet_for_10_s_only", KN, "< KNOB_WET_QUIET_MS;", "< 10000u;"),
+    ("wet_for_ever", KN, "g->shut >= KNOB_WET_SHUT && (uint32_t)(g->last_sample_ms - g->down_ms) < KNOB_WET_QUIET_MS", "g->shut >= KNOB_WET_SHUT"),
+    ("wet_count_never_ends", KN, "    g->unused = false;\n    g->shut = 0u;\n    return true;", "    g->unused = false;\n    return true;"),
+    ("wet_unsaid", UP, 'return "START IS WET: WIPE IT"; /* no', "(void)0; /* no"),
+    ("silent_sensor_unsaid", UP, "if (p->sensor_silent && p->present)", "if (false)"),
+    ("reuse_never", KN, "    if (g->start_down || knob_gate_wet(g)) return;", "    return;"),
+    ("reuse_while_start_is_down", KN, "if (g->start_down || knob_gate_wet(g)) return;", "if (knob_gate_wet(g)) return;"),
     ("reuse_by_a_click_in_the_cook", UP, "if (p->told) knob_gate_reuse", "if (true) knob_gate_reuse"),
     ("reuse_asked_once_for_all", UP, "            p->told = false;\n", ""),
     ("reuse_by_back", UP, "    if (now_down[HELD_START] && p->knob", "    if (now_down[HELD_BACK]) knob_gate_reuse(&p->gate);\n    if (now_down[HELD_START] && p->knob"),
     ("unused_unsaid", UP, 'return "TURN KNOB, THEN START";', "return NULL;"),
     ("unused_says_turn_without_a_knob", UP, "p->no_knob || (unused && p->knob != KNOB_PRESENT)", "p->no_knob"),
     ("unused_hides_the_cut_off_cook", SH, "(words == NULL || s_cut[0] != '\\0')", "words == NULL"),
+    ("cut_off_cook_hides_the_words_in_ready", SH, "cook_screen(s_cut[0] != '\\0' ? cut_words(words)", "cook_screen(s_cut[0] != '\\0' ? cut_words(NULL)"),
+    ("live_pair_not_checked", NV, "return s_live == ~s_live_not ? s_live : 0u;", "return s_live;"),
+    ("live_not_in_rtc_memory", NV, "static RTC_NOINIT_ATTR uint64_t", "static uint64_t"),
     ("cut_leaves_start_free", SH, "    panel_hold_start();", "    ;"),
     # flash: only with the stage at rest
     ("flash_prefs_while_armed", SH, "    if (power_stage_rest(true)) cook_memory_store()->prefs_save(w);", "    cook_memory_store()->prefs_save(w);"),

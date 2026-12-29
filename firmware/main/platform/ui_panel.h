@@ -11,6 +11,7 @@
 
 #define UI_HELD_MS       5000u /* a control held this long is named on the panel: jammed, or wet */
 #define UI_NO_KNOB_MS    3000u /* how long "PUT THE KNOB ON" stays after a START without it */
+#define UI_SILENT_MS     3000u /* the knob's sensor: no reading for so long, or from the switch-on */
 #define UI_FOOD_FRESH_MS 1000u /* a probe reading older than this is none */
 
 typedef struct {
@@ -26,6 +27,7 @@ typedef struct {
     uint32_t since_ms[4];
     bool no_knob;            /* START was pressed without the knob */
     uint32_t no_knob_ms;
+    bool sensor_silent;      /* the knob's sensor gives no reading: ui_panel_sensor() */
     bool told;               /* the panel asked for a click of the knob */
     uint32_t touches;        /* presses and knob steps so far, whatever they did */
 } ui_panel_t;
@@ -36,6 +38,8 @@ void ui_panel_pass(ui_panel_t *p, uint32_t now_ms, bool present, uint8_t inputs,
 /* For the control task. STOP reads pressed as well while the panel is lost or the knob is off. START reads true once a press, and only for a
  * fresh press (knob_gate). TEMP_UP and TEMP_DOWN take one step each. */
 bool ui_panel_pressed(ui_panel_t *p, button_id_t button, uint32_t now_ms);
+/* silent: the sensor under the knob has given no good reading for UI_SILENT_MS. Then no START can work, knob on or off, and the panel says why. */
+void ui_panel_sensor(ui_panel_t *p, bool silent);
 /* A cook was cut off: START counts after a click of the knob only. */
 void ui_panel_hold_start(ui_panel_t *p);
 void ui_panel_enable(ui_panel_t *p, button_id_t button, bool on);

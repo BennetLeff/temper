@@ -27,6 +27,8 @@ static void fresh(void)
     platform_debounce_init(&deb);
     ui_panel_init(&p, now, true);
     pass(500, 0);
+    assert(!strcmp(ui_panel_words(&p, now), "WAIT, THEN START"));
+    pass(9600, 0);
     assert(ui_panel_pressed(&p, BUTTON_STOP, now) == false && ui_panel_words(&p, now) == NULL);
 }
 static bool asked(button_id_t b) { return ui_panel_pressed(&p, b, now); }
@@ -166,6 +168,18 @@ static void test_words(void)
     assert(!strcmp(ui_panel_words(&p, now), "TURN KNOB, THEN START") && strlen("TURN KNOB, THEN START") <= 21u);
 }
 
+/* A dead sensor under the knob: said at once, with the knob on or off and without a START. A lost panel is another matter. */
+static void test_silent_sensor(void)
+{
+    fresh();
+    knob_on = false;
+    ui_panel_sensor(&p, true);
+    pass(20, 0);
+    assert(!strcmp(ui_panel_words(&p, now), "KNOB SENSOR SILENT") && !asked(BUTTON_START));
+    ui_panel_sensor(&p, false);
+    assert(ui_panel_words(&p, now) == NULL);
+}
+
 static void test_food(void)
 {
     float t;
@@ -206,6 +220,7 @@ int main(void)
     test_start_beside_another();
     test_disabled_and_steps();
     test_words();
+    test_silent_sensor();
     test_food();
     test_touches();
     now = UINT32_MAX - 3000u; /* the clock turns over in the middle of it */

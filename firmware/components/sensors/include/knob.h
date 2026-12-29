@@ -38,6 +38,9 @@ extern "C" {
 #define KNOB_BASELINE_TAU_MS  10000u
 #define KNOB_RELEASE_MS       300u   /* before a START counts */
 #define KNOB_PRESS_MS         1000u  /* a START down for longer is held, not pressed */
+#define KNOB_FIRST_MS         10000u /* after the switch-on START must have been up for this long before the first one counts */
+#define KNOB_WET_SHUT         3u     /* so many STARTs for nothing: a click of the knob counts only ... */
+#define KNOB_WET_QUIET_MS     30000u /* ... after this long without another */
 #define KNOB_CW_SIGN          (-1)   /* +1 step (TEMP_UP) per clockwise detent = -1 x d(atan2) sign */
 
 typedef enum { KNOB_ABSENT = 0, KNOB_ACQUIRING, KNOB_PRESENT } knob_state_t;
@@ -79,9 +82,11 @@ void knob_update(knob_t *k, uint32_t now_ms, bool valid, float x_mt, float y_mt,
  *   within KNOB_PRESS_MS of going down. So a START that jams or stays wet, at any moment, starts nothing: not
  *   after STOP, a timer's end, a cleared fault or at power-up. Nor does any START while STOP is held.
  * - A wet START that opens for longer than that looks like a finger each time. So a START that did nothing (during a cook, in COOLING, without
- *   the knob) blocks every later one until knob_gate_reuse(): a click of the knob, which water cannot do. BACK is no such sign: it gets wet
- *   with START. What is left: the first closure of a START that gets wet where a START would be right, and one during a cook that never closed
- *   before STOP. No program can tell those from a finger.
+ *   the knob, too soon after the switch-on) blocks every later one until knob_gate_reuse(): a click of the knob, which water cannot do. BACK is
+ *   no such sign: it gets wet with START. But a click is also how the next temperature is set, with START still wet. So after three STARTs for
+ *   nothing it counts only once START has been quiet for 30 s.
+ *   What is left: the first closure of a START that gets wet where a START would be right, or that has closed less than three times before the
+ *   click, or not at all in the cook or in the first 10 s after the switch-on. No program can tell those from a finger.
  * - An accepted Start clears a STOP latched while nothing was heating (START is read in IDLE only). */
 typedef struct {
     bool seated;
@@ -91,8 +96,10 @@ typedef struct {
     bool press;       /* START went down while armed, and nobody took it yet */
     bool stop_pending;
     uint32_t last_sample_ms, released_ms, press_ms;
-    bool begun;       /* START was up once, begin_ms being long enough ago */
-    uint32_t begin_ms;
+    bool begun;       /* START was up once, KNOB_RELEASE_MS after the switch-on or later: one held since before has asked for nothing */
+    bool first;       /* it was up for KNOB_FIRST_MS on end, or a click came: it may count */
+    uint32_t begin_ms, down_ms; /* down_ms: when START was last down, or the switch-on */
+    uint8_t shut;     /* STARTs for nothing since the last one that did something, or the last click that counted */
     bool unused;      /* a START went down and nobody took it: none counts */
 } knob_gate_t;
 
@@ -103,8 +110,10 @@ bool knob_gate_take_stop(knob_gate_t *g, uint32_t now_ms);
 bool knob_gate_start_permitted(knob_gate_t *g, uint32_t now_ms);
 /* START for the control task: `pressed` is the debounced button; true once for each fresh press. */
 bool knob_gate_take_start(knob_gate_t *g, uint32_t now_ms, bool pressed);
-/* The knob was turned where the panel asked for it. If START is up, it counts again. */
+/* The knob was turned where the panel asked for it. If START is up and not wet, it counts again. */
 void knob_gate_reuse(knob_gate_t *g);
+/* START went down for nothing again and again, and not long ago: wipe it. */
+bool knob_gate_wet(const knob_gate_t *g);
 
 #ifdef __cplusplus
 }

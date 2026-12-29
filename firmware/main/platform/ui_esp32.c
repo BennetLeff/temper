@@ -374,6 +374,7 @@ static void ui_io_task(void *arg)
     present = s_ui.panel.present;
     portEXIT_CRITICAL(&s_mux);
     knob_init(&s_knob, get_time_ms());
+    uint32_t knob_read_ms = get_time_ms(); /* the last good reading of its sensor, or the start of waiting for one */
 
     for (;;) {
         uint32_t now = get_time_ms();
@@ -386,7 +387,7 @@ static void ui_io_task(void *arg)
                 ui_reacquired(now, &oled_pending, &oled_ready_at);
                 knob_init(&s_knob, now);
                 frame_busy = false;
-                last_tmag = last_tmp = now;
+                last_tmag = last_tmp = knob_read_ms = now;
                 ESP_LOGI(TAG, "UI board present");
             }
         }
@@ -458,7 +459,7 @@ static void ui_io_task(void *arg)
             tmag5170_err_t e = tmag5170_poll(&s_tmag, now, &set);
             if (set.valid) {
                 diag_set = set;
-                diag_set_ms = now;
+                diag_set_ms = knob_read_ms = now;
                 diag_have_set = true;
             }
             knob_update(&s_knob, now, set.valid, set.x_mt, set.y_mt, set.z_mt, &ko);
@@ -500,6 +501,7 @@ static void ui_io_task(void *arg)
         portENTER_CRITICAL(&s_mux);
         bool was_seated = s_ui.panel.gate.seated;
         ui_panel_pass(&s_ui.panel, now, present, stable, knob_polled, s_knob.state, s_knob.pushed, steps);
+        ui_panel_sensor(&s_ui.panel, now - knob_read_ms >= UI_SILENT_MS);
         bool now_seated = s_ui.panel.gate.seated;
         buzz = platform_buzzer_output(&s_ui.buzzer, now);
         /* Bench console copy (platform_ui_diag): plain fields the UI task owns. */

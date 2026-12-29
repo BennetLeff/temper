@@ -289,7 +289,12 @@ static bool power_arm_ready(void) {
     uint32_t now = get_time_ms();
     const char *words = panel_words();
     if (a == POWER_ARM_NEEDS_RESET && (words == NULL || s_cut[0] != '\0')) words = arm_prompt(words);
-    if (words != s_arm_words) display_show_message(words ? words : "SELF TEST");
+    if (words != s_arm_words) {
+        display_show_message(words ? words : "SELF TEST");
+#if CONFIG_TEMPER_BENCH_COOKER
+        if (words == NULL) s_arm_why = NULL; /* what is missing is said again below: the words that went had covered it */
+#endif
+    }
     s_arm_words = words;
     bool stop = COOK_START_ARMS && button_is_pressed(BUTTON_STOP); /* also true while the knob is off */
     if (stop) {
