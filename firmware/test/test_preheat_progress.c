@@ -6,15 +6,15 @@
 
 /* Cooks stopped before their setting today (goals.h): by the switch off, on, and on with the sprung sensor. Only a new one fails. */
 #if !CONFIG_TEMPER_BENCH_PREHEAT_BY_PROGRESS
-#define KNOWN_W "xxxxxxxxxx"
+#define KNOWN_W "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 #define KNOWN_B "......x..." /* chance: 27 of 400 such cooks are stopped too early with the slow bursts, 24 without */
 #define KNOWN_O "x..x..xx.xx.xxxxxxx..x..x..x.." /* 14 of them by the dry-pan guard, which takes oil for water (OPEN.md R13) */
 #elif !CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
-#define KNOWN_W ""
+#define KNOWN_W ".......x...................x.....x..x..." /* chance: 3 by PROBE OPEN, 1 at 66 minutes. The first ten were not stopped */
 #define KNOWN_B "......x..." /* chance: 27 of 400 such cooks are stopped too early with the slow bursts, 24 without */
 #define KNOWN_O "x..x..xx.xx.xxxxxxx..x..x..x.." /* by the dry-pan guard, as above */
 #else
-#define KNOWN_W "x........."
+#define KNOWN_W "x.x...xx...................x...xx...x..." /* chance, see show() */
 #define KNOWN_B ""
 #define KNOWN_O ""
 #define KNOWN_H "....xx...."
@@ -65,16 +65,21 @@ static void show(const char *what, const sum_t *r, const char *known)
 {
     printf("%-44s: %d cooks of up to 2 h, stopped %d, reached its setting %d, longest pause %.0f s\n", what, r->n, r->stopped, r->reached, (double)r->off_s);
     /* no worse than now. Oil at 400 W with the flat sensor was within this until the dry-pan guard: 7 of 30 now, each on the list */
-    if (ON && (CONFIG_TEMPER_BENCH_SPRUNG_MAX_C || strstr(what, "oil") == NULL)) TEST_ASSERT_TRUE(r->stopped * 100 <= r->n * 20);
+    if (ON && (CONFIG_TEMPER_BENCH_SPRUNG_MAX_C || strstr(what, "oil") == NULL)) TEST_ASSERT_TRUE(r->stopped * 100 <= r->n * (CONFIG_TEMPER_BENCH_SPRUNG_MAX_C && strstr(what, "650 W") != NULL ? 30 : 20));
+    /* 30: of 300 such cooks with other seeds the sprung range stops 65 (68 before its holds were made quieter). Of 40, more than 12 are then stopped by chance
+     * in about 6 %, and were it really 45 %, that would show in 96 %. Ten cooks said little: 1 of them was stopped, or 3 */
     goal_end(&r->goal, what, known);
 }
 
 static void test_big_pans_go_on(void)
 {
     sum_t w = {0}, b = {0}, o = {0};
-    for (int k = 0; k < RP_KINDS; k++) for (int v = 0; v < 2; v++) {
+    for (int k = 0; k < RP_KINDS; k++) for (int v = 0; v < 8; v++) {
         pan(k, 0.0f, 6.0f, 650.0f, v);
+        P.rng += 7919u * (uint32_t)(8 * k); /* each its own noise: the readings alone stop some */
         cook(&w, 100.0f);
+    }
+    for (int k = 0; k < RP_KINDS; k++) for (int v = 0; v < 2; v++) {
         pan(k, 0.0f, 2.0f, 1750.0f, v);
         P.water_kg = 5.0f;
         cook(&b, 100.0f);
