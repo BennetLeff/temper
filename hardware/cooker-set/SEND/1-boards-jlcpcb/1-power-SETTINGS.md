@@ -21,7 +21,7 @@ The print must say **TEMPER POWER S59 R2** and 2026-12-29. A board that says onl
 
 | Short: buy in through JLCPCB, or send | Number | Needed | There |
 |---|---|---|---|
-| L1 B82726S2203A020 | C1534260 | 2, and **1 loose in the box**: its stray inductance is measured before mains (`OPEN.md`, H30) | 0 |
+| L1 B82726S2203A020 | C1534260 | 2, and **1 loose in the box**: its stray inductance is measured before mains (`OPEN.md`, H30) | 0; DigiKey 200 at $16.85 (2026-12-29), then 38 weeks: **buy early** |
 | Q2, Q3, Q5, Q6 IPW65R018CFD7 | C3289047 | 8, and 4 spare | 2 |
 | C5, C6 B32676G1905K000 | C3802167 | 4 | 0 |
 | J2, J5 7466004R | C6708126 | 4 | 0 |
@@ -56,7 +56,7 @@ Then: all 13 holes take nylon screws, washers and standoffs only. The live lead 
 | K2, a 12 V relay with 5 kV and over 8 mm between coil and contact, D21 across its coil, J16 4 ways | the controller can take the 24 V away itself. It adds to the thermostats and bridges none |
 | R38 gone; NT1, 8 mm of copper at J6, joins low-voltage ground to earth | the old tie burned open at 23 A2s |
 | l_filt keeps 3.3 mm to L1's pin 1 | 1.28 mm before in one spot; the two are the ends of one choke winding, and a surge appears between them |
-| L1 is the 20 A type B82726S2203A020 | the 24 A one is out of stock. Same drawing and pins; 1.6 mH, 4.5 mohm: 2.0 W cold and about 2.7 W hot at 15 A, 0.8 more than before. TDK's curve allows 15 A up to about 83 C of air |
+| L1 is the 20 A type B82726S2203A020. **No other type without a new check** | the 24 A one resonates with C1 and would overload it (about 2.6 A against 2.0; now 0.5), and is out of stock; the 18 A one does not fit the holes. Same drawing and pins as the 24 A one; 1.6 mH, 4.5 mohm: 2.0 W cold and about 2.7 W hot at 15 A, 0.8 more than before. TDK's curve allows 15 A up to about 83 C of air |
 | U15, U24, U40, U47 are Nexperia 74LVC1G17GV, not TI's SN74LVC1G17-Q1 | JLCPCB has 3 of the old one. U40 times the bias-loss trip: worst case 83 us with the old part, **135 with the -Q1 one and almost no margin at the start**, 74 with Nexperia's |
 | R42, D4 and D5 move from T1 to the comparators; C183, 10 pF, new | the 90 mm run of the coil-current signal is now 3 ohm, not 1 kohm. Same delay within 2 ns, same trip levels |
 | R153 stands between J3 and H2, R147 beside PS2 | R153 is always hot, 1.6 to 2.3 W. It has 10 mm or more to every plug, case and post, and copper that cools its joints: 88 C at 100 V mains instead of 135, by the sums. R147 is cold but for the moment of plugging in |
