@@ -208,13 +208,16 @@ static void monitor_task(void *arg) {
          * slice of an I2C scan (outside the food-probe hold). */
         diag_console_tick();
 
-        /* L3 blower (DECISIONS C28): fan law, GPIO46 duty, FG tach, stall derate, coil derate
+        /* L3 blower (DECISIONS C28): fan law, FAN_OFF, FG tach, stall derate, coil derate
          * (thermal_io.c / thermal_mgmt.c blower_ctrl_step()). 100 ms = its BLOWER_TICK_S. */
         thermal_blower_tick();
 
         /* F5: confirm the TCA9555 P06 latch (re-apply the register plan after a reset or an expander
          * error) outside the hold and right before it, so the select inside the hold stays one write. */
         (void)ctrl_board_expander_service();
+
+        /* Sounder J17 (P03): alarms only. Its first write after a restart is off, in the expander's boot plan. */
+        (void)ctrl_board_sounder(state_machine_sounder());
 
         /* C51 food probe (J9): at most one short RTD-bus hold per tick (rtd_food_service.h). */
         food_rtd_tick();

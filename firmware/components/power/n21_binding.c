@@ -2,6 +2,7 @@
 #include "sdkconfig.h"
 #endif
 #include "n21_binding.h"
+#include "controller_pins.h"
 #include <math.h>
 #include <string.h>
 
@@ -270,7 +271,7 @@ static void half_closed(n21_binding_t *b, const n21_half_result_t *r)
     float share = r ? n21_line_share(&b->line_ref, r->line_rms_v) : 1.0f; /* every half, also idle */
     /* Stuck-low plausibility (tank_freq.h): the AD8436 chain reading far below what the raw CT_MON
      * peak allows, with the bridge running through the whole half, for several halves in a row.
-     * The fault is the RMS-channel one: the same latch that a failed MCP3202 or reference read
+     * The fault is the RMS-channel one: the same latch that a failed U15 or reference read
      * takes, which inhibits the bridge. A half that failed to close is no evidence either way. */
     if (r) {
         if (b->half_live && tank_rms_implausible(r->est.tank_rms_a, r->ct_abs_max_a)) {
@@ -319,6 +320,19 @@ static void half_closed(n21_binding_t *b, const n21_half_result_t *r)
         latch(b, N21_FAULT_TANK_RMS); /* no-pan clamp (or ceiling) not held: latch */
     else if (why == TF_STOP_NO_PAN && b->pan_refusal == N21_PAN_OK)
         b->pan_refusal = N21_PAN_NO_PAN_STOP; /* the control tick drops RUN_EN (set_request) */
+}
+
+/* One of U15's other inputs, in turn. Under the lock. */
+static const uint8_t U15_OTHER[] = {CTRL_U15_CH_AIR, CTRL_U15_CH_V15, CTRL_U15_CH_SINK, CTRL_U15_CH_COIL, CTRL_U15_CH_RIM};
+#define U15_OTHERS (sizeof U15_OTHER / sizeof U15_OTHER[0])
+static void u15_other(n21_binding_t *b, uint64_t now)
+{
+    const unsigned ch = U15_OTHER[b->u15_turn++ % U15_OTHERS];
+    uint16_t code = 0;
+    if (!b->ops.read_ext_adc(b->ops.ctx, ch, &code)) return;
+    b->u15_code[ch] = code;
+    b->u15_us[ch] = now ? now : 1u;
+    if (ch == CTRL_U15_CH_RIM) b->u15_rim[b->u15_rims++ % 16u] = code;
 }
 
 void n21_acquire_step(n21_binding_t *b)
@@ -382,13 +396,13 @@ void n21_acquire_step(n21_binding_t *b)
         else if (s != N21_SIG_OK) latch(b, N21_FAULT_CT_MON);
         else if (fabsf(ct_a) > b->cfg.tank_peak_trip_a) latch(b, N21_FAULT_TANK_PEAK);
     }
-    /* MCP3202: the reference channel is re-read every few samples; v3v3 moves slowly. */
+    /* U15: the reference channel is re-read every few samples; v3v3 moves slowly. */
     uint16_t code = 0;
     if (b->ref_code == 0 || b->samples % REF_REFRESH_SAMPLES == 0) {
-        if (!b->ops.read_ext_adc(b->ops.ctx, N21_MCP3202_CH_REF, &code)) latch(b, N21_FAULT_RMS_CHANNEL);
+        if (!b->ops.read_ext_adc(b->ops.ctx, CTRL_U15_CH_REF, &code)) latch(b, N21_FAULT_RMS_CHANNEL);
         else b->ref_code = code;
     }
-    if (!b->ops.read_ext_adc(b->ops.ctx, N21_MCP3202_CH_RMS, &code)) {
+    if (!b->ops.read_ext_adc(b->ops.ctx, CTRL_U15_CH_RMS, &code)) {
         latch(b, N21_FAULT_RMS_CHANNEL);
     } else if (n21_tank_rms_from_codes(&b->cfg.analog, code, b->ref_code, &rms, &v3) != N21_SIG_OK) {
         latch(b, N21_FAULT_RMS_CHANNEL);
@@ -421,6 +435,8 @@ void n21_acquire_step(n21_binding_t *b)
             latch(b, N21_FAULT_PHASE);
         }
     }
+
+    if (b->samples % REF_REFRESH_SAMPLES == REF_REFRESH_SAMPLES / 2) u15_other(b, now); /* never beside a reference read */
 
     b->half_live = b->half_live && b->pads_live;
     bool good = !invalid && b->fault == N21_FAULT_NONE && isfinite(bus) && isfinite(rms);
@@ -889,6 +905,22 @@ const char *n21_fault_name(n21_fault_t f)
     static const char *const NAME[] = {"none", "hardware", "bus over-range", "CT_MON", "tank peak", "RMS channel",
                                        "tank RMS", "phase", "CT_ZC stale", "PWM", "wall sensor"};
     return (unsigned)f < sizeof NAME / sizeof NAME[0] ? NAME[f] : "?";
+}
+
+bool n21_u15(n21_binding_t *b, n21_u15_t *out)
+{
+    if (!b || !out) return false;
+    lock(b);
+    memcpy(out->code, b->u15_code, sizeof out->code);
+    out->code[CTRL_U15_CH_REF] = b->ref_code;
+    out->oldest_us = UINT64_MAX;
+    for (unsigned k = 0; k < U15_OTHERS; k++)
+        if (b->u15_us[U15_OTHER[k]] < out->oldest_us) out->oldest_us = b->u15_us[U15_OTHER[k]];
+    uint32_t sum = 0;
+    for (unsigned k = 0; k < 16u; k++) sum += b->u15_rim[k];
+    out->rim_mean = b->u15_rims >= 16u ? (float)sum / 16.0f : NAN;
+    unlock(b);
+    return true;
 }
 
 void n21_telemetry(n21_binding_t *b, n21_telemetry_t *t)

@@ -28,7 +28,7 @@
  *      below 1.55 V, otherwise ATTEN3; 30 mV hysteresis down, an immediate
  *      re-read one range up near a range's top), the mean without the lowest
  *      and highest; divided by adc_gain (HS_NTC_ADC_GAIN, the CR-8 divider);
- *   2. divided by v3v3: the MCP3202 CH1 reading against the LM4040A25
+ *   2. divided by v3v3: the MCP3208 CH1 reading against the LM4040A25
  *      (rail_adc.c, DECISIONS D-RAIL) when it is MEASURED; otherwise ("rail
  *      unknown": no reading yet, SPI error, out of its window, stale) 3.300 V
  *      and rail_nominal, which the cold-soak check uses to pick its threshold;
@@ -96,7 +96,7 @@ extern "C" {
 typedef struct {
     /** One calibrated one-shot sample of the ADC pin at `atten`, mV. false: no reading. */
     bool (*read_pin_mv)(void *ctx, rim_atten_t atten, float *mv);
-    /** v3v3 in mV (MCP3202 CH1 against the LM4040A25). false: not available. */
+    /** v3v3 in mV (MCP3208 CH1 against the LM4040A25). false: not available. */
     bool (*read_v3v3_mv)(void *ctx, float *mv);
     void *ctx;
 } hs_ntc_hal_t;

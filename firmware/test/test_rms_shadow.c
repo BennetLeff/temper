@@ -163,7 +163,7 @@ static bool k_adc1(void *c, float *v, float *ct)
 static bool k_ext(void *c, unsigned ch, uint16_t *code)
 {
     (void)c;
-    if (ch == N21_MCP3202_CH_REF) *code = (uint16_t)lroundf(2.5f * 4096.0f / 3.3f);
+    if (ch == CTRL_U15_CH_REF) *code = (uint16_t)lroundf(2.5f * 4096.0f / 3.3f);
     else {
         float rms = 14.0f * fabsf(sinf(6.28318530718f * 60.0f * (float)K.now * 1e-6f));
         *code = (uint16_t)lroundf(rms * N21_RMS_V_PER_A * (2.5f * 4096.0f / 3.3f) / 2.5f);

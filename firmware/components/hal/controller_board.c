@@ -24,7 +24,7 @@ const ctrl_pin_t ctrl_pins[] = {
     ROW(CTRL_GPIO_BUS_FAULT_RB, "bus_fault_rb", CTRL_FN_GPIO_IN, CTRL_OWNER_N21, CTRL_PULL_NONE, CTRL_PULL_NONE, -1, false),
     ROW(CTRL_GPIO_BIAS_GOOD_RB, "bias_good_rb", CTRL_FN_GPIO_IN, CTRL_OWNER_N21, CTRL_PULL_NONE, CTRL_PULL_DOWN, -1, false),
     ROW(CTRL_GPIO_PERMIT_RB, "permit_rb", CTRL_FN_GPIO_IN, CTRL_OWNER_N21, CTRL_PULL_NONE, CTRL_PULL_NONE, -1, false),
-    /* RTD / MCP3202 bus (SPI2) */
+    /* RTD / MCP3208 bus (SPI2) */
     ROW(CTRL_GPIO_RTD_CS_N, "rtd_cs_n", CTRL_FN_SPI, CTRL_OWNER_RTD, CTRL_PULL_NONE, CTRL_PULL_NONE, -1, false),
     ROW(CTRL_GPIO_RTD_SCK, "rtd_sck", CTRL_FN_SPI, CTRL_OWNER_RTD, CTRL_PULL_NONE, CTRL_PULL_NONE, -1, false),
     ROW(CTRL_GPIO_RTD_SDO, "rtd_sdo", CTRL_FN_SPI, CTRL_OWNER_RTD, CTRL_PULL_NONE, CTRL_PULL_NONE, -1, false),
@@ -51,10 +51,10 @@ const ctrl_pin_t ctrl_pins[] = {
     ROW(CTRL_GPIO_UI_CS_OLED_N, "ui_cs_oled_n", CTRL_FN_SPI, CTRL_OWNER_UI, CTRL_PULL_NONE, CTRL_PULL_UP, -1, false),
     ROW(CTRL_GPIO_UI_CS_EXP_N, "ui_cs_exp_n", CTRL_FN_SPI, CTRL_OWNER_UI, CTRL_PULL_NONE, CTRL_PULL_UP, -1, false),
     ROW(CTRL_GPIO_UI_DC, "ui_dc", CTRL_FN_GPIO_OUT, CTRL_OWNER_UI, CTRL_PULL_NONE, CTRL_PULL_DOWN, 0, true),
-    /* Blower J10 (L3, C28): owned by the LEDC / PCNT drivers in controller_board_esp32.c, not
-     * boot_apply. GPIO46 (strap, 100 k pull-down): LEDC starts at duty 0 = low = full speed, never
-     * an internal pull-up. GPIO3: FG via 10 k pull-up, ESD5Z3.3 and 1 k / 1 nF; input only. */
-    ROW(CTRL_GPIO_FAN_PWM, "fan_pwm", CTRL_FN_LEDC, CTRL_OWNER_BLOWER, CTRL_PULL_NONE, CTRL_PULL_DOWN, 0, false),
+    /* EN_24V (R2): relay K2 in the power board's 24 V. Low from the first moment, a plain output, never LEDC and never an internal
+     * pull-up (strap). Only the binding's start order may raise it (ctrl_board_set_en_24v()). */
+    ROW(CTRL_GPIO_EN_24V, "en_24v", CTRL_FN_GPIO_OUT, CTRL_OWNER_N21, CTRL_PULL_NONE, CTRL_PULL_DOWN, 0, true),
+    /* Left fan J10, speed reading: FG via 10 k pull-up, ESD5Z3.3 and 1 k / 1 nF; input only. */
     ROW(CTRL_GPIO_FAN_TACH, "fan_tach", CTRL_FN_PCNT, CTRL_OWNER_BLOWER, CTRL_PULL_NONE, CTRL_PULL_UP, -1, false),
     /* Console and ROM log: USB-Serial-JTAG; UART0 TX only for the ROM log. */
     ROW(CTRL_GPIO_USB_DN, "usb_dn", CTRL_FN_USB, CTRL_OWNER_ROM, CTRL_PULL_NONE, CTRL_PULL_NONE, -1, false),
@@ -124,12 +124,14 @@ uint8_t ctrl_exp_output1(bool fan_off)
 
 uint8_t ctrl_exp_config0(bool food_cs_selected)
 {
-    return food_cs_selected ? (uint8_t)(0xFFu & ~(1u << CTRL_EXP_RTD_FOOD_CS_N)) : (uint8_t)0xFFu;
+    const uint8_t base = (uint8_t)(0xFFu & ~(1u << CTRL_EXP_SOUNDER)); /* P03 always an output */
+    return food_cs_selected ? (uint8_t)(base & ~(1u << CTRL_EXP_RTD_FOOD_CS_N)) : base;
 }
 
-uint8_t ctrl_exp_output0(void)
+uint8_t ctrl_exp_output0(bool sounder)
 {
-    return (uint8_t)(0xFFu & ~(1u << CTRL_EXP_RTD_FOOD_CS_N));
+    const uint8_t quiet = (uint8_t)(0xFFu & ~((1u << CTRL_EXP_RTD_FOOD_CS_N) | (1u << CTRL_EXP_SOUNDER)));
+    return sounder ? (uint8_t)(quiet | (1u << CTRL_EXP_SOUNDER)) : quiet;
 }
 
 size_t ctrl_exp_init_writes(bool fan_off_output, ctrl_i2c_write_t out[6])
@@ -138,6 +140,8 @@ size_t ctrl_exp_init_writes(bool fan_off_output, ctrl_i2c_write_t out[6])
     /* No polarity inversion anywhere: the read-backs are decoded in ctrl_exp_decode(). */
     out[n++] = (ctrl_i2c_write_t){TCA9555_REG_POLARITY0, 0x00};
     out[n++] = (ctrl_i2c_write_t){TCA9555_REG_POLARITY1, 0x00};
+    /* The sounder's latch (P03) powers up as 1, and after a processor restart may still be 1: quiet before it is an output. */
+    out[n++] = (ctrl_i2c_write_t){TCA9555_REG_OUTPUT0, ctrl_exp_output0(false)};
     if (fan_off_output) {
         /* FAN_OFF = 0 (blower on) latched before P15 becomes an output; others stay 1. */
         out[n++] = (ctrl_i2c_write_t){TCA9555_REG_OUTPUT1, ctrl_exp_output1(false)};
@@ -166,15 +170,15 @@ void ctrl_exp_keeper_error(ctrl_exp_keeper_t *k)
     k->errors++;
 }
 
-size_t ctrl_exp_restore_writes(bool fan_off_output, bool fan_off, ctrl_i2c_write_t out[6])
+size_t ctrl_exp_restore_writes(bool fan_off_output, bool fan_off, bool sounder, ctrl_i2c_write_t out[6])
 {
     size_t n = 0;
     out[n++] = (ctrl_i2c_write_t){TCA9555_REG_POLARITY0, 0x00};
     out[n++] = (ctrl_i2c_write_t){TCA9555_REG_POLARITY1, 0x00};
     /* Latches first: a reset left both ports inputs, so these drive nothing yet. */
-    out[n++] = (ctrl_i2c_write_t){TCA9555_REG_OUTPUT0, ctrl_exp_output0()};
+    out[n++] = (ctrl_i2c_write_t){TCA9555_REG_OUTPUT0, ctrl_exp_output0(sounder)};
     out[n++] = (ctrl_i2c_write_t){TCA9555_REG_OUTPUT1, ctrl_exp_output1(fan_off)};
-    /* CONFIG0 all inputs: U50 deselected. Safe here because the service never runs inside a hold. */
+    /* CONFIG0 P06 an input: U50 deselected. Safe here because the service never runs inside a hold. */
     out[n++] = (ctrl_i2c_write_t){TCA9555_REG_CONFIG0, ctrl_exp_config0(false)};
     out[n++] = (ctrl_i2c_write_t){TCA9555_REG_CONFIG1,
                                   fan_off_output ? (uint8_t)(0xFFu & ~(1u << (CTRL_EXP_FAN_OFF - 8))) : (uint8_t)0xFFu};
@@ -190,19 +194,19 @@ bool ctrl_exp_keeper_service(ctrl_exp_keeper_t *k, const ctrl_exp_ops_t *ops)
             ctrl_exp_keeper_error(k);
             return false;
         }
-        if (v == ctrl_exp_output0()) return true;
+        if (v == ctrl_exp_output0(k->sounder)) return true;
         k->resets++; /* the P06 latch is not ours any more: the part reset */
         k->latch_ok = false;
     }
     ctrl_i2c_write_t w[6];
-    size_t n = ctrl_exp_restore_writes(k->fan_off_output, k->fan_off, w);
+    size_t n = ctrl_exp_restore_writes(k->fan_off_output, k->fan_off, k->sounder, w);
     for (size_t i = 0; i < n; i++) {
         if (!ops->write(ops->ctx, w[i].reg, w[i].value)) {
             ctrl_exp_keeper_error(k);
             return false;
         }
     }
-    if (!ops->read(ops->ctx, TCA9555_REG_OUTPUT0, &v) || v != ctrl_exp_output0()) {
+    if (!ops->read(ops->ctx, TCA9555_REG_OUTPUT0, &v) || v != ctrl_exp_output0(k->sounder)) {
         ctrl_exp_keeper_error(k);
         return false;
     }
@@ -217,6 +221,17 @@ bool ctrl_exp_keeper_select(ctrl_exp_keeper_t *k, const ctrl_exp_ops_t *ops, boo
     /* Never assert into an unconfirmed latch: it may be 1, and P06 would drive high, not low. */
     if (selected && !k->latch_ok) return false;
     bool ok = ops->write(ops->ctx, TCA9555_REG_CONFIG0, ctrl_exp_config0(selected));
+    if (!ok) ctrl_exp_keeper_error(k);
+    return ok;
+}
+
+bool ctrl_exp_keeper_sounder(ctrl_exp_keeper_t *k, const ctrl_exp_ops_t *ops, bool on)
+{
+    if (!k || !ops || !ops->write) return false;
+    if (on == k->sounder) return k->latch_ok;
+    k->sounder = on; /* from here the service expects it, and writes it if this write fails */
+    if (!k->latch_ok) return false;
+    bool ok = ops->write(ops->ctx, TCA9555_REG_OUTPUT0, ctrl_exp_output0(on));
     if (!ok) ctrl_exp_keeper_error(k);
     return ok;
 }

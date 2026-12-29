@@ -1,7 +1,7 @@
 #ifndef TEMPER_N21_SIGNAL_H
 #define TEMPER_N21_SIGNAL_H
 /*
- * Native-21 binding, pure signal layer: unit conversion, MCP3202 framing, the cos(phi) estimate,
+ * Native-21 binding, pure signal layer: unit conversion, MCP3208 framing, the cos(phi) estimate,
  * the per-half-line-cycle sample assembly and the PWM-capture -> bridge_feedback_t mapping.
  * No HAL, no globals: everything here is host-tested (firmware/test/test_n21_binding.c).
  *
@@ -33,7 +33,7 @@
 #define N21_CT_MON_MIN_MV    50.0f    /* below: unplugged / buffer dead */
 #define N21_CT_MON_MAX_MV    2850.0f  /* ATTEN3 2900 mV less its +/-50 mV accuracy */
 /* ---- Tank RMS: controller_calcs.rms_channel ------------------------------------------------
- * AD8436 RMS of ct_mon (15 mV/A) x gain 4 (30k/10k) = 60 mV/A: 22 A -> 1.32 V. MCP3202 VREF is
+ * AD8436 RMS of ct_mon (15 mV/A) x gain 4 (30k/10k) = 60 mV/A: 22 A -> 1.32 V. MCP3208 VREF is
  * v3v3; CH1 reads the LM4040A25 2.500 V so V_ch0 = 2.5 * code0 / code1 (ratiometric). The v3v3
  * contract 3.135-3.465 V bounds code1 to [2955.3, 3266.3]; anything else is a broken reference. */
 #define N21_RMS_V_PER_A      0.060f
@@ -101,10 +101,10 @@ n21_sig_t n21_tank_rms_from_codes(const n21_analog_cal_t *, uint16_t code_rms, u
  * bus peak"). rectifier_drop_v = 0 under-reads the line, which over-reads I_ps: conservative. */
 float n21_line_rms_from_bus_peak(float bus_peak_v, float rectifier_drop_v);
 
-/* MCP3202 single-ended read (DS21034F fig. 6-1, 8-bit segments; SPI mode 0 or 3): start bit,
- * then SGL=1, ODD/SIGN=channel, MSBF=1. 12-bit result in rx[1] low nibble and rx[2]. */
-void n21_mcp3202_frame(unsigned channel, uint8_t tx[3]);
-bool n21_mcp3202_decode(const uint8_t rx[3], uint16_t *code);
+/* MCP3208 single-ended read (DS21298E fig. 6-1, 8-bit segments; SPI mode 0 or 3): five zeros, start bit, SGL=1, D2..D0 =
+ * channel 0..7. 12-bit result in rx[1] low nibble and rx[2]. The MCP3202 on boards before R2 took other bits. */
+void n21_mcp3208_frame(unsigned channel, uint8_t tx[3]);
+bool n21_mcp3208_decode(const uint8_t rx[3], uint16_t *code);
 
 /* ---- cos(phi) from CT_ZC against the PWM timing -----------------------------------------------
  * The bridge voltage V_A - V_B steps positive when leg A's raw generator rises at the PWM timer

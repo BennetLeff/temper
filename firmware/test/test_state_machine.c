@@ -2578,6 +2578,32 @@ void test_sm_message_cuts_power(void) {
     TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
 }
 
+/* U15's verdict on the box (board_watch.h) ends heating like a hot heatsink, and holds the fault until it is gone. */
+extern void mock_sm_set_board(const char *stop, const char *notice);
+extern bool check_safety_interlocks(void);
+void test_sm_board_stop_ends_heating(void) {
+    state_machine_init();
+    state_machine_force_state(STATE_HEATING);
+    TEST_ASSERT_FALSE(check_safety_interlocks());
+    mock_sm_set_board("NO AIR OVER THE BOARD", NULL);
+    TEST_ASSERT_TRUE(check_safety_interlocks());
+    TEST_ASSERT_EQUAL(STATE_FAULT, state_machine_get_state());
+    TEST_ASSERT_EQUAL(FAULT_OVER_TEMP, state_machine_get_fault());
+    TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
+    TEST_ASSERT_FALSE(fault_cleared());
+    mock_sm_set_board(NULL, NULL);
+    TEST_ASSERT_TRUE(fault_cleared());
+}
+
+void test_sm_sounder_only_in_faults(void) {
+    state_machine_init();
+    for (int s = 0; s < STATE_COUNT; s++) {
+        state_machine_force_state((system_state_t)s);
+        TEST_ASSERT_EQUAL(state_machine_get_state() == STATE_FAULT || state_machine_get_state() == STATE_RUNAWAY_FAULT,
+                          state_machine_sounder());
+    }
+}
+
 void run_state_machine_tests(void) {
     RUN_TEST(test_sm_arm_reset_does_not_hold);
     RUN_TEST(test_sm_power_stage_trip_is_shown);
@@ -2619,6 +2645,8 @@ void run_state_machine_tests(void) {
     RUN_TEST(test_sm_pan_det_timeout_to_idle);
     RUN_TEST(test_sm_start_refused_when_ps3_absent);
     RUN_TEST(test_sm_pan_det_refuses_heating_when_ps3_absent);
+    RUN_TEST(test_sm_board_stop_ends_heating);
+    RUN_TEST(test_sm_sounder_only_in_faults);
 
     /* B13 H2: BIAS_GOOD read-back on J4.1 */
     RUN_TEST(test_sm_bias_stuck_faults_init);

@@ -333,29 +333,8 @@ static void test_facefan_drive(void)
 
 static void test_blower_cmd(void)
 {
-    bool on = true;
-    float drive = -1.0f;
-    diag_blower_cmd(0, &on, &drive);
-    assert(!on); /* 0 = off through FAN_OFF, not "duty 0" (which is full speed) */
-    diag_blower_cmd(100, &on, &drive);
-    assert(on && drive == 1.0f);
-    /* 100 % = duty 0 = LEDC 0 counts = full speed on GPIO46 */
-    assert(blower_ledc_counts(blower_pwm_duty_from_drive(drive), 10) == 0u);
-    diag_blower_cmd(1, &on, &drive);
-    assert(on && fabsf(drive - 0.01f) < 1e-6f);
-    uint32_t slow = blower_ledc_counts(blower_pwm_duty_from_drive(drive), 10);
-    assert(slow > 0u && slow <= (uint32_t)lroundf(BLOWER_PWM_DUTY_MAX * 1024.0f)); /* never below the floor */
-    /* Monotonic: more percent, more speed, fewer counts. */
-    uint32_t prev = 0xFFFFFFFFu;
-    for (unsigned p = 1; p <= 100; p++) {
-        diag_blower_cmd((uint8_t)p, &on, &drive);
-        assert(on);
-        uint32_t c = blower_ledc_counts(blower_pwm_duty_from_drive(drive), 10);
-        assert(c <= prev);
-        prev = c;
-    }
-    diag_blower_cmd(200, &on, &drive);
-    assert(on && drive == 1.0f);
+    assert(!diag_blower_on(0)); /* 0 = its supply off, through FAN_OFF */
+    for (unsigned p = 1; p <= 255; p++) assert(diag_blower_on((uint8_t)p));
 }
 
 static void test_bench_commands(void)

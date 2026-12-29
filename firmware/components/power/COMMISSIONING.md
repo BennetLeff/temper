@@ -353,8 +353,8 @@ At 120 V and the highest power inside the envelope, run 10 min sessions with hea
 ## Step 8b: controller L3 thermal and blower (firmware side of C28 / C32)
 
 Firmware: `components/control/thermal_mgmt.{c,h}` (host-tested by `test/test_thermal_mgmt.c`), glue in `main/thermal_io.c` and `components/hal/esp32/controller_board_esp32.c`. Decisions recorded here (coordinator, 2026-10-12):
-- **Blower duty cap 85 % (firmware side of C28).** Duty 0 = full speed (11.96–12.40 V). 100 % duty gives 5.03–5.78 V, below the Delta blower's 5.5 V floor at a corner, so the firmware never commands more than `BLOWER_PWM_DUTY_MAX` = 0.85 (≥ 6.07 V at every VFB / resistor / v3v3 corner).
-- **Reset / brown-out speed accepted as fail-safe.** GPIO46 floats on its 100 kΩ strap pull-down: 11.0–11.4 V, near full speed.
+- **No blower trim since controller R2.** GPIO46 is EN_24V; the left fan has fixed 12 V and its speed comes from the EMC2301. Steps below that sweep the duty (8b.2, 8c.2, 8c.4) belong to the board before R2 and are void: measure the fans on and off only (`blower_aux.h`).
+- **Reset.** The EMC2301 starts at 0 % and gives full speed 4 s after power-up unless the firmware writes it; its watchdog gives full speed 4 s after the firmware stops.
 - **Rim / coil plausibility (2.9 V calibrated limit, cold and open readings can coincide).** Latched until MCU reset, shown on the display, all PROVISIONAL:
   - rim below its range (about 92 °C at nominal supply, or open) while the pan RTD reads > 150 °C for > 30 s → rim-sensor fault; the 250 °C cap runs on the pan RTD alone;
   - coil flagged cold/open or below 25 °C after > 5 min (cumulative) at > 50 % power → coil-sensor fault; the tank ceiling is clamped to 17.5 A (`COIL_SENSOR_FAULT_TANK_MAX_A`, never above the shipping ceiling; `n21_set_thermal_tank_limit()`) and the blower runs full speed. A true open coil NTC is still latched by the thermal-sense OPEN_REF comparator.

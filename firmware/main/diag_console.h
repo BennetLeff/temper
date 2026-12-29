@@ -19,6 +19,7 @@
 
 #include "blower_aux.h"
 #include "../components/control/thermal_mgmt.h"
+#include "../components/control/board_watch.h"
 
 /* One console line (NUL-terminated, no line ending). overflow: the line was longer than the reader's
  * buffer. Returns true if it was a diag line (handled here), false to hand it to the next parser. */
@@ -32,7 +33,7 @@ bool bench_application_permit(void);
 void bench_control_tick(void);
 
 /* At the point of use, cancel both fan overrides on any mandatory cooling request. */
-bool diag_console_blower_override(bool *on, float *duty, bool demand, bool fault, float sink, float coil);
+bool diag_console_blower_override(bool *on, bool demand, bool fault, float sink, float coil);
 /* Face fan drive for ctrl_board_face_fan_service(): the override's, else EMC2301_DRIVE_FULL. *changed is
  * set (and the flag consumed) when an override started or ended since the last call, so the caller can
  * apply it now instead of at the next 1 s service. */
@@ -42,8 +43,6 @@ uint8_t diag_console_facefan_drive(bool *changed);
 typedef struct {
     bool valid;            /* a tick has run */
     bool on;               /* applied: false = FAN_OFF */
-    float duty;            /* applied GPIO46 duty, 0 = full speed */
-    uint32_t ledc_counts;
     bool write_ok;
     float rpm;             /* NaN until the first tach window */
     uint16_t tach_count;
@@ -55,6 +54,7 @@ typedef struct {
     bool override;         /* a diag override was applied this tick */
     float sink_c, coil_c;
 } diag_blower_snap_t;
+void thermal_board_watch_snapshot(board_watch_out_t *out); /* thermal_io.c */
 void thermal_blower_snapshot(diag_blower_snap_t *out); /* thermal_io.c */
 
 #endif

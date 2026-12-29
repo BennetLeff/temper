@@ -15,7 +15,8 @@
  *  - Fan law (R32): drive = max(sink loop, coil loop); PI on the heatsink NTC at 88.6 C and on the
  *    coil NTC at 140 C; off below 50 C with 5 K hysteresis; drive cap 0.8 except in a fault (then
  *    full speed); coil above 150 C (the mean winding limit) derates tank power, at any fan drive.
- *  - Blower (C28): inverted PWM map (duty 0 = full speed), FG tach to rpm, stall detection (tach
+ *  - Blower (C28): on or off by FAN_OFF, at a fixed 12.0 V since controller R2 (no GPIO46 trim: the pin is EN_24V);
+ *    its speed is the EMC2301's (box_fans.h). FG tach to rpm, stall detection (tach
  *    below threshold for > 1 s while driven derates tank power at once, and stops it if the sink
  *    or coil keeps rising), and blower_ctrl_step(), the whole per-tick decision the ESP glue runs.
  *  - Blower supply (C33): BLW_PG (PS3 present) splits a stall into "PS3 absent" and "blower
@@ -268,7 +269,7 @@ typedef struct {
 typedef struct {
     fan_pi_t sink, coil;
     bool on;           /* false: blower switched off (L3: expander P15 FAN_OFF high) */
-    float drive;       /* 0 = slowest allowed speed, 1 = full speed */
+    float drive;       /* 0 = slowest allowed speed, 1 = full speed. Orders nothing since controller R2 */
     bool coil_limit;   /* coil above 150 C: tank derate (coil_tank_cap_pct) */
     uint8_t tank_cap_pct;
 } fan_law_t;
@@ -328,23 +329,6 @@ void blower_stall_init(blower_stall_t *s);
  * rises by more than BLOWER_STALL_RISE_K. driven=false (blower off by the fan law) never stalls. */
 uint8_t blower_stall_update(blower_stall_t *s, bool driven, float tach_rpm, uint32_t now_ms,
                             float sink_c, float coil_c);
-
-/* ---------------------------------------------------------------- blower speed (L3, C28) */
-/* GPIO46 LEDC PWM -> 12.1 k / 1 uF -> 56.2 k into the TPS62933 FB (140 k / 11.5 k). The output
- * FALLS as the duty rises: duty 0 = 11.96-12.40 V (full speed), duty 100 % = 5.03-5.78 V. Duty is
- * capped at BLOWER_PWM_DUTY_MAX so the slowest commanded speed stays >= 6.07 V at every VFB,
- * resistor and v3v3 corner, above the blower's 5.5 V floor (a corner at 5.03 V would stall it and
- * read as a blower failure). Reset / brown-out / MCU off: GPIO46 is an input with the 100 k strap
- * pull-down, so the injection sees 168 k to 0 V and the blower runs at 11.0-11.4 V; firmware duty
- * 0 is the full 12.2 V. Every loss of control therefore means (near) full speed, never stop. */
-#define BLOWER_PWM_DUTY_MAX       0.85f
-
-/* drive 0..1 (1 = full speed) -> duty 0..BLOWER_PWM_DUTY_MAX. NaN or out of range fails to full
- * speed (duty 0). */
-float blower_pwm_duty_from_drive(float drive);
-/* duty -> LEDC compare counts at res_bits (duty 1.0 = 2^res_bits; the controller uses
- * CTRL_BLOWER_LEDC_RES_BITS, controller_board.h); NaN -> 0 (full speed). */
-uint32_t blower_ledc_counts(float duty, unsigned res_bits);
 
 /* ---------------------------------------------------------------- blower supply (stage 16, C33) */
 /* PS3 (MPM-65-15ST since s38) feeds the blower buck through J13; BLW_PG (expander P16, a 20 k / 4.7 k divider
@@ -409,7 +393,6 @@ typedef struct {
 
 typedef struct {
     bool on;            /* false -> expander P15 FAN_OFF high (buck off) */
-    float duty;         /* GPIO46 LEDC duty, 0 = full speed */
     float rpm;          /* NaN until the first tach window */
     uint8_t power_cap_pct; /* min(coil derate, stall derate): applied to every tank request */
     bool blower_failed; /* stall detector stopped the tank (is_fan_running() false) */
@@ -420,14 +403,14 @@ typedef struct {
 } blower_cmd_t;
 
 void blower_ctrl_init(blower_ctrl_t *c);
-/* One tick: fan law -> on/duty, tach -> rpm, stall -> cap. sink_c / coil_c NaN = invalid (fault
+/* One tick: fan law -> on or off, tach -> rpm, stall -> cap. sink_c / coil_c NaN = invalid (fault
  * path: full speed, coil cap 0). The stall detector runs only while the blower is commanded on. */
 blower_cmd_t blower_ctrl_step(blower_ctrl_t *c, float sink_c, float coil_c, bool fault,
                               bool tach_ok, uint16_t tach_count, uint32_t now_ms, float dt_s,
                               unsigned pulses_per_rev);
 /* The same tick in two halves, for a gate between the decision and the hardware (stage 16: the
  * PS3 inlet schedule, power/blower_aux.h, holds a speed-up until its inlet allowance is in force):
- * decide() runs the fan law and returns the commanded on/duty; finish() runs the tach and the
+ * decide() runs the fan law and returns on or off; finish() runs the tach and the
  * stall detector against the state actually applied (applied_on), so a held start is not a stall,
  * and fills rpm, power_cap_pct and blower_failed. blower_ctrl_step() = decide + finish(o.on). */
 blower_cmd_t blower_ctrl_decide(blower_ctrl_t *c, float sink_c, float coil_c, bool fault, float dt_s);

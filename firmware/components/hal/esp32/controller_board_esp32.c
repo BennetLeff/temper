@@ -17,10 +17,9 @@
  *    other tasks take a copy of the cache; a failed or stale read is "not ok" for every consumer.
  *    BLW_PG (P16, C33) is debounced on each poll (ctrl_blw_pg_update) and kept in the cache; a
  *    failed read makes it UNKNOWN (ctrl_exp_blw_pg() also returns UNKNOWN for a stale snapshot).
- *  - L3 blower (DECISIONS C28): LEDC on GPIO46 (duty 0 = full speed; the channel is configured at
- *    duty 0 and every failure stops it at idle level 0), PCNT on GPIO3 (FG rising edges), and
- *    expander P15 FAN_OFF (latch written 0 = on before the pin becomes an output). The speed and
- *    on/off decisions are blower_ctrl_step() in components/control/thermal_mgmt.c.
+ *  - Left fan J10: PCNT on GPIO3 (FG rising edges), and
+ *    expander P15 FAN_OFF (latch written 0 = on before the pin becomes an output). Its speed is the EMC2301's; the
+ *    on/off decision is blower_ctrl_step() in components/control/thermal_mgmt.c.
  *  - F5: the expander's register plan (P06 food-probe CS# latch 0, FAN_OFF) is kept across a TCA9555 reset
  *    by the keeper (ctrl_exp_keeper_service, controller_board.c), serviced by the monitor task before the
  *    food-probe hold; the select inside the hold stays one CONFIG0 write.
@@ -31,7 +30,6 @@
 #include "driver/gpio.h"
 #include "driver/i2c_master.h"
 #include "driver/spi_master.h"
-#include "driver/ledc.h"
 #include "driver/pulse_cnt.h"
 #include "esp_log.h"
 #include "esp_timer.h"
@@ -54,12 +52,8 @@ static portMUX_TYPE s_run_en_mux = portMUX_INITIALIZER_UNLOCKED;
 static bool s_fan_off_output;  /* P15 configured as an output (latch 0 first) */
 static bool s_fan_off_written; /* last FAN_OFF write succeeded */
 static bool s_fan_off_last;
-static bool s_ledc_ok;
 static pcnt_unit_handle_t s_tach;
 static uint16_t s_tach_total;
-#define BLOWER_LEDC_MODE    LEDC_LOW_SPEED_MODE
-#define BLOWER_LEDC_TIMER   LEDC_TIMER_0
-#define BLOWER_LEDC_CHANNEL LEDC_CHANNEL_0
 
 static bool esp_set_level(void *ctx, int gpio, int level)
 {
@@ -187,6 +181,11 @@ bool ctrl_board_food_cs_prepare(void)
     return ctrl_board_expander_service();
 }
 
+bool ctrl_board_sounder(bool on)
+{
+    return s_exp && ctrl_exp_keeper_sounder(&s_keeper, &s_keeper_ops, on);
+}
+
 bool ctrl_board_food_cs(bool selected)
 {
     return s_exp && ctrl_exp_keeper_select(&s_keeper, &s_keeper_select_ops, selected);
@@ -250,15 +249,6 @@ static bool ui_bus_create(void)
 
 static bool blower_create(void)
 {
-    /* LEDC at duty 0 = GPIO46 low = full speed: the same direction as reset (100 k pull-down). If
-     * this fails the pad stays an input with the pull-down: the blower still runs (~11.2 V). */
-    ledc_timer_config_t tc = {.speed_mode = BLOWER_LEDC_MODE, .duty_resolution = CTRL_BLOWER_LEDC_RES_BITS,
-                              .timer_num = BLOWER_LEDC_TIMER, .freq_hz = CTRL_BLOWER_LEDC_FREQ_HZ,
-                              .clk_cfg = LEDC_AUTO_CLK};
-    ledc_channel_config_t cc = {.gpio_num = CTRL_GPIO_FAN_PWM, .speed_mode = BLOWER_LEDC_MODE,
-                                .channel = BLOWER_LEDC_CHANNEL, .intr_type = LEDC_INTR_DISABLE,
-                                .timer_sel = BLOWER_LEDC_TIMER, .duty = 0, .hpoint = 0};
-    s_ledc_ok = ledc_timer_config(&tc) == ESP_OK && ledc_channel_config(&cc) == ESP_OK;
     /* PCNT: count FG rising edges; read and cleared every blower tick into a 16-bit total. */
     pcnt_unit_config_t uc = {.high_limit = 32767, .low_limit = -1};
     pcnt_glitch_filter_config_t fc = {.max_glitch_ns = CTRL_BLOWER_TACH_GLITCH_NS};
@@ -272,7 +262,7 @@ static bool blower_create(void)
                    pcnt_unit_enable(s_tach) == ESP_OK && pcnt_unit_clear_count(s_tach) == ESP_OK &&
                    pcnt_unit_start(s_tach) == ESP_OK;
     if (!tach_ok) s_tach = NULL; /* no tach: blower_ctrl_step() sees count_ok=false = stalled */
-    return s_ledc_ok && tach_ok;
+    return tach_ok;
 }
 
 bool ctrl_board_init(void)
@@ -284,7 +274,7 @@ bool ctrl_board_init(void)
     bool ui_ok = ui_bus_create();
     if (!ui_ok) ESP_LOGE(TAG, "UI SPI3 bus setup failed");
     bool blower_ok = blower_create();
-    if (!blower_ok) ESP_LOGE(TAG, "blower LEDC/PCNT setup failed: blower at its full-speed default");
+    if (!blower_ok) ESP_LOGE(TAG, "left fan speed counter setup failed: the fan will read as stopped");
     return s_pins_ok && i2c_ok && ui_ok && blower_ok;
 }
 
@@ -296,6 +286,13 @@ bool ctrl_board_set_run_en(bool on)
     portEXIT_CRITICAL(&s_run_en_mux);
     /* Read-back of the pad (input path kept enabled): a stuck pad is reported, not trusted. */
     return ok && gpio_get_level((gpio_num_t)CTRL_GPIO_RUN_EN) == (on ? 1 : 0);
+}
+
+bool ctrl_board_set_en_24v(bool on)
+{
+    if (!s_pins_ok) on = false;
+    return gpio_set_level((gpio_num_t)CTRL_GPIO_EN_24V, on ? 1 : 0) == ESP_OK && s_pins_ok &&
+           gpio_get_level((gpio_num_t)CTRL_GPIO_EN_24V) == (on ? 1 : 0);
 }
 
 bool ctrl_board_run_en_kill(void)
@@ -355,17 +352,8 @@ bool ctrl_board_expander(ctrl_exp_cache_t *out)
 }
 
 /* ---------------------------------------------------------------- blower (L3, C28) */
-bool ctrl_board_blower_apply(bool on, uint32_t ledc_counts)
+bool ctrl_board_blower_apply(bool on)
 {
-    bool ok = s_ledc_ok;
-    if (s_ledc_ok) {
-        uint32_t counts = on ? ledc_counts : 0u; /* off: duty 0, so a failed FAN_OFF runs full */
-        if (ledc_set_duty(BLOWER_LEDC_MODE, BLOWER_LEDC_CHANNEL, counts) != ESP_OK ||
-            ledc_update_duty(BLOWER_LEDC_MODE, BLOWER_LEDC_CHANNEL) != ESP_OK) {
-            (void)ledc_stop(BLOWER_LEDC_MODE, BLOWER_LEDC_CHANNEL, 0); /* idle low = full speed */
-            ok = false;
-        }
-    }
     /* FAN_OFF only when explicitly asked; rewrite on change or after a failed write. */
     bool off = !on;
     s_keeper.fan_off = off; /* F5: a restore re-latches the requested FAN_OFF */
@@ -374,7 +362,7 @@ bool ctrl_board_blower_apply(bool on, uint32_t ledc_counts)
         s_fan_off_last = off;
         if (!s_fan_off_written) ctrl_exp_keeper_error(&s_keeper);
     }
-    return ok && s_fan_off_output && s_fan_off_written;
+    return s_fan_off_output && s_fan_off_written;
 }
 
 bool ctrl_board_blower_tach_count(uint16_t *count)

@@ -7,7 +7,7 @@
  * the logic here is host-testable with fakes; firmware/components/power/n21_hw_esp32.c is the
  * ESP32-S3 implementation of the table. Two execution contexts share one n21_binding_t:
  *   - n21_acquire_step(): the acquisition context, every acq_period_us (625 us = 13 samples per
- *     half line cycle). Reads VBUS/CT_MON (ADC1), the AD8436 tank RMS (MCP3202), CT_ZC phase and
+ *     half line cycle). Reads VBUS/CT_MON (ADC1), the AD8436 tank RMS (U15, MCP3208), CT_ZC phase and
  *     LINE_ZC edges; assembles each half line cycle and runs input_limits_half_cycle on it.
  *   - power_service_tick() -> sample()/backend: the control task (10 ms), the adapter's sole owner.
  * ops.lock/unlock guard the shared state.
@@ -147,7 +147,7 @@ typedef struct {
     /* IL_RESET_N falling edge. The latch grants PERMIT only with every source healthy. */
     bool (*interlock_reset_pulse)(void *);
     bool (*read_adc1)(void *, float *vbus_mv, float *ct_mon_mv);
-    bool (*read_ext_adc)(void *, unsigned channel, uint16_t *code); /* MCP3202 under bus lock */
+    bool (*read_ext_adc)(void *, unsigned channel, uint16_t *code); /* U15, MCP3208 (CTRL_U15_CH_*), under bus lock */
     bool (*read_ct_zc)(void *, uint32_t *zc_ticks, uint64_t *t_us);
     size_t (*line_zc_edges)(void *, uint64_t *t_us, bool *level, size_t max);
     /* Optional, bench-only (Kconfig TEMPER_POWER_SHADOW_RMS; NULL otherwise). Called once per closed
@@ -238,6 +238,14 @@ typedef struct {
     wall_state_t wall_state;
 } n21_telemetry_t;
 
+/* U15's other inputs, for components/control/board_watch.h: one more channel every eighth sample, all five within 25 ms. They only
+ * inform: a failed read latches nothing here, the reading just grows old. */
+typedef struct {
+    uint16_t code[8];           /* by CTRL_U15_CH_* */
+    float rim_mean;             /* of the last 16 rim codes, NAN before that */
+    uint64_t oldest_us;         /* when the oldest of the five was read, 0: one is still missing */
+} n21_u15_t;
+
 typedef struct n21_binding {
     n21_config_t cfg;
     n21_hw_ops_t ops;
@@ -257,6 +265,9 @@ typedef struct n21_binding {
     uint64_t last_sample_us, last_report_us, last_reset_us, bench_until_us;
     uint32_t serial, samples;
     uint16_t ref_code;
+    uint16_t u15_code[8], u15_rim[16];
+    uint64_t u15_us[8];
+    uint32_t u15_turn, u15_rims;
     float pan_model_w;
     float thermal_limit_a;      /* thermal tank RMS clamp (coil-sensor fault), if thermal_limited */
     bool thermal_limited;
@@ -325,6 +336,7 @@ typedef enum {
 } n21_arm_t;
 n21_arm_t n21_arm_state(n21_binding_t *);
 void n21_telemetry(n21_binding_t *, n21_telemetry_t *);
+bool n21_u15(n21_binding_t *, n21_u15_t *); /* any task; false only for NULL */
 const char *n21_fault_name(n21_fault_t);
 /* Bench sessions (N21_MODE_BENCH only, adapter not bound): bounded live PWM with every fault
  * check of the acquisition path plus capture timing checked against the programmed cycle. */

@@ -167,16 +167,16 @@ float n21_line_rms_from_bus_peak(float peak, float drop)
     return (peak + drop) * 0.70710678f;
 }
 
-void n21_mcp3202_frame(unsigned ch, uint8_t tx[3])
+void n21_mcp3208_frame(unsigned ch, uint8_t tx[3])
 {
-    tx[0] = 0x01;                                          /* start bit */
-    tx[1] = (uint8_t)(0x80u | ((ch & 1u) << 6) | 0x20u);  /* SGL, ODD/SIGN = ch, MSBF */
+    tx[0] = (uint8_t)(0x06u | ((ch >> 2) & 1u)); /* start, SGL, D2 */
+    tx[1] = (uint8_t)((ch & 3u) << 6);           /* D1, D0 */
     tx[2] = 0x00;
 }
 
-bool n21_mcp3202_decode(const uint8_t rx[3], uint16_t *code)
+bool n21_mcp3208_decode(const uint8_t rx[3], uint16_t *code)
 {
-    /* rx[1] bit 4 is the null bit, driven low after MSBF; bits 7..5 are high-Z (undefined).
+    /* rx[1] bit 4 is the null bit, driven low before the result; bits 7..5 are high-Z (undefined).
      * A set null bit means the frame was misaligned or nothing drove DOUT. */
     if (!rx || !code || (rx[1] & 0x10u)) return false;
     *code = (uint16_t)(((rx[1] & 0x0Fu) << 8) | rx[2]);

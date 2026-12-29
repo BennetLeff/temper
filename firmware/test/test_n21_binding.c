@@ -1,6 +1,7 @@
 /* Native-21 binding: pure signal layer and the binding driven through power_service with a fake
  * HAL. Assertions are the oracle (built with -UNDEBUG). */
 #include "n21_binding.h"
+#include "controller_pins.h"
 #include "../config.h" /* BIAS_GOOD_PERMIT_RISE_MS */
 #include <assert.h>
 #include <math.h>
@@ -78,6 +79,8 @@ typedef struct {
     float stuck_a; /* coil current with the gates off: a stage that stays on */
     uint64_t scan_us;
     bool zc_high;
+    uint16_t other[8];   /* U15's other inputs */
+    unsigned ext_reads, other_reads, other_fail; /* other_fail: bit per channel */
 } fake_t;
 static fake_t F;
 static n21_binding_t B;
@@ -274,7 +277,13 @@ static bool f_ext(void *c, unsigned ch, uint16_t *code)
 {
     (void)c;
     uint16_t ref = F.ref_code_force ? F.ref_code_force : (uint16_t)lroundf(2.5f * 4096.0f / F.ref_v3v3);
-    if (ch == N21_MCP3202_CH_REF) *code = ref;
+    F.ext_reads++;
+    if (ch > CTRL_U15_CH_REF) {
+        F.other_reads++;
+        *code = F.other[ch];
+        return !(F.other_fail >> ch & 1u) && !F.ext_fail;
+    }
+    if (ch == CTRL_U15_CH_REF) *code = ref;
     else {
         float rms = F.rms_stuck ? 0 : rms_read() * F.rms_gain;
         if (F.edge_low && F.burst_period && burst_edge()) rms *= 0.5f;
@@ -345,7 +354,7 @@ static void wall_sample(void)
         wall_sum_add(&F.wall, &F.wall_unfilter, (float)fmin(fmax(idle + F.wall_mv, 0), 3100));
         return;
     }
-    double mv = idle + F.wall_scale * 45.0 * a * sqrt(2) * sin(6.283185307179586 * 60e-6 * (double)(F.now - 1003000) - 0.394); /* the input filter's lag */
+    double mv = idle + F.wall_scale * 45.69 * a * sqrt(2) * sin(6.283185307179586 * 60e-6 * (double)(F.now - 1003000) - 0.364); /* the input filter's lag */
     wall_sum_add(&F.wall, &F.wall_unfilter, (float)fmin(fmax(mv, 0), 3100));
 }
 static void f_wall(void *c, wall_sum_t *s)
@@ -489,18 +498,59 @@ static void test_scaling(void)
     tests++;
 }
 
-static void test_mcp3202(void)
+static void test_mcp3208(void)
 {
+    /* DS21298E figure 6-1, byte for byte: 0 0 0 0 0 1 SGL D2 / D1 D0 x x x x x x / x */
+    static const uint8_t want[8][2] = {{0x06, 0x00}, {0x06, 0x40}, {0x06, 0x80}, {0x06, 0xC0}, {0x07, 0x00}, {0x07, 0x40}, {0x07, 0x80}, {0x07, 0xC0}};
     uint8_t tx[3], rx[3];
     uint16_t code;
-    n21_mcp3202_frame(0, tx);
-    assert(tx[0] == 0x01 && tx[1] == 0xA0 && tx[2] == 0x00);
-    n21_mcp3202_frame(1, tx);
-    assert(tx[0] == 0x01 && tx[1] == 0xE0);
+    for (unsigned ch = 0; ch < 8; ch++) {
+        n21_mcp3208_frame(ch, tx);
+        assert(tx[0] == want[ch][0] && tx[1] == want[ch][1] && tx[2] == 0x00);
+    }
     rx[0] = 0xFF; rx[1] = 0xE0 | 0x0A; rx[2] = 0xBC;     /* high-Z bits set, null bit 0 */
-    assert(n21_mcp3202_decode(rx, &code) && code == 0xABC);
+    assert(n21_mcp3208_decode(rx, &code) && code == 0xABC);
     rx[1] = 0xFF; rx[2] = 0xFF;                           /* nothing driving DOUT */
-    assert(!n21_mcp3202_decode(rx, &code));
+    assert(!n21_mcp3208_decode(rx, &code));
+    tests++;
+}
+
+/* U15's inputs 2 to 6 (board_watch.h): one in turn every eighth sample, never beside the reference; a failed read of one ages it and
+ * latches nothing, and the heat goes on. */
+static void test_u15_others(void)
+{
+    fake_reset(true);
+    for (unsigned ch = 2; ch < 8; ch++) F.other[ch] = (uint16_t)(1000 + ch);
+    n21_u15_t u;
+    assert(!n21_u15(NULL, &u) && !n21_u15(&B, NULL));
+    assert(bind_commissioned(commissioned_cfg()));
+    assert(n21_u15(&B, &u) && u.oldest_us == 0 && isnan(u.rim_mean));
+    for (unsigned n = 0; n < 40; n++) {
+        const unsigned before = F.ext_reads;
+        F.now += 625;
+        n21_acquire_step(&B);
+        assert(F.ext_reads - before <= 2);
+    }
+    assert(F.other_reads == 5 && n21_u15(&B, &u) && u.oldest_us != 0 && F.now - u.oldest_us <= 25000 && isnan(u.rim_mean));
+    assert(u.code[CTRL_U15_CH_AIR] == 1002 && u.code[CTRL_U15_CH_V15] == 1003 && u.code[CTRL_U15_CH_SINK] == 1004 &&
+           u.code[CTRL_U15_CH_COIL] == 1005 && u.code[CTRL_U15_CH_RIM] == 1006);
+    assert(NEAR(u.code[CTRL_U15_CH_REF], 2.5 * 4096 / 3.3, 1));
+    for (unsigned n = 0; n < 15 * 40; n++) { F.now += 625; n21_acquire_step(&B); }
+    assert(n21_u15(&B, &u) && u.rim_mean == 1006.0f);
+    /* one input fails */
+    fake_reset(true);
+    assert(bind_commissioned(commissioned_cfg()));
+    run_ms(400);
+    power_set_level(50);
+    run_ms(1500);
+    assert(F.gate && B.fault == N21_FAULT_NONE);
+    F.other_fail = 1u << CTRL_U15_CH_V15;
+    const uint64_t from = F.now;
+    run_ms(500);
+    assert(n21_u15(&B, &u) && u.oldest_us <= from && F.gate && B.fault == N21_FAULT_NONE);
+    F.other_fail = 0;
+    run_ms(50);
+    assert(n21_u15(&B, &u) && F.now - u.oldest_us <= 26000);
     tests++;
 }
 
@@ -794,7 +844,7 @@ static void test_any_fault_inhibits(void)
         {"status read", inj_status_fail, N21_FAULT_HW},
         {"vbus over-range", inj_vbus_over, N21_FAULT_VBUS_OVERRANGE},
         {"vbus invalid", inj_vbus_invalid, N21_FAULT_NONE}, {"adc1 read", inj_adc_fail, N21_FAULT_NONE},
-        {"ct_mon peak", inj_ct_peak, N21_FAULT_TANK_PEAK}, {"mcp3202 spi", inj_spi, N21_FAULT_RMS_CHANNEL},
+        {"ct_mon peak", inj_ct_peak, N21_FAULT_TANK_PEAK}, {"u15 spi", inj_spi, N21_FAULT_RMS_CHANNEL},
         {"lm4040 ref", inj_ref, N21_FAULT_RMS_CHANNEL},
         {"half-cycle tank rms > 1.05 x 17.5 A", inj_tank_rms, N21_FAULT_TANK_RMS},
         {"tank rms sample > 1.5 x 17.5 A crest guard", inj_crest, N21_FAULT_TANK_RMS},
@@ -2819,7 +2869,8 @@ int main(void)
     test_bench_guard();
     test_bench_proof();
     test_scaling();
-    test_mcp3202();
+    test_mcp3208();
+    test_u15_others();
     test_cos_phi();
     test_half_cycle();
     test_feedback();

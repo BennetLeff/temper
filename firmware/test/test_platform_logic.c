@@ -424,18 +424,15 @@ static void test_bias_glitch_filter(void)
 }
 
 /* ---------------------------------------------------------------- blower floor */
-static void test_blower_floor_never_lowers_speed(void)
+static void test_blower_floor_never_switches_off(void)
 {
-    /* duty 0 = full speed (C28); duty rises -> speed falls. */
-    for (int on = 0; on <= 1; on++)
-        for (float d = 0.0f; d <= 0.85f; d += 0.05f) {
-            bool o = on;
-            float duty = d;
-            platform_blower_apply_floor(false, &o, &duty);
-            assert(o == (bool)on && duty == d); /* no floor: the fan law's command unchanged */
-            platform_blower_apply_floor(true, &o, &duty);
-            assert(o && duty == 0.0f); /* floor: on, full speed */
-        }
+    for (int on = 0; on <= 1; on++) {
+        bool o = on;
+        platform_blower_apply_floor(false, &o);
+        assert(o == (bool)on); /* no floor: the fan law's command unchanged */
+        platform_blower_apply_floor(true, &o);
+        assert(o);
+    }
 }
 
 static void test_fan_requests(void)
@@ -761,6 +758,13 @@ static void test_fault_words(void)
     assert(!strcmp(word(PLATFORM_FAULT_BUS, s), "-"));
     s.trips_known = false; s.coil_trip = s.rtd_trip = true;
     assert(!strcmp(word(PLATFORM_FAULT_BUS, s), "-"));
+    /* U15 (board_watch.h): the air or the rim, unless a plug explains it. The adapter before the fans it feeds. */
+    s = ok; s.board = "NO AIR OVER THE BOARD";
+    assert(!strcmp(word(PLATFORM_FAULT_HEAT, s), "NO AIR OVER THE BOARD"));
+    s.hs_read = false;
+    assert(!strcmp(word(PLATFORM_FAULT_HEAT, s), "HEATSINK SENSOR J2"));
+    s = ok; s.v15 = "WRONG 15 V ADAPTER"; s.left_fan = s.right_fan = false;
+    assert(!strcmp(word(PLATFORM_FAULT_FAN, s), "WRONG 15 V ADAPTER"));
     /* The line: only when it is all that was found. */
     s = ok; s.line = PLATFORM_LINE_LOST;
     assert(!strcmp(word(PLATFORM_FAULT_STAGE, s), "MAINS DIPPED"));
@@ -802,7 +806,7 @@ int main(void)
     TEST(test_bias_lost_keyed_to_permit);
     TEST(test_bias_drop_during_run_trips);
     TEST(test_bias_glitch_filter);
-    TEST(test_blower_floor_never_lowers_speed);
+    TEST(test_blower_floor_never_switches_off);
     TEST(test_fan_requests);
     TEST(test_fault_log_ring);
     TEST(test_fault_log_rejects_corrupt_blob);

@@ -219,7 +219,7 @@ static void test_stuck_select_stops_the_channel(void)
     unsigned v = F.violations;
     run_ms(300);
     /* The bus was released with U50 still selected (the model counts that once); the hardware's 1 k
-     * series resistors keep the pan converter and the MCP3202 readable through it. */
+     * series resistors keep the pan converter and the MCP3208 readable through it. */
     assert(F.violations == v + 1u);
     assert(state(NULL) == RTD_FOOD_LINK_STUCK);
     unsigned locks = F.locks;

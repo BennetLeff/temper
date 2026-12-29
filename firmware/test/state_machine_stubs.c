@@ -171,6 +171,8 @@ void mock_sm_reset(void) {
     mock_sm_set_arm(POWER_ARM_READY, false);
     extern void mock_sm_set_stage_tripped(bool t);
     mock_sm_set_stage_tripped(false);
+    extern void mock_sm_set_board(const char *stop, const char *notice);
+    mock_sm_set_board(NULL, NULL);
 #ifdef TEMPER_PAN_CONTROL_C1
     mock_sm_set_heatsink_ntc_state(-1);
     mock_soak_nvs_erase();   /* a fresh unit; a power cycle is state_machine_init() alone */
@@ -682,6 +684,11 @@ float read_heatsink_temperature_status(bool *low) {
 float read_coil_temperature(void) {
     return mock_sm_state.coil_temperature;
 }
+
+static const char *mock_board_stop, *mock_board_notice;
+void mock_sm_set_board(const char *stop, const char *notice) { mock_board_stop = stop; mock_board_notice = notice; }
+const char *board_stop(void) { return mock_board_stop; }
+const char *board_notice(void) { return mock_board_notice; }
 
 uint8_t thermal_power_cap_pct(void) {
     return mock_sm_state.thermal_cap_pct;

@@ -2,7 +2,7 @@
  * @file food_rtd_esp32.c
  * @brief C51 food-probe RTD (J9, U50) on ESP-IDF: the link for rtd_food_service.h.
  *
- * U50 shares SPI2 with the pan MAX31865 and the MCP3202 but has no CS GPIO: its device is added with
+ * U50 shares SPI2 with the pan MAX31865 and the MCP3208 but has no CS GPIO: its device is added with
  * spics_io_num = -1 and CS# is TCA9555 P06. A hold is spi_device_acquire_bus(portMAX_DELAY, the only wait
  * ESP-IDF 5.3 accepts) ... spi_device_release_bus. The monitor task (core 0, priority 23, above the UI)
  * runs it, so only the IPC task and interrupts preempt a hold. Hold = two 2-byte I2C writes at 400 kHz

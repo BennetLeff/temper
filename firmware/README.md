@@ -37,7 +37,7 @@ firmware/
 └── test/                  # Host-based unit and integration tests
 ```
 
-## Controller pin map (zapote/controller, layout L2 + L3 blower + stage 16 BLW_PG)
+## Controller pin map (controller R2, hardware/cooker-set/controller-r8via)
 
 The firmware targets the integrated SELV controller. Its single pin map is
 `components/hal/include/controller_pins.h` (numbers) plus the table in
@@ -69,15 +69,17 @@ used (GPIO35 is the J4.1 BIAS_GOOD input on the J13-merge controller; see "BIAS_
 - **Rim NTC = GPIO9 / ADC1_CH8** (R36, C27, C31), tenth slot of the ADC1 pattern;
   Semitec 104GT-2 on a 1.00 k pull-up (0.489 V, 7.0 mV/K at 250 °C). It feeds
   the 250 °C pan cap with the pan RTD (`components/control/thermal_mgmt.h`).
-- **Blower (J10, L3, C28)**: 3-wire (V, GND, FG). Speed: GPIO46 LEDC, 20 kHz,
-  into the buck FB; **duty 0 = full speed** (12.2 V), capped at 85 % (≥ 6.07 V
-  at every corner, above the blower's 5.5 V floor). Reset / brown-out leaves
-  GPIO46 an input on its 100 k strap pull-down: 11.0–11.4 V, still near full
-  speed. On/off: expander P15 FAN_OFF (latch written 0 = on before it becomes
-  an output). Tach: FG → GPIO3 PCNT; pulses per revolution is
-  `BLOWER_TACH_PULSES_PER_REV` in `config.yaml` (unverified, default 2). A
-  stopped, locked or unplugged blower or an open FG wire reads 0 rpm and
-  derates tank power after 1 s (`blower_ctrl_step()`).
+- **Left fan (J10, controller R2)**: 12 V fixed, 4-wire. Its speed input and the
+  right fan's (J15) both follow the EMC2301 (`components/control/box_fans.h`);
+  there is no PWM from the ESP32 and no buck trim any more. On/off: expander
+  P15 FAN_OFF (latch written 0 = on before it becomes an output). Tach: GPIO3
+  PCNT, `BLOWER_TACH_PULSES_PER_REV` in `config.yaml`.
+- **GPIO46 is EN_24V** (relay K2 on the power board): low in reset and until
+  the firmware has proven that K2 opens (`components/power/include/relay24.h`).
+- **U15 is an MCP3208**: its eight inputs, read between the RMS samples, repeat
+  the heatsink, coil and rim beads and add the 15 V input, the 3.3 V and the air
+  bead over relay K1 (`components/control/board_watch.h`).
+- **Sounder J17 = expander P03**: on only in faults (`state_machine_sounder()`).
 - **Blower supply and the inlet limit (stage 16)**: the blower runs from PS3
   (MPM-65-15ST, power-board tap F2 / J11, also the controller logic since
   s38; PS1 is deleted), so the inlet estimate's auxiliary allowance is PS2 +

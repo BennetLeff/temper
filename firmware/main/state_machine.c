@@ -92,6 +92,7 @@ extern float read_heatsink_temperature_status(bool *cold_or_open);
  *    current-sense channel) -> FAULT_OVER_CURRENT.
  * Both return true whenever the status cannot be read (fail closed). */
 extern bool power_bus_fault_tripped(void);
+extern const char *board_stop(void); /* thermal_io.c, board_watch.h: why the box must not heat, or NULL */
 extern bool power_tank_overcurrent_tripped(void);
 /* Power board BIAS_GOOD read-back on J4.1 (OPEN-ITEMS B13 H2, DECISIONS 67), option P
  * (c50-permit-gate: BIAS_GOOD = bias_ok AND PERMIT). One call per control tick; the platform reads
@@ -390,6 +391,10 @@ system_state_t state_machine_get_state(void) {
     return sm_ctx.current_state;
 }
 
+bool state_machine_sounder(void) {
+    return sm_ctx.current_state == STATE_FAULT || sm_ctx.current_state == STATE_RUNAWAY_FAULT;
+}
+
 fault_code_t state_machine_get_fault(void) {
     return sm_ctx.fault_code;
 }
@@ -520,6 +525,12 @@ bool check_safety_interlocks(void) {
     stop |= thermal_pilot_stop_required(hs_c, coil_c);
 #endif
     if (stop) {
+        enter_hardware_latched_fault(FAULT_OVER_TEMP);
+        return true;
+    }
+
+    /* U15 (board_watch.h): no air over the board, or a bead that must be there and is not. */
+    if (board_stop() != NULL) {
         enter_hardware_latched_fault(FAULT_OVER_TEMP);
         return true;
     }
@@ -707,7 +718,7 @@ bool fault_cleared(void) {
             bool hs_low = true, coil_low = true;
             float hs = read_heatsink_temperature_status(&hs_low);
             float coil = read_coil_temperature_status(&coil_low);
-            return !hs_low && !coil_low && isfinite(hs) && isfinite(coil) &&
+            return board_stop() == NULL && !hs_low && !coil_low && isfinite(hs) && isfinite(coil) &&
                    hs < SINK_FW_RECOVER_C && coil < COIL_FW_RECOVER_C;
         }
 

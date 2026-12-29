@@ -80,6 +80,7 @@ extern uint8_t thermal_power_cap_pct(void);
 extern bool thermal_blower_start_permitted(void);
 /* Why it is false, for the panel. */
 extern const char *thermal_blower_refusal(void);
+extern const char *board_notice(void); /* thermal_io.c, board_watch.h: to be shown while cooking, or NULL */
 #define MSG_NO_BLOWER_SUPPLY thermal_blower_refusal()
 /* Power board BIAS_GOOD read-back on J4.1 (OPEN-ITEMS B13 H2, option P: BIAS_GOOD = bias_ok AND
  * PERMIT). Check 2 is the binding's start sequence (n21_binding.c): it raises RUN_EN with the pads
@@ -416,6 +417,24 @@ static void say_low_heat(void) {
 }
 #endif
 
+/* The air over the board is warm: said at once and then every minute, after any other message. */
+#define BOARD_EVERY_MS 60000u
+static bool s_board_said;
+static uint32_t s_board_ms;
+static void say_board(void) {
+    const char *w = board_notice();
+    if (w == NULL) {
+        s_board_said = false;
+        return;
+    }
+    const uint32_t now = get_time_ms();
+    if (s_notice && (uint32_t)(now - s_notice_ms) < NOTICE_MS) return;
+    if (s_board_said && (uint32_t)(now - s_board_ms) < BOARD_EVERY_MS) return;
+    s_board_said = true;
+    s_board_ms = now;
+    state_handlers_notice(w);
+}
+
 /* The setting being changed, else base; without a base, how the cook is going. Written only when it changes. */
 static void cook_screen(const char *base) {
     sm_context_t *c = sm_get_context();
@@ -423,6 +442,7 @@ static void cook_screen(const char *base) {
 #if COOK_DRY_GUARD
     say_low_heat();
 #endif
+    say_board();
     if (s_notice) {
         if ((uint32_t)(get_time_ms() - s_notice_ms) < NOTICE_MS && !cook_menu_showing(&c->menu)) return;
         s_notice = false;

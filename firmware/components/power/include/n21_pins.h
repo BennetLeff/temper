@@ -40,7 +40,5 @@
 #define N21_GPIO_SPI_SCK       CTRL_GPIO_RTD_SCK
 #define N21_GPIO_SPI_MISO      CTRL_GPIO_RTD_SDO
 #define N21_GPIO_SPI_MOSI      CTRL_GPIO_RTD_SDI
-#define N21_GPIO_EXT_ADC_CS_N  CTRL_GPIO_EXT_ADC_CS_N /* MCP3202, 10 k pull-up */
-#define N21_MCP3202_CH_RMS     0   /* AD8436 tank RMS, gain-4 buffer */
-#define N21_MCP3202_CH_REF     1   /* LM4040A25 2.500 V (0.1 %) */
+#define N21_GPIO_EXT_ADC_CS_N  CTRL_GPIO_EXT_ADC_CS_N /* U15, MCP3208: CTRL_U15_CH_*; 10 k pull-up */
 #endif

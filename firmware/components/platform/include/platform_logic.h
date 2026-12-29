@@ -56,6 +56,8 @@ typedef struct {
     bool bus_fault, binding_fault;      /* the power board's fault line; any latched fault of the binding */
     bool left_fan, right_fan;           /* turning */
     platform_line_t line;               /* why the binding gave up on the line */
+    const char *v15;                    /* board_watch_v15(): the adapter is out; both fans stop with it */
+    const char *board;                  /* board_watch_stop(): the air over the board, or the rim bead */
 } platform_fault_seen_t;
 const char *platform_fault_word(platform_fault_kind_t kind, const platform_fault_seen_t *s);
 
@@ -141,8 +143,8 @@ typedef struct {
 void platform_fan_request_speed(platform_fan_req_t *r, bool speed_is_max);
 void platform_fan_request_auto(platform_fan_req_t *r, bool auto_mode);
 /* Applied to blower_ctrl_decide()'s command before the PS3 inlet schedule (thermal_io.c). With the
- * floor: on and duty 0 (C28: duty 0 = full speed). Without: unchanged. */
-void platform_blower_apply_floor(bool full_speed_floor, bool *on, float *duty);
+ * floor: on. Without: unchanged. */
+void platform_blower_apply_floor(bool full_speed_floor, bool *on);
 
 /* ---------------------------------------------------------------- fault log (NVS) */
 #define PLATFORM_FAULT_LOG_MAGIC 0x544C4631u /* "TLF1" */

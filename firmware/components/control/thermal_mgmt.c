@@ -1,7 +1,6 @@
 /*
  * Thermal management for the integrated controller: NTC channels (Vishay heatsink, Semitec 104GT-2
- * coil and rim), the C29 input RC, the 250 C pan cap, the R32 fan law and the L3 blower (inverted
- * PWM, tach, stall derate, blower_ctrl_step()). See thermal_mgmt.h.
+ * coil and rim), the C29 input RC, the 250 C pan cap, the R32 fan law and the L3 blower (tach, stall derate, blower_ctrl_step()). See thermal_mgmt.h.
  */
 #include "thermal_mgmt.h"
 #include <math.h>
@@ -58,7 +57,7 @@ const ntc_channel_t THERMAL_NTC_BAY = {
     .r_pullup_ohm = 47000.0f, .r25_ohm = 100000.0f, .beta_k = 4267.0f,
     .curve = NULL, .table = &NTC_TABLE_SEMITEC_104GT2, .adc_gain = 1.0f, .v_ref_mv = 3304.0f, .t_open_c = -20.0f,
     .t_short_c = 150.0f, .v_meas_max_mv = THERMAL_ADC_MEAS_MAX_MV, .r25_tol = 0.03f,
-    .beta_tol = 0.02f, .dissipation_mw_per_k = 0.6f, .filt_r_ohm = 10000.0f, .filt_c_f = 100e-9f,
+    .beta_tol = 0.02f, .dissipation_mw_per_k = 0.6f, .filt_r_ohm = 100000.0f, .filt_c_f = 10e-9f, /* R94, C72 since R2 */
     .node_c_f = 0.0f,
 };
 /* Vishay NTCALUG01A104GA: 100 k +/- 2 %, B 4190 K +/- 1.5 % (doc 29092 p. 2); dissipation
@@ -397,20 +396,6 @@ uint8_t blower_stall_update(blower_stall_t *s, bool driven, float tach_rpm, uint
     return s->stopped ? 0u : (uint8_t)BLOWER_STALL_POWER_CAP_PCT;
 }
 
-/* ---------------------------------------------------------------- blower speed */
-float blower_pwm_duty_from_drive(float drive)
-{
-    if (!isfinite(drive)) return 0.0f; /* duty 0 = full speed, the fail-safe */
-    return (1.0f - clamp01(drive)) * BLOWER_PWM_DUTY_MAX;
-}
-
-uint32_t blower_ledc_counts(float duty, unsigned res_bits)
-{
-    if (res_bits == 0u || res_bits > 20u || !isfinite(duty)) return 0u;
-    float full = (float)(1u << res_bits);
-    return (uint32_t)lroundf(clamp01(duty) * full);
-}
-
 /* ---------------------------------------------------------------- blower supply (C33) */
 void blw_pg_plaus_init(blw_pg_plaus_t *p) { memset(p, 0, sizeof *p); }
 
@@ -471,8 +456,6 @@ blower_cmd_t blower_ctrl_decide(blower_ctrl_t *c, float sink_c, float coil_c, bo
     blower_cmd_t o;
     fan_law_step(&c->law, sink_c, coil_c, dt_s, fault);
     o.on = c->law.on;
-    /* Off: duty 0 anyway, so if FAN_OFF fails to switch the buck off the blower runs full. */
-    o.duty = o.on ? blower_pwm_duty_from_drive(c->law.drive) : 0.0f;
     o.rpm = c->tach.rpm;
     o.power_cap_pct = c->law.tank_cap_pct;
     o.blower_failed = c->stall.stopped;

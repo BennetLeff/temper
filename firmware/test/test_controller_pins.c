@@ -123,7 +123,7 @@ static void test_l2_moves(void)
     }
     for (size_t i = 0; i < ctrl_pins_count; i++)
         if (ctrl_pins[i].fn == CTRL_FN_ADC) assert(ctrl_pins[i].gpio >= 1 && ctrl_pins[i].gpio <= 10);
-    /* The UI bus and the RTD / MCP3202 bus share no pin (C26). */
+    /* The UI bus and the RTD / MCP3208 bus share no pin (C26). */
     const int ui[] = {40, 41, 44, 45, 47, 48}, rtd[] = {10, 11, 12, 13, 42};
     for (size_t i = 0; i < 6; i++)
         for (size_t j = 0; j < 5; j++) assert(ui[i] != rtd[j]);
@@ -143,7 +143,7 @@ static const struct {
     {0, MUST_READ_HIGH, 1u << CTRL_FN_I2C | 1u << CTRL_FN_GPIO_IN},            /* SPI boot */
     {3, EFUSE_ONLY, 1u << CTRL_FN_GPIO_IN | 1u << CTRL_FN_PCNT},               /* JTAG select */
     {45, MUST_READ_LOW, 1u << CTRL_FN_GPIO_OUT | 1u << CTRL_FN_GPIO_IN},       /* VDD_SPI 3.3 V */
-    {46, MUST_READ_LOW, 1u << CTRL_FN_LEDC | 1u << CTRL_FN_GPIO_OUT | 1u << CTRL_FN_GPIO_IN},
+    {46, MUST_READ_LOW, 1u << CTRL_FN_GPIO_OUT},                               /* EN_24V: relay K2 */
 };
 
 static void test_strap_pins_used_only_as_allowed(void)
@@ -159,7 +159,7 @@ static void test_strap_pins_used_only_as_allowed(void)
             break;
         case MUST_READ_LOW:
             assert(p->external_pull == CTRL_PULL_DOWN && p->internal_pull != CTRL_PULL_UP);
-            if (p->fn == CTRL_FN_GPIO_OUT || p->fn == CTRL_FN_LEDC) assert(p->init_level == 0);
+            if (p->fn == CTRL_FN_GPIO_OUT) assert(p->init_level == 0);
             break;
         case EFUSE_ONLY:
             assert(p->fn == CTRL_FN_GPIO_IN || p->fn == CTRL_FN_PCNT);
@@ -175,25 +175,37 @@ static void test_strap_pins_used_only_as_allowed(void)
             assert(!(o->op == 'C' && o->pull == CTRL_PULL_UP));
             assert(!(o->op == 'L' && o->arg != 0));
         }
-        /* GPIO0, GPIO3 and GPIO46 belong to the I2C, PCNT and LEDC drivers, not the boot table. */
-        assert(o->gpio != 0 && o->gpio != 3 && o->gpio != 46);
+        /* GPIO0 and GPIO3 belong to the I2C and PCNT drivers, not the boot table. */
+        assert(o->gpio != 0 && o->gpio != 3);
     }
 }
 
 /* ------------------------------------------------------------------ RUN_EN */
-/* L3 blower pins (C28): GPIO46 is LEDC with the strap pull-down and a low initial level (duty 0 =
- * full speed, the reset direction); GPIO3 is the PCNT tach input with the board's FG pull-up. */
-static void test_blower_pins(void)
+/* The left fan's speed reading. Its supply is fixed (R2): GPIO46 no longer trims it. */
+static void test_fan_tach_pin(void)
 {
-    const ctrl_pin_t *pwm = ctrl_pin_find(CTRL_GPIO_FAN_PWM), *tach = ctrl_pin_find(CTRL_GPIO_FAN_TACH);
-    assert(pwm && pwm->gpio == 46 && pwm->fn == CTRL_FN_LEDC && pwm->owner == CTRL_OWNER_BLOWER);
-    assert(pwm->external_pull == CTRL_PULL_DOWN && pwm->internal_pull != CTRL_PULL_UP);
-    assert(pwm->init_level == 0 && !pwm->boot_apply);
+    const ctrl_pin_t *tach = ctrl_pin_find(CTRL_GPIO_FAN_TACH);
     assert(tach && tach->gpio == 3 && tach->fn == CTRL_FN_PCNT && tach->owner == CTRL_OWNER_BLOWER);
     assert(tach->external_pull == CTRL_PULL_UP && !tach->boot_apply);
-    /* LEDC timing fits the S3's 80 MHz source at the chosen resolution. */
-    assert((80000000u / CTRL_BLOWER_LEDC_FREQ_HZ) >= (1u << CTRL_BLOWER_LEDC_RES_BITS));
     assert(CTRL_BLOWER_TACH_GLITCH_NS <= 12700u);
+}
+
+/* EN_24V (R2, GPIO46): relay K2 stays open through a reset and through the boot table. The first touch of the pad writes 0. */
+static void test_en_24v_low_from_the_first_moment(void)
+{
+    const ctrl_pin_t *p = ctrl_pin_by_net("en_24v");
+    assert(p && p->gpio == 46 && p->gpio == CTRL_GPIO_EN_24V && p->fn == CTRL_FN_GPIO_OUT);
+    assert(p->init_level == 0 && p->boot_apply && p->external_pull == CTRL_PULL_DOWN && p->internal_pull == CTRL_PULL_NONE);
+    fake_reset();
+    assert(ctrl_board_apply_pins(&OPS));
+    int first = -1, config = -1;
+    for (unsigned k = 0; k < n_ops; k++) {
+        if (ops_log[k].gpio != CTRL_GPIO_EN_24V) continue;
+        if (first < 0) first = (int)k;
+        if (ops_log[k].op == 'L') assert(ops_log[k].arg == 0);
+        if (ops_log[k].op == 'C') { config = (int)k; assert(ops_log[k].arg == 1 && ops_log[k].pull == CTRL_PULL_NONE); }
+    }
+    assert(first >= 0 && config > first && ops_log[first].op == 'L' && level[CTRL_GPIO_EN_24V] == 0);
 }
 
 static void test_run_en_defaults_low(void)
@@ -285,11 +297,12 @@ static void test_expander_plan_and_decode(void)
 {
     ctrl_i2c_write_t w[6];
     size_t n = ctrl_exp_init_writes(false, w);
-    bool cfg0 = false, cfg1 = false;
+    bool cfg0 = false, cfg1 = false, out0 = false;
     for (size_t i = 0; i < n; i++) {
-        if (w[i].reg == TCA9555_REG_CONFIG0) { cfg0 = true; assert(w[i].value == 0xFF); }
+        if (w[i].reg == TCA9555_REG_CONFIG0) { cfg0 = true; assert(out0 && w[i].value == 0xF7); } /* P03 only */
         if (w[i].reg == TCA9555_REG_CONFIG1) { cfg1 = true; assert(w[i].value == 0xFF); }
-        assert(w[i].reg != TCA9555_REG_OUTPUT0 && w[i].reg != TCA9555_REG_OUTPUT1);
+        if (w[i].reg == TCA9555_REG_OUTPUT0) { out0 = true; assert(!(w[i].value & CTRL_EXP_BIT(CTRL_EXP_SOUNDER))); }
+        assert(w[i].reg != TCA9555_REG_OUTPUT1);
         if (w[i].reg == TCA9555_REG_POLARITY0 || w[i].reg == TCA9555_REG_POLARITY1) assert(w[i].value == 0);
     }
     assert(cfg0 && cfg1);
@@ -303,7 +316,7 @@ static void test_expander_plan_and_decode(void)
             conf1 = (int)i;
             assert(w[i].value == (uint8_t)~(1u << (CTRL_EXP_FAN_OFF - 8))); /* only P15 is an output */
         }
-        if (w[i].reg == TCA9555_REG_CONFIG0) assert(w[i].value == 0xFF);    /* P07 DRDY stays an input */
+        if (w[i].reg == TCA9555_REG_CONFIG0) assert(w[i].value == 0xF7);    /* P03 the sounder; P07 DRDY stays an input */
     }
     assert(out1 >= 0 && conf1 > out1);
     /* FAN_OFF requests: only P15 changes; "on" is the value the init plan latches. */
@@ -418,15 +431,15 @@ static void test_blw_pg_debounce(void)
     assert(z.blw_pg == CTRL_BLW_PG_UNKNOWN);
 }
 
-/* C51 food-probe CS# (P06): selected = P06 an output driving its latch 0; released = every port-0 pin an
- * input, as the init plan leaves it, so R136 deselects. Nothing else on port 0 ever becomes an output. */
+/* C51 food-probe CS# (P06): selected = P06 an output driving its latch 0; released = P06 an
+ * input, as the init plan leaves it, so R136 deselects. Only P03, the sounder, is an output besides. */
 static void test_food_cs_on_p06_only(void)
 {
     const uint8_t bit = (uint8_t)(1u << CTRL_EXP_RTD_FOOD_CS_N);
     assert(CTRL_EXP_RTD_FOOD_CS_N < 8);
-    assert(ctrl_exp_config0(false) == 0xFF);
-    assert(ctrl_exp_config0(true) == (uint8_t)(0xFFu & ~bit));
-    assert(!(ctrl_exp_output0() & bit));
+    assert(ctrl_exp_config0(false) == 0xF7);
+    assert(ctrl_exp_config0(true) == (uint8_t)(0xF7u & ~bit));
+    assert(!(ctrl_exp_output0(false) & bit) && !(ctrl_exp_output0(true) & bit));
     ctrl_i2c_write_t w[6];
     for (int fo = 0; fo <= 1; fo++) {
         size_t n = ctrl_exp_init_writes(fo != 0, w);
@@ -442,6 +455,7 @@ typedef struct {
     unsigned writes, reads;
     ctrl_i2c_write_t log[32];
     unsigned n_log;
+    int p03_max_level;                /* the sounder */
     int p06_min_level, p15_max_level; /* lowest / highest pad level seen during a write sequence */
 } tca_t;
 static tca_t T;
@@ -469,6 +483,11 @@ static int tca_p15(void)
     const uint8_t b = (uint8_t)(1u << (CTRL_EXP_FAN_OFF - 8));
     return (T.reg[TCA9555_REG_CONFIG1] & b) ? 0 : ((T.reg[TCA9555_REG_OUTPUT1] & b) ? 1 : 0);
 }
+static int tca_p03(void) /* 10 k pull-down */
+{
+    const uint8_t b = (uint8_t)(1u << CTRL_EXP_SOUNDER);
+    return (T.reg[TCA9555_REG_CONFIG0] & b) ? 0 : ((T.reg[TCA9555_REG_OUTPUT0] & b) ? 1 : 0);
+}
 static bool t_read(void *c, uint8_t reg, uint8_t *v)
 {
     (void)c;
@@ -486,6 +505,7 @@ static bool t_write(void *c, uint8_t reg, uint8_t v)
     assert(reg < 8);
     if (T.n_log < 32) T.log[T.n_log++] = (ctrl_i2c_write_t){reg, v}; /* first 32 since the last clear */
     T.reg[reg] = v;
+    if (tca_p03() > T.p03_max_level) T.p03_max_level = tca_p03();
     if (tca_p06() < T.p06_min_level) T.p06_min_level = tca_p06();
     if (tca_p15() > T.p15_max_level) T.p15_max_level = tca_p15();
     return true;
@@ -529,7 +549,7 @@ static void test_food_cs_survives_expander_reset(void)
     T.p06_min_level = 1;
     T.p15_max_level = 0;
     assert(ctrl_exp_keeper_service(&k, &TOPS) && k.latch_ok && k.resets == 1 && k.restores == 2);
-    assert(T.reg[TCA9555_REG_OUTPUT0] == ctrl_exp_output0());
+    assert(T.reg[TCA9555_REG_OUTPUT0] == ctrl_exp_output0(false));
     assert(T.reg[TCA9555_REG_CONFIG0] == ctrl_exp_config0(false));
     assert(T.reg[TCA9555_REG_POLARITY0] == 0 && T.reg[TCA9555_REG_POLARITY1] == 0);
     assert(tca_p15() == 1); /* FAN_OFF restored as last requested, P15 an output again */
@@ -613,13 +633,56 @@ static void test_food_cs_refused_after_expander_error(void)
     assert(!ctrl_exp_keeper_service(NULL, &TOPS) && !ctrl_exp_keeper_select(NULL, &TOPS, true));
 }
 
+/* The sounder (P03): silent through power-up, a processor restart in the middle of an alarm and an expander reset; it sounds
+ * only when asked, a failed write is made good by the next service, and the food probe's select never touches it. */
+static void test_sounder(void)
+{
+    ctrl_i2c_write_t w[6];
+    ctrl_exp_keeper_t k;
+    /* From power-on. */
+    tca_new();
+    size_t n = ctrl_exp_init_writes(true, w);
+    for (size_t i = 0; i < n; i++) assert(t_write(NULL, w[i].reg, w[i].value));
+    assert(tca_p03() == 0 && T.p03_max_level == 0 && !(T.reg[TCA9555_REG_CONFIG0] & 0x08));
+    ctrl_exp_keeper_init(&k, true);
+    assert(!k.sounder && ctrl_exp_keeper_service(&k, &TOPS) && T.p03_max_level == 0);
+    /* Asked for. One write, and none while nothing changes. */
+    unsigned w0 = T.writes;
+    assert(ctrl_exp_keeper_sounder(&k, &TOPS, true) && tca_p03() == 1 && T.writes == w0 + 1);
+    assert(ctrl_exp_keeper_sounder(&k, &TOPS, true) && T.writes == w0 + 1);
+    assert(ctrl_exp_keeper_service(&k, &TOPS) && k.resets == 0 && tca_p03() == 1);
+    /* The food probe's select leaves it alone. */
+    assert(ctrl_exp_keeper_select(&k, &TOPS, true) && tca_p03() == 1 && tca_p06() == 0);
+    assert(ctrl_exp_keeper_select(&k, &TOPS, false) && tca_p03() == 1 && tca_p06() == 1);
+    /* The processor restarts during the alarm; the expander does not. The boot plan silences it. */
+    n = ctrl_exp_init_writes(true, w);
+    for (size_t i = 0; i < n; i++) assert(t_write(NULL, w[i].reg, w[i].value));
+    assert(tca_p03() == 0);
+    /* Off, but the write fails: the next service writes it. */
+    ctrl_exp_keeper_init(&k, true);
+    assert(ctrl_exp_keeper_service(&k, &TOPS) && ctrl_exp_keeper_sounder(&k, &TOPS, true) && tca_p03() == 1);
+    T.fail_writes = 1;
+    assert(!ctrl_exp_keeper_sounder(&k, &TOPS, false) && tca_p03() == 1 && !k.latch_ok);
+    assert(ctrl_exp_keeper_service(&k, &TOPS) && tca_p03() == 0);
+    /* The expander resets in a quiet moment: silent all the way back. */
+    tca_por();
+    T.p03_max_level = 0;
+    assert(ctrl_exp_keeper_service(&k, &TOPS) && k.resets == 1 && T.p03_max_level == 0 && tca_p03() == 0);
+    /* And during an alarm: it sounds again. */
+    assert(ctrl_exp_keeper_sounder(&k, &TOPS, true));
+    tca_por();
+    assert(tca_p03() == 0 && ctrl_exp_keeper_service(&k, &TOPS) && tca_p03() == 1);
+}
+
 int main(void)
 {
+    TEST(test_sounder);
     TEST(test_no_duplicate_gpio_or_net);
     TEST(test_expander_bits_unique);
     TEST(test_l2_moves);
     TEST(test_strap_pins_used_only_as_allowed);
-    TEST(test_blower_pins);
+    TEST(test_fan_tach_pin);
+    TEST(test_en_24v_low_from_the_first_moment);
     TEST(test_run_en_defaults_low);
     TEST(test_boot_outputs_preset_before_enable);
     TEST(test_uart0_console_disabled_when_gpio44_is_spi);

@@ -100,14 +100,12 @@ static void refused(const char *what, diag_gate_t g)
 
 /* ---------------------------------------------------------------- overrides (points of use) */
 static bool cooling_required = true;
-bool diag_console_blower_override(bool *on, float *duty, bool demand, bool fault, float sink, float coil)
+bool diag_console_blower_override(bool *on, bool demand, bool fault, float sink, float coil)
 {
     cooling_required = !diag_cooling_allowed(&s_blower, state_machine_get_state(), demand, fault, sink, coil);
     if (cooling_required) return false;
     if (check(&s_blower, "blower") != DIAG_OVR_HELD) return false;
-    float drive = 1.0f;
-    diag_blower_cmd(s_blower.pct, on, &drive);
-    *duty = blower_pwm_duty_from_drive(drive);
+    *on = diag_blower_on(s_blower.pct);
     return true;
 }
 
@@ -455,12 +453,17 @@ static void status_dump(void)
     ESP_LOGI(TAG, "NTC ADC mV: n/a (CONFIG_TEMPER_POWER_HW_BINDING off: sink/coil/rim/bay have no reading)");
 #endif
 
+    board_watch_out_t w;
+    thermal_board_watch_snapshot(&w);
+    ESP_LOGI(TAG, "U15: supply %.0f mV, 15 V input %.2f V, air over the board %.1f C (power cap %u %%), heatsink %.1f C%s, coil %.1f C%s, box %s",
+             (double)w.supply_mv, (double)w.v15_v, (double)w.air_c, (unsigned)w.cap_pct, (double)w.sink.temp_c, w.sink.differ ? " DIFFERS" : "",
+             (double)w.coil.temp_c, w.coil.differ ? " DIFFERS" : "", board_watch_stop(&w) ? board_watch_stop(&w) : "ok");
+
     /* L3 blower (J10) as the last monitor tick applied it; C51 face fan (J15, EMC2301). */
     diag_blower_snap_t b;
     thermal_blower_snapshot(&b);
-    ESP_LOGI(TAG, "blower J10: %s, %s duty %.3f (LEDC %lu), write %s, tach %s %.0f rpm, %s, power cap %u %%%s%s",
-             b.valid ? "ticking" : "NO TICK YET", b.on ? "on" : "OFF (FAN_OFF)", (double)b.duty,
-             (unsigned long)b.ledc_counts, b.write_ok ? "ok" : "FAILED", b.tach_ok ? "ok" : "FAILED", (double)b.rpm,
+    ESP_LOGI(TAG, "fan J10: %s, supply %s, write %s, tach %s %.0f rpm, %s, power cap %u %%%s%s",
+             b.valid ? "ticking" : "NO TICK YET", b.on ? "on" : "OFF (FAN_OFF)", b.write_ok ? "ok" : "FAILED", b.tach_ok ? "ok" : "FAILED", (double)b.rpm,
              blower_diag_name(b.diag), (unsigned)b.power_cap_pct, b.full_speed_floor ? ", SM full-speed floor" : "",
              b.override ? ", DIAG OVERRIDE" : "");
     print_ovr("blower", &s_blower, now);
@@ -656,8 +659,8 @@ void diag_console_tick(void)
         if (s_blower.active) {
             diag_blower_snap_t b;
             thermal_blower_snapshot(&b);
-            ESP_LOGI(TAG, "blower override %u %%: %s duty %.3f (LEDC %lu), tach %.0f rpm, %s, %lu s left",
-                     (unsigned)s_blower.pct, b.on ? "on" : "OFF", (double)b.duty, (unsigned long)b.ledc_counts,
+            ESP_LOGI(TAG, "blower override %u %%: supply %s, tach %.0f rpm, %s, %lu s left",
+                     (unsigned)s_blower.pct, b.on ? "on" : "OFF",
                      (double)b.rpm, blower_diag_name(b.diag),
                      (unsigned long)(diag_ovr_remaining_ms(&s_blower, now) / 1000u));
         }

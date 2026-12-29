@@ -124,9 +124,9 @@ const char *diag_ovr_status_name(diag_ovr_status_t st);
 /* ---------------------------------------------------------------- actuator mapping */
 /* Face fan (EMC2301 Fan Setting): pct * 255 / 100, 100 -> 255 (EMC2301_DRIVE_FULL). */
 uint8_t diag_facefan_drive(uint8_t pct);
-/* L3 blower: 0 -> off (expander P15 FAN_OFF); 1..100 -> on at drive pct / 100 (1.0 = full speed), for
- * blower_pwm_duty_from_drive() -> blower_ledc_counts() (duty 0 = full speed on GPIO46). */
-void diag_blower_cmd(uint8_t pct, bool *on, float *drive);
+/* Left fan J10: 0 -> its supply off (expander P15 FAN_OFF); 1..100 -> on. Its speed is the EMC2301's, as the right one's:
+ * diag facefan. */
+bool diag_blower_on(uint8_t pct);
 
 #ifdef __cplusplus
 }

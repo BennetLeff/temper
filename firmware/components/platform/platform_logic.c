@@ -46,7 +46,7 @@ const char *platform_fault_word(platform_fault_kind_t kind, const platform_fault
     switch (kind) {
     case PLATFORM_FAULT_HEAT:
         if (!s->coil_read && !s->hs_read) return "SENSORS J1 AND J2";
-        return !s->coil_read ? "COIL SENSOR J1" : !s->hs_read ? "HEATSINK SENSOR J2" : NULL;
+        return !s->coil_read ? "COIL SENSOR J1" : !s->hs_read ? "HEATSINK SENSOR J2" : s->board;
     case PLATFORM_FAULT_BUS: /* permission lost: a plug only if the power board itself reports nothing */
         if (s->bus_fault || !s->trips_known) return NULL;
         if (s->coil_trip && !s->coil_read) return "COIL SENSOR J1";
@@ -56,6 +56,7 @@ const char *platform_fault_word(platform_fault_kind_t kind, const platform_fault
         if (s->bus_fault || s->binding_fault) return NULL;
         return s->line == PLATFORM_LINE_LOST ? "MAINS DIPPED" : s->line == PLATFORM_LINE_LOW ? "MAINS UNDER 100 V" : NULL;
     case PLATFORM_FAULT_FAN:
+        if (s->v15) return s->v15; /* no fan turns without it */
         if (!s->left_fan && !s->right_fan) return "FANS J10 AND J15";
         return !s->left_fan ? "LEFT FAN J10" : !s->right_fan ? "RIGHT FAN J15" : NULL;
     }
@@ -151,11 +152,10 @@ void platform_fan_request_auto(platform_fan_req_t *r, bool auto_mode)
     if (auto_mode) r->full_speed_floor = false;
 }
 
-void platform_blower_apply_floor(bool full_speed_floor, bool *on, float *duty)
+void platform_blower_apply_floor(bool full_speed_floor, bool *on)
 {
     if (!full_speed_floor) return;
     *on = true;
-    *duty = 0.0f;
 }
 
 /* ---------------------------------------------------------------- fault log */

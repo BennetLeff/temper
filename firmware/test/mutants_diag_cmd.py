@@ -113,8 +113,8 @@ MUTANTS = [
     ("facefan_scale_256", "diag_cmd", SRC, "return (uint8_t)(p * 255u / 100u);", "return (uint8_t)(p * 256u / 100u);"),
     ("facefan_no_clamp", "diag_cmd", SRC,
      "    unsigned p = pct > DIAG_PCT_MAX ? DIAG_PCT_MAX : pct;\n    return", "    unsigned p = pct;\n    return"),
-    ("blower_zero_is_on", "diag_cmd", SRC, "*on = p > 0u;", "*on = true;"),
-    ("blower_drive_inverted", "diag_cmd", SRC, "*drive = (float)p / 100.0f;", "*drive = 1.0f - (float)p / 100.0f;"),
+    ("blower_zero_is_on", "diag_cmd", SRC, "return pct > 0u;", "return true;"),
+    ("blower_one_is_off", "diag_cmd", SRC, "return pct > 0u;", "return pct > 1u;"),
 ]
 
 

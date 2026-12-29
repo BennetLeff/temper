@@ -44,6 +44,9 @@ extern blower_diag_t thermal_blower_diag(void);
 extern float read_heatsink_temperature_status(bool *cold_or_open);
 extern float read_coil_temperature_status(bool *cold_or_open);
 extern void thermal_box_fans_turning(bool *left, bool *right);
+extern bool thermal_u15_ready(void);
+extern const char *board_stop(void);
+extern const char *board_v15(void);
 
 /* ---------------------------------------------------------------- time */
 uint32_t get_time_ms(void)
@@ -253,6 +256,8 @@ static void fault_seen(platform_fault_seen_t *s)
     s->hs_read = isfinite(read_heatsink_temperature_status(&cold)) && !cold;
     s->coil_read = isfinite(read_coil_temperature_status(&cold)) && !cold;
     thermal_box_fans_turning(&s->left_fan, &s->right_fan);
+    s->v15 = board_v15();
+    s->board = board_stop();
     s->bus_fault = true; /* unknown: name no plug */
 #if CONFIG_TEMPER_POWER_HW_BINDING
     n21_binding_t *b = n21_hw_binding();
@@ -480,6 +485,7 @@ void peripherals_init(void)
     float mv[N21_THERMAL_COUNT];
     for (unsigned i = 0; i < PLATFORM_ADC_FIRST_FRAME_MS && !n21_hw_thermal_mv(mv, PLATFORM_ADC_MAX_AGE_US); i++)
         vTaskDelay(pdMS_TO_TICKS(1));
+    for (unsigned i = 0; i < PLATFORM_ADC_FIRST_FRAME_MS && !thermal_u15_ready(); i++) vTaskDelay(pdMS_TO_TICKS(1));
 #endif
 }
 
@@ -506,9 +512,10 @@ bool test_adc_calibration(void)
             return false;
         }
     }
-    float t;
-    if (ntc_channel_temp_c(&THERMAL_NTC_SINK, mv[N21_THERMAL_HS], &t) != NTC_OK ||
-        ntc_channel_temp_c(&THERMAL_NTC_COIL, mv[N21_THERMAL_COIL], &t) != NTC_OK) {
+    /* Cold or open: U15 tells the two apart (board_watch.h). */
+    bool sink_low = true, coil_low = true;
+    if (!isfinite(read_heatsink_temperature_status(&sink_low)) || sink_low ||
+        !isfinite(read_coil_temperature_status(&coil_low)) || coil_low) {
         ESP_LOGE(TAG, "POST adc: sink or coil outside measurement range");
         return false;
     }

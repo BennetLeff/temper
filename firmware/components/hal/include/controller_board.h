@@ -28,7 +28,6 @@ typedef enum {
     CTRL_FN_CAPTURE,     /* MCPWM capture input */
     CTRL_FN_SPI,         /* SPI master signal (SCK/MOSI/MISO/CS) */
     CTRL_FN_I2C,         /* I2C master, open drain */
-    CTRL_FN_LEDC,        /* LEDC PWM output (L3 blower speed) */
     CTRL_FN_PCNT,        /* pulse counter input (blower tach) */
     CTRL_FN_USB,         /* USB-Serial-JTAG pad */
     CTRL_FN_UART_TX,     /* UART0 TX, ROM log only */
@@ -38,11 +37,11 @@ typedef enum {
     CTRL_OWNER_BOARD = 0, /* ctrl_board_apply_pins() at boot */
     CTRL_OWNER_N21,       /* components/power/n21_hw_esp32.c */
     CTRL_OWNER_SAFETY,    /* components/safety (TPS3823 heartbeat) */
-    CTRL_OWNER_RTD,       /* rtd_service / MCP3202 on SPI2 */
+    CTRL_OWNER_RTD,       /* rtd_service on SPI2; U15 beside it */
     CTRL_OWNER_UI,        /* UI bus on SPI3 */
     CTRL_OWNER_I2C,       /* TCA9555 I2C master */
     CTRL_OWNER_THERMAL,   /* ADC1 thermal channels */
-    CTRL_OWNER_BLOWER,    /* L3 blower: LEDC (GPIO46) and PCNT (GPIO3) drivers, not boot_apply */
+    CTRL_OWNER_BLOWER,    /* fan J10: PCNT (GPIO3) driver, not boot_apply */
     CTRL_OWNER_ROM,       /* console / ROM log: never reconfigured */
 } ctrl_owner_t;
 
@@ -104,11 +103,12 @@ typedef struct { uint8_t reg, value; } ctrl_i2c_write_t;
 size_t ctrl_exp_init_writes(bool fan_off_output, ctrl_i2c_write_t out[6]);
 /* OUTPUT1 value for a FAN_OFF request: only P15 is an output, the other port-1 bits stay 1. */
 uint8_t ctrl_exp_output1(bool fan_off);
-/* CONFIG0 value: all port-0 pins inputs (the init plan's), or P06 (food-probe CS#, C51) an output to select
- * U50. OUTPUT0 value: P06 latch 0, kept by ctrl_exp_keeper_service() below; the other port-0 pins are
- * inputs, so their latches do nothing. */
+/* CONFIG0 value: P03 (sounder J17, R2) an output, the other port-0 pins inputs (the init plan's), or P06 (food-probe
+ * CS#, C51) an output as well to select U50. OUTPUT0 value: P06 latch 0 and P03 = sounding, kept by
+ * ctrl_exp_keeper_service() below; the other port-0 pins are inputs, so their latches do nothing. OUTPUT0 is always written
+ * before CONFIG0: the latch powers up as 1. */
 uint8_t ctrl_exp_config0(bool food_cs_selected);
-uint8_t ctrl_exp_output0(void);
+uint8_t ctrl_exp_output0(bool sounder);
 
 /* ---- Expander latch keeper (F5, C52/C53 firmware review) ----------------------------------------------
  * A TCA9555 reset (power-on reset: a dip of its 3.3 V; the part has no reset pin) returns every register
@@ -142,7 +142,8 @@ typedef struct {
 typedef struct {
     bool fan_off_output; /* P15 FAN_OFF is an output in the plan (L3, C28) */
     bool fan_off;        /* FAN_OFF latch last requested (false = blower on) */
-    bool latch_ok;       /* OUTPUT0 confirmed = ctrl_exp_output0() since the last expander error */
+    bool sounder;        /* last asked for (false = quiet) */
+    bool latch_ok;       /* OUTPUT0 confirmed = ctrl_exp_output0(sounder) since the last expander error */
     uint32_t resets;     /* OUTPUT0 read back wrong: the expander lost its registers */
     uint32_t restores;   /* register plan re-applied and confirmed */
     uint32_t errors;     /* expander errors reported */
@@ -151,12 +152,15 @@ typedef struct {
 /* latch_ok starts false: the first service writes the plan (with OUTPUT0) before any select. */
 void ctrl_exp_keeper_init(ctrl_exp_keeper_t *k, bool fan_off_output);
 void ctrl_exp_keeper_error(ctrl_exp_keeper_t *k);
-/* The restore plan, latches before directions: POLARITY0/1 = 0, OUTPUT0 (P06 latch 0), OUTPUT1 (FAN_OFF =
- * fan_off), CONFIG0 all inputs (deselected), CONFIG1 (P15 an output only with fan_off_output). Returns the
+/* The restore plan, latches before directions: POLARITY0/1 = 0, OUTPUT0 (P06 latch 0, P03 = sounder), OUTPUT1
+ * (FAN_OFF = fan_off), CONFIG0 (P06 deselected), CONFIG1 (P15 an output only with fan_off_output). Returns the
  * count (6). */
-size_t ctrl_exp_restore_writes(bool fan_off_output, bool fan_off, ctrl_i2c_write_t out[6]);
+size_t ctrl_exp_restore_writes(bool fan_off_output, bool fan_off, bool sounder, ctrl_i2c_write_t out[6]);
 /* Outside any RTD SPI hold. Returns latch_ok afterwards. */
 bool ctrl_exp_keeper_service(ctrl_exp_keeper_t *k, const ctrl_exp_ops_t *ops);
+/* The sounder on or off. In the service's task, outside any hold. One OUTPUT0 write on a change; a failed one is made good by
+ * the next service. */
+bool ctrl_exp_keeper_sounder(ctrl_exp_keeper_t *k, const ctrl_exp_ops_t *ops, bool on);
 /* Inside the RTD SPI hold only. */
 bool ctrl_exp_keeper_select(ctrl_exp_keeper_t *k, const ctrl_exp_ops_t *ops, bool selected);
 
@@ -217,10 +221,6 @@ bool ctrl_exp_fresh(const ctrl_exp_cache_t *c, uint64_t now_us, uint64_t max_age
 /* BLW_PG for a consumer: the cache's debounced state if the snapshot is fresh, else UNKNOWN. */
 ctrl_blw_pg_t ctrl_exp_blw_pg(const ctrl_exp_cache_t *c, uint64_t now_us, uint64_t max_age_us);
 
-/* L3 blower PWM (GPIO46, LEDC): 20 kHz behind the 12.1 k / 1 uF (13 Hz) filter leaves < 10 mV of
- * ripple at the buck output; 10-bit duty (LEDC: 80 MHz / 20 kHz allows up to 11 bits). */
-#define CTRL_BLOWER_LEDC_FREQ_HZ  20000u
-#define CTRL_BLOWER_LEDC_RES_BITS    10u
 /* PCNT glitch filter on the FG input (S3 maximum ~12.7 us); FG pulses are milliseconds long. */
 #define CTRL_BLOWER_TACH_GLITCH_NS 10000u
 
@@ -233,16 +233,19 @@ bool ctrl_board_run_en_killed(void);
 /* True only when the power-stage permission is provably off: the GPIO setup succeeded, no "on" is held,
  * and the RUN_EN pad reads back low (PERMIT = latch AND RUN_EN, C23). Used to gate bench calibration. */
 bool ctrl_board_run_en_low(void);
+/* EN_24V: high closes relay K2 in the power board's 24 V. False if the pad does not read back as asked. The start order and the
+ * proof that K2 opens belong to the power binding: nothing else may call this, and until the binding does, K2 stays open, the
+ * drivers have no 24 V, BUS_FAULT holds the latch tripped, and nothing can heat. */
+bool ctrl_board_set_en_24v(bool on);
 bool ctrl_board_poll_expander(void);              /* control task, every tick; debounces BLW_PG */
+bool ctrl_board_sounder(bool on);                /* monitor task: J17, for alarms only (platform_sounder_on()) */
 bool ctrl_board_expander(ctrl_exp_cache_t *out);  /* copy of the cache (any task) */
 /* L3 blower on J10 (DECISIONS C28). The decisions are blower_ctrl_step() (thermal_mgmt.c); these
  * only move bits.
- *  - ctrl_board_blower_apply(): GPIO46 LEDC compare counts (blower_ledc_counts(); 0 = full speed)
- *    and expander P15 FAN_OFF.
- *    Any LEDC failure stops the channel at idle level 0 = full speed; FAN_OFF is only ever set
- *    high on an explicit off request, and every reset leaves it an input (blower on).
+ *  - ctrl_board_blower_apply(): expander P15 FAN_OFF, the left fan's 12 V. It is only ever set
+ *    high on an explicit off request, and every reset leaves it an input (fan on).
  *  - ctrl_board_blower_tach_count(): GPIO3 PCNT rising edges, as a free-running 16-bit count. */
-bool ctrl_board_blower_apply(bool on, uint32_t ledc_counts);
+bool ctrl_board_blower_apply(bool on);
 bool ctrl_board_blower_tach_count(uint16_t *count);
 /* C51 face fan (J15, EMC2301 U52 at 0x2F, emc2301.h). Monitor task, at most EMC2301_SERVICE_PERIOD_MS
  * apart: (re)initialises the part until it answers, then services it. If this is not called, or the bus

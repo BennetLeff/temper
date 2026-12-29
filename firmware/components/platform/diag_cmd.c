@@ -240,9 +240,4 @@ uint8_t diag_facefan_drive(uint8_t pct)
     return (uint8_t)(p * 255u / 100u);
 }
 
-void diag_blower_cmd(uint8_t pct, bool *on, float *drive)
-{
-    unsigned p = pct > DIAG_PCT_MAX ? DIAG_PCT_MAX : pct;
-    *on = p > 0u;
-    *drive = (float)p / 100.0f;
-}
+bool diag_blower_on(uint8_t pct) { return pct > 0u; }

@@ -26,7 +26,7 @@ def _fixture_text() -> str:
 def _run(ato_text: str, pins_h: str | None = None, board_c: str | None = None,
          sources: dict[str, str] | None = None) -> list[str]:
     return guard.check(
-        guard.parse_ato(ato_text),
+        guard.as_r2(guard.parse_ato(ato_text)),
         pins_h if pins_h is not None else guard.PINS_H.read_text(),
         board_c if board_c is not None else guard.BOARD_C.read_text(),
         sources if sources is not None else {},
@@ -42,6 +42,17 @@ def _has_ref(ref: str) -> bool:
 
 def test_fixture_matches_firmware_map():
     assert guard.main([]) == guard.EXIT_OK
+
+
+def test_r2_changes_two_pins_and_nothing_else():
+    old, new = guard.parse_ato(_fixture_text()), guard.as_r2(guard.parse_ato(_fixture_text()))
+    assert {n: g for n, g in new.gpio.items() if old.gpio.get(n) != g} == {"en_24v": 46}
+    assert set(old.gpio) - set(new.gpio) == {"fan_pwm"}
+    assert set(new.expander.items()) - set(old.expander.items()) == {("sounder", 3)}
+    assert guard.derived_pull(new, "en_24v") == "DOWN"
+    assert guard.as_r2(new) is new
+    with pytest.raises(guard.GateError):
+        guard.as_r2(guard.parse_ato(_fixture_text().replace("fan_pwm", "other")))
 
 
 def test_fixture_is_byte_exact_snapshot():
@@ -105,7 +116,7 @@ def test_parse_reads_blw_pg():
     [
         ("mcu.IO14 ~ run_en", "mcu.IO13 ~ run_en", "run_en"),            # moved GPIO
         ("mcu.IO9 ~ rim_adc", "mcu.IO10 ~ rim_adc", "rim_adc"),          # ADC channel too
-        ("u_io.P07 ~ rtd_drdy", "u_io.P03 ~ rtd_drdy", "rtd_drdy"),      # expander bit
+        ("u_io.P07 ~ rtd_drdy", "u_io.P04 ~ rtd_drdy", "rtd_drdy"),      # expander bit
         ("u_io.P16 ~ blw_pg", "u_io.P04 ~ blw_pg", "blw_pg"),            # BLW_PG moved (C33)
         ("    r_run_en_pd.p2 ~ selv_gnd\n", "", "run_en"),                # RUN_EN pull-down gone
         ("    r_dc_pd.p2 ~ selv_gnd\n", "", "ui_dc"),                     # GPIO45 strap pull-down gone
@@ -169,8 +180,8 @@ def test_expander_net_on_the_right_hand_side_is_read():
 
 
 def test_reversed_expander_net_without_a_define_is_a_violation():
-    # P03 is spare in the fixture, so nothing else can claim it.
-    errors = _run(_fixture_text() + "\n    bay_fan.other ~ u_io.P03\n")
+    # P04 is spare in the fixture, so nothing else can claim it.
+    errors = _run(_fixture_text() + "\n    bay_fan.other ~ u_io.P04\n")
     assert any("bay_fan_other" in e for e in errors)
 
 

@@ -3,7 +3,7 @@
  * @brief Board-owned SPI2/MAX31865 bootstrap and DRDY handoff.
  *
  * Integrated controller, layout L2: SPI2 on RTD_SCK 11 / RTD_SDI (MOSI) 13 / RTD_SDO (MISO) 12,
- * CS 10, mode 3 so the MCP3202 can share the bus (DECISIONS C20). DRDY moved from GPIO14 to the
+ * CS 10, mode 3 so the MCP3208 can share the bus (DECISIONS C20). DRDY moved from GPIO14 to the
  * TCA9555 P07 (C23), so it is no longer an interrupt: the control task samples its level from the
  * expander snapshot every tick. The fault-cycle and conversion schedule is in rtd_service.h. A
  * missed or stuck DRDY ends in the fail-silent timeout (fail-closed), never in a stale reading.
@@ -20,7 +20,7 @@
 #include <math.h>
 #include <string.h>
 
-/* SPI2 maps to HAL bus zero. MAX31865 supports modes 1 and 3; mode 3 is shared with the MCP3202
+/* SPI2 maps to HAL bus zero. MAX31865 supports modes 1 and 3; mode 3 is shared with the MCP3208
  * (C20). A 500 kHz clock is comfortably below its 5 MHz maximum while bring-up remains pending. */
 #define RTD_SPI2_BUS       0
 #define RTD_SPI_CLOCK_HZ   500000u

@@ -2,10 +2,10 @@
 #define TEMPER_WALL_CURRENT_H
 /*
  * Wall-current sensor of power board s59: T2 (Talema AC1020, 1000:1) into 50 ohm, on J16, by cable to the controller's
- * J14. Pure functions, no HAL. hardware/cooker-set/power-s59/circuit.txt: 45.0 mV/A at the pin at 60 Hz (its 47 k pull-up loads the 1 k source), idle 1.54 V.
+ * J14. Pure functions, no HAL. hardware/cooker-set/power-s59/circuit.txt: 45.69 mV/A at the pin at 60 Hz (its 47 k pull-up loads the 1 k source), idle 1.54 V.
  * The ADC task undoes the input filter on the pin's samples (8.06 kS/s) and sums them; the binding closes a sum at each line zero.
  *
- * The filter (11.0 k with 100 nF, 144 Hz) passes 45.0 mV/A at 60 Hz but 30.5 at 180 and 21.2 at 300. Without the correction a
+ * The filter (101 k with 10 nF, 158 Hz) passes 45.69 mV/A at 60 Hz but 32.2 at 180 and 22.7 at 300. Without the correction a
  * peaked current reads low: 14.17 A for 15.05 A true rms in a sine to the fifth power. With it every waveform is read alike;
  * what the capacitor's tolerance leaves is in hardware/cooker-set/tank/wall_wave.txt. The loop holds 15 A true rms.
  *
@@ -20,9 +20,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define WALL_MV_PER_A     45.0f
-#define WALL_FILTER_S     1.103e-3f /* R94 10 k with R150, T2's load and R93 (1.03 k), times C72 100 nF: tank/wall_wave.py reads it off the boards */
-#define WALL_UNFILTER_60  1.08295f  /* what the correction does to a 60 Hz sine: divided out, so the trim still belongs to a sine */
+#define WALL_MV_PER_A     45.69f
+#define WALL_FILTER_S     1.0103e-3f /* controller R2: R94 100 k with R150, T2's load and R93 (1.03 k), times C72 10 nF C0G: tank/wall_wave.py reads it off the boards */
+#define WALL_UNFILTER_60  1.07003f  /* what the correction does to a 60 Hz sine: divided out, so the trim still belongs to a sine */
 #define WALL_FS_HZ        8064.5f   /* wall_fs_hz(80000): what the ADC really runs J14 at when 80 kS/s is asked for */
 #define WALL_IDLE_MV      1540.0f
 #define WALL_IDLE_TOL_MV  200.0f

@@ -355,6 +355,28 @@ static void test_fault_names_the_plug(void)
     TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
 }
 
+/* Warm air over the board is said while cooking, now and then, and stops nothing by itself. */
+static void test_warm_air_is_said(void)
+{
+    extern void mock_sm_set_board(const char *stop, const char *notice);
+    power_up(1.0f, 1000.0f, 0.0f, 1000.0f);
+    one_press_start();
+    ticks(100);
+    mock_sm_set_board(NULL, "WARM AIR: CHECK VENTS");
+    ticks(2);
+    TEST_ASSERT_EQUAL_STRING("WARM AIR: CHECK VENTS", mock_sm_get_last_display_message());
+    int shown = 0;
+    for (int n = 0; n < 13000; /* 130 s */ n++) {
+        ticks(1);
+        shown += !strcmp(mock_sm_get_last_display_message(), "WARM AIR: CHECK VENTS");
+    }
+    TEST_ASSERT_TRUE(shown > 1000 && shown < 2000);
+    TEST_ASSERT_NOT_EQUAL(STATE_FAULT, state_machine_get_state());
+    mock_sm_set_board("NO AIR OVER THE BOARD", NULL);
+    ticks(1);
+    TEST_ASSERT_EQUAL_INT(FAULT_OVER_TEMP, state_machine_get_fault());
+}
+
 /* The power stage may stop by itself for up to 3 s when the mains dips (TEMPER_LINE_PAUSE): with readings of nothing, or with none.
  * The cook goes on, before and at temperature, and the pan does not end hotter for it. */
 static void test_a_line_pause_goes_unnoticed(void)
@@ -864,6 +886,7 @@ int main(void)
     UnityBegin("test_bench_cooker.c, hot");
     RUN_TEST(test_a_line_pause_goes_unnoticed);
     RUN_TEST(test_fault_names_the_plug);
+    RUN_TEST(test_warm_air_is_said);
     RUN_TEST(test_hot_limits);
     RUN_TEST(test_hot_oil_and_empty_pans);
     RUN_TEST(test_stop_beats_start);
@@ -876,6 +899,7 @@ int main(void)
     UnityBegin("test_bench_cooker.c");
     RUN_TEST(test_a_line_pause_goes_unnoticed);
     RUN_TEST(test_fault_names_the_plug);
+    RUN_TEST(test_warm_air_is_said);
     RUN_TEST(test_one_press_boils_water);
     RUN_TEST(test_dry_pan_stays_below_220);
     RUN_TEST(test_arming_without_heating);

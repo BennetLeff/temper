@@ -506,75 +506,19 @@ static void test_blower_stall(void)
     assert(blower_stall_update(&s, true, 0.0f, 0x00000400u, 70.0f, 100.0f) == BLOWER_STALL_POWER_CAP_PCT);
 }
 
-/* Buck output vs GPIO46 duty (C28: 140 k / 11.5 k FB divider, 56.2 k + 12.1 k injection, VFB
- * 0.788-0.812 V, v3v3 3.242-3.367 V high level, 0.1 % / 1 % resistors). */
-static double blower_vout(double vctl, double vfb, double rt, double rb, double ri)
+/* Controller defaults: no readings (NaN), or any fault -> on. Cold and no fault: the fan law switches it off. */
+static void test_blower_fail_safe(void)
 {
-    return vfb + rt * (vfb / rb - (vctl - vfb) / ri);
-}
-static void blower_vout_band(double duty, bool pin_floating, double *lo, double *hi)
-{
-    *lo = 1e9;
-    *hi = -1e9;
-    for (unsigned m = 0; m < 64; m++) {
-        double vfb = (m & 1u) ? 0.812 : 0.788, vh = (m & 2u) ? 3.367 : 3.242;
-        double rt = 140e3 * ((m & 4u) ? 1.001 : 0.999), rb = 11.5e3 * ((m & 8u) ? 1.001 : 0.999);
-        double ri = 68.3e3 * ((m & 16u) ? 1.01 : 0.99);
-        if (pin_floating) ri += 100e3 * ((m & 32u) ? 1.01 : 0.99); /* strap pull-down to 0 V */
-        double v = blower_vout(pin_floating ? 0.0 : duty * vh, vfb, rt, rb, ri);
-        if (v < *lo) *lo = v;
-        if (v > *hi) *hi = v;
-    }
-}
-
-static void test_blower_pwm_inverted_and_fail_safe(void)
-{
-    /* Inverted: more drive = less duty; full drive = duty 0 = full speed. */
-    assert(blower_pwm_duty_from_drive(1.0f) == 0.0f);
-    assert(blower_pwm_duty_from_drive(0.0f) == BLOWER_PWM_DUTY_MAX);
-    float prev = 2.0f;
-    for (float d = 0.0f; d <= 1.0f; d += 0.05f) {
-        float duty = blower_pwm_duty_from_drive(d);
-        assert(duty < prev && duty >= 0.0f && duty <= BLOWER_PWM_DUTY_MAX);
-        prev = duty;
-    }
-    /* Out of range or invalid: full speed. */
-    assert(blower_pwm_duty_from_drive(2.0f) == 0.0f);
-    assert(blower_pwm_duty_from_drive(NAN) == 0.0f);
-    assert(blower_pwm_duty_from_drive(INFINITY) == 0.0f);
-    assert(blower_pwm_duty_from_drive(-1.0f) == BLOWER_PWM_DUTY_MAX);
-    /* LEDC counts at 10 bits: 0 -> 0 (pin low), the cap -> 870 of 1024; NaN -> 0. */
-    assert(blower_ledc_counts(0.0f, 10) == 0u && blower_ledc_counts(NAN, 10) == 0u);
-    assert(blower_ledc_counts(BLOWER_PWM_DUTY_MAX, 10) == 870u && blower_ledc_counts(1.0f, 10) == 1024u);
-    /* Supply voltage over the corners: duty 0 = 11.96-12.40 V; the duty cap keeps the slowest
-     * speed above the blower's 5.5 V floor; reset / brown-out (pin an input, 100 k pull-down)
-     * still runs it near full speed. */
-    double lo, hi, rlo, rhi, flo, fhi;
-    blower_vout_band(0.0, false, &flo, &fhi);
-    blower_vout_band(BLOWER_PWM_DUTY_MAX, false, &lo, &hi);
-    blower_vout_band(0.0, true, &rlo, &rhi);
-    printf("  blower: duty 0 %.2f-%.2f V, duty %.2f %.2f-%.2f V, reset %.2f-%.2f V\n", flo, fhi,
-           (double)BLOWER_PWM_DUTY_MAX, lo, hi, rlo, rhi);
-    assert(flo >= 11.9 && fhi <= 13.2);
-    assert(lo >= 6.0 && hi < flo);
-    double l100, h100;
-    blower_vout_band(1.0, false, &l100, &h100);
-    assert(l100 < 5.5); /* why the cap exists: 100 % duty is below the floor at a corner */
-    assert(rlo >= 11.0 && rlo > hi);
-
-    /* Controller defaults: no readings (NaN), or any fault -> on, duty 0. */
     blower_ctrl_t c;
     blower_ctrl_init(&c);
     blower_cmd_t o = blower_ctrl_step(&c, NAN, NAN, false, true, 0, 0, 0.1f, BLOWER_TACH_PULSES_PER_REV);
-    assert(o.on && o.duty == 0.0f && o.power_cap_pct == 0);
+    assert(o.on && o.power_cap_pct == 0);
     blower_ctrl_init(&c);
     o = blower_ctrl_step(&c, 30.0f, 30.0f, true, true, 0, 0, 0.1f, BLOWER_TACH_PULSES_PER_REV);
-    assert(o.on && o.duty == 0.0f);
-    /* Cold and no fault: the fan law switches it off, and the duty is still 0 so a failed
-     * FAN_OFF write leaves it at full speed rather than slow. */
+    assert(o.on);
     blower_ctrl_init(&c);
     o = blower_ctrl_step(&c, 30.0f, 30.0f, false, true, 0, 0, 0.1f, BLOWER_TACH_PULSES_PER_REV);
-    assert(!o.on && o.duty == 0.0f && o.power_cap_pct == 100);
+    assert(!o.on && o.power_cap_pct == 100);
 }
 
 static void test_blower_tach(void)
@@ -643,7 +587,7 @@ static void test_blower_ctrl_coil_cap(void)
     blower_cmd_t o = {0};
     for (uint32_t now = 0; now <= 1000; now += 100, cnt = (uint16_t)(cnt + 8))
         o = blower_ctrl_step(&c, 90.0f, 155.0f, false, true, cnt, now, 0.1f, 2);
-    assert(o.power_cap_pct == 50 && o.on && o.duty < BLOWER_PWM_DUTY_MAX);
+    assert(o.power_cap_pct == 50 && o.on);
 }
 
 /* Stage 16 split tick: decide() + finish(applied) equals blower_ctrl_step() when the command is
@@ -660,7 +604,7 @@ static void test_blower_ctrl_split(void)
         blower_cmd_t x = blower_ctrl_step(&a, sink, coil, false, true, cnt, now, 0.1f, 2);
         blower_cmd_t y = blower_ctrl_decide(&b, sink, coil, false, 0.1f);
         blower_ctrl_finish(&b, &y, y.on, sink, coil, true, cnt, now, 2);
-        assert(x.on == y.on && x.duty == y.duty && x.power_cap_pct == y.power_cap_pct &&
+        assert(x.on == y.on && x.power_cap_pct == y.power_cap_pct &&
                x.blower_failed == y.blower_failed && (x.rpm == y.rpm || (isnan(x.rpm) && isnan(y.rpm))));
     }
     /* Commanded on (sink 60 C) but held off for 3 s: tach 0 throughout, no stall derate. */
@@ -912,7 +856,7 @@ int main(void)
     TEST(test_fan_law_max_of_loops_and_cap);
     TEST(test_fan_law_fault_full_speed);
     TEST(test_blower_stall);
-    TEST(test_blower_pwm_inverted_and_fail_safe);
+    TEST(test_blower_fail_safe);
     TEST(test_blower_tach);
     TEST(test_tach_zero_derates);
     TEST(test_blower_ctrl_coil_cap);

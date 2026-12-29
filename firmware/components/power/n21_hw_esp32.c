@@ -108,7 +108,7 @@ typedef struct {
     float thermal_mv[N21_THERMAL_COUNT];
     uint64_t thermal_t_us;
     bool thermal_fresh;
-    /* MCP3202 */
+    /* U15, MCP3208 */
     spi_device_handle_t ext_adc;
     /* LINE_ZC edge ring (ISR producer, acquisition consumer) */
     portMUX_TYPE zc_mux;
@@ -638,7 +638,7 @@ bool n21_hw_thermal_mv(float mv[N21_THERMAL_COUNT], uint32_t max_age_us)
     return ok;
 }
 
-/* ------------------------------------------------------------------ MCP3202 (C20) */
+/* ------------------------------------------------------------------ U15, MCP3208 (C20) */
 static bool ext_adc_create(void)
 {
     /* SPI2 is normally initialised by rtd_service. If it is not, bring it up on this board's pins. */
@@ -647,9 +647,9 @@ static bool ext_adc_create(void)
                             .max_transfer_sz = 32};
     esp_err_t e = spi_bus_initialize(SPI2_HOST, &bus, SPI_DMA_DISABLED);
     if (e != ESP_OK && e != ESP_ERR_INVALID_STATE) return false;
-    /* Mode 3 (CPOL 1, CPHA 1): valid for the MCP3202 (modes 0,0 / 1,1) and the MAX31865 (1 / 3),
+    /* Mode 3 (CPOL 1, CPHA 1): valid for the MCP3208 (modes 0,0 / 1,1) and the MAX31865 (1 / 3),
      * so the clock idle level never changes between the two devices (C20). 800 kHz is under the
-     * MCP3202's 0.9 MHz at 2.7 V. */
+     * MCP3208's 1.0 MHz at 2.7 V. */
     spi_device_interface_config_t dc = {.mode = 3, .clock_speed_hz = 800000,
                                         .spics_io_num = N21_GPIO_EXT_ADC_CS_N, .queue_size = 1,
                                         .cs_ena_pretrans = 1, .cs_ena_posttrans = 1};
@@ -660,7 +660,7 @@ static bool hw_read_ext_adc(void *ctx, unsigned ch, uint16_t *code)
 {
     (void)ctx;
     uint8_t tx[3], rx[3] = {0};
-    n21_mcp3202_frame(ch, tx);
+    n21_mcp3208_frame(ch, tx);
     spi_transaction_t t = {.length = 24, .tx_buffer = tx, .rx_buffer = rx};
     /* spi_device_polling_transmit() takes the SPI2 bus lock for this one transaction (portMAX_DELAY,
      * the only wait ESP-IDF 5.3 accepts: a finite spi_device_acquire_bus() returned ESP_ERR_INVALID_ARG on
@@ -668,7 +668,7 @@ static bool hw_read_ext_adc(void *ctx, unsigned ch, uint16_t *code)
      * holders' transactions: the pan MAX31865 (one register access) and, on C51, the food-probe
      * transaction, which must keep its bus hold short. */
     esp_err_t e = spi_device_polling_transmit(hw.ext_adc, &t);
-    return e == ESP_OK && n21_mcp3202_decode(rx, code);
+    return e == ESP_OK && n21_mcp3208_decode(rx, code);
 }
 
 /* ------------------------------------------------------------------ GPIO: LINE_ZC, read-backs */

@@ -10,7 +10,7 @@ static unsigned tests;
 /* What the pin really sees: the line current through the sensor and the controller's input filter (11.0 k with 100 nF, tau as a
  * factor of nominal), as harmonics of 60 Hz. The gain is the one of power-s59/circuit.py: 48.9 mV/A before the filter. */
 #define PI 3.141592653589793
-#define TAU 1.1027e-3
+#define TAU 1.0103e-3
 #define T_S 124e-6 /* J14's real spacing: 80 kS/s asked for is 2.5 MHz / 31 in ten slots (IDF 5.3.6 adc_hal.c cuts 31.25 to 31) */
 typedef struct { const char *name; double a[5], deg[5]; } shape_t;          /* 1st, 3rd, 5th, 7th, 9th: share of the first, phase */
 static const shape_t SINE = {"sine", {1}, {0}};
@@ -31,7 +31,7 @@ static double pin_mv(const shape_t *w, double rms, double tau, double t)
         double om = 2 * PI * 60 * (2 * k + 1), x = om * tau * TAU;
         v += w->a[k] * sin(om * t + w->deg[k] * PI / 180 - atan(x)) / sqrt(1 + x * x);
     }
-    return IDLE_MV + 48.73 * rms * sqrt(2 / e) * v;
+    return IDLE_MV + 48.89 * rms * sqrt(2 / e) * v;
 }
 /* Lowest and highest reading over 40 half cycles, the sampling grid sliding against the line, windows closed up to 0.8 ms late. */
 static void read_shape(const shape_t *w, double rms, double tau, float trim, double noise_mv, double *lo, double *hi)
@@ -204,8 +204,8 @@ static void test_gap(void)
     wall_sum_add(&s, &f, 1540);
     wall_sum_add(&s, &f, 1700);
     assert(s.n == 0 && s.hi == 1700);
-    wall_sum_add(&s, &f, 1860);                            /* 160 mV a sample: 1700 + 8.9 x 160 */
-    assert(s.n == 1 && NEAR(s.sum, 160 + 1.103e-3 * 160 / T_S, 0.5) && !s.invalid);
+    wall_sum_add(&s, &f, 1860);                            /* 160 mV a sample: 1700 + 8.1 x 160 */
+    assert(s.n == 1 && NEAR(s.sum, 160 + 1.0103e-3 * 160 / T_S, 0.5) && !s.invalid);
     wall_sum_add(&s, &f, NAN);
     assert(s.invalid && f.have == 0);
     s = (wall_sum_t){0};
@@ -214,7 +214,7 @@ static void test_gap(void)
     f = (wall_unfilter_t){.fs_hz = 7300};                  /* any slower clock */
     s = (wall_sum_t){0};
     wall_sum_add(&s, &f, 1540); wall_sum_add(&s, &f, 1540); wall_sum_add(&s, &f, 1640);
-    assert(NEAR(s.sum, 0.5 * 1.103e-3 * 7300 * 100, 0.5));
+    assert(NEAR(s.sum, 0.5 * 1.0103e-3 * 7300 * 100, 0.5));
     tests++;
 }
 /* The correction must know the rate that is there, not the one that was asked for: a sine reads 0.12 % low otherwise, and up to

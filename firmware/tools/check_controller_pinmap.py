@@ -27,6 +27,9 @@ The ato normally comes from ``firmware/test/fixtures/controller-layout/``, a
 byte-exact snapshot whose git blob id is recorded in ``provenance.json``.
 ``--git-ref`` reads the live branch instead (``git show REF:PATH``).
 
+The ato describes the controller before revision R2, which was edited in KiCad. What R2 changed on these pins is the
+short list in ``as_r2()``; hardware/cooker-set/pins.py compares the same header with the R2 board itself.
+
 Exit codes: 0 pass, 3 violation, 5 gate error (input missing / unparseable).
 
 Usage:
@@ -127,6 +130,22 @@ def parse_ato(text: str) -> AtoMap:
     if not ato.gpio:
         raise GateError("no mcu.IOn assignments found in the ato")
     return ato
+
+
+def as_r2(ato: AtoMap) -> AtoMap:
+    """The ato's map with what controller R2 changed: IO46 carries EN_24V instead of the blower's PWM (pull-down kept),
+    P03 the sounder. Nothing to do if the ato has it already."""
+    if "en_24v" in ato.gpio:
+        return ato
+    if ato.gpio.get("fan_pwm") != 46 or 3 in ato.expander.values():
+        raise GateError("the ato is not the controller that R2 was made from: fan_pwm is not on IO46, or P03 is in use")
+    names = {"fan_pwm": "en_24v"}
+    return AtoMap(
+        gpio={names.get(n, n): g for n, g in ato.gpio.items()},
+        expander={**ato.expander, "sounder": 3},
+        resistors={r: (names.get(a, a), names.get(b, b)) for r, (a, b) in ato.resistors.items()},
+        ohms=dict(ato.ohms),
+    )
 
 
 def derived_pull(ato: AtoMap, net: str) -> str:
@@ -303,7 +322,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             text, prov = load_fixture()
             label = f"fixture {prov['branch']}@{prov['commit'][:9]}"
-        ato = parse_ato(text)
+        ato = as_r2(parse_ato(text))
         errors = check(ato, PINS_H.read_text(), BOARD_C.read_text(), controller_sources())
     except (GateError, OSError, json.JSONDecodeError) as exc:
         print(f"GATE ERROR: {exc}", file=sys.stderr)

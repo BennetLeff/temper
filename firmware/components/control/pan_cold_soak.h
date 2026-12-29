@@ -54,10 +54,10 @@
  * the heatsink over the room.
  *
  * threshold_measured_k is the same stack with the rail measured (DECISIONS
- * D-RAIL: MCP3202 CH1 against the LM4040A25, rail_adc.c) instead of assumed:
+ * D-RAIL: MCP3208 CH1 against the LM4040A25, rail_adc.c) instead of assumed:
  * the rail term is then the reading's own error over a 5..50 degC board
  * (rail_adc.py: LM4040 tolerance, tempco, current, drift and hysteresis
- * allowances, MCP3202 offset/gain/INL, the half LSB, ripple), not the
+ * allowances, MCP3208 offset/gain/INL, the half LSB, ripple), not the
  * contract's 3242 mV read as 3300 (hs-ntc.json cold_soak_budget_rail_measured).
  * The evaluation uses it only when the heatsink reading used a measured rail
  * at every history note through the window and now (pcs_note_rail /

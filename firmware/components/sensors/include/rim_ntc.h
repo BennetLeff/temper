@@ -12,7 +12,7 @@
  *      immediate re-read one range up if a sample is within 10 mV of the
  *      calibrated full scale 850 / 1600 / 2900 mV); the mean without the
  *      lowest and highest sample is the node voltage;
- *   2. divides by v3v3 (MCP3202 CH1 against the LM4040A25, CR-7 "V_node /
+ *   2. divides by v3v3 (MCP3208 CH1 against the LM4040A25, CR-7 "V_node /
  *      v3v3"); a missing or implausible rail reading falls back to 3.300 V and
  *      sets rail_nominal;
  *   3. R = R_pu * x / (1 - x), T from the datasheet R-T table
@@ -67,7 +67,7 @@ typedef enum {
 typedef struct {
     /** One calibrated one-shot sample of the node at `atten`, mV. false: no reading. */
     bool (*read_node_mv)(void *ctx, rim_atten_t atten, float *mv);
-    /** v3v3 in mV (MCP3202 CH1 against the LM4040A25). false: not available. */
+    /** v3v3 in mV (MCP3208 CH1 against the LM4040A25). false: not available. */
     bool (*read_v3v3_mv)(void *ctx, float *mv);
     void *ctx;
 } rim_ntc_hal_t;

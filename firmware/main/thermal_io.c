@@ -3,24 +3,27 @@
  * @brief Target glue for the thermal inputs and the J10 blower (ESP-IDF only).
  *
  * Every decision is in components/control/thermal_mgmt.c (host-tested); this file only moves
- * values between the ADC frames, the expander, the LEDC / PCNT drivers and those functions.
+ * values between the ADC frames, the expander, the PCNT driver and those functions.
  *
  * - NTC readings (HS, COIL, RIM): the native-21 binding's continuous ADC1 pattern keeps per-frame
  *   means (n21_hw_thermal_mv). Without CONFIG_TEMPER_POWER_HW_BINDING there is no reading: the
  *   heatsink and coil read NaN (the state machine's over-temperature interlock trips on NaN and
  *   the fan law runs full speed) and the rim reads invalid (no rim cap; the pan RTD still caps).
+ *   Heatsink and coil are read by U15 as well (controller R2, board_watch.h): it reads them where a cold kitchen puts them
+ *   above the ADC's range, and a reading the two do not agree on is none. With U15 come the 15 V adapter, the air bead and the
+ *   check that the rim bead is plugged in.
  *   A reading is used only after the C29 input RC has settled (ntc_input_settled(); the MCU runs
  *   from v3v3, so time since boot is a lower bound on time since the rail came up).
  * - Sensor plausibility (coordinator 2026-10-12): the state handlers latch rim / coil sensor faults
  *   (thermal_plaus_t) and hand them here; a coil-sensor fault clamps the native-21 tank ceiling to
  *   COIL_SENSOR_FAULT_TANK_MAX_A (17.5 A) and runs the blower at full speed.
- * - Blower (DECISIONS C28): thermal_blower_tick(), every MONITOR tick (100 ms): fan law -> FAN_OFF
- *   and the GPIO46 duty (duty 0 = full speed), FG tach -> rpm -> stall detector, and the tank
+ * - Blower (DECISIONS C28): thermal_blower_tick(), every MONITOR tick (100 ms): fan law -> FAN_OFF (its
+ *   speed is the EMC2301's, as the right fan's: main.c), FG tach -> rpm -> stall detector, and the tank
  *   power cap min(coil derate, stall derate) that thermal_power_cap_pct() hands the state
  *   handlers. is_fan_running() is false once the stall detector has stopped the tank (the blower
  *   failed and the sink or coil kept rising), which the state machine latches as FAULT_FAN_FAILURE.
  * - Blower supply inlet allowance (stage 16, power/blower_aux.h): between the fan law and the
- *   hardware, blower_aux_step() schedules PS3's inlet allowance from the commanded drive and hands
+ *   hardware, blower_aux_step() schedules PS3's inlet allowance from the commanded state and hands
  *   it to the native-21 binding (n21_set_aux_allowance()) BEFORE the blower write; a speed-up is
  *   held until its allowance is in force, a fault or unknown state goes at once at the worst case.
  *   The stall detector runs on the state actually applied (blower_ctrl_finish()).
@@ -41,6 +44,7 @@
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "../components/control/thermal_mgmt.h"
+#include "../components/control/board_watch.h"
 #include "../components/control/box_fans.h"
 #include "blower_aux.h"
 #include "platform_logic.h"
@@ -53,13 +57,81 @@
 
 static const char *TAG = "thermal_io";
 
+/* platform_esp32.c. The control task writes the sample; here only the one float is used, which is the old or the new one. */
+extern float read_pan_temperature(void);
+
 /* Two control ticks: the ADC task refreshes the thermal means every frame (< 1 ms). */
 #define THERMAL_MAX_AGE_US 20000u
 #define BLOWER_TICK_S      0.1f
+#define U15_MAX_AGE_US     200000u
 
 static uint32_t ms_since_boot(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
 
-/* NTC_OK and (for HS / COIL) NTC_BELOW_RANGE give a temperature; the latter is the ADC range
+/* board_watch.h, stepped by thermal_blower_tick(); its two verdicts and the readings go to other tasks. */
+static board_watch_t s_watch;
+static bool s_watch_init;
+static atomic_bool s_sink_differ, s_coil_differ, s_v15_stop, s_air_ready, s_air_warm;
+static _Atomic uint8_t s_air_cap_pct;            /* 0 until the first reading */
+static const char *_Atomic s_v15_word = "15 V ADAPTER J13"; /* NULL: the 15 V is good */
+static const char *_Atomic s_board_stop;         /* why the box must not heat, NULL: nothing */
+
+#if CONFIG_TEMPER_POWER_HW_BINDING
+static bool u15_get(n21_u15_t *u)
+{
+    n21_binding_t *b = n21_hw_binding();
+    return b && n21_u15(b, u) && u->oldest_us != 0 && (uint64_t)esp_timer_get_time() - u->oldest_us < U15_MAX_AGE_US;
+}
+bool thermal_u15_ready(void) { n21_u15_t u; return u15_get(&u); }
+#endif
+
+static void board_watch_tick(void)
+{
+    if (!s_watch_init) board_watch_init(&s_watch);
+    s_watch_init = true;
+    board_watch_in_t in = {.rim_mean = NAN, .sink_pin_mv = NAN, .coil_pin_mv = NAN, .pan_c = read_pan_temperature()};
+#if CONFIG_TEMPER_POWER_HW_BINDING
+    n21_u15_t u;
+    if (u15_get(&u)) {
+        in.fresh = true;
+        in.ref = u.code[CTRL_U15_CH_REF];
+        in.air = u.code[CTRL_U15_CH_AIR];
+        in.v15 = u.code[CTRL_U15_CH_V15];
+        in.sink = u.code[CTRL_U15_CH_SINK];
+        in.coil = u.code[CTRL_U15_CH_COIL];
+        in.rim_mean = u.rim_mean;
+    }
+    float mv[N21_THERMAL_COUNT], rim_c;
+    if (n21_hw_thermal_mv(mv, THERMAL_MAX_AGE_US) && ntc_input_settled(&THERMAL_NTC_COIL, ms_since_boot())) {
+        in.sink_pin_mv = mv[N21_THERMAL_HS];
+        in.coil_pin_mv = mv[N21_THERMAL_COIL];
+        in.rim_pin_ok = ntc_channel_temp_c(&THERMAL_NTC_RIM, mv[N21_THERMAL_RIM], &rim_c) == NTC_OK;
+    }
+#endif
+    const char *was = s_board_stop;
+    board_watch_step(&s_watch, &in, BLOWER_TICK_S);
+    const board_watch_out_t *o = &s_watch.out;
+    if (o->sink.differ != s_sink_differ || o->coil.differ != s_coil_differ)
+        ESP_LOGW(TAG, "two readings of one bead: heatsink %s, coil %s", o->sink.differ ? "DIFFER" : "agree", o->coil.differ ? "DIFFER" : "agree");
+    s_sink_differ = o->sink.differ;
+    s_coil_differ = o->coil.differ;
+    s_v15_stop = o->v15_stop;
+    s_v15_word = board_watch_v15(o);
+    s_air_ready = o->air_ready;
+    s_air_warm = o->air_warm;
+    s_air_cap_pct = o->cap_pct;
+    s_board_stop = board_watch_stop(o);
+    if (s_board_stop != was) ESP_LOGW(TAG, "box: %s", s_board_stop ? s_board_stop : "ok again");
+}
+
+/* Monitor task only (diag status). */
+void thermal_board_watch_snapshot(board_watch_out_t *o) { *o = s_watch.out; }
+/* Any task. Why the box must not heat, for the panel, or NULL. */
+const char *board_stop(void) { return s_board_stop; }
+const char *board_v15(void) { return s_v15_word; }
+/* What to show while cooking, or NULL. */
+const char *board_notice(void) { const board_watch_out_t o = {.air_warm = s_air_warm}; return board_watch_notice(&o); }
+
+/* Heatsink and coil: board_bead_merge(). NTC_OK and (for HS / COIL, both readings cold) NTC_BELOW_RANGE give a temperature; the latter is the ADC range
  * floor (nominal: sink about -4 C, coil about 8 C). It cannot establish cooling or continuity.
  * Preserve the flag for the blower, plausibility check, recovery and BENCH interlocks. */
 static bool read_ntc(unsigned idx, const ntc_channel_t *ch, bool below_range_ok, float *temp_c,
@@ -73,6 +145,17 @@ static bool read_ntc(unsigned idx, const ntc_channel_t *ch, bool below_range_ok,
     if (!n21_hw_thermal_mv(mv, THERMAL_MAX_AGE_US)) return false;
     float t = NAN;
     ntc_status_t st = ntc_channel_temp_c(ch, mv[idx], &t);
+    const bool coil = idx == N21_THERMAL_COIL;
+    if (coil || idx == N21_THERMAL_HS) {
+        n21_u15_t u;
+        const bool fresh = u15_get(&u);
+        board_bead_t bead = board_bead_read(coil, fresh, fresh ? u.code[coil ? CTRL_U15_CH_COIL : CTRL_U15_CH_SINK] : 0);
+        bead.differ = coil ? s_coil_differ : s_sink_differ;
+        bool low;
+        const bool ok = board_bead_merge(&bead, st, t, temp_c, &low);
+        if (below_range) *below_range = low;
+        return ok;
+    }
     if (below_range) *below_range = st == NTC_BELOW_RANGE || st == NTC_OPEN; /* cold or open */
     if (st == NTC_OK || (below_range_ok && st == NTC_BELOW_RANGE)) {
         *temp_c = t;
@@ -146,7 +229,7 @@ static blower_ctrl_t s_blower;
 static bool s_blower_init;
 static blower_aux_cfg_t s_aux_cfg;
 static blower_aux_t s_aux;
-static bool s_blower_write_ok; /* last LEDC / FAN_OFF write took effect; false until the first */
+static bool s_blower_write_ok; /* last FAN_OFF write took effect; false until the first */
 /* Cross-core handoff. Until the first tick the cap is zero. */
 static _Atomic uint8_t s_power_cap_pct;
 static atomic_bool s_blower_failed;
@@ -224,6 +307,7 @@ void thermal_blower_tick(void)
         s_blower_write_ok = false;
         s_blower_init = true;
     }
+    board_watch_tick();
     bool sink_low = false, coil_low = false;
     float sink_c = read_heatsink_temperature_status(&sink_low), coil_c = read_coil_temperature_status(&coil_low);
     /* Any hardware thermal trip, the interlock latch, a stale expander snapshot, or a sink / coil
@@ -254,20 +338,16 @@ void thermal_blower_tick(void)
 #if CONFIG_TEMPER_POWER_MODE_BENCH
     floor_req |= bench_pwm_qualified();
 #endif
-    platform_blower_apply_floor(floor_req, &cmd.on, &cmd.duty);
+    platform_blower_apply_floor(floor_req, &cmd.on);
     /* A live fan-law request (including hot IDLE), the state-machine floor, invalid
      * data or any fault permanently releases both diagnostic overrides. */
     bool ovr_on = true;
-    float ovr_duty = 0.0f;
-    bool ovr = diag_console_blower_override(&ovr_on, &ovr_duty, floor_req || cmd.on,
+    bool ovr = diag_console_blower_override(&ovr_on, floor_req || cmd.on,
                     fault || !tach_ok || s_blower.stall.stalled || !s_blower_write_ok, sink_c, coil_c);
-    if (ovr) {
-        cmd.on = ovr_on;
-        cmd.duty = ovr_duty;
-    }
+    if (ovr) cmd.on = ovr_on;
     /* Inlet allowance first, then the blower (blower_aux.h). The fan law's fault path (any fault
-     * or an invalid sink / coil reading) is urgent: full speed at once. */
-    blower_aux_in_t ai = {.on = cmd.on, .duty = cmd.duty,
+     * or an invalid sink / coil reading) is urgent: on at once. */
+    blower_aux_in_t ai = {.on = cmd.on,
                           .urgent = floor_req || fault || !isfinite(sink_c) || !isfinite(coil_c),
                           .known = s_blower_write_ok && !s_blower.stall.stalled,
                           .tach_rpm = s_blower.tach.rpm};
@@ -276,14 +356,13 @@ void thermal_blower_tick(void)
     if (b && !n21_set_aux_allowance(b, ao.allowance_a))
         ESP_LOGE(TAG, "aux allowance not applied: binding stays at the worst case");
 #endif
-    uint32_t ledc_counts = blower_ledc_counts(ao.duty, CTRL_BLOWER_LEDC_RES_BITS);
-    s_blower_write_ok = ctrl_board_blower_apply(ao.on, ledc_counts);
+    s_blower_write_ok = ctrl_board_blower_apply(ao.on);
     if (!s_blower_write_ok)
-        ESP_LOGW(TAG, "blower drive not applied (LEDC / FAN_OFF): blower at its full-speed default");
+        ESP_LOGW(TAG, "FAN_OFF not written: the left fan's supply stays as it was");
 #if CONFIG_TEMPER_BENCH_COOKER
     float tank_a, wall_a;
     box_fan_currents(&tank_a, &wall_a);
-    (void)box_fans_step(&s_box_fans, tank_a, wall_a, sink_c, coil_c, COOK_COIL_TRIP_C, fault, BLOWER_TICK_S);
+    (void)box_fans_step(&s_box_fans, tank_a, wall_a, sink_c, coil_c, COOK_COIL_TRIP_C, fault || s_air_warm, BLOWER_TICK_S);
     s_blower.stall.min_rpm = box_fans_min_rpm(s_box_fans.judged);
 #endif
     blower_ctrl_finish(&s_blower, &cmd, ao.on, sink_c, coil_c, tach_ok, count, now_ms,
@@ -309,7 +388,7 @@ void thermal_blower_tick(void)
     /* The startup latch itself requests cooling. Its intentional low state must
      * not block the fan proof needed before a manual reset. */
     static bench_cooling_t proof;
-    bool healthy = bench_pwm_qualified() && floor_req && !ovr && ao.on && ledc_counts == 0 &&
+    bool healthy = bench_pwm_qualified() && floor_req && !ovr && ao.on &&
                    s_blower_write_ok && exp_ok && !in.hs_fault && !in.coil_fault && !in.rtd_fault &&
                    !sink_low && !coil_low && !coil_sensor_fault && !s_rim_sensor_fault &&
                    !thermal_pilot_stop_required(sink_c, coil_c) && tach_ok && !s_blower.stall.stalled &&
@@ -323,7 +402,7 @@ void thermal_blower_tick(void)
     s_blower_failed = cmd.blower_failed;
     s_blower_diag = cmd.diag;
     s_start_permitted = cmd.start_permitted;
-    s_snap = (diag_blower_snap_t){.valid = true, .on = ao.on, .duty = ao.duty, .ledc_counts = ledc_counts,
+    s_snap = (diag_blower_snap_t){.valid = true, .on = ao.on,
                                   .write_ok = s_blower_write_ok, .rpm = s_blower.tach.rpm, .tach_count = count,
                                   .tach_ok = tach_ok, .diag = cmd.diag, .power_cap_pct = cmd.power_cap_pct,
                                   .stalled = s_blower.stall.stalled, .full_speed_floor = floor_req,
@@ -342,6 +421,7 @@ blower_diag_t thermal_blower_diag(void)
 
 bool thermal_blower_start_permitted(void)
 {
+    if (s_v15_word || !s_air_ready || s_board_stop) return false;
 #if CONFIG_TEMPER_BENCH_COOKER
     if (!both_fans(box_fan_may_start) || thermal_blower_diag() != BLOWER_DIAG_OK) return false;
 #endif
@@ -350,6 +430,11 @@ bool thermal_blower_start_permitted(void)
 
 const char *thermal_blower_refusal(void)
 {
+    const char *v15 = s_v15_word;
+    if (v15) return v15;
+    const char *stop = s_board_stop;
+    if (stop) return stop;
+    if (!s_air_ready) return "AIR SENSOR J2";
     return blower_refusal_text(s_start_permitted, s_blower_diag);
 }
 
@@ -384,11 +469,13 @@ uint8_t thermal_power_cap_pct(void)
 #if CONFIG_TEMPER_BENCH_COOKER
     if (!both_fans(box_fan_turning)) return 0u;
 #endif
-    return s_power_cap_pct;
+    const uint8_t blower = s_power_cap_pct, air = s_air_cap_pct;
+    return blower < air ? blower : air;
 }
 
 bool is_fan_running(void)
 {
+    if (s_v15_stop) return false; /* no 15 V: no fans, and no drivers' relay */
 #if CONFIG_TEMPER_BENCH_COOKER
     if (!both_fans(box_fan_turning) || thermal_blower_diag() != BLOWER_DIAG_OK) return false; /* any stop, not only a stop with heat rising */
 #endif
