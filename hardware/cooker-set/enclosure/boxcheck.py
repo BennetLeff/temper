@@ -17,6 +17,11 @@ MEANT = {
 }
 
 
+def least(a, b):
+    """What two parts may share unmeant. A board's pin or peg on a printed part is under 0.5 mm3 and still keeps the board from going in."""
+    return 0.05 if "board" in a + b else 0.5
+
+
 def check(ok, text):
     global fails
     fails += not ok
@@ -182,6 +187,11 @@ def run(custom, printed, bought, CHECK, BREAK, here):
     over = [n for n, q in big.items() if any(a > b for a, b in zip(q, (276, 360, 370)))]
     check(not over, f"every printed part fits a 370 x 276 x 360 powder printer; longest {max(q[2] for q in big.values()):.0f}" + "".join(": " + n for n in over))
 
+    old, unknown = M.board_copies()
+    check(not old and "controller.brep" not in unknown, "the 3D copies of the boards are from the boards on file" + "".join("; " + q for q in old) + (" (run board3d.py)" if old else ""))
+    if unknown:
+        print("  -- no note of the board they were made from, so not proven: " + ", ".join(unknown))
+
     print("2. No two parts in the same place")
     for n, s in parts.items():
         SOL[n] = [q for q in s.solids()]
@@ -193,12 +203,21 @@ def run(custom, printed, bought, CHECK, BREAK, here):
     res = [(a, b, shared(a, b)) for a, b in near]
     hits = []
     for a, b, v in res:
-        lim = max(MEANT.get((a, b), 0), MEANT.get((b, a), 0), 0.5)
+        lim = max(MEANT.get((a, b), 0), MEANT.get((b, a), 0), least(a, b))
         if v > lim:
             hits.append((v, a, b))
     for v, a, b in sorted(hits, reverse=True):
         print(f"  {a} and {b} share {v:.1f} mm3")
     check(not hits, f"{len(parts)} parts, {len(near)} pairs near enough to touch, {len(near) - len(hits)} clear")
+
+    if not BREAK:                                                                 # planted: the cradle of before 2026-12-29, without its two notches, and a board changed after its 3D copy was made
+        SOL["cradle"], keep = list(M.cradle(pegs=()).solids()), SOL["cradle"]
+        v = shared("cradle", "board_controller"); SOL["cradle"] = keep
+        with tempfile.TemporaryDirectory() as t:
+            shutil.copytree(os.path.join(here, "board3d"), t + "/board3d")
+            f = t + "/board3d/from.json"; q = json.load(open(f)); q["controller.brep"]["board_sha256"] = "0" * 64; json.dump(q, open(f, "w"))
+            late = M.board_copies(t)[0]
+        check(v > least("cradle", "board_controller") and any("controller.brep" in q for q in late), f"planted faults are found: a cradle without notches meets the fan headers' pegs, {v:.2f} mm3, and a 3D copy older than its board")
 
     print("3. Grilles, screws and lifting")
     for side, vents in M.VENTS.items():

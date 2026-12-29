@@ -36,7 +36,7 @@ def values(board):
 # ---------------------------------------------------------------- 1. the sensor's circuit
 P, K = values(HERE.parent / "power-s59/board/section.kicad_pcb"), values(HERE.parent / "controller-r8via/board/controller.kicad_pcb")
 PART = {"RC1206FR-07100RL": 100, "0603WAF1001T5E": 1e3, "RC0603FR-0741K2L": 41.2e3, "CL21A106KAYNNNE": 10e-6, "RC0603FR-0710KL": 10e3,
-        "RT0603BRD0747KL": 47e3, "CC0603KRX7R9BB104": 100e-9, "R463N410050N1K": 1e-6, "B32676G1905K000": 9e-6, "B32652A0104K000": 100e-9,
+        "RT0603BRD0747KL": 47e3, "RC0603FR-07100KL": 100e3, "GRM1885C1H103JA01D": 10e-9, "CC0603KRX7R9BB104": 100e-9, "R463N410050N1K": 1e-6, "B32676G1905K000": 9e-6, "B32652A0104K000": 100e-9,
         "AC1020": 1000, "B82726S2243A020": 8e-6}                        # the last two: turns; stray inductance, TDK's typical figure
 p, k = (lambda r: PART[P[r]]), (lambda r: PART[K[r]])
 RB = 1 / (1 / p("R148") + 1 / p("R149"))
@@ -51,9 +51,9 @@ def scale(f, tol=1.0):
 
 
 tau = k("C72") * (k("R94") + 1 / (1 / k("R93") + 1 / (RB + p("R150"))))
-print(f"1. The sensor's circuit, off the two boards: {RB:.0f} ohm load, then one pole of {tau * 1e3:.3f} ms ({1 / (2 * np.pi * tau):.0f} Hz). The capacitor is a 10 % X7R part.")
+print(f"1. The sensor's circuit, off the two boards: {RB:.0f} ohm load, then one pole of {tau * 1e3:.3f} ms ({1 / (2 * np.pi * tau):.0f} Hz). The capacitor is a 5 % C0G part, R94 1 %.")
 print("   mV per A at          60    180    300    420    540 Hz")
-for t in (0.9, 1.0, 1.1):
+for t in (0.94, 1.0, 1.06):
     print(f"   capacitor {100 * (t - 1):+4.0f} %  " + "".join(f"{abs(scale(60. * h, t)):7.2f}" for h in (1, 3, 5, 7, 9)))
 check(abs(macro("WALL_FILTER_S") / tau - 1) < 0.005, f"the firmware corrects for {macro('WALL_FILTER_S') * 1e3:.3f} ms")
 check(abs(macro("WALL_MV_PER_A") / abs(scale(60.0)) - 1) < 0.002, f"and divides by {macro('WALL_MV_PER_A')} mV per A, the figure at 60 Hz")
@@ -174,7 +174,7 @@ def read(i, tol, noise=0.0, fs=0.0):
 x = np.arange(N) * W60
 syn = np.stack([np.sin(x), np.sin(x) ** 3, np.sin(x) ** 5], 1); syn *= 15.05 / rms(syn)
 cal = next(i for i, c in enumerate(CASES) if c == (120., 1.0, 14.3, 100e-6, 0, "sine"))      # the trim is taken on this one
-TOL, DRIFT = (0.9, 1.0, 1.1), (0.95, 1.0, 1.05)
+TOL, DRIFT = (0.94, 1.0, 1.06), (0.99, 1.0, 1.01)                         # C0G 5 % and R94 1 %; then over 60 K: 0.3 % for C0G, 0.6 % for R94 (100 ppm/K)
 
 
 def sweep(fs, DRIFT=DRIFT):
@@ -192,14 +192,14 @@ def sweep(fs, DRIFT=DRIFT):
 OFF = 1e-6
 old, new = sweep(OFF), sweep(0.0)
 if "--break" in sys.argv: new = old
-far = sweep(OFF if "--break" in sys.argv else 0.0, (1.15,))                                 # X7R's limit; the board is fitted with one
+far = sweep(OFF if "--break" in sys.argv else 0.0, (1.02,))                                 # twice what the parts allow
 kind = {"full load, V^1.7 to V^2.4": full & (n_ < 2), "full load, V^3": full & (n_ == 2), "7 A": amps == 7, "3 A": amps == 3}
 kind = {k_: np.append(v, [False] * 3) for k_, v in kind.items()}
 kind |= {f"stress: sine{s_}": np.arange(len(true) + 3) == len(true) + j for j, s_ in enumerate((" itself", " cubed", " to the fifth"))}
 print(f"""
 3. The firmware's reading against the true rms, in %. {full.sum()} cases at 14.3 A: 108, 120 and 132 V, the four pans, eight kinds of mains, two mains
    impedances, two adapters; four sampling phases, halves closed up to 0.8 ms late, whole millivolts. One trim, taken at 120 V on clean mains with
-   a linear pan. "Capacitor": any part within 10 %, trimmed as it is. "Drift": it has moved 5 % since the trim (assumed; X7R allows 15 %).
+   a linear pan. "Capacitor": any C72 and R94 within 6 % together, trimmed as they are. "Drift": moved 1 % since the trim, all they can do.
                                  |        before the correction                  |        with it, as the firmware is now
                                  | capacitor           | and drift             | capacitor           | and drift""")
 for name, m in kind.items():
@@ -207,8 +207,8 @@ for name, m in kind.items():
 print("   15.05 A true rms, capacitor at nominal:  " + "; ".join(f"sine{s_} read {15.05 * (1 + old[1, 1, :, len(true) + j].mean()):.2f}, now {15.05 * (1 + new[1, 1, :, len(true) + j].mean()):.2f}" for j, s_ in enumerate(("", " cubed", " to the fifth"))) + " A")
 real = np.append(full, [False] * 3)
 span = lambda m: f"{far[:, 0, 0][:, m].min() * 100:+.2f} to {far[:, 0, 1][:, m].max() * 100:+.2f}"
-print(f"""   Capacitor 15 % larger than when it was trimmed, X7R's limit, any capacitor, with the correction: full load, V^1.7 to V^2.4 {span(kind["full load, V^1.7 to V^2.4"])};
-   V^3 {span(kind["full load, V^3"])}; sine to the fifth {span(kind["stress: sine to the fifth"])}. **More than the 2 % allowed.**""")
+print(f"""   Filter 2 % slower than when it was trimmed, twice what it can move, any capacitor, with the correction: full load, V^1.7 to V^2.4 {span(kind["full load, V^1.7 to V^2.4"])};
+   V^3 {span(kind["full load, V^3"])}; sine to the fifth {span(kind["stress: sine to the fifth"])}. Within the 2 % allowed.""")
 wave, low = -new[:, 1, 0][:, real].min() * 100, -new[:, :, 0][..., real].min() * 100
 stress, stress_d = -new[:, 1, 0][:, -3:].min() * 100, -new[:, :, 0][..., -3:].min() * 100
 CT = 0.3
@@ -216,11 +216,11 @@ err = macro("WALL_ERROR") * 100
 print(f"""
 4. What the {err:.1f} % allowance has to cover, reading too low, all added up:
    {wave:.2f}  waveform, with any capacitor in tolerance (part 3)
-   {low - wave:.2f}  the capacitor 5 % larger than when it was trimmed: assumed, not known. Ageing makes it smaller, which reads high
+   {low - wave:.2f}  the filter 1 % slower than when it was trimmed: C0G and R94 over 60 K
    {CT:.2f}  the transformer, 12 to 15 A. Its data sheet: 0.097 V/A at 2 A and 0.100 at 20 A, 100 ohm load, 50/60 Hz only. The rest is inferred: README.md
    not in here: the wall meter's own error. MAINS-S57.md has it added to the figure that is entered""")
 check(low + CT <= err, f"together {low + CT:.2f} %, within {err:.1f} %")
-check(stress + CT <= err, f"the synthetic shapes: {stress + CT:.2f} % with any capacitor. With the 5 % drift as well {stress_d + CT:.2f} %, more than is allowed: the bound is for part 2's currents")
+check(stress + CT <= err, f"the synthetic shapes: {stress + CT:.2f} % with any capacitor. With the 1 % drift as well {stress_d + CT:.2f} %")
 check(100 * (GATE - 1) + wave + CT <= err, f"so 15 A waits for a comparison with the meter, cold and hot (MAINS-S57.md part 3): it may show {100 * (GATE - 1):.1f} % low at most; with the waveform and the transformer that is {100 * (GATE - 1) + wave + CT:.2f} %")
 nz = [read(it[:, [cal]], 1.0, noise=s_)[1, 0] / read(it[:, [cal]], 1.0)[1, 0] - 1 for s_ in (4.0, 8.0)]
 nz0 = [read(it[:, [cal]] * 0, 1.0, noise=s_)[1, 0] for s_ in (4.0, 8.0)]
@@ -236,7 +236,7 @@ worst = lambda z, o: (15 * cord[fi] / ((true[fi] * (1 + z[..., 0, :][..., fi]) *
 hold = lambda z: 15 * cord[fi] / ((true[fi] * (1 + z[1, 1].mean(0)[fi]) + OUTSIDE) * (1 + err / 100))
 held = worst(new, OUTSIDE)
 print(f"   Held at 15 A by the firmware, the cord really carries {hold(new).min():.2f} to {hold(new).max():.2f} A with everything nominal, {held:.2f} A at worst\n   (capacitor, drift, transformer, lowest reading, all at once). Before the correction, and with 0.52 A for the adapter: {worst(old, 0.52):.2f} A.")
-print(f"   With the capacitor 15 % larger than at the trim, all else at worst: {worst(far, OUTSIDE):.2f} A, over the limit. That is what the comparison in part 4 has to exclude.")
+print(f"   With the filter 2 % slower than at the trim, all else at worst: {worst(far, OUTSIDE):.2f} A.")
 print("   The adapter's own power decides the rest. At 108 V, with all the pans, mains and both adapters of part 2, it adds")
 more = [i for i in range(len(true)) if full[i] and V[i] == 108]
 clean = [CASES[i][5] == "sine" for i in more]
@@ -246,6 +246,6 @@ for w_ in (50.0, 56.3, 62.7):
     extra = rms(a + b) - rms(a)
     print(f"     {plug.mean():3.0f} W from the wall: {extra.min():.2f} to {extra.max():.2f} A" + ("" if extra.max() <= OUTSIDE else f"    more than the {OUTSIDE:.2f} A allowed: the cord could carry {held + extra.max() - OUTSIDE:.2f} A"))
 print("   So the allowance holds up to 55 W. The adapter is rated 4 A at 15 V, 60 W or about 69 W from the wall; whether the cooker ever takes that is not measured: OPEN.md H21.")
-check(held <= 15.0, "never over 15.0 A true rms while held, if the capacitor moves 5 % at most and the adapter takes 55 W at most. The loop's own hunting comes on top: OPEN.md H14")
+check(held <= 15.0, "never over 15.0 A true rms while held, if the filter moves 1 % at most and the adapter takes 55 W at most. The loop's own hunting comes on top: OPEN.md H14")
 print("FAIL" if FAILED else "ALL PASS")
 raise SystemExit(bool(FAILED))

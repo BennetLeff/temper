@@ -14,4 +14,8 @@
   (lib (name "Resistor_SMD") (type "KiCad") (uri "${KIPRJMOD}/libs/Resistor_SMD.pretty") (options "") (descr ""))
   (lib (name "Temper_Controller") (type "KiCad") (uri "${KIPRJMOD}/libs/Temper_Controller.pretty") (options "") (descr ""))
   (lib (name "Temper_RTD") (type "KiCad") (uri "${KIPRJMOD}/libs/Temper_RTD.pretty") (options "") (descr ""))
+  (lib (name "Connector_PinHeader_2.54mm") (type "KiCad") (uri "${KIPRJMOD}/libs/Connector_PinHeader_2.54mm.pretty") (options "") (descr ""))
+  (lib (name "Fuse") (type "KiCad") (uri "${KIPRJMOD}/libs/Fuse.pretty") (options "") (descr ""))
+  (lib (name "LED_SMD") (type "KiCad") (uri "${KIPRJMOD}/libs/LED_SMD.pretty") (options "") (descr ""))
+  (lib (name "Package_CSP") (type "KiCad") (uri "${KIPRJMOD}/libs/Package_CSP.pretty") (options "") (descr ""))
 )

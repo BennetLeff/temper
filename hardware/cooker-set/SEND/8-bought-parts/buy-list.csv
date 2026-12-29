@@ -3,7 +3,7 @@ C05,Spacer M4 x 12 mm,RAF M05xx class,4,1.29,2.00,estimate,,DigiKey,12 mm becaus
 C06,Thermal grease,Wakefield 120-SA,1,5.55,5.55,read,2026-10-18,DigiKey,
 C07,Thermal cutoff 110 C,Cantherm SDF DF110S,5,0.87,0.87,read,2026-10-18,DigiKey,One used; 10 A rating; feeds PS2 only. On the heatsink above BR1. Its metal is live: two layers of C09 and a cushioned clamp
 C09,Polyimide tape,3M 5413,1,33.04,33.04,read,2026-10-18,DigiKey,
-C18,JST housings and contacts,XHP-2/3/4/5/6/12; PHR-2; VHR-2N; VHR-3N; SXH-001T; SPH-002T; SVH-21T-P1.1,1,20,40,estimate,,DigiKey,Quantities in wiring.csv plus spares
+C18,JST housings and contacts,XHP-2/3/4/5/6/12; PHR-4; VHR-2N; VHR-3N; SXH-001T; SPH-002T; SVH-21T-P1.1,1,20,40,estimate,,DigiKey,Quantities in wiring.csv plus spares
 C19,Micro-Fit housings and contacts for J4,Molex 43025-1600 x 2; 43030-0007 x 40,1,10,25,estimate,,DigiKey,
 C08,Heatsink sensor,Vishay NTCALUG01A104GA,2,2.19,2.85,read,2026-12-22,DigiKey; Mouser,Mouser price is for the suffix G; check before substituting
 C02,Insulating pad sheet,Bergquist SP2000-0.010-00-1212,1,171.85,214.61,read,2026-12-22,DigiKey; Sager,29 at DigiKey; one strip of 114.5 x 30 mm is used
@@ -31,9 +31,11 @@ K07,"Resistor 82 ohm 5 W 5 % wirewound, flameproof, fusible; sleeved",,2,1.39,1.
 K08,Fuse 500 mA 250 V slow 5 x 20 mm CERAMIC and insulated in-line holder,Littelfuse 0215.500,2,1,8,estimate,,,"First in the J3 loop. Ceramic, breaks 1500 A by its maker's page for the 2 A part of the same family; confirm for 500 mA. The loop carries under 0.2 A; a shorted supply draws 1.5 A"
 K10,Two-way lever connector for mains wire,WAGO 221-412 class,4,0.5,1.5,estimate,,,Two free the coil air thermostat when the top comes off
 K11,"GFCI, class A (trips at 4 to 6 mA), 120 V, 15 or 20 A: a wall socket with it built in, or an in-line one rated for 15 A all the time",,1,20,90,estimate,,,"Needed whenever the cooker plugs straight into a wall socket. Press its TEST button before every use. Behind the bench's isolation transformer it protects nobody. Not known to trip on this cooker's leakage: OPEN.md R14. M03 is the bench one, 20 A"
-K12,"Three-way lever connector (WAGO 221-413) with 0.8 m of 14 AWG green and yellow wire, 0.8 m of 22 AWG green and two M4 ring lugs",WAGO 221-413,1,3,10,estimate,,,"The low-voltage side's two extra earth wires (bench-cooker/README.md, Earth of the low-voltage side)"
+K12,"Two earth wires, 0.8 m of 14 AWG green and yellow each, with an insulated 6.35 mm push-on receptacle at one end and an M4 ring lug at the other",,1,3,10,estimate,,,"The low-voltage side's two extra earth wires, on J18 and J19 of controller R2 (bench-cooker/README.md)"
 K14,"BNC panel socket with a plastic body (shell insulated from the panel), solder contacts, rubber washer and cap",,1,3,12,estimate,,,For K13. Its hole is larger than the 3.5 mm jack's in enclosure/dims.py: draw it when the case is chosen
 K15,"Screened lead, 4 wires of about 0.22 mm2 and a screen, 0.3 m",,1,2,6,estimate,,,From panel J10 to K14; label both ends PANEL J10: the controller has a J10 too
+K16,"Fan plugs, 4-way 2.54 mm, with crimp contacts for 22 AWG",Molex 47054-1000,2,0.5,2,estimate,,,For J10 and J15 on controller R2. Contacts by Molex's page for the housing; two spare sets are wise
+K17,"Sounder, 12 V, 95 dB at 30 cm, fast pulse tone, with leads",Same Sky CPI-2825-95L150,1,3,9,estimate,,,"Runs on 3 to 24 V, about 10 mA. Two M3 screws. Not stocked everywhere: the maker quotes 8 weeks. Its hole and place in the box are not drawn"
 P07,Display module for panel J3: 256 x 64 SSD1322 with 1 x 20 header,NHD-3.12-25664UCW2 class,1,20,45,estimate,,,Confirm pin order against panel J3
 C20,Panel to knob tab cable 10-way 1.0 mm 200 mm,JST SH female to female,2,1.79,1.79,read,2026-12-22,Abra Electronics,Meter pin 1 to pin 1 before use; seller gives no pinout
 P03,Bench fuse 20 A Class CC,Littelfuse CCMR020.TXP,2,10.99,31.70,read,2026-12-22,allfuses.com; RS,F1 on the bench; do not fit KLDR025

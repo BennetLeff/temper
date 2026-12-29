@@ -255,7 +255,7 @@ These are for a 35 °C kitchen (40 °C at the heatsink), with fans taken at 70 %
   - A fault drawn wrong in `dims.py` or `layout.py`, where the check itself reads what is wanted: heights of rail and sills, places of openings, sizes of pockets.
 
   The flow over the rail and through the drains is by textbook formulas, for a level sheet of water. Hard splashes, foam from a boil-over, sticky food in the drains, how well the glue and foam seal, and how long, are not in it. How small a drop the vanes catch is Stokes' formula, not a test, and the loss they cost the fan (1.5 times the air's own pressure) is a guess, as for the louvres: measure the air.
-- **The 3D files are in `step/` and `print/`:** `box.py` builds every part, places it with the boards and bought parts, and checks that no two overlap, that the top and then the tray lift straight off, that each print fits the printer, and that the louvres are at least 65 % open, as the cooling sums assume, seen square to their slats.
+- **The 3D files are in `step/` and `print/`:** `box.py` builds every part, places it with the boards and bought parts (`board3d/`: light copies made by `board3d.py`; it fails when a noted board has changed since, `from.json`), and checks that no two overlap, that the top and then the tray lift straight off, that each print fits the printer, and that the louvres are at least 65 % open, as the cooling sums assume, seen square to their slats.
   It cannot see wires, plugs on the boards, glue, or how a print warps. J3 and F3 have no 3D model.
 - The mains inlet needs 46 mm: 24 by its drawing, the rest allowed for plugs and wire bends.
 - Prices: in `../bench-cooker/parts.csv`, most of them estimates. No shipping or tax.

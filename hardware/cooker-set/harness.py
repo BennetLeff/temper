@@ -10,7 +10,7 @@ Checks, each with a fault injection that must fail:
   1. J4 (s57, Molex 43045-1612 vertical) and J4 (C53, Molex 43045-1600 right angle): pad n is Molex circuit n, from the
      component-side PCB layouts of SD-43045-005 (vertical) and SD-43045-001 rev H1 (right angle), read 2026-11-28.
   2. Every harness joins equal nets position n to position n: J4-J4 (16-way Micro-Fit, crimped 43025-1600 both ends),
-     J7-J7 (12-way XH jumper), J8-J9 (10-way SH jumper). Ground and 3V3 names are normalised across boards.
+     J7-J7 (12-way XH jumper), J8-J9 (10-way SH jumper), controller J14 to power J16 (4-way PH: wall current and relay K2). Ground and 3V3 names are normalised across boards.
      Panel R2: J10 and J11 have the pins their leads expect, and no other header anywhere takes their plugs.
   3. Physical pin-1 coordinates, side and mouth/key direction of each harness header, recorded for the enclosure.
 """
@@ -93,7 +93,7 @@ def molex_43045(pd, pegs, vertical, mirror=False):
             "row_1_8_next_to_pegs": near_row_is_1_8, "pad1_to_pegs_mm": peg_d}
 
 
-NORM = {"selv_gnd": "gnd", "gnd": "gnd", "v3v3": "v3v3"}
+NORM = {"selv_gnd": "gnd", "gnd": "gnd", "v3v3": "v3v3", "wall_gnd": "gnd", "wall_sense": "bay_node"}
 
 
 def norm(n):
@@ -103,7 +103,7 @@ def norm(n):
 def harness(a, b, ways):
     rows, bad = [], []
     for n in range(1, ways + 1):
-        na, nb = a[str(n)]["net"], b[str(n)]["net"]
+        na, nb = (q.get(str(n), {"net": "no contact"})["net"] for q in (a, b))
         rows.append([n, na, nb])
         if norm(na) != norm(nb):
             bad.append(n)
@@ -144,12 +144,13 @@ def main():
 
     for name, (ba, ra, bb, rb, ways) in {"J4-J4 16-way Micro-Fit": ("s57", "J4", "c53", "J4", 16),
                                           "J7-J7 12-way XH": ("c53", "J7", "ui", "J7", 12),
-                                          "J8-J9 10-way SH": ("ui", "J8", "tab", "J9", 10)}.items():
+                                          "J8-J9 10-way SH": ("ui", "J8", "tab", "J9", 10),
+                                          "J14-J16 4-way PH": ("c53", "J14", "s57", "J16", 4)}.items():
         fa, fb = F[ba](ra), F[bb](rb)
         pa, pb = pads(fa)[0], pads(fb)[0]
         rows, bad = harness(pa, pb, ways)
         # fault injection: a reversed cable (n -> ways+1-n) must show mismatches
-        rev = {str(n): pb[str(ways + 1 - n)] for n in range(1, ways + 1)}
+        rev = {str(n): pb.get(str(ways + 1 - n), {"net": "no contact"}) for n in range(1, ways + 1)}
         _, bad_rev = harness(pa, rev, ways)
         ok = not bad and bool(bad_rev)
         res["checks"][name] = {"ok": ok, "cable": "position n to position n", "mismatch": bad,

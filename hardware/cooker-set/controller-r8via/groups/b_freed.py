@@ -1,0 +1,5 @@
+# (b) C4: the 12 V of fan 1 is fixed at 0.8 V x (1 + 140 / 10) = 12.0 V; its three trim parts go. GPIO46 is free and becomes EN_24V (C3)
+drop("R21", "R22", "C10"); value("R24", "RT0603BRD0710KL")
+rip("fan_ctl", 148, 22, 155, 32); rip("fb_12", 148.2, 29, 152, 31.2); rip("fb_12", 147, 29.5, 149.5, 31.2, vias=False); rip("selv_gnd", 153, 27.5, 154.5, 29.2)
+rip("FAN_PWM", 152, 23.5, 156.1, 24.5, vias=False)
+rename("FAN_PWM", "EN_24V"); renet(U4_16="EN_24V", R20_1="EN_24V")

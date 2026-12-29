@@ -7,7 +7,7 @@
  * Source: branch controller-layout, zapote/controller/elec/src/controller.ato (U4 "GPIO map" and
  * U8 expander blocks), DECISIONS C2, C3, C20, C23 (RUN_EN), C26 (R33 UI bus), C27 (R36 rim NTC)
  * C28 (L3 blower) and C33 (stage 16: BLW_PG on expander P16). Layout L2 = R33 rebase + R36 rim
- * NTC; the L3 delta (blower PWM on GPIO46, tach on GPIO3, FAN_OFF on expander P15) is included
+ * NTC; the L3 delta (blower PWM on GPIO46 until controller R2, tach on GPIO3, FAN_OFF on expander P15) is included
  * and marked L3.
  *
  * Naming rule (checked by firmware/tools/check_controller_pinmap.py against the ato):
@@ -25,9 +25,10 @@
  *   GPIO3  Blower tach input. JTAG-select strap only with the STRAP_JTAG_SEL eFuse burnt (never).
  *   GPIO45 UI OLED D/C. 100 k external pull-down: VDD_SPI must read 0 (3.3 V flash). NEVER an
  *          internal pull-up, and the UI board must not pull D/C up.
- *   GPIO46 L3 blower PWM. 100 k external pull-down: ROM log / boot strap 0. Never an internal
- *          pull-up. Low (and reset / brown-out: input, pulled down) = blower at (near) full
- *          speed; the LEDC driver starts at duty 0 with idle level 0 (thermal_mgmt.h).
+ *   GPIO46 EN_24V (controller R2): high closes relay K2 in the power board's 24 V. Two 100 k external
+ *          pull-downs: with GPIO0 low the ROM needs 0 here for USB download; with GPIO0 high it does not
+ *          matter. Never an internal pull-up, never LEDC. Reset, brown-out, no module = K2 open.
+ *          Before R2 this pin was FAN_PWM; on an R1 board it slows the left fan.
  */
 
 /* ---------------------------------------------------------------- J4 bridge drive (C2) */
@@ -48,13 +49,22 @@
                                          * Moved here from RAIL_OK_RB (now expander P02) by the J13 rail merge. */
 #define CTRL_GPIO_PERMIT_RB        36   /* final PERMIT (after U37), high = permitted */
 
-/* ---------------------------------------------------------------- RTD / MCP3202 bus, SPI2 (C20) */
+/* ---------------------------------------------------------------- RTD / U15 bus, SPI2 (C20) */
 #define CTRL_GPIO_RTD_CS_N         10
 #define CTRL_GPIO_RTD_SCK          11
 #define CTRL_GPIO_RTD_SDO          12   /* MISO */
 #define CTRL_GPIO_RTD_SDI          13   /* MOSI */
-#define CTRL_GPIO_EXT_ADC_CS_N     42   /* MCP3202, 10 k pull-up */
-#define CTRL_RTD_SPI_MODE           3   /* shared by the MAX31865 and MCP3202 (C20) */
+#define CTRL_GPIO_EXT_ADC_CS_N     42   /* U15, 10 k pull-up */
+#define CTRL_RTD_SPI_MODE           3   /* shared by the MAX31865 and U15 (C20) */
+/* U15 is an MCP3208 since controller R2 (MCP3202 before: other command bits). Full scale is the 3.3 V supply. */
+#define CTRL_U15_CH_RMS             0   /* AD8436 tank rms, as before */
+#define CTRL_U15_CH_REF             1   /* LM4040 2.500 V, as before: gives the supply */
+#define CTRL_U15_CH_AIR             2   /* air bead J2.4, 10 k pull-up */
+#define CTRL_U15_CH_V15             3   /* v15_selv times CTRL_V15_DIV */
+#define CTRL_U15_CH_SINK            4   /* heatsink bead after its filter and buffer, no divider */
+#define CTRL_U15_CH_COIL            5   /* coil bead, the same */
+#define CTRL_U15_CH_RIM             6   /* rim bead straight, through 10 k */
+#define CTRL_V15_DIV        0.10794f    /* 12.1 k / (100 k + 12.1 k) */
 
 /* ---------------------------------------------------------------- zero-cross captures */
 #define CTRL_GPIO_CT_ZC_MCU        38   /* J4.13, TLV3201 push-pull */
@@ -65,7 +75,7 @@
 #define CTRL_GPIO_VBUS_ADC          2
 #define CTRL_GPIO_HS_ADC            6   /* heatsink NTC (thermal-sense block) */
 #define CTRL_GPIO_COIL_ADC          7   /* coil NTC (thermal-sense block) */
-#define CTRL_GPIO_BAY_ADC           8   /* J14, 47 k pull-up: s59's wall-current sensor; a bay NTC on boards before it */
+#define CTRL_GPIO_BAY_ADC           8   /* J14, 47 k pull-up, 100 k and 10 nF (R2): s59's wall-current sensor */
 #define CTRL_GPIO_RIM_ADC           9   /* R36 rim NTC (C27), built like the coil channel */
 #define CTRL_ADC1_CH_CT_MON_ADC     0
 #define CTRL_ADC1_CH_VBUS_ADC       1
@@ -89,8 +99,8 @@
 #define CTRL_GPIO_UI_CS_EXP_N      48   /* 10 k pull-up here; MCP23S08 on the UI board */
 #define CTRL_GPIO_UI_DC            45   /* strap, see above */
 
-/* ---------------------------------------------------------------- blower J10 (L3, C28) */
-#define CTRL_GPIO_FAN_PWM          46   /* L3: LEDC PWM into the buck FB; duty 0 = full speed */
+/* ---------------------------------------------------------------- relay K2 and fan 1 (J10) */
+#define CTRL_GPIO_EN_24V           46   /* R2: Q3's gate; high = K2 closed. Strap, see above */
 #define CTRL_GPIO_FAN_TACH          3   /* FG, open collector, 1 k / 1 nF, PCNT; 0 Hz = stalled */
 
 /* ---------------------------------------------------------------- console / debug (C26) */
@@ -106,6 +116,7 @@
 #define CTRL_EXP_CM_LA_OK_RB        1   /* P01, C39, leg A low side: 1 = healthy (diagnostic) */
 #define CTRL_EXP_RAIL_OK_RB         2   /* P02, TPS3703 window, high = ok (moved off GPIO35 by the J13 rail merge). RAIL_OK is
                                          * hardware-latched (RAIL_FAULT); this is the read-back only, read from the expander cache. */
+#define CTRL_EXP_SOUNDER            3   /* P03 (R2): high = sounder J17 on. 10 k pull-down: silent while the pin is an input */
 #define CTRL_EXP_RTD_DRDY           7   /* P07, MAX31865 DRDY, active low (moved off GPIO14, C23) */
 #define CTRL_EXP_LATCHED_FAULT_RB   8   /* P10, high = latched fault (interlock QBAR) */
 #define CTRL_EXP_RTD_FAULT_RB       9   /* P11, high = RTD_HW_FAULT */

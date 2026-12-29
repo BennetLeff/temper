@@ -40,7 +40,7 @@ if BREAK:
 FAR = {("controller", "J1"): (160, 141 + 119), ("controller", "J2"): (78, -8), ("controller", "J3"): AXIS,
        ("controller", "J12"): AXIS, ("controller", "J15"): (-49, -22), ("controller", "J13"): (60, 290),   # the adapter's jack, in the right-hand wall
        ("controller", "J14"): ("power", "J16"), ("power", "J16"): ("controller", "J14"), ("controller", "J10"): (-49, 112), ("power", "J3"): (300, 146),   # by way of the heatsink
-       ("power", "J6"): STUD, ("power", "J17"): STUD, ("power", "J1"): (300, -37), ("controller", "J7"): ("panel", "J7"),
+       ("controller", "J18"): STUD, ("controller", "J19"): STUD, ("power", "J6"): STUD, ("power", "J17"): STUD, ("power", "J1"): (300, -37), ("controller", "J7"): ("panel", "J7"),
        ("panel", "J8"): ("tab", "J9"), ("panel", "J10"): (-78, 272)}   # J10 to the probe's socket in the front wall
 COIL_LEADS = {"J2": 310.0, "J5": 300.0}        # developed lengths, ../enclosure/layout.py section 6
 
@@ -52,7 +52,7 @@ for p in rows("parts.csv"):
     parts[p["id"]] = p
 wires = {(w["board"], w["ref"]): w for w in rows("wiring.csv")}
 if BREAK:
-    wires["controller", "J13"]["nets"] = "1=selv_gnd 2=V15_BLW"
+    wires["controller", "J13"]["nets"] = "1=selv_gnd 2=V15_IN"
     del wires["power", "J16"]
 where, pins = {}, 0
 for name, path in BOARDS.items():
@@ -60,7 +60,7 @@ for name, path in BOARDS.items():
     need = set()
     for f in board.GetFootprints():
         ref = f.GetReference()
-        if not re.fullmatch(r"J\d+|F1", ref):
+        if not re.fullmatch(r"J\d+|F1" if name == "power" else r"J\d+", ref):
             continue
         need.add(ref)
         px, py = f.GetPosition().x / MM, f.GetPosition().y / MM

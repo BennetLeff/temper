@@ -1,0 +1,17 @@
+Coil, R33 16.5 k / R34 22.1 k, as on R1 and R2: trips at 176.7 C, 171.0 to 182.6; lets go at 151.9 C, 148.1 to 156.0
+A larger R33 would let the processor's fixed limit accept a colder bead, but widens the trip:
+  30000 / 40200: 176.7 C, 169.3 to 184.6
+  30000 / 42200: 178.9 C, 171.2 to 187.1
+  56000 / 75000: 176.7 C, 166.1 to 188.6
+So the resistors stay. Coldest good coil bead accepted:
+  today, fixed limit in mV: 7.9 C nominal, 22.8 C worst
+  by ratio on U15, open above 0.967 of full scale: -3.2 C worst; the heatsink bead (30 k): -13.3 C worst
+  an open wire reads full scale less 1 uA x 16.5 k = 0.9948 at worst; less 10 counts 0.9923: above 0.967
+Rim, R96 1 k, RIM_HOT 86.6 k / 10 k: 265.8 to 286.1 C
+  with a larger R96 and the same nominal: 10 k 247.8 to 322.6 C; 22 k 230.9 to 350.0 C: the worst case rises, so R96 stays
+  U15's pin broken to 3.46 V behind R173: 272.1 to 293.5 C; to 0 V: 265.1 to 285.3 C
+  a good rim bead at -10 C reads at least 6 counts under full scale
+  a good rim bead at   0 C reads at least 11 counts under full scale
+  a good rim bead at  10 C reads at least 19 counts under full scale
+  a good rim bead at  25 C reads at least 39 counts under full scale
+  an open rim wire reads within 26 counts of full scale (0.1 uA x (1 k + 10 k), 1 uA of U15's own input x 11 k, 10 counts)

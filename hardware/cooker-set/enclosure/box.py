@@ -451,9 +451,10 @@ def dam():
 
 CB = F["BOX"]["controller"]                         # the board's edges: x -25..181, y 207..283
 HOOKS, CLAMPS = [(-17, -5), (18, 30), (87.5, 92)], [-8, 118, 168]
+PEGS = [117.6, 153.8]                               # the fan headers' plastic pegs, J15 and J10 (Molex 47053), stand 0.7 out of the board's underside over the rail: a notch 3 wide and 1.5 deep for each
 
 
-def cradle():
+def cradle(pegs=PEGS):
     """The controller has no screw holes: it slides under three hooks at one edge and three washers hold the other. Its long side keeps the board's air in; a shelf on it closes the gap beside the power board, so the air under that board stays there."""
     x0, x1, y0, y1 = CB[:4]
     s = [B(-27.4, 226, 204.6, 206.2, 0, 61.5), B(0.3, 226, 190.5, 204.8, 10.0, 11.6), B(x0 - 2.4, x1 + 2, 206.2, 209.2, 0, 9.9), B(x0 - 2.4, x1 + 2, y1 - 2.2, y1 + 0.2, 0, 9.9)]
@@ -468,7 +469,7 @@ def cradle():
         if who == "cradle":
             s.append(C(x, y, 0, 7.5, 4.6) if y > 215 else B(x - 5, x + 5, 206, y + 5, 0, 8))
     r = fuse(s)
-    return r.cut(*[C(x, y, -1, 6.5, 2.0) for x, y, who in D.FLOOR if who == "cradle"], *[C(x, y1 + 3.3, 4, 12, 1.3) for x in CLAMPS], *[C(*F["POSTS"][p], 0, 70, 5.2) for p in ("P2", "P3")], *[oval(q, OUTSIDE(2.0), 0, 70) for q in D.DRAINS[:2]], B(*D.J4_NOTCH[:2], 204, 207, D.J4_NOTCH[2], 62))
+    return r.cut(*[C(x, y, -1, 6.5, 2.0) for x, y, who in D.FLOOR if who == "cradle"], *[C(x, y1 + 3.3, 4, 12, 1.3) for x in CLAMPS], *[B(x - 1.5, x + 1.5, 206.2, 209.3, 8.4, 10) for x in pegs], *[C(*F["POSTS"][p], 0, 70, 5.2) for p in ("P2", "P3")], *[oval(q, OUTSIDE(2.0), 0, 70) for q in D.DRAINS[:2]], B(*D.J4_NOTCH[:2], 204, 207, D.J4_NOTCH[2], 62))
 
 
 OUTSIDE = lambda more=0.0: tuple(v + 2 * D.PIPE["wall"] + more for v in D.PIPE["bore"])     # of a drain pipe, and the holes for it
@@ -704,6 +705,15 @@ def printed():
     out.update(**{f"rail_{a}_{b}": rail(a == "right", b == "rear") for a in ("left", "right") for b in ("front", "rear")}, hood=hood(), duct=duct(), dam=dam(), cradle=cradle(), baffle=baffle(), coil_duct=coil_duct(), lane_rail=lane_rail(), rear_dam=rear_dam(), skirt=skirt(), drip_rim=drip_rim(), air_duct=air_duct(), rear_sill=rear_sill(), **{"post_fence_" + n: post_fence(n) for n in F["PILLARS"]}, sensor_dish=sensor_dish(), **{f"drain_pipe_{i + 1}": drain_pipe(q) for i, q in enumerate(D.DRAINS)})
     out.update(bars()); out.update(panel_parts())
     return out
+
+
+def board_copies(root=HERE):
+    """Which of board3d/*.brep are not from the board on file, and which carry no note of their board at all."""
+    import hashlib
+    sha = lambda f: hashlib.sha256(open(f, "rb").read()).hexdigest() if os.path.exists(f) else "missing"
+    d = os.path.join(root, "board3d"); note = json.load(open(d + "/from.json"))
+    old = [f"{n} is not from {q['board']} as it is now" for n, q in note.items() if sha(os.path.join(HERE, "..", q["board"])) != q["board_sha256"] or sha(os.path.join(d, n)) != q["copy_sha256"]]
+    return old, sorted(f for f in os.listdir(d) if f.endswith(".brep") and f not in note)
 
 
 def assembly():

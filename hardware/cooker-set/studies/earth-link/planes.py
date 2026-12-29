@@ -73,7 +73,7 @@ if __name__=='__main__':
     def show(n,a,b):
         R,bst,i2,via,iv=n.solve(a,b); print(f'  {"+".join(a)} to {"+".join(b)}: {R:.2f} mohm; densest {bst[0]:.1f} A/mm2 per A at {bst[1]}: melts at {i2:.0f} A2s; worst via {via[2]}: {iv:.0f} A2s',flush=True)
     print('controller R8-VIA, 0 V')
-    c=Net(H+'controller-r8via/board/controller.kicad_pcb','selv_gnd',{'F.Cu':.035,'In1.Cu':.0152,'In2.Cu':.0152,'In3.Cu':.0152,'In4.Cu':.0152,'B.Cu':.035})
+    c=Net(H+'controller-r8via/r1/controller.kicad_pcb','selv_gnd',{'F.Cu':.035,'In1.Cu':.0152,'In2.Cu':.0152,'In3.Cu':.0152,'In4.Cu':.0152,'B.Cu':.035})
     print('  layers with this net',c.L,'cells',c.n)
     J4=['J4.2','J4.4','J4.15']
     for a,b in (['J14.2'],['J13.2']),(['J12.2'],['J13.2']),(['J1.2'],['J13.2']),(['J2.2'],['J13.2']),(['J10.2'],['J13.2']),(['J7.3','J7.5','J7.8','J7.11'],['J13.2']),(J4,['J13.2']),(['J14.2'],J4),(['J12.2'],J4),(['J1.2'],J4),(['J14.2'],['J15.5']),(['J4.2'],['J13.2']): show(c,a,b)

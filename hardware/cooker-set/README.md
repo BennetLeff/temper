@@ -8,7 +8,7 @@ The boards and firmware that belong together for the 120 V bench cooker. Power b
 |---|---|---|
 | Power board for 1800 W **s59**, reviewed twice; copper round K1, F1 and R152 widened, reviewed and corrected 2026-12-24 | `power-s59` | `f04732aee01e3646…` |
 | Power board s58, only the base s59 is built from; never order it | `power-s58` | `1f2519476ca3b7b1…` |
-| Controller R8-VIA | `controller-r8via` | `6dc18e60b5d52bc0…` |
+| Controller R8-VIA **R2**; made from R1 (`6dc18e60…`), which must not be ordered | `controller-r8via` | `85c04d27cbbd250f…` |
 | Panel (K3 buttons) | `panel/board/ui.kicad_pcb` | `6c56d55e49aab57f…` |
 | Knob sensor tab (A1-Q1 sensor) | `panel/board/tab.kicad_pcb` | `5893738d9b5d4676…` |
 | Coil: jig, former, acceptance | `coil` | |
@@ -21,7 +21,7 @@ The boards and firmware that belong together for the 120 V bench cooker. Power b
 **Decision:** s59 is the cooker's one power board ([one-board](one-board/README.md)): capacitors, soft start and wall-current sensor included. s57 and s58 are its sources and must never be ordered. `power-s59/edit.py` lists every change and `sh boards.sh FOLDER` rebuilds it.
 **Power:** calculated 1754 W typically with the reference pan and 1200 W or more with 98 to 99 % of pans, at 28 A in the coil. It starts at 17.5 A until measurements allow more. The stage 15b board (`9a9c43c6…`) is not part of this set and must never be plugged into this controller: its J4.1 is a 15 V supply, and R8-VIA expects the BIAS_GOOD logic signal there. s59 has BIAS_GOOD on J4.1 through R146.
 
-**Parts lists:** the panel's is made by `panel/fab.py`; the controller and tab lists come from the quotation archive `8e496ef32ef5…`, not from the board folders. The controller folder's own list still had the older R23, R24, R47 and R152. The archive has the Vishay 0.1 %, 25 ppm parts. The controller also needs every 0.300 mm hole filled and capped (POFV), see `QUOTE-ONLY.md` in the archive.
+**Parts lists:** the panel's is made by `panel/fab.py`; the controller's by `controller-r8via/fab.py`; the tab's comes from the quotation archive `8e496ef32ef5…`. R23, R47 and R152 are the Vishay 0.1 %, 25 ppm parts, on the board as in the list. The controller also needs every 0.300 mm hole filled and capped (POFV), see `QUOTE-ONLY.md` in the archive.
 
 **The cooker around the boards:** [bench-cooker](bench-cooker/README.md) has the wiring, build order and priced parts list.
 
@@ -51,6 +51,10 @@ Nothing is ordered, so each board gets one last, well-chosen change. Five studie
 
 - **Panel R2 is drawn and reviewed by someone who had only the files:** its own input for the food probe, a plug in parallel with the three buttons so that the case may put them where it likes, and buttons that can be bought (`panel/edit.py`, `build.sh`). Outline, holes, display and every old track stay. No new copper asked for; the finish became ENIG, because one new part has no legs.
 - **The food probe may only ever lower the heat.** A wet plug reads far too cold and no electrical test sees it.
+- **Controller R2 is drawn, corrected after two independent reviews and rechecked by both** (`controller-r8via/`, `build.sh`). What it gains: no two different plugs fit each other; a way to take the 24 V away (relay K2 on the power board, open whenever the processor does not say otherwise); a fused 15 V input that refuses a reversed plug and 19 to 24 V; a coil sensor that is accepted in a cold kitchen (-3 °C at worst, 22.8 before) with its trip unmoved; a loud alarm, status lights, 27 test pads, two real earth tabs, one fan plug for both fans.
+- **What the reviews caught in it:** a watchdog chip of the wrong variant, whose reset can stick low for good (the cooker would never have heated); a start order for K2 that could never have started; fan headers whose pegs hit the printed cradle; earth tabs too close for two insulated plugs. **The watchdog is now MAX823SEUK+T,** an equal of the first part, which JLCPCB does not have.
+- **Accepted:** if converter U15 breaks with one input stuck high, the rim trip's worst case moves from 284 to 291 °C. The same fault reads as "open", and then the program refuses heat. In exchange a missing rim sensor is noticed at all, which nothing did before.
+- **Turned down for the controller:** a USB socket (it invites plugging in a computer without the isolator), a clock, one large plug for all sensors (it would reroute the most delicate inputs).
 - **Restart by itself after a very short gap in the mains: written, and OFF** (the owner left the choice to me). It would cut lock-outs in simulated dips of 18 to 30 % from 3,404 to 384 of 3,840, but a loose mains contact, or a relay K1 that does not close, could be loaded up to three more times in ten minutes. Ordinary dips no longer lock the cooker without it. **It may be switched on after three things are seen on the real board:** how long the 24 V lasts and at what voltage K1 lets go; that a gap really ends in a pause and a soft start on the scope; and that a fault set by hand during a pause never restarts. Until then a deep dip means: switch off for ten seconds, then on.
 - **Turned down for the panel:** the buzzer on 5 V (at most 3.6 dB; a loud sounder comes with the controller) and a new pin order for its cable (a meter check does it).
 

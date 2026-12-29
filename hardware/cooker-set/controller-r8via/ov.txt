@@ -1,0 +1,16 @@
+before, 330 k: trips at 17.0 V (16.2 to 17.8), lets go below 16.1 V (15.18 to 17.1); a 15 V +-3 % adapter gives up to 15.45: may stay off until unplugged
+now, 348 k: trips at 17.9 V (17.1 to 18.7), lets go below 17.0 V (15.98 to 18.0); a 15 V +-3 % adapter gives up to 15.45: always lets go
+What stands behind it at 18.7 V:
+  C9, C1 UCD1E101MCL6GS: 25 V, 6.3 to spare
+  C13, C15, C122, C4 CL31A106KAHNNNE: 25 V, 6.3 to spare
+  C14, C123, C5, C85 0603 X7R: 50 V, 31.3 to spare
+  C86 CL10A105KB8NNNC: 50 V, 31.3 to spare
+  U1, U2, U51 TPS62933, in use: 30 V, 11.3 to spare
+  Q3, Q4 AO3400A: 30 V, 11.3 to spare
+  U14 AD8436: 36 V, 17.3 to spare
+  D9 SS14: 40 V, 21.3 to spare
+  U16 TLV76050, in use: 30 V, 11.3 to spare
+  sounder CPI-2825: 24 V, 5.3 to spare
+  EN of the three converters, 100 k over 12.1 k: 2.06 V, 5.5 allowed
+  U8's input BLW_PG, 20 k over 4.7 k, on a part for 5.5 V inputs: 3.64 V, 5.5 allowed
+  U15's input 3, 100 k over 12.1 k, supply 3.2 at least: 2.06 V, 3.2 allowed

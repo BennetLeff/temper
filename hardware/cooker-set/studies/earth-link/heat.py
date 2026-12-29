@@ -22,7 +22,7 @@ if __name__=='__main__':
     e=Net(H+'power-s59/board/section.kicad_pcb','pe',{'F.Cu':.07,'B.Cu':.07},h=.1)
     heat(e,['R38.1'],['J6.1'],[(15,2),(30,.5),(120,.025),(120,.65),(600,.0167)])
     heat(e,['J6.1'],['J6.2'],C)
-    print('controller 0 V'); c=Net(H+'controller-r8via/board/controller.kicad_pcb','selv_gnd',{'F.Cu':.035,'In1.Cu':.0152,'In2.Cu':.0152,'In3.Cu':.0152,'In4.Cu':.0152,'B.Cu':.035})
+    print('controller 0 V'); c=Net(H+'controller-r8via/r1/controller.kicad_pcb','selv_gnd',{'F.Cu':.035,'In1.Cu':.0152,'In2.Cu':.0152,'In3.Cu':.0152,'In4.Cu':.0152,'B.Cu':.035})
     J4=['J4.2','J4.4','J4.15']
     for a in ('J10.2','J14.2','J12.2'):
         heat(c,[a],J4,C); heat(c,[a],['J13.2'],C); heat(c,[a],['J13.2','J15.5'],C)

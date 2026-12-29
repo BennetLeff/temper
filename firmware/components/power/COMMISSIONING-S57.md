@@ -35,7 +35,7 @@ The old stage 55 table and the pre-silk scorecard cannot establish s57 limits.
    the isolated controller fixture. Remove stand-ins before any board pairing.
 4. Confirm WDI edges require completed control and monitor passes and a fresh,
    healthy pan conversion. Test loss of each source separately and capture
-   SUP_RUN_OK at P14. Require the C53 pilot U21 TPS3823A-33DBVR. Each two
+   SUP_RUN_OK at P14. Require U21 to be MAX823SEUK+T or TPS3823A-33DBVR, never TPS3823-33. Each two
    qualifying WDI toggles give one falling edge. Measure the interval between
    falling edges, including startup and stalls. The minimum timeout is 0.9 s.
    Measure timeout from the last falling edge (0.9–2.5 s) and record the
