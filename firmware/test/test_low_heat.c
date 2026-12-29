@@ -89,9 +89,36 @@ static void test_few_starts(void)
     }
 #endif
 }
+#if SPRUNG
+/* The flat sensor, set to 230 C: the cook goes on at 100 C and the panel says so, in the unit it shows everything else in. */
+static void test_the_slow_sensors_limit_in_both_units(void)
+{
+    static const char *const SAYS[2] = {"SLOW SENSOR: MAX 100C", "SLOW SENSOR: MAX 212F"};
+    for (int f = 0; f < 2; f++) {
+        rig_new(1, 0.0f, 1.5f);
+        P.sensor = RP_FLAT;
+        P.flat_gap_mm = 0.0f;
+        P.stage_w = 1750.0f;
+        rig_power_up();
+        if (f) sm_get_context()->menu.prefs |= COOK_PREF_F;
+        rig_start(230.0f);
+        bool said = false, other = false;
+        for (int n = 0; n < 150000 && !said; n++) {
+            tick();
+            said = !strcmp(mock_sm_get_last_display_message(), SAYS[f]);
+            other = other || !strcmp(mock_sm_get_last_display_message(), SAYS[!f]);
+        }
+        TEST_ASSERT_TRUE(said && !other && heating_state());
+        TEST_ASSERT_EQUAL_FLOAT(100.0f, sm_get_context()->target_temperature);
+    }
+}
+#endif
 int main(void)
 {
     UnityBegin("test_low_heat.c");
     RUN_TEST(test_few_starts);
+#if SPRUNG
+    RUN_TEST(test_the_slow_sensors_limit_in_both_units);
+#endif
     return UnityEnd();
 }

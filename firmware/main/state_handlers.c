@@ -1047,7 +1047,7 @@ void state_heating_entry(void) {
 #endif
 
     /* Visual feedback */
-    display_show_message("HEATING");
+    if (!s_notice || (uint32_t)(get_time_ms() - s_notice_ms) >= NOTICE_MS) display_show_message("HEATING"); /* else what PREHEAT just said stays its 5 s */
     s_screen[0] = '\0';
     led_set_pattern(LED_STEADY_GREEN);
 
