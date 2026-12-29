@@ -12,6 +12,8 @@ typedef enum {
 power_arm_t power_arm_state(void);
 /* What to look at for this fault, when the read-backs show it: a plug, a fan, the mains. NULL: nothing better than its name. */
 const char *power_fault_cause(int fault_code);
+/* The 24 V has gone under a proven K2 (platform/power_watch.h), or NULL. It can show seconds after the stop. Words only. */
+const char *power_24v_word(void);
 /* What keeps the power stage from arming, for the display (at most 21 characters: its width). NULL: nothing known. */
 const char *power_arm_reason(void);
 /* The power service latched a trip: no output until the MCU resets. */

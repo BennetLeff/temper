@@ -609,8 +609,8 @@ bool check_safety_interlocks(void) {
  * entered: the power is already off, the platform keeps check 1 latched, and a fault that clears
  * to INIT meets it again on the next tick. A pending message (show_message_then_transition) is
  * cancelled so it cannot later move the machine out of FAULT. Check 1 and check 3 cannot both
- * hold (PERMIT_RB low vs high). A bias collapse that also trips BUS_FAULT (HOT5 UV, an open TCO
- * loop) drops PERMIT at once, so check 3 is never judged and the bus fault keeps its code. */
+ * hold (PERMIT_RB low vs high). A bias collapse that also trips BUS_FAULT at once drops
+ * PERMIT, so check 3 is never judged and the bus fault keeps its code. A thermostat's is slower: power_watch.h. */
 static bool check_bias_good(void) {
     bool stuck = false, lost = false;
     power_bias_step(&stuck, &lost);

@@ -58,6 +58,7 @@ typedef struct {
     bool real_latch; /* fake_power_up(): tripped at power-up and by every source, granted only by a reset */
     /* Power board BIAS_GOOD on J4.1, option P: bias_ok AND PERMIT, reaching VIH at GPIO35
      * bias_rise_us after RUN_EN rises (0.53 ms worst case, c50). */
+    bool no_drive; /* the gate supplies are down: the drivers stay off, whatever RUN_EN and the pads say */
     bool bias_fitted, bias_ok, bias_stuck_high, bias_read_fail, bias_read_since_rise;
     bool guard_fail;
     uint64_t cutoff, observed_until;
@@ -256,7 +257,7 @@ static float bus_at(uint64_t t)
     }
     return F.vbus_peak * fabsf(sinf(6.28318530718f * 60.0f * (float)t * 1e-6f));
 }
-static bool running(void) { return F.pads_live && F.gate; }
+static bool running(void) { return F.pads_live && F.gate && !F.no_drive; }
 static uint64_t half_index(void) { return F.now >= 1003000 ? (F.now - 1003000) / 8333 : 0; }
 static bool burst_on(void)
 {

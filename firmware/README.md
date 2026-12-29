@@ -162,9 +162,10 @@ state. Coverage of the H2 chain rows: 36.9 % (c50 §3, `fmea-s47-2026-10-15` §4
   `power_bias_start_refused()` reports check 2 from the binding's telemetry
   (`test/test_n21_binding.c` pins the order, the wait and the refusal). The
   PERMIT edge is timestamped by the binding's RUN_EN change when it has one.
-- Bus fault keeps priority: BUS_FAULT drops PERMIT in hardware, so a bias collapse
-  that also raises BUS_FAULT (HOT5 UV, an open TCO loop) latches
-  `FAULT_IGBT_SHORT`.
+- Bus fault keeps priority: BUS_FAULT drops PERMIT in hardware, so a bias collapse that also raises BUS_FAULT at once latches
+  `FAULT_IGBT_SHORT`. **A thermostat or F4 does not do that.** They cut the 24 V supply's mains; the 24 V sinks, U41 and U42 stop at
+  17 to 19 V, the coil current ends, and the binding's "CT_ZC stale" comes first: `FAULT_POWER_STAGE`. BUS_FAULT follows up to 3.6 s later.
+  The panel then says `24 V LOST: TOO HOT?` (`main/platform/power_watch.h`; four cases on the real binding in `test/test_power_watch.c`).
 - Not implemented: the c50 optional checks (d) (GPIO35 high 50–406 µs after RUN_EN
   rises = read-back bypassed) and (e) (high ~0.5 ms after a PERMIT fall = slow hold
   decay, warning only); both need sub-tick sampling.

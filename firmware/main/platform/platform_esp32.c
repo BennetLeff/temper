@@ -26,6 +26,7 @@
 #include "max31865.h"
 #include "platform_esp32.h"
 #include "platform_logic.h"
+#include "power_watch.h"
 #include "power_arm.h"
 #include "rtd_convert.h"
 #include "rtd_service.h"
@@ -114,15 +115,13 @@ bool power_bus_fault_tripped(void)
 {
 #if CONFIG_TEMPER_POWER_HW_BINDING
     n21_binding_t *b = n21_hw_binding();
-    if (b == NULL) return platform_power_bus_trip(false, false, false, false);
+    if (b == NULL) return power_watch_bus_tripped(NULL, false, false);
     n21_telemetry_t t;
     n21_telemetry(b, &t);
     bool bus_fault = gpio_get_level((gpio_num_t)CTRL_GPIO_BUS_FAULT_RB) == 1;
-    bus_fault = bus_fault && relay24_bus_fault_counts(t.k2);
-    bool permit = gpio_get_level((gpio_num_t)CTRL_GPIO_PERMIT_RB) == 1;
-    return platform_power_bus_trip(true, bus_fault, permit, t.pads_live && t.gate_on);
+    return power_watch_bus_tripped(&t, bus_fault, gpio_get_level((gpio_num_t)CTRL_GPIO_PERMIT_RB) == 1);
 #else
-    return platform_power_bus_trip(false, false, false, false);
+    return power_watch_bus_tripped(NULL, false, false);
 #endif
 }
 
@@ -246,10 +245,18 @@ bool power_stage_stuck(void)
     return t.fault == N21_FAULT_STUCK_ON;
 }
 
+static const char *s_24v_word;
 void power_relay_tick(void)
 {
-    n21_relay_tick(n21_hw_binding());
+    n21_binding_t *b = n21_hw_binding();
+    n21_relay_tick(b);
+    if (b == NULL) return;
+    static power_watch_24v_t w;
+    n21_telemetry_t t;
+    n21_telemetry(b, &t);
+    s_24v_word = power_watch_24v_step(&w, &t, gpio_get_level((gpio_num_t)CTRL_GPIO_BUS_FAULT_RB) == 1, get_time_ms());
 }
+const char *power_24v_word(void) { return s_24v_word; }
 
 power_arm_t power_arm_state(void)
 {
@@ -282,16 +289,13 @@ static void fault_seen(platform_fault_seen_t *s)
     thermal_box_fans_turning(&s->left_fan, &s->right_fan);
     s->v15 = board_v15();
     s->board = board_stop();
-    s->bus_fault = true; /* unknown: name no plug */
+    power_watch_seen(s, NULL, true);
 #if CONFIG_TEMPER_POWER_HW_BINDING
     n21_binding_t *b = n21_hw_binding();
     if (b == NULL) return;
     n21_telemetry_t t;
     n21_telemetry(b, &t);
-    s->bus_fault = gpio_get_level((gpio_num_t)CTRL_GPIO_BUS_FAULT_RB) == 1 && relay24_bus_fault_counts(t.k2);
-    s->binding_fault = t.fault != N21_FAULT_NONE;
-    s->k1_open = t.fault == N21_FAULT_K1_OPEN;
-    s->line = t.line_loss == N21_LINE_LOST ? PLATFORM_LINE_LOST : t.line_loss == N21_LINE_LOW ? PLATFORM_LINE_LOW : PLATFORM_LINE_OK;
+    power_watch_seen(s, &t, gpio_get_level((gpio_num_t)CTRL_GPIO_BUS_FAULT_RB) == 1);
 #endif
 }
 
@@ -341,15 +345,7 @@ const char *power_arm_reason(void)
     n21_telemetry(b, &t);
     if (t.fault != N21_FAULT_NONE) return n21_fault_name(t.fault);
     if (!b->ops.read_status(b->ops.ctx, &s)) return "INPUTS UNREADABLE";
-    if (t.k2 != RELAY24_ON) { /* the 24 V is off, or not proven yet: BUS_FAULT and the bus reading say nothing */
-        if (!s.rail_ok) return "3.3 V OUT OF RANGE";
-        if (s.trip_input) return trip_word();
-        if (!s.sup_run_ok) return "NO PAN SENSOR READING";
-        if (!t.zc_locked) return "NO MAINS AT THE BOARD";
-        if (t.k2_why == RELAY24_NO_24V) return "NO 24 V: J3 14 18 19";
-        if (t.k2_why == RELAY24_BOARD) return "POWER BOARD FAULT";
-        return b->wall_seen ? "SELF TEST" : "WAITING: WALL SENSOR";
-    }
+    if (t.k2 != RELAY24_ON) return power_watch_k2_word(&t, &s, b->wall_seen, s.trip_input ? trip_word() : NULL);
     if (s.bus_fault) return "MAINS OR POWER BOARD";
     if (!s.rail_ok) return "3.3 V OUT OF RANGE";
     if (s.trip_input) return trip_word();

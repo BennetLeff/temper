@@ -646,6 +646,9 @@ void mock_sm_set_arm_reason(const char *r) { mock_arm_reason = r; }
 const char *power_arm_reason(void) { return mock_arm_reason; }
 static const char *mock_cause;
 void mock_sm_set_fault_cause(const char *w) { mock_cause = w; }
+static const char *mock_24v;
+void mock_sm_set_24v_word(const char *w) { mock_24v = w; }
+const char *power_24v_word(void) { return mock_24v; }
 const char *power_fault_cause(int fault_code) { (void)fault_code; return mock_cause; }
 static bool mock_stage_tripped;
 void mock_sm_set_stage_tripped(bool t) { mock_stage_tripped = t; if (!t) mock_cause = NULL; /* mock_sm_reset */ }

@@ -1,6 +1,8 @@
 /* K2 (relay24.h) and K1 (n21_binding.h "Relay K1"), on the real binding. The model below stands for the power board: K2's contact,
  * the 24 V supply (1.5 s to come up, 0.1 to 4.5 s to fall), relay K1 on that 24 V, BUS_FAULT, which is up while the 24 V is under
- * 5.2 V, and the bus reading, which goes with it. Its times are data sheet figures and sums, nothing measured. */
+ * 5.2 V, and the bus reading, which goes with it. The high sides' gate supplies U41 and U42 go long before: they stop when the 24 V falls
+ * under 17 to 19 V and start again at 19 to 21 V (RECOM R24C2T25/R data sheet, under voltage lockout), and BIAS_GOOD goes with them.
+ * Its times are data sheet figures and sums, nothing measured. */
 #define main binding_tests_main
 #include "test_n21_binding.c"
 #undef main
@@ -19,7 +21,7 @@ static struct {
     double on_s, off_s, up_s; bool v24;
     /* K1. It pulls in at 20.4 V at worst and lets go anywhere from 10.6 V (half its 12 V, behind R152) down to 2.1 V (the sheet's least).
      * close_s: 15 ms by the sheet at rated voltage; twice that here. ramp_s: the supply's rise time at full load. */
-    double v, ramp_s, hold_s, drop_v, close_s, pulled_s; bool k1, was_fed;
+    double v, ramp_s, hold_s, drop_v, close_s, pulled_s, gates_v; bool k1, was_fed, gates;
     unsigned k1_open_heat, opened;
     bool k1_dead;                        /* K1 never closes: coil, contact, R152 */
     double wire_ohm, soft_ohm;           /* the house's wiring; R147 and F3, which K1 bridges. 0 and 0: the ideal line */
@@ -65,7 +67,8 @@ static void board_step(void)
     bool surge = K.v24 && K.up_s < K.surge_s;
     F.bus_fault = !K.v24 || K.other_fault || surge;
     F.vbus_force_mv = !K.v24 || K.blind ? 5 : surge ? 1500 : 0;
-    F.bias_ok = K.v24;
+    K.gates = K.v >= (K.gates ? K.gates_v : K.gates_v + 2);
+    F.bias_ok = K.gates; F.no_drive = !K.gates;
     if (!K.v24 && K.f3_blows) F.stuck_w = 0;
     hw_latch();
 }
@@ -110,7 +113,7 @@ static void board(void)
     memset(&K, 0, sizeof K);
     K.word = N21_STAGE_SOUND; K.readable = true;
     K.rise_s = 1.5; K.fall_s = 0.4; K.least_v = 80;
-    K.ramp_s = 0.03; K.hold_s = 0.01; K.drop_v = 10.6; K.close_s = 0.03;
+    K.ramp_s = 0.03; K.hold_s = 0.01; K.drop_v = 10.6; K.close_s = 0.03; K.gates_v = 18;
     fake_power_up();
     s59_pan(3.6);
     F.stuck_hard = true;

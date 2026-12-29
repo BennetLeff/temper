@@ -12,6 +12,7 @@ idf_component_register(
     SRCS 
         "main.c"
         "platform/ui_panel.c"
+        "platform/power_watch.c"
         "state_machine.c"
         "state_handlers.c"
         "thermal_io.c"

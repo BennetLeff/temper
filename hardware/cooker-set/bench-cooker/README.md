@@ -85,7 +85,7 @@ The meters and supplies cost more than the cooker if bought. Borrow or rent them
    - **Their leads are 24 AWG, too thin for the plugs' contacts (22 to 18 AWG).** K04 and K18 get spliced tails of 20 AWG (K20); K06 ends in the lever connectors.
    - **Keep the three pairs apart,** each tied by itself: two that touch with worn insulation could bridge a thermostat. **At assembly unplug each in turn, mains off in between: the 24 V must be gone each time.** With all three in and the mains off, each thermostat alone must read under 1 Ω at its plug.
    - **R153 is always hot,** 160 to 195 °C on its face by Vishay's curve. No wire, tie or sleeve within 10 mm of it.
-   - **The thermostats reset themselves.** The 24 V then returns, but losing it while armed is a fault that holds until the cooker is switched off and on, and heating needs START.
+   - **The thermostats reset themselves.** The 24 V then returns, but losing it while armed is a fault that holds until the cooker is switched off and on (`24 V LOST: TOO HOT?`), and heating needs START.
    - **The thermostats may switch 3.0 A resistive or 1.8 A inductive at 120 V** ([Cantherm's F20 sheet](https://www.cantherm.com/wp-content/uploads/2017/05/cantherm_f20e061.pdf)). Its 6.3 A is a short-circuit figure; an earlier version of this page took it for a surge rating. The supply alone would draw 20 A at switch-on. R153, a plain 82 ohm wirewound part on the board, holds it to 2.5 A at most, under the peak of the 1.8 A rating. **The sheet gives no figure for capacitor loads or how often: ask Cantherm.** F4 takes a 5 x 20 mm **315 mA slow ceramic fuse** (K08), which you fit: a shorted supply draws 1.4 A, 4.6 times its rating, and opens it within 5 s. 500 mA could take over a minute with 170 W in R153. Never fit a bigger one.
 
 ## Wiring rules
@@ -149,6 +149,7 @@ The 15 V adapter plugs in straight after the stop switch.
 | START, STOP or BACK IS HELD OR WET, KNOB IS PRESSED DOWN | that control has been down for 5 s. No START works until it was let go, 0.3 s at least: dry it, or free it |
 | STAGE NOT RELEASED | a new controller, or one whose memory was erased: BENCH-S57 B2a. On a cooker that has already cooked, measure Q2, Q3, Q5 and Q6 first: a recorded failure may have been lost |
 | NO 24 V: J3 14 18 19 | the three thermostats' plugs J3, J18, J19, then fuse F4, then the J14 to J16 cable, which carries relay K2's coil. Thermostats: let it cool |
+| 24 V LOST: TOO HOT? | the 24 V went away while it was heating. Shown up to 5 s after the stop (POWER STAGE until then). First the thermostats on J3, J18 and J19: heatsink, coil air, relay K1. Touch nothing, let it cool, and find out why it was hot: fans, openings. Then fuse F4, the plugs, the J14 to J16 cable. **A burnt power stage can look the same:** if nothing was hot and the plugs are in, measure Q2, Q3, Q5 and Q6 before the next START. It stays until the switch is turned off and on |
 | RELAY K2 STUCK CLOSED | the 24 V was there though K2 was told to be open. Switch off; K2 or its lead needs repair |
 | NO MAINS AT THE BOARD | fuse F1, J1, the lead |
 | WAITING: WALL SENSOR | the J14 to J16 cable, if it stays longer than a few seconds |

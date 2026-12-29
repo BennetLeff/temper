@@ -355,6 +355,38 @@ static void test_fault_names_the_plug(void)
     TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
 }
 
+/* A thermostat or F4 took the 24 V: that shows only when its voltage has sunk, up to 5 s after the stop. */
+static void test_the_24v_is_named_late(void)
+{
+    extern void mock_sm_set_24v_word(const char *w), mock_sm_set_fault_cause(const char *w), mock_sm_set_stage_tripped(bool t);
+    for (int k = 0; k < 4; k++) { /* named; too late; another cause is known; another fault */
+        power_up(1.0f, 1000.0f, 0.0f, 1000.0f);
+        one_press_start();
+        if (k == 2) mock_sm_set_fault_cause("MAINS DIPPED");
+        if (k == 3) mock_sm_set_coil_temperature(NAN); else mock_sm_set_stage_tripped(true);
+        ticks(k == 1 ? 610 : 450);
+        TEST_ASSERT_EQUAL_INT(k == 3 ? FAULT_OVER_TEMP : FAULT_POWER_STAGE, state_machine_get_fault());
+        TEST_ASSERT_EQUAL_STRING(k == 2 ? "MAINS DIPPED" : k == 3 ? "OVER TEMP" : "POWER STAGE", mock_sm_get_fault_line());
+        mock_sm_set_24v_word("24 V LOST: TOO HOT?");
+        ticks(2);
+        TEST_ASSERT_EQUAL_STRING(k == 0 ? "24 V LOST: TOO HOT?" : k == 1 ? "POWER STAGE" : k == 2 ? "MAINS DIPPED" : "OVER TEMP", mock_sm_get_fault_line());
+        mock_sm_set_24v_word(NULL); /* the thermostat closed again: the words stay */
+        bool plugs = false, stage = false, restart = false;
+        for (int n = 0; n < 650; n++) {
+            ticks(1);
+            plugs |= !strcmp(mock_sm_get_last_display_message(), "J3 14 18 19 OR F4");
+            stage |= !strcmp(mock_sm_get_last_display_message(), "OR A BURNT STAGE");
+            restart |= !strcmp(mock_sm_get_last_display_message(), "OFF 10 S, THEN ON");
+        }
+        TEST_ASSERT_TRUE(plugs == (k == 0) && stage == (k == 0) && restart == (k == 0 || k == 2));
+        press(BUTTON_BACK);
+        ticks(300);
+        if (k != 3) TEST_ASSERT_EQUAL_INT(STATE_FAULT, state_machine_get_state());
+        TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
+        mock_sm_set_stage_tripped(false);
+    }
+}
+
 /* Warm air over the board is said while cooking, now and then, and stops nothing by itself. */
 static void test_warm_air_is_said(void)
 {
@@ -955,6 +987,7 @@ int main(void)
     UnityBegin("test_bench_cooker.c, hot");
     RUN_TEST(test_a_line_pause_goes_unnoticed);
     RUN_TEST(test_fault_names_the_plug);
+    RUN_TEST(test_the_24v_is_named_late);
     RUN_TEST(test_warm_air_is_said);
     RUN_TEST(test_hot_limits);
     RUN_TEST(test_hot_oil_and_empty_pans);
@@ -968,6 +1001,7 @@ int main(void)
     UnityBegin("test_bench_cooker.c");
     RUN_TEST(test_a_line_pause_goes_unnoticed);
     RUN_TEST(test_fault_names_the_plug);
+    RUN_TEST(test_the_24v_is_named_late);
     RUN_TEST(test_warm_air_is_said);
     RUN_TEST(test_one_press_boils_water);
     RUN_TEST(test_dry_pan_stays_below_220);

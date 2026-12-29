@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fault injection for relays K1 and K2 (relay24.h, n21_binding.h "Relay K1"): each mutant takes away one wait or one order that
-keeps heat off the soft start's fuse F3 or K2 from opening under load, or one stop; test_relay24.c, test_board_r2.c, test_k1_open.c or
-test_power_adapter.c must catch it. Same
+keeps heat off the soft start's fuse F3 or K2 from opening under load, or one stop; test_relay24.c, test_board_r2.c, test_k1_open.c,
+test_power_watch.c or test_power_adapter.c must catch it. Same
 method as mutants_diag_cmd.py: a copy, one exact replacement (it must match once), compile, run. KILLED = the test failed.
 
     python3 firmware/test/mutants_k1_k2.py          # about 3 min, four at a time
@@ -22,6 +22,7 @@ CFLAGS = ["-std=c99", "-UNDEBUG", "-O1"]
 P = "components/power/"
 BIND = P + "n21_binding.c"
 K2 = P + "relay24.c"
+WATCH = "main/platform/power_watch.c"
 BINDH = P + "include/n21_binding.h"
 POWER = [P + f + ".c" for f in ("wall_current", "n21_signal", "n21_binding", "power_service", "fullbridge_adapter", "burst_scheduler",
                                 "input_limits", "blower_aux", "line_zc", "tank_freq", "off_check", "relay24")]
@@ -34,6 +35,8 @@ SUITES = {
     "board": ("test/test_board_r2.c", POWER, INC, ["-lm", "-DCONFIG_TEMPER_BENCH_COOKER=1"]),
     "k1open": ("test/test_k1_open.c", POWER, INC, ["-lm", "-O2", "-DCONFIG_TEMPER_BENCH_COOKER=1"]),
     "adapter": ("test/test_power_adapter.c", ADAPTER, INC, ["-lm"]),
+    "watch": ("test/test_power_watch.c", ["main/platform/power_watch.c", "components/platform/platform_logic.c"] + POWER,
+              INC + ["main/platform", "components/platform/include"], ["-lm", "-std=gnu99", "-DCONFIG_TEMPER_BENCH_COOKER=1"]),
     "pause": ("test/test_board_r2.c", POWER, INC, ["-lm", "-DCONFIG_TEMPER_BENCH_COOKER=1", "-DCONFIG_TEMPER_LINE_PAUSE=1"]),
 }
 READY = "return b->k2.state == RELAY24_ON && now - b->k1_from_us >= K1_AFTER_BUS_FAULT_US && now >= b->k1_line_us;"
@@ -58,6 +61,17 @@ MUTANTS = [
     ("bench_needs_mains", "board", BIND, ".mains = b->zc.locked || bench,", ".mains = b->zc.locked,"),
     ("bench_needs_quiet_halves", "board", BIND, "(b->quiet_n >= OFF_FAULT_HALVES || no_line)", "b->quiet_n >= OFF_FAULT_HALVES"),
     ("cook_without_mains", "board", BIND, "bench = b->mode != N21_MODE_COMMISSIONED", "bench = true"),
+    # the read-backs' meaning (power_watch.c)
+    ("watch_bus_fault_counts_with_k2_open", "watch", WATCH, "return pin && relay24_bus_fault_counts(t->k2);", "(void)t; return pin;"),
+    ("watch_bus_fault_ignored", "watch", WATCH, "bus_fault_real(t, bus_fault_pin), permit_pin,", "false, permit_pin,"),
+    ("watch_permit_ignored", "watch", WATCH, "permit_pin, t->pads_live && t->gate_on)", "true, t->pads_live && t->gate_on)"),
+    ("watch_no_telemetry_is_fine", "watch", WATCH, "platform_power_bus_trip(false, false, false, false)", "false"),
+    ("watch_24v_without_bus_fault", "watch", WATCH, "t->k2 == RELAY24_ON && bus_fault_pin &&", "t->k2 == RELAY24_ON &&"),
+    ("watch_24v_with_a_bus_reading", "watch", WATCH, "isfinite(t->vbus_mv) && t->vbus_mv < N21_VBUS_INVALID_MV", "isfinite(t->vbus_mv)"),
+    ("watch_24v_without_any_reading", "watch", WATCH, "isfinite(t->vbus_mv) && t->vbus_mv < N21_VBUS_INVALID_MV", "!(t->vbus_mv >= N21_VBUS_INVALID_MV)"),
+    ("watch_24v_when_the_mains_went", "watch", WATCH, "return w->mains ? POWER_WATCH_24V_LOST : POWER_WATCH_NO_MAINS;", "return POWER_WATCH_24V_LOST;"),
+    ("watch_24v_at_once", "watch", WATCH, "    if ((uint32_t)(now_ms - w->since_ms) < POWER_WATCH_HOLD_MS) return NULL;\n", ""),
+    ("watch_k2_words_swapped", "watch", WATCH, "if (t->k2_why == RELAY24_NO_24V) return", "if (t->k2_why == RELAY24_BOARD) return"),
     # planted by the independent review of 2026-12-29; nothing noticed these before
     ("unreadable_inputs_keep_k1_wait", "board", BIND, ".sup_run_ok = false, .permit_rb = false};\n        b->k1_from_us = now_us(b);", ".sup_run_ok = false, .permit_rb = false};"),
     ("k1_wait_20_ms", "board", BINDH, "K1_AFTER_BUS_FAULT_US 200000u", "K1_AFTER_BUS_FAULT_US 20000u"),

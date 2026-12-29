@@ -1164,6 +1164,15 @@ static void accept_fault_reset(void) {
 #define CAUSE_MS 300u
 static const char *s_cause;
 
+/* The 24 V supply's loss (a thermostat, F4) shows only when its voltage has sunk: up to 4.5 s after the stop, and 0.2 s to be sure. */
+#define CAUSE_24V_MS 6000u
+static bool s_cause_24v;
+static bool takes_24v_word(fault_code_t f) { return f == FAULT_POWER_STAGE || f == FAULT_IGBT_SHORT || f == FAULT_BIAS_GOOD_LOST; }
+static const char *look_24v(uint32_t ms) { /* all that it can be, 2 s each */
+    static const char *const LOOK[] = {"J3 14 18 19 OR F4", "OR A BURNT STAGE", "OFF 10 S, THEN ON"};
+    return LOOK[ms / 2000u % 3u];
+}
+
 static const char *fault_name(void) {
     const fault_code_t f = sm_get_context()->fault_code;
     if (s_cause != NULL) return s_cause;
@@ -1184,6 +1193,7 @@ void state_handlers_unplug(void) {
 void state_fault_entry(void) {
     s_reset_armed = false;
     s_cause = power_fault_cause(sm_get_context()->fault_code);
+    s_cause_24v = false;
     /* EMERGENCY SHUTDOWN */
     power_set_level(0);
     pwm_disable_all();
@@ -1213,8 +1223,14 @@ void state_fault_update(void) {
     /* Display fault info */
     if (s_cause == NULL && sm_get_context()->state_duration <= CAUSE_MS &&
         (s_cause = power_fault_cause(sm_get_context()->fault_code)) != NULL) display_show_fault_name(s_cause);
+    if (s_cause == NULL && takes_24v_word(sm_get_context()->fault_code) && sm_get_context()->state_duration <= CAUSE_24V_MS &&
+        (s_cause = power_24v_word()) != NULL) {
+        s_cause_24v = true;
+        display_show_fault_name(s_cause);
+    }
     const char *why = sm_get_context()->fault_code == FAULT_SELF_TEST_FAILED ? power_arm_reason() : NULL;
     if (sm_get_context()->fault_code == FAULT_POWER_STAGE && s_cause != NULL) why = "OFF 10 S, THEN ON"; /* it was the mains, or relay K1 */
+    if (s_cause_24v) why = look_24v(sm_get_context()->state_duration);
     if (sm_get_context()->fault_code == FAULT_SELF_TEST_FAILED && (why == NULL || !strcmp(why, "SELF TEST"))) why = self_test_failure();
     display_show_message(why ? why : fault_name());
 
