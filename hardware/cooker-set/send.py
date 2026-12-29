@@ -90,7 +90,7 @@ Four separate orders. For each: upload the gerbers, then the BOM and the CPL. Se
 - **The clamp pads** (`5-clamp-pads-*.zip`) are two tiny bare boards, 0.8 and 1.6 mm thick, no copper: add them to any order.
 - Turn on "confirm parts placement". Check the preview for each board against its list before paying.
 - Remove the maker's order number from the boards, or have it printed where they like: both are fine.
-""", "", ("P01", "P02", "P09", "P05", "P06"))
+""", "", ("P01", "P05", "P06"))
 
 # ------------------------------------------------ prints
 prints = sorted(f[:-4] for f in os.listdir(os.path.join(HERE, E, "print")) if f.endswith(".stl"))

@@ -35,4 +35,4 @@ Four separate orders. For each: upload the gerbers, then the BOM and the CPL. Se
 - Turn on "confirm parts placement". Check the preview for each board against its list before paying.
 - Remove the maker's order number from the boards, or have it printed where they like: both are fine.
 
-Our own guess before any quote: $1151 to 1692, and no price yet for P05, P06 (`../../bench-cooker/parts.csv`: P01, P02, P09, P05, P06).
+Our own guess before any quote: $1905 to 2445 (`../../bench-cooker/parts.csv`: P01, P05, P06).

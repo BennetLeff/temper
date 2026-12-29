@@ -60,7 +60,7 @@ Updated 2026-12-23. "Blocks" says what cannot happen until the item is closed. N
 |---|---|---|
 | T1 | Stock read 2026-12-29 for two s59 boards. **Short or none:** L1 (0), the four transistors Q2, Q3, Q5, Q6 (2 of 8), C5 and C6 (0 of 4), J2/J5 (0 of 4), J6/J17 (0 of 4), U41/U42 (0 of 4), R153 (5 for 2), T2 (0 of 2), D3/D17 and the fourteen capacitors C201 to C217 (no public number). With the parts in T15 these are bought in through JLCPCB. **Thin:** C2181873 (C0603C102J5GACTU), 54 for 38. Every other line has more; the list is `power-s59/ORDER.md`. The controller and panel were not reread | Any order |
 | T2 | Get quotes for the controller, the panel and the knob tab. None is on record here | The total |
-| T3 | Quote s59 (290 x 226.5 mm, 975 filled vias). The old quote ($590.09 plus about $411 to $562 of parts JLC did not price) was for s57 | The total |
+| T3 | Quote s59 (290 x 226.5 mm, 975 filled vias). The old quote ($590.09 plus about $411 to $562 of parts JLC did not price) was for s57. Our estimate now, five made and two assembled of all four boards: **$1,905 to 2,445** before shipping, duty and inspection; the power board alone $1,235 to 1,560 | The total |
 | T4 | **To be replaced by the owner's knob (`README.md`, 2026-12-28).** Until then: **Chosen on paper:** printed knob 50 mm across, 10 x 5 mm magnet 5.0 mm above the sensor, held on a low ring by its weight and seat (`enclosure/box.py`). Check on the real tab that lifting it is noticed | First heating |
 | T5 | Transistor spacing (S34): written acceptance that the metal gap is at least 3.20 mm, or a fixture | Power board order |
 | T6 | Drain-copper and fuse (S33): bench uses the 20 A CCMR020. Whether it opens before the copper is hurt is unproven | Product, not bench |

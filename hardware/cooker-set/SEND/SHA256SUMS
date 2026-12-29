@@ -1,4 +1,4 @@
-b293bf0104bb3c28ddbb5d25a902343e39f956dcc364b2cdecd68f72fe6843a4  README.md
+baf9808d6535a84b16a5526d29cb8b8415b76656f2feee6d8ef1a6e20fab2306  README.md
 04fda4c64d934db547adcc671597d43080b66ff3c2edeb274d00c99df445887a  1-boards-jlcpcb/1-power-SETTINGS.md
 1ebba3931fe10fd0eef11210decafd5f95b23f771c8a8d69b6c1e1490d5e8be1  1-boards-jlcpcb/1-power-bom.csv
 d17e6a3aa0ae5b00331249020a528fb1989f83d0e37e5bd83e394a14aa63a3ca  1-boards-jlcpcb/1-power-cpl.csv
@@ -15,7 +15,7 @@ e0750be2e3938382d21374413663f2b6a553463c13dcce0e65511bcc14d39a82  1-boards-jlcpc
 a992b85ef288cb02e23d7f12b97011d5bbfcec71e27564b6611187760c055609  1-boards-jlcpcb/4-knob-tab-gerbers.zip
 66d5801ead1cc6376b639527d6aee464968f3c4111135b32d06ac4f66736f562  1-boards-jlcpcb/5-clamp-pads-0.8mm.zip
 257e869ee8647678b50270bd5e7136a73f1c468353a538a7690b589df0f65a41  1-boards-jlcpcb/5-clamp-pads-1.6mm.zip
-74bc435a7da9ce1c737292fb88518cfc339bcd5d08d340be4be293239db5c143  1-boards-jlcpcb/ORDER.md
+25b78e4e993a6a8177af2a126a7a71b8d90f07c1f70890bbb3f17954ec5bb115  1-boards-jlcpcb/ORDER.md
 7236169dadda2680abe487c58c28a5d45b097926e4a82040b80a210ae9b28f3f  2-printed-parts-mjf/ORDER.md
 fe4bbf47eb31b97dec2ecc71b57eafdf360b24a9ecb58c79e22ee374bc43d88a  2-printed-parts-mjf/printed-parts.zip
 615a1dbef34ab93c6ea4531b959f9193b0c80a5c06f8577c750655f94d37b9f5  3-laminate-g10-g11/ORDER.md
