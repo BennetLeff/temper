@@ -1122,7 +1122,7 @@ add_executable(test_bench_cooker_hot_only ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURC
     ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
     state_machine_stubs.c test_bench_cooker.c)
 target_compile_definitions(test_bench_cooker_hot_only PRIVATE TEMPER_PAN_CONTROL_C1=1 CONFIG_TEMPER_BENCH_COOKER=1
-    CONFIG_TEMPER_BENCH_COIL_MAX_C=105 CONFIG_TEMPER_BENCH_SPRUNG_MAX_C=250 TEMPER_TEST_SENSOR_PROVEN=1)
+    CONFIG_TEMPER_BENCH_COIL_MAX_C=105 CONFIG_TEMPER_BENCH_SPRUNG_MAX_C=250 COOK_SPRUNG_TOP_C=250.0f TEMPER_TEST_SENSOR_PROVEN=1)
 target_compile_options(test_bench_cooker_hot_only PRIVATE -ffp-contract=off)
 target_include_directories(test_bench_cooker_hot_only PRIVATE ${INCLUDE_DIRS}
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/include)
@@ -1138,7 +1138,7 @@ add_executable(test_sprung_cooker_only ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES}
     ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
     state_machine_stubs.c test_sprung_cooker.c)
 target_compile_definitions(test_sprung_cooker_only PRIVATE TEMPER_PAN_CONTROL_C1=1 CONFIG_TEMPER_BENCH_COOKER=1
-    CONFIG_TEMPER_BENCH_COIL_MAX_C=105 CONFIG_TEMPER_BENCH_SPRUNG_MAX_C=250)
+    CONFIG_TEMPER_BENCH_COIL_MAX_C=105 CONFIG_TEMPER_BENCH_SPRUNG_MAX_C=250 COOK_SPRUNG_TOP_C=250.0f)
 target_compile_options(test_sprung_cooker_only PRIVATE -O2 -ffp-contract=off)
 target_include_directories(test_sprung_cooker_only PRIVATE ${INCLUDE_DIRS}
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/include)
@@ -1157,7 +1157,7 @@ add_executable(test_sprung_quiet_only ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} 
     ../components/power/off_check.c ../components/power/wall_current.c
     state_machine_stubs.c test_sprung_quiet.c)
 target_compile_definitions(test_sprung_quiet_only PRIVATE TEMPER_PAN_CONTROL_C1=1 CONFIG_TEMPER_BENCH_COOKER=1
-    CONFIG_TEMPER_BENCH_COIL_MAX_C=105 CONFIG_TEMPER_BENCH_SPRUNG_MAX_C=250)
+    CONFIG_TEMPER_BENCH_COIL_MAX_C=105 CONFIG_TEMPER_BENCH_SPRUNG_MAX_C=250 COOK_SPRUNG_TOP_C=250.0f)
 target_compile_options(test_sprung_quiet_only PRIVATE -O2 -ffp-contract=off)
 target_include_directories(test_sprung_quiet_only PRIVATE ${INCLUDE_DIRS}
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/include ${CMAKE_CURRENT_SOURCE_DIR}/../components/power/include)
@@ -1166,6 +1166,19 @@ add_dependencies(test_sprung_quiet_only gen_config gen_fault_list gen_transition
 foreach(g quiet stuck)
     add_test(NAME sprung_${g}_tests COMMAND test_sprung_quiet_only ${g})
 endforeach()
+
+# The same with the top setting that would ship (COOK_SPRUNG_TOP_C; the others are built with the aim, 250).
+get_target_property(says_src test_sprung_quiet_only SOURCES)
+list(REMOVE_ITEM says_src test_sprung_quiet.c)
+get_target_property(says_inc test_sprung_quiet_only INCLUDE_DIRECTORIES)
+add_executable(test_sprung_says ${says_src} test_sprung_says.c)
+target_compile_definitions(test_sprung_says PRIVATE TEMPER_PAN_CONTROL_C1=1 CONFIG_TEMPER_BENCH_COOKER=1
+    CONFIG_TEMPER_BENCH_COIL_MAX_C=105 CONFIG_TEMPER_BENCH_SPRUNG_MAX_C=250)
+target_compile_options(test_sprung_says PRIVATE -O2 -ffp-contract=off)
+target_include_directories(test_sprung_says PRIVATE ${says_inc})
+target_link_libraries(test_sprung_says m)
+add_dependencies(test_sprung_says gen_config gen_fault_list gen_transition_table)
+add_test(NAME sprung_says_tests COMMAND test_sprung_says)
 
 # The runaway supervisor's rule in a whole cook, with that range compiled off and on.
 foreach(v "off;0" "on;250")
@@ -1179,7 +1192,7 @@ foreach(v "off;0" "on;250")
         ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
         state_machine_stubs.c test_runaway_rule.c)
     target_compile_definitions(${t} PRIVATE TEMPER_PAN_CONTROL_C1=1 CONFIG_TEMPER_BENCH_COOKER=1
-        CONFIG_TEMPER_BENCH_COIL_MAX_C=105 CONFIG_TEMPER_BENCH_SPRUNG_MAX_C=${sprung})
+        CONFIG_TEMPER_BENCH_COIL_MAX_C=105 CONFIG_TEMPER_BENCH_SPRUNG_MAX_C=${sprung} COOK_SPRUNG_TOP_C=250.0f)
     target_compile_options(${t} PRIVATE -O2 -ffp-contract=off)
     target_include_directories(${t} PRIVATE ${INCLUDE_DIRS} ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/include)
     target_link_libraries(${t} m)
@@ -1201,7 +1214,7 @@ foreach(v "off;0;0" "on;1;0" "on_sprung;1;250")
         state_machine_stubs.c test_preheat_progress.c)
     target_compile_definitions(${t} PRIVATE TEMPER_PAN_CONTROL_C1=1 CONFIG_TEMPER_BENCH_COOKER=1
         CONFIG_TEMPER_BENCH_COIL_MAX_C=105 CONFIG_TEMPER_BENCH_PREHEAT_BY_PROGRESS=${on}
-        CONFIG_TEMPER_BENCH_SPRUNG_MAX_C=${sprung})
+        CONFIG_TEMPER_BENCH_SPRUNG_MAX_C=${sprung} COOK_SPRUNG_TOP_C=250.0f)
     target_compile_options(${t} PRIVATE -O2 -ffp-contract=off)
     target_include_directories(${t} PRIVATE ${INCLUDE_DIRS} ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/include)
     target_link_libraries(${t} m)

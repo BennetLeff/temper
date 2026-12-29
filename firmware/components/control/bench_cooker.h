@@ -30,7 +30,11 @@
                                             * drawn (4.9 mW/K, sensor-c1/study/thermal-axisym.json, G_hot and G_cold; 59 of contact): 0.004 to 0.02 by its contact. S1, which
                                             * replaces C1: 0.0056 (1.3 K at 250 C, pan-sensor/README.md). Put in what the bench measures. With 0 the pan's middle stood
                                             * 0.2 to 4.7 K over the setting at 230 C. Not from the bead: then a frozen reading and the bead held the pan between them, unseen */
-#define COOK_MAX_TARGET_C        ((float)CONFIG_TEMPER_BENCH_SPRUNG_MAX_C)
+#ifndef COOK_SPRUNG_TOP_C
+#define COOK_SPRUNG_TOP_C        240.0f    /* the hottest setting for now, whatever the line above allows: over it the pan's middle passes 280 C in some fades of the contact, and
+                                            * the cap takes the power first (model). 250 is the aim; the owner decides. The tests of the range itself are built with 250 */
+#endif
+#define COOK_MAX_TARGET_C        (CONFIG_TEMPER_BENCH_SPRUNG_MAX_C < COOK_SPRUNG_TOP_C ? (float)CONFIG_TEMPER_BENCH_SPRUNG_MAX_C : COOK_SPRUNG_TOP_C)
 #define COOK_PAN_CAP_C           (CONFIG_TEMPER_BENCH_SPRUNG_MAX_C + 30 > 250 ? 250.0f : (float)(CONFIG_TEMPER_BENCH_SPRUNG_MAX_C + 30))
 #else
 #define COOK_MAX_TARGET_C        COOK_FLAT_TARGET_C /* the sensor reads low: 100 C there still boils water, and holds a dry pan */
