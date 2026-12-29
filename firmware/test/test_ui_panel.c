@@ -161,6 +161,27 @@ static void test_food(void)
         if (s != (int)RTD_FOOD_OK) assert(!ui_panel_food((rtd_food_state_t)s, 61.5f, 1000u, 1001u, &t) && isnan(t));
 }
 
+/* A touch is a press or a step, whatever it does; holding is not one more. It ends the beep at the timer's end. */
+static void test_touches(void)
+{
+    static const uint8_t BIT[3] = {UI_BIT_BTN_START, UI_BIT_BTN_STOP, UI_BIT_BTN_BACK};
+    fresh();
+    pass(500, 0);
+    uint32_t n = p.touches;
+    for (unsigned k = 0; k < 4u; k++) {
+        ui_panel_enable(&p, BUTTON_START, false);
+        if (k < 3u) raw = (uint8_t)(raw & ~BIT[k]); else pushed = true;
+        pass(1000, 0);
+        raw = 0xFFu; pushed = false;
+        pass(300, 0);
+        assert(p.touches == ++n);
+    }
+    pass(1, -1);
+    assert(p.touches == n + 1u);
+    pass(1000, 0);
+    assert(p.touches == n + 1u);
+}
+
 int main(void)
 {
     now = 7;
@@ -170,6 +191,7 @@ int main(void)
     test_disabled_and_steps();
     test_words();
     test_food();
+    test_touches();
     now = UINT32_MAX - 3000u; /* the clock turns over in the middle of it */
     test_words();
     test_each_button();

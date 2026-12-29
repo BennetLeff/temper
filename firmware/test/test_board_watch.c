@@ -72,6 +72,15 @@ static void test_readings(void)
     tests++;
 }
 
+/* The rim bead for HOT GLASS, from U15: also under the 92 C where the processor's own input ends. */
+static void test_rim_for_the_glass(void)
+{
+    for (int c = 25; c <= 250; c += 25) assert(fabsf(board_rim_read((float)(4096.0 * gt2(c) / (gt2(c) + 1e3))) - (float)c) < 0.5f);
+    assert(fabsf(board_rim_read(code(gt2(42), 1e3) + 4.0f) - 42) < 1.6f); /* U15 four codes out */
+    assert(isnan(board_rim_read(4095)) && isnan(board_rim_read(NAN)) && board_rim_read(1) > 300);
+    tests++;
+}
+
 /* The heatsink and coil at 0 C: the processor calls the coil cold or open, U15 reads it. An open lead stays open. */
 static void test_cold_kitchen(void)
 {
@@ -284,6 +293,7 @@ int main(void)
 {
     test_before_the_first_round();
     test_readings();
+    test_rim_for_the_glass();
     test_cold_kitchen();
     test_readings_must_agree();
     test_v15();

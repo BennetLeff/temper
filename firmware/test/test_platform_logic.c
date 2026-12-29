@@ -490,9 +490,9 @@ static void test_fault_log_rejects_corrupt_blob(void)
 static void test_display_text(void)
 {
     char b[16];
-    platform_fmt_temperature(b, sizeof b, 104.6f);
+    platform_fmt_temperature(b, sizeof b, 104.6f, false);
     assert(strcmp(b, "105 C") == 0);
-    platform_fmt_temperature(b, sizeof b, NAN);
+    platform_fmt_temperature(b, sizeof b, NAN, false);
     assert(strcmp(b, "--- C") == 0);
     platform_fmt_countdown(b, sizeof b, 125);
     assert(strcmp(b, "2:05") == 0);

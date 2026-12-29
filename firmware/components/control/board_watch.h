@@ -78,6 +78,8 @@ board_bead_t board_bead_read(bool coil, bool fresh, uint16_t code);
 /** The bead's reading for everything else: the processor's, or U15's where the bead is colder than the processor can read. Differ: NaN.
  * state and temp_c are the processor's own (ntc_channel_temp_c); *cold_or_open as before. True with a temperature. */
 bool board_bead_merge(const board_bead_t *u15, ntc_status_t state, float temp_c, float *out_c, bool *cold_or_open);
+/** The rim bead by U15, also where the processor cannot read it (under about 92 C). mean: of 16 codes. NaN: open, or colder than about 18 C. */
+float board_rim_read(float mean);
 /** Why the box must not heat now, for the panel, or NULL. (The 15 V is told apart: it ends as a fan's stop does.) */
 const char *board_watch_stop(const board_watch_out_t *o);
 /** The 15 V adapter in words, or NULL. The board's own input lets up to about 18 V through. */

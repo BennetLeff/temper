@@ -28,6 +28,16 @@ board_bead_t board_bead_read(bool coil, bool fresh, uint16_t code)
     return b;
 }
 
+float board_rim_read(float mean)
+{
+    static const ntc_channel_t RIM = {.r25_ohm = 100000.0f, .adc_gain = 1.0f, .v_ref_mv = CODES, .t_open_c = -60.0f, .t_short_c = 400.0f,
+                                      .r_pullup_ohm = 1000.0f, .beta_k = 4267.0f, .table = &NTC_TABLE_SEMITEC_104GT2, .v_meas_max_mv = RIM_MISSING_CODE};
+    float t;
+    if (!isfinite(mean)) return NAN;
+    const ntc_status_t st = ntc_channel_temp_c(&RIM, mean, &t);
+    return st == NTC_OK ? t : st == NTC_SHORT ? 400.0f : NAN; /* a short counts as hot */
+}
+
 static bool held(float *s, bool on, float dt, float limit)
 {
     *s = on ? fminf(*s + dt, limit) : 0.0f;

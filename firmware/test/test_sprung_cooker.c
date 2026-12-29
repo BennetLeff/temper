@@ -521,6 +521,7 @@ static void test_the_message_is_about_contact(void)
         stuck += state_machine_get_fault() == FAULT_ADC_STUCK;
         if (state_machine_get_fault() != FAULT_PAN_CONTACT) continue;
         touch++;
+        for (int w = 0; w < 5 && says("HOT GLASS"); w++) run_s(0.5f); /* the two take turns, 2 s each */
         TEST_ASSERT_TRUE(says("PAN MUST TOUCH SENSOR"));
     }
     printf("contact fades to a tenth at 230 C: %d cooks, stopped with \"touch\" %d, with \"ADC STUCK\" %d, still on %d\n", n, touch, stuck, on);

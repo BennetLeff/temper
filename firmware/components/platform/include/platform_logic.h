@@ -177,7 +177,7 @@ const platform_fault_rec_t *platform_fault_log_get(const platform_fault_log_t *l
 
 /* ---------------------------------------------------------------- display text */
 /* "123 C"; "--- C" for a non-finite value. Always NUL-terminated. */
-void platform_fmt_temperature(char *out, size_t n, float temp_c);
+void platform_fmt_temperature(char *out, size_t n, float temp_c, bool fahrenheit);
 /* "m:ss" (minutes unbounded). */
 void platform_fmt_countdown(char *out, size_t n, uint16_t seconds);
 

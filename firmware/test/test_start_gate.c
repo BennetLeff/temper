@@ -34,7 +34,12 @@ static void tap(uint8_t bit) { DOWN(bit); run(0.1); UP(bit); run(0.4); }
 static bool heats(void) { const system_state_t s = state_machine_get_state(); return s == STATE_PAN_DET || s == STATE_PREHEAT || s == STATE_HEATING || mock_sm_get_power_level() > 0u; }
 static bool never_heats(double s) { for (int n = (int)(s * 100); n > 0; n--) { t10(); if (heats()) return false; } return true; }
 static bool until(system_state_t s, double sec) { for (int n = (int)(sec * 100); n > 0; n--) { if (state_machine_get_state() == s) return true; t10(); } return false; }
-static bool says(const char *w) { return !strcmp(mock_sm_get_last_display_message(), w); }
+static bool says(const char *w) /* over hot glass the words take turns with that */
+{
+    for (int n = 0; n < 210 && !strcmp(mock_sm_get_last_display_message(), "HOT GLASS"); n++) t10();
+    const char *is = mock_sm_get_last_display_message();
+    return !strcmp(is, w) || (!strcmp(w, "READY") && !strcmp(is, "READY - HOT GLASS"));
+}
 
 static void on(void)
 {

@@ -168,9 +168,16 @@ void mock_soak_nvs_erase(void);
 
 static bool s_alarm; /* the continuous one; a beep never ends it (platform_logic.c) */
 bool mock_sm_get_alarm(void) { return s_alarm; }
+uint32_t s_prefs;
+float mock_glass_rim_c = 20.0f;
+float read_glass_rim(void) { return mock_glass_rim_c; }
+bool mock_sm_fahrenheit;
+void display_set_fahrenheit(bool on) { mock_sm_fahrenheit = on; }
 uint64_t s_cut_word; /* the cook a fault cut off: gone with mock_sm_reset, kept over state_machine_init */
 void mock_sm_reset(void) {
     s_cut_word = 0u;
+    s_prefs = 0u;
+    mock_glass_rim_c = 20.0f;
     extern void mock_sm_set_arm(int state, bool grants);
     mock_sm_set_arm(POWER_ARM_READY, false);
     extern void mock_sm_set_stage_tripped(bool t);
@@ -813,11 +820,13 @@ void mock_sm_set_food_probe(bool ok, float t_c) { s_food_ok = ok; s_food_c = t_c
 static uint32_t s_memory[COOK_MEMORY_SLOTS + 1];
 static bool memory_load(unsigned slot, uint32_t *w) { *w = s_memory[slot]; return *w != 0u; }
 static bool memory_save(unsigned slot, uint32_t w) { s_memory[slot] = w; return true; }
+static uint32_t prefs_load(void) { return s_prefs; }
+static void prefs_save(uint32_t w) { s_prefs = w; mock_sm_flash_writes++; }
 static uint64_t cut_load(void) { return s_cut_word; }
 static void cut_save(uint64_t w) { s_cut_word = w; mock_sm_flash_writes++; }
 const cook_memory_t *cook_memory_store(void)
 {
-    static const cook_memory_t m = {memory_load, memory_save, cut_load, cut_save};
+    static const cook_memory_t m = {memory_load, memory_save, cut_load, cut_save, prefs_load, prefs_save};
     return &m;
 }
 static const char *s_food_fault;

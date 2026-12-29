@@ -149,6 +149,7 @@ extern bool is_fan_running(void), thermal_blower_start_permitted(void);
 extern const char *thermal_blower_refusal(void), *board_stop(void), *board_v15(void);
 extern float read_heatsink_temperature_status(bool *), read_coil_temperature_status(bool *);
 extern void thermal_board_watch_snapshot(board_watch_out_t *);
+extern float read_glass_rim(void);
 extern bool power_bus_fault_tripped(void);
 extern bool ctrl_board_set_en_24v(bool on);
 
@@ -177,6 +178,7 @@ static void story(void)
         assert(near(sink, 48, 0.5) && near(coil, 71, 0.5) && near(w.air_c, 37, 0.5) && near(w.v15_v, 15, 0.05));
         assert(is_fan_running() && thermal_blower_start_permitted() && !board_stop() && !board_v15() && !power_fault_cause(FAULT_FAN_FAILURE));
         assert(near(B.left, B.right, 1) && B.left > 0.3 * 10500);
+        assert(near(read_glass_rim(), 165, 2)); /* code 2000 on 1 k: 954 ohm; Semitec: 1064 at 160, 841 at 170 */
         B.left_stuck = true; next(0); return;
     case 1: case 3: /* a fan stops: the first one left, then right */
         assert(secs() < 4 || !thermal_blower_start_permitted()); /* no START long before a cook would end */
@@ -221,7 +223,7 @@ static void story(void)
         assert(B.left > 10000 && B.right > 10000);
         B.sink = 48; B.no_u15 = true; next(3); return;
     case 12:
-        assert(!thermal_blower_start_permitted() && word(thermal_blower_refusal(), "15 V ADAPTER J13"));
+        assert(!thermal_blower_start_permitted() && word(thermal_blower_refusal(), "15 V ADAPTER J13") && isnan(read_glass_rim()));
         B.no_u15 = false; B.alarm = true; next(3); return;
     case 13:
         B.alarm = false; B.chip_gone = true; next(0); return;  /* the fan chip stops answering: the right fan has no reading any more */

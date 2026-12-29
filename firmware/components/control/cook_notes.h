@@ -27,5 +27,34 @@ bool arrival_step(arrival_t *a, float target_c, float near_c, float reading_c); 
  * before it has seen the mains go. */
 uint64_t cook_cut_pack(const cook_settings_t *s, uint32_t left_ms);
 bool cook_cut_unpack(uint64_t w, cook_settings_t *s, uint32_t *left_ms);
-void cook_cut_text(const cook_settings_t *s, uint32_t left_ms, char *out, size_t n); /* 21 characters at most */
+void cook_cut_text(const cook_settings_t *s, uint32_t left_ms, bool fahrenheit, char *out, size_t n); /* 21 characters at most */
+
+/* Is the glass hot? Words only: it neither holds a START back nor allows one. Hot from the first heat on, until the pan sensor and the rim bead
+ * have both read under GLASS_COOL_C for GLASS_HOLD_MS. The sensor reads low through the glass, down to 0.66 of the rise (pan_dry_guard.h), and
+ * up to 3 min late: 42 as read is 50 at the glass in a 25 C kitchen. The hold is longer than the lateness.
+ * A sensor that reads nothing: hot until GLASS_BLIND_MS after the last heat, or after the start of the program. A closed pot of 5 l and 7 kg
+ * of iron, 24 kJ/K, loses about 0.2 m2 x 12 W/m2K (assumed): 3.1 h from 100 to 50 C in air of 25. So 4 h.
+ * After a start of the program there is no last heat to go by: under GLASS_COLD_C it is cold at once, over it the hold runs first. */
+#define GLASS_COOL_C   42.0f
+#define GLASS_COLD_C   35.0f
+#define GLASS_HOLD_MS  240000u
+#define GLASS_BLIND_MS (4u * 3600000u)
+typedef struct { bool hot, begun, from_cold; uint32_t warm_ms, heat_ms; } glass_t;
+void glass_init(glass_t *g);
+/* NaN: no reading. A rim bead that reads nothing beside a pan sensor under GLASS_COLD_C is only cold. */
+bool glass_step(glass_t *g, uint32_t now_ms, bool heating, float pan_c, float rim_c);
+
+/* A cook that no timer will end stops 4 h after its last sign of a person, as a probe cook does. Longer cooks: set the timer, up to 72 h. */
+#define COOK_ALONE_MS (4u * 3600000u)
+typedef struct { uint32_t since_ms, touches; } alone_t;
+void alone_init(alone_t *a, uint32_t now_ms, uint32_t touches);
+bool alone_step(alone_t *a, uint32_t now_ms, uint32_t touches, bool timer_ends_it); /* true: end the heat */
+
+/* BACK held for 3 s in READY and let go: START and the knob do nothing until that is done again. STOP always works. Held for 5 s and more it
+ * is jammed or wet (UI_HELD_MS), and changes nothing. */
+#define LOCK_HOLD_MS 3000u
+#define LOCK_JAM_MS  5000u
+typedef struct { bool down; uint32_t since_ms; } lock_t;
+typedef enum { LOCK_NONE = 0, LOCK_LET_GO, LOCK_CHANGE } lock_event_t;
+lock_event_t lock_step(lock_t *l, uint32_t now_ms, bool back); /* LET_GO: to be shown; CHANGE: once, at the release */
 #endif

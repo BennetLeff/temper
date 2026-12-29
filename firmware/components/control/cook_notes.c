@@ -48,10 +48,53 @@ bool cook_cut_unpack(uint64_t w, cook_settings_t *s, uint32_t *left_ms)
     return w >> 60 == CUT_TAG && cook_memory_unpack((uint32_t)w, s) && sec <= COOK_TIMER_MAX_MIN * 60u;
 }
 
-void cook_cut_text(const cook_settings_t *s, uint32_t left_ms, char *out, size_t n)
+void cook_cut_text(const cook_settings_t *s, uint32_t left_ms, bool f, char *out, size_t n)
 {
+    const int t = cook_shown(s->target_c, f);
+    const char u = f ? 'F' : 'C';
     const unsigned min = (left_ms + 59999u) / 60000u;
     if (n == 0u) return;
-    if (min == 0u) (void)snprintf(out, n, "CUT OFF AT %dC", (int)lroundf(s->target_c));
-    else (void)snprintf(out, n, "CUT OFF %dC %u:%02u", (int)lroundf(s->target_c), min / 60u % 100u, min % 60u);
+    if (min == 0u) (void)snprintf(out, n, "CUT OFF AT %d%c", t, u);
+    else (void)snprintf(out, n, "CUT OFF %d%c %u:%02u", t, u, min / 60u % 100u, min % 60u);
+}
+
+void glass_init(glass_t *g) { memset(g, 0, sizeof *g); }
+
+bool glass_step(glass_t *g, uint32_t now_ms, bool heating, float pan_c, float rim_c)
+{
+    const bool read = isfinite(pan_c) && (isfinite(rim_c) || pan_c < GLASS_COLD_C);
+    const bool warm = heating || pan_c >= GLASS_COOL_C || rim_c >= GLASS_COOL_C;
+    if (!g->begun) {
+        g->begun = true;
+        g->heat_ms = g->warm_ms = now_ms;
+        g->hot = true;
+        g->from_cold = true;
+    }
+    if (warm) {
+        g->hot = true;
+        g->from_cold = false;
+        g->heat_ms = g->warm_ms = now_ms;
+    } else if (read) {
+        if ((g->from_cold && pan_c < GLASS_COLD_C) || (uint32_t)(now_ms - g->warm_ms) >= GLASS_HOLD_MS) g->hot = g->from_cold = false;
+    } else {
+        g->warm_ms = now_ms; /* unread time is no proof */
+        if (g->hot && (uint32_t)(now_ms - g->heat_ms) >= GLASS_BLIND_MS) g->hot = g->from_cold = false;
+    }
+    return g->hot;
+}
+
+void alone_init(alone_t *a, uint32_t now_ms, uint32_t touches) { *a = (alone_t){now_ms, touches}; }
+
+bool alone_step(alone_t *a, uint32_t now_ms, uint32_t touches, bool timer_ends_it)
+{
+    if (timer_ends_it || touches != a->touches) alone_init(a, now_ms, touches);
+    return (uint32_t)(now_ms - a->since_ms) >= COOK_ALONE_MS;
+}
+
+lock_event_t lock_step(lock_t *l, uint32_t now_ms, bool back)
+{
+    const uint32_t held = l->down ? now_ms - l->since_ms : 0u;
+    const bool right = held >= LOCK_HOLD_MS && held < LOCK_JAM_MS;
+    if (!back || !l->down) *l = (lock_t){back, now_ms};
+    return !right ? LOCK_NONE : back ? LOCK_LET_GO : LOCK_CHANGE;
 }

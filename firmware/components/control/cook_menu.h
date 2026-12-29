@@ -11,7 +11,7 @@
 /* What happens when the timer ends (the Control Freak's four choices). */
 typedef enum { COOK_END_STOP = 0, COOK_END_KEEP_WARM, COOK_END_CONTINUE, COOK_END_REPEAT, COOK_END_COUNT } cook_end_t;
 typedef enum { COOK_FIELD_TEMP = 0, COOK_FIELD_TIMER, COOK_FIELD_END, COOK_FIELD_SPEED, COOK_FIELD_PROBE,
-               COOK_FIELD_MEMORY, COOK_FIELD_COUNT } cook_field_t;
+               COOK_FIELD_MEMORY, COOK_FIELD_UNIT, COOK_FIELD_COUNT } cook_field_t;
 
 #define COOK_TIMER_MAX_MIN  (72u * 60u)
 #define COOK_KEEP_WARM_C    65.0f   /* keep warm never raises the target */
@@ -36,7 +36,12 @@ typedef struct {
     bool (*save)(unsigned slot, uint32_t word);
     uint64_t (*cut_load)(void);                  /* cook_notes.h; 0: none */
     void (*cut_save)(uint64_t word);
+    uint32_t (*prefs_load)(void);                /* COOK_PREF_*; 0: none */
+    void (*prefs_save)(uint32_t word);
 } cook_memory_t;
+
+#define COOK_PREF_F      1u /* Fahrenheit on the panel. Every sum stays in whole degrees C: one knob step is 1 C, 2 F or so */
+#define COOK_PREF_LOCKED 2u /* cook_notes.h */
 
 typedef struct {
     cook_field_t field;
@@ -47,6 +52,7 @@ typedef struct {
     bool full, pressing;
     int8_t kept;                   /* 1 just saved, -1 the save failed */
     uint32_t press_ms;
+    uint32_t prefs;                /* COOK_PREF_*, as in the memory */
     cook_settings_t found;         /* what the slot holds, when full */
 } cook_menu_t;
 
@@ -60,5 +66,6 @@ uint32_t cook_memory_pack(const cook_settings_t *s);
 bool cook_memory_unpack(uint32_t word, cook_settings_t *s); /* false: not a set of settings */
 bool cook_menu_showing(const cook_menu_t *m);
 void cook_menu_text(const cook_menu_t *m, const cook_settings_t *s, char *out, size_t n);
+int cook_shown(float c, bool fahrenheit); /* as the panel shows it */
 void cook_time_text(uint32_t ms, char *out, size_t n);
 #endif

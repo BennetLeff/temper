@@ -73,6 +73,7 @@ static bool s_watch_init;
 static atomic_bool s_sink_differ, s_coil_differ, s_v15_stop, s_air_ready, s_air_warm;
 static _Atomic uint8_t s_air_cap_pct;            /* 0 until the first reading */
 static const char *_Atomic s_v15_word = "15 V ADAPTER J13"; /* NULL: the 15 V is good */
+static float _Atomic s_rim_glass_c = NAN;
 static const char *_Atomic s_board_stop;         /* why the box must not heat, NULL: nothing */
 
 #if CONFIG_TEMPER_POWER_HW_BINDING
@@ -107,6 +108,7 @@ static void board_watch_tick(void)
         in.rim_pin_ok = ntc_channel_temp_c(&THERMAL_NTC_RIM, mv[N21_THERMAL_RIM], &rim_c) == NTC_OK;
     }
 #endif
+    s_rim_glass_c = in.fresh ? board_rim_read(in.rim_mean) : NAN;
     const char *was = s_board_stop;
     board_watch_step(&s_watch, &in, BLOWER_TICK_S);
     const board_watch_out_t *o = &s_watch.out;
@@ -128,6 +130,8 @@ void thermal_board_watch_snapshot(board_watch_out_t *o) { *o = s_watch.out; }
 /* Any task. Why the box must not heat, for the panel, or NULL. */
 const char *board_stop(void) { return s_board_stop; }
 const char *board_v15(void) { return s_v15_word; }
+/* The rim bead for "HOT GLASS", NaN: none. */
+float read_glass_rim(void) { return s_rim_glass_c; }
 /* What to show while cooking, or NULL. */
 const char *board_notice(void) { const board_watch_out_t o = {.air_warm = s_air_warm}; return board_watch_notice(&o); }
 

@@ -212,14 +212,15 @@ const platform_fault_rec_t *platform_fault_log_get(const platform_fault_log_t *l
 }
 
 /* ---------------------------------------------------------------- display text */
-void platform_fmt_temperature(char *out, size_t n, float temp_c)
+void platform_fmt_temperature(char *out, size_t n, float temp_c, bool fahrenheit)
 {
     if (n == 0) return;
+    const char u = fahrenheit ? 'F' : 'C';
     if (!isfinite(temp_c)) {
-        snprintf(out, n, "--- C");
+        snprintf(out, n, "--- %c", u);
         return;
     }
-    snprintf(out, n, "%d C", (int)lroundf(temp_c));
+    snprintf(out, n, "%d %c", (int)lroundf(fahrenheit ? temp_c * 1.8f + 32.0f : temp_c), u);
 }
 
 void platform_fmt_countdown(char *out, size_t n, uint16_t seconds)

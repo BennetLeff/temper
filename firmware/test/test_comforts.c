@@ -7,7 +7,7 @@ extern uint64_t s_cut_word;
 extern unsigned mock_sm_flash_writes;
 extern float mock_sm_shown_c;
 extern uint32_t mock_sm_last_beep_ms;
-#define SAYS(w) TEST_ASSERT_EQUAL_STRING(w, mock_sm_get_last_display_message())
+#define SAYS(w) TEST_ASSERT_EQUAL_STRING(w, words())
 #define STATE(s) TEST_ASSERT_EQUAL_INT(s, state_machine_get_state())
 static uint32_t beeps(int n) { const uint32_t b = mock_sm_get_buzzer_beeps(); ticks(n); return mock_sm_get_buzzer_beeps() - b; }
 
@@ -121,7 +121,7 @@ static void test_after_a_mains_dip(void)
     ticks(200);
     knob(1);
     ticks(600);
-    SAYS("READY");
+    SAYS("READY - HOT GLASS");
     TEST_ASSERT_EQUAL_FLOAT(86.0f, sm_get_context()->target_temperature);
     dip();
     TEST_ASSERT_TRUE(s_cut_word == 0u);
@@ -141,10 +141,10 @@ static void test_cooling_without_a_reading(void)
     mock_sm_set_heatsink_temperature(60.0f);
     press(BUTTON_STOP);
     ticks(200);
-    SAYS("COOLING");
+    SAYS("COOLING - HOT GLASS");
     mock_sm_set_heatsink_temperature(NAN);
     ticks(400);
-    SAYS("COOLING");
+    SAYS("COOLING - HOT GLASS");
     ticks(200);
     SAYS("HEATSINK SENSOR J2");
     ticks(3000);
@@ -152,10 +152,145 @@ static void test_cooling_without_a_reading(void)
     TEST_ASSERT_EQUAL_UINT32(0u, mock_sm_get_power_level());
     mock_sm_set_heatsink_temperature(55.0f);
     ticks(5);
-    SAYS("COOLING");
+    SAYS("COOLING - HOT GLASS");
     mock_sm_set_heatsink_temperature(45.0f);
     ticks(5);
     STATE(STATE_IDLE);
+}
+
+extern float mock_glass_rim_c;
+extern bool mock_sm_fahrenheit;
+/* HOT GLASS after a cook, through COOLING and READY, a restart and a fault, until it is cool. It changes nothing about START. */
+static void test_hot_glass_is_said(void)
+{
+    ready();
+    SAYS("READY");
+    start_and_reach();
+    press(BUTTON_STOP);
+    ticks(500);
+    SAYS("READY - HOT GLASS");
+    state_machine_init();
+    mock_sm_set_arm(POWER_ARM_NEEDS_RESET, true);
+    bool hot = false, prompt = false;
+    for (int i = 0; i < 1000; i++) {
+        tick();
+        hot |= !strcmp(mock_sm_get_last_display_message(), "HOT GLASS");
+        prompt |= !strcmp(mock_sm_get_last_display_message(), "PRESS START");
+    }
+    TEST_ASSERT_TRUE(hot && prompt);
+    press(BUTTON_BACK);
+    mock_sm_set_arm(POWER_ARM_READY, false);
+    ticks(200);
+    SAYS("READY - HOT GLASS");
+    s_pan.t_read = s_pan.t_under = s_pan.t_water = 30.0f; /* the pan taken off, the glass cooled */
+    for (int i = 0; i < 25000; i++) { s_pan.t_read = 30.0f; tick(); }
+    SAYS("READY");
+    mock_glass_rim_c = 80.0f; /* the bead alone */
+    ticks(10);
+    SAYS("READY - HOT GLASS");
+    press(BUTTON_START);
+    ticks(100);
+    TEST_ASSERT_TRUE(heats());
+    mock_sm_set_fan_running(false);
+    ticks(10);
+    STATE(STATE_FAULT);
+    hot = false;
+    for (int i = 0; i < 500; i++) { tick(); hot |= !strcmp(mock_sm_get_last_display_message(), "HOT GLASS"); }
+    TEST_ASSERT_TRUE(hot);
+}
+
+/* Fahrenheit: the last setting in READY, kept over a restart; the target stays in whole degrees C. */
+static void test_fahrenheit_is_kept(void)
+{
+    ready();
+    back(7);
+    SAYS("SHOW DEGREES C");
+    knob(1);
+    SAYS("SHOW DEGREES F");
+    TEST_ASSERT_TRUE(mock_sm_fahrenheit);
+    back(1);
+    SAYS("SET 212 F");
+    knob(-15);
+    SAYS("SET 185 F");
+    TEST_ASSERT_EQUAL_FLOAT(85.0f, sm_get_context()->target_temperature);
+    mock_sm_fahrenheit = false;
+    state_machine_init();
+    mock_sm_set_arm(POWER_ARM_READY, false);
+    ticks(200);
+    TEST_ASSERT_TRUE(mock_sm_fahrenheit);
+    back(1);
+    SAYS("SET 212 F");
+    start_and_reach(); /* not offered while it cooks: a flash write */
+    back(5);
+    SAYS("CONTROL: PAN");
+    back(1);
+    SAYS("SET 212 F");
+}
+
+/* The lock: START and the knob do nothing, over a restart too. A jammed BACK neither locks nor unlocks. */
+static void hold_back(int n) { mock_sm_press_button(BUTTON_BACK); ticks(n); mock_sm_release_button(BUTTON_BACK); ticks(20); }
+static void test_lock_against_children(void)
+{
+    ready();
+    hold_back(2000);
+    hold_back(6000);
+    ticks(600);
+    SAYS("READY");
+    mock_sm_press_button(BUTTON_BACK);
+    ticks(350);
+    SAYS("LET GO TO LOCK");
+    mock_sm_release_button(BUTTON_BACK);
+    ticks(10);
+    SAYS("LOCKED");
+    ticks(600);
+    SAYS("LOCKED: HOLD BACK 3 S");
+    for (int k = 0; k < 2; k++) {
+        knob(-5);
+        TEST_ASSERT_EQUAL_FLOAT(100.0f, sm_get_context()->target_temperature);
+        for (int n = 0; n < 5; n++) press(BUTTON_START);
+        hold_back(200);
+        hold_back(7000);
+        for (int i = 0; i < 1000; i++) { tick(); TEST_ASSERT_FALSE(heats()); }
+        STATE(STATE_IDLE);
+        state_machine_init();
+        mock_sm_set_arm(POWER_ARM_NEEDS_RESET, true);
+        ticks(50);
+        press(BUTTON_START); /* arms; the START it asked for is not kept for later */
+        mock_sm_set_arm(POWER_ARM_READY, false);
+        ticks(200);
+    }
+    state_machine_init();
+    mock_sm_set_arm(POWER_ARM_NEEDS_RESET, true);
+    ticks(50);
+    press(BUTTON_START);
+    mock_sm_set_arm(POWER_ARM_READY, false);
+    hold_back(330); /* unlocked within the time that a START at the prompt counts */
+    SAYS("UNLOCKED");
+    for (int i = 0; i < 1000; i++) { tick(); TEST_ASSERT_FALSE(heats()); }
+    SAYS("READY");
+    press(BUTTON_START);
+    ticks(100);
+    TEST_ASSERT_TRUE(heats());
+}
+
+/* No timer that ends it, and nobody there: over after 4 h. Any touch starts the 4 h again; a timer to STOP is left alone. */
+static void test_a_cook_left_alone_ends(void)
+{
+    for (int k = 0; k < 4; k++) {
+        if (k < 2) { ready(); knob(-15); }
+        else { set_timer(k == 2 ? 60 : 300, k == 2 ? COOK_END_REPEAT : COOK_END_STOP); sm_get_context()->target_temperature = 85.0f; }
+        start_and_reach();
+        ticks(360000 * 4 - 150000); /* the 4 h run from the START */
+        STATE(STATE_HEATING);
+        if (k == 1) { knob(-1); ticks(360000 * 3); STATE(STATE_HEATING); ticks(360000 - 153000); STATE(STATE_HEATING); }
+        const uint32_t b = mock_sm_get_buzzer_beeps();
+        ticks(156000);
+        if (k == 3) { STATE(STATE_HEATING); continue; }
+        TEST_ASSERT_FALSE(state_machine_get_state() == STATE_HEATING);
+        TEST_ASSERT_EQUAL_UINT32(0u, mock_sm_get_power_level());
+        TEST_ASSERT_EQUAL_INT(FAULT_NONE, state_machine_get_fault());
+        TEST_ASSERT_TRUE(mock_sm_get_buzzer_beeps() > b);
+    }
 }
 
 int main(void)
@@ -166,5 +301,9 @@ int main(void)
     RUN_TEST(test_probe_cook_shows_the_food);
     RUN_TEST(test_after_a_mains_dip);
     RUN_TEST(test_cooling_without_a_reading);
+    RUN_TEST(test_hot_glass_is_said);
+    RUN_TEST(test_fahrenheit_is_kept);
+    RUN_TEST(test_lock_against_children);
+    RUN_TEST(test_a_cook_left_alone_ends);
     return UnityEnd();
 }

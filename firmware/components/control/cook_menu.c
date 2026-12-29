@@ -40,7 +40,7 @@ static void memory_leave(cook_menu_t *m)
 void cook_menu_memory(cook_menu_t *m, const cook_memory_t *mem)
 {
     m->mem = mem;
-    if (mem == NULL && m->field == COOK_FIELD_MEMORY) memory_leave(m);
+    if (mem == NULL && m->field >= COOK_FIELD_MEMORY) memory_leave(m);
 }
 
 /* BACK and the knob while a memory is on the screen. True when a slot's settings were loaded. */
@@ -52,12 +52,13 @@ static bool memory_step(cook_menu_t *m, cook_settings_t *s, float min_c, float m
         m->pressing = true;
         m->press_ms = now_ms;
     } else if (m->pressing && !back) { /* a tap */
-        const bool load = m->slot > 0u && m->full && m->kept == 0;
+        const bool load = m->slot > 0u && m->full && m->kept == 0, on = m->slot == 0u;
         if (load) {
             *s = m->found;
             s->target_c = fminf(fmaxf(s->target_c, min_c), max_c);
         }
         memory_leave(m);
+        if (on) m->field = COOK_FIELD_UNIT; /* no slot chosen: the next setting */
         return load;
     } else if (m->pressing && m->slot > 0u && (uint32_t)(now_ms - m->press_ms) >= COOK_MEMORY_HOLD_MS) {
         m->pressing = false;
@@ -126,6 +127,12 @@ bool cook_menu_step(cook_menu_t *m, cook_settings_t *s, float min_c, float max_c
         m->touched_ms = now_ms;
     }
     if (press || up == down) return false;
+    if (m->field == COOK_FIELD_UNIT) { /* up F, down C */
+        const uint32_t p = up ? m->prefs | COOK_PREF_F : m->prefs & ~COOK_PREF_F;
+        if (p != m->prefs) m->mem->prefs_save(p);
+        m->prefs = p;
+        return false;
+    }
     const bool fast = m->stepped && (uint32_t)(now_ms - m->step_ms) <= COOK_FAST_STEP_MS;
     m->stepped = true;
     m->step_ms = now_ms;
@@ -138,8 +145,12 @@ bool cook_menu_step(cook_menu_t *m, cook_settings_t *s, float min_c, float max_c
 void cook_menu_text(const cook_menu_t *m, const cook_settings_t *s, char *out, size_t n)
 {
     static const char *const end[COOK_END_COUNT] = {"THEN STOP", "THEN KEEP WARM", "THEN CONTINUE", "THEN REPEAT"};
+    const bool f = (m->prefs & COOK_PREF_F) != 0u;
     if (n == 0u) return;
     switch (m->field) {
+    case COOK_FIELD_UNIT:
+        (void)snprintf(out, n, "SHOW DEGREES %c", f ? 'F' : 'C');
+        break;
     case COOK_FIELD_MEMORY:
         if (m->slot == 0u) (void)snprintf(out, n, "MEMORY: TURN KNOB");
         else if (m->kept != 0) (void)snprintf(out, n, "M%u %s", (unsigned)m->slot, m->kept > 0 ? "SAVED" : "NOT SAVED");
@@ -148,7 +159,7 @@ void cook_menu_text(const cook_menu_t *m, const cook_settings_t *s, char *out, s
             char t[12] = "";
             if (m->found.timer_min > 0u) (void)snprintf(t, sizeof t, " %u:%02u", (unsigned)(m->found.timer_min / 60u) % 100u,
                                                         (unsigned)(m->found.timer_min % 60u));
-            (void)snprintf(out, n, "M%u %.0fC%s%s", (unsigned)m->slot, (double)m->found.target_c, t,
+            (void)snprintf(out, n, "M%u %d%c%s%s", (unsigned)m->slot, cook_shown(m->found.target_c, f), f ? 'F' : 'C', t,
                            m->found.by_probe ? " PROBE" : "");
         }
         break;
@@ -167,10 +178,12 @@ void cook_menu_text(const cook_menu_t *m, const cook_settings_t *s, char *out, s
         (void)snprintf(out, n, "CONTROL: %s", s->by_probe ? "PROBE" : "PAN");
         break;
     default:
-        (void)snprintf(out, n, "SET %d C", (int)lroundf(s->target_c));
+        (void)snprintf(out, n, "SET %d %c", cook_shown(s->target_c, f), f ? 'F' : 'C');
         break;
     }
 }
+
+int cook_shown(float c, bool f) { return (int)lroundf(f ? c * 1.8f + 32.0f : c); }
 
 void cook_time_text(uint32_t ms, char *out, size_t n)
 {

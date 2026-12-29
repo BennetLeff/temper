@@ -242,6 +242,12 @@ static bool s_arm_granted; /* a reset was sent; its result is due within POWER_A
 static uint32_t s_arm_granted_ms;
 static uint32_t s_arm_wait_since_ms;
 extern uint32_t panel_touches(void); /* ui_esp32.c */
+extern void display_set_fahrenheit(bool on);
+extern float read_glass_rim(void); /* thermal_io.c: the rim bead by U15, NaN: none */
+static glass_t s_glass; /* words only, in every state that does not heat */
+static bool half_turn(void) { return get_time_ms() / 2000u % 2u != 0u; }
+static const char *with_hot_glass(const char *words) { return s_glass.hot && half_turn() ? "HOT GLASS" : words; }
+static bool cook_locked(void) { return (sm_get_context()->menu.prefs & COOK_PREF_LOCKED) != 0u; }
 static char s_cut[24]; /* the cook a fault cut off, in words, until something is touched in READY; else empty */
 static uint32_t s_cut_touches;
 static bool s_start_asked; /* the arming press was START: heat once the self-test has passed */
@@ -253,8 +259,11 @@ extern const char *panel_words(void); /* ui_esp32.c: those words, or NULL */
 
 /* true: carry on to POST (armed, not used on this build, or it cannot arm: POST then fails and the
  * fault shows). */
-/* The first line while the latch waits for its press. After a cut-off cook that and the prompt take turns, 2 s each. */
-static const char *arm_prompt(void) { return s_cut[0] != '\0' && get_time_ms() / 2000u % 2u != 0u ? s_cut : ARM_PROMPT; }
+/* The first line while the latch waits for its press. After a cut-off cook or over hot glass that and the prompt take turns, 2 s each. */
+static const char *arm_prompt(void) {
+    const bool cut = s_cut[0] != '\0' && get_time_ms() / 4000u % 2u != 0u;
+    return cut && half_turn() ? s_cut : with_hot_glass(ARM_PROMPT);
+}
 static bool power_arm_ready(void) {
     power_arm_t a = power_arm_state();
     if (a == POWER_ARM_READY || a == POWER_ARM_BLOCKED) return true;
@@ -298,7 +307,7 @@ static bool power_arm_ready(void) {
 #if CONFIG_TEMPER_BENCH_COOKER
     /* Say what is missing and keep waiting: mains may be off, or still being turned up. A latched fault still goes on to
      * POST above. No power is possible until the latch is reset. */
-    const char *why = power_arm_reason();
+    const char *why = with_hot_glass(power_arm_reason());
     if (why != NULL && why != s_arm_why) display_show_message(why);
     s_arm_why = why;
     return false;
@@ -377,6 +386,8 @@ static void cut_recall(void) {
     const uint64_t w = m->cut_load();
     cook_settings_t s;
     uint32_t left;
+    c->menu.prefs = m->prefs_load();
+    display_set_fahrenheit((c->menu.prefs & COOK_PREF_F) != 0u);
     s_cut[0] = '\0';
     if (w == 0u) return;
     m->cut_save(0u);
@@ -388,7 +399,7 @@ static void cut_recall(void) {
     c->intensity_level = s.speed;
     cook_use_probe(s.by_probe);
     s.target_c = c->target_temperature;
-    cook_cut_text(&s, left, s_cut, sizeof s_cut);
+    cook_cut_text(&s, left, (c->menu.prefs & COOK_PREF_F) != 0u, s_cut, sizeof s_cut);
     display_update_temperature(c->target_temperature);
 }
 /* At the fault itself, with its log entry: the power is off, and the bridge has tripped. */
@@ -402,12 +413,18 @@ static void cut_keep(void) {
 
 static chime_t s_chime;
 static arrival_t s_arrival;
+static alone_t s_alone;
+static lock_t s_lock;
 void state_handlers_notes_reset(void) {
     s_chime.on = false;
     arrival_init(&s_arrival);
+    glass_init(&s_glass);
+    s_lock = (lock_t){0};
 }
 void state_handlers_notes(void) {
-    if (sm_get_context()->current_state == STATE_FAULT || sm_get_context()->current_state == STATE_RUNAWAY_FAULT) s_chime.on = false;
+    const system_state_t st = sm_get_context()->current_state;
+    (void)glass_step(&s_glass, get_time_ms(), st == STATE_PREHEAT || st == STATE_HEATING, read_pan_temperature(), read_glass_rim());
+    if (st == STATE_FAULT || st == STATE_RUNAWAY_FAULT) s_chime.on = false;
     if (chime_step(&s_chime, get_time_ms(), panel_touches())) buzzer_beep(BEEP_PAN_REMOVED_MS);
 }
 /* What the loop is after: the food with the probe, else the pan. On the second line, and one beep when it is there. */
@@ -446,11 +463,15 @@ void state_handlers_notice(const char *msg) {
 static bool cook_controls(void) {
     sm_context_t *c = sm_get_context();
     const cook_settings_t was = cook_settings();
+    const uint32_t prefs = c->menu.prefs;
     cook_settings_t s = was;
     cook_menu_memory(&c->menu, c->current_state == STATE_IDLE ? cook_memory_store() : NULL); /* a save writes flash */
     const bool up = button_is_pressed(BUTTON_TEMP_UP), down = button_is_pressed(BUTTON_TEMP_DOWN);
     if (!cook_menu_step(&c->menu, &s, MIN_TEMP, c->keep_warm ? COOK_KEEP_WARM_C : COOK_MAX_TARGET_C, get_time_ms(),
                         button_is_pressed(BUTTON_BACK), up, down)) {
+        if (c->menu.prefs == prefs) return false;
+        display_set_fahrenheit((c->menu.prefs & COOK_PREF_F) != 0u);
+        display_update_temperature(c->target_temperature);
         return false;
     }
     if (c->keep_warm) c->warm_c = s.target_c; /* cooking again takes STOP and START */
@@ -550,6 +571,7 @@ static void cook_begin(void) {
     c->keep_warm = false;
     probe_loop_init(&c->probe);
     arrival_init(&s_arrival);
+    alone_init(&s_alone, get_time_ms(), panel_touches());
     s_cut[0] = '\0';
 }
 
@@ -587,6 +609,17 @@ static bool cook_pan_target(float pan_c, float *target) {
                                  : st == PROBE_LOOP_TIME_OUT ? "PROBE COOK: 4 H OVER"
                                                              : "IS THE PROBE IN?", STATE_COOLDOWN);
     return false;
+}
+
+/* No timer will end this cook, and nobody touched anything for 4 h: it only ends the heat. */
+static bool cook_left_alone(void) {
+    const sm_context_t *c = sm_get_context();
+    if (!alone_step(&s_alone, get_time_ms(), panel_touches(), (c->cooking_timer_enabled && c->timer_end != COOK_END_REPEAT) || c->profile.active)) return false;
+    power_set_level(0);
+    watchdog_feed();
+    chime_start(&s_chime, get_time_ms(), panel_touches());
+    show_message_then_transition("4 H WITHOUT TIMER", STATE_COOLDOWN);
+    return true;
 }
 
 /* True when the end of the timer ended the cook. */
@@ -651,6 +684,29 @@ void state_idle_update(void) {
                           (uint32_t)(get_time_ms() - s_start_asked_ms) > START_AFTER_ARM_MS)) {
         s_start_asked = false;
     }
+    /* Locked: START and the knob do nothing. BACK held for 3 s and let go, outside the memories, locks and unlocks. */
+    const cook_menu_t *menu = &sm_get_context()->menu;
+    const lock_event_t lock = lock_step(&s_lock, get_time_ms(), button_is_pressed(BUTTON_BACK) && !(cook_menu_showing(menu) && menu->field == COOK_FIELD_MEMORY));
+    if (lock == LOCK_LET_GO) {
+        sm_get_context()->menu.showing = false; /* that press had opened it */
+        cook_screen(cook_locked() ? "LET GO TO UNLOCK" : "LET GO TO LOCK");
+        watchdog_feed();
+        return;
+    }
+    if (lock == LOCK_CHANGE) {
+        sm_get_context()->menu.prefs ^= COOK_PREF_LOCKED;
+        cook_memory_store()->prefs_save(sm_get_context()->menu.prefs);
+        state_handlers_notice(cook_locked() ? "LOCKED" : "UNLOCKED");
+    }
+    if (cook_locked()) {
+        (void)button_is_pressed(BUTTON_START); /* used up */
+        s_start_asked = false;
+        cook_flush_knob();
+        const char *stuck = panel_words();
+        cook_screen(with_hot_glass(stuck ? stuck : "LOCKED: HOLD BACK 3 S"));
+        watchdog_feed();
+        return;
+    }
     /* Check for start button */
     if ((button_is_pressed(BUTTON_START) || s_start_asked) && sm_get_context()->target_temperature > 0) {
         s_start_asked = false;
@@ -675,7 +731,8 @@ void state_idle_update(void) {
     if (cook_controls()) display_update_temperature(sm_get_context()->target_temperature);
     if (panel_touches() != s_cut_touches) s_cut[0] = '\0';
     const char *words = panel_words();
-    cook_screen(words ? words : s_cut[0] != '\0' ? s_cut : "READY");
+    if (words == NULL && s_cut[0] != '\0') words = s_cut;
+    cook_screen(words ? with_hot_glass(words) : s_glass.hot ? "READY - HOT GLASS" : "READY");
 
     /* Background monitoring */
     (void)read_heatsink_temperature();
@@ -1067,7 +1124,7 @@ void state_heating_update(void) {
         return;
     }
 
-    if (cook_timer_ended()) return;
+    if (cook_timer_ended() || cook_left_alone()) return;
     cook_screen(NULL);
 
     cook_reading(current_temp);
@@ -1153,10 +1210,10 @@ void state_no_pan_update(void) {
 
 #define COOL_BLIND_MS 5000u
 static uint32_t s_cool_read_ms;
-static bool s_cool_blind;
+static const char *s_cool_said;
 void state_cooldown_entry(void) {
     s_cool_read_ms = get_time_ms();
-    s_cool_blind = false;
+    s_cool_said = NULL;
     /* Disable all power */
     power_set_level(0);
     pwm_set_duty_cycle(0);
@@ -1203,8 +1260,9 @@ void state_cooldown_update(void) {
     /* A bead that reads nothing never gets under 50 C: say which, or COOLING stays for ever without a word. No heat until it reads. */
     if (isfinite(current_temp)) s_cool_read_ms = get_time_ms();
     const bool blind = (uint32_t)(get_time_ms() - s_cool_read_ms) >= COOL_BLIND_MS;
-    if (blind != s_cool_blind) display_show_message(blind ? "HEATSINK SENSOR J2" : "COOLING");
-    s_cool_blind = blind;
+    const char *said = blind ? with_hot_glass("HEATSINK SENSOR J2") : s_glass.hot ? "COOLING - HOT GLASS" : "COOLING";
+    if (said != s_cool_said) display_show_message(said);
+    s_cool_said = said;
 
     /* Update display */
     display_update_temperature(current_temp);
@@ -1311,7 +1369,7 @@ void state_fault_update(void) {
     if (sm_get_context()->fault_code == FAULT_POWER_STAGE && s_cause != NULL) why = "OFF 10 S, THEN ON"; /* it was the mains, or relay K1 */
     if (s_cause_24v) why = look_24v(sm_get_context()->state_duration);
     if (sm_get_context()->fault_code == FAULT_SELF_TEST_FAILED && (why == NULL || !strcmp(why, "SELF TEST"))) why = self_test_failure();
-    display_show_message(why ? why : fault_name());
+    display_show_message(with_hot_glass(why ? why : fault_name()));
 
     /* Check for user reset */
     if (button_is_pressed(BUTTON_BACK)) {

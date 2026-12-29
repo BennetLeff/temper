@@ -761,10 +761,12 @@ void display_show_message(const char *msg)
     portEXIT_CRITICAL(&s_mux);
 }
 
+static bool _Atomic s_fahrenheit;
+void display_set_fahrenheit(bool on) { s_fahrenheit = on; }
 void display_update_temperature(float temp)
 {
     char b[16];
-    platform_fmt_temperature(b, sizeof b, temp);
+    platform_fmt_temperature(b, sizeof b, temp, s_fahrenheit);
     portENTER_CRITICAL(&s_mux);
     if (strcmp(b, s_ui.line2) != 0) {
         set_line(s_ui.line2, sizeof s_ui.line2, b);

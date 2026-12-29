@@ -177,6 +177,11 @@ static void tick(void)
 }
 
 static void ticks(int n) { while (n-- > 0) tick(); }
+static const char *words(void) /* over hot glass they take turns with that */
+{
+    for (int n = 0; n < 210 && !strcmp(mock_sm_get_last_display_message(), "HOT GLASS"); n++) tick();
+    return mock_sm_get_last_display_message();
+}
 
 static void press(button_id_t b)
 {
@@ -326,10 +331,10 @@ static void test_fault_names_the_plug(void)
     mock_sm_set_fault_cause("COIL SENSOR J1");
     ticks(2);
     TEST_ASSERT_EQUAL_STRING("COIL SENSOR J1", mock_sm_get_fault_line());
-    TEST_ASSERT_EQUAL_STRING("COIL SENSOR J1", mock_sm_get_last_display_message());
+    TEST_ASSERT_EQUAL_STRING("COIL SENSOR J1", words());
     mock_sm_set_fault_cause("HEATSINK SENSOR J2");          /* someone tries the plugs: the first cause stays */
     ticks(100);
-    TEST_ASSERT_EQUAL_STRING("COIL SENSOR J1", mock_sm_get_last_display_message());
+    TEST_ASSERT_EQUAL_STRING("COIL SENSOR J1", words());
     TEST_ASSERT_EQUAL_INT(FAULT_OVER_TEMP, state_machine_get_fault());
     TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
 
@@ -339,7 +344,7 @@ static void test_fault_names_the_plug(void)
     ticks(100);
     mock_sm_set_fault_cause("PAN SENSOR J3");
     ticks(100);
-    TEST_ASSERT_EQUAL_STRING("OVER TEMP", mock_sm_get_last_display_message());
+    TEST_ASSERT_EQUAL_STRING("OVER TEMP", words());
 
     power_up(1.0f, 1000.0f, 0.0f, 1000.0f);
     one_press_start();
@@ -348,7 +353,7 @@ static void test_fault_names_the_plug(void)
     ticks(5);
     TEST_ASSERT_EQUAL_INT(FAULT_POWER_STAGE, state_machine_get_fault());
     TEST_ASSERT_EQUAL_STRING("MAINS DIPPED", mock_sm_get_fault_line());
-    TEST_ASSERT_EQUAL_STRING("OFF 10 S, THEN ON", mock_sm_get_last_display_message());
+    TEST_ASSERT_EQUAL_STRING("OFF 10 S, THEN ON", words());
     press(BUTTON_BACK);                                     /* still locked until the switch is turned */
     ticks(500);
     TEST_ASSERT_EQUAL_INT(STATE_FAULT, state_machine_get_state());

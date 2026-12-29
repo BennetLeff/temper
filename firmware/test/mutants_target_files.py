@@ -37,6 +37,7 @@ MUTANTS = [
     ("24v_word_never_asked", PLAT, "    s_24v_word = power_watch_24v_step(", "    (void)power_watch_24v_step("),
     ("relay_not_ticked", PLAT, "    n21_relay_tick(b);\n", ""),
     ("board_word_lost", PLAT, "s->board = board_stop();", "s->board = NULL;"),
+    ("glass_without_the_rim", TIO, "s_rim_glass_c = in.fresh ? board_rim_read(in.rim_mean) : NAN;", ""),
     ("map_air_is_15v", PINS, "#define CTRL_U15_CH_AIR             2", "#define CTRL_U15_CH_AIR             3"),
     ("map_sink_is_coil", PINS, "#define CTRL_U15_CH_SINK            4", "#define CTRL_U15_CH_SINK            5"),
 ]
