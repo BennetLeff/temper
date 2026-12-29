@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fault injection in the target's own files (test_target_files.c, test_panel_task.c): a wrong channel, a swapped sign, a line that is gone. KILLED = one of the two failed.
+"""Fault injection in the target's own files (test_target_files.c, test_panel_task.c, and test_box_fans.c for the fans' law): a wrong channel, a swapped sign, a line that is gone. KILLED = one of them failed.
 The first six are from the independent review of 2026-12-29, where nothing noticed them. Same method as mutants_k1_k2.py.
 
     python3 firmware/test/mutants_target_files.py [-k part of a name]        # about 1 min, four at a time
@@ -12,6 +12,7 @@ FW = Path(__file__).resolve().parent.parent
 TIO, PLAT, BRD, MAIN = "main/thermal_io.c", "main/platform/platform_esp32.c", "components/hal/esp32/controller_board_esp32.c", "main/main.c"
 PINS = "components/hal/include/controller_pins.h"
 UI = "main/platform/ui_esp32.c"
+FANS, KCONFIG = "components/control/box_fans.c", "components/power/Kconfig"
 TESTS = ("test_target_files", "test_panel_task")
 MUTANTS = [
     ("heatsink_takes_the_coils_channel", TIO, "in.sink = u.code[CTRL_U15_CH_SINK]", "in.sink = u.code[CTRL_U15_CH_COIL]"),
@@ -31,6 +32,41 @@ MUTANTS = [
     ("start_without_15v", TIO, "if (s_v15_word || !s_air_ready", "if (!s_air_ready"),
     ("one_fan_is_enough", TIO, "return ok(&s_right_fan, now) && ok(&s_left_fan, now);", "return ok(&s_right_fan, now) || ok(&s_left_fan, now);"),
     ("fans_swapped_in_words", TIO, "*right = box_fan_turning(&s_right_fan, now);", "*right = box_fan_turning(&s_left_fan, now);"),
+    # the fans before the first START: the latch alone is no trip, everything else still is (the table in test_target_files.c)
+    ("latch_at_power_up_is_a_trip", TIO, "(in.latched_fault && counts)", "in.latched_fault"),
+    ("latch_never_counts", TIO, "(in.latched_fault && counts)", "false"),
+    ("later_latch_is_no_trip", TIO, "counts |= cleared || platform", "counts |= platform"),
+    ("power_flows_and_fans_do_not_care", TIO, "other || power_stage_still_on() ||", "other ||"),
+    ("sm_stop_not_heard", TIO, "cleared || platform_fan_full_speed_requested() ||", "cleared ||"),
+    ("service_trip_not_heard", TIO, "platform_fan_full_speed_requested() || power_stage_tripped()", "platform_fan_full_speed_requested()"),
+    ("start_refusals_not_heard", TIO, "{readings, thermal_blower_start_permitted() && ", "{readings, "),
+    ("no_pan_reading_not_heard", TIO, "thermal_blower_start_permitted() && isfinite(read_pan_temperature())", "thermal_blower_start_permitted()"),
+    ("stage_not_heard", TIO, "power_arm_reason() == NULL};", "true};"),
+    ("rim_fault_not_heard", TIO, " && !s_rim_sensor_fault, now_ms)", ", now_ms)"),
+    ("what_went_is_forgotten", TIO, "if (bad[k] >= 3u) counts = true;", "counts = bad[k] >= 3u || (k && counts);"),
+    ("a_blink_counts", TIO, "if (bad[k] >= 3u)", "if (bad[k] >= 1u)"),
+    ("no_time_for_relay_k2", TIO, "{2000u, 6000u, 10000u}", "{2000u, 6000u, 1000u}"),
+    ("no_time_for_the_fans", TIO, "{2000u, 6000u, 10000u}", "{2000u, 200u, 10000u}"),
+    ("never_judged", TIO, "judged[k] |= good[k] || now_ms > FIRST_MS[k];", "judged[k] |= good[k];"),
+    ("expander_silent", TIO, "const bool other = !exp_ok || in", "const bool other = in"),
+    ("sink_comparator", TIO, "in.hs_fault || in.coil_fault || sink_low", "in.coil_fault || sink_low"),
+    ("coil_comparator", TIO, "in.hs_fault || in.coil_fault || sink_low", "in.hs_fault || sink_low"),
+    ("sink_too_cold", TIO, "in.coil_fault || sink_low || coil_low", "in.coil_fault || coil_low"),
+    ("coil_too_cold", TIO, "sink_low || coil_low || coil_sensor_fault;", "sink_low || coil_sensor_fault;"),
+    ("coil_sensor_fault", TIO, "sink_low || coil_low || coil_sensor_fault;", "sink_low || coil_low;"),
+    ("warm_board_air", TIO, "trip || s_air_warm", "trip"),
+    ("fans_do_not_hear_of_the_pan", TIO, "    box_fans_pan(&s_box_fans, read_pan_temperature(), s_rim_glass_c);\n", ""),
+    ("only_the_glass", TIO, "    box_fans_pan(&s_box_fans, read_pan_temperature(),", "    box_fans_pan(&s_box_fans, NAN,"),
+    ("only_the_pan", TIO, "read_pan_temperature(), s_rim_glass_c);", "read_pan_temperature(), NAN);"),
+    # the fans' law and its setting (test_box_fans.c at 100, 84 and 75 %)
+    ("fan_table_84_for_everyone", KCONFIG, "    range 75 100\n    default 100", "    range 75 100\n    default 84"),
+    ("stall_limit_unscaled", FANS, "BOX_FAN_STOPPED * BOX_FAN_RPM * fmaxf(speed, BOX_FAN_LEAST)", "BOX_FAN_STOPPED * BOX_FAN_RPM * fmaxf(speed, BOX_FAN_MIN)"),
+    ("drive_unscaled", FANS, "(fmaxf(speed, BOX_FAN_LEAST) * BOX_FAN_RPM - ", "(fmaxf(speed, BOX_FAN_MIN) * BOX_FAN_RPM - "),
+    ("pan_and_current_not_capped", FANS, "fminf(1.0f, share * share + f->pan)", "(share * share + f->pan)"),
+    ("fault_scaled", FANS, "float want = 1.0f;", "float want = BOX_FAN_AIR;"),
+    ("no_pan_is_a_cold_pan", FANS, "BOX_FAN_PAN_HI_C) : 1.0f", "BOX_FAN_PAN_HI_C) : 0.0f"),
+    ("falls_from_an_untold_speed", FANS, "fminf(f->speed, fmaxf(f->order, BOX_FAN_LEAST));", "f->speed;"),
+    ("no_calm_fall", FANS, "(told > BOX_FAN_CALM ? BOX_FAN_FALL_PER_S : BOX_FAN_FALL_CALM)", "BOX_FAN_FALL_PER_S"),
     ("fans_not_ordered", MAIN, "fan_drive = box_fans_drive(fan_speed);", "fan_drive = box_fans_drive(0.35f);"),
     ("sounder_stuck_on", MAIN, "(void)ctrl_board_sounder(state_machine_sounder());", "(void)ctrl_board_sounder(true);"),
     ("en_24v_inverted", BRD, "gpio_set_level((gpio_num_t)CTRL_GPIO_EN_24V, on ? 1 : 0)", "gpio_set_level((gpio_num_t)CTRL_GPIO_EN_24V, on ? 0 : 1)"),
@@ -71,9 +107,16 @@ def command(root: Path, test: str) -> list[str]:
             str(t / f"{test}.c"), *[str(t / s) for s in src], "-lm"]
 
 
+def fans(root: Path, pct: int) -> list[str]:
+    inc = [root / d for d in ("components/control", "components/power/include", "components/sensors/include", "components/hal/include", ".")]
+    return ["cc", "-std=c11", "-O1", "-w", "-UNDEBUG", "-DCONFIG_TEMPER_BENCH_COOKER=1", "-DCONFIG_TEMPER_BENCH_COIL_MAX_C=105", f"-DCONFIG_TEMPER_BENCH_FAN_PCT={pct}",
+            f'-DKCONFIG_FILE="{root / KCONFIG}"', *[f"-I{i}" for i in inc], "-o", str(root / "x"), str(root / "test/test_box_fans.c"), str(root / FANS),
+            str(root / "components/control/thermal_mgmt.c"), "-lm"]
+
+
 def run(root: Path) -> tuple[str, str]:
-    for test in TESTS:
-        c = subprocess.run(command(root, test), capture_output=True, text=True)
+    for test in (*TESTS, 100, 84, 75):
+        c = subprocess.run(fans(root, test) if isinstance(test, int) else command(root, test), capture_output=True, text=True)
         if c.returncode:
             return "COMPILE", c.stderr.strip().splitlines()[0]
         try:
@@ -90,7 +133,7 @@ def tree(root: Path) -> Path:
         shutil.copytree(FW / d, root / d)
     (root / "test").mkdir()
     shutil.copytree(FW / "test/esp_stub", root / "test/esp_stub")
-    for test in (*TESTS, "test_tmag5170"):
+    for test in (*TESTS, "test_tmag5170", "test_box_fans"):
         shutil.copy(FW / f"test/{test}.c", root / "test")
     shutil.copy(FW / "config.h", root)
     return root

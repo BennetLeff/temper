@@ -62,6 +62,17 @@ config TEMPER_BENCH_SPRUNG_MAX_C
         number: hot oil can burn. The pan cap is 30 C higher and never over 250. hardware/cooker-set/bringup.py asks
         for all three. With the flat sensor a raised limit would let the pan run far hotter than it reads.
 
+config TEMPER_BENCH_FAN_PCT
+    int "Box fans: every speed that follows the heat, % of the table (100 until the air is measured)"
+    depends on TEMPER_BENCH_COOKER
+    range 75 100
+    default 100
+    help
+        The table assumes a weak fan: 97 Pa behind the right fan at full speed. More was measured there: the same air comes at
+        100 x the square root of 107 over the reading, in Pa, rounded up, which leaves 10 % of pressure in hand. Only with that reading, 9 m/s
+        in the lane at the new speed, and the copper beside relay K1 at full power: hardware/cooker-set/bringup.py asks for them and refuses
+        any other way to set this. A fault, a hot coil and a hot heatsink still ask for full speed.
+
 config TEMPER_BENCH_PREHEAT_BY_PROGRESS
     bool "Go on past the 45 min preheat limit while the pan answers the heat"
     depends on TEMPER_BENCH_COOKER

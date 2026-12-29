@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Checks bringup.py's arithmetic and refusals on made-up readings. Builds nothing."""
-import os, sys, tempfile
+import os, re, sys, tempfile
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bringup as B
@@ -63,6 +63,15 @@ assert "config TEMPER_BENCH_FIRST_PULSE_Q3\n" in kconfig and not any("FIRST_PULS
 for image in ("inhibited", "bench", "cook"):
     refused(B.finished, image, text, got + ["CONFIG_TEMPER_BENCH_FIRST_PULSE_Q3=y"])
 B.finished("bench-q3", text, got + ["CONFIG_TEMPER_BENCH_FIRST_PULSE_Q3=y"])
+# quieter fans: never by a line somewhere in the settings, only by readings
+slow = "CONFIG_TEMPER_BENCH_FAN_PCT="
+assert "config TEMPER_BENCH_FAN_PCT\n" in kconfig and re.search(r"config TEMPER_BENCH_FAN_PCT\n(?:    (?!default).*\n)*    default 100\n", kconfig)
+for image in ("inhibited", "bench", "bench-q3", "cook"):
+    refused(B.finished, image, text, got + [slow + "84"])
+    B.finished(image, text, got + [slow + "100"])
+assert not any("FAN_PCT" in s for s in cook + bench)
+B.finished("cook", text + slow + "84\n", got + [slow + "84"])
+refused(B.finished, "cook", text + slow + "84\n", got + [slow + "75"])
 # s59: the wall sensor is always on; the coil limit starts at 17.5 A and rises only with a new release
 assert "TEMPER_POWER_WALL_SENSOR=y" in cook and "TEMPER_POWER_WALL_SENSOR=y" in B.settings("inhibited", {})
 assert "TEMPER_POWER_TANK_CEILING_DA=175" in cook and "TEMPER_POWER_WALL_TRIM_PPM=0" in cook
@@ -84,6 +93,14 @@ refused(B.settings, "cook", {**r2, "steps": {**steps, "24": {k: v for k, v in go
 refused(B.settings, "cook", {k: v for k, v in r2.items() if k != "reviewer_raised"})
 refused(B.settings, "cook", {**r2, "wall_meter_a": 10.0, "wall_untrimmed_a": 9.8})                     # trimmed below 12 A, and more has flowed since
 refused(B.settings, "cook", {**r2, "tank_a": 21.0})
+fan = {**r2, "steps": {**steps, "28": good}, "fan_pct": 84.0, "fan_pa": 154.0, "fan_lane_ms": 11.0, "fan_k1_c": 88.0}
+assert "TEMPER_BENCH_FAN_PCT=84" in B.settings("cook", fan) and not any("FAN_PCT" in s for s in B.settings("bench", fan) + B.settings("cook", {**fan, "fan_pct": 100.0}))
+for n in ("fan_pa", "fan_lane_ms", "fan_k1_c"):
+    refused(B.settings, "cook", {k: v for k, v in fan.items() if k != n})
+for worse in ({"fan_pct": 83.0}, {"fan_pa": 151.0}, {"fan_pa": 97.0}, {"fan_lane_ms": 10.6}, {"fan_k1_c": 91.0}, {"steps": steps}):
+    refused(B.settings, "cook", {**fan, **worse})
+refused(B.put, "fan_pct", "74")
+refused(B.put, "fan_pct", "84.5")
 assert {"TEMPER_POWER_TANK_CEILING_DA=280", "TEMPER_POWER_WALL_TRIM_PPM=1020408"} <= set(B.settings("cook", r2))
 assert "TEMPER_POWER_TANK_CEILING_DA=175" in B.settings("bench", r2)       # bench sessions stay low
 refused(B.settings, "cook", {**r2, "wall_untrimmed_a": 8.0})
@@ -121,6 +138,9 @@ refused(B.settings, "cook", B.load())
 B.put("wall_drift", "0.998"); B.put("reviewer_mains", "A")
 assert "TEMPER_POWER_TANK_CEILING_DA=200" in B.settings("cook", B.load())
 B.put("tank_a", "17.5"); B.put("reviewer_mains", "A")
+B.put("fan_pa", "154")
+assert "reviewer_mains" not in B.load()                            # the fans' readings are the reviewer's to see, too
+B.put("reviewer_mains", "A")
 B.put("vsw_delay_ns", "91")                                       # mains approval goes, bench approval stays
 assert "reviewer_bench" in B.load() and "reviewer_mains" not in B.load()
 # over 100 C is locked out: the firmware cannot tell which pan sensor is fitted (sensor-c1/README.md)

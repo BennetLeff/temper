@@ -48,6 +48,7 @@
 #include "../components/control/box_fans.h"
 #include "blower_aux.h"
 #include "platform_logic.h"
+#include "power_arm.h"
 #include "platform/platform_esp32.h"
 #include "diag_console.h"
 #include "diag_cmd.h"
@@ -244,7 +245,7 @@ static bool both_fans(bool (*ok)(const box_fan_watch_t *, int64_t))
     int64_t now = esp_timer_get_time() / 1000;
     return ok(&s_right_fan, now) && ok(&s_left_fan, now);
 }
-static box_fans_t s_box_fans = {.speed = 1.0f, .order = BOX_FAN_MIN, .judged = BOX_FAN_MIN};
+static box_fans_t s_box_fans = {.speed = 1.0f, .order = BOX_FAN_LEAST, .judged = BOX_FAN_LEAST};
 
 float thermal_box_fan_speed(void) { return s_box_fans.order; }   /* both: monitor task only */
 float thermal_box_fan_judged(void) { return s_box_fans.judged; }
@@ -302,6 +303,31 @@ bool thermal_bench_cooling_proven(void)
 }
 #endif
 
+#if CONFIG_TEMPER_BENCH_COOKER
+/* The interlock latch comes up set at power-up and stays so until START clears it. As long as nothing else was wrong it says nothing, and only
+ * then the fans stay slow with it. "Else" is made of the three answers that already stand for everything: the readings, all that keeps START
+ * away (and the pan's reading), and all that keeps the power stage from being armed; also any stop of the state machine or the power service.
+ * After one of these the latch counts until START clears it, and so does every later latch. A new check belongs in one
+ * of the three; the table in test_target_files.c goes through them all. Each has a time after power-up to be right for the first time: the
+ * ADC settles, the fans spin up, relay K2 is proved (about 6 s by relay24.h's times). */
+bool thermal_blower_start_permitted(void);
+static bool latch_counts(bool cleared, bool readings, uint32_t now_ms)
+{
+    static bool counts;
+    static const uint32_t FIRST_MS[3] = {2000u, 6000u, 10000u};
+    static bool judged[3];
+    static uint8_t bad[3];
+    const bool good[3] = {readings, thermal_blower_start_permitted() && isfinite(read_pan_temperature()), power_arm_reason() == NULL};
+    for (int k = 0; k < 3; k++) {
+        judged[k] |= good[k] || now_ms > FIRST_MS[k];
+        bad[k] = good[k] || !judged[k] ? 0u : bad[k] < 3u ? (uint8_t)(bad[k] + 1u) : 3u;
+        if (bad[k] >= 3u) counts = true; /* 0.3 s: one lost reading is none of these. Whatever asks for full speed by itself does so at once */
+    }
+    counts |= cleared || platform_fan_full_speed_requested() || power_stage_tripped();
+    return counts;
+}
+#endif
+
 void thermal_blower_tick(void)
 {
     if (!s_blower_init) {
@@ -322,8 +348,8 @@ void thermal_blower_tick(void)
                                                             CTRL_EXP_MAX_AGE_US);
     ctrl_exp_inputs_t in = ctrl_exp_decode(c.raw);
     bool coil_sensor_fault = s_coil_sensor_fault;
-    bool fault = !exp_ok || in.hs_fault || in.coil_fault || in.latched_fault || sink_low || coil_low ||
-                 coil_sensor_fault;
+    const bool other = !exp_ok || in.hs_fault || in.coil_fault || sink_low || coil_low || coil_sensor_fault;
+    bool fault = other || in.latched_fault;
 #if CONFIG_TEMPER_POWER_HW_BINDING
     /* Coil-sensor fault: the tank RMS ceiling is clamped to <= 17.5 A (n21 frequency loop). */
     n21_binding_t *b = n21_hw_binding();
@@ -366,7 +392,10 @@ void thermal_blower_tick(void)
 #if CONFIG_TEMPER_BENCH_COOKER
     float tank_a, wall_a;
     box_fan_currents(&tank_a, &wall_a);
-    (void)box_fans_step(&s_box_fans, tank_a, wall_a, sink_c, coil_c, COOK_COIL_TRIP_C, fault || s_air_warm, BLOWER_TICK_S);
+    const bool counts = latch_counts(exp_ok && !in.latched_fault, !other && isfinite(sink_c) && isfinite(coil_c) && !s_rim_sensor_fault, now_ms);
+    const bool trip = other || power_stage_still_on() || (in.latched_fault && counts);
+    box_fans_pan(&s_box_fans, read_pan_temperature(), s_rim_glass_c);
+    (void)box_fans_step(&s_box_fans, tank_a, wall_a, sink_c, coil_c, COOK_COIL_TRIP_C, trip || s_air_warm, BLOWER_TICK_S);
     (void)box_fans_order(&s_box_fans, BLOWER_TICK_S);
     s_blower.stall.min_rpm = box_fans_min_rpm(s_box_fans.judged);
 #endif

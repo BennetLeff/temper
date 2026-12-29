@@ -9,6 +9,13 @@
 #include <stdatomic.h>
 #include <stdbool.h>
 #include <stdint.h>
+#ifdef ESP_PLATFORM
+#include "sdkconfig.h"
+#endif
+#ifndef CONFIG_TEMPER_BENCH_FAN_PCT
+#define CONFIG_TEMPER_BENCH_FAN_PCT 100
+#endif
+_Static_assert(CONFIG_TEMPER_BENCH_FAN_PCT >= 75 && CONFIG_TEMPER_BENCH_FAN_PCT <= 100, "slower than 75 %, a stopped fan is told less well from a slow one");
 
 #define BOX_FAN_RPM          10500.0f
 #define BOX_FAN_RPM_MOST     12600.0f  /* 20 % over: a faster reading is pickup on an open speed lead, not a fan */
@@ -16,7 +23,15 @@
 #define BOX_FAN_MIN          0.35f     /* never slower while the cooker has power */
 #define BOX_FAN_AT_28A       1.0f      /* air.py's SPEED */
 #define BOX_FAN_WALL_FULL_A  15.0f     /* the wall limit counts as much as 28 A in the coil */
-#define BOX_FAN_FALL_PER_S   0.02f     /* it slows gently */
+#define BOX_FAN_AIR          ((float)CONFIG_TEMPER_BENCH_FAN_PCT / 100.0f) /* on every speed that follows the heat, never on the sensors' or a fault's full speed. Under 1
+                                        * only after the pressure behind the right fan was measured: enough of it is the same air at less noise */
+#define BOX_FAN_LEAST        (BOX_FAN_AIR * BOX_FAN_MIN)
+#define BOX_FAN_PAN_LO_C     140.0f    /* a hot pan heats the coil's air through the glass, also with the heat off: this much more, as a share of full current's */
+#define BOX_FAN_PAN_HI_C     250.0f    /* heat, from 0 at 140 C to BOX_FAN_PAN_MOST at 250 and with no reading. Its thermostat opens at 85 to 95 C */
+#define BOX_FAN_PAN_MOST     0.5f
+#define BOX_FAN_FALL_PER_S   0.02f     /* it slows gently, */
+#define BOX_FAN_CALM         0.5f      /* and from half speed down ten times slower: at low heat the coil goes on and off every few seconds, */
+#define BOX_FAN_FALL_CALM    0.002f    /* and the ear follows a fan that does the same */
 #define BOX_FAN_SPIN_PER_S   0.08f     /* a fan is judged against a speed that climbs this fast, 35 % to full in 8 s. A guess: measure the fan (OPEN.md H4) */
 #define BOX_FAN_CLIMB        0.07f     /* every climb, from rest and at START: speed x its rise per second. From 0.35 to full in 6.3 s. This keeps the power the fans
                                         * need to speed up the same at every speed; the 15 V adapter gives 60 W (enclosure/fan_peak.txt) */
@@ -31,6 +46,7 @@ typedef struct {
     float speed;     /* 0.35..1, ordered */
     float order;     /* what the fans are told: box_fans_order() */
     float judged;    /* what the fans can have reached by now: their readings are held against this */
+    float pan;       /* 0..BOX_FAN_PAN_MOST, box_fans_pan() */
 } box_fans_t;
 
 /* When a fan was last read turning, ms since power-up; 0: never. Written by the monitor task, judged by the control task with its own clock,
@@ -44,6 +60,8 @@ bool box_fan_turning(const box_fan_watch_t *w, int64_t now_ms);
 bool box_fan_may_start(const box_fan_watch_t *w, int64_t now_ms);
 
 void box_fans_init(box_fans_t *f);
+/* Before each step: the pan as read and the bead at the glass, C; NaN: no reading. The hotter one counts, and none at all as the hottest. */
+void box_fans_pan(box_fans_t *f, float pan_c, float glass_c);
 /* tank_a: coil current, A rms; wall_a: the power stage's share of the wall current. Both 0 when not heating, NaN when unknown.
  * The larger share of the two sets the speed: a pan can take the full wall current at a small coil current. Returns the speed to order. */
 float box_fans_step(box_fans_t *f, float tank_a, float wall_a, float sink_c, float coil_c, float coil_stop_c, bool fault, float dt_s);

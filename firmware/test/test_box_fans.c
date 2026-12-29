@@ -5,6 +5,8 @@
 #include <assert.h>
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 static float settle(float a, float sink, float coil)
 {
@@ -12,15 +14,109 @@ static float settle(float a, float sink, float coil)
     box_fans_init(&f);
     assert(f.speed == 1.0f); /* full at power-up */
     float s = 1.0f;
-    for (int i = 0; i < 1000; i++) s = box_fans_step(&f, a, 0, sink, coil, COOK_COIL_TRIP_C, false, 0.1f);
+    for (int i = 0; i < 1500; i++) { s = box_fans_step(&f, a, 0, sink, coil, COOK_COIL_TRIP_C, false, 0.1f); (void)box_fans_order(&f, 0.1f); }
     return s;
 }
 
+/* The setting everyone gets is the unscaled table, here and in the image. */
+static void first_build(void)
+{
+    static char text[60000];
+    FILE *f = fopen(KCONFIG_FILE, "r");
+    assert(f);
+    text[fread(text, 1, sizeof text - 1, f)] = '\0';
+    fclose(f);
+    const char *at = strstr(text, "config TEMPER_BENCH_FAN_PCT\n"), *def = at ? strstr(at, "\n    default ") : NULL, *end = at ? strstr(at + 1, "\nconfig ") : NULL;
+    assert(at && def && end && def < end && atoi(def + 13) == 100 && !(strstr(def + 1, "\n    default ") && strstr(def + 1, "\n    default ") < end));
+}
+
+static float with_pan(float a, float pan, float glass)
+{
+    box_fans_t f = {.speed = 0.35f, .order = 0.35f};
+    box_fans_pan(&f, pan, glass);
+    return box_fans_step(&f, a, 0, 40, 60, COOK_COIL_TRIP_C, false, 0.1f);
+}
+
+#if CONFIG_TEMPER_BENCH_FAN_PCT == 100
+/* A hot pan heats the coil's air through the glass: enclosure sums, parity/air-noise/floor.txt. */
+static void hot_pan(void)
+{
+    assert(with_pan(0, 100, 90) == 0.35f && with_pan(12, 139, NAN) == with_pan(12, 25, 25)); /* boiling water: no louder than before */
+    assert(with_pan(0, 230, 100) > 0.60f && with_pan(0, 230, 100) < 0.63f);
+    assert(with_pan(16.8f, 230, 100) > 0.80f && with_pan(16.8f, 230, 100) < 0.88f);
+    assert(with_pan(0, 40, 230) == with_pan(0, 230, 40));       /* the pan taken off: the glass is still hot */
+    assert(with_pan(0, NAN, 230) == with_pan(0, 230, NAN) && with_pan(0, NAN, NAN) == with_pan(0, 250, 250) && with_pan(0, 900, 25) == with_pan(0, 250, 25));
+    assert(with_pan(28, NAN, NAN) == 1.0f);
+    for (float a = 0; a <= 28; a += 1) for (float c = 25; c < 260; c += 5) assert(with_pan(a, c, 25) >= with_pan(a, 25, 25) && with_pan(a, c + 5, 25) >= with_pan(a, c, 25));
+}
+
+/* Low heat comes in bursts (slow_burst.h: 9 A for 2.4 s or more, then 3 to 7 s off). The fans keep one speed through them, to 1.5 %, and never less than the coil asks for. */
+static void bursts(void)
+{
+    box_fans_t f = {.speed = 0.35f, .order = 0.35f, .judged = 0.35f};
+    float lo = 9, hi = 0;
+    for (int k = 0; k < 3000; k++) {
+        const float a = k % 94 < 24 ? 9 : 0, s = box_fans_step(&f, a, 0, 40, 60, COOK_COIL_TRIP_C, false, 0.1f), o = box_fans_order(&f, 0.1f);
+        assert(s >= 0.35f + 0.65f * (a / 28) * (a / 28) - 1e-5f);
+        if (k > 1000) { lo = fminf(lo, o); hi = fmaxf(hi, o); }
+    }
+    printf("low heat in bursts of 9 A: the fans at %.1f to %.1f %%\n", 100.0 * (double)lo, 100.0 * (double)hi);
+    assert(hi - lo < 0.016f && hi < 0.42f);
+}
+
+/* Power-up: the first ticks know nothing and ask for full speed. The fans, told 35 % and climbing, stop where they are and go back. */
+static void quiet_start(void)
+{
+    box_fans_t f;
+    box_fans_init(&f);
+    float top = 0;
+    for (int k = 0; k < 900; k++) { (void)box_fans_step(&f, 0, 0, 25, 25, COOK_COIL_TRIP_C, k < 5, 0.1f); top = fmaxf(top, box_fans_order(&f, 0.1f)); assert(f.judged <= f.speed + 1e-6f && f.order <= f.speed); }
+    printf("power-up with half a second of no readings: the fans told %.0f %% at most, %.0f at the end\n", 100.0 * (double)top, 100.0 * (double)f.order);
+    assert(top < 0.47f && f.order == 0.35f);
+}
+
+#else
+/* After the air was measured: every speed that follows the heat is lower, a fault's and a hot sensor's is not, and a stopped or slow fan is found as before. */
+static int scaled(void)
+{
+    const float k = (float)CONFIG_TEMPER_BENCH_FAN_PCT / 100.0f;
+    assert(fabsf(settle(0, 25, 25) - 0.35f * k) < 1e-4f && fabsf(settle(28, 50, 60) - k) < 1e-4f);
+    assert(settle(28, 65, 60) == 1.0f && settle(0, 25, COOK_COIL_TRIP_C - 15) == 1.0f && with_pan(NAN, 25, 25) == 1.0f);
+    assert(fabsf(with_pan(28, 250, 25) - k) < 1e-4f);          /* full current over a hot pan: the table's most, not more */
+    assert(fabsf(box_fans_min_rpm(0) - 0.8f * 0.35f * k * BOX_FAN_RPM) < 1.0f && box_fans_rpm_ok(0.9f * 0.35f * k * BOX_FAN_RPM, 0.35f * k)); /* a good fan at rest */
+    assert(box_fans_min_rpm(0) >= BLOWER_STALL_RPM && box_fans_drive(0) > 0u);
+    for (float x = 0.35f * k; x <= 1.0f; x += 0.01f) assert(fabsf((2000.0f + 8500.0f * (float)box_fans_drive(x) / 255.0f) / BOX_FAN_RPM - x) < 0.0045f);
+    for (int i = 0; i <= 20; i++) { /* START, the fan at this share of its order */
+        const float share = (float)i / 20.0f;
+        box_fans_t f;
+        box_fans_init(&f);
+        f.speed = f.order;
+        box_fan_watch_t w = {0};
+        float x = f.order, lost = 99.0f;
+        box_fan_note(&w, true, 1);
+        for (int t = 1; t <= 300; t++) {
+            (void)box_fans_step(&f, 28, 0, 40, 40, COOK_COIL_TRIP_C, false, 0.1f);
+            x += (box_fans_order(&f, 0.1f) * share - x) * 0.1f;
+            if (t % 10 == 0) box_fan_note(&w, box_fans_rpm_ok(x * BOX_FAN_RPM, f.judged), t * 100);
+            if (!box_fan_turning(&w, t * 100) && lost > 98.0f) lost = (float)t / 10.0f;
+        }
+        assert((share > 0.78f || lost < 14.0f) && (share < 0.9f || lost > 98.0f));
+    }
+    printf("box fans at %d %% of the table: ok\n", CONFIG_TEMPER_BENCH_FAN_PCT);
+    return 0;
+}
+#endif
+
 int main(void)
 {
+#if CONFIG_TEMPER_BENCH_FAN_PCT != 100
+    first_build();
+    return scaled();
+#else
     assert(fabsf(settle(0, 25, 25) - 0.35f) < 1e-4f);
     assert(fabsf(settle(28, 50, 60) - 1.0f) < 1e-4f);
     assert(settle(20, 50, 60) > settle(10, 50, 60));
+    first_build(); hot_pan(); bursts(); quiet_start();
     assert(settle(28, 65, 60) == 1.0f && settle(0, 65, 25) == 1.0f);   /* a hot heatsink, heating or not */
     assert(settle(28, 50, COOK_COIL_TRIP_C - 15) == 1.0f);
     assert(settle(60, 50, 60) == 1.0f);
@@ -35,6 +131,7 @@ int main(void)
     /* Up at once, down at 2 % a second, and a bad time step never slows it. */
     box_fans_t f = {.speed = 0.35f};
     assert(box_fans_step(&f, 28, 0, 40, 40, COOK_COIL_TRIP_C, false, 0.1f) == 1.0f);
+    f.order = 1.0f; /* the fans have been told so, and climbed */
     assert(fabsf(box_fans_step(&f, 0, 0, 40, 40, COOK_COIL_TRIP_C, false, 1.0f) - 0.98f) < 1e-4f);
     float was = f.speed;
     assert(box_fans_step(&f, 0, 0, 40, 40, COOK_COIL_TRIP_C, false, NAN) == was && box_fans_step(&f, 0, 0, 40, 40, COOK_COIL_TRIP_C, false, 100.0f) == was);
@@ -115,7 +212,7 @@ int main(void)
         }
         assert(t >= 58 && t <= 66 && p.order == 1.0f);
         /* START after a slow idle: the same climb, for the adapter's sake (enclosure/fan_peak.txt). Down it follows at once. */
-        for (int k = 0; k < 400; k++) { (void)box_fans_step(&p, 0, 0, 40, 40, COOK_COIL_TRIP_C, false, 0.1f); (void)box_fans_order(&p, 0.1f); }
+        for (int k = 0; k < 1100; k++) { (void)box_fans_step(&p, 0, 0, 40, 40, COOK_COIL_TRIP_C, false, 0.1f); (void)box_fans_order(&p, 0.1f); }
         assert(fabsf(p.order - BOX_FAN_MIN) < 1e-4f);
         was_o = p.order;
         for (t = 0; p.order < 1.0f; t++) {
@@ -227,4 +324,5 @@ int main(void)
     assert(blower_stall_update(&st, true, BLOWER_STALL_RPM - 1, 10000, 40, 40) == 100 && blower_stall_update(&st, true, BLOWER_STALL_RPM - 1, 20000, 40, 40) < 100);
     printf("box fans: ok\n");
     return 0;
+#endif
 }

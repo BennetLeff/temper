@@ -730,12 +730,22 @@ target_compile_options(test_cook_notes PRIVATE -UNDEBUG)
 target_link_libraries(test_cook_notes m)
 add_test(NAME cook_notes_tests COMMAND test_cook_notes)
 add_executable(test_box_fans test_box_fans.c ../components/control/box_fans.c ../components/control/thermal_mgmt.c)
-target_compile_definitions(test_box_fans PRIVATE CONFIG_TEMPER_BENCH_COOKER=1 CONFIG_TEMPER_BENCH_COIL_MAX_C=105)
+target_compile_definitions(test_box_fans PRIVATE CONFIG_TEMPER_BENCH_COOKER=1 CONFIG_TEMPER_BENCH_COIL_MAX_C=105 KCONFIG_FILE="${CMAKE_CURRENT_SOURCE_DIR}/../components/power/Kconfig")
 target_include_directories(test_box_fans PRIVATE ${INCLUDE_DIRS} ../components/power/include)
 target_link_libraries(test_box_fans m)
 set_target_properties(test_box_fans PROPERTIES C_STANDARD 11)
 target_compile_options(test_box_fans PRIVATE -UNDEBUG -Wall -Wextra -Werror)
 add_test(NAME box_fans_tests COMMAND test_box_fans)
+foreach(pct 75 84)
+    add_executable(test_box_fans_${pct} test_box_fans.c ../components/control/box_fans.c ../components/control/thermal_mgmt.c)
+    target_compile_definitions(test_box_fans_${pct} PRIVATE CONFIG_TEMPER_BENCH_COOKER=1 CONFIG_TEMPER_BENCH_COIL_MAX_C=105 CONFIG_TEMPER_BENCH_FAN_PCT=${pct}
+        KCONFIG_FILE="${CMAKE_CURRENT_SOURCE_DIR}/../components/power/Kconfig")
+    target_include_directories(test_box_fans_${pct} PRIVATE ${INCLUDE_DIRS} ../components/power/include)
+    target_link_libraries(test_box_fans_${pct} m)
+    set_target_properties(test_box_fans_${pct} PROPERTIES C_STANDARD 11)
+    target_compile_options(test_box_fans_${pct} PRIVATE -UNDEBUG -Wall -Wextra -Werror)
+    add_test(NAME box_fans_${pct}_tests COMMAND test_box_fans_${pct})
+endforeach()
 
 # CR-2 RTD gain calibration (pure): record encode/decode/CRC, validation and load states, the sampling
 # accumulator, finish/commit ordering, the console parser. The service wiring is in test_max31865.c.

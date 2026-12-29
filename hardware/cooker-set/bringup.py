@@ -28,7 +28,8 @@ MAX_BOUND_UV = 20835
 ROOT_FILES = ("CMakeLists.txt", "config.c", "config.h", "config.yaml", "partitions.csv", "sdkconfig.defaults", "transition_table.yaml")
 STEPS = (17.5, 20.0, 22.0, 24.0, 26.0, 28.0)                       # tank_a, MAINS-S57.md part 3
 STEP_MAX = {"coil": 120, "coil_read": 120, "sink": 75, "cap": 100, "cap_air": 80, "br1": 123, "other": 100, "under": 45, "wall": 15.0}      # its item 2: C, and A on the power meter
-WHOLE = ("trips_ok", "ct_zc_inverted", "coil_max_c", "f_max_hz", "vsw_delay_ns", "ct_zc_delay_ns")
+FAN_PA, FAN_LANE, FAN_K1 = 107.0, 9.0, 100.0           # Pa the table needs with 10 % in hand, m/s in the lane (OPEN.md H17), C of copper (MAINS-S57.md part 3)
+WHOLE = ("fan_pct", "trips_ok", "ct_zc_inverted", "coil_max_c", "f_max_hz", "vsw_delay_ns", "ct_zc_delay_ns")
 BENCH_BY = {
     "coil_max_c": "coil sensor's stop, C: 105 until the first `step` is recorded; then what `step` prints, never over 115",
     "rms_true_a": "B4: tank current you injected, amps", "rms_read_a": "B4: tank current the board printed, amps",
@@ -62,10 +63,14 @@ COOK_EXTRA = {
     "wall_drift": f"cook image: the highest of (meter plus its error) / (the board's trimmed amps), cold to hot, MAINS-S57.md part 3 item 1: {WALL_DRIFT_MAX:.3f} or less, or no 15 A",
     "tank_a": "cook image: coil limit, amps: 17.5, then 20, 22, 24, 26, 28, each after `step` for the one before and a new reviewer_mains",
     "reviewer_raised": "the reviewer's name, once they release 15 A from the wall, 30 degrees of lag and over 17.5 A in the coil (MAINS-S57.md, row 7)",
+    "fan_pct": "quieter fans, % of the speed table: only with the three below, `step 28` and a new reviewer_mains. Leave it out for 100",
+    "fan_pa": "pressure behind the right fan, both fans at full speed, lid on, Pa",
+    "fan_lane_ms": "air speed in the lane under the transistors, both fans at full speed, m/s",
+    "fan_k1_c": "copper beside relay K1 after five minutes at 28 A, before fan_pct is set, C",
 }
 RANGE = {"coil_max_c": (80, 130), "ct_zero_mv": (1550, 1750), "meter_error_v": (0.001, 5), "trips_ok": (1, 1), "f_max_hz": (35000, 60000), "mains_bound_uv": (1, MAX_BOUND_UV), "trip_test_a": (180, 400),
          "vsw_delay_ns": (0, 2000), "ct_zc_delay_ns": (-2000, 2000), "ct_zc_inverted": (0, 1),
-         "wall_meter_a": (5, 16), "wall_untrimmed_a": (4, 18), "wall_drift": (0.97, WALL_DRIFT_MAX), "tank_a": (10, 28), "rms_true_a": (5, 30), "rms_read_a": (5, 30)}
+         "wall_meter_a": (5, 16), "wall_untrimmed_a": (4, 18), "fan_pct": (75, 100), "fan_pa": (20, 400), "fan_lane_ms": (1, 40), "fan_k1_c": (20, 130), "wall_drift": (0.97, WALL_DRIFT_MAX), "tank_a": (10, 28), "rms_true_a": (5, 30), "rms_read_a": (5, 30)}
 for p in POINTS:
     RANGE[f"v{p}_meter"] = (p - 5, p + 5)
     RANGE[f"v{p}_mv"] = (ZERO_MV + MV_PER_V * p - 100, ZERO_MV + MV_PER_V * p + 100)
@@ -121,6 +126,25 @@ def coil_stop_max(r, amps):
         return 105
     a = max(done)
     return math.floor(130 - max(15.0, 10 + (done[a]["coil"] - done[a]["coil_read"]) * (1.05 * amps / a) ** 2))
+
+
+def fan_setting(r):
+    """The quieter speed table, or nothing for the full one. The readings are taken at full speed and brought down to the new one here."""
+    pct = r.get("fan_pct", 100)
+    if pct == 100:
+        return []
+    missing = [n for n in ("fan_pa", "fan_lane_ms", "fan_k1_c") if n not in r]
+    if missing or "coil_read" not in r.get("steps", {}).get("28", {}):
+        stop(f"fans at {pct:g} % need: " + ", ".join(missing or ["`step 28`"]))
+    least = math.ceil(100 * math.sqrt(FAN_PA / r["fan_pa"]))
+    if pct < least:
+        stop(f"{r['fan_pa']:g} Pa allows no slower fans than {least} %" if least < 100 else f"{r['fan_pa']:g} Pa allows no slower fans: over {FAN_PA:g} is needed")
+    if r["fan_lane_ms"] * pct / 100 < FAN_LANE:
+        stop(f"the air under the transistors would be {r['fan_lane_ms'] * pct / 100:.1f} m/s at {pct:g} %; {FAN_LANE:g} is needed")
+    k1 = 25 + (r["fan_k1_c"] - 25) * (100 / pct) ** 0.8            # assumed: the rise goes with the air's speed to the power 0.8, as in a duct
+    if k1 > FAN_K1:
+        stop(f"the copper beside relay K1 would reach about {k1:.0f} C at {pct:g} %; {FAN_K1:g} is the most")
+    return [f"TEMPER_BENCH_FAN_PCT={int(pct)}"]
 
 
 def settings(image, r):
@@ -181,7 +205,7 @@ def settings(image, r):
         if wall and not 900000 <= wall <= 1100000:
             stop("the wall sensor is more than 10 % off")
         lines += [f"TEMPER_POWER_WALL_TRIM_PPM={wall}", "TEMPER_POWER_CALIBRATED=y", f"TEMPER_POWER_VSW_DELAY_NS={int(r['vsw_delay_ns'])}",
-                  f"TEMPER_POWER_CT_ZC_DELAY_NS={int(r['ct_zc_delay_ns'])}"]
+                  f"TEMPER_POWER_CT_ZC_DELAY_NS={int(r['ct_zc_delay_ns'])}", *fan_setting(r)]
     return lines
 
 
@@ -202,6 +226,9 @@ def finished(image, text, got):
     never = [s for s in ("CONFIG_TEMPER_POWER_NO_OFF_CHECK=y", "CONFIG_TEMPER_LINE_PAUSE=y") if s in got]
     if image == "cook" and never:
         stop("no cooking with " + ", ".join(never) + ": take it out of sdkconfig.defaults")
+    slow = [s for s in got if s.startswith("CONFIG_TEMPER_BENCH_FAN_PCT=") and s != "CONFIG_TEMPER_BENCH_FAN_PCT=100" and s not in text.split()]
+    if slow:
+        stop("slower fans without their readings: take " + slow[0] + " out of sdkconfig.defaults and `set fan_pct`, fan_pa, fan_lane_ms and fan_k1_c")
     if image != "bench-q3" and "CONFIG_TEMPER_BENCH_FIRST_PULSE_Q3=y" in got:
         stop("TEMPER_BENCH_FIRST_PULSE_Q3 is for the bench-q3 image only")
 
