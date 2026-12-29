@@ -37,10 +37,10 @@ ctl=controller-r8via/board/controller.kicad_pcb
 "$py" -B harness.py --s57 power-s59/board/section.kicad_pcb --c53 $ctl --ui panel/board/ui.kicad_pcb \
   --tab panel/board/tab.kicad_pcb --out "$t/harness.json" > "$t/harness" 2>&1 || { cat "$t/harness"; exit 1; }
 grep -E '^(PASS|ALL PASS)' "$t/harness"
-pins() { "$py" -B pins.py $ctl ../../firmware/components/hal/include/controller_pins.h "$app/SharedSupport/symbols" "$@" 2> "$t/pins.err" || { [ $# -gt 0 ] || cat "$t/pins.err" >&2; return 1; }; }
+pins() { "$py" -B pins.py $ctl ../../firmware/components/hal/include/controller_pins.h "$app/SharedSupport/symbols" --ui panel/board/ui.kicad_pcb ../../firmware/main/platform/ui_board_map.h "$@" 2> "$t/pins.err" || { [ $# -gt 0 ] || cat "$t/pins.err" >&2; return 1; }; }
 pins
 if pins --break > "$t/broken"; then echo "pins.py missed a swapped pair"; exit 1; fi
-grep -q 'PWM_HA_MCU = 5' "$t/broken"
+grep -q 'PWM_HA_MCU = 5' "$t/broken" && grep -q 'panel GP2 BTN_STOP' "$t/broken"
 s57=power-s59/board/section.kicad_pcb
 analog() { "$py" -B analog.py $ctl $s57 ../../firmware "$@" 2> "$t/analog.err" || { [ $# -gt 0 ] || cat "$t/analog.err" >&2; return 1; }; }
 analog

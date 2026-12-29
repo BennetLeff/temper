@@ -11,9 +11,10 @@ Checks, each with a fault injection that must fail:
      component-side PCB layouts of SD-43045-005 (vertical) and SD-43045-001 rev H1 (right angle), read 2026-11-28.
   2. Every harness joins equal nets position n to position n: J4-J4 (16-way Micro-Fit, crimped 43025-1600 both ends),
      J7-J7 (12-way XH jumper), J8-J9 (10-way SH jumper). Ground and 3V3 names are normalised across boards.
+     Panel R2: J10 and J11 have the pins their leads expect, and no other header anywhere takes their plugs.
   3. Physical pin-1 coordinates, side and mouth/key direction of each harness header, recorded for the enclosure.
 """
-import argparse, hashlib, json, math, sys
+import argparse, hashlib, json, math, re, sys
 import pcbnew
 
 MM = 1e6
@@ -155,6 +156,21 @@ def main():
                                "fault_injected_reversed_cable_mismatches": len(bad_rev),
                                ba + "." + ra: pose(fa, pa), bb + "." + rb: pose(fb, pb), "pins": rows}
         ok_all &= ok
+    # panel R2: the food probe's lead (J10) and the lead to buttons in the case (J11). A lead put on the wrong way round must be noticed, and neither plug may fit any other header
+    for name, ref, want in (("ui J10 6-way XH, food probe", "J10", "FOOD_FORCE_P FOOD_SENSE_P_EXT GND GND FOOD_SENSE_N_EXT FOOD_FORCE_N"),
+                            ("ui J11 6-way PH, buttons in the case", "J11", "BTN_BACK_RAW GND BTN_START_RAW GND BTN_STOP_RAW GND")):
+        fp = F["ui"](ref)
+        if fp is None:
+            continue                                            # a panel from before R2
+        pd = pads(fp)[0]; want = {str(i + 1): {"net": n} for i, n in enumerate(want.split())}; ways = len(want)
+        rows, bad = harness(pd, want, ways)
+        _, bad_rev = harness(pd, {str(i): want[str(ways + 1 - i)] for i in range(1, ways + 1)}, ways)
+        family = lambda f: re.sub(r"^JST_(\w\w)_.*", r"\1", str(f.GetFPID().GetLibItemName())) + "%d" % len(pads(f)[0])
+        same = [f"{k} {f.GetReference()}" for k in B for f in B[k].GetFootprints() if f.GetReference().startswith("J") and f is not fp and (k, f.GetReference()) != ("ui", ref) and family(f) == family(fp)]
+        ok = not bad and bool(bad_rev) and not same and len(pd) == ways
+        res["checks"][name] = {"ok": ok, "plug": family(fp), "same plug elsewhere": same, "mismatch": bad, "fault_injected_reversed_cable_mismatches": len(bad_rev), "ui." + ref: pose(fp, pd), "pins": rows}
+        ok_all &= ok
+
     res["ok"] = bool(ok_all)
     txt = json.dumps(res, indent=1)
     if a.out:

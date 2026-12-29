@@ -41,7 +41,7 @@ FAR = {("controller", "J1"): (160, 141 + 119), ("controller", "J2"): (78, -8), (
        ("controller", "J12"): AXIS, ("controller", "J15"): (-49, -22), ("controller", "J13"): (60, 290),   # the adapter's jack, in the right-hand wall
        ("controller", "J14"): ("power", "J16"), ("power", "J16"): ("controller", "J14"), ("controller", "J10"): (-49, 112), ("power", "J3"): (300, 146),   # by way of the heatsink
        ("power", "J6"): STUD, ("power", "J17"): STUD, ("power", "J1"): (300, -37), ("controller", "J7"): ("panel", "J7"),
-       ("panel", "J8"): ("tab", "J9")}
+       ("panel", "J8"): ("tab", "J9"), ("panel", "J10"): (-78, 272)}   # J10 to the probe's socket in the front wall
 COIL_LEADS = {"J2": 310.0, "J5": 300.0}        # developed lengths, ../enclosure/layout.py section 6
 
 # ---- wiring against the boards

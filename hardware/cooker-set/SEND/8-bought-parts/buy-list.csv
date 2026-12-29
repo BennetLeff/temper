@@ -3,7 +3,7 @@ C05,Spacer M4 x 12 mm,RAF M05xx class,4,1.29,2.00,estimate,,DigiKey,12 mm becaus
 C06,Thermal grease,Wakefield 120-SA,1,5.55,5.55,read,2026-10-18,DigiKey,
 C07,Thermal cutoff 110 C,Cantherm SDF DF110S,5,0.87,0.87,read,2026-10-18,DigiKey,One used; 10 A rating; feeds PS2 only. On the heatsink above BR1. Its metal is live: two layers of C09 and a cushioned clamp
 C09,Polyimide tape,3M 5413,1,33.04,33.04,read,2026-10-18,DigiKey,
-C18,JST housings and contacts,XHP-2/3/4/5/12; PHR-2; VHR-2N; VHR-3N; SXH-001T; SPH-002T; SVH-21T-P1.1,1,20,40,estimate,,DigiKey,Quantities in wiring.csv plus spares
+C18,JST housings and contacts,XHP-2/3/4/5/6/12; PHR-2; VHR-2N; VHR-3N; SXH-001T; SPH-002T; SVH-21T-P1.1,1,20,40,estimate,,DigiKey,Quantities in wiring.csv plus spares
 C19,Micro-Fit housings and contacts for J4,Molex 43025-1600 x 2; 43030-0007 x 40,1,10,25,estimate,,DigiKey,
 C08,Heatsink sensor,Vishay NTCALUG01A104GA,2,2.19,2.85,read,2026-12-22,DigiKey; Mouser,Mouser price is for the suffix G; check before substituting
 C02,Insulating pad sheet,Bergquist SP2000-0.010-00-1212,1,171.85,214.61,read,2026-12-22,DigiKey; Sager,29 at DigiKey; one strip of 114.5 x 30 mm is used
@@ -17,7 +17,7 @@ C01,"Heatsink, 6 in long",Wakefield-Vette 511-6M,1,58.74,63.96,estimate,,,Price 
 C17,PTFE tube; silicone-glass sleeve; potting silicone,,1,30,60,estimate,,,Coil sensor insulation
 C22,14 and 18 AWG wire; 22 AWG for the fans; 24 AWG signal wire; PTFE-insulated 28 AWG for sensors; PE stud and ring lugs; conduit,,1,60,120,estimate,,,XH; PH and Micro-Fit contacts take the thin wire only
 C26,Flat cast-iron pan 230 to 260 mm base,,1,30,50,estimate,,,Reference pan; keep the same one
-C27,Nylon M3 screws and washers and 10 mm nylon standoffs for the power board (13),,1,10,20,estimate,,,All 13 holes nylon. Also nylon M3 x 14 for the five panel posts and M3 x 10 for the tab bracket (12 touches bottom); they hang from printed posts; the controller slides into a printed cradle
+C27,Nylon M3 screws and washers and 10 mm nylon standoffs for the power board (13),,1,10,20,estimate,,,All 13 holes nylon. Also nylon M3 x 14 for the five panel posts and M3 x 10 for the tab bracket (12 touches bottom); washers there 7.5 to 9 mm across
 C30,Thermal putty 5.6 W/mK or more; 50 g or more,Laird Tputty SF560 class,1,20,60,estimate,,,Behind BR1. Buy on a maker data sheet; not a seller claim
 C31,Panel jack 5.5 x 2.1 mm for the adapter,,1,3,8,estimate,,,Matches the adapter P1J plug
 E08,"Stick-on rubber feet 8 mm high x 4; closed-cell silicone foam strip 5 x 5 mm x 4 m; extra-soft silicone FOAM sheet 12.7 mm, one 30 mm disc",,1,10,20,estimate,,,"Feet at the corners. Foam: on top of the skirt; round the coil duct's mouth; on the jet plate's rear edge and the air duct's end, under the earthed strips (B13), which carry leaked water over it to the wall's slots. The skirt's foam is a 3 mm strip, squeezed to 2: split a 5 mm one or buy 3 x 5. Disc: 0.02 MPa or less at 25 % squeeze, 200 C or more; presses the pan sensor and rim bead to the glass"
@@ -32,6 +32,8 @@ K08,Fuse 500 mA 250 V slow 5 x 20 mm CERAMIC and insulated in-line holder,Littel
 K10,Two-way lever connector for mains wire,WAGO 221-412 class,4,0.5,1.5,estimate,,,Two free the coil air thermostat when the top comes off
 K11,"GFCI, class A (trips at 4 to 6 mA), 120 V, 15 or 20 A: a wall socket with it built in, or an in-line one rated for 15 A all the time",,1,20,90,estimate,,,"Needed whenever the cooker plugs straight into a wall socket. Press its TEST button before every use. Behind the bench's isolation transformer it protects nobody. Not known to trip on this cooker's leakage: OPEN.md R14. M03 is the bench one, 20 A"
 K12,"Three-way lever connector (WAGO 221-413) with 0.8 m of 14 AWG green and yellow wire, 0.8 m of 22 AWG green and two M4 ring lugs",WAGO 221-413,1,3,10,estimate,,,"The low-voltage side's two extra earth wires (bench-cooker/README.md, Earth of the low-voltage side)"
+K14,"BNC panel socket with a plastic body (shell insulated from the panel), solder contacts, rubber washer and cap",,1,3,12,estimate,,,For K13. Its hole is larger than the 3.5 mm jack's in enclosure/dims.py: draw it when the case is chosen
+K15,"Screened lead, 4 wires of about 0.22 mm2 and a screen, 0.3 m",,1,2,6,estimate,,,From panel J10 to K14; label both ends PANEL J10: the controller has a J10 too
 P07,Display module for panel J3: 256 x 64 SSD1322 with 1 x 20 header,NHD-3.12-25664UCW2 class,1,20,45,estimate,,,Confirm pin order against panel J3
 C20,Panel to knob tab cable 10-way 1.0 mm 200 mm,JST SH female to female,2,1.79,1.79,read,2026-12-22,Abra Electronics,Meter pin 1 to pin 1 before use; seller gives no pinout
 P03,Bench fuse 20 A Class CC,Littelfuse CCMR020.TXP,2,10.99,31.70,read,2026-12-22,allfuses.com; RS,F1 on the bench; do not fit KLDR025
@@ -47,3 +49,4 @@ C03,Clamp spring,Lee LC 055E 03 S,6,8.04,8.04,read,2026-10-18,Lee Spring,Four us
 C10,Shim stock 0.025 to 0.5 mm; M3 and M4 fasteners,bench-sink-r1 BOM 14 and 17-19,1,50,120,estimate,,McMaster class,Bar screws M4 x 30 with washers (they end in 3 mm dimples in the heatsink behind the plate); two M2.5 x 6 countersunk for the 2 mm plate (8 at most); four M4 x 10 and two M3 x 10 countersunk for the 6 mm plate (11.6 at most)
 C16,Glass-bead sensor 100 k,Semitec 104GT-2,8,0.82,4.56,read,2026-12-22,Mouser; resellers,Coil; rim; spares. Mouser marks it obsolete with 2343 in stock
 C15,Pan sensor Pt100 4-wire 260 C 1 m lead,Omega SA1-RTD-4W,1,88.87,132.13,read,2026-12-22,Newark; Global Test Supply,
+K13,"Food probe: Pt1000, two wires, 3 x 100 mm stainless tip, PTFE handle and cable to 250 C, 1 m, BNC plug",GES21-T-B-BNC-L01 (or -AA-),1,,,none,,Senseca (Greisinger),No price found. Class B: 1.7 C at 100 C with the board's own error; AA: 1.2 C (panel/probe_sums.txt). Ask the maker how the sheath is insulated from the element

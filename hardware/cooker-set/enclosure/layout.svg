@@ -9,6 +9,7 @@
 <rect x="0.0" y="-290.0" width="190.0" height="290.0" fill="#f0a99a" stroke="#922"/><text x="4" y="-278">power board</text>
 <rect x="54.0" y="32.0" width="80.0" height="38.0" fill="#cfe3f3" stroke="#357"/><text x="57" y="66">right fan</text>
 <rect x="156.0" y="34.0" width="34.0" height="10.0" fill="#cfe3f3" stroke="#357"/><text x="161" y="49">panel plug</text>
+<rect x="184.0" y="53.0" width="8.0" height="20.0" fill="#cfe3f3" stroke="#357"/><text x="189" y="68">probe plug</text>
 <rect x="-66.1" y="-121.0" width="67.7" height="133.0" fill="#d8e8d0" stroke="#475"/><text x="-58.099999999999994" y="-61">heatsink</text>
 <rect x="-62.0" y="30.0" width="80.0" height="38.0" fill="#cfe3f3" stroke="#357"/><text x="-59" y="64">left fan</text>
 <rect x="22.0" y="-7.0" width="170.0" height="81.0" fill="#cfe3f3" stroke="#357" fill-opacity="0.55"/><text x="27" y="8">panel</text>

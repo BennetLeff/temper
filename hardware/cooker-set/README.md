@@ -21,7 +21,7 @@ The boards and firmware that belong together for the 120 V bench cooker. Power b
 **Decision:** s59 is the cooker's one power board ([one-board](one-board/README.md)): capacitors, soft start and wall-current sensor included. s57 and s58 are its sources and must never be ordered. `power-s59/edit.py` lists every change and `sh boards.sh FOLDER` rebuilds it.
 **Power:** calculated 1754 W typically with the reference pan and 1200 W or more with 98 to 99 % of pans, at 28 A in the coil. It starts at 17.5 A until measurements allow more. The stage 15b board (`9a9c43c6…`) is not part of this set and must never be plugged into this controller: its J4.1 is a 15 V supply, and R8-VIA expects the BIAS_GOOD logic signal there. s59 has BIAS_GOOD on J4.1 through R146.
 
-**Parts lists:** the controller, panel and tab lists come from the quotation archive `8e496ef32ef5…`, not from the board folders. The controller folder's own list still had the older R23, R24, R47 and R152. The archive has the Vishay 0.1 %, 25 ppm parts. The controller also needs every 0.300 mm hole filled and capped (POFV), see `QUOTE-ONLY.md` in the archive.
+**Parts lists:** the panel's is made by `panel/fab.py`; the controller and tab lists come from the quotation archive `8e496ef32ef5…`, not from the board folders. The controller folder's own list still had the older R23, R24, R47 and R152. The archive has the Vishay 0.1 %, 25 ppm parts. The controller also needs every 0.300 mm hole filled and capped (POFV), see `QUOTE-ONLY.md` in the archive.
 
 **The cooker around the boards:** [bench-cooker](bench-cooker/README.md) has the wiring, build order and priced parts list.
 
@@ -44,6 +44,14 @@ The boards and firmware that belong together for the 120 V bench cooker. Power b
 - KiCad design rules on all four boards: no errors, no unconnected items, no schematic mismatches.
 
 It does not check the crimped cables themselves, stock, thermal behaviour, or anything on real hardware.
+
+## Decisions, 2026-12-30
+
+Nothing is ordered, so each board gets one last, well-chosen change. Five studies of the night (power board, controller and panel, mains side, sourcing, assembly and faults) found nothing that stops any board from working as drawn. All of it is calculated.
+
+- **Panel R2 is drawn and reviewed by someone who had only the files:** its own input for the food probe, a plug in parallel with the three buttons so that the case may put them where it likes, and buttons that can be bought (`panel/edit.py`, `build.sh`). Outline, holes, display and every old track stay. No new copper asked for; the finish became ENIG, because one new part has no legs.
+- **The food probe may only ever lower the heat.** A wet plug reads far too cold and no electrical test sees it.
+- **Turned down for the panel:** the buzzer on 5 V (at most 3.6 dB; a loud sounder comes with the controller) and a new pin order for its cable (a meter check does it).
 
 ## Decisions, 2026-12-29
 

@@ -23,4 +23,7 @@ controller,J15,1=selv_gnd 2=V12_FAN2 3=J15_FG 4=J15_PWM 5=selv_gnd,"RIGHT fan (p
 panel,J3,1=GND 2=V3V3 3=p3 4=J7_DC 5=GND 6=GND 7=J7_SCK 8=J7_MOSI 9=p9 10=GND 11=GND 12=GND 13=GND 14=GND 15=p15 16=OLED_RES_N 17=J7_CS_OLED_N 18=p18 19=GND 20=GND,display module,header,P07,0
 panel,J7,1=V5_UI 2=V3V3 3=GND 4=J7_SCK 5=GND 6=J7_MOSI 7=J7_MISO 8=GND 9=J7_CS_OLED_N 10=J7_DC 11=GND 12=J7_CS_EXP_N,controller J7 pin to pin,XHP-12,C32,400
 panel,J8,1=CS_TMAG_N 2=GND 3=J7_SCK 4=GND 5=J7_MOSI 6=GND 7=MISO_LOCAL 8=GND 9=GP4_TMAG_ALERT 10=V3V3,tab J9 pin to pin,SHR-10V-S-B,C20,200
+panel,J10,1=FOOD_FORCE_P 2=FOOD_SENSE_P_EXT 3=GND 4=GND 5=FOOD_SENSE_N_EXT 6=FOOD_FORCE_N,"food probe socket in the wall: 1 and 2 to its middle contact, 5 and 6 to its shell, each pair joined only at the socket; 3 and 4 to the lead's screen, cut off at the socket end. The socket's shell must not touch metal of the case",XHP-6,C18 K13 K14,250
+panel,J11,1=BTN_BACK_RAW 2=GND 3=BTN_START_RAW 4=GND 5=BTN_STOP_RAW 6=GND,"nothing in this box; for a case with its own buttons, each between its contact and the ground beside it",PHR-6,,0
+panel,J12,R=unconnected-(J12-ring-PadR) S=FOOD_FORCE_N T=FOOD_FORCE_P,"not fitted: a 3.5 mm socket's own land, for a case that wants it on this board; then close JP1 and JP2 and leave J10 empty",none,,0
 tab,J9,1=CS_TMAG_N 2=GND 3=J7_SCK 4=GND 5=J7_MOSI 6=GND 7=MISO_LOCAL 8=GND 9=GP4_TMAG_ALERT 10=V3V3,panel J8 pin to pin,SHR-10V-S-B,C20,200

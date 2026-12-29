@@ -1,4 +1,4 @@
-3e228c755753eeb243b4a085b62ed4f1b786fb97455091e463db39f3cc1b5a98  README.md
+096f5cc535963400756964f93ddf0d7a1eb119499721df0b8198a9319576f281  README.md
 e12ca6b8b0746c03f3b76b98a6f6010ebbebd8a7f6bf0bc7d106c1706198db99  1-boards-jlcpcb/1-power-SETTINGS.md
 75ff63b9583736c330c76f445498b1e05fd0e1ceb4e86c9488fc4efd3d3bba14  1-boards-jlcpcb/1-power-bom.csv
 43633047f9e2fcb5edd8d76e2064763fa86c791717c7343eb0e8a9d2a3a0ba04  1-boards-jlcpcb/1-power-cpl.csv
@@ -7,15 +7,15 @@ e12ca6b8b0746c03f3b76b98a6f6010ebbebd8a7f6bf0bc7d106c1706198db99  1-boards-jlcpc
 9f2dd411ba3fbf8a0d99bbcd1971adddfcb84679ad66917a0d8cb789c6eaa48e  1-boards-jlcpcb/2-controller-bom.csv
 e95a39ef2ed3993e69d4081f02f840ec5b29cfab00bcc24b7c2e51596ee0e8d9  1-boards-jlcpcb/2-controller-cpl.csv
 9434f6f82ca9065fe6b3192073a040291484c99d626bfafe59aeb408b43303c5  1-boards-jlcpcb/2-controller-gerbers.zip
-302d5cdfba9e5fa9d8e86a14239d86ef41a340738b20f7efc6aa6fc76bd3230e  1-boards-jlcpcb/3-panel-bom.csv
-d6e072f284574d3086d70237ae8a47b0c6e828a90654d3948f061ab4c50daaf8  1-boards-jlcpcb/3-panel-cpl.csv
-4f6c9da5093d69f3f502ed33a825a0fe8a477e4ecde4fa1f4484681208a0f34e  1-boards-jlcpcb/3-panel-gerbers.zip
+e0750be2e3938382d21374413663f2b6a553463c13dcce0e65511bcc14d39a82  1-boards-jlcpcb/3-panel-bom.csv
+35f7972692f69aa43fc9cfa5f0009ee58b7c2b05d011128547bd66614afa8791  1-boards-jlcpcb/3-panel-cpl.csv
+1aa00e5fe62cda9cd06708d2d091153a2c1f69313393e6b97b93bf652ebc3555  1-boards-jlcpcb/3-panel-gerbers.zip
 320d369b152473bcf9162ecf42bec5e3d444469b15adbb014da1c3c5db5f7127  1-boards-jlcpcb/4-knob-tab-bom.csv
 768b9c0c8d3b51a29e0055db2278dc1febfb166c54b8bb0b9f31d4aa249cc8df  1-boards-jlcpcb/4-knob-tab-cpl.csv
 a992b85ef288cb02e23d7f12b97011d5bbfcec71e27564b6611187760c055609  1-boards-jlcpcb/4-knob-tab-gerbers.zip
 66d5801ead1cc6376b639527d6aee464968f3c4111135b32d06ac4f66736f562  1-boards-jlcpcb/5-clamp-pads-0.8mm.zip
 257e869ee8647678b50270bd5e7136a73f1c468353a538a7690b589df0f65a41  1-boards-jlcpcb/5-clamp-pads-1.6mm.zip
-55c0ed9cb976a96c55d0e6388bdb6cfed99807ba234dd2a58b7ae19e04f5a404  1-boards-jlcpcb/ORDER.md
+be459736851285db2a10c9b600e5e7c09d192741a83455200df62c87d70c4c69  1-boards-jlcpcb/ORDER.md
 ed34f5c9f4d4d1ce178bc02a4bdda47aafa892f8aa5097a4e52101387f56a5d3  2-printed-parts-mjf/ORDER.md
 4776310e7b05eaed625b4c5c1c24f907a3495aff8e16cb99ed11ac6c843736a1  2-printed-parts-mjf/printed-parts.zip
 6fceea16ae4c4b390bdb01f43f6cf40d0d8502f2d82110039941ffee5fcbbe3a  3-laminate-g10-g11/ORDER.md
@@ -38,8 +38,8 @@ e922bbc46f9a5a7552e4c200c610258d773a5c6a273251b6018bc180aaf08f66  7-coil-made-he
 dc785b40b0d7b11b148e94c69f8833185f76b7b11fc5886d628f73f86ee8b39c  7-coil-made-here/BUY.md
 a8076a326c4f4e6bed0beb88474c82a4b81826b54726c2a35677f6379d5072c6  7-coil-made-here/ORDER.md
 b8727bf1124d8a9265f5d309b2663fec51503e419459a04610c788ef51a70e30  7-coil-made-here/coil-jig.zip
-b20dc98c9983b6af5561b7928adde2b6aff9e2719f956e0274a83f0bb888cfc8  8-bought-parts/ORDER.md
-936829e1bedc3d78c53e60f4ef08662e525b4af11c8feddee7524b2402a28586  8-bought-parts/buy-list.csv
+d1f6639772c744d4078a60da0905625f0c01e473707d871819902c5062fbc250  8-bought-parts/ORDER.md
+37a72df8d5a4c442ecc9c419b00c317cc905bf49793396b898ceafff74f6a9a5  8-bought-parts/buy-list.csv
 82a3bded17ae3538b1a76e6338f262a01da249f4d8a45a5b29c18dfe0762977b  9-later-pan-sensor-C1/BUY.md
 fde1e6779cf8fa73819f0c5d25d435bd2e3e5475b6320520571583620c1f890e  9-later-pan-sensor-C1/ORDER.md
 0c0d1f6956243de7480197e75fe9d4f772423409b5416d8d4458c53b91020135  9-later-pan-sensor-C1/sensor-c1-parts.zip

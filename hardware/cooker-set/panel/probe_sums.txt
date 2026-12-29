@@ -1,0 +1,48 @@
+1. Accuracy of the board and its socket, degrees, worst limits. The probe's own class comes on top.
+   T C   reference   its drift   converter   leakage   1M/1k parts   sockets  self-heat  noise(8)   sum   root-sum   probe AA  probe B   all, AA   all, B
+     0     0.255     0.089     0.168     0.047     0.011     0.026     0.071     0.036     0.70     0.33       0.10     0.30     0.80     1.00
+    25     0.281     0.099     0.169     0.049     0.012     0.026     0.075     0.037     0.75     0.36       0.14     0.42     0.89     1.17
+    50     0.308     0.108     0.170     0.052     0.013     0.026     0.079     0.038     0.79     0.38       0.18     0.55     0.98     1.34
+   100     0.363     0.127     0.173     0.056     0.016     0.026     0.086     0.040     0.89     0.44       0.27     0.80     1.16     1.69
+   150     0.419     0.147     0.176     0.061     0.018     0.027     0.091     0.042     0.98     0.49       0.35     1.05     1.34     2.03
+   200     0.476     0.167     0.178     0.066     0.021     0.027     0.096     0.044     1.07     0.55       0.44     1.30     1.51     2.37
+   The reference and the converter's offset are steady: one reading in ice water takes most of them out.
+
+2. The probe's cable, two wires inside. Copper: 0.0175 ohm mm2/m, and 0.4 % per degree
+   0.22 mm2, 1 m: 0.16 ohm there and back = reads 0.04 C high; 0.007 C more if the whole cable is 40 C warmer
+   0.22 mm2, 2 m: 0.32 ohm there and back = reads 0.08 C high; 0.013 C more if the whole cable is 40 C warmer
+   0.14 mm2, 1 m: 0.25 ohm there and back = reads 0.07 C high; 0.011 C more if the whole cable is 40 C warmer
+   0.14 mm2, 2 m: 0.50 ohm there and back = reads 0.13 C high; 0.021 C more if the whole cable is 40 C warmer
+   0.08 mm2, 1 m: 0.44 ohm there and back = reads 0.12 C high; 0.018 C more if the whole cable is 40 C warmer
+   0.08 mm2, 2 m: 0.88 ohm there and back = reads 0.23 C high; 0.037 C more if the whole cable is 40 C warmer
+   The program takes off one fixed value for the probe it is sold with.
+
+3. What each fault reads as (window: code 6554 to 18022, that is -37 to 366 C)
+   good probe at 100 C                        code  10600  taken as  100.0 C
+   no probe, or a broken probe wire           code  32768  refused
+   short in plug or probe                     code      1  refused
+   Pt100 at 20 C                              code    825  refused
+   Pt100 at 200 C                             code   1346  refused
+   thermocouple                               code     38  refused
+   NTC 100 k grill probe at 25 C              code  32768  refused
+   NTC 100 k at 100 C                         code  32768  refused
+   NTC 100 k at 140 C                         code  19156  refused
+   NTC 100 k at 200 C                         code   5699  refused
+   board lead: FORCE+ broken                  code  32768  refused
+   board lead: FORCE- broken                  code   5216  refused
+   wet plug, 1 M across, probe at 100 C       code  10586  taken as   99.5 C
+   wet plug, 100 k                            code  10455  taken as   95.0 C
+   wet plug, 10 k                             code   9311  taken as   55.9 C
+   wet plug, 1 k                              code   4444  refused
+   sheath leaks: 100 k from + to earth        code  10455  taken as   95.0 C
+   A broken SENSE wire of the board's own lead: its 1 M pulls the line to bias, past the force end; the chip's fault test sees it. An NTC is refused below about 135 C and then reads far too hot, which stops heating.
+
+4. The coil through the pan and the probe's sheath. Pan to coil 40 pF: ESTIMATE. Everything the pan picks up is taken to enter the element (a sheath that touches it), the pan otherwise not earthed.
+   35 kHz, 200 V rms mean on the winding: 1.8 mA into the input, 18 mV on the line, 7.43 uV between the converter's pins (one step is 46 uV)
+   50 kHz, 200 V rms mean on the winding: 2.5 mA into the input, 18 mV on the line, 7.68 uV between the converter's pins (one step is 46 uV)
+   60 kHz, 600 V rms mean on the winding: 9.0 mA into the input, 54 mV on the line, 22.43 uV between the converter's pins (one step is 46 uV)
+
+5. A converter that hangs or dies, seen from the shared serial bus (3.3 V)
+   U11 holds its data line at 3.3 V: expander, through nothing still pulls the bus to 0.06 V (input low limit 0.25 x 3.3 = 0.83 V); held at 0 V: the bus still reaches 3.24 V (high limit 0.75 x 3.3 = 2.48 V)
+   U11 holds its data line at 3.3 V: tab's sensor, 390 ohm in its line still pulls the bus to 0.54 V (input low limit 0.25 x 3.3 = 0.83 V); held at 0 V: the bus still reaches 2.76 V (high limit 0.75 x 3.3 = 2.48 V)
+   U11 shorted: 150 mA through R40, 0.49 W in a 0.5 W part; working: at most 3.9 mA, 0.087 V lost

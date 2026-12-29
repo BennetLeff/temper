@@ -1,5 +1,5 @@
 """Firmware pin map against the finished controller board, pad by pad. Run with KiCad's Python.
-usage: pins.py controller.kicad_pcb controller_pins.h KICAD_SYMBOL_DIR [--break]
+usage: pins.py controller.kicad_pcb controller_pins.h KICAD_SYMBOL_DIR [--ui ui.kicad_pcb ui_board_map.h] [--break]
 Module and expander pad names come from KiCad's own symbol library, nets from the board copper."""
 import re, sys
 import pcbnew
@@ -47,5 +47,20 @@ for kind, table in (("GPIO", mcu), ("EXP", exp)):
     for num, net in table.items():
         if num not in seen[kind] and net and not re.fullmatch(r"p\d\d|io\d+", net, re.I):
             bad.append(f"{kind} {num}: board net {net!r} has no firmware name")
-print("\n".join(bad) or f"PASS {len(seen['GPIO'])} processor and {len(seen['EXP'])} expander pins match the board")
+note = ""
+if "--ui" in sys.argv:  # the panel's own expander, U1
+    ui, head = sys.argv[sys.argv.index("--ui") + 1:][:2]
+    exp8 = nets(pcbnew.LoadBoard(ui), "MCP23S08")
+    head = open(head).read()
+    if "--break" in sys.argv: head = head.replace("UI_BIT_BTN_STOP   (1u << 1)", "UI_BIT_BTN_STOP   (1u << 2)")
+    # firmware name -> net; SPARE5 is what the firmware called GP5 before the panel's R2
+    NET = {"BTN_START": "GP0_BTN_START", "BTN_STOP": "GP1_BTN_STOP", "BTN_BACK": "GP2_BTN_BACK", "TMAG_CS": "GP3_TMAG_SEL_N", "TMAG_ALERT": "GP4_TMAG_ALERT",
+           "FOOD_CS": "GP5_FOOD_SEL_N", "SPARE5": "GP5_FOOD_SEL_N", "BUZZER": "GP6_BUZZER", "TMP_CS": "GP7_TMP_SEL_N"}
+    bits = re.findall(r"^#define UI_BIT_(\w+)\s+\(1u << (\d)\)", head, re.M)
+    if sorted(int(n) for _, n in bits) != list(range(8)): bad.append(f"panel: the firmware names bits {bits}")
+    for name, n in bits:
+        net = exp8[str(10 + int(n))]                            # GP0 to GP7 are pads 10 to 17 of the SO-18
+        if net != NET.get(name) and not (name == "SPARE5" and net == "GP5_SPARE"): bad.append(f"panel GP{n} {name}: board net is {net!r}")
+    if ("SPARE5", "5") in bits and exp8["15"] != "GP5_SPARE": note = "\nNOTE the firmware does not use the panel's food probe yet: panel/FIRMWARE.md"
+print("\n".join(bad) or f"PASS {len(seen['GPIO'])} processor and {len(seen['EXP'])} expander pins match the board" + (", and the panel's 8" if "--ui" in sys.argv else "") + note)
 sys.exit(bool(bad))

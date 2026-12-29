@@ -62,6 +62,7 @@ BOX = {                                    # class: tank, mains, selv, earth
     "controller": ("selv", (-25, 181, 192, 268, 10, 40) if BREAK else (-25, 181, 207, 283, 10, 40)),
     "panel": ("selv", (-74, 7, 22, 192, 83.5, 97.2)),     # board top at z 88, its display right under the deck; its lowest part but J7 ends at 83.6
     "panel plug": ("selv", (-44, -34, 156, 190, 73, 84)), # J7 with its cable
+    "probe plug": ("selv", (-73, -53, 184, 192, 73, 84)), # panel J10 with its cable
     "knob tab": ("selv", (-62, -30, 206, 270, 90, 101.8)),   # in a pocket under the deck, which is 2.0 thick there
 }
 COIL = (AX - WIND_R, AX + WIND_R, AY - WIND_R, AY + WIND_R, PLATE, COMB_TOP)
@@ -143,7 +144,7 @@ for path, want in sizes.items():
 print("2. Fit")
 names = list(BOX)
 hits = [f"{a} / {b}" for i, a in enumerate(names) for b in names[i + 1:]
-        if gap(BOX[a][1], BOX[b][1]) == 0 and {a, b} not in ({"heatsink", "power board"}, {"board back", "power board"}, {"panel", "panel plug"})]
+        if gap(BOX[a][1], BOX[b][1]) == 0 and {a, b} not in ({"heatsink", "power board"}, {"board back", "power board"}, {"panel", "panel plug"}, {"panel", "probe plug"})]
 check(not hits, "no two parts overlap" + ("" if not hits else ": " + ", ".join(hits)))
 side = {n: min(b[0] - IN[0], IN[1] - b[1], b[2] - IN[2], IN[3] - b[3]) for n, (_, b) in BOX.items()}
 side["heatsink"] += RECESS                                            # its fins stand opposite a shallow recess in the wall
