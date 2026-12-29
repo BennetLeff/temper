@@ -284,6 +284,69 @@ int main(void)
     (void)box_fans_step(&d, 0, 0, NAN, 40, COOK_COIL_TRIP_C, true, NAN); /* a bad time step does not hold the limit down for good */
     assert(d.judged > j);
 
+    /* A slow fan: under 90 % of what it was told and not stopped at 80. */
+    for (float s = 0.35f; s <= 1.0f; s += 0.05f) for (int pct = 0; pct <= 130; pct++) {
+        const float rpm = BOX_FAN_RPM * s * (float)pct / 100.0f;
+        const uint16_t c = rpm > 130.0f ? (uint16_t)lroundf(7864320.0f / rpm) : 0u;
+        if (pct != 90) assert(box_fans_rpm_well(rpm, s) == (pct > 90 && rpm <= BOX_FAN_RPM_MOST));
+        if (pct < 89 || (pct > 91 && fabsf(rpm - BOX_FAN_RPM_MOST) > 100.0f)) assert(box_fans_count_well(c, s) == box_fans_rpm_well(rpm, s));
+        if (pct > 81 && pct < 90) assert(box_fans_rpm_ok(rpm, s) && !box_fans_rpm_well(rpm, s)); /* between the two: no fault */
+        if (box_fans_rpm_well(rpm, s)) assert(box_fans_rpm_ok(rpm, s));
+    }
+    assert(!box_fans_rpm_well(NAN, 0.5f) && !box_fans_rpm_well(9449.0f, NAN) && box_fans_rpm_well(9451.0f, NAN) && !box_fans_count_well(0u, 0.35f)); /* an unknown order: full speed */
+    assert(BOX_FAN_SLOW == 0.9f && BOX_FAN_SLOW_COIL_A == 26.5f && BOX_FAN_WELL_MS == 10000 && BOX_FAN_SLOW_MS <= 3000); /* enclosure/board.txt, OPEN.md H35 */
+    for (int which = 0; which < 3; which++) { /* the left, the right, both */
+        box_fans_slow_t sl = {0};
+        box_fan_watch_t w[2] = {{0}, {0}};
+        assert(box_fans_slow(&sl, &w[0], &w[1], 6000));                         /* never seen right: slow */
+        for (int64_t t = 7000; t <= 300000; t += 1000) {
+            const bool bad = t > 100000 && t <= 103000 + 1000 * which * 10;
+            for (int k = 0; k < 2; k++) box_fan_note(&w[k], !(bad && (which == 2 || which == k)), t);
+            const bool slow = box_fans_slow(&sl, &w[0], &w[1], t);
+            const int64_t end = 103000 + 1000 * which * 10;
+            if (t < 6000 + BOX_FAN_WELL_MS) assert(slow);
+            else if (t <= 100000) assert(!slow);
+            else if (which == 0) assert(!slow);                                 /* three bad readings and a good one: nothing */
+            else if (t <= 103000) assert(!slow);
+            else if (t <= end + BOX_FAN_WELL_MS - 1000) assert(slow);           /* from the fourth second on, and for 10 s after the last */
+            else assert(!slow);
+        }
+        /* while it is held each bad reading begins the 10 s anew */
+        int64_t t = 300000 + BOX_FAN_SLOW_MS + 1;
+        assert(box_fans_slow(&sl, &w[0], &w[1], t));                            /* no more notes at all */
+        for (int k = 0; k < 40; k++) {
+            box_fan_note(&w[0], k % 8 != 7 || which == 1, t);
+            box_fan_note(&w[1], k % 8 != 7 || which != 1, t);
+            for (int i = 0; i < 10; i++, t += 100) assert(box_fans_slow(&sl, &w[0], &w[1], t)); /* as the program looks at it */
+        }
+        box_fan_note(&w[0], true, 400000);
+        assert(box_fans_slow(&sl, &w[0], &w[1], 400000));                       /* one of the two is not enough */
+    }
+
+    /* Speeding up, at power-up and at START after a slow idle, a sound fan is not taken for slow when it follows in 2 s, and for 25 s at most when it
+     * needs 6. One at 85 % is, soon, and for good. */
+    for (int from = 0; from < 2; from++)
+        for (int lag = 0; lag < 5; lag++)
+            for (int share = 0; share < 2; share++) {
+                static const float TAU[] = {0.3f, 1.0f, 2.0f, 3.0f, 6.0f};
+                box_fans_t p;
+                box_fans_init(&p);
+                if (from) p = (box_fans_t){.speed = BOX_FAN_MIN, .order = BOX_FAN_MIN, .judged = BOX_FAN_MIN};
+                box_fan_watch_t w = {0};
+                box_fans_slow_t sl = {0};
+                float x = from ? BOX_FAN_MIN : 0.0f;
+                int n = 0;
+                if (from) box_fan_note(&w, true, 1);
+                for (int k = 1; k <= 1200; k++) {
+                    (void)box_fans_step(&p, from || k > 60 ? 28 : 0, 0, 40, 40, COOK_COIL_TRIP_C, false, 0.1f);
+                    x += (box_fans_order(&p, 0.1f) * (share ? 0.85f : 1.0f) - x) * 0.1f / TAU[lag];
+                    if (k % 10 == 0) box_fan_note(&w, box_fans_rpm_well(x * BOX_FAN_RPM, p.judged), k * 100);
+                    if (from || k > 60) n += box_fans_slow(&sl, &w, &w, k * 100);
+                }
+                if (share) assert(n >= (from ? 1080 : 1040) && box_fans_slow(&sl, &w, &w, 120000));
+                else assert(lag <= 2 ? n == 0 : n <= 250);
+            }
+
     /* A good reading goes stale by the clock, whether the checks fail or the task that makes them stops. */
     box_fan_watch_t g = {0};
     assert(!box_fan_may_start(&g, 100) && !box_fan_may_start(&g, 1000000));     /* never seen: no start, ever */

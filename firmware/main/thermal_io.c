@@ -240,11 +240,14 @@ static _Atomic uint8_t s_power_cap_pct;
 static atomic_bool s_blower_failed;
 #if CONFIG_TEMPER_BENCH_COOKER
 static box_fan_watch_t s_right_fan, s_left_fan; /* J15 and J10: no good reading, no start; a stale one ends heating */
+static box_fan_watch_t s_right_well, s_left_well; /* the same at 90 % of the ordered speed: under it a little less current, never more */
+static box_fans_slow_t s_fans_slow;
 static bool both_fans(bool (*ok)(const box_fan_watch_t *, int64_t))
 {
     int64_t now = esp_timer_get_time() / 1000;
     return ok(&s_right_fan, now) && ok(&s_left_fan, now);
 }
+#define FANS_KNOWN_MS 6000u /* after power-up, for the first good readings */
 static box_fans_t s_box_fans = {.speed = 1.0f, .order = BOX_FAN_LEAST, .judged = BOX_FAN_LEAST};
 
 float thermal_box_fan_speed(void) { return s_box_fans.order; }   /* both: monitor task only */
@@ -351,11 +354,19 @@ void thermal_blower_tick(void)
     const bool other = !exp_ok || in.hs_fault || in.coil_fault || sink_low || coil_low || coil_sensor_fault;
     bool fault = other || in.latched_fault;
 #if CONFIG_TEMPER_POWER_HW_BINDING
-    /* Coil-sensor fault: the tank RMS ceiling is clamped to <= 17.5 A (n21 frequency loop). */
+    /* Coil-sensor fault: the tank RMS ceiling is clamped to <= 17.5 A (n21 frequency loop). A slow fan: to 26.5. A lower ceiling of the board stays. */
     n21_binding_t *b = n21_hw_binding();
+    bool slow = false;
+#if CONFIG_TEMPER_BENCH_COOKER
+    static bool slow_was;
+    const int64_t at = esp_timer_get_time() / 1000;
+    slow = at > FANS_KNOWN_MS && box_fans_slow(&s_fans_slow, &s_left_well, &s_right_well, at);
+    if (slow != slow_was) ESP_LOGW(TAG, "box fans: %s", slow ? "one is under 90 % of its speed, coil held at 26.5 A" : "right for 10 s, full coil current");
+    slow_was = slow;
+#endif
     if (b &&
-        !n21_set_thermal_tank_limit(b, coil_sensor_fault, COIL_SENSOR_FAULT_TANK_MAX_A))
-        ESP_LOGE(TAG, "coil-sensor tank clamp not applied");
+        !n21_set_thermal_tank_limit(b, coil_sensor_fault || slow, coil_sensor_fault ? COIL_SENSOR_FAULT_TANK_MAX_A : BOX_FAN_SLOW_COIL_A))
+        ESP_LOGE(TAG, "tank clamp not applied");
 #endif
 
     uint16_t count = 0;
@@ -394,7 +405,7 @@ void thermal_blower_tick(void)
     box_fan_currents(&tank_a, &wall_a);
     const bool counts = latch_counts(exp_ok && !in.latched_fault, !other && isfinite(sink_c) && isfinite(coil_c) && !s_rim_sensor_fault, now_ms);
     /* A stopped fan: all the air of the other, in standby after a cook too (6 s after power-up for the first good reading). */
-    const bool alone = now_ms > 6000u && !both_fans(box_fan_turning);
+    const bool alone = now_ms > FANS_KNOWN_MS && !both_fans(box_fan_turning);
     const bool trip = other || alone || power_stage_still_on() || (in.latched_fault && counts);
     box_fans_pan(&s_box_fans, read_pan_temperature(), s_rim_glass_c);
     (void)box_fans_step(&s_box_fans, tank_a, wall_a, sink_c, coil_c, COOK_COIL_TRIP_C, trip || s_air_warm, BLOWER_TICK_S);
@@ -405,6 +416,7 @@ void thermal_blower_tick(void)
                        BLOWER_TACH_PULSES_PER_REV);
 #if CONFIG_TEMPER_BENCH_COOKER
     box_fan_note(&s_left_fan, tach_ok && box_fans_rpm_ok(s_blower.tach.rpm, s_box_fans.judged), esp_timer_get_time() / 1000);
+    box_fan_note(&s_left_well, tach_ok && box_fans_rpm_well(s_blower.tach.rpm, s_box_fans.judged), esp_timer_get_time() / 1000);
 #endif
     /* BLW_PG (C33): debounced by the expander poll; a failed or stale read is UNKNOWN. */
     ctrl_blw_pg_t pg = ctrl_exp_blw_pg(&c, (uint64_t)esp_timer_get_time(), CTRL_EXP_MAX_AGE_US);
@@ -476,15 +488,17 @@ const char *thermal_blower_refusal(void)
 
 /* Bench cooker: J10 reads the left fan (heatsink), J15 the right one (power board and coil). Either one's stop ends heating as
  * FAN FAILED, so heating never resumes by itself. */
-void thermal_board_fan_note(bool turning)
+void thermal_board_fan_note(bool turning, bool well)
 {
 #if CONFIG_TEMPER_BENCH_COOKER
     static bool was = true;
     box_fan_note(&s_right_fan, turning, esp_timer_get_time() / 1000);
+    box_fan_note(&s_right_well, well, esp_timer_get_time() / 1000);
     if (turning != was) ESP_LOGW(TAG, "right fan (J15): %s", turning ? "turning" : "no good reading");
     was = turning;
 #else
     (void)turning;
+    (void)well;
 #endif
 }
 

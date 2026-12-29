@@ -1445,6 +1445,11 @@ static void test_thermal_tank_limit_live(void)
     run_ms(200);
     n21_telemetry(&B, &t);
     assert(t.ceiling_eff_a == 24.0f);
+    /* a slow fan's 26.5 A over a board that was set lower: the lower one stays */
+    assert(n21_set_thermal_tank_limit(&B, true, 26.5f));
+    run_ms(200);
+    n21_telemetry(&B, &t);
+    assert(B.thermal_limited && t.ceiling_eff_a == 24.0f);
     assert(n21_set_thermal_tank_limit(&B, false, 0.0f) && !B.thermal_limited);
     power_set_level(0);
     run_ms(500);

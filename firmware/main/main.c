@@ -189,7 +189,7 @@ static void ui_task(void *arg) {
  * - Safety interlocks
  */
 extern void thermal_blower_tick(void); /* thermal_io.c */
-extern void thermal_board_fan_note(bool turning); /* thermal_io.c */
+extern void thermal_board_fan_note(bool turning, bool well); /* thermal_io.c; well: at 90 % of its speed or more */
 extern float thermal_box_fan_speed(void); /* thermal_io.c: the order, 1 = full */
 extern float thermal_box_fan_judged(void); /* what the fans can have reached */
 
@@ -245,7 +245,8 @@ static void monitor_task(void *arg) {
             bool fan_ok = ctrl_board_face_fan_service(fan_drive, &fan2);
 #if CONFIG_TEMPER_BENCH_COOKER
             fan_was = fan_ok ? fan_drive : 0u; /* an unwritten speed-up is tried again on the next tick */
-            if (fan_due) thermal_board_fan_note(fan_ok && box_fans_count_ok(fan2.tach_count, thermal_box_fan_judged()));
+            if (fan_due) thermal_board_fan_note(fan_ok && box_fans_count_ok(fan2.tach_count, thermal_box_fan_judged()),
+                                                fan_ok && box_fans_count_well(fan2.tach_count, thermal_box_fan_judged()));
 #endif
             /* Bench record for the bay fan law (none yet): bay temperature and fan TACH every 10 s. */
             if (fan_due && ++face_fan_logs >= 10u) {

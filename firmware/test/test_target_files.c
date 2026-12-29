@@ -18,6 +18,9 @@ static struct {
     double sink, coil, air, v15;               /* C, C, C, V. NAN: that lead is open */
     bool left_stuck, right_stuck, no_u15, alarm, chip_gone, bus_fault, permit, gate_on, lost_24v;
     double left, right;                        /* rpm */
+    double left_lags, right_lags;              /* so much of its ordered speed is missing, 0 to 1 */
+    bool clamped;                              /* the last n21_set_thermal_tank_limit() */
+    float clamp_a;
     double pulses;
     uint8_t exp[8], fan[256];                  /* TCA9555 and EMC2301 registers */
     int level[64];
@@ -124,7 +127,7 @@ static bool read_status(void *ctx, n21_status_rb_t *s)
 }
 void n21_relay_tick(n21_binding_t *b) { assert(b == n21_hw_binding()); B.relay_ticks++; }
 bool n21_set_aux_allowance(n21_binding_t *b, float a) { (void)b; (void)a; return true; }
-bool n21_set_thermal_tank_limit(n21_binding_t *b, bool on, float a) { (void)b; (void)on; (void)a; return true; }
+bool n21_set_thermal_tank_limit(n21_binding_t *b, bool on, float a) { (void)b; B.clamped = on; B.clamp_a = a; return !on || (a >= TANK_CEILING_MIN_A && a <= TANK_CEILING_MAX_A); }
 
 /* ------------------------------------------------------------------ what this test does not run */
 bool state_machine_sounder(void) { return B.alarm; }
@@ -400,7 +403,7 @@ _Static_assert(sizeof(ctrl_exp_inputs_t) == 8 && sizeof(n21_status_rb_t) == 6, "
 _Static_assert(sizeof(platform_fault_seen_t) == 32 && sizeof(board_watch_out_t) == 48, "a new cause: a row in ROW[]");
 _Static_assert(N21_FAULT_K1_OPEN == 15, "a new fault of the power stage: see the loop in table()");
 
-static enum { STORY, BEFORE, BEFORE_LATE, AFTER } mode;
+static enum { STORY, BEFORE, BEFORE_LATE, AFTER, SLOW } mode;
 static void (*wrong)(void), (*right)(void);
 static double end_s, right_s = 2, look_s = 90; /* look_s: when BEFORE is read */
 static void told(void)                                         /* one run of the table */
@@ -499,6 +502,58 @@ static void table(bool only_print)
     assert(bad == 0);
 }
 
+/* A fan that turns too slowly but has not stopped: the coil gets 26.5 A at most, for any of the two fans, from their revolutions, and all of it
+ * again 10 s after both are right. It is no fault, and it hides none: at 70 % the heat still ends. */
+static int slow_case;
+static void slow_step(void)
+{
+    const double t = (double)B.us * 1e-6;
+    double *lags = slow_case & 1 ? &B.right_lags : &B.left_lags;
+    const int k = (int)(t * 10 + 0.5);
+    static bool ended;
+    if (slow_case >= 6) { /* 70 %: stopped, by the rule there was */
+        if (k == 1000) *lags = 0.30;
+        if (k > 1000 && !is_fan_running()) ended = true;
+        if (k == 1080) { assert(ended && !thermal_blower_start_permitted() && thermal_power_cap_pct() == 0 && word(power_fault_cause(FAULT_FAN_FAILURE), slow_case & 1 ? "RIGHT FAN J15" : "LEFT FAN J10")); longjmp(over, 1); }
+        return;
+    }
+    if (k > 100) assert(is_fan_running() && thermal_blower_start_permitted() && thermal_power_cap_pct() == 100 && (k > 1500 || thermal_box_fan_speed() < 0.36f)); /* never a fault, nor full speed */
+    if (k == 60) assert(!B.clamped);                           /* nothing is known yet, and nothing can heat */
+    if (k >= 800 && k <= 1000) assert(!B.clamped);
+    if (k == 1000) *lags = slow_case == 5 ? 0.07 : 0.15;       /* 93 %, or 85 */
+    if (slow_case == 5) { assert(k < 1000 || !B.clamped); if (k == 1500) longjmp(over, 1); return; }
+    if (k >= 1070 && k <= 1500) assert(B.clamped && near(B.clamp_a, 26.5, 1e-6));
+    if (k == 1500) thermal_set_sensor_faults(false, true);     /* the coil sensor's own, lower limit stays */
+    if (k >= 1502 && k <= 1505) assert(B.clamped && near(B.clamp_a, 17.5, 1e-6));
+    if (k == 1505) thermal_set_sensor_faults(false, false);
+    if (k == 1510) *lags = slow_case >= 2 ? 0.9 * 0.15 : 0;    /* a little better is not right: 86.5 % */
+    if (slow_case >= 2) { if (k > 1512 && k < 2500) assert(B.clamped); if (k == 2500) longjmp(over, 1); return; }
+    if (k > 1512 && k < 1600) assert(B.clamped && near(B.clamp_a, 26.5, 1e-6));
+    if (k == 1670) { assert(!B.clamped); thermal_set_sensor_faults(false, true); }
+    if (k == 1675) { assert(B.clamped && near(B.clamp_a, 17.5, 1e-6)); longjmp(over, 1); }
+}
+static void slow_fans(void)
+{
+    for (slow_case = 0; slow_case < 8; slow_case++) {
+        int st;
+        fflush(NULL);
+        const pid_t p = fork();
+        assert(p >= 0);
+        if (p == 0) {
+            mode = SLOW;
+            B.sink = 45; B.coil = 60; B.pan = 90; B.rim = 3300; B.own_pan = true;
+            exp_pin(CTRL_EXP_LATCHED_FAULT_RB, false);
+            init_peripherals();
+            if (!setjmp(over)) monitor_task(NULL);
+            _exit(0);
+        }
+        assert(waitpid(p, &st, 0) == p);
+        if (st != 0) printf("slow fan, case %d: wrong\n", slow_case);
+        assert(st == 0);
+    }
+    printf("slow fans: the coil's limit follows, the stop stays\n");
+}
+
 /* One pass of the control task with each of them; the monitor task has gone round before every second pass. */
 static bool in_control;
 static void control_pass(void)
@@ -519,8 +574,8 @@ void vTaskDelayUntil(TickType_t *last, TickType_t ms)
         B.us += 10000;
         const double full = 10500, duty = B.chip_gone ? 1 : B.fan[EMC2301_REG_FAN_SETTING] / 255.0, want = 2000 + (full - 2000) * duty;
         const bool power = B.v15 > 9;
-        B.left += ((power && !B.left_stuck && !exp_out(CTRL_EXP_FAN_OFF, false) ? want : 0) - B.left) * 0.01;   /* 1 s behind */
-        B.right += ((power && !B.right_stuck ? want : 0) - B.right) * 0.01;
+        B.left += ((power && !B.left_stuck && !exp_out(CTRL_EXP_FAN_OFF, false) ? want * (1 - B.left_lags) : 0) - B.left) * 0.01;   /* 1 s behind */
+        B.right += ((power && !B.right_stuck ? want * (1 - B.right_lags) : 0) - B.right) * 0.01;
         if (B.right > B.fastest) B.fastest = B.right;
         B.pulses += B.left / 60 * 2 * 0.01;
         const double c = B.right > 960 ? 7864320 / B.right : 8191;
@@ -529,7 +584,7 @@ void vTaskDelayUntil(TickType_t *last, TickType_t ms)
         (void)ctrl_board_poll_expander();
         power_relay_tick();
     }
-    if (mode == STORY) story(); else told();
+    if (mode == STORY) story(); else if (mode == SLOW) slow_step(); else told();
 }
 int main(int argc, char **argv)
 {
@@ -542,6 +597,7 @@ int main(int argc, char **argv)
     const bool only_print = argc > 1 && !strcmp(argv[1], "table");
     table(only_print);
     if (only_print) return 0;
+    slow_fans();
     init_peripherals();
     if (!setjmp(over)) monitor_task(NULL);
     assert(step == 17);

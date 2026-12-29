@@ -60,7 +60,11 @@ float box_fans_min_rpm(float speed)
 
 bool box_fans_rpm_ok(float rpm, float speed) { return rpm >= box_fans_min_rpm(speed) && rpm <= BOX_FAN_RPM_MOST; }
 
-bool box_fans_count_ok(uint16_t count, float speed) { return count > 0u && box_fans_rpm_ok(7864320.0f / (float)count, speed); }
+static float count_rpm(uint16_t count) { return count > 0u ? 7864320.0f / (float)count : 0.0f; }
+bool box_fans_count_ok(uint16_t count, float speed) { return box_fans_rpm_ok(count_rpm(count), speed); }
+
+bool box_fans_rpm_well(float rpm, float speed) { return rpm >= box_fans_min_rpm(speed) / BOX_FAN_STOPPED * BOX_FAN_SLOW && rpm <= BOX_FAN_RPM_MOST; }
+bool box_fans_count_well(uint16_t count, float speed) { return box_fans_rpm_well(count_rpm(count), speed); }
 
 void box_fan_note(box_fan_watch_t *w, bool turning, int64_t now_ms)
 {
@@ -75,3 +79,12 @@ static bool within(const box_fan_watch_t *w, int64_t now_ms, int64_t most)
 
 bool box_fan_turning(const box_fan_watch_t *w, int64_t now_ms) { return within(w, now_ms, BOX_FAN_LOST_MS); }
 bool box_fan_may_start(const box_fan_watch_t *w, int64_t now_ms) { return within(w, now_ms, BOX_FAN_START_MS); }
+
+bool box_fans_slow(box_fans_slow_t *s, const box_fan_watch_t *left_well, const box_fan_watch_t *right_well, int64_t now_ms)
+{
+    const bool held = s->slow_ms > 0 && now_ms - s->slow_ms < BOX_FAN_WELL_MS;
+    const int64_t most = held ? BOX_FAN_AGAIN_MS : BOX_FAN_SLOW_MS;
+    if (within(left_well, now_ms, most) && within(right_well, now_ms, most)) return held;
+    s->slow_ms = now_ms > 0 ? now_ms : 1;
+    return true;
+}

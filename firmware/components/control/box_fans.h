@@ -36,9 +36,14 @@ _Static_assert(CONFIG_TEMPER_BENCH_FAN_PCT >= 75 && CONFIG_TEMPER_BENCH_FAN_PCT 
 #define BOX_FAN_CLIMB        0.07f     /* every climb, from rest and at START: speed x its rise per second. From 0.35 to full in 6.3 s. This keeps the power the fans
                                         * need to speed up the same at every speed; the 15 V adapter gives 60 W (enclosure/fan_peak.txt) */
 #define BOX_FAN_STOPPED      0.8f      /* below this share of the ordered speed: no good reading. With both fans at 0.8 of the ordered speed in a 40 C kitchen the board stays under 105 C up to 26.6 A in the coil, not at 28: 108 (enclosure/board.txt).
-                                        * So under 0.9 the coil is to be held at 26.5 A. NOT DONE YET: hardware/cooker-set/OPEN.md, H35 */
+                                        * So under 0.9 the coil is held at 26.5 A, BOX_FAN_SLOW_COIL_A */
 #define BOX_FAN_LOST_MS      5500      /* no good reading for this long, for any reason: that fan counts as stopped */
 #define BOX_FAN_START_MS     2500      /* and heating starts only on one this recent */
+#define BOX_FAN_SLOW         0.9f      /* below this share of the speed it can have reached a fan is slow; under 0.8 it counts as stopped */
+#define BOX_FAN_SLOW_COIL_A  26.5f     /* and the coil gets this at most: 102 to 104 C on the board with both at 0.8 in a 40 C kitchen (enclosure/board.txt; OPEN.md H35) */
+#define BOX_FAN_SLOW_MS      3000      /* slow: no reading of 0.9 for so long, for any reason. One lost reading is not enough; the copper takes minutes */
+#define BOX_FAN_AGAIN_MS     1500      /* while it is held: every reading must be good, one a second, */
+#define BOX_FAN_WELL_MS      10000     /* for so long */
 #define BOX_FAN_SINK_LO_C    55.0f     /* as read; full speed at 65, the heating stop is at 77 */
 #define BOX_FAN_SINK_HI_C    65.0f
 #define BOX_FAN_COIL_BELOW_C 15.0f     /* full speed this far below the coil's stop, rising over the 20 before it */
@@ -60,6 +65,11 @@ void box_fan_note(box_fan_watch_t *w, bool turning, int64_t now_ms);
 bool box_fan_turning(const box_fan_watch_t *w, int64_t now_ms);
 bool box_fan_may_start(const box_fan_watch_t *w, int64_t now_ms);
 
+/* A slow fan, 80 to 90 % of what it was told: at most BOX_FAN_SLOW_COIL_A in the coil. It is no fault; under 80 % box_fan_turning() ends the heat
+ * as before. well: each fan's last reading of at least BOX_FAN_SLOW, by box_fan_note(). */
+typedef struct { int64_t slow_ms; } box_fans_slow_t; /* when a fan was last seen slow; 0: never */
+bool box_fans_slow(box_fans_slow_t *s, const box_fan_watch_t *left_well, const box_fan_watch_t *right_well, int64_t now_ms);
+
 void box_fans_init(box_fans_t *f);
 /* Before each step: the pan as read and the bead at the glass, C; NaN: no reading. The hotter one counts, and none at all as the hottest. */
 void box_fans_pan(box_fans_t *f, float pan_c, float glass_c);
@@ -77,5 +87,7 @@ uint8_t box_fans_drive(float speed);          /* for the EMC2301: 255 is full */
 /* The next three take box_fans_t.judged, not the ordered speed. */
 float box_fans_min_rpm(float speed);          /* slower than this is a stopped fan */
 bool box_fans_rpm_ok(float rpm, float speed);
+bool box_fans_rpm_well(float rpm, float speed);  /* and at least BOX_FAN_SLOW of it */
+bool box_fans_count_well(uint16_t count, float speed);
 bool box_fans_count_ok(uint16_t count, float speed); /* the EMC2301's count, 2 pulses a turn: rpm = 7864320 / count */
 #endif
