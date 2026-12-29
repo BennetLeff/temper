@@ -649,7 +649,7 @@ def bought():
     ci = json.load(open(os.path.join(HERE, "../coil/interface.json")))["height_stack_z"]
     out["winding"] = C(AX, AY, PLATE + ci["winding"][0], PLATE + ci["winding"][1], 119.3) - C(AX, AY, 0, 200, 26.2)
     th = [B(*b) for b in F["THERMO"].values()]
-    out["thermo_sink"], out["thermo_coil"] = bd.Compound([th[0], B(*F["CUTOFF"])]), th[1]
+    out["thermo_sink"], out["thermo_coil"], out["thermo_relay"] = bd.Compound([th[0], B(*F["CUTOFF"])]), th[1], th[2]
     for n, (x, y) in F["PILLARS"].items():
         out["post_" + n] = C(x, y, 16.7, 63.5 + F["POST_UP"], 4.0)
         out["lug_" + n] = C(x, y, 63.5 + F["POST_UP"], 63.5 + F["POST_UP"] + 5, 5)

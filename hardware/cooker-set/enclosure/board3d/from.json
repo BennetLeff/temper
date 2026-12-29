@@ -1,12 +1,22 @@
 {
  "controller.brep": {
   "board": "controller-r8via/board/controller.kicad_pcb",
-  "board_sha256": "85c04d27cbbd250f80e505c9e40857e91340a1fcb502794281cc0d09f5e20a03",
+  "board_sha256": "5c2bdc391c50ddf16901729e6a26dffd544dc934b8d0723895ef9be0b975f8f4",
   "copy_sha256": "df3550a1463c3919bb34d16837e048ede506f2544a74832eb840f3507aa66ee8"
+ },
+ "section.brep": {
+  "board": "power-s59/board/section.kicad_pcb",
+  "board_sha256": "cd99c25593bb63bc8bbe9f108cd8df0cf014f67ca7fdf9c10c7e2b2203412016",
+  "copy_sha256": "d05e076d1b65e655d4d8f68dee93a26dbf65c1d6c373cc9a7f60147dc926fc22"
  },
  "tab.brep": {
   "board": "panel/board/tab.kicad_pcb",
   "board_sha256": "5893738d9b5d4676f3735a627afae4935cf3321f162cc9fbd2f098b3e401e6e7",
   "copy_sha256": "a45d93e26e491c456556c6d14fb8b38a144a70aa0d19bb5d0b4d28515432e5bb"
+ },
+ "ui.brep": {
+  "board": "panel/board/ui.kicad_pcb",
+  "board_sha256": "97d75e77811f37275718ee57741d7443e1380ad5d45e4f6ad41bac7d2721cbaa",
+  "copy_sha256": "de3fd3b46b685b93366511a25502ed463db0d0adf8997a54e512ac4505ac9774"
  }
 }

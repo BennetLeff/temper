@@ -14,8 +14,8 @@ and P's terminals covered, an insulated knob on the TP5 resistor may be turned; 
 
 ## Why no board change is needed
 
-- **The bus can be dead with everything fitted.** PS2 is fed through its own connector pins, J3.2 and J1.2, with J1.1
-  and F1 empty. Nothing then drives l_filt, so the rectifier BR1 has no input. The relay K1 clicks once when the 24 V comes up: normal.
+- **The bus can be dead with everything fitted.** PS2 is fed through its own connector pins, J19.1 and J1.2, with J1.1,
+  F1, F4, J3 and J18 empty. J19.1 is the last point before the relay K2, so K2 must be closed (step C2). Nothing then drives l_filt, so the rectifier BR1 has no input. The relay K1 clicks once when the 24 V comes up: normal.
 - **The gates can stay connected.** With the bus discharged and 10 kΩ across it, the transistors switch no power.
   The real gates are the load, so the old 10 nF dummy loads are not needed.
 - **The trips can be tested by injecting small signals** at R39 and TP5. See D for what that leaves untested.
@@ -35,7 +35,7 @@ and P's terminals covered, an insulated knob on the TP5 resistor may be turned; 
 | Meters | one with 0.01 mV resolution for R5; one rated 600 V |
 | Current probe | calibrated, for the tank lead, 20 A at 40 kHz |
 | J4 breakout | inline 16-way, each line can be opened |
-| PS2 test lead | + is a 3-way VH housing with **one contact**, landing on board pad J3.2. − is a ferrule in screw terminal J1.2 (N). J1.1 stays empty. In-line fuse, 1 A, rated for 250 V DC, and a DC-rated switch |
+| PS2 test lead | + is a 3-way VH housing with **one contact**, landing on board pad J19.1 (the pad toward the board's left). − is a ferrule in screw terminal J1.2 (N). J1.1 stays empty. In-line fuse, 1 A, rated for 250 V DC, and a DC-rated switch |
 | TP5 resistor | 47 kΩ in series with a ten-turn 100 kΩ, insulated knob, from TP5 to TP27; plus a DC-isolated switch that puts in 47 kΩ alone |
 | Stand-in for the current signal | 1 kΩ from J4.5 to the controller side of J4.13, and 1 nF from there to J4.2, on the breakout, with a clear tag "STEP E ONLY" |
 | Breakout switches | J4.10 (opens), the left fan's speed output at J10 (opens) and the right fan's at J15 (opens), wired out so nobody reaches into the setup |
@@ -52,10 +52,10 @@ leads leave on opposite sides.
 |---|---|---|---|
 | C6.1 | bus_p | through | bus + |
 | C6.3 | hv_ret | through | bus − |
-| J3.2 | tco_l | through | PS2 input + |
+| J19.1 | k2_in | through | PS2 input +, by way of relay K2 |
 | J1.2 | ac_n_in | through | PS2 input −, by way of L1 |
 | C208.1 | coil_feed | through | empty place: way out for the current in C1 |
-| J3.1 | l_filt | through | must stay empty |
+| J19.2 | tco_2 | through | must stay empty |
 | Q2.1 | leg_a-gate_h | through | gate, A high |
 | Q2.3 | sw_a | through | source, A high |
 | Q3.1 | leg_a-gate_l | through | gate, A low |
@@ -150,9 +150,9 @@ when F is done.
 
 ## A. Unpowered
 
-1. Photograph both sides. Confirm J1, J3 and F1 are empty. Meter from F1's clip nearest the heatsink to RV1's lead nearest J1 (l_sw to l_f): 33 to 45 Ω. Near 0 means the relay K1 is stuck closed.
+1. Photograph both sides. Confirm J1, J3, J18, J19, F1 and F4 are empty. Meter from F1's clip nearest the heatsink to RV1's lead nearest J1 (l_sw to l_f): 33 to 45 Ω. Near 0 means the relay K1 is stuck closed.
 2. Meter checks: no short from C6.1 to C6.3; about 10 kΩ from each gate to its source; no gate shorted to its drain.
-   No path at all from any HOT point to J4, to SELV ground or to PE. SELV ground to PE is meant to connect, through R38.
+   No path at all from any HOT point to J4, to SELV ground or to PE. SELV ground to PE is meant to connect, through the wide copper NT1 beside J6: under 0.1 Ω from J6.1 to TP40.
 3. Cut seven windows in the base under the board, in mm from the board's rear left corner. They are the only way to remove the bottom-side leads
    later without undoing the transistor clamps. Mark the board's standoffs first; none falls in a window.
 
@@ -169,10 +169,10 @@ when F is done.
 4. In this order: the bottom-side leads above (heat-resistant wire); the board on its base; the heatsink with its
    2 mm plate and insulation (bench-sink README §6.2, gauging the transistors against the plate), with thermal putty behind the factory-fitted BR1
    and on both faces of the insulating strip there (`hardware/cooker-set/bench-cooker/br1.txt`; no screw); the sensors; the insulation test.
-   Leave the thermal cutoff's plug off J3. Repeat check 2. BR1 feeds nothing to the bus in this document.
+   Leave the three thermostat plugs off J3, J18 and J19 and the fuse out of F4. Repeat check 2. BR1 feeds nothing to the bus in this document.
 5. Solder the 10 kΩ resistor across the C6 tails. **It stays on for B and C.**
-6. PS2 test lead, connected and unpowered: its + reaches PS2 pin 1 and has no direct connection to J3.1
-   (well above 10 kΩ; bleed resistors are in the way). If it reaches J3.1 directly, the contact is in the wrong cavity and would charge the bus.
+6. PS2 test lead, connected and unpowered: its + reaches J19.1 and K2's pin 2, not PS2 pin 1 while K2 is open, and has no connection to J19.2,
+   nor to F4's contact nearer L1 (well above 10 kΩ; bleed resistors are in the way). If it reaches J19.2, the contact is in the wrong cavity: PS2 would stay dead.
 
 ## B. Controller alone
 
@@ -206,7 +206,9 @@ Join the boards through the breakout, and plug the J14 to J16 cable in: `diag po
    during that step. Judge by TP22: at zero current TP21 may rest at either level. If TP22 steps down, T1 is
    reversed: stop. The fix is to remove R72 on the controller and set `ct_zc_inverted` to 1; the reviewer decides. Otherwise set it to 0. Left wrong, the first
    powered cycle trips the latch and nothing says why. Remove supply C.
-2. Connect the PS2 test lead to J3 and J1.2. Raise supply P to 150 V. If PS2 will not start against the 0.3 A limit,
+2. Connect the PS2 test lead to J19 and J1.2. **Supply P stays at zero until K2 has closed, every time:** J19 comes after R153, so nothing would limit the
+   surge into PS2 through K2's contact. The controller closes K2 by the J14 to J16 cable once its own checks pass. If the image in use leaves it open, take that cable off and put 12 V, limited to 0.05 A, on J16.3 (+) and J16.4.
+   K2 closed: raise supply P to 150 V. Open K2 once: the 24 V must go. **Then P back to zero before K2 closes again.** If PS2 will not start against the 0.3 A limit,
    stop and find out why; do not raise the limit past 0.5 A.
 3. The bus must read under 1 V. Anything more means something is feeding it: switch off.
 4. Check 24 V, the +15 V and −2 V supplies of all three gate domains, the 5 V rail and the 2.5 V reference.
@@ -308,7 +310,7 @@ Before mains: remove the bus tails and **every other test lead, HOT and SELV**, 
 bus monitor pair stays. A SELV pair left on is dangerous too: TP18 touching its return stops leg B from being disabled, and TP20 touching its return
 hides every bus fault from the controller. Remove the C208 lead too. Remove the PS2 lead last: with it still on and the board powered as in C, TP18, probed through its window,
 must be high with PERMIT low; with supply P then off, `diag power` must show BUS_FAULT high. Then
-fit J1's cord, the J3 thermal cutoff and the F1 fuse chosen for the bench, and repeat A2 and the insulation test. The live lead goes **through T2** before J1.1; the neutral does not.
+fit J1's cord, the three thermostat plugs (J3, J18, J19), F4's 315 mA fuse and the F1 fuse chosen for the bench, and repeat A2 and the insulation test. The live lead goes **through T2** before J1.1; the neutral does not.
 
 The controller keeps the same 15 V adapter as in B to F, now plugged in after the mains stop switch, so one switch controls everything and a power cycle
 clears a latched trip.

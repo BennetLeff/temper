@@ -18,9 +18,9 @@ rows = re.findall(r"^\| ([A-Z]+\d+\.\d+) \| ([\w.-]+) \| (top|bottom|through) \|
 assert len(rows) >= 40, len(rows)
 bad = [f"{r}: document {n} {s}, board {pads.get(r)}" for r, n, s in rows if pads.get(r) != (n, s)]
 
-# With J1.1, F1 and the J3 loop empty, l_filt must have no source but the 66 k LINE_ZC chain and X / Y capacitors.
+# With J1.1, F1 and F4 or one of J3, J18, J19 empty, l_filt must have no source but the 66 k LINE_ZC chain and X / Y capacitors.
 on = lambda net: {k.split(".")[0] for k, (n, _) in pads.items() if n == net}
-if on("tco_l") != {"PS2", "J3"} or on("l_filt") != {"C2", "J3", "BR1", "C3", "R67", "L1"} or on("ac_l_in") != {"J1", "F1"}:
+if on("tco_l") != {"PS2", "K2"} or on("l_filt") != {"C2", "F4", "BR1", "C3", "R67", "L1"} or on("ac_l_in") != {"J1", "F1"}:
     bad.append("auxiliary feed: tco_l, l_filt or ac_l_in has other parts on it")
 
 

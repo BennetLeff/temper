@@ -33,7 +33,8 @@ J2 and J5 (Würth 7466004R) were opened later the same day: hole 5.2 and land 8.
 ## Fits, but know this
 
 - **D3, D17:** `check.py` does not measure lead forming.
-- **J3, J11:** the 1.14 mm square post clears the smallest 1.7 mm hole by 0.01 mm. 1.7 is inside JST's range (1.65 +0.1/-0). JST offers the version with two posts in three places by a note, not a drawing.
+- **s59 R2 (2026-12-29):** new lines for K2, F4, R153, C183, D21, J16 (4 ways), J18, J19, L1's 20 A type and Nexperia's 74LVC1G17GV, each from the maker's drawing; 401 parts, all match. NT1 is copper, not a part.
+- **J3, J18, J19 (J11 on s57):** the 1.14 mm square post clears the smallest 1.7 mm hole by 0.01 mm. 1.7 is inside JST's range (1.65 +0.1/-0). JST offers the version with two posts in three places by a note, not a drawing.
 - **Q2, Q3, Q5, Q6:** 1.8 mm holes take the largest lead. The drawing also lets each lead sit 0.25 mm off; I left that out because the leads are long and bend.
 - **D3, D17:** the bends start about 0.5 mm from the body. Use a jig.
 - **C1, C2:** this part number has 25 mm leads. Trim them.

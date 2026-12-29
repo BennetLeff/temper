@@ -37,7 +37,7 @@ def values(board):
 P, K = values(HERE.parent / "power-s59/board/section.kicad_pcb"), values(HERE.parent / "controller-r8via/board/controller.kicad_pcb")
 PART = {"RC1206FR-07100RL": 100, "0603WAF1001T5E": 1e3, "RC0603FR-0741K2L": 41.2e3, "CL21A106KAYNNNE": 10e-6, "RC0603FR-0710KL": 10e3,
         "RT0603BRD0747KL": 47e3, "RC0603FR-07100KL": 100e3, "GRM1885C1H103JA01D": 10e-9, "CC0603KRX7R9BB104": 100e-9, "R463N410050N1K": 1e-6, "B32676G1905K000": 9e-6, "B32652A0104K000": 100e-9,
-        "AC1020": 1000, "B82726S2243A020": 8e-6}                        # the last two: turns; stray inductance, TDK's typical figure
+        "AC1020": 1000, "B82726S2203A020": 18e-6}                        # the last two: turns; stray inductance, TDK's typical figure
 p, k = (lambda r: PART[P[r]]), (lambda r: PART[K[r]])
 RB = 1 / (1 / p("R148") + 1 / p("R149"))
 

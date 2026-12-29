@@ -31,6 +31,7 @@
 <circle cx="145.3" cy="-248.0" r="3" fill="#c00"/>
 <rect x="-0.4" y="-8.0" width="5.4" height="18.0" fill="#ffd400" stroke="#640"/>
 <rect x="40.0" y="-283.8" width="9.2" height="17.8" fill="#ffd400" stroke="#640"/>
+<rect x="-9.3" y="-225.5" width="9.2" height="17.8" fill="#ffd400" stroke="#640"/>
 <rect x="-0.4" y="-99.7" width="5.4" height="11.0" fill="#ffd400" stroke="#640"/>
 <line x1="-22" y1="96.7" x2="-22" y2="74.7" stroke="#08a" stroke-width="3"/><circle cx="-22" cy="74.7" r="4" fill="#08a"/><text x="-14" y="94.7" fill="#068">in</text>
 <line x1="112" y1="96.7" x2="112" y2="74.7" stroke="#08a" stroke-width="3"/><circle cx="112" cy="74.7" r="4" fill="#08a"/><text x="120" y="94.7" fill="#068">in</text>

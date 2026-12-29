@@ -49,7 +49,7 @@ its sources, review the diff, and fix every step it affects. Never edit the bloc
 | B12 | CT_MON scale | R39 / T1 ratio = 15.0 mV/A; firmware `N21_CT_MON_V_PER_A` 0.015 V/A: agrees | frozen BOM; `n21_signal.h` |
 | B13 | Driver dead time | U1 / U2 2EDR8259XXUMA1, R9 / R17 RT0603BRD0749K9L (49.9 k 0.1 % 25 ppm): **408.3–569.0 ns** (datasheet-table estimate over −40..150 °C, not an Infineon guarantee); simulated pass window 340–600 ns | `c25-driver/scripts/dt_window.py`; `audit.rs` DT_WINDOW_NS |
 | B14 | Resonant bank, fit mark, ladder stop | C21–C23 / C151 / C152 B32643H8104J000: tick **H**; the commissioned ceiling stops at **24 A** on this part (vendor ratio 0.844 and strict gate 0.862 at 24 A; 26 A fails the 85 % rule (0.915); pre-build gate S25 on C22: ΔT ≤ 20 K × F_T(T_A)² and T_A + ΔT ≤ 125 °C (DECISIONS 74, OPEN-ITEMS S25 / S28)) | frozen BOM; DECISIONS 73 / 74 |
-| B15 | BIAS_GOOD path (c50 option P) | U40 SN74LVC1G17DBVR → R146 220 k → J4.1; U46.A (hsb_good) from PERMIT through R135 100 k; hold node C166; BIAS_GOOD = bias_ok AND PERMIT | frozen BOM / netlist; DECISIONS 71 |
+| B15 | BIAS_GOOD path (c50 option P) | U40 (74LVC1G17GV on s59 R2; SN74LVC1G17DBVR before) → R146 220 k → J4.1; U46.A (hsb_good) from PERMIT through R135 100 k; hold node C166; BIAS_GOOD = bias_ok AND PERMIT | frozen BOM / netlist; DECISIONS 71 |
 | B15a | PERMIT ↑ → DIS ↓ | ≤ 13.6 µs, plus the 2EDR8259X DIS-to-output delay (unpublished; C39) | DECISIONS 71 (SPICE bounds; bench measures) |
 | B15b | PERMIT ↑ → GPIO35 ≥ VIH | ≤ 0.53 ms | DECISIONS 71 (SPICE bounds; bench measures) |
 | B15c | PERMIT ↓ → TP19 ↓ (hold node below U40 VT− min) | ≤ 90.3 µs; ≤ 122.9 µs with one pump cap shorted | DECISIONS 71 (SPICE bounds; bench measures) |
@@ -90,7 +90,7 @@ Probe points the procedure uses (`native-21/BRINGUP-PROBES.md`; nets with no pad
 | leg_a-driver_dis | component pad R73.2 / U1.5 / U22.4 |
 | bias_good | TP19 (ground TP34) |
 | bus_fault | TP20 (ground TP39) |
-| ct_zc | TP21 (ground TP40) |
+| ct_zc | TP21 (ground TP40); s59 R2 also on top: TP64. Its inputs: TP65 and C43's left end (1.65 V middle), ground TP66 |
 | ct_mon | TP22 (ground TP40) |
 | ocp_node | TP5 (ground TP27) |
 | ref25 | TP52 (ground TP28) |

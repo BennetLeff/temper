@@ -5,7 +5,7 @@
                                        copper.py --map OUT.json MAP.npz BOARD   heat and copper on its own cells, for ../enclosure/board.py's real air
 Each power net is solved as a resistive sheet on every layer (0.5 mm grid, vias as plated barrels, soldered leads tying the
 layers), then all the heat goes into one sheet cooled from both faces. Copper at 105 C resistance.
-Left out: heat from parts except the relay, its resistor and the fuse, the crowding of high-frequency current (AC_FACTOR stands in for it), contact resistance."""
+Left out: heat from parts except the relay, its resistor, the fuse and R153, the crowding of high-frequency current (AC_FACTOR stands in for it), contact resistance."""
 import json, sys
 
 WALL, COIL = 16.5, 29.4             # A rms: 15 A limit + 10 %; 28 A x 1.05 trip
@@ -13,6 +13,9 @@ AIR, H = 50.0, 29.0                 # C, W/m2K on each face (../heat-1800, the d
 AC_FACTOR = 1.2                     # assumption: extra coil-frequency loss in 61 to 70 um copper (skin depth 0.3 mm), edge crowding
 LIMIT = 105.0                       # C, copper: 25 C under the 130 C laminate rating
 COIL_W, R152_W = 1.25, 0.9          # K1's coil and its resistor, warm: 25.2 V, coil 10 % low and at 90 C or more. The 1.1 W of circuit.txt is with a cold coil, for its first minutes
+R153_W = 0.65 * 2.3                 # what the board gets of the 82 ohm's heat in the 24 V supply's feed: 2.3 W at 100 V, the worst (circuit.txt), 1.6 at 120. Its body sheds the
+                                    # rest: Vishay's curve makes 63 K per W by the air alone; a lead (0.8 mm, 7.5 long, taken as copper: 26 mW/K) and its joint (27 to 30 K/W here) make 67
+                                    # each, two of them, so 60 % goes into the board. 65 taken. Measure it
 CONTACT = 0.005                     # ohm, K1. Not printed. Its curve: 15 A warms the coil 12 K more, the coil's own 0.9 W 43 K, so 1 mohm if all the
                                     # contact's heat reached the coil, 3 if a third did. The maker allows 50 to 100 mohm new, measured at a small load
 FUSE_W = 2.75 * (16.5 / 25) ** 2    # Littelfuse prints 2.3 W for the 20 A and 2.75 W for the 30 A KLDR at full current; 25 A is not listed
@@ -84,7 +87,7 @@ def solve(path, map_file=None, board_file=None):
     else: jobs += [("l_sw", WALL, pad_on("l_sw", "F1"), pad_on("l_sw", "K1")), ("l_f", WALL, pad_on("l_f", "K1"), pad_on("l_f", "L1")),
                    ("coil_feed", COIL, pad_on("coil_feed", "T1"), pad_on("coil_feed", *A7)), ("coil_out", COIL, pad_on("coil_out", *A7), pad_on("coil_out", "J2")),
                    ("coil_ret", COIL, pad_on("coil_ret", "J5"), pad_on("coil_ret", *B7)), ("sw_b", COIL, pad_on("sw_b", *B7), pad_on("sw_b", "Q5", "Q6"))]
-    heat = np.zeros((ny, nx)); rows = []; share = {k: np.zeros((ny, nx)) for k in ("wall", "coil", "contact", "fuse", "fixed")}      # which current each watt follows
+    heat = np.zeros((ny, nx)); rows = []; share = {k: np.zeros((ny, nx)) for k in ("wall", "coil", "contact", "fuse", "fixed", "feed")}      # which current each watt follows
 
     def cells(n, thru):
         o = []
@@ -135,7 +138,8 @@ def solve(path, map_file=None, board_file=None):
         where = np.argwhere(m); np.add.at(heat, (where[:, 1], where[:, 2]), node[:n]); np.add.at(share["wall" if amps == WALL else "coil"], (where[:, 1], where[:, 2]), node[:n])
         rows.append((net, amps, float(q @ v) / amps ** 2 * 1e3, float(pw.sum())))
     if not old:
-        for c, w, s in ((cells("K1.3", 1) + cells("K1.4", 1), WALL ** 2 * CONTACT, "contact"), (cells("F1.1", 1) + cells("F1.2", 1), FUSE_W, "fuse"), (cells("R152.1", 1) + cells("R152.2", 1), R152_W, "fixed")):
+        for c, w, s in ((cells("K1.3", 1) + cells("K1.4", 1), WALL ** 2 * CONTACT, "contact"), (cells("F1.1", 1) + cells("F1.2", 1), FUSE_W, "fuse"), (cells("R152.1", 1) + cells("R152.2", 1), R152_W, "fixed"),
+                        *([(cells("R153.1", 1) + cells("R153.2", 1), R153_W, "feed")] if "R153.1" in pads else [])):
             for k, j, i in c: heat[j, i] += w / len(c); share[s][j, i] += w / len(c)
         c = [(j, i) for j in range(ny) for i in range(nx) if 226 < x0 + i * G < 253 and -34 < y0 + j * G < -3]
         for j, i in c: heat[j, i] += COIL_W / len(c); share["fixed"][j, i] += COIL_W / len(c)
@@ -157,7 +161,7 @@ def solve(path, map_file=None, board_file=None):
     t = np.full((ny, nx), AIR); t[board] = AIR + spsolve(L, heat[board])
     print(f"{WALL} A from the wall, {COIL} A in the coil, {AIR:.0f} C air, {H:.0f} W/m2K on each face")
     for net, amps, r, pw in rows: print(f"  {net:<10}{amps:5.1f} A  {r:6.2f} mohm  {pw:5.2f} W")
-    print(f"  heat {heat.sum():.1f} W, relay, its resistor and fuse included")
+    print(f"  heat {heat.sum():.1f} W, relay, its resistor, fuse and R153 included")
     done, bad = np.zeros_like(board), False
     for n in range(5):
         u = np.where(done, 0, t); j, i = np.unravel_index(u.argmax(), u.shape); done |= np.hypot(X - X[j, i], Y - Y[j, i]) < 20

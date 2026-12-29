@@ -39,7 +39,7 @@ if BREAK:
     ORIGIN["controller"] = (400, 400)
 FAR = {("controller", "J1"): (160, 141 + 119), ("controller", "J2"): (78, -8), ("controller", "J3"): AXIS,
        ("controller", "J12"): AXIS, ("controller", "J15"): (-49, -22), ("controller", "J13"): (60, 290),   # the adapter's jack, in the right-hand wall
-       ("controller", "J14"): ("power", "J16"), ("power", "J16"): ("controller", "J14"), ("controller", "J10"): (-49, 112), ("power", "J3"): (300, 146),   # by way of the heatsink
+       ("controller", "J14"): ("power", "J16"), ("power", "J16"): ("controller", "J14"), ("controller", "J10"): (-49, 112), ("power", "J3"): (-1, 2), ("power", "J18"): (275, 45), ("power", "J19"): (217, -4),   # the thermostats: heatsink, jet plate, relay
        ("controller", "J18"): STUD, ("controller", "J19"): STUD, ("power", "J6"): STUD, ("power", "J17"): STUD, ("power", "J1"): (300, -37), ("controller", "J7"): ("panel", "J7"),
        ("panel", "J8"): ("tab", "J9"), ("panel", "J10"): (-78, 272)}   # J10 to the probe's socket in the front wall
 COIL_LEADS = {"J2": 310.0, "J5": 300.0}        # developed lengths, ../enclosure/layout.py section 6
@@ -54,7 +54,7 @@ wires = {(w["board"], w["ref"]): w for w in rows("wiring.csv")}
 if BREAK:
     wires["controller", "J13"]["nets"] = "1=selv_gnd 2=V15_IN"
     del wires["power", "J16"]
-where, pins = {}, 0
+where, pins, REAL = {}, 0, {}
 for name, path in BOARDS.items():
     board = pcbnew.LoadBoard(os.path.join(root, path + ".kicad_pcb"))
     need = set()
@@ -70,6 +70,7 @@ for name, path in BOARDS.items():
         else:
             where[name, ref] = (px + ORIGIN[name][0], py + ORIGIN[name][1])
         real = {p.GetNumber(): p.GetNetname() for p in f.Pads() if p.GetNumber() not in ("", "MP")}
+        REAL[name, ref] = real
         w = wires.get((name, ref))
         if not w:
             bad.append(f"wiring: {name} {ref} has no row")
@@ -84,6 +85,29 @@ for name, path in BOARDS.items():
     for b, ref in wires:
         if b == name and ref not in need:
             bad.append(f"wiring: {name} has no {ref}")
+# ---- both ends of each cable between two boards: contacts, housings, lengths, and each contact's signal
+SAME = {"bay_node": "wall_sense", "wall_gnd": "gnd", "selv_gnd": "gnd"}      # one signal, two boards' names
+signal = lambda n: SAME.get(n.lower(), n.lower())
+if BREAK:
+    wires["panel", "J7"]["mate"] = "XHP-10"
+    REAL["tab", "J9"].update({"1": REAL["tab", "J9"]["2"], "2": REAL["tab", "J9"]["1"]})
+CABLES = {(("controller", "J4"), ("power", "J4"))}
+for a, b in FAR.items():
+    if isinstance(b[0], str):
+        CABLES.add(tuple(sorted((a, b))))
+for a, b in sorted(CABLES):
+    if a not in wires or b not in wires:
+        continue
+    said = f"cable: {' '.join(a)} to {' '.join(b)}"
+    if len(REAL[a]) != len(REAL[b]):
+        bad.append(f"{said}: {len(REAL[a])} contacts at one end, {len(REAL[b])} at the other")
+    for n in sorted(REAL[a].keys() & REAL[b].keys(), key=int):
+        if signal(REAL[a][n]) != signal(REAL[b][n]):
+            bad.append(f"{said}: contact {n} is {REAL[a][n]} at one end, {REAL[b][n]} at the other")
+    for what in ("mate", "length_mm"):
+        u, v = (wires[q][what].split(";")[0].strip() for q in (a, b))
+        if u != v:
+            bad.append(f"{said}: {what} {u} at one end, {v} at the other")
 LIFT = 100                                     # the top, with the panel, is raised this far before its cable is unplugged
 for key, far in FAR.items():
     end = where.get(far) if isinstance(far[0], str) else far
@@ -131,7 +155,7 @@ for pid, folder, key in (("W07", "3-laminate-g10-g11", "former_g11.step"), ("B01
 load = 0.26 * 15 + 2 * 1.2 * 12 / 0.85
 
 out = ["Bench cooker check. Prices are dated reads and estimates in USD, before tax and shipping.", ""]
-out.append(f"Wiring: {len(wires)} connectors, {pins} contacts match the four boards.")
+out.append(f"Wiring: {len(wires)} connectors, {pins} contacts match the four boards. {len(CABLES)} cables between boards: both ends have the same contacts, housing and length, and each contact the same signal.")
 out.append(f"15 V adapter: worst load {load:.0f} W of 60 W, with the left fan at 1.2 A on J10 and the right one at 1.2 A on J15, both at full speed.")
 out.append("")
 total = {}

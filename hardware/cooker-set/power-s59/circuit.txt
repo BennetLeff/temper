@@ -1,10 +1,16 @@
 PASS soft start: fuse, then K1 bridging F3 and R147
-PASS thermal cutoffs feed only the 24 V supply
+PASS 24 V supply's feed: fuse, resistor, three thermostat plugs, K2, supply, one after the other
+PASS K2: coil from the controller through J16, contact in that feed
+PASS nothing else touches any piece of that feed: whichever of the six opens, or is unplugged, PS2 has no live side
+PASS nothing but PS2 feeds v24_raw: U26 U41 U42 take from it
 PASS wall sensor
 PASS coil current: leg A, T1, group A, coil, group B, leg B
 PASS drain resistors across each group
+PASS coil current's signal: burden, 1 k beside the comparators, clamps, 10 pF
 PASS line sensor filter at U24
 PASS filter capacitors to their own earth terminal
+PASS one earth tie, and only one
+PASS earth reaches the low-voltage ground only through NT1, 8 mm of copper at J6
 PASS 7 and 7 capacitors fitted, one empty place each
 Soft start, 132 V line, bus 18.4 uF + 10 % and 47 uF (assumed) in the 24 V supply
 PASS plug-in: 4.8 A peak, 0.029 A2s through F3 (melts at 0.2), 1.0 J in R147, bus 184 V after 0.1 s; the 24 V comes up at about 1.5 s
@@ -15,13 +21,21 @@ PASS K1 (12 V, 155 ohm) with R152 120 ohm pulls in at 20.4 V at worst, coil at 1
 PASS most the coil sees, cold and for a short time: 14.8 V of its 15.6 V
 PASS K1's coil settles at 128 C and 1.18 W at worst (25.2 V, + 10 % coil), over its rated 0.93 W but under its 155 C class. Its pins sit on warm copper: measure it
 PASS R152 takes at most 1.1 W of its 2 W; the two draw 87 mA cold
-Wall sensor into the controller's J14 (47 k to 3.3 V, 10 k and 100 nF)
-PASS burden 50 ohm: 45.0 mV per amp at the input after the filter (0.90 at 60 Hz); 44.3 to 45.6 with a 10 % capacitor, which the one-point trim takes out
-PASS the firmware divides by 45.0 mV per amp
-PASS idle 1.56 V; 16.5 A swings 0.51 to 2.61 V; it clips at 34 A peak
+24 V supply's feed: 315 mA slow fuse in F4, R153, three thermostats, K2, PS2
+PASS PS2 takes 10.8 W at the most: 0.14 A and 1.6 W in R153 at 120 V, 0.17 A and 2.3 W at 100 V, of its 5 W
+PASS the fuse carries 53 % of its rating at worst
+PASS plug-in at 140 V: 2.52 A peak (the thermostats' limit 2.55), 0.014 A2s of the fuse's 0.975, 1.1 J in R153
+PASS PS2 shorted: 1.4 A, 4.6 times the fuse's rating: open within 5 s by its curve at 4 times. A 500 mA one would take up to 80 s with 172 W in R153
+K2, Hongfa HF118F/012: 620 ohm, 12 V coil, pulls in at 8.4 V at 23 C
+PASS with its coil at 83 C it needs 10.4 V; a 12 V supply 10 % low gives 10.7 after the switch
+PASS coil at most 24 mA, 0.31 W; D21 takes that current when it opens
+Wall sensor into the controller's J14 (R2: 47 k to 3.3 V, then R94 100 k and C72 10 nF)
+PASS burden 50 ohm: 45.7 mV per amp at the input after the filter (0.91 at 60 Hz); 45.4 to 46.0 with a 5 % capacitor, which the one-point trim takes out
+PASS the firmware divides by 45.69 mV per amp
+PASS idle 1.56 V; 16.5 A swings 0.50 to 2.63 V; it clips at 34 A peak
 PASS unplugged reads 3.3 V, shorted reads 0 V: both far from idle, so firmware can stop on either
 PASS after switch-on the reading is believable in 0.9 s; the firmware waits up to 3 s for it
-PASS line sensor pulse 566 to 1892 us at 100 to 140 V, any part of its grade; the firmware takes 120 to 4000
+PASS line sensor pulse 520 to 2022 us at 100 to 140 V, any part of its grade; the firmware takes 120 to 4000. Factors: the narrowest is 4.3 times the lower limit, 2 wanted; the upper limit is 3.1 times the widest of a new part, 2 wanted, and 1.98 times that of a part worn to half (2022 us), 1.67 wanted
 Coil circuit at 29.4 A (28 A trip + 5 %), 35 kHz, 132 V line; levels are over the whole line cycle
 PASS coil terminals 236 V rms to the mains side's reference: 8 mm to low voltage is enough, and the board keeps 12.6
 PASS each group 191 V rms, 382 V peak at the top of the line; the capacitors are 800 V DC types

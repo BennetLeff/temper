@@ -80,6 +80,7 @@ EARTH_T, EARTH_SCREW = 0.25, {"rear": (305.0, 75.0), "left": (246.0, -59.0)}    
 THERMO = {                                 # Cantherm F20A: 17.8 x 9.2 x 5.4, screwed down by its tab
     "heatsink thermostat": (-10, 8, -0.4, 5, 47, 56.2),       # on the heatsink's plate, above the transistors
     "coil air thermostat": (266, 283.8, 40, 49.2, PLATE, PLATE + 5.4),  # on the jet plate, in the air on its way out
+    "relay thermostat": (207.7, 225.5, -9.3, -0.1, 11.6, 17.0),   # glued on the board, its case on l_sw between F3, F4 and K1; its tab to the left, its leads up at K1
 }
 CUTOFF = (88.7, 99.7, -0.4, 5, 49.6, 53.6)  # one-shot cutoff above BR1, where bench-sink-r1 puts it (its z 40 is 51.6 here); its metal is LIVE: two layers of polyimide tape and a cushioned clamp
 STACK = {"H1": (283.5, 181.5), "H2": (217.5, -32.0), "H3": (6.0, 180.0), "H5": (24.0, 74.0), "H6": (88.0, 100.0), "H9": (142.0, 4.0), "H13": (285.0, 141.0)}   # nylon M3 stacks up through the power board's own holes carry the tray
@@ -87,7 +88,7 @@ POSTS = {"P1": (-20, 30), "P2": (-1.5, 197.5), "P3": (110, 198.5), "P4": (300, 4
 QX = (9.95, 27.95, 50.05, 68.05)           # middles of Q5, Q6, Q3, Q2
 SINK_FEET = [(5, -20), (5, -53), (104, -20), (104, -53)]                                # four M4 screws up through the base into the heatsink's lowest fin; 8 mm holes let it float while it is clamped
 STUD = (301, 60)                           # the shield's earth stud, off the end of the power board
-OPENS = {"heatsink thermostat": 85.0, "coil air thermostat": 90.0}   # C, each +-5; the cutoff 105 to 110, not above 86 in use
+OPENS = {"heatsink thermostat": 85.0, "coil air thermostat": 90.0, "relay thermostat": 100.0}   # C, each +-5; the cutoff 105 to 110, not above 86 in use
 INLET = (266, 312, -67, -7, 65, 93)        # mains inlet in the rear wall, left corner, above the board outlet; its drawing: 31.8 long, 24 of it inside the wall; 22 more for plugs and the bend of the wires
 GRILLES = {                                # name: plane point box
     "front grille (right fan in)": (IN[0], IN[0], 38.4, 149.6, 3, 82),
@@ -457,7 +458,7 @@ print(f"  -- noise: {AIRFLOW.FAN['dba']:.0f} dBA each at full speed by the maker
 
 # Heatsink: worked out in sink.py, with spreading in its base
 BT = {k: float(v) for k, v in re.findall(r"^(\w+) = ([\d.]+)", open(os.path.join(HERE, "board.txt")).read(), re.M)}
-check(BT["peak"] <= 100 and max(v for k, v in BT.items() if k != "strip") <= 105, f"s59's own copper in this air (board.py): {BT['peak']:.0f} C at 15 and 28 A, 100 wanted; {BT['stress']:.0f} at 16.5 and 29.4 A, {BT['shut']:.0f} with grilles 45 % open, {BT['k10']:.0f} with K1's contact at 10 mohm; in a 40 C kitchen with fans as slow as the firmware accepts {BT['part']:.0f} from 12 to 28 A, {BT['idle']:.0f} idle; limit 105")
+check(BT["peak"] <= 100 and max(v for k, v in BT.items() if k not in ("strip", "late")) <= 105, f"s59's own copper in this air (board.py): {BT['peak']:.0f} C at 15 and 28 A, 100 wanted; {BT['stress']:.0f} at 16.5 and 29.4 A, {BT['shut']:.0f} with grilles 45 % open, {BT['k10']:.0f} with K1's contact at 10 mohm; in a 40 C kitchen with fans as slow as the firmware accepts {BT['part']:.0f} from 12 to 28 A, {BT['idle']:.0f} idle; limit 105")
 check(BT["strip"] <= 115, f"if only half the solved air reaches relay K1: {BT['strip']:.0f} C, over our 105 but under 115, and the laminate stands 130. The first runs measure it")
 K = {k: float(v) for k, v in re.findall(r"^(\w+) = ([\d.]+)", open(os.path.join(HERE, "sink.txt")).read(), re.M)}
 RTH = 0.44                                                            # ../one-board/cooling.txt: devices' face at 80 C, transistors 122 C, 40 C air, 90 W
@@ -502,7 +503,7 @@ near = min((math.sqrt(max(b.GetLeft() / 1e6 - STUD[0] - 4, 0, STUD[0] - 4 - b.Ge
 check(near[0] >= NEED["mains"], f"earth stud's head under the lining: {near[0]:.1f} beside the nearest part ({near[1]}), need {NEED['mains']:.0f}")
 check(math.dist(STUD, (AX, AY)) >= 158, f"earth stud {math.dist(STUD, (AX, AY)):.0f} from the coil's axis, own rule 158")
 
-# ---------------------------------------------------------------- 8. cutoffs in the 24 V supply's mains lead (J3)
+# ---------------------------------------------------------------- 8. cutoffs in the 24 V supply's mains feed (J3, J18, J19)
 print("8. Thermostats and cutoff (they stop the board's 24 V if the firmware does not stop first)")
 SRC = open(os.path.join(HERE, "sink.py")).read()
 at = [tuple(float(v) for v in t.split(",")) for t in re.search(r"THERMOSTAT, CUTOFF = \((.*?)\), \((.*?)\)", SRC).groups()]
@@ -529,7 +530,24 @@ air, trip_ = (ROOM + BACK + AIRFLOW.winding(Q_COIL, w, 1.0, ROOM + BACK, AIR)[1]
 check(air + 10 <= lo, f"coil air thermostat: {air:.0f} C there at 28 A with the worst coil accepted, {trip_:.0f} at the 29.4 A trip, pan at 100 C; opens at {lo:.0f} to {hi:.0f}")
 print(f"  -- at 28 A in a {ROOM:.0f} C room it opens once the coil's air falls to {(air - ROOM - 5) / (hi - ROOM - 5) * 100:.0f} to {(air - ROOM - 5) / (lo - ROOM - 5) * 100:.0f} % of its flow. With no flow at all it is slow: the coil's own sensor is the first guard")
 
-LOOP_R = 82.0                                                         # plain wirewound resistor, 5 %: the same hot or cold
+rt = THERMO["relay thermostat"]
+solid = lambda f: [g.GetBoundingBox() for g in [*f.Pads(), *(q for q in f.GraphicalItems() if q.GetLayer() == pcbnew.F_Fab and q.GetClass() == "PCB_SHAPE")]]
+near = min((max(min(b.GetLeft() for b in q) / 1e6 - rt[1], rt[0] - max(b.GetRight() for b in q) / 1e6, min(b.GetTop() for b in q) / 1e6 - rt[3], rt[2] - max(b.GetBottom() for b in q) / 1e6), n) for n in ("F3", "F4", "K1", "PS2", "R147", "R153") for q in [solid(pb.FindFootprintByReference(n))])
+check(near[0] >= 0.3, f"relay thermostat lies free between F3, F4, K1 and PS2: {near[0]:.1f} beside {near[1]}")
+lsw = [q for q in pb.Zones() if q.GetNetname() == "l_sw" and q.IsOnLayer(pcbnew.F_Cu)]
+under = sum(any(q.HitTestFilledArea(pcbnew.F_Cu, pcbnew.VECTOR2I(int((rt[0] + .25 + .5 * i) * 1e6), int((rt[2] + .25 + .5 * j) * 1e6))) for q in lsw) for i in range(35) for j in range(18)) / 4
+check(BT["thermostat"] <= OPENS["relay thermostat"] - 5 and BT["late"] <= 130 - 10, f"relay thermostat opens at {OPENS['relay thermostat'] - 5:.0f} to {OPENS['relay thermostat'] + 5:.0f}: the copper under it is at {BT['thermostat']:.0f} in use, and the hottest copper at {BT['late']:.0f} when it opens at the latest, wanted 10 under the laminate's 130")
+check(under >= 80, f"and {under:.0f} mm2 of its face is on l_sw, the copper of the relay's hotter pin")
+r153 = [q.GetPosition() for q in pb.FindFootprintByReference("R153").Pads()]; mx, my = sum(q.x for q in r153) / 2e6, sum(q.y for q in r153) / 2e6
+hot = (mx - 8.5, mx + 8.5, my - 3.75, my + 3.75)                      # Vishay AC05: 17 long, 7.5 thick; 160 to 195 C on its face by its curve
+away = lambda b: math.hypot(max(b[0] - hot[1], hot[0] - b[1], 0), max(b[2] - hot[3], hot[2] - b[3], 0))
+def outline(n): q = solid(pb.FindFootprintByReference(n)); return min(b.GetLeft() for b in q) / 1e6, max(b.GetRight() for b in q) / 1e6, min(b.GetTop() for b in q) / 1e6, max(b.GetBottom() for b in q) / 1e6
+cold = {"the K1 thermostat's housing": (rt[0] + 6, *rt[1:4]),                # its first 6 mm are the bare metal tab
+         **{"H2's nylon": (STACK["H2"][0] - 3.2, STACK["H2"][0] + 3.2, STACK["H2"][1] - 3.2, STACK["H2"][1] + 3.2)}, **{n: outline(n) for n in ("J3", "J18", "J19", "PS2", "K1", "C3", "C4", "F4")}}
+close = min((away(b), n) for n, b in cold.items())
+check(close[0] >= 10, f"R153, always hot, stands {close[0]:.1f} from the nearest plastic, {close[1]}, need 10; no wire may come nearer either. Ceramic F3 at {away(outline('F3')):.0f} and R147 at {away(outline('R147')):.0f} may be")
+LOOP_R = int(re.fullmatch(r"AC050*(\d{3})9JAC00", pb.FindFootprintByReference("R153").GetValue())[1]) / 10  # R153 on the board, Vishay AC05, wirewound, 5 %: the same hot or cold
+check(LOOP_R == 82, "R153 is 82 ohm")
 RATED = 1.8 * math.sqrt(2)                                            # Cantherm F20-E06, normally closed, 120 V: 3.0 A resistive, 1.8 A inductive. Its 6.3 A is a SHORT-CIRCUIT figure, not a switching one
 surge = 140 * math.sqrt(2) / (LOOP_R * 0.95)                          # nothing counted for the supply's own limiter
 check(surge <= RATED, f"24 V supply's surge through the thermostats with the {LOOP_R:.0f} ohm resistor: {surge:.2f} A at most at 140 V, under the peak of their inductive rating, {RATED:.2f}; the 33 ohm used before gave {140 * math.sqrt(2) / 33 / 0.95:.1f}")

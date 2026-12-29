@@ -55,7 +55,7 @@ def instance(part, x, y):
         else:
             o.append(f'(no_connect (at {x + dx:.4f} {y + dy:.4f}) (uuid "{uid(ref + n + "nc")}"))')
     h = 2.54 * rows + 2.54
-    o.append(f'(symbol (lib_id "Native21:Part_{ref}") (at {x:.4f} {y:.4f} 0) (unit 1)\n (in_bom {"no" if part["dnp"] else "yes"}) (on_board yes) (dnp {"yes" if part["dnp"] else "no"}) (uuid "{uid(ref)}")\n'
+    o.append(f'(symbol (lib_id "Native21:Part_{ref}") (at {x:.4f} {y:.4f} 0) (unit 1)\n (in_bom {"yes" if part["bom"] and not part["dnp"] else "no"}) (on_board yes) (dnp {"yes" if part["dnp"] else "no"}) (uuid "{uid(ref)}")\n'
              f' (property "Reference" "{ref}" (at {x:.4f} {y - h - 2.54:.4f} 0) {FONT})\n (property "Value" "{part["value"]}" (at {x:.4f} {y + h + 2.54:.4f} 0) {FONT})\n'
              f' (property "Footprint" "{part["fp"]}" (at {x:.4f} {y:.4f} 0) {HIDE})\n (property "Datasheet" "" (at {x:.4f} {y:.4f} 0) {HIDE})\n '
              + " ".join(f'(pin "{n}" (uuid "{uid(ref + n)}"))' for n, *_ in part["pins"])
@@ -105,6 +105,7 @@ def schematic(s, lib, drop, renet, new):
 def rules(t):
     """The s58 rules with the new nets. No distance is loosened: both ends of the coil keep every limit the old coil node had."""
     q = lambda side, n: f"{side}.NetName == '{n}'"
+    FEED = ("ps_f", "ps_r", "tco_1", "tco_2", "k2_in")                                              # the 24 V supply's mains feed, piece by piece: full mains spacing between them
     # the resistors that changed nets keep their own 1.8 mm rule, inside the small areas edit.py draws at their new places
     for r, old, now in (("R22", "res_a", "coil_feed"), ("R23", "crbleed_2", "coil_out"), ("R24", "crbleed_2", "coil_ret")):
         m = re.search(r'\(rule "%s bounded.*?\n\n' % r, t, re.S)
@@ -114,13 +115,13 @@ def rules(t):
         t = t.replace(q(side, "res_a"), q(side, "coil_out") + " || " + q(side, "coil_ret"))
         t = t.replace(" || " + q(side, "crbleed_2"), "")
         t = t.replace(q(side, "v24_raw"), q(side, "v24_raw") + " || " + q(side, "k1_coil"))         # the 24 V supply's own circuit
-        t = t.replace(q(side, "l_filt") + " || " + q(side, "ldo_nr"), q(side, "l_filt") + " || " + q(side, "l_sw") + " || " + q(side, "ss_mid") + " || " + q(side, "ldo_nr"))   # lists of every live net
+        t = t.replace(q(side, "l_filt") + " || " + q(side, "ldo_nr"), q(side, "l_filt") + " || " + "".join(q(side, n) + " || " for n in ("l_sw", "ss_mid", *FEED)) + q(side, "ldo_nr"))   # lists of every live net
         t = t.replace(q(side, "blw_l") + " || " + q(side, "blw_lr") + " || " + q(side, "bus_fault_hot"), q(side, "bus_fault_hot"))
-        t = t.replace(q(side, "vbus_p"), q(side, "vbus_p") + "".join(" || " + q(side, n) for n in ("wall_s1", "wall_m", "wall_sense", "wall_gnd")))
+        t = t.replace(q(side, "vbus_p"), q(side, "vbus_p") + "".join(" || " + q(side, n) for n in ("wall_s1", "wall_m", "wall_sense", "wall_gnd", "k2_12v", "k2_low")))
         t = t.replace(q(side, "pe") + " || " + q(side, "permit"), q(side, "pe") + " || " + q(side, "pe_f") + " || " + q(side, "permit"))
     t = t.replace("(A.NetName == 'pe')", "(A.NetName == 'pe' || A.NetName == 'pe_f')")
     t = t.replace(" || ((A.NetName == 'crbleed_2') && (B.NetName == 'crbleed_2'))", "")
-    t = t.replace("((A.NetName == 'blw_l' || A.NetName == 'blw_lr') && (B.NetName == 'blw_l' || B.NetName == 'blw_lr'))", "((A.NetName == 'l_sw') && (B.NetName == 'l_sw')) || ((A.NetName == 'ss_mid') && (B.NetName == 'ss_mid'))")
+    t = t.replace("((A.NetName == 'blw_l' || A.NetName == 'blw_lr') && (B.NetName == 'blw_l' || B.NetName == 'blw_lr'))", " || ".join(f"((A.NetName == '{n}') && (B.NetName == '{n}'))" for n in ("l_sw", "ss_mid", *FEED)))
     pair = lambda r: f"(A.memberOfFootprint('{r}') && B.memberOfFootprint('{r}'))"
     for old, now in (("C21", [f"C{n}" for n in (*range(201, 209), *range(211, 219))]), ("F2", ["F3"]), ("J11", ["K1"])):
         assert t.count(pair(old)) == 1, old

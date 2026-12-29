@@ -12,10 +12,10 @@ Sending these out for a price is safe. **Mains is not:** a qualified person must
 | [5-plastic-mica-film](5-plastic-mica-film/ORDER.md) | Clear plastic, mica and film: a plastics shop, or cut by hand | Ready to ask for a price. | $60 to 95 |
 | [6-glass](6-glass/ORDER.md) | Glass: a stock part | Ready to buy as it is, once approved. Buy it first: other parts wait for its size. | $101 to 101 |
 | [7-coil-made-here](7-coil-made-here/ORDER.md) | Coil: wound at home | Ready to print and wind the practice coil. Buy the litz wire only after it measures right. | - |
-| [8-bought-parts](8-bought-parts/ORDER.md) | Bought parts: DigiKey and others | A shopping list, not yet a cart. | $1020 to 1803, and no price yet for K13 |
+| [8-bought-parts](8-bought-parts/ORDER.md) | Bought parts: DigiKey and others | A shopping list, not yet a cart. | $1047 to 1854, and no price yet for K13 |
 | [9-later-pan-sensor-C1](9-later-pan-sensor-C1/ORDER.md) | Sprung pan sensor: several specialist makers | Ready to ask for a price. NOT ready to make: its seal force, a glue test and the glass come first. | - |
 
-**One cooker, everything above: $3668 to 6587**, plus 4 lines with no price (P05, P06, P08, K13). It is mostly estimates, before tax and shipping. It counts two assembled sets of boards, because JLCPCB assembles two at least.
+**One cooker, everything above: $3695 to 6637**, plus 4 lines with no price (P05, P06, P08, K13). It is mostly estimates, before tax and shipping. It counts two assembled sets of boards, because JLCPCB assembles two at least.
 
 ## Order of things
 

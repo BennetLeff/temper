@@ -31,7 +31,7 @@ The reference pan (cast iron, 220 mm flat base), the 5 % and the 10 minutes were
  ┌──────────────┐  J4 16-way: PWM, permit,   ┌─────────────────────────┴────────────────────────────┐
  │ CONTROLLER   │  faults, bus, current      │ POWER BOARD s59 (mains side)                          │
  │ R8-VIA       │◄──────────────────────────►│ L1 filter ─ BR1 ─ 18.4 uF film bus (not smoothed)     │
- │ ESP32-S3 +   │  J14–J16: wall current     │   ├─ J3 thermal cutoffs ─ PS2 24 V ─ gates, relay K1   │
+ │ ESP32-S3 +   │  J14–J16: wall current, K2 │   ├─ F4, cutoffs, K2 ─ PS2 24 V ─ gates, relay K1      │
  │ interlock    │◄───────────────────────────│   └─ full bridge Q2 Q3 Q5 Q6 ─ T1 ─ 7 x 100 nF ─ J2    │
  └──┬───┬───┬───┘                            └───────────────────────────────────── 7 x 100 nF ─ J5 ┘
     │   │   │ J7: panel (display, 3 buttons, knob tab)                                       │
@@ -42,7 +42,7 @@ The reference pan (cast iron, 220 mm flat base), the 5 % and the 10 minutes were
 
 | Piece | Where | Main facts |
 |---|---|---|
-| Power board s59 | `power-s59`, `one-board/README.md` | 290 x 226.5 mm, 4 layers, 396 placed parts. The only power board: **s57 and s58 are sources and must never be ordered** |
+| Power board s59 | `power-s59`, `one-board/README.md` | 290 x 226.5 mm, 4 layers, 402 placed parts. The only power board: **s57 and s58 are sources and must never be ordered** |
 | Controller R8-VIA | `controller-r8via` | ESP32-S3, hardware interlock, MAX31865 for the pan sensor |
 | Panel and knob tab | `panel` | 256 x 64 screen, 3 buttons, magnetic lift-off knob |
 | Coil, jig | `coil` | 21.94 turns on ten ferrite bars; 89.9 uH alone, about 85 in the box |
@@ -66,7 +66,7 @@ The reference pan (cast iron, 220 mm flat base), the 5 % and the 10 minutes were
 | Coil current ceiling | 28 A; **images start at 17.5 A** and go up by recorded steps | same; `bringup.py` |
 | Capacitor current | 4.2 A each at the 29.4 A trip; maker allows 6.16 [read], house limit 5.2 | `power-s59/circuit.txt` |
 | Coil terminals | 236 V rms to the mains reference; up to about 951 V peak across them at the trip current if everything adds (about 850 at the 28 A limit) | `circuit.txt` |
-| Copper | hottest 101 C, limit 105; only K1, R152 and F1 included as part heat | `power-s59/copper.txt` |
+| Copper | hottest 101 C, limit 105; only K1, R152, R153 and F1 included as part heat | `power-s59/copper.txt` |
 | Transistors | 122 C at an 80 C heatsink face, aim 125, **if switching is clean**; if not, they run away | `one-board/cooling.txt` |
 | Soft start | 4.8 A peak at plug-in; K1 closes when 24 V is up, about 1.5 s | `circuit.txt` |
 
@@ -106,7 +106,7 @@ Those three relaxations have a switch of their own, `TEMPER_POWER_S59_RAISED`, w
 | Firmware | peak and rms current, wall current, lag, stale or implausible sensors | section 4 | no |
 | Temperatures | pan 130 C **as read, so a pan can be far hotter: an empty one reached 200 C in the model, 250 if put on hot**; coil 105 or 130, heatsink 77 C as read | | no |
 | Fans | speeds of both | 80 % of the speed they can have reached, or over 12600 rpm (a loose lead), for 5.5 s | no |
-| Thermal cutoffs in series on J3, with 82 ohm so that the thermostats switch 2.5 A at most (rated 1.8 A inductive; **no rating for a capacitor load**) | heatsink 85 C, BR1 110 C (one-shot), coil air 90 C | **they remove only the 24 V: gates stop and K1 opens, but the board stays on the mains** | yes |
+| Thermal cutoffs in series on J3, J18 and J19, with 82 ohm (R153) so that the thermostats switch 2.5 A at most (rated 1.8 A inductive; **no rating for a capacitor load**) | heatsink 85 C, BR1 110 C (one-shot), coil air 90 C, relay K1 100 C | **they remove only the 24 V: gates stop and K1 opens, but the board stays on the mains** | yes |
 | F1 | wiring | 25 A | yes |
 
 A latched fault needs the switch off and on. The bridge starts only after a button press; `START` arms and heats in one press in the bench build (**relaxed:** was two buttons). Lifting the knob stops heating.
@@ -130,13 +130,13 @@ Cooling at a 35 C kitchen, fans taken at 70 % of a straight line between two cat
 | Part | Fan | Result | Limit |
 |---|---|---|---|
 | Coil, 129 W: the worst accepted (105 mohm at 40 kHz, cold) at the 29.4 A trip | right, 133 jets of 2.2 mm, then up between the turns | hotter, inner section 101 C with a pan at 100 C; 116 if the jets are 40 % weaker, 123 with every tolerance too and over a post. 144 if half the cooling by the turns' sides and top is missing as well: only the coil sensor's stop covers that, set by the measured difference to the inner turns (`OPEN.md` H24). Before 2026-12-29 this row came from a wrong formula | 130 |
-| Board, s59's own copper | right, with a fast lane under the transistors' copper; relay K1 sits where the air under the board leaves | 89 C at 15 and 28 A, 97 at 16.5 and 29.4 A; 102 at most from idle to 28 A in a 40 C kitchen with fans as slow as the firmware accepts (`enclosure/board.txt`). Takes K1's contact as 5 mohm, a guess: at 10 it is 103. **If only half the calculated air reaches K1: 106.** That flow is solved without inertia, so it is the weakest figure here | 105; laminate 130 |
+| Board, s59's own copper | right, with a fast lane under the transistors' copper; relay K1 sits where the air under the board leaves | 91 C at 15 and 28 A, 98 at 16.5 and 29.4 A; 104 at most from idle to 28 A in a 40 C kitchen with fans as slow as the firmware accepts (`enclosure/board.txt`). Takes K1's contact as 5 mohm, a guess: at 10 it is 104. **If only half the calculated air reaches K1: 108.** That flow is solved without inertia, so it is the weakest figure here | 105; laminate 130 |
 | Board, with the transistors' leads | the same | 4 C to spare (8 before the vanes of 2026-12-27), **on the older stage 55 board** (`heat-1800/lane.txt`) | 0 |
 | Heatsink | left, along the fins | 0.33 C/W | 0.44 |
 
 Two San Ace 9GA0812P1G61, 80 x 38 mm, in place of five fans since 2026-12-24.
 
-**With several things wrong at once** (`enclosure/corners.txt`; the ranges are guesses): the coil and the transistors survive any single fault at 35 C. **The board does not:** a 40 C kitchen puts it 1 C over its 130 C, fans a fifth weaker than assumed 3 over, 10 % more heat 4 over (the older board's model; s59's copper alone stays under 105 in all three; **half the air at K1 puts it at 106**). In a 25 C kitchen with everything else bad the coil would reach 170 C without its sensor, the board is 11 C over and s59's copper at 130; at 40 C, 185, the transistors 139, the board 26 over and the copper 145. **The vanes that keep drops off the board cost about 2 C of this margin;** the older model's table, read between its rows less the fit's largest error, shows 4. Of 400 mixed draws 86 % stay (91 before) inside all limits; the rest fail at the board. **The board figure given before the third review of 2026-12-24 came from the older board only:** on s59 itself, K1 would have passed 105 C. Its copper was widened for that.
+**With several things wrong at once** (`enclosure/corners.txt`; the ranges are guesses): the coil and the transistors survive any single fault at 35 C. **The board does not:** a 40 C kitchen puts it 1 C over its 130 C, fans a fifth weaker than assumed 3 over, 10 % more heat 4 over (the older board's model; s59's copper alone stays under 105 in all three; **half the air at K1 puts it at 108**). In a 25 C kitchen with everything else bad the coil would reach 170 C without its sensor, the board is 11 C over and s59's copper at 131; at 40 C, 185, the transistors 139, the board 26 over and the copper 146. **The vanes that keep drops off the board cost about 2 C of this margin;** the older model's table, read between its rows less the fit's largest error, shows 4. Of 400 mixed draws 85 % stay (91 before) inside all limits; the rest fail at the board. **The board figure given before the third review of 2026-12-24 came from the older board only:** on s59 itself, K1 would have passed 105 C. Its copper was widened for that.
 The coil's and the heatsink's sensors stop heating before that. **The board has no temperature sensor:** weak air there is only seen by the thermocouples of `MAINS-S57.md` part 3, or by a fan's speed.
 
 Evidence: `enclosure/README.md`, `sink.txt`, `stack_field.txt`, `heat-1800/result.txt`. `enclosure/box.py` builds every part in 3D and checks overlaps, lift-off and print size; it cannot see wires, glue or warping. Spills: `enclosure/spill.py` works out where the water goes and `enclosure/wet.py` measures the makers' files against it. **What may be claimed:** on paper, with sound glass, half a litre in 15 s at 1 degree of tilt does not pass the rail; at 2 degrees 0.2 ml goes over above the mains inlet, into a trough that carries it past. That is the fifth version (2026-12-27); nobody else has reviewed it. **If water gets under the glass, the cooker is not safe until it is unplugged at the wall:** at full fan speed the air holds it up round the live coil, and it leaves over an earthed strip in each of the coil's two outlets. A GFCI at the socket is required for that; whether it trips on this current is not known (`OPEN.md` R14). The drain pipes pass 2.2 mm beside the power board's low-voltage edge, about 69 mm from the nearest mains or coil copper. No rating, never wetted. Noise, by rule: the two fans together about 63 dBA at 28 A or 15 A from the wall (full speed, also from switch-on to the first START), 55 at 20 A, 48 at half speed, 40 at idle.
@@ -207,7 +207,7 @@ Ordered by how much a mistake would cost.
 6. **The coil's voltage inside its former and past its centre lead,** about 445 V peak to the turns it passes under, and up to about 850 V through its PTFE tube to leaked water.
 7. **C1:** glue at 260 C, 0.03 mm glass tolerance, spill past its lip into the space above the shield, and the wave spring 8.1 mm from the ferrite.
 8. **The pan at a 100 C setting.** The flat sensor reads low and late, so the pan is hotter than the display says; an empty one much hotter.
-9. **Buildability:** 877 filled vias, parts JLCPCB must buy in, tolerance stack from board to transistor clamp, printed walls 367 mm long.
+9. **Buildability:** 958 filled vias, parts JLCPCB must buy in, tolerance stack from board to transistor clamp, printed walls 367 mm long.
 10. **Cost:** boards, box, cooker and coil $3,656 to 6,546, mostly estimates, before shipping and with some boards unpriced (`bench-cooker/summary.txt`).
 
 `OPEN.md` is the one list of open decisions (D), reviewer questions (R), work (T, F) and measurements (H).

@@ -20,13 +20,13 @@
 
 ## The board (`../power-s59`)
 
-290 x 226.5 mm, four layers, 396 placed parts. Built from s58 by `power-s59/edit.py`: every position and piece of copper is chosen by hand, no router. `sh ../boards.sh FOLDER` rebuilds it with its order files.
+290 x 226.5 mm, four layers, 402 placed parts. Built from s58 by `power-s59/edit.py`: every position and piece of copper is chosen by hand, no router. `sh ../boards.sh FOLDER` rebuilds it with its order files.
 
 | | How | Checked by |
 |---|---|---|
 | Coil capacitors | seven before the coil (C201 to C207), seven after it (C211 to C217); C208 and C218 are empty spare places | `power-s59/circuit.txt` |
 | Soft start | main fuse, then F3 (250 mA) and R147 (33 ohm, 5 W) in series, bridged by relay K1 on the board's own 24 V. K1 has a 12 V coil in series with R152: a 24 V coil could need 23.7 V when hot, and the supply only promises 22.8 | `circuit.txt` |
-| Wall-current sensor | T2 (Talema AC1020, 1000:1) with a 50 ohm load, on J16, cable to the controller's J14; no controller change | `circuit.txt` |
+| Wall-current sensor | T2 (Talema AC1020, 1000:1) with a 50 ohm load, on J16, cable to the controller's J14; from s59 R2 on, the same cable also carries relay K2's coil | `circuit.txt` |
 | Line sensor | U36 beside the low-voltage area, its resistors on the mains side | design rules |
 | Earth | J6 earths the low-voltage side; J17 earths C3 and C4 at the back. Each has its own wire to the chassis stud | design rules |
 | Copper heat | hottest 101 C beside the transistors, limit 105. Includes K1, R152 and F1; other parts' heat is not included, and K1's 5 mohm contact is an assumption | `copper.txt` |
@@ -38,8 +38,8 @@
 - **The live mains lead goes through T2's hole**, into J1 pin 1. The neutral does not. **Both leads need their own insulating sleeve and a tie,** because they pass over the sensor's low-voltage parts.
 - **13 screws, all nylon.** H11 to H13 are new: without them the right third had no support for 118 mm.
 - **The sensor gives 45.0 mV per amp,** not the 46.2 first calculated. The firmware would have read 2.6 % low; it is corrected.
-- **Safety change for the reviewer:** the two-pole mains relay goes. The thermal cutoffs, in series on J3, instead remove the board's 24 V: the transistors stop and K1 opens, but the board stays connected to the mains.
-- **Gone:** J11, F2, R130, the capacitor board and the wired soft start. The 24 V supply's bench feed, formerly J3.2 and J11.2, becomes J3.2 and J1.2.
+- **Safety change for the reviewer:** the two-pole mains relay goes. The thermal cutoffs, in series (J3; from R2 on J3, J18 and J19, with relay K2 after them), instead remove the board's 24 V: the transistors stop and K1 opens, but the board stays connected to the mains.
+- **Gone:** J11, F2, R130, the capacitor board and the wired soft start. The 24 V supply's bench feed, formerly J3.2 and J11.2, becomes J3.2 and J1.2 (R2: J19.1 and J1.2, with K2 closed).
 - **Order notes:** T2 must be bought in; JLCPCB had none on 2026-12-23. F3 had 69 there.
 
 ## Firmware (`firmware/components/power/wall_current.c`, tests in `firmware/test`)

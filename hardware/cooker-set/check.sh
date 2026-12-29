@@ -118,7 +118,7 @@ cooker() { "$py" -B bench-cooker/check_cooker.py "$@" 2> "$t/cooker.err" || { [ 
 cooker > "$t/cooker"
 cmp "$t/cooker" bench-cooker/summary.txt
 if cooker --break > "$t/broken"; then echo "check_cooker.py missed a reversed plug"; exit 1; fi
-for m in 'controller J13 is' 'power J16 has no row' 'controller J4 lead .* is short' 'F1A is placed'; do
+for m in 'controller J13 is' 'power J16 has no row' 'controller J4 lead .* is short' 'F1A is placed' 'J7: mate XHP-12 at one end, XHP-10' 'J9: contact 1 is CS_TMAG_N at one end, GND'; do
   grep -q "$m" "$t/broken" || { echo "check_cooker.py did not report: $m"; exit 1; }
 done
 python3 -I bench-cooker/factory_br1.py | cmp - bench-cooker/br1.txt

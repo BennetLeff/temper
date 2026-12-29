@@ -19,7 +19,7 @@ Four separate orders. For each: upload the gerbers, then the BOM and the CPL. Se
 
 - **Confirm the two layer build-up names in the order form**; they are read from thicknesses in the board files, not from an earlier order.
 - **Order controller, panel and tab first**, then the power board (`OPEN.md`, D4).
-- **Short of parts on 2026-12-23** for the power board: L1, the four transistors and others (`OPEN.md`, T1). JLCPCB must buy them in, or the order waits.
+- **Short of parts on 2026-12-29** for the power board: ten lines, listed with their numbers in `1-power-SETTINGS.md`. JLCPCB must buy them in, or the order waits.
 - **Controller: reserve U3 before anything else.** Stock at JLCPCB on 2026-12-29; two boards need two of each. Take either part of a pair, but **change the part number in the BOM and the turn in the CPL together:**
 
 | | As listed | Or, just as good |

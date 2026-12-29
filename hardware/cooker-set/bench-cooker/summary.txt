@@ -1,15 +1,15 @@
 Bench cooker check. Prices are dated reads and estimates in USD, before tax and shipping.
 
-Wiring: 31 connectors, 173 contacts match the four boards.
+Wiring: 33 connectors, 179 contacts match the four boards. 4 cables between boards: both ends have the same contacts, housing and length, and each contact the same signal.
 15 V adapter: worst load 38 W of 60 W, with the left fan at 1.2 A on J10 and the right one at 1.2 A on J15, both at full speed.
 
 group          low    high  of high, estimated  no price yet
 boards        1196    1809                1184  P05 P06 P08
-cooker         895    1689                1149  K13
+cooker         922    1740                1200  K13
 coil           598    1010                 748  -
 tools          597    1453                1277  -
 mains         1544    7085                6310  -
 test-gear     2555   10520               10520  S04
 box            979    2078                1903  -
-cooker: boards + cooker + box + coil: 3668 to 6587, plus the lines with no price
-everything, all tools and test gear bought: 8364 to 25645, plus the lines with no price
+cooker: boards + cooker + box + coil: 3695 to 6637, plus the lines with no price
+everything, all tools and test gear bought: 8391 to 25695, plus the lines with no price

@@ -26,7 +26,7 @@ import pcbnew
 HERE = os.path.dirname(os.path.abspath(__file__))
 BOM = os.path.join(HERE, "../power-s59/fab/bom-jlcpcb-order.csv")
 HOLE_UNDER = 0.08
-NOT_PARTS = ("TestPoint_", "Fiducial_", "MountingHole_")
+NOT_PARTS = ("NetTie_", "TestPoint_", "Fiducial_", "MountingHole_")
 RANK = ["MATCH", "UNVERIFIED", "MARGINAL", "MISFIT"]
 
 

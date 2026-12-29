@@ -48,7 +48,7 @@ current is at most bus voltage x √(C / L): 474 A at 100 V, and 483 A with ever
 | To do this | Fit |
 |---|---|
 | Blind the shunt trip | 10 kΩ from TP52 to TP5. TP5 then rests at 1.50 V instead of 1.07 |
-| Blind the coil trip | the link from R42.2 to R39.2. TP22 then stays at 1.65 V, and R39 still shows the current |
+| Blind the coil trip | a link across C183, the small capacitor beside R42: it joins R42.2 to the 1.65 V middle. TP22 then stays at 1.65 V, and R39 still shows the current |
 | Raise the shunt trip to about 185 A | 120 kΩ from TP52 to TP5. TP5 then rests at 1.12 V |
 | Raise the coil trip to about 183 A | 2.0 Ω across R39. R39 then reads 6.0 mV per amp |
 

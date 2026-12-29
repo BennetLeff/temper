@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Turns KiCad's STEP of a board into the light copy box.py reads: the board itself and every part over 4 mm in some direction.
-board3d.py <board.step> <out.brep> [x.kicad_pcb]    The STEP: kicad-cli pcb export step --subst-models -f -o x.step x.kicad_pcb, with the project's models3d folders in reach.
+board3d.py <board.step> <out.brep> [x.kicad_pcb]    The STEP: kicad-cli pcb export step --subst-models -f -o x.step x.kicad_pcb, with the project's models3d folders in reach;
+for the panel also --no-dnp, for its socket J12 is not fitted and would stand out over the edge.
 With the board file named, board3d/from.json notes which board the copy was made from; box.py fails when that board has changed since."""
 import hashlib, json, os, sys
 import build123d as bd

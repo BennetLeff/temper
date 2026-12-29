@@ -12,7 +12,7 @@ M = np.load(os.path.join(HERE, "board_heat.npz"))
 LIMIT, CONTACT = float(M["limit"]), 1e3 * float(M["contact_ohm"])          # C; mohm, assumed for K1
 EVEN_H, EVEN_AIR = 29.0, 50.0                           # copper.py's
 BOARD_W = 45.0                                          # as layout.py, at 28 A
-CHOKE_W = 0.8                                           # L1 at 15 A: about 1.5 W in its winding by its class, half taken to leave by its four pads. A guess
+CHOKE_W = 1.35                                          # L1 (B82726S2203A020) at 15 A: 4.5 mohm a winding, two of them, 2.0 W cold and 2.7 hot; half taken to leave by its four pads. A guess
 G = float(M["grid"])                                    # m
 KT, ON = M["kt"].astype(float), M["board"]
 NY, NX = ON.shape
@@ -50,9 +50,13 @@ def solve(h, t, p):
     return out
 
 
-def heat_map(wall, coil, mohm=CONTACT, extra=1.0):
+FEED = {100: 1.0, 120: 0.7, 0: 0.2}                     # R153's heat as a share of copper.py's: 2.3 W at 100 V, 1.6 at 120 (circuit.txt); 0: idle at 120 V, the gates still: 4 W drawn instead of 10.8, 0.4 W
+
+
+def heat_map(wall, coil, mohm=CONTACT, extra=1.0, volts=120):
+    feed = FEED[volts if coil else 0]
     w, c = (wall / float(M["wall"])) ** 2, (coil / float(M["coil"])) ** 2
-    return M["w_wall"] * w + M["w_coil"] * c + M["w_fuse"] * w + M["w_fixed"] + M["w_contact"] * w * mohm / CONTACT + extra * EXTRA * (wall / 15) ** 2
+    return M["w_wall"] * w + M["w_coil"] * c + M["w_fuse"] * w + M["w_fixed"] + M["w_feed"] * feed + M["w_contact"] * w * mohm / CONTACT + extra * EXTRA * (wall / 15) ** 2
 
 
 def under_h(q, strip=1.0):
@@ -63,7 +67,7 @@ def under_h(q, strip=1.0):
     return ROUGH * np.interp(v[np.ix_(j, i)] * np.where(PAST, strip, 1.0), table, h)
 
 
-def temps(inlet, q, wall=15.0, coil=28.0, mohm=CONTACT, heat=1.0, strip=1.0):
+def temps(inlet, q, wall=15.0, coil=28.0, mohm=CONTACT, heat=1.0, strip=1.0, volts=120):
     """Board temperatures. inlet: air at the fans, C; q: right_fan's flows."""
     b = q["lane"] + q["under"] + q["over"]
     warm = BOARD_W * heat * (0.15 + 0.85 * (coil / 28) ** 2) / (air.RHO * air.CP * b) / 2       # half the rise; 7 W do not depend on the current
@@ -71,7 +75,7 @@ def temps(inlet, q, wall=15.0, coil=28.0, mohm=CONTACT, heat=1.0, strip=1.0):
     h = under_h(q, strip); h[LANE] = air.lane(q["lane"])[1]
     h += RAD + np.where(RELAY, 0, top + RAD)
     t = np.full((NY, NX), inlet + warm); t[PAST] = inlet + 4 * warm                           # twice the whole rise
-    return solve(h, t, heat * heat_map(wall, coil, mohm))
+    return solve(h, t, heat * heat_map(wall, coil, mohm, volts=volts))
 
 
 def spots(t, n=4):
@@ -82,6 +86,7 @@ def spots(t, n=4):
 
 
 peak = lambda *a, **k: float(np.nanmax(temps(*a, **k)))
+UNDER = (X > 214.8) & (X < 225.8) & (Y > -9.2) & (Y < -1)       # the relay thermostat's housing, over K1's live copper (layout.py part 8); its tab, at x 208 to 214, is off that copper
 
 
 if __name__ == "__main__":
@@ -93,7 +98,7 @@ if __name__ == "__main__":
     fans = lambda speed, openings=1.0: air.right_fan(g, speed, openings=openings)[1]
     # first: this grid and solver against copper.py's own, in copper.py's even air
     want = [(float(a), float(b), float(c)) for a, b, c in re.findall(r"hot spot \d+: +([\d.]+) C at \((-?\d+), (-?\d+)\)", open(os.path.join(HERE, "../power-s59/copper.txt")).read())]
-    even = solve(np.full((NY, NX), 2 * EVEN_H), np.full((NY, NX), EVEN_AIR), heat_map(float(M["wall"]), float(M["coil"]), extra=0))
+    even = solve(np.full((NY, NX), 2 * EVEN_H), np.full((NY, NX), EVEN_AIR), heat_map(float(M["wall"]), float(M["coil"]), extra=0, volts=100))
     off = max(abs(float(np.nanmax(np.where(np.hypot(X - x, Y - y) < 1, even, np.nan))) - t) for t, x, y in want)
     if len(want) < 5 or off > 0.5:
         sys.exit(f"FAIL this grid is {off:.1f} C off ../power-s59/copper.txt")
@@ -109,12 +114,20 @@ if __name__ == "__main__":
     print(f"  {'':58s} hottest four places, C (x, y)")
     row("peak", "15 A wall, 28 A coil", 40, q)
     row("stress", "16.5 A and 29.4 A: 10 and 5 % over", 40, q, wall=16.5, coil=29.4)
+    row("low", "15 and 28 A, 100 V mains: R153 at its worst", 40, q, volts=100)
     row("shut", "15 and 28 A, grilles 45 % open", 40, fans(air.SPEED, 0.45 / 0.65))
     row("hot", "15 and 28 A, 40 C kitchen", 45, q)
     row("worn", "15 and 28 A, K1's contact 8 mohm", 40, q, mohm=8.0)
     row("k10", "15 and 28 A, K1's contact 10 mohm", 40, q, mohm=10.0)
     row("strip", "15 and 28 A, half the solved speed at K1", 40, q, strip=0.5)
     row("strip8", "the same with K1's contact 8 mohm", 40, q, strip=0.5, mohm=8.0)
+    under = lambda *a, **k: float(np.nanmean(temps(*a, **k)[UNDER]))
+    use, slow, ten = under(40, q), under(45, fans(air.SPEED * 0.8)), under(40, q, mohm=10.0)
+    print(f"Thermostat K18 (100 C, opens at 95 to 105, on K1's copper). Copper under it: {use:.0f} C at 15 and 28 A, {slow:.0f} in a 40 C kitchen with fans at 80 %, {ten:.0f} with K1's contact at 10 mohm. Over 95 it may open: a stop, and no danger")
+    late = []
+    for name, st in (("all the air", 1.0), ("half the air at K1", 0.5)):
+        a, c = temps(40, q, mohm=5.0, strip=st), temps(40, q, mohm=25.0, strip=st); w = (105 - np.nanmean(a[UNDER])) / np.nanmean((c - a)[UNDER])
+        late.append(float(np.nanmax(a + w * (c - a)))); print(f"  a contact going bad, {name}: copper under it is at 105 with {5 + 20 * w:.0f} mohm, and the hottest copper then at {late[-1]:.0f} C (settled; the glue's and the housing's lag come on top)")
     keep = air.VANE_LOSS
     for air.VANE_LOSS in (1, 2, 3, 4, 5):
         print(f"loss {air.VANE_LOSS}: K1 {peak(40, fans(air.SPEED), mohm=10.0):.1f} C with its contact at 10 mohm if the vanes before the fan lose {air.VANE_LOSS} heads ({keep} taken)")
@@ -127,7 +140,9 @@ if __name__ == "__main__":
             row(f"a{a}_{room}_{st}", f"{a} A, fans at {100 * law(a):.0f} %, {name}", room, fans(law(a) * share), wall=wall, coil=a, strip=st)
     print("The heat of the transistors' and the bridge's leads is not in this model; ../heat-1800/lane.txt has it, on the older stage 55 board. Both must pass.")
     print(f"gap = {air.GAPS['pa'] * ((q['under'] + q['lane']) / 0.0101) ** 2:.1f}")
-    for k in ("peak", "stress", "shut", "hot", "worn", "k10", "strip"):
+    for k in ("peak", "stress", "low", "shut", "hot", "worn", "k10", "strip"):
         print(f"{k} = {K[k]:.1f}")
+    print(f"thermostat = {use:.1f}")
+    print(f"late = {max(late):.1f}")
     print(f"idle = {max(v for k, v in K.items() if re.match('a0.*_1$', k)):.1f}")
     print(f"part = {max(v for k, v in K.items() if re.match('a[1-9].*_1$', k)):.1f}")
