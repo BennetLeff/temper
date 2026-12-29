@@ -87,6 +87,7 @@ MUTANTS = [
     ("k1_open_idle_from_a_loaded_half", "k1open", BIND, "if (b->half_idle) b->k1_idle_v = line;", "b->k1_idle_v = line;"),
     ("k1_open_sag_80", "k1open", BINDH, "K1_SAG         0.92f", "K1_SAG         0.80f"),
     ("k1_open_sag_98", "k1open", BINDH, "K1_SAG         0.92f", "K1_SAG         0.98f"),
+    ("one_word_after_a_failure", "board", BIND, "    if (b->stuck_on_record && !replaced) return false;\n", ""),
     ("pause_opens_k2", "pause", K2, "case RELAY24_ON: return true;", "case RELAY24_ON: return in->mains || wait_from(r, now);"),
     ("pause_forgets_k1", "pause", BIND, "    *ready &= b->tm.halves_ok", "    *ready = b->tm.halves_ok"),
 ]

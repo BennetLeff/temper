@@ -5,8 +5,8 @@
 #include <math.h>
 #include <string.h>
 
-#define DIAG_TOK_MAX   5u  /* "diag" + at most 2 more; a 4th or 5th token makes the line invalid */
-#define DIAG_TOK_CHARS 12u /* longest valid token is "facefan" (7) */
+#define DIAG_TOK_MAX   5u  /* "diag" + at most 2 more; "stage repaired" takes 3; more make the line invalid */
+#define DIAG_TOK_CHARS 12u /* longest valid token is "repaired" (8) */
 
 bench_cmd_t bench_parse(const char *line, bool overflow)
 {
@@ -87,7 +87,7 @@ diag_cmd_kind_t diag_cmd_parse(const char *line, diag_cmd_t *out)
     unsigned n = line ? tokenize(line, tok, &too_long) : 0u;
     if (n == 0u || strcmp(tok[0], "diag") != 0) goto done; /* a long first token is never "diag" */
     c.kind = DIAG_CMD_INVALID;
-    if (too_long || n > 3u) goto done;
+    if (too_long || n > (strcmp(tok[1], "stage") == 0 ? 4u : 3u)) goto done;
     if (n == 1u) {
         c.kind = DIAG_CMD_HELP;
     } else if (strcmp(tok[1], "help") == 0) {
@@ -107,7 +107,10 @@ diag_cmd_kind_t diag_cmd_parse(const char *line, diag_cmd_t *out)
         else if (n == 3u && strcmp(tok[2], "clear") == 0) c.kind = DIAG_CMD_FOOD_CLEAR;
     } else if (strcmp(tok[1], "stage") == 0) {
         if (n == 2u) c.kind = DIAG_CMD_STAGE;
-        else if (strcmp(tok[2], "repaired") == 0) c.kind = DIAG_CMD_STAGE_REPAIRED;
+        else if (strcmp(tok[2], "repaired") == 0 && (n == 3u || strcmp(tok[3], "REPLACED") == 0)) {
+            c.replaced = n == 4u;
+            c.kind = DIAG_CMD_STAGE_REPAIRED;
+        }
     } else if (strcmp(tok[1], "blower") == 0 || strcmp(tok[1], "facefan") == 0) {
         diag_cmd_kind_t k = tok[1][0] == 'b' ? DIAG_CMD_BLOWER : DIAG_CMD_FACEFAN;
         if (n != 3u) goto done;
@@ -126,7 +129,7 @@ done: /* release / pct are only ever set together with DIAG_CMD_BLOWER / DIAG_CM
 const char *diag_cmd_usage(void)
 {
     return "diag help | status | power | i2c [scan] | ui [test] | food <ice|clear> | blower <0..100|auto> | facefan <0..100|auto>"
-           " | stage [repaired]"
+           " | stage [repaired [REPLACED]]"
            "  (i2c, ui test, blower, facefan: RUN_EN low and IDLE/FAULT/RUNAWAY_FAULT only; overrides end "
            "after 60 s)";
 }

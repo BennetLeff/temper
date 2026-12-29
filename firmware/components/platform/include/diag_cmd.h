@@ -77,6 +77,7 @@ typedef enum {
 typedef struct {
     diag_cmd_kind_t kind;
     bool release; /* blower / facefan "auto" */
+    bool replaced; /* stage repaired: with the second word, needed after a recorded POWER STAGE FAILED */
     uint8_t pct;  /* blower / facefan 0..100 (release: 0) */
 } diag_cmd_t;
 

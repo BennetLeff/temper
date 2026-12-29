@@ -44,6 +44,17 @@ refused(B.settings, "cook", {**B.load(), "mains_bound_uv": 1000.0})
 assert "TEMPER_POWER_F_MAX_HZ=60000" in cook and "TEMPER_POWER_F_MAX_HZ=50000" in bench
 assert "TEMPER_POWER_F_MAX_HZ=60000" in B.settings("cook", {**B.load(), "f_max_hz": 45000})
 assert "TEMPER_POWER_CALIBRATED=y" in cook and "TEMPER_BENCH_COOKER=y" in cook
+# the finished settings: ours all there, and never a cook image without the stuck-stage check or with the line pause
+text = "".join(f"CONFIG_{s}\n" for s in cook)
+got = ["# " + s[:-2] + " is not set" if s.endswith("=n") else s for s in text.split()]
+B.finished("cook", text, got)
+refused(B.finished, "cook", text, got[1:])
+kconfig = open(os.path.join(B.FW, "components/power/Kconfig")).read()
+for s in ("TEMPER_POWER_NO_OFF_CHECK", "TEMPER_LINE_PAUSE"):
+    assert f"config {s}\n" in kconfig, s                          # the name the build really uses
+    refused(B.finished, "cook", text, got + [f"CONFIG_{s}=y"])
+    B.finished("cook", text, got + [f"# CONFIG_{s} is not set"])
+    B.finished("bench", text, got + [f"CONFIG_{s}=y"])
 # s59: the wall sensor is always on; the coil limit starts at 17.5 A and rises only with a new release
 assert "TEMPER_POWER_WALL_SENSOR=y" in cook and "TEMPER_POWER_WALL_SENSOR=y" in B.settings("inhibited", {})
 assert "TEMPER_POWER_TANK_CEILING_DA=175" in cook and "TEMPER_POWER_WALL_TRIM_PPM=0" in cook

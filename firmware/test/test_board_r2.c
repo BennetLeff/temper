@@ -269,7 +269,7 @@ static void stuck_while_cooking(double w, bool hard, int why)
     assert(F.bus_fault && F.stuck_w == 0 && tele().still_on == hard && tele().fault == (why ? N21_FAULT_NONE : f)); /* and not withdrawn after it */
     go(600000);
     assert(!K.pin && K.makes == 1 && K.writes == 1 && tele().still_on == hard);
-    assert(!n21_stage_repaired(&B) && K.word == N21_STAGE_STUCK);
+    assert(!n21_stage_repaired(&B, false) && !n21_stage_repaired(&B, true) && K.word == N21_STAGE_STUCK); /* never in the session that saw it */
 }
 static void test_stuck_stage(void)
 {
@@ -278,7 +278,9 @@ static void test_stuck_stage(void)
     /* It is remembered through every restart, until somebody says it was repaired, and that counts from the next one. */
     F.stuck_w = 0;
     for (int n = 0; n < 5; n++) { restart(); go(20000); assert(!K.pin && tele().fault == N21_FAULT_STAGE_FAILED); }
-    assert(K.makes == 1 && K.writes == 1 && n21_stage_repaired(&B) && K.writes == 2);
+    assert(K.makes == 1 && K.writes == 1);
+    assert(!n21_stage_repaired(&B, false) && K.writes == 1 && K.word == N21_STAGE_STUCK); /* the word for a new controller is not enough */
+    assert(n21_stage_repaired(&B, true) && K.writes == 2);
     go(60000);
     assert(!K.pin);
     restart();
@@ -302,7 +304,7 @@ static void test_the_record(void)
         if (k == 3) K.word = N21_STAGE_SOUND ^ 0x100u;
         restart(); go(30000);
         assert(!K.makes && tele().fault == N21_FAULT_STAGE_UNKNOWN);
-        assert(n21_stage_repaired(&B)); restart();
+        assert(n21_stage_repaired(&B, false)); restart();
         assert(until(is_on, 10000) && K.writes == 1);
     }
     /* The store fails when it is needed: K2 opens as always, and after the restart the check before closing is the second net. */

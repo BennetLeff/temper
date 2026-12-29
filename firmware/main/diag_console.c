@@ -662,10 +662,11 @@ bool diag_console_line(const char *line, bool overflow)
     case DIAG_CMD_STAGE: stage_dump(); break;
     case DIAG_CMD_STAGE_REPAIRED:
         if ((g = gate_now(&run_en_low, &st)) != DIAG_GATE_OK) refused("stage repaired", g);
-        else if (n21_stage_repaired(n21_hw_binding()))
+        else if (n21_stage_repaired(n21_hw_binding(), c.replaced))
             ESP_LOGW(TAG, "stage: stored as sound. Switch off and on: K2 stays open until then");
         else
-            ESP_LOGW(TAG, "stage: REFUSED. Not stored, or the stage was on in this session: unplug, repair, then ask again");
+            ESP_LOGW(TAG, "stage: REFUSED. Not stored, or the stage was on in this session: unplug and repair first. After POWER STAGE FAILED, "
+                          "once Q2, Q3, Q5, Q6 were measured and the bad ones replaced: diag stage repaired REPLACED");
         break;
     case DIAG_CMD_INVALID:
     default: ESP_LOGW(TAG, "usage: %s", diag_cmd_usage()); break;

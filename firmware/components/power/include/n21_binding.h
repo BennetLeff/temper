@@ -344,6 +344,7 @@ typedef struct n21_binding {
     relay24_t k2;               /* control context */
     uint8_t quiet_n;            /* halves in a row, bridge off and the wall sensor read, without power */
     bool stuck_stored;
+    bool stuck_on_record; /* at the start of this session */
     unsigned store_tries;
     bool k2_closed;             /* what EN_24V was last told */
     uint64_t k2_moved_us;       /* under the lock */
@@ -404,8 +405,9 @@ bool n21_u15(n21_binding_t *, n21_u15_t *); /* any task; false only for NULL */
 /* Control task, once per tick after power_service_tick(), in every mode: K2 (relay24.h) and the stored verdict. */
 void n21_relay_tick(n21_binding_t *);
 /* The owner's word that the stage was repaired, from the USB console only. Counts from the next restart. Refused while this
- * session has seen the stage stuck: switch off first. */
-bool n21_stage_repaired(n21_binding_t *);
+ * session has seen the stage stuck: switch off first. After a recorded POWER STAGE FAILED it takes replaced as well: what releases a
+ * new controller is no answer to that. */
+bool n21_stage_repaired(n21_binding_t *, bool replaced);
 const char *n21_fault_name(n21_fault_t);
 /* Bench sessions (N21_MODE_BENCH only, adapter not bound): bounded live PWM with every fault
  * check of the acquisition path plus capture timing checked against the programmed cycle. */

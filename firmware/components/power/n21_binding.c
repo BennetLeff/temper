@@ -862,6 +862,7 @@ n21_init_t n21_binding_init(n21_binding_t *b, const n21_config_t *c, const n21_h
         !ops->read_status) return N21_INIT_ERROR;
     uint32_t verdict = 0;
     if (!ops->stage_record_read(ops->ctx, &verdict)) verdict = 0;
+    b->stuck_on_record = verdict == N21_STAGE_STUCK;
     if (verdict != N21_STAGE_SOUND) latch(b, verdict == N21_STAGE_STUCK ? N21_FAULT_STAGE_FAILED : N21_FAULT_STAGE_UNKNOWN);
     b->cfg = *c;
     b->mode = c->mode;
@@ -1100,12 +1101,13 @@ void n21_relay_tick(n21_binding_t *b)
     unlock(b);
 }
 
-bool n21_stage_repaired(n21_binding_t *b)
+bool n21_stage_repaired(n21_binding_t *b, bool replaced)
 {
     if (!b || !b->initialized) return false;
     lock(b);
     bool seen = b->fault == N21_FAULT_STUCK_ON || b->tm.still_on;
     unlock(b);
+    if (b->stuck_on_record && !replaced) return false;
     return !seen && b->ops.stage_record_write(b->ops.ctx, N21_STAGE_SOUND);
 }
 

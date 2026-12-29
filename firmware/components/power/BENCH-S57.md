@@ -190,7 +190,7 @@ latches a `CT_MON` fault, and `diag power` calls the wall current `unplugged or 
    interchangeable, and both sensors read alike when cold.
    **2a. Release the power stage, once for each controller.** The controller remembers whether the power stage was ever found stuck on. A new one has no record, says `STAGE NOT RELEASED` and keeps relay K2 open, so no 24 V ever comes.
    After section A's checks have passed, type `diag stage repaired` on the USB console. It answers `stored as sound`. Switch off and on: `diag stage` must now say fault `none`, and the panel no longer shows the words.
-   Type it again only after the power stage was repaired or the controller's memory erased, **never to get past `POWER STAGE FAILED`** without a repair. `bringup.py flash` reminds of it.
+   It does not get past `POWER STAGE FAILED`: there it is refused. Measure Q2, Q3, Q5 and Q6, replace the bad ones, then type `diag stage repaired REPLACED`. `STAGE NOT RELEASED` on a board that has already heated means the controller's memory was lost, and a failure with it: measure the four then too. `bringup.py flash` reminds of it.
 3. Unplug one sensor at a time and read `diag status`; PERMIT must stay low. Coil: `coil_fault 1`. Heatsink: `hs_fault 1`. Pan:
    `rtd_fault 1` or no sample. The rim raises no fault of its own, and an open one looks like a cold one. There is no air sensor: J14 carries the wall current.
 4. COMMISSIONING step 1:

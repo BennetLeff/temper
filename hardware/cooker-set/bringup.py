@@ -50,7 +50,9 @@ EXTRA = {"f_max_hz": "F1, bench image only: start frequency if the resonance map
 RELEASE = """Once for each new controller, or after its memory was erased: the panel says STAGE NOT RELEASED (`diag stage` says it too) and relay
 K2 keeps the 24 V away. After BENCH-S57 part A has passed, type `diag stage repaired` on the USB console, then switch off and on.
 On the bench, supply P stands at zero whenever the controller starts, now included: relay K2 closes by itself (BENCH-S57, rule P).
-POWER STAGE FAILED is another matter: the stage was found stuck on. Repair it first."""
+POWER STAGE FAILED is another matter: the stage was found stuck on. Measure Q2, Q3, Q5 and Q6, replace the bad ones, then type
+`diag stage repaired REPLACED`. Without the last word it is refused. STAGE NOT RELEASED on a cooker that has already cooked means its
+memory was lost, and a failure with it: measure the four in that case too."""
 WALL_DRIFT_MAX = 1.010      # of the firmware's 2 %; the rest is for other pans' waveforms and the transformer (tank/wall_wave.txt part 4)
 COOK_EXTRA = {
     # wall_true_a and wall_raw_a until 2026-12-24, when the firmware began to undo the sensor's input filter: a pair from before is no trim for it
@@ -189,6 +191,16 @@ def idf(image, *args):
                            f"-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;{d}/extra", *args], cwd=d, env=env).returncode
 
 
+def finished(image, text, got):
+    """Refuse a build whose finished settings lack one of ours, or hold one that no cooking image may have."""
+    lost = [s for s in text.split() if s not in got and not (s.endswith("=n") and f"# {s[:-2]} is not set" in got)]      # the build drops a setting it does not accept
+    if lost:
+        stop("the build dropped: " + ", ".join(lost))
+    never = [s for s in ("CONFIG_TEMPER_POWER_NO_OFF_CHECK=y", "CONFIG_TEMPER_LINE_PAUSE=y") if s in got]
+    if image == "cook" and never:
+        stop("no cooking with " + ", ".join(never) + ": take it out of sdkconfig.defaults")
+
+
 def build(image):
     firmware = firmware_id()
     text = "".join(f"CONFIG_{s}\n" for s in settings(image, load()))
@@ -207,9 +219,7 @@ def build(image):
     if idf(image, "build"):
         stop("the build failed; see above")
     got = open(os.path.join(d, "sdkconfig")).read().splitlines()
-    lost = [s for s in text.split() if s not in got and not (s.endswith("=n") and f"# {s[:-2]} is not set" in got)]      # the build drops a setting it does not accept
-    if lost:
-        stop("the build dropped: " + ", ".join(lost))
+    finished(image, text, got)
     with open(os.path.join(d, "built"), "w") as f:
         f.write(firmware + "\n" + text)
     print(f"{image} image is ready.")
