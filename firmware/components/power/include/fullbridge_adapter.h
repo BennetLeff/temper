@@ -48,6 +48,8 @@ void fullbridge_stop(fullbridge_adapter_t *);
 bool fullbridge_request(fullbridge_adapter_t *, float watts);
 /* Call on each COMPLETE line-cycle estimate. Counter/timing prevents stale RMS
  * data re-use. Return false inhibits on invalid/repeated/out-of-range data. */
+/* The adapter's own trip on the wall current, for the target it is configured with. */
+static inline float bridge_inlet_trip_a(float target_a) { return target_a > 13.5f ? 16.5f : 15.0f; }
 bool fullbridge_line_cycle(fullbridge_adapter_t *, uint32_t now_us,
                            float line_rms_v, float inlet_rms_a, float pan_budget_w);
 /* Sets the frequency the next fullbridge_apply plans and applies. Outside the configured window

@@ -270,6 +270,21 @@ bool n21_half_close_aux(n21_half_t *h, const input_limits_cfg_t *cfg, float aux_
     return true;
 }
 
+float n21_line_share(n21_line_ref_t *l, float v)
+{
+    if (!isfinite(v) || v <= 0) return 1.0f;
+    float held = fminf(v, fminf(l->last_v[0], l->last_v[1]));
+    l->last_v[0] = l->last_v[1];
+    l->last_v[1] = v;
+    l->ref_v = fmaxf(held, l->ref_v - LINE_REF_FALL_V);
+    return v < l->ref_v ? v / l->ref_v : 1.0f;
+}
+
+float n21_line_limit(float limit_a, float trip_a, float share)
+{
+    return fminf(limit_a, trip_a * (1.0f - LINE_JUMP_SPARE) * share);
+}
+
 void n21_line_agg_add(n21_line_agg_t *a, const n21_half_result_t *r)
 {
     if (a->halves == 0) {

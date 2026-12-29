@@ -264,6 +264,7 @@ static void wall_half(n21_binding_t *b, n21_half_result_t *r)
 /* Once per half line cycle, r == NULL when the half failed to close (stale or broken samples). */
 static void half_closed(n21_binding_t *b, const n21_half_result_t *r)
 {
+    float share = r ? n21_line_share(&b->line_ref, r->line_rms_v) : 1.0f; /* every half, also idle */
     /* Stuck-low plausibility (tank_freq.h): the AD8436 chain reading far below what the raw CT_MON
      * peak allows, with the bridge running through the whole half, for several halves in a row.
      * The fault is the RMS-channel one: the same latch that a failed MCP3202 or reference read
@@ -306,6 +307,10 @@ static void half_closed(n21_binding_t *b, const n21_half_result_t *r)
     tank_freq_limits_t lim = {.ceiling_a = ceiling,
                               .inlet_max_a = b->cfg.inlet_target_a,
                               .peak_trip_a = b->cfg.tank_peak_trip_a, .request_w = b->request_w};
+    /* In a sag: no more than what stays under the trips when the line jumps back. Never under the loop's own least ceiling,
+     * which it would take for a broken half. */
+    lim.ceiling_a = fmaxf(n21_line_limit(ceiling, b->cfg.tank_rms_trip_a, share), fminf(ceiling, TANK_CEILING_MIN_A));
+    lim.inlet_max_a = n21_line_limit(b->cfg.inlet_target_a, bridge_inlet_trip_a(b->cfg.inlet_target_a), share);
     tank_freq_reason_t why = tank_freq_step(&b->tf, &b->cfg.freq, &lim, &o);
     if (why == TF_FAULT_OVERRUN)
         latch(b, N21_FAULT_TANK_RMS); /* no-pan clamp (or ceiling) not held: latch */

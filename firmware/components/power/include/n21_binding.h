@@ -226,6 +226,7 @@ typedef struct {
     line_zc_t zc;
     n21_half_t half;
     n21_line_agg_t agg;
+    n21_line_ref_t line_ref;    /* the level a sag may jump back to (n21_signal.h) */
     n21_telemetry_t tm;
     atomic_uint fault; /* first fault wins across acquisition and control */
     tank_freq_t tf;             /* loop state (acquisition context, under lock) */

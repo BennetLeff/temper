@@ -128,7 +128,7 @@ bool fullbridge_line_cycle(fullbridge_adapter_t *b, uint32_t now, float v, float
         /* Measured current already includes AUX; never subtract it twice. */
         target = fminf(target, b->conductance_s * b->cfg.inlet_target_a / current);
     }
-    if (current > (b->cfg.inlet_target_a > 13.5f ? 16.5f : 15.0f))
+    if (current > bridge_inlet_trip_a(b->cfg.inlet_target_a))
         return fail(b);
     if (target <= b->conductance_s)
         b->conductance_s = target;

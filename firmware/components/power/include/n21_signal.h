@@ -168,6 +168,20 @@ bool n21_half_close(n21_half_t *, const input_limits_cfg_t *, uint64_t zero_us,
 bool n21_half_close_aux(n21_half_t *, const input_limits_cfg_t *, float aux_a, uint64_t zero_us,
                         uint32_t max_gap_us, float rectifier_drop_v, n21_half_result_t *);
 
+/* ---- What the line may jump back to -------------------------------------------------------------
+ * A sag ends within one half cycle, and the coil and wall currents then rise by the same share: too fast for the frequency
+ * loop, and the RMS trip sits only 5 % over the coil limit. So the loop must not refill a sag. This keeps the line's level of
+ * the last minutes: a rise counts once three halves in a row show it (one noisy or spiked half does not), a fall only at
+ * LINE_REF_FALL_V a half (0.05 V a second: a 10 % sag stays guarded for a minute and a half, not for ever; slower costs a
+ * weakly wired kitchen its power for longer). Fed by every closed half, also idle.
+ * Returns the line now as a share of that level, 0..1. */
+#define LINE_REF_FALL_V 0.0004f
+typedef struct { float ref_v, last_v[2]; } n21_line_ref_t; /* zero-initialise: no level yet, share 1 */
+float n21_line_share(n21_line_ref_t *, float line_rms_v);
+/* The limit to steer to: such that the current stays LINE_JUMP_SPARE under its trip when the line comes back. Never raises. */
+#define LINE_JUMP_SPARE 0.03f
+float n21_line_limit(float limit_a, float trip_a, float share);
+
 /* ---- Line-cycle report -----------------------------------------------------------------------
  * fullbridge_line_cycle wants one complete line record every 14-22 ms. The binding reports every
  * second 10 ms control tick, folding every half cycle completed since the previous report into the

@@ -69,6 +69,14 @@ typedef struct {
     bool wall_none;
     wall_sum_t wall;
     wall_unfilter_t wall_unfilter;
+    /* A kitchen's line instead of the ideal one, when line_amp is set: its height at any moment (1 = vbus_peak), a flat top
+     * (crest over sine crest, 0 = none), the wiring's resistance, noise on the bus reading, and the bus capacitors, which
+     * hold the crest while nothing draws. LINE_ZC rises when the line falls under 63 V, 1 ms before a zero at 120 V, and falls at
+     * 63 V again; once low it takes 55 V to rise (U24 is a Schmitt buffer; the 8 V are assumed). */
+    double (*line_amp)(uint64_t us);
+    double flat, source_ohm, load_v, bus_noise, held_v, wall_mv;
+    uint64_t scan_us;
+    bool zc_high;
 } fake_t;
 static fake_t F;
 static n21_binding_t B;
@@ -179,8 +187,25 @@ static bool f_reset(void *c)
     if (!F.bus_fault && F.rail_ok && F.sup_run_ok && !F.trip_input) F.permit = true;
     return true;
 }
+static bool running(void);
+static double wall_true_rms(void);
+#define ZC_LINE_V 62.6
+/* The rectified line at t, V, behind the wiring. */
+static double line_v(uint64_t t)
+{
+    double x = fmod((double)t - 1003000.0 + 8333.0 * 4096, 8333.0) / 8333.0, v = fabs(sin(3.14159265358979 * x));
+    if (F.flat > 0) v = fmin(v, F.flat);
+    return v * F.line_amp(t) * (F.vbus_peak - F.load_v);
+}
+static double noise(void) { static uint32_t n = 1; n = n * 1664525u + 1013904223u; return (double)(n >> 8) / 8388608.0 - 1.0; }
 static float bus_at(uint64_t t)
 {
+    if (F.line_amp) {
+        double v = line_v(t);
+        if (!running()) v = fmax(v, F.held_v);
+        F.held_v = v;
+        return (float)(v * (1 + F.bus_noise * noise()));
+    }
     return F.vbus_peak * fabsf(sinf(6.28318530718f * 60.0f * (float)t * 1e-6f));
 }
 static bool running(void) { return F.pads_live && F.gate; }
@@ -198,6 +223,7 @@ static bool burst_edge(void)
 /* True tank-current envelope now (the AD8436 would read it), A RMS over a carrier period. */
 static float env_a(void)
 {
+    if (F.line_amp) return running() ? (float)(0.900316316 * line_v(F.now) / model_z(NULL)) : 0;
     float on = F.model_L > 0 ? (float)(0.900316316 * F.vbus_peak / model_z(NULL)) : F.tank_rms_on;
     return running() && burst_on() ? on * fabsf(sinf(6.28318530718f * 60.0f * (float)F.now * 1e-6f)) : 0;
 }
@@ -277,6 +303,13 @@ static size_t f_edges(void *c, uint64_t *t, bool *lv, size_t max)
 {
     (void)c;
     size_t n = 0;
+    if (F.line_amp) {
+        for (; F.scan_us <= F.now && n < max; F.scan_us += 25) {
+            bool high = line_v(F.scan_us) < (F.zc_high ? ZC_LINE_V : ZC_LINE_V - 8);
+            if (high != F.zc_high) { t[n] = F.scan_us; lv[n++] = F.zc_high = high; }
+        }
+        return n;
+    }
     while (F.line_present && n < max) {
         uint64_t e = F.pending == 0 ? F.next_zero - 1000 : F.next_zero + 1000;
         if (e > F.now) break;
@@ -303,6 +336,14 @@ static void wall_sample(void)
     if (F.wall_none) return;
     double idle = F.wall_idle_mv;
     if (F.wall_settle_s > 0) idle -= 1468 * exp(-(double)(F.now - 1000000) * 1e-6 / F.wall_settle_s); /* its 20 uF charge */
+    if (F.line_amp) { /* the same current in the line's own shape, through the sensor's real input filter */
+        double now = a * sqrt(2) * line_v(F.now) / F.vbus_peak;
+        bool minus = ((F.now - 1003000 + 8333 * 4096ull) / 8333) & 1;
+        F.load_v += (a * sqrt(2) * (1 - F.load_v / F.vbus_peak) * F.source_ohm - F.load_v) * 0.01;
+        F.wall_mv += (F.wall_scale * WALL_MV_PER_A * WALL_UNFILTER_60 * (minus ? -now : now) - F.wall_mv) * (1 - exp(-125e-6 / WALL_FILTER_S));
+        wall_sum_add(&F.wall, &F.wall_unfilter, (float)fmin(fmax(idle + F.wall_mv, 0), 3100));
+        return;
+    }
     double mv = idle + F.wall_scale * 45.0 * a * sqrt(2) * sin(6.283185307179586 * 60e-6 * (double)(F.now - 1003000) - 0.394); /* the input filter's lag */
     wall_sum_add(&F.wall, &F.wall_unfilter, (float)fmin(fmax(mv, 0), 3100));
 }
@@ -2522,8 +2563,87 @@ static void test_no_sensor_ignored(void)
     assert(F.gate && t.fault == N21_FAULT_NONE && t.wall_state == WALL_NO_DATA && isnan(t.wall_a));
     tests++;
 }
+/* ---- A sag in the line (n21_signal.h "What the line may jump back to") ---- */
+static double dip_depth; static uint64_t dip_from, dip_to;
+static double dip(uint64_t t) { return t >= dip_from && t < dip_to ? 1 - dip_depth : 1; }
+static uint64_t next_line_zero(void) { return F.now + 8333 - (F.now - 1003000) % 8333; }
+static float dip_ceiling = 17.5f;
+static void dip_start(bool raised, double ohm)
+{
+    n21_config_t c = s59_cfg();
+    if (!raised) { c = commissioned_cfg(); c.freq.f_max_hz = 60000; n21_config_power_s59(&c); assert(n21_config_set_tank_ceiling(&c, dip_ceiling)); }
+    dip_from = dip_to = UINT64_MAX;
+    fake_reset(true);
+    s59_pan(ohm);
+    F.line_amp = dip; F.scan_us = F.now; F.bus_noise = 0.004;
+    assert(bind_commissioned(c));
+    run_ms(400);
+    power_set_level(100);
+    run_ms(5000);
+    assert(F.gate && !power_service_tripped());
+}
+static void test_line_share(void)
+{
+    n21_line_ref_t l = {0};
+    assert(n21_line_share(&l, 113) == 1 && n21_line_share(&l, 113) == 1 && n21_line_share(&l, 113) == 1); /* the first level is what it is */
+    assert(n21_line_share(&l, NAN) == 1 && n21_line_share(&l, 0) == 1 && l.ref_v == 113);
+    (void)n21_line_share(&l, 134); (void)n21_line_share(&l, 134);     /* two spiked halves are not a new level */
+    assert(NEAR(n21_line_share(&l, 113), 1, 1e-4) && NEAR(l.ref_v, 113, 0.01));
+    for (int k = 0; k < 3; k++) (void)n21_line_share(&l, 120);
+    assert(NEAR(l.ref_v, 120, 1e-3) && NEAR(n21_line_share(&l, 108), 0.9, 1e-4)); /* a sag counts at once */
+    for (int k = 0; k < 120 * 60; k++) (void)n21_line_share(&l, 108);
+    assert(NEAR(l.ref_v, 117.1, 0.1));                                /* a minute on: still guarded */
+    for (int k = 0; k < 120 * 240; k++) (void)n21_line_share(&l, 108);
+    assert(n21_line_share(&l, 108) == 1);                             /* five minutes on: this is the line now */
+    /* Limits only fall, and only once the share uses up the room under the trip. */
+    assert(n21_line_limit(17.5f, 18.375f, 1) == 17.5f && n21_line_limit(17.5f, 18.375f, 0.99f) == 17.5f);
+    assert(NEAR(n21_line_limit(17.5f, 18.375f, 0.9f) / 0.9f, 18.375 * 0.97, 1e-3));
+    assert(n21_line_limit(13.5f, 15, 0.94f) == 13.5f && n21_line_limit(13.5f, 15, 0.8f) < 11.7f);
+    tests++;
+}
+static void test_sag_does_not_trip(void)
+{
+    static const double OHM[] = {1.6, 2.5, 3.6, 6.0}, DEPTH[] = {0.05, 0.08, 0.12};
+    static const unsigned HALVES[] = {6, 24, 120};
+    unsigned trips = 0, n = 0;
+    for (int raised = 0; raised < 2; raised++) for (int p = 0; p < 4; p++) for (int d = 0; d < 3; d++) for (int h = 0; h < 3; h++) {
+        dip_start(raised, OHM[p]);
+        dip_depth = DEPTH[d];
+        dip_from = next_line_zero() + (uint64_t)(n % 4) * 2083;       /* not only at a zero */
+        dip_to = dip_from + HALVES[h] * 8333u;
+        run_ms(HALVES[h] * 9 + 500);
+        trips += power_service_tripped();
+        n++;
+    }
+    if (trips) printf("sags that latched: %u of %u\n", trips, n);
+    assert(n == 72 && trips == 0);
+    /* After a pause the level is today's, not the last cook's: the line went down meanwhile, and full power is there at once. */
+    dip_start(false, 3.6);
+    power_set_level(0);
+    dip_depth = 0.06; dip_from = F.now;
+    F.held_v = 0;                                                     /* the bus bleeds down to the new crest */
+    run_ms(400);
+    B.line_ref.ref_v -= 120 * 180 * LINE_REF_FALL_V;                  /* three minutes later */
+    run_ms(100);
+    power_set_level(100);
+    run_ms(4000);
+    n21_telemetry_t t;
+    n21_telemetry(&B, &t);
+    assert(F.gate && t.last_half.est.tank_rms_a > 17.0);
+    /* A low commissioned ceiling and a deep sag: the limit stays one the loop accepts, and the pan keeps its power. */
+    dip_ceiling = 10.5f;
+    dip_start(false, 3.6);
+    dip_ceiling = 17.5f;
+    dip_depth = 0.14; dip_from = next_line_zero(); dip_to = dip_from + 3000000;
+    run_ms(2500);
+    n21_telemetry(&B, &t);
+    assert(F.gate && !power_service_tripped() && t.freq_reason != TF_UP_INVALID && t.last_half.est.tank_rms_a > 8.5);
+    tests++;
+}
 int main(void)
 {
+    test_line_share();
+    test_sag_does_not_trip();
     test_s59_limits();
     test_s59_starts_with_the_old_limits();
     test_s59_trim_taken_twice();
