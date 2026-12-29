@@ -42,6 +42,7 @@
 #include "platform_logic.h"
 #include "state_machine.h"
 #include "ui_board_map.h"
+#include "ui_panel.h"
 #include "ui_qual.h"
 #include "tmag5170.h"
 #include "knob.h"
@@ -76,12 +77,7 @@ static struct {
     bool dirty;
     led_pattern_t led;
     platform_buzzer_t buzzer;
-    uint8_t inputs;      /* debounced GP levels; 0xFF = all released */
-    int16_t enc_steps;   /* knob steps: + = TEMP_UP pending, - = TEMP_DOWN pending */
-    uint8_t enabled;     /* bit per button_id_t */
-    bool present;
-    knob_state_t knob;   /* magnetic knob (U25) */
-    bool knob_pushed;
+    ui_panel_t panel;    /* buttons, knob, lost panel: what they mean (ui_panel.h) */
     rtd_food_state_t food;   /* food probe (U11): last state, and its reading while that is OK */
     float food_c;
     uint32_t food_ms;
@@ -90,7 +86,7 @@ static struct {
     platform_ui_diag_t diag;  /* bench console copy (fields the UI task owns), refreshed every pass */
     uint32_t diag_screen_until; /* bench test screen up while now < this (0 = off) */
     bool diag_screen_on;
-} s_ui = {.inputs = 0xFFu, .enabled = 0xFFu, .knob = KNOB_ABSENT, .food = RTD_FOOD_NO_READING};
+} s_ui = {.panel = {.inputs = 0xFFu, .enabled = 0xFFu, .knob = KNOB_ABSENT}, .food = RTD_FOOD_NO_READING};
 
 /* UI task only. */
 static uint8_t s_fb[PLATFORM_OLED_FB_BYTES];
@@ -99,8 +95,6 @@ static bool s_buzz_written, s_buzz_last; /* s_buzz_last: the buzzer bit every OL
 static tmag5170_t s_tmag;
 static knob_t s_knob;
 static ui_exp_watch_t s_watch;
-static platform_ui_link_t s_link;    /* UI-lost tracker, under s_mux (UI task polls, control task takes the STOP) */
-static knob_gate_t s_gate;           /* knob heating interlock (knob.h), under s_mux: same split as s_link */
 static rtd_food_service_t s_food;    /* its own holds, one a pass at most: a failed U11 is "no reading", never a lost panel */
 static uint32_t s_exp_resets;        /* UI task: MCP23S08 reset verdicts, for the bench console */
 
@@ -355,7 +349,7 @@ static void ui_reacquired(uint32_t now, bool *oled_pending, uint32_t *oled_ready
     food_start();
     tmag5170_invalidate(&s_tmag); /* U21 item 8: configure the sensor again */
     portENTER_CRITICAL(&s_mux);
-    platform_ui_link_reacquired(&s_link, now); /* keeps a latched STOP until it is taken */
+    platform_ui_link_reacquired(&s_ui.panel.link, now); /* keeps a latched STOP until it is taken */
     tmp122_svc_init(&s_ui.fascia, now);         /* TMP122 reads 0 C until its first conversion */
     portEXIT_CRITICAL(&s_mux);
     *oled_pending = true; /* U12/U14.3: the OLED RC reset may be fresh */
@@ -379,7 +373,7 @@ static void ui_io_task(void *arg)
     char diag_l1[32] = "", diag_l2[32] = ""; /* test screen text last rendered */
 
     portENTER_CRITICAL(&s_mux);
-    present = s_ui.present;
+    present = s_ui.panel.present;
     portEXIT_CRITICAL(&s_mux);
     knob_init(&s_knob, get_time_ms());
 
@@ -428,7 +422,7 @@ static void ui_io_task(void *arg)
                 s_exp_resets++;
                 ESP_LOGE(TAG, "MCP23S08 reset (IODIR 0x%02X): STOP requested, re-configuring", iodir);
                 portENTER_CRITICAL(&s_mux);
-                platform_ui_link_reset_seen(&s_link);
+                platform_ui_link_reset_seen(&s_ui.panel.link);
                 portEXIT_CRITICAL(&s_mux);
                 if (exp_configure()) {
                     ui_reacquired(now, &oled_pending, &oled_ready_at);
@@ -440,7 +434,7 @@ static void ui_io_task(void *arg)
                 }
             }
             portENTER_CRITICAL(&s_mux);
-            bool lost = platform_ui_link_poll(&s_link, now, ok, UI_LOST_STOP_MS);
+            bool lost = platform_ui_link_poll(&s_ui.panel.link, now, ok, UI_LOST_STOP_MS);
             portEXIT_CRITICAL(&s_mux);
             if (!present) {
                 ESP_LOGE(TAG, "UI board does not re-configure: STOP requested");
@@ -451,7 +445,7 @@ static void ui_io_task(void *arg)
                 ESP_LOGE(TAG, "UI board lost > %u ms: STOP requested", (unsigned)UI_LOST_STOP_MS);
                 last_presence = now;
             } else {
-                stable = s_ui.inputs; /* keep the last debounced state through a short glitch */
+                stable = s_ui.panel.inputs; /* keep the last debounced state through a short glitch */
             }
         }
 
@@ -505,25 +499,10 @@ static void ui_io_task(void *arg)
 
         food_pass(present, now);
 
-        /* Heating interlock: one sample per knob update, and "not seated" on every pass without a board
-         * (a missing knob poll is caught by the gate's own 100 ms). */
-        bool seated = present && s_knob.state == KNOB_PRESENT;
-        bool released = ui_controls_released(stable, s_knob.pushed);
-
         portENTER_CRITICAL(&s_mux);
-        bool was_seated = s_gate.seated;
-        if (knob_polled || !present) knob_gate_sample(&s_gate, now, seated, released);
-        bool now_seated = s_gate.seated;
-        s_ui.present = present;
-        s_ui.inputs = present ? stable : 0xFFu;
-        s_ui.knob = present ? s_knob.state : KNOB_ABSENT;
-        s_ui.knob_pushed = present && s_knob.pushed;
-        if (!present || s_knob.state != KNOB_PRESENT) {
-            s_ui.enc_steps = 0; /* no knob, no pending turns */
-        } else {
-            int v = s_ui.enc_steps + steps;
-            s_ui.enc_steps = (int16_t)(v > 100 ? 100 : v < -100 ? -100 : v);
-        }
+        bool was_seated = s_ui.panel.gate.seated;
+        ui_panel_pass(&s_ui.panel, now, present, stable, knob_polled, s_knob.state, s_knob.pushed, steps);
+        bool now_seated = s_ui.panel.gate.seated;
         buzz = platform_buzzer_output(&s_ui.buzzer, now);
         /* Bench console copy (platform_ui_diag): plain fields the UI task owns. */
         platform_ui_diag_t *d = &s_ui.diag;
@@ -548,8 +527,8 @@ static void ui_io_task(void *arg)
             s_ui.diag_screen_on = false;
             s_ui.dirty = true;
         }
-        knob_state_t screen_knob = s_ui.knob;
-        bool screen_pushed = s_ui.knob_pushed;
+        knob_state_t screen_knob = s_ui.panel.knob;
+        bool screen_pushed = s_ui.panel.pushed;
         portEXIT_CRITICAL(&s_mux);
         if (!screen) {
             diag_l1[0] = diag_l2[0] = '\0';
@@ -656,16 +635,14 @@ bool platform_ui_init(void)
         ESP_LOGE(TAG, "MCP23S08 not answering on CS_EXP# (GPIO%d): UI board absent", CTRL_GPIO_UI_CS_EXP_N);
     }
     portENTER_CRITICAL(&s_mux);
-    platform_ui_link_init(&s_link, get_time_ms());
-    knob_gate_init(&s_gate, get_time_ms()); /* boot: no Start until the knob is seated and the controls released */
-    s_ui.present = present;
+    ui_panel_init(&s_ui.panel, get_time_ms(), present);
     s_ui.dirty = true;
     portEXIT_CRITICAL(&s_mux);
 
     if (xTaskCreatePinnedToCore(ui_io_task, "ui_io", 5120, NULL, 2, NULL, 0) != pdPASS) {
         ESP_LOGE(TAG, "UI I/O task not created");
         portENTER_CRITICAL(&s_mux);
-        s_ui.present = false;
+        s_ui.panel.present = false;
         portEXIT_CRITICAL(&s_mux);
         return false;
     }
@@ -675,7 +652,7 @@ bool platform_ui_init(void)
 bool platform_ui_present(void)
 {
     portENTER_CRITICAL(&s_mux);
-    bool p = s_ui.present;
+    bool p = s_ui.panel.present;
     portEXIT_CRITICAL(&s_mux);
     return p;
 }
@@ -693,8 +670,7 @@ bool read_food_probe(float *t_c)
 {
     uint32_t now = get_time_ms();
     portENTER_CRITICAL(&s_mux);
-    bool ok = s_ui.food == RTD_FOOD_OK && (int32_t)(now - s_ui.food_ms) < 1000;
-    *t_c = ok ? s_ui.food_c : NAN;
+    bool ok = ui_panel_food(s_ui.food, s_ui.food_c, s_ui.food_ms, now, t_c);
     portEXIT_CRITICAL(&s_mux);
     return ok;
 }
@@ -732,8 +708,8 @@ float platform_ui_fascia_derate_temp_c(void)
 knob_state_t platform_ui_knob_state(bool *pushed)
 {
     portENTER_CRITICAL(&s_mux);
-    knob_state_t k = s_ui.knob;
-    if (pushed) *pushed = s_ui.knob_pushed;
+    knob_state_t k = s_ui.panel.knob;
+    if (pushed) *pushed = s_ui.panel.pushed;
     portEXIT_CRITICAL(&s_mux);
     return k;
 }
@@ -743,11 +719,11 @@ bool platform_ui_diag(platform_ui_diag_t *out)
     uint32_t now = get_time_ms();
     portENTER_CRITICAL(&s_mux);
     *out = s_ui.diag;
-    out->present = s_ui.present;
-    out->inputs = s_ui.inputs;
-    out->knob = s_ui.knob;
-    out->pushed = s_ui.knob_pushed;
-    out->enc_steps = s_ui.enc_steps;
+    out->present = s_ui.panel.present;
+    out->inputs = s_ui.panel.inputs;
+    out->knob = s_ui.panel.knob;
+    out->pushed = s_ui.panel.pushed;
+    out->enc_steps = s_ui.panel.steps;
     out->fascia_have = s_ui.fascia.have;
     out->fascia_n_ok = s_ui.fascia.n_ok;
     out->fascia_n_fail = s_ui.fascia.n_fail;
@@ -846,57 +822,27 @@ void buzzer_stop(void)
 
 bool button_is_pressed(button_id_t button)
 {
-    bool pressed = false;
-    uint32_t now = get_time_ms();
+    const uint32_t now = get_time_ms();
     portENTER_CRITICAL(&s_mux);
-    uint8_t in = s_ui.inputs;
-    bool enabled = (s_ui.enabled & (1u << (unsigned)button)) != 0;
-    /* UI lost for > UI_LOST_STOP_MS: STOP reads pressed (even if disabled) until the loss has been
-     * reported once after recovery; the state machine's existing stop path ends heating and START
-     * still needs a deliberate press (never an auto-restart). */
-    if (button == BUTTON_STOP && platform_ui_link_take_stop(&s_link)) {
-        pressed = true;
-    } else if (button == BUTTON_STOP && knob_gate_take_stop(&s_gate, now)) {
-        /* Knob not seated (lifted, invalid set, stale) or an inhibit not yet taken (SPEC lines 50-51):
-         * the same stop path, regardless of the enabled mask. */
-        pressed = true;
-    } else if (s_ui.present && enabled) {
-        switch (button) {
-        /* Never a restart by itself: only with the knob seated and every control seen released since
-         * (knob_gate). */
-        case BUTTON_START:
-            pressed = knob_gate_take_start(&s_gate, now, (in & UI_BIT_BTN_START) == 0);
-            if (COOK_START_ARMS && !pressed && (in & UI_BIT_BTN_START) == 0 && s_ui.knob != KNOB_PRESENT) {
-                set_line(s_ui.line1, sizeof s_ui.line1, "PUT THE KNOB ON"); /* or START looks dead */
-                s_ui.dirty = true;
-            } else if (COOK_START_ARMS && !pressed && (in & UI_BIT_BTN_START) == 0 && !knob_gate_start_permitted(&s_gate, now)) {
-                set_line(s_ui.line1, sizeof s_ui.line1, "LET ALL BUTTONS GO"); /* held or stuck since power-up */
-                s_ui.dirty = true;
-            }
-            break;
-        case BUTTON_STOP: pressed = (in & UI_BIT_BTN_STOP) == 0; break;
-        case BUTTON_BACK: pressed = (in & UI_BIT_BTN_BACK) == 0; break;
-        /* One knob step (15 degrees, knob.h) = one TEMP_UP / TEMP_DOWN press, consumed by the read. */
-        case BUTTON_TEMP_UP:
-            if (s_ui.enc_steps > 0) { s_ui.enc_steps--; pressed = true; }
-            break;
-        case BUTTON_TEMP_DOWN:
-            if (s_ui.enc_steps < 0) { s_ui.enc_steps++; pressed = true; }
-            break;
-        default: break;
-        }
-    }
+    const bool pressed = ui_panel_pressed(&s_ui.panel, button, now);
     portEXIT_CRITICAL(&s_mux);
     return pressed;
 }
 
 void button_set_enabled(button_id_t button, bool enabled)
 {
-    if ((unsigned)button >= 8u) return;
     portENTER_CRITICAL(&s_mux);
-    if (enabled) s_ui.enabled |= (uint8_t)(1u << (unsigned)button);
-    else s_ui.enabled &= (uint8_t)~(1u << (unsigned)button);
+    ui_panel_enable(&s_ui.panel, button, enabled);
     portEXIT_CRITICAL(&s_mux);
+}
+
+const char *panel_words(void)
+{
+    const uint32_t now = get_time_ms();
+    portENTER_CRITICAL(&s_mux);
+    const char *w = ui_panel_words(&s_ui.panel, now);
+    portEXIT_CRITICAL(&s_mux);
+    return w;
 }
 
 /* No indicator LED exists on this hardware: C26 deleted J5/J6/J8 and the UI board's MCP23S08 bits

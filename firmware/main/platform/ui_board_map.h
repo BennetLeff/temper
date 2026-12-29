@@ -39,11 +39,6 @@
 #define UI_BIT_BUZZER     (1u << 6) /* GP6: output, high = self-oscillating buzzer on (U28) */
 #define UI_BIT_TMP_CS     (1u << 7) /* GP7: output, TMP122 CS# request, idle HIGH (qualified, U10, U20) */
 
-/* What the first START after power-up waits for (knob_gate, knob.h): START, STOP and BACK all seen up once, on the panel or in the case, and
- * the knob not pushed. A stuck button therefore never heats. inputs: the debounced GPIO register. */
-#define UI_BUTTONS_MASK   (UI_BIT_BTN_START | UI_BIT_BTN_STOP | UI_BIT_BTN_BACK)
-static inline bool ui_controls_released(uint8_t inputs, bool knob_pushed) { return (inputs & UI_BUTTONS_MASK) == UI_BUTTONS_MASK && !knob_pushed; }
-
 /* GP3, GP5 and GP7 are outputs driven HIGH (all three devices deselected), GP6 an output (buzzer off). OLAT is
  * written with UI_EXP_OLAT_IDLE BEFORE IODIR makes them outputs (OLAT resets to 0x00 and would drive
  * them low; U21 item 1); at power-up/reset they are inputs and R26 (GP3) / R27 (GP5) / R17 (GP7) hold the

@@ -235,7 +235,6 @@ static bool pan_control_exit(pan_control_status_t pc) {
 #define POWER_ARM_RESULT_MS 1000u
 static bool s_arm_released;
 static bool s_arm_waiting;
-static bool s_arm_stop_was;
 #if CONFIG_TEMPER_BENCH_COOKER
 static const char *s_arm_why;
 #endif
@@ -246,6 +245,8 @@ static bool s_start_asked; /* the arming press was START: heat once the self-tes
 static uint32_t s_start_asked_ms;
 #define START_AFTER_ARM_MS 5000u
 static power_arm_t s_arm_shown;
+static const char *s_arm_words; /* a control held or wet, or no knob: why START does nothing */
+extern const char *panel_words(void); /* ui_esp32.c: those words, or NULL */
 
 /* true: carry on to POST (armed, not used on this build, or it cannot arm: POST then fails and the
  * fault shows). */
@@ -257,13 +258,13 @@ static bool power_arm_ready(void) {
         display_show_message(a == POWER_ARM_NEEDS_RESET ? ARM_PROMPT : "SELF TEST");
     }
     uint32_t now = get_time_ms();
+    const char *words = panel_words();
+    if (words != s_arm_words) display_show_message(words ? words : a == POWER_ARM_NEEDS_RESET ? ARM_PROMPT : "SELF TEST");
+    s_arm_words = words;
     bool stop = COOK_START_ARMS && button_is_pressed(BUTTON_STOP); /* also true while the knob is off */
     if (stop) {
         s_start_asked = false;
-    } else if (s_arm_stop_was) {
-        display_show_message(a == POWER_ARM_NEEDS_RESET ? ARM_PROMPT : "SELF TEST"); /* replaces "PUT THE KNOB ON" */
     }
-    s_arm_stop_was = stop;
     bool start = COOK_START_ARMS && button_is_pressed(BUTTON_START); /* false without a seated knob (knob_gate) */
     bool press = button_is_pressed(BUTTON_BACK) || start;
     bool fresh = press && s_arm_released;
@@ -304,7 +305,7 @@ void state_init_entry(void) {
     s_start_asked = false;
     if (COOK_START_ARMS) button_set_enabled(BUTTON_START, true);
     s_arm_waiting = false;
-    s_arm_stop_was = false;
+    s_arm_words = NULL;
     s_arm_granted = false;
     s_arm_shown = POWER_ARM_READY;
     /* Initialize all peripherals */
@@ -589,7 +590,8 @@ void state_idle_update(void) {
 
     /* Temperature, timer, speed and probe settings */
     if (cook_controls()) display_update_temperature(sm_get_context()->target_temperature);
-    cook_screen("READY");
+    const char *words = panel_words();
+    cook_screen(words ? words : "READY");
 
     /* Background monitoring */
     (void)read_heatsink_temperature();

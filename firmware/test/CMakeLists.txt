@@ -880,6 +880,32 @@ target_link_libraries(test_bench_cooker_only m)
 add_dependencies(test_bench_cooker_only gen_config gen_fault_list gen_transition_table)
 add_test(NAME bench_cooker_tests COMMAND test_bench_cooker_only)
 
+# The panel's plain logic: buttons, knob, words, the probe's age. Then the same under the real state machine: a START that jams never starts a cook.
+set(PANEL_SOURCES ../main/platform/ui_panel.c ../components/sensors/knob.c ../components/platform/platform_logic.c
+    ../components/sensors/max31865.c ../components/sensors/rtd_convert.c
+    ../components/hal/mock/hal_init_mock.c ../components/hal/mock/mock_gpio.c ../components/hal/mock/mock_adc.c
+    ../components/hal/mock/mock_pwm.c ../components/hal/mock/mock_spi.c ../components/hal/mock/mock_timer.c)
+set(PANEL_INCLUDES ../main/platform ../components/platform/include ../components/sensors/include ../components/hal/include ../components/power/include ../main ..)
+add_executable(test_ui_panel test_ui_panel.c ${PANEL_SOURCES})
+target_include_directories(test_ui_panel PRIVATE ${PANEL_INCLUDES})
+target_link_libraries(test_ui_panel m)
+target_compile_options(test_ui_panel PRIVATE -UNDEBUG -Wall -Wextra -Werror)
+add_dependencies(test_ui_panel gen_config gen_fault_list gen_transition_table)
+add_test(NAME ui_panel_tests COMMAND test_ui_panel)
+add_executable(test_start_gate_only ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES} ${PANEL_SOURCES}
+    ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
+    ../components/control/cook_menu.c ../components/control/probe_loop.c
+    ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
+    ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
+    state_machine_stubs.c test_start_gate.c)
+target_compile_definitions(test_start_gate_only PRIVATE TEMPER_PAN_CONTROL_C1=1 CONFIG_TEMPER_BENCH_COOKER=1
+    CONFIG_TEMPER_BENCH_COIL_MAX_C=105)
+target_compile_options(test_start_gate_only PRIVATE -O2 -ffp-contract=off)
+target_include_directories(test_start_gate_only PRIVATE ${INCLUDE_DIRS} ${PANEL_INCLUDES})
+target_link_libraries(test_start_gate_only m)
+add_dependencies(test_start_gate_only gen_config gen_fault_list gen_transition_table)
+add_test(NAME start_gate_tests COMMAND test_start_gate_only)
+
 # An empty pan, and one that boils dry, at up to 1800 W; and what the guard costs. One group a run, on each of two pan models.
 add_executable(test_dry_pan_only ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES}
     ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c

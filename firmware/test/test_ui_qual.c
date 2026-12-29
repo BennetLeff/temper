@@ -399,18 +399,8 @@ static void test_food_probe_through_the_panel(void)
     }
 }
 
-/* No START before START, STOP and BACK were all seen up once. */
-static void test_a_held_button_is_not_released(void)
-{
-    for (unsigned in = 0; in < 256u; in++) {
-        bool up = (in & 1u) && (in & 2u) && (in & 4u);
-        assert(ui_controls_released((uint8_t)in, false) == up && !ui_controls_released((uint8_t)in, true));
-    }
-}
-
 int main(void)
 {
-    test_a_held_button_is_not_released();
     test_food_probe_through_the_panel();
     test_rev2_gp_map();
     test_bus_timing_constants();

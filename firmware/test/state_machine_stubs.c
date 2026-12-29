@@ -440,7 +440,14 @@ void buzzer_stop(void) {
 static int s_queued_up;
 void mock_sm_queue_knob_up(int n) { s_queued_up = n; }
 
+bool (*mock_sm_buttons)(button_id_t); /* test_start_gate.c: the real panel logic in place of the levels below */
+static const char *s_panel_words;
+void mock_sm_set_panel_words(const char *w) { s_panel_words = w; }
+const char *(*mock_sm_words)(void);
+const char *panel_words(void) { return mock_sm_words ? mock_sm_words() : s_panel_words; }
+
 bool button_is_pressed(button_id_t button) {
+    if (mock_sm_buttons) return mock_sm_buttons(button);
     switch (button) {
         case BUTTON_START: return mock_sm_state.button_start_pressed && mock_sm_state.button_start_enabled;
         case BUTTON_STOP: return mock_sm_state.button_stop_pressed;
@@ -453,7 +460,9 @@ bool button_is_pressed(button_id_t button) {
     }
 }
 
+void (*mock_sm_enable)(button_id_t, bool);
 void button_set_enabled(button_id_t button, bool enabled) {
+    if (mock_sm_enable) mock_sm_enable(button, enabled);
     if (button == BUTTON_START) {
         mock_sm_state.button_start_enabled = enabled;
     }

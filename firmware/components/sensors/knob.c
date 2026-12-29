@@ -137,8 +137,7 @@ void knob_gate_init(knob_gate_t *g, uint32_t now_ms)
 static void gate_unseat(knob_gate_t *g)
 {
     if (g->seated) g->stop_pending = true;
-    g->seated = false;
-    g->armed = false;
+    g->seated = g->armed = g->released = g->press = false;
 }
 
 /* Missing samples: seated only while the UI task keeps reporting it. True if this call unseated it. */
@@ -149,9 +148,11 @@ static bool gate_refresh(knob_gate_t *g, uint32_t now_ms)
     return true;
 }
 
-void knob_gate_sample(knob_gate_t *g, uint32_t now_ms, bool seated, bool controls_released)
+void knob_gate_sample(knob_gate_t *g, uint32_t now_ms, bool seated, bool start_down, bool others_down)
 {
     bool stalled = gate_refresh(g, now_ms);
+    const bool went_down = start_down && !g->start_down;
+    g->start_down = start_down;
     g->last_sample_ms = now_ms;
     /* The sample that ends a stall does not re-seat (knob.c restarts its 200 ms there too). */
     if (!seated || stalled) {
@@ -159,7 +160,19 @@ void knob_gate_sample(knob_gate_t *g, uint32_t now_ms, bool seated, bool control
         return;
     }
     g->seated = true;
-    if (controls_released) g->armed = true;
+    if (!start_down && !others_down) {
+        if (!g->released) g->released_ms = now_ms;
+        g->released = true;
+        g->press = false;
+        if ((uint32_t)(now_ms - g->released_ms) >= KNOB_RELEASE_MS) g->armed = true;
+        return;
+    }
+    if (went_down && g->armed) {
+        g->press = true;
+        g->press_ms = now_ms;
+    }
+    if (others_down) g->press = false;
+    g->armed = g->released = false; /* one press, one start: the next needs its own release */
 }
 
 bool knob_gate_take_stop(knob_gate_t *g, uint32_t now_ms)
@@ -173,12 +186,13 @@ bool knob_gate_take_stop(knob_gate_t *g, uint32_t now_ms)
 bool knob_gate_start_permitted(knob_gate_t *g, uint32_t now_ms)
 {
     (void)gate_refresh(g, now_ms);
-    return g->seated && g->armed;
+    return g->seated && g->press && (uint32_t)(now_ms - g->press_ms) <= KNOB_PRESS_MS;
 }
 
 bool knob_gate_take_start(knob_gate_t *g, uint32_t now_ms, bool pressed)
 {
     if (!pressed || !knob_gate_start_permitted(g, now_ms)) return false;
     g->stop_pending = false;
+    g->press = false;
     return true;
 }

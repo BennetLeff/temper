@@ -198,9 +198,16 @@ static void test_100_ms_without_a_sample_is_absent(void)
 /* ---- heating interlock (SPEC lines 50-52, DECISIONS U23 "Inhibit") */
 static knob_gate_t g;
 
-static void gate_seat(uint32_t t)
+/* The knob on, nothing pressed, until `to`: a START counts after KNOB_RELEASE_MS of it. */
+static void gate_free(uint32_t from, uint32_t to)
 {
-    knob_gate_sample(&g, t, true, true);
+    for (uint32_t t = from; t <= to; t += 5u) knob_gate_sample(&g, t, true, false, false);
+}
+/* START goes down at t and is asked for at once. */
+static bool gate_press(uint32_t t)
+{
+    knob_gate_sample(&g, t, true, true, false);
+    return knob_gate_take_start(&g, t, true);
 }
 
 static void test_gate_boot_inhibits_until_seated_and_released(void)
@@ -208,57 +215,115 @@ static void test_gate_boot_inhibits_until_seated_and_released(void)
     knob_gate_init(&g, 0);
     assert(!knob_gate_start_permitted(&g, 0));
     assert(knob_gate_take_stop(&g, 0)); /* no knob: STOP reads pressed */
-    /* seated, but Start (or any control) held through the acquisition: not armed */
-    knob_gate_sample(&g, 5, true, false);
-    assert(!knob_gate_start_permitted(&g, 5));
+    assert(!gate_press(5));             /* START, or anything, held through the acquisition */
     assert(!knob_gate_take_stop(&g, 5)); /* boot latches no STOP of its own */
-    knob_gate_sample(&g, 10, true, true); /* released while seated */
-    assert(knob_gate_start_permitted(&g, 10));
-    knob_gate_sample(&g, 15, true, false); /* the Start press itself does not disarm */
-    assert(knob_gate_start_permitted(&g, 15));
+    gate_free(10, 10 + KNOB_RELEASE_MS - 5u);
+    assert(!gate_press(10 + KNOB_RELEASE_MS)); /* let go, but not for long enough */
+    gate_free(400, 400 + KNOB_RELEASE_MS);
+    assert(gate_press(405 + KNOB_RELEASE_MS));
+}
+
+/* One press, one start; held on, it starts nothing more, however often it is asked for. */
+static void test_gate_a_press_counts_once(void)
+{
+    knob_gate_init(&g, 0);
+    gate_free(5, 505);
+    assert(gate_press(510));
+    for (uint32_t t = 515; t < 200000u; t += 5u) assert(!gate_press(t));
+    gate_free(200000u, 200000u + KNOB_RELEASE_MS);
+    assert(gate_press(200005u + KNOB_RELEASE_MS));
+}
+
+/* It goes down while nobody asks for START (cooking, cooling down) and stays down: too old when somebody does. */
+static void test_gate_an_old_press_does_not_count(void)
+{
+    knob_gate_init(&g, 0);
+    gate_free(5, 505);
+    knob_gate_sample(&g, 510, true, true, false);
+    assert(knob_gate_start_permitted(&g, 510 + KNOB_LOST_MS - 1u));
+    for (uint32_t t = 515; t <= 510 + KNOB_PRESS_MS; t += 5u) {
+        knob_gate_sample(&g, t, true, true, false);
+        assert(knob_gate_start_permitted(&g, t));
+    }
+    knob_gate_sample(&g, 515 + KNOB_PRESS_MS, true, true, false);
+    assert(!knob_gate_take_start(&g, 515 + KNOB_PRESS_MS, true));
+}
+
+/* A wet contact that comes and goes faster than KNOB_RELEASE_MS never starts anything after its first press. */
+static void test_gate_a_flickering_contact(void)
+{
+    knob_gate_init(&g, 0);
+    gate_free(5, 505);
+    unsigned n = 0;
+    for (uint32_t t = 510; t < 60000u; t += 5u) {
+        bool on = t / 50u % 6u == 0u; /* down 50 ms, up 250 */
+        knob_gate_sample(&g, t, true, on, false);
+        n += knob_gate_take_start(&g, t, on);
+    }
+    assert(n == 1u);
+}
+
+/* STOP, BACK or the pushed knob held: START does nothing, and neither does a START that was down before they came up. */
+static void test_gate_other_controls_block_start(void)
+{
+    knob_gate_init(&g, 0);
+    gate_free(5, 505);
+    knob_gate_sample(&g, 510, true, false, true);
+    knob_gate_sample(&g, 515, true, true, true);
+    assert(!knob_gate_take_start(&g, 515, true));
+    knob_gate_sample(&g, 520, true, true, false);
+    assert(!knob_gate_take_start(&g, 520, true));
+    gate_free(525, 525 + KNOB_RELEASE_MS);
+    knob_gate_sample(&g, 900, true, true, false);
+    knob_gate_sample(&g, 905, true, true, true); /* STOP right after START, before anyone asked: no start */
+    assert(!knob_gate_take_start(&g, 905, true));
+    gate_free(910, 910 + KNOB_RELEASE_MS);
+    knob_gate_sample(&g, 1300, true, true, true); /* both in one sample */
+    assert(!knob_gate_take_start(&g, 1300, true));
 }
 
 static void test_gate_one_unseated_sample_latches_stop_until_taken(void)
 {
     knob_gate_init(&g, 0);
-    gate_seat(5);
-    knob_gate_sample(&g, 10, false, true); /* one invalid / lifted sample */
+    gate_free(5, 505);
+    knob_gate_sample(&g, 510, false, false, false); /* one invalid / lifted sample */
     /* seated again (a control held) before the control task looked */
-    knob_gate_sample(&g, 15, true, false);
-    assert(knob_gate_take_stop(&g, 15));  /* the STOP is not lost */
-    assert(!knob_gate_take_stop(&g, 16)); /* delivered once */
-    /* never resumes by itself: re-armed only by a release seen while seated after the inhibit */
-    assert(!knob_gate_start_permitted(&g, 16));
-    gate_seat(20);
-    assert(knob_gate_start_permitted(&g, 20));
+    knob_gate_sample(&g, 515, true, true, false);
+    assert(knob_gate_take_stop(&g, 515));  /* the STOP is not lost */
+    assert(!knob_gate_take_stop(&g, 516)); /* delivered once */
+    /* never resumes by itself: only after a release seen while seated */
+    assert(!knob_gate_start_permitted(&g, 516));
+    gate_free(520, 520 + KNOB_RELEASE_MS);
+    assert(gate_press(525 + KNOB_RELEASE_MS));
 }
 
 static void test_gate_stop_reads_pressed_while_unseated(void)
 {
     knob_gate_init(&g, 0);
-    gate_seat(5);
-    knob_gate_sample(&g, 10, false, true);
-    for (uint32_t t = 10; t < 200; t += 5) {
-        knob_gate_sample(&g, t, false, true);
+    gate_free(5, 505);
+    for (uint32_t t = 510; t < 1200; t += 5) {
+        knob_gate_sample(&g, t, false, t > 900, false);
         assert(knob_gate_take_stop(&g, t));
-        assert(!knob_gate_start_permitted(&g, t));
+        assert(!knob_gate_take_start(&g, t, t > 900));
     }
 }
 
 static void test_gate_missing_samples_inhibit_by_100_ms(void)
 {
     knob_gate_init(&g, 0);
-    gate_seat(5);
-    assert(knob_gate_start_permitted(&g, 5 + KNOB_LOST_MS - 1u));
-    assert(!knob_gate_take_stop(&g, 5 + KNOB_LOST_MS - 1u));
-    assert(knob_gate_take_stop(&g, 5 + KNOB_LOST_MS)); /* no sample for 100 ms */
-    assert(!knob_gate_start_permitted(&g, 5 + KNOB_LOST_MS));
+    gate_free(5, 505);
+    knob_gate_sample(&g, 510, true, true, false);
+    assert(knob_gate_start_permitted(&g, 510 + KNOB_LOST_MS - 1u));
+    assert(!knob_gate_take_stop(&g, 510 + KNOB_LOST_MS - 1u));
+    assert(knob_gate_take_stop(&g, 510 + KNOB_LOST_MS)); /* no sample for 100 ms */
+    assert(!knob_gate_start_permitted(&g, 510 + KNOB_LOST_MS));
     /* a stall that ends before anyone looked still latches the STOP */
     knob_gate_init(&g, 0);
-    gate_seat(5);
-    gate_seat(5 + KNOB_LOST_MS);
-    assert(knob_gate_take_stop(&g, 6 + KNOB_LOST_MS));
-    assert(!knob_gate_start_permitted(&g, 6 + KNOB_LOST_MS)); /* and disarms */
+    gate_free(5, 505);
+    knob_gate_sample(&g, 505 + KNOB_LOST_MS, true, false, false);
+    assert(knob_gate_take_stop(&g, 506 + KNOB_LOST_MS) && knob_gate_take_stop(&g, 507 + KNOB_LOST_MS)); /* that sample does not seat it */
+    knob_gate_sample(&g, 510 + KNOB_LOST_MS, true, false, false);
+    assert(!gate_press(515 + KNOB_LOST_MS)); /* and the release starts over */
 }
 
 static void test_gate_explicit_start_clears_a_stop_latched_while_idle(void)
@@ -266,25 +331,24 @@ static void test_gate_explicit_start_clears_a_stop_latched_while_idle(void)
     /* Lifted and replaced while idle (nothing reads STOP there): the explicit Start that follows must
      * not be cancelled by the old latch. */
     knob_gate_init(&g, 0);
-    gate_seat(5);
-    knob_gate_sample(&g, 10, false, true);
-    knob_gate_sample(&g, 15, true, false);       /* re-seated with Start already held */
-    assert(!knob_gate_take_start(&g, 15, true)); /* not re-armed yet: refused, latch kept */
-    gate_seat(20);                               /* released while seated: armed */
-    assert(!knob_gate_take_start(&g, 20, false)); /* not pressed */
-    knob_gate_sample(&g, 25, true, false);       /* the deliberate press */
-    assert(knob_gate_take_start(&g, 25, true));
-    assert(!knob_gate_take_stop(&g, 26));
+    gate_free(5, 505);
+    knob_gate_sample(&g, 510, false, false, false);
+    knob_gate_sample(&g, 515, true, true, false);    /* re-seated with Start already held */
+    assert(!knob_gate_take_start(&g, 515, true));    /* refused, latch kept */
+    gate_free(520, 520 + KNOB_RELEASE_MS);
+    assert(!knob_gate_take_start(&g, 825, false));   /* not pressed */
+    assert(gate_press(825));                         /* the deliberate press */
+    assert(!knob_gate_take_stop(&g, 826));
 }
 
 static void test_gate_refused_start_keeps_the_latch(void)
 {
     knob_gate_init(&g, 0);
-    gate_seat(5);
-    knob_gate_sample(&g, 10, false, true);
-    assert(!knob_gate_take_start(&g, 10, true));
-    gate_seat(15);
-    assert(knob_gate_take_stop(&g, 15));
+    gate_free(5, 505);
+    knob_gate_sample(&g, 510, false, true, false);
+    assert(!knob_gate_take_start(&g, 510, true));
+    gate_free(515, 515);
+    assert(knob_gate_take_stop(&g, 515));
 }
 
 static void test_lifting_the_knob_is_absent_at_once(void)
@@ -359,6 +423,10 @@ int main(void)
     test_slow_drift_is_tracked_not_a_push();
     test_baseline_is_frozen_while_pushed();
     test_gate_boot_inhibits_until_seated_and_released();
+    test_gate_a_press_counts_once();
+    test_gate_an_old_press_does_not_count();
+    test_gate_a_flickering_contact();
+    test_gate_other_controls_block_start();
     test_gate_one_unseated_sample_latches_stop_until_taken();
     test_gate_stop_reads_pressed_while_unseated();
     test_gate_missing_samples_inhibit_by_100_ms();

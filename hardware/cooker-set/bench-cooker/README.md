@@ -146,6 +146,7 @@ The 15 V adapter plugs in straight after the stop switch.
 | RELAY K1 NOT CLOSED | the line sagged at the first few watts, as it does through the soft start's resistor R147. Off at the switch for 10 s, then on, **once**. A big motor that started at that moment does the same. If it comes back: relay K1, R152 or their 24 V. **Do not go on trying:** each try heats F3, which is soldered, and once F3 has opened the board stays dead |
 | **UNPLUG THE COOKER NOW**, POWER IS STILL ON | pull the plug at once: power still flows after every stop the program has. The power stage must be repaired |
 | POWER STAGE FAILED | the same was found before. It stays until Q2, Q3, Q5 and Q6 are measured, the bad ones replaced, and `diag stage repaired REPLACED` is typed; without the last word it is refused |
+| START, STOP or BACK IS HELD OR WET, KNOB IS PRESSED DOWN | that control has been down for 5 s. No START works until it was let go, 0.3 s at least: dry it, or free it |
 | STAGE NOT RELEASED | a new controller, or one whose memory was erased: BENCH-S57 B2a. On a cooker that has already cooked, measure Q2, Q3, Q5 and Q6 first: a recorded failure may have been lost |
 | NO 24 V: J3 14 18 19 | the three thermostats' plugs J3, J18, J19, then fuse F4, then the J14 to J16 cable, which carries relay K2's coil. Thermostats: let it cool |
 | RELAY K2 STUCK CLOSED | the 24 V was there though K2 was told to be open. Switch off; K2 or its lead needs repair |

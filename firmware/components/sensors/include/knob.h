@@ -36,6 +36,8 @@ extern "C" {
 #define KNOB_PUSH_RISE        0.08f
 #define KNOB_PUSH_RELEASE     0.04f
 #define KNOB_BASELINE_TAU_MS  10000u
+#define KNOB_RELEASE_MS       300u   /* before a START counts */
+#define KNOB_PRESS_MS         1000u  /* a START down for longer is held, not pressed */
 #define KNOB_CW_SIGN          (-1)   /* +1 step (TEMP_UP) per clockwise detent = -1 x d(atan2) sign */
 
 typedef enum { KNOB_ABSENT = 0, KNOB_ACQUIRING, KNOB_PRESENT } knob_state_t;
@@ -72,23 +74,27 @@ void knob_update(knob_t *k, uint32_t now_ms, bool valid, float x_mt, float y_mt,
  * - Not seated (now, or for KNOB_LOST_MS without a sample): STOP reads pressed, so the state machine's
  *   existing stop path ends heating. Leaving the seated state also latches one STOP until it is taken,
  *   so an inhibit shorter than the control task's poll is not lost.
- * - Never resumes by itself: START is refused until the knob is seated again (knob.c's 200 ms of valid,
- *   stable sets) AND every control has been seen released while seated; then a separate Start press is
- *   needed. Boot is the same (not seated, not armed).
+ * - Never starts by itself. A START counts once, and only as a fresh press: the knob seated, every control
+ *   (START, STOP, BACK, the knob's push) seen released for the KNOB_RELEASE_MS right before it, and taken
+ *   within KNOB_PRESS_MS of going down. So a START that jams or stays wet, at any moment, starts nothing: not
+ *   after STOP, a timer's end, a cleared fault or at power-up. Nor does any START while STOP is held.
  * - An accepted Start clears a STOP latched while nothing was heating (START is read in IDLE only). */
 typedef struct {
     bool seated;
-    bool armed;
+    bool armed;       /* everything was released for long enough: the next START down is a press */
+    bool released;    /* released_ms counts */
+    bool start_down;
+    bool press;       /* START went down while armed, and nobody took it yet */
     bool stop_pending;
-    uint32_t last_sample_ms;
+    uint32_t last_sample_ms, released_ms, press_ms;
 } knob_gate_t;
 
 void knob_gate_init(knob_gate_t *g, uint32_t now_ms);
-void knob_gate_sample(knob_gate_t *g, uint32_t now_ms, bool seated, bool controls_released);
+void knob_gate_sample(knob_gate_t *g, uint32_t now_ms, bool seated, bool start_down, bool others_down);
 /* STOP for the control task: true while not seated, and once for a latched inhibit. */
 bool knob_gate_take_stop(knob_gate_t *g, uint32_t now_ms);
 bool knob_gate_start_permitted(knob_gate_t *g, uint32_t now_ms);
-/* START for the control task: `pressed` is the debounced button; true only if permitted. */
+/* START for the control task: `pressed` is the debounced button; true once for each fresh press. */
 bool knob_gate_take_start(knob_gate_t *g, uint32_t now_ms, bool pressed);
 
 #ifdef __cplusplus
