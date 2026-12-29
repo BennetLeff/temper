@@ -48,14 +48,19 @@ bool cook_cut_unpack(uint64_t w, cook_settings_t *s, uint32_t *left_ms)
     return w >> 60 == CUT_TAG && cook_memory_unpack((uint32_t)w, s) && sec <= COOK_TIMER_MAX_MIN * 60u;
 }
 
-void cook_cut_text(const cook_settings_t *s, uint32_t left_ms, bool f, char *out, size_t n)
+void cook_cut_text(const cook_settings_t *s, bool f, char *out, size_t n)
 {
-    const int t = cook_shown(s->target_c, f);
-    const char u = f ? 'F' : 'C';
+    (void)snprintf(out, n, "STOPPED: WAS %d %c", cook_shown(s->target_c, f), f ? 'F' : 'C');
+}
+void cook_cut_left_text(uint32_t left_ms, char *out, size_t n)
+{
     const unsigned min = (left_ms + 59999u) / 60000u;
-    if (n == 0u) return;
-    if (min == 0u) (void)snprintf(out, n, "CUT OFF AT %d%c", t, u);
-    else (void)snprintf(out, n, "CUT OFF %d%c %u:%02u", t, u, min / 60u % 100u, min % 60u);
+    if (min > 0u) (void)snprintf(out, n, "TIMER: %u:%02u LEFT", min / 60u % 100u, min % 60u);
+    else if (n > 0u) out[0] = '\0';
+}
+void cook_max_text(float max_c, bool f, char *out, size_t n)
+{
+    (void)snprintf(out, n, "SLOW SENSOR: MAX %d%c", cook_shown(max_c, f), f ? 'F' : 'C');
 }
 
 void glass_init(glass_t *g) { memset(g, 0, sizeof *g); }
@@ -68,17 +73,15 @@ bool glass_step(glass_t *g, uint32_t now_ms, bool heating, float pan_c, float ri
         g->begun = true;
         g->heat_ms = g->warm_ms = now_ms;
         g->hot = true;
-        g->from_cold = true;
     }
     if (warm) {
         g->hot = true;
-        g->from_cold = false;
         g->heat_ms = g->warm_ms = now_ms;
     } else if (read) {
-        if ((g->from_cold && pan_c < GLASS_COLD_C) || (uint32_t)(now_ms - g->warm_ms) >= GLASS_HOLD_MS) g->hot = g->from_cold = false;
+        if ((uint32_t)(now_ms - g->warm_ms) >= GLASS_HOLD_MS) g->hot = false;
     } else {
         g->warm_ms = now_ms; /* unread time is no proof */
-        if (g->hot && (uint32_t)(now_ms - g->heat_ms) >= GLASS_BLIND_MS) g->hot = g->from_cold = false;
+        if (g->hot && (uint32_t)(now_ms - g->heat_ms) >= GLASS_BLIND_MS) g->hot = false;
     }
     return g->hot;
 }

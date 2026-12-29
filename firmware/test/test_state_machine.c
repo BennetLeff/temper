@@ -2447,7 +2447,13 @@ void test_sm_arm_needs_fresh_press(void) {
     arm_tick(1000);
     TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_arm_requests() - base);
     TEST_ASSERT_EQUAL(STATE_INIT, state_machine_get_state());
-    TEST_ASSERT_EQUAL_STRING("PRESS BACK TO ARM", mock_sm_get_last_display_message());
+    bool asks = false, hot = false; /* HOT GLASS takes turns with it: what came before this start is not known */
+    for (int i = 0; i < 400; i++) {
+        arm_tick(1);
+        asks |= !strcmp(mock_sm_get_last_display_message(), "PRESS BACK TO ARM");
+        hot |= !strcmp(mock_sm_get_last_display_message(), "HOT GLASS");
+    }
+    TEST_ASSERT_TRUE(asks && hot);
     mock_sm_release_button(BUTTON_START);
     mock_sm_release_button(BUTTON_BACK);
     arm_tick(5);

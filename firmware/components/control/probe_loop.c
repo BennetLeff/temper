@@ -66,7 +66,8 @@ probe_loop_status_t probe_loop_step(probe_loop_t *p, float target_c, bool probe_
     const float e = target_c - probe_c;
     if (e <= PROBE_REACHED_C) p->reached = true;
     /* Where it was: the warmest reading, but never over the target. While food above a lowered target cools, that comes down with it. */
-    p->was_c = fminf(fmaxf(p->was_c, probe_c), fmaxf(probe_c, target_c));
+    /* A target turned down lets go of the old high; not while the probe is down, or turning it down and up would forget the fall. */
+    p->was_c = p->fell ? fmaxf(p->was_c, probe_c) : fminf(fmaxf(p->was_c, probe_c), fmaxf(probe_c, target_c));
     const bool fell = probe_c < p->was_c - (p->reached ? PROBE_FELL_K : PROBE_FELL_EARLY_K);
     if (fell && !p->fell) p->fell_ms = now_ms;
     p->fell = fell;

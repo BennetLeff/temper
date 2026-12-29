@@ -38,6 +38,11 @@ extern "C" {
 #define KNOB_BASELINE_TAU_MS  10000u
 #define KNOB_RELEASE_MS       300u   /* before a START counts */
 #define KNOB_PRESS_MS         1000u  /* a START down for longer is held, not pressed */
+/* A START that goes down too often is wet, not pressed. It counts again after KNOB_WET_QUIET_MS without one. */
+#define KNOB_WET_WINDOW_MS    60000u
+#define KNOB_WET_ANY          3u     /* so many before it within the window, whatever they did */
+#define KNOB_WET_UNUSED       2u     /* or so many that started nothing: during a cook, in COOLING, too soon after another */
+#define KNOB_WET_QUIET_MS     30000u
 #define KNOB_CW_SIGN          (-1)   /* +1 step (TEMP_UP) per clockwise detent = -1 x d(atan2) sign */
 
 typedef enum { KNOB_ABSENT = 0, KNOB_ACQUIRING, KNOB_PRESENT } knob_state_t;
@@ -78,6 +83,9 @@ void knob_update(knob_t *k, uint32_t now_ms, bool valid, float x_mt, float y_mt,
  *   (START, STOP, BACK, the knob's push) seen released for the KNOB_RELEASE_MS right before it, and taken
  *   within KNOB_PRESS_MS of going down. So a START that jams or stays wet, at any moment, starts nothing: not
  *   after STOP, a timer's end, a cleared fault or at power-up. Nor does any START while STOP is held.
+ * - A wet START that opens for longer than that looks like a finger each time. So they are counted (KNOB_WET_*): one that kept closing
+ *   during the cook starts nothing after STOP. What is left: gaps of more than 30 s, and the first two closures of a START that gets wet
+ *   when nothing heats. No program can tell those from a person.
  * - An accepted Start clears a STOP latched while nothing was heating (START is read in IDLE only). */
 typedef struct {
     bool seated;
@@ -87,6 +95,11 @@ typedef struct {
     bool press;       /* START went down while armed, and nobody took it yet */
     bool stop_pending;
     uint32_t last_sample_ms, released_ms, press_ms;
+    bool wet;         /* START goes down too often: none counts */
+    bool taken;       /* the last START down started or armed something */
+    uint8_t n_shut;   /* START downs before the last one, newest first */
+    uint32_t shut_ms[KNOB_WET_ANY], up_ms;
+    bool unused[KNOB_WET_ANY];
 } knob_gate_t;
 
 void knob_gate_init(knob_gate_t *g, uint32_t now_ms);

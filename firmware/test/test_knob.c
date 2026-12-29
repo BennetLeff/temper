@@ -220,7 +220,29 @@ static void test_gate_boot_inhibits_until_seated_and_released(void)
     gate_free(10, 10 + KNOB_RELEASE_MS - 5u);
     assert(!gate_press(10 + KNOB_RELEASE_MS)); /* let go, but not for long enough */
     gate_free(400, 400 + KNOB_RELEASE_MS);
-    assert(gate_press(405 + KNOB_RELEASE_MS));
+    assert(!gate_press(405 + KNOB_RELEASE_MS) && g.wet); /* the third, and two did nothing: wet, until it has rested */
+    gate_free(410 + KNOB_RELEASE_MS, 400 + KNOB_RELEASE_MS + KNOB_WET_QUIET_MS);
+    assert(!gate_press(400 + KNOB_RELEASE_MS + KNOB_WET_QUIET_MS)); /* 5 ms short */
+    gate_free(1000 + KNOB_WET_QUIET_MS, 1000 + 2 * KNOB_WET_QUIET_MS);
+    assert(!g.wet && gate_press(1005 + 2 * KNOB_WET_QUIET_MS));
+}
+
+/* Too many STARTs in a minute are water: the fourth of any kind, or the third if two did nothing. */
+static void test_gate_a_wet_start(void)
+{
+    static const struct { bool used; uint32_t apart_ms; bool good[4]; } CASE[] = {
+        {true, 5000u, {true, true, true, false}}, {true, 21000u, {true, true, true, true}}, {false, 5000u, {true, true, false, false}},
+    };
+    for (unsigned c = 0; c < 3u; c++) {
+        knob_gate_init(&g, 0);
+        uint32_t t = 0;
+        for (unsigned i = 0; i < 4u; i++, t += CASE[c].apart_ms) {
+            gate_free(t + 5u, t + CASE[c].apart_ms - 5u);
+            knob_gate_sample(&g, t + CASE[c].apart_ms, true, true, false);
+            assert(g.wet == !CASE[c].good[i]);
+            if (CASE[c].used) assert(knob_gate_take_start(&g, t + CASE[c].apart_ms, true) == CASE[c].good[i]);
+        }
+    }
 }
 
 /* One press, one start; held on, it starts nothing more, however often it is asked for. */
@@ -423,6 +445,7 @@ int main(void)
     test_slow_drift_is_tracked_not_a_push();
     test_baseline_is_frozen_while_pushed();
     test_gate_boot_inhibits_until_seated_and_released();
+    test_gate_a_wet_start();
     test_gate_a_press_counts_once();
     test_gate_an_old_press_does_not_count();
     test_gate_a_flickering_contact();

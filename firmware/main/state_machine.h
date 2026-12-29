@@ -267,6 +267,8 @@ void state_machine_reset_stuck_tracking(void);
  */
 void state_machine_set_timer(bool enabled, uint32_t time_ms);
 
+#define COOK_FIRST_TARGET_C 100.0f /* what the target is after every start of the program and every cleared fault */
+
 /**
  * @brief Set intensity level (heat rate limiter)
  * 

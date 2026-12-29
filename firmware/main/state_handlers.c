@@ -251,7 +251,7 @@ static glass_t s_glass; /* words only, in every state that does not heat */
 static bool half_turn(void) { return get_time_ms() / 2000u % 2u != 0u; }
 static const char *with_hot_glass(const char *words) { return s_glass.hot && half_turn() ? "HOT GLASS" : words; }
 static bool cook_locked(void) { return (sm_get_context()->menu.prefs & COOK_PREF_LOCKED) != 0u; }
-static char s_cut[24]; /* the cook a fault cut off, in words, until something is touched in READY; else empty */
+static char s_cut[24], s_cut_left[24]; /* the cook a fault cut off and its timer, in words, until something is touched in READY; else empty */
 static uint32_t s_cut_touches;
 static bool s_start_asked; /* the arming press was START: heat once the self-test has passed */
 static uint32_t s_start_asked_ms;
@@ -262,11 +262,17 @@ extern const char *panel_words(void); /* ui_esp32.c: those words, or NULL */
 
 /* true: carry on to POST (armed, not used on this build, or it cannot arm: POST then fails and the
  * fault shows). */
-/* The first line while the latch waits for its press. After a cut-off cook or over hot glass that and the prompt take turns, 2 s each. */
-static const char *arm_prompt(void) {
-    const bool cut = s_cut[0] != '\0' && get_time_ms() / 4000u % 2u != 0u;
-    return cut && half_turn() ? s_cut : with_hot_glass(ARM_PROMPT);
+/* What was cut off, that nothing heats, hot glass, and the prompt if there is one: 2 s each in turn. */
+static const char *cut_words(const char *prompt) {
+    const char *say[5] = {s_cut, "NOT HEATING"};
+    unsigned n = 2u;
+    if (s_cut_left[0] != '\0') say[n++] = s_cut_left;
+    if (s_glass.hot) say[n++] = "HOT GLASS";
+    if (prompt != NULL) say[n++] = prompt;
+    return say[get_time_ms() / 2000u % n];
 }
+/* The first line while the latch waits for its press. */
+static const char *arm_prompt(void) { return s_cut[0] != '\0' ? cut_words(ARM_PROMPT) : with_hot_glass(ARM_PROMPT); }
 static bool power_arm_ready(void) {
     power_arm_t a = power_arm_state();
     if (a == POWER_ARM_READY || a == POWER_ARM_BLOCKED) return true;
@@ -293,7 +299,7 @@ static bool power_arm_ready(void) {
         if (fresh && !s_arm_granted && power_arm_request()) {
             s_arm_granted = true;
             s_arm_granted_ms = now;
-            s_start_asked = start && !stop && s_cut[0] == '\0'; /* BACK arms only; so does START until the old target was seen in READY */
+            s_start_asked = start && !stop && s_cut[0] == '\0'; /* BACK arms only; so does START after a cut-off cook, until READY has shown what is set */
             s_start_asked_ms = now;
         }
         /* The reset did not hold: something the read-backs do not show keeps the latch tripped. */
@@ -399,29 +405,29 @@ static const cook_memory_t *memory_by_hand(void) {
     return &m;
 }
 static cook_settings_t cook_settings(void);
-/* A cook that a fault ended is kept for the next start of the program; here it is set again, and shown. It is used once. Nothing is armed yet,
- * so the write may take its time. */
+/* After a start of the program and after a cleared fault everything is set as on any first start. A cook that a fault ended is only told about,
+ * once: whoever wants it back dials it. So no single press brings an old high temperature back. Nothing is armed yet, so the write may take
+ * its time. */
 static void cut_recall(void) {
     sm_context_t *c = sm_get_context();
+    c->target_temperature = COOK_FIRST_TARGET_C;
+    state_machine_set_timer(false, 0u);
+    c->timer_end = COOK_END_STOP;
+    c->intensity_level = 10;
+    cook_use_probe(false);
+    display_update_temperature(c->target_temperature);
     const cook_memory_t *m = cook_memory_store();
     const uint64_t w = m->cut_load();
     cook_settings_t s;
     uint32_t left;
     c->menu.prefs = m->prefs_load();
     display_set_fahrenheit((c->menu.prefs & COOK_PREF_F) != 0u);
-    s_cut[0] = '\0';
+    s_cut[0] = s_cut_left[0] = '\0';
     if (w == 0u) return;
     m->cut_save(0u);
     if (!cook_cut_unpack(w, &s, &left)) return;
-    c->target_temperature = fminf(fmaxf(s.target_c, MIN_TEMP), COOK_MAX_TARGET_C);
-    const uint32_t min = s.end == COOK_END_REPEAT ? s.timer_min : (left + 59999u) / 60000u;
-    state_machine_set_timer(min > 0u, min * 60000u);
-    c->timer_end = s.end;
-    c->intensity_level = s.speed;
-    cook_use_probe(s.by_probe);
-    s.target_c = c->target_temperature;
-    cook_cut_text(&s, left, (c->menu.prefs & COOK_PREF_F) != 0u, s_cut, sizeof s_cut);
-    display_update_temperature(c->target_temperature);
+    cook_cut_text(&s, (c->menu.prefs & COOK_PREF_F) != 0u, s_cut, sizeof s_cut);
+    cook_cut_left_text(left, s_cut_left, sizeof s_cut_left);
 }
 /* At the fault itself, with its log entry: the power is off, and the bridge has tripped. */
 static void cut_keep(void) {
@@ -615,7 +621,9 @@ static bool cook_pan_target(float pan_c, float *target) {
     /* The sensor was not shown to be the fast one in this cook: go on as with the flat one. */
     if (pan_control_proof()->state == PROOF_NOT_FAST && c->target_temperature > COOK_FLAT_TARGET_C) {
         c->target_temperature = COOK_FLAT_TARGET_C;
-        state_handlers_notice("SLOW SENSOR: MAX 100");
+        static char most[24];
+        cook_max_text(COOK_FLAT_TARGET_C, (c->menu.prefs & COOK_PREF_F) != 0u, most, sizeof most);
+        state_handlers_notice(most);
         buzzer_beep(BEEP_PAN_REMOVED_MS);
     }
 #endif
@@ -759,8 +767,8 @@ void state_idle_update(void) {
     if (cook_controls()) display_update_temperature(sm_get_context()->target_temperature);
     if (panel_touches() != s_cut_touches) s_cut[0] = '\0';
     const char *words = panel_words();
-    if (words == NULL && s_cut[0] != '\0') words = s_cut;
-    cook_screen(words ? with_hot_glass(words) : s_glass.hot ? "READY - HOT GLASS" : "READY");
+    const bool cut = words == NULL && s_cut[0] != '\0';
+    cook_screen(cut ? cut_words(NULL) : words ? with_hot_glass(words) : s_glass.hot ? "READY - HOT GLASS" : "READY");
 
     /* Background monitoring */
     (void)read_heatsink_temperature();
@@ -1296,8 +1304,8 @@ void state_cooldown_update(void) {
     if (said != s_cool_said) display_show_message(said);
     s_cool_said = said;
 
-    /* Update display */
-    display_update_temperature(current_temp);
+    /* The pan's reading, or none. The heatsink's own is no news for a hand near the glass: it may be 45 beside COOLING - HOT GLASS. */
+    display_update_temperature(read_pan_temperature());
 
     /* Feed watchdog */
     watchdog_feed();

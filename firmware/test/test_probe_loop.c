@@ -149,6 +149,27 @@ static void test_a_fall_starts_no_clock_over(void)
     while (k < 2000 && run(1, 60.0f, true, w, 85.0f, 250.0f) == PROBE_LOOP_OK) { w -= 0.05f; k++; }
     TEST_ASSERT_TRUE(k > 100 && k <= 260);
 }
+/* Down, then the target turned down and up again: still down. The air over the pot is at 50. */
+static void test_a_new_target_does_not_make_a_fallen_probe_well(void)
+{
+    run(600, 60.0f, true, 60.0f, 62.0f, 250.0f);
+    run(60, 60.0f, true, 50.0f, 62.0f, 250.0f);
+    TEST_ASSERT_TRUE(p.fell);
+    run(30, 50.0f, true, 50.0f, 62.0f, 250.0f);
+    TEST_ASSERT_TRUE(p.fell);
+    for (int k = 0; k < 600; k++) {
+        run(1, 60.0f, true, 50.0f + 0.005f * (float)k, 62.0f, 250.0f);
+        TEST_ASSERT_TRUE(sp <= 60.0f + PROBE_OVER_C);
+    }
+    run(5, 60.0f, true, 59.5f, 62.0f, 250.0f); /* back in the food */
+    TEST_ASSERT_FALSE(p.fell);
+    /* food that cools by itself to a lowered target has not fallen */
+    setUp();
+    run(600, 60.0f, true, 60.0f, 62.0f, 250.0f);
+    for (float c = 60.0f; c > 50.0f; c -= 0.02f) { run(1, 50.0f, true, c, 55.0f, 250.0f); TEST_ASSERT_FALSE(p.fell); }
+    run(5, 60.0f, true, 50.0f, 55.0f, 250.0f);
+    TEST_ASSERT_TRUE(!p.fell && sp > 60.0f + PROBE_OVER_C);
+}
 static void test_doubt(void)
 {
     run(600, 60.0f, true, 60.0f, 62.0f, 250.0f);
@@ -225,6 +246,7 @@ int main(void)
     RUN_TEST(test_a_fall_asks_for_no_more_heat);
     RUN_TEST(test_a_reading_just_under_the_target_cannot_wind_up);
     RUN_TEST(test_a_fall_starts_no_clock_over);
+    RUN_TEST(test_a_new_target_does_not_make_a_fallen_probe_well);
     RUN_TEST(test_doubt);
     RUN_TEST(test_full_heat_again_after_cold_food_and_for_a_new_target);
     RUN_TEST(test_on_the_way_up);

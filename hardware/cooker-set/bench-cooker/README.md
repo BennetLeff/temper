@@ -28,6 +28,7 @@ coil value below is calculated or taken from earlier design work. No part has be
 3. Press START once. It tests itself, finds the pan and heats. In the model, water boils in 8 to 25 minutes, depending on
    the amount and on the power the pan really takes.
    One long beep: the target is reached. When the timer ends it beeps every 3 seconds until you touch a control, for 5 minutes at most. With the food probe the second line shows the food (`FOOD, HEATING`), not the pan.
+   **The food probe cannot be checked by the cooker.** Its tip has to stay deep in the food, off the pan's bottom and out of the steam. If it slides out slowly and still reads something that rises, in steam or against the lid, the cooker believes it. In the model small amounts, 0.7 to 1 kg at 55 to 72 °C, then got 15 to 28 °C hotter than set; the pan itself never goes over the target + 50 °C. STOP and START with the probe still out: 16 °C hotter (1 kg). The pan's own sensor cannot settle it: with thick food a pan is often much hotter than the food, and that sensor reads low. So look at the probe when you look at the food, and measure food that must be safe with a second thermometer.
    BACK steps through temperature, timer, what comes after it, speed, probe or pan, memories, and °C or °F. In °F one click is 2 °F or so, because the cooker counts in whole °C.
 4. STOP, lifting the pan or lifting the knob ends it. For the next pan, press START again. After a latched trip, turn the switch off and on.
 
@@ -154,14 +155,16 @@ The 15 V adapter plugs in straight after the stop switch.
 | **UNPLUG THE COOKER NOW**, POWER IS STILL ON | pull the plug at once: power still flows after every stop the program has. The power stage must be repaired |
 | POWER STAGE FAILED | the same was found before. It stays until Q2, Q3, Q5 and Q6 are measured, the bad ones replaced, and `diag stage repaired REPLACED` is typed; without the last word it is refused |
 | START, STOP or BACK IS HELD OR WET, KNOB IS PRESSED DOWN | that control has been down for 5 s. No START works until it was let go, 0.3 s at least: dry it, or free it |
+| START IS WET: WIPE IT | START went down again and again: three times in a minute with no use for it, or a fourth time in a minute. Water does that. No START works until it has been left alone for 30 s: wipe it and wait. Pressing it on starts the 30 s again. STOP always works |
 | STAGE NOT RELEASED | a new controller, or one whose memory was erased: BENCH-S57 B2a. On a cooker that has already cooked, measure Q2, Q3, Q5 and Q6 first: a recorded failure may have been lost |
 | NO 24 V: J3 14 18 19 | the three thermostats' plugs J3, J18, J19, then fuse F4, then the J14 to J16 cable, which carries relay K2's coil. Thermostats: let it cool |
 | 24 V LOST: TOO HOT? | the 24 V went away while it was heating. Shown up to 5 s after the stop (POWER STAGE until then). First the thermostats on J3, J18 and J19: heatsink, coil air, relay K1. Touch nothing, let it cool, and find out why it was hot: fans, openings. Then fuse F4, the plugs, the J14 to J16 cable. **A burnt power stage can look the same:** if nothing was hot and the plugs are in, measure Q2, Q3, Q5 and Q6 before the next START. It stays until the switch is turned off and on |
 | RELAY K2 STUCK CLOSED | the 24 V was there though K2 was told to be open. Switch off; K2 or its lead needs repair |
-| HOT GLASS, READY - HOT GLASS | the glass may burn you. It goes out by itself when the sensors under the glass have been cool for 4 minutes. After a sensor's failure it stays for 4 hours. START works all the same. **Nothing warns you once the plug is out** |
+| HOT GLASS, READY - HOT GLASS | the glass may burn you. It goes out by itself when the sensors under the glass have been cool for 4 minutes, also after each switch-on, cold or not. The figure beside COOLING is the pan sensor's, which reads less than the glass. After a sensor's failure it stays for 4 hours. START works all the same. **Nothing warns you once the plug is out** |
 | LOCKED: HOLD BACK 3 S | the lock: hold BACK for 3 to 5 seconds and let go. START and the knob do nothing before that; it is kept with the plug out. It works in READY only, so it does not guard a cook that runs |
 | 4 H WITHOUT TIMER | no timer was set to end the cook, and nobody touched a control for 4 hours. Longer cooks need the timer, up to 72 hours |
-| CUT OFF 85C 0:29 | not a fault: a fault or a mains dip ended the last cook at that target, with that much time left. Both are set again. The first START only arms, the second one heats. If the power was gone for longer, the controller may have lost its own supply too soon to note it: then it starts as new |
+| STOPPED: WAS 85 C, NOT HEATING, TIMER: 0:29 LEFT, in turn | not a fault any more: a fault or a mains dip ended the last cook at that target, with that much time left. **Nothing of it is set again:** target 100 °C, no timer, by the pan. The first START only arms. Dial what you want, then START. If the power was gone for longer, the controller may have lost its own supply too soon to note it: then it says nothing |
+| SLOW SENSOR: MAX 100C (or 212F) | the pan sensor did not show that it is the fast one, so it cooks as with the flat one, up to there |
 | HEATSINK SENSOR J2, while cooling | that bead reads nothing, so the cooker cannot know when it is cool: plug J2, then the bead |
 | NO MAINS AT THE BOARD | fuse F1, J1, the lead |
 | WAITING: WALL SENSOR | the J14 to J16 cable, if it stays longer than a few seconds |
@@ -171,7 +174,7 @@ The 15 V adapter plugs in straight after the stop switch.
 | NO BLOWER PWR | the fans' 12 V supply on the controller, or J13 |
 | PWM NOT RUNNING, SETTINGS MEMORY | the controller itself: `diag status` |
 | A FAN IS NOT TURNING, A FAN HAS STOPPED | either fan, or its plug |
-| IS THE PROBE IN? | the food probe reads less than it did, or does not rise. With one beep. The heat is held at or under what it was. Look whether its tip is in the food. After cold food was added this is normal: it goes away when the food has warmed up again |
+| IS THE PROBE IN? | the food probe reads less than it did, or does not rise. With one beep. The heat is held at or under what it was. Look whether its tip is in the food. After cold food was added this is normal: it goes away when the food has warmed up again, or with STOP and START |
 | NO PAN SENSOR READING | J3 |
 | LOW HEAT: SEE WATER | not a fault: the cooker cannot tell that there is water left. Look into the pan. STOP, let glass and pan cool under 40 °C, then START |
 | PANEL NOT ANSWERING, or a blank panel | the J7 cable: some are sold reversed |

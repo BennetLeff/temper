@@ -36,14 +36,16 @@ static void test_cut(void)
     char t[32];
     assert(cook_cut_unpack(cook_cut_pack(&s, 1379500), &r, &left));
     assert(r.target_c == 140 && r.timer_min == 45 && r.end == COOK_END_KEEP_WARM && r.speed == 7 && r.by_probe && left == 1380000);
-    cook_cut_text(&r, left, false, t, sizeof t);
-    assert(!strcmp(t, "CUT OFF 140C 0:23"));
-    cook_cut_text(&s, 0, false, t, sizeof t);
-    assert(!strcmp(t, "CUT OFF AT 140C"));
+    cook_cut_text(&r, false, t, sizeof t);
+    assert(!strcmp(t, "STOPPED: WAS 140 C"));
+    cook_cut_left_text(left, t, sizeof t);
+    assert(!strcmp(t, "TIMER: 0:23 LEFT"));
+    cook_cut_left_text(0, t, sizeof t);
+    assert(t[0] == 0);
     s.timer_min = COOK_TIMER_MAX_MIN;
     assert(cook_cut_unpack(cook_cut_pack(&s, COOK_TIMER_MAX_MIN * 60000u), &r, &left) && left == COOK_TIMER_MAX_MIN * 60000u);
-    cook_cut_text(&r, left, false, t, sizeof t);
-    assert(!strcmp(t, "CUT OFF 140C 72:00") && strlen(t) <= 21);
+    cook_cut_left_text(left, t, sizeof t);
+    assert(!strcmp(t, "TIMER: 72:00 LEFT") && strlen(t) <= 21);
     assert(!cook_cut_unpack(0, &r, &left) && !cook_cut_unpack(~0ull, &r, &left));
     for (int b = 60; b < 64; b++) assert(!cook_cut_unpack(cook_cut_pack(&s, 1000) ^ 1ull << b, &r, &left));
 }
@@ -56,8 +58,8 @@ static void test_glass(void)
 {
     glass_t g;
     uint32_t t = 0u - 200000u;
-    glass_init(&g); /* a cold morning: at once */
-    assert(!gl(&g, &t, 0.1, false, 22, NAN) && !gl(&g, &t, 3600, false, 34, 21));
+    glass_init(&g); /* a start of the program: hot until it was seen cool for 4 min, whatever the first reading: it lags, and reads low */
+    assert(gl(&g, &t, 235, false, 22, NAN) && !gl(&g, &t, 10, false, 22, NAN) && !gl(&g, &t, 3600, false, 34, 21));
     assert(gl(&g, &t, 1, true, 24, 21)); /* a quick sear: the reading is still low, the glass is not */
     assert(gl(&g, &t, 235, false, 30, 25) && !gl(&g, &t, 10, false, 30, 25));
     assert(gl(&g, &t, 600, true, 180, 150) && gl(&g, &t, 9000, false, 43, 41) && gl(&g, &t, 9000, false, 41, 43)); /* either one */
@@ -67,7 +69,7 @@ static void test_glass(void)
     glass_init(&g);
     assert(gl(&g, &t, 235, false, 38, 37) && !gl(&g, &t, 10, false, 38, 37));
     glass_init(&g);
-    assert(gl(&g, &t, 5, false, NAN, NAN) && !gl(&g, &t, 0.1, false, 25, 22));
+    assert(gl(&g, &t, 5, false, NAN, NAN) && gl(&g, &t, 235, false, 25, 22) && !gl(&g, &t, 10, false, 25, 22));
     for (int k = 0; k < 3; k++) { /* no pan sensor, no rim bead, neither: hot for 4 h after the last heat */
         const float pan = k == 1 ? 38 : NAN, rim = k == 0 ? 25 : NAN;
         glass_init(&g);
@@ -109,8 +111,12 @@ static void test_fahrenheit(void)
     cook_settings_t s = {.target_c = 107, .timer_min = 5, .speed = 10};
     char t[32];
     assert(cook_shown(100, true) == 212 && cook_shown(100, false) == 100 && cook_shown(-10, true) == 14);
-    cook_cut_text(&s, 60000, true, t, sizeof t);
-    assert(!strcmp(t, "CUT OFF 225F 0:01"));
+    cook_cut_text(&s, true, t, sizeof t);
+    assert(!strcmp(t, "STOPPED: WAS 225 F") && strlen(t) <= 21);
+    cook_max_text(100, false, t, sizeof t);
+    assert(!strcmp(t, "SLOW SENSOR: MAX 100C") && strlen(t) <= 21);
+    cook_max_text(100, true, t, sizeof t);
+    assert(!strcmp(t, "SLOW SENSOR: MAX 212F") && strlen(t) <= 21);
     int most = 0; /* every whole degree F can be set to within 1 */
     for (int f = 100; f <= 450; f++) {
         int best = 99;

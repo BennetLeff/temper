@@ -70,7 +70,7 @@ static void test_probe_cook_shows_the_food(void)
     TEST_ASSERT_FLOAT_WITHIN(1.0f, s_probe_c, mock_sm_shown_c);
 }
 
-/* The mains dips in the middle: after off and on the old target and the time left are shown, and nothing heats without a START of its own. */
+/* The mains dips in the middle: after off and on the panel says what was cut off and that nothing heats. The old target is not set again. */
 static void restart(void) /* the program starts again; its settings memory is still there */
 {
     mock_sm_set_stage_tripped(false);
@@ -79,6 +79,23 @@ static void restart(void) /* the program starts again; its settings memory is st
     ticks(50);
 }
 static void dip(void) { mock_sm_set_fault_cause("MAINS DIPPED"); mock_sm_set_stage_tripped(true); ticks(10); STATE(STATE_FAULT); }
+enum { PROMPT = 1, WAS = 2, LEFT = 4, NOT = 8, HOT = 16, OTHER = 32 };
+static int said(const char *was, const char *left) /* everything on the first line in 12 s */
+{
+    int m = 0;
+    for (int i = 0; i < 1200; i++) {
+        tick();
+        const char *w = mock_sm_get_last_display_message();
+        m |= !strcmp(w, was) ? WAS : !strcmp(w, left) ? LEFT : !strcmp(w, "NOT HEATING") ? NOT : !strcmp(w, "PRESS START") ? PROMPT : !strcmp(w, "HOT GLASS") ? HOT : OTHER;
+    }
+    return m;
+}
+static void as_new(void) /* everything is set as on any first start */
+{
+    const sm_context_t *c = sm_get_context();
+    TEST_ASSERT_EQUAL_FLOAT(100.0f, c->target_temperature);
+    TEST_ASSERT_TRUE(!c->cooking_timer_enabled && c->timer_set_ms == 0u && c->timer_end == COOK_END_STOP && c->intensity_level == 10 && !c->use_probe);
+}
 static bool heats(void) { return mock_sm_get_power_level() > 0u || state_machine_get_state() == STATE_PAN_DET || state_machine_get_state() == STATE_PREHEAT; }
 static void test_after_a_mains_dip(void)
 {
@@ -94,35 +111,19 @@ static void test_after_a_mains_dip(void)
     TEST_ASSERT_TRUE(s_cut_word != 0u && mock_sm_flash_writes == w0 + 1u);
     restart();
     TEST_ASSERT_TRUE(s_cut_word == 0u); /* used once */
-    bool prompt = false, cut = false;
-    for (int i = 0; i < 500; i++) {
-        tick();
-        prompt |= !strcmp(mock_sm_get_last_display_message(), "PRESS START");
-        cut |= !strcmp(mock_sm_get_last_display_message(), "CUT OFF 85C 0:29");
-    }
-    TEST_ASSERT_TRUE(prompt && cut);
-    TEST_ASSERT_EQUAL_FLOAT(85.0f, mock_sm_shown_c);
-    press(BUTTON_START); /* arms, and no more: the old target must have been seen in READY first */
+    TEST_ASSERT_EQUAL_INT(PROMPT | WAS | LEFT | NOT | HOT, said("STOPPED: WAS 85 C", "TIMER: 0:29 LEFT"));
+    TEST_ASSERT_EQUAL_FLOAT(100.0f, mock_sm_shown_c);
+    press(BUTTON_START); /* arms, and no more: what is set now must have been seen in READY first */
     mock_sm_set_arm(POWER_ARM_READY, false);
     for (int i = 0; i < 6000; i++) { tick(); TEST_ASSERT_FALSE(heats()); }
     STATE(STATE_IDLE);
-    SAYS("CUT OFF 85C 0:29");
-    TEST_ASSERT_EQUAL_UINT32(29u * 60000u, sm_get_context()->timer_set_ms);
-    TEST_ASSERT_EQUAL_INT(COOK_END_KEEP_WARM, sm_get_context()->timer_end);
-    press(BUTTON_START);
-    ticks(100);
-    TEST_ASSERT_TRUE(heats());
-    TEST_ASSERT_EQUAL_FLOAT(85.0f, sm_get_context()->target_temperature);
-    /* a touch, and it is READY with that target; a fault outside a cook keeps nothing */
-    dip();
-    restart();
-    press(BUTTON_BACK);
-    mock_sm_set_arm(POWER_ARM_READY, false);
-    ticks(200);
-    knob(1);
+    TEST_ASSERT_EQUAL_INT(WAS | LEFT | NOT | HOT, said("STOPPED: WAS 85 C", "TIMER: 0:29 LEFT"));
+    as_new();
+    knob(-1); /* a touch, and it is READY */
     ticks(600);
     SAYS("READY - HOT GLASS");
-    TEST_ASSERT_EQUAL_FLOAT(86.0f, sm_get_context()->target_temperature);
+    TEST_ASSERT_EQUAL_FLOAT(99.0f, sm_get_context()->target_temperature);
+    /* a fault outside a cook keeps nothing to tell, and leaves no target either */
     dip();
     TEST_ASSERT_TRUE(s_cut_word == 0u);
     restart();
@@ -131,6 +132,41 @@ static void test_after_a_mains_dip(void)
     s_cut_word = 0x5123456789ABCDEFull;
     restart();
     TEST_ASSERT_EQUAL_FLOAT(100.0f, sm_get_context()->target_temperature);
+}
+
+/* A hot cook with every setting changed, ended by a fault; then the program starts again, or the fault is cleared by hand. Whatever single
+ * control is pressed then, nothing is set over the first target. */
+static void test_no_press_brings_the_old_heat_back(void)
+{
+    for (int k = 0; k < 8; k++) {
+        if ((k & 4) && !(k & 1)) continue; /* no fault to clear outside a cook here */
+        ready();
+        const float old_c = COOK_MAX_TARGET_C > 100.0f ? COOK_MAX_TARGET_C : 85.0f;
+        sm_get_context()->target_temperature = old_c;
+        sm_get_context()->intensity_level = 5;
+        state_machine_set_timer(true, 1800000u);
+        sm_get_context()->timer_end = COOK_END_REPEAT;
+        if (!(k & 4)) { press(BUTTON_START); ticks(500); TEST_ASSERT_TRUE(heats()); } /* else not even started */
+        TEST_ASSERT_EQUAL_FLOAT(old_c, sm_get_context()->target_temperature);
+        if (k & 1) { dip(); restart(); }
+        else {
+            mock_sm_set_fan_running(false);
+            for (int i = 0; i < 3000 && state_machine_get_state() != STATE_FAULT; i++) tick();
+            STATE(STATE_FAULT);
+            mock_sm_set_fan_running(true);
+            mock_sm_set_arm(POWER_ARM_NEEDS_RESET, true);
+            ticks(100);
+            press(BUTTON_BACK);
+            STATE(STATE_INIT);
+        }
+        as_new();
+        press(k & 2 ? BUTTON_START : BUTTON_BACK);
+        mock_sm_set_arm(POWER_ARM_READY, false);
+        ticks(400);
+        as_new();
+        press(BUTTON_START);
+        for (int i = 0; i < 3000; i++) { tick(); TEST_ASSERT_TRUE(sm_get_context()->target_temperature <= 100.0f); }
+    }
 }
 
 /* COOLING ends when the heatsink reads under 50 C. A bead that reads nothing: say so after 5 s; nothing heats. */
@@ -164,9 +200,16 @@ extern bool mock_sm_fahrenheit;
 static void test_hot_glass_is_said(void)
 {
     ready();
+    SAYS("READY - HOT GLASS"); /* any start of the program: what came before is unknown */
+    ticks(GLASS_HOLD_MS / 10u);
     SAYS("READY");
     start_and_reach();
+    mock_sm_set_heatsink_temperature(60.0f);
     press(BUTTON_STOP);
+    ticks(100);
+    SAYS("COOLING - HOT GLASS");
+    TEST_ASSERT_FLOAT_WITHIN(1.0f, s_pan.t_read, mock_sm_shown_c); /* not the heatsink's 60 */
+    mock_sm_set_heatsink_temperature(45.0f);
     ticks(500);
     SAYS("READY - HOT GLASS");
     state_machine_init();
@@ -232,6 +275,7 @@ static void hold_back(int n) { mock_sm_press_button(BUTTON_BACK); ticks(n); mock
 static void test_lock_against_children(void)
 {
     ready();
+    ticks(GLASS_HOLD_MS / 10u);
     hold_back(2000);
     hold_back(6000);
     ticks(600);
@@ -267,7 +311,7 @@ static void test_lock_against_children(void)
     hold_back(330); /* unlocked within the time that a START at the prompt counts */
     SAYS("UNLOCKED");
     for (int i = 0; i < 1000; i++) { tick(); TEST_ASSERT_FALSE(heats()); }
-    SAYS("READY");
+    SAYS("READY - HOT GLASS");
     press(BUTTON_START);
     ticks(100);
     TEST_ASSERT_TRUE(heats());
@@ -357,6 +401,7 @@ int main(void)
     RUN_TEST(test_target_reached_is_heard);
     RUN_TEST(test_probe_cook_shows_the_food);
     RUN_TEST(test_after_a_mains_dip);
+    RUN_TEST(test_no_press_brings_the_old_heat_back);
     RUN_TEST(test_cooling_without_a_reading);
     RUN_TEST(test_hot_glass_is_said);
     RUN_TEST(test_fahrenheit_is_kept);

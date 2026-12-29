@@ -86,6 +86,7 @@ const char *ui_panel_words(ui_panel_t *p, uint32_t now_ms)
     if (p->no_knob) return "PUT THE KNOB ON"; /* or START looks dead */
     for (unsigned k = 0; k < 4u; k++)
         if ((p->held & 1u << k) && (uint32_t)(now_ms - p->since_ms[k]) >= UI_HELD_MS) return LET_GO[k];
+    if (p->gate.wet) return "START IS WET: WIPE IT"; /* until it has been quiet for KNOB_WET_QUIET_MS */
     return NULL;
 }
 

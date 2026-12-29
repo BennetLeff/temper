@@ -535,7 +535,7 @@ static void start_and_reach(void)
 static void test_arming_press_does_not_open_the_menu(void)
 {
     ready();
-    TEST_ASSERT_EQUAL_STRING("READY", mock_sm_get_last_display_message());
+    TEST_ASSERT_EQUAL_STRING("READY - HOT GLASS", words());
 }
 static void test_menu_shows_and_goes(void)
 {
@@ -546,7 +546,7 @@ static void test_menu_shows_and_goes(void)
     knob(2);
     TEST_ASSERT_EQUAL_STRING("TIMER 2 MIN", mock_sm_get_last_display_message());
     ticks(600);
-    TEST_ASSERT_EQUAL_STRING("READY", mock_sm_get_last_display_message());
+    TEST_ASSERT_EQUAL_STRING("READY - HOT GLASS", words());
     TEST_ASSERT_EQUAL_FLOAT(90.0f, sm_get_context()->target_temperature);
 }
 static void test_knob_stops_at_the_bench_limit(void)
@@ -982,6 +982,33 @@ static void test_hot_oil_and_empty_pans(void)
     }
 }
 
+/* The probe falls out of 60 C food into 50 C air, and the target is turned down to 50 and up again: it is still down, and the food may not be
+ * cooked on the air's reading. Before 2026-12-29: 82 C (1 kg). */
+static void test_target_down_and_up_with_the_probe_out(void)
+{
+    float most = 0.0f;
+    for (int k = 0; k < 2; k++) {
+        ready();
+        s_pan.water_kg = 1.0f + (float)k;
+        s_pan.stage_w = 1800.0f;
+        s_pan.sprung_tau_s = 1.1f;
+        probe_on(60);
+        press(BUTTON_START);
+        for (int i = 0; i < 720000 && !sm_get_context()->probe.reached; i++) cook(1);
+        cook(30000);
+        for (int n = 0; n < 99000; n++) {
+            s_probe_c += (50.0f - s_probe_c) * 0.01f / 8.0f;
+            mock_sm_set_food_probe(true, s_probe_c);
+            if (n == 6000) sm_get_context()->target_temperature = 50.0f;
+            if (n == 9000) sm_get_context()->target_temperature = 60.0f;
+            tick();
+            most = fmaxf(most, s_pan.t_water);
+        }
+    }
+    printf("probe out, target 60, 50, 60: water at most %.1f C\n", (double)most);
+    TEST_ASSERT_TRUE(most < 63.0f);
+}
+
 /* Rim bead or sensor at the cap still ends the power, 10 K wide, and nothing above 250 C is ever allowed. */
 static void test_hot_limits(void)
 {
@@ -999,6 +1026,7 @@ int main(void)
     RUN_TEST(test_fault_names_the_plug);
     RUN_TEST(test_the_24v_is_named_late);
     RUN_TEST(test_warm_air_is_said);
+    RUN_TEST(test_target_down_and_up_with_the_probe_out);
     RUN_TEST(test_hot_limits);
     RUN_TEST(test_hot_oil_and_empty_pans);
     RUN_TEST(test_stop_beats_start);

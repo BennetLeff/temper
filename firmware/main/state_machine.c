@@ -42,7 +42,7 @@ static sm_context_t sm_ctx = {
     .current_state = STATE_INIT,
     .previous_state = STATE_INIT,
     .fault_code = FAULT_NONE,
-    .target_temperature = 100.0f,
+    .target_temperature = COOK_FIRST_TARGET_C,
     .intensity_level = 1,
     .message_pending = false,
     .last_update_time_ms = 0,
@@ -243,7 +243,7 @@ void state_machine_init(void) {
     sm_ctx.countdown_timer_ms = 0;
     
     /* Reset user inputs to defaults */
-    sm_ctx.target_temperature = 100.0f;
+    sm_ctx.target_temperature = COOK_FIRST_TARGET_C;
     sm_ctx.cooking_time_ms = 0;
     sm_ctx.cooking_timer_enabled = false;
     sm_ctx.intensity_level = 10;
