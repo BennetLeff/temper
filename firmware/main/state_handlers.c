@@ -397,10 +397,20 @@ static void cook_use_probe(bool on) {
     c->use_probe = on;
 }
 
+/* The memories as a program needs them (cook_menu.h), read in READY only: nothing reads or writes flash while it cooks. */
+static uint32_t s_slots[COOK_MEMORY_SLOTS];
+static unsigned s_slots_read;
+static void slots_read(unsigned most) {
+    for (; most > 0u && s_slots_read < COOK_MEMORY_SLOTS; most--, s_slots_read++) {
+        uint32_t w;
+        s_slots[s_slots_read] = cook_memory_store()->load(s_slots_read + 1u, &w) ? w : 0u;
+    }
+}
 /* A save by hand: the stage goes down for the write and arms again after it (power_arm.h). */
 static bool memory_save_resting(unsigned slot, uint32_t w) {
     const bool ok = power_stage_rest(true) && cook_memory_store()->save(slot, w);
     (void)power_stage_rest(false);
+    if (ok && slot >= 1u && slot <= COOK_MEMORY_SLOTS) s_slots[slot - 1u] = w;
     return ok;
 }
 static void prefs_save_resting(uint32_t w) {
@@ -518,6 +528,7 @@ static bool cook_controls(void) {
     const uint32_t prefs = c->menu.prefs;
     cook_settings_t s = was;
     cook_menu_memory(&c->menu, c->current_state == STATE_IDLE ? memory_by_hand() : NULL); /* a save writes flash */
+    cook_menu_steps(&c->menu, s_slots);
     const bool up = button_is_pressed(BUTTON_TEMP_UP), down = button_is_pressed(BUTTON_TEMP_DOWN);
     if (!cook_menu_step(&c->menu, &s, MIN_TEMP, c->keep_warm ? COOK_KEEP_WARM_C : COOK_MAX_TARGET_C, get_time_ms(),
                         button_is_pressed(BUTTON_BACK), up, down)) {
@@ -588,6 +599,94 @@ static void say_board(void) {
     state_handlers_notice(w);
 }
 
+/* A program: the timer's ending names a memory, and the cook goes on with it (cook_menu.h). Only in HEATING. */
+#define STEP_UP_NEAR_K  10.0f                /* the pan this near a hotter target has reached it, as PREHEAT has it */
+#define STEP_UP_MOST_MS COOK_MAX_PREHEAT_MS  /* the pan's, or the probe's that reads low, is then as hot as it gets: the timer starts */
+#define STEP_ASK_MS     1500u                /* longer than a press counts (KNOB_PRESS_MS): START answers what was on the screen */
+static bool s_step_wait;                     /* on the way to a step's target: its timer stands still */
+static bool s_step_up;
+static uint32_t s_step_ms;
+static bool s_step_ask;                      /* the screen has asked for START */
+static uint32_t s_step_ask_ms;
+static uint32_t s_steps_timed_ms;            /* the timers of the steps done, for the probe's own limit */
+
+static float step_at(void) { /* what cook_reading() shows */
+    float t = read_pan_temperature();
+    if (sm_get_context()->use_probe) (void)read_food_probe(&t);
+    return t;
+}
+static bool step_next(cook_settings_t *next) {
+    const sm_context_t *c = sm_get_context();
+    if (c->profile.active || c->keep_warm) return false;
+    const cook_settings_t s = cook_settings();
+    return cook_step_next(s_slots, &s, MIN_TEMP, COOK_MAX_TARGET_C, next);
+}
+
+static void step_take(const cook_settings_t *next) {
+    sm_context_t *c = sm_get_context();
+    const cook_settings_t was = cook_settings();
+    s_steps_timed_ms += c->timer_set_ms;
+    c->target_temperature = next->target_c;
+    c->timer_end = next->end;
+    c->intensity_level = next->speed;
+    cook_use_probe(next->by_probe);
+    state_machine_set_timer(next->timer_min > 0u, next->timer_min * 60000u);
+    s_step_wait = true;
+    s_step_up = cook_step_asks(&was, next) && !(step_at() > next->target_c); /* a pan that has sunk under a target no higher is not waited for */
+    s_step_ms = get_time_ms();
+    s_step_ask = false;
+    buzzer_beep(BEEP_STAGE_CHANGE_MS);
+}
+
+/* Is the step's target reached; and the person's answer when it asks. After STOP was looked at. */
+static void step_update(void) {
+    const sm_context_t *c = sm_get_context();
+    const uint32_t now = get_time_ms();
+    if (s_step_wait) {
+        const float at = step_at(), near_k = c->use_probe ? PROBE_REACHED_C : STEP_UP_NEAR_K;
+        const bool hot = !s_step_up || at >= c->target_temperature - near_k || (uint32_t)(now - s_step_ms) >= STEP_UP_MOST_MS;
+        if (hot && at <= c->target_temperature + ARRIVAL_NEAR_C) {
+            s_step_wait = false;
+            if (!s_step_up) buzzer_beep(BEEP_ARRIVED_MS); /* cooled down: the arrival's own beep is only for the way up */
+        }
+    }
+    cook_settings_t next;
+    if (s_step_wait || c->cooking_timer_enabled || s_notice || cook_menu_showing(&c->menu) || !step_next(&next)) s_step_ask = false; /* step_words() sets it */
+    if (!s_step_ask || (uint32_t)(now - s_step_ask_ms) < STEP_ASK_MS || !button_is_pressed(BUTTON_START)) return;
+    float probe_c;
+    if (next.by_probe && !read_food_probe(&probe_c)) {
+        const char *bad = food_probe_fault();
+        state_handlers_notice(bad ? bad : "PLUG IN THE PROBE");
+        return;
+    }
+    step_take(&next);
+}
+
+/* The first line of a program under way. False: no program. */
+static bool step_words(char *out, size_t n) {
+    const sm_context_t *c = sm_get_context();
+    const bool f = (c->menu.prefs & COOK_PREF_F) != 0u;
+    cook_settings_t next;
+    if (s_step_wait) cook_going_text(s_step_up, c->target_temperature, f, out, n);
+    else if (!step_next(&next)) return false;
+    else if (c->cooking_timer_enabled) cook_then_text(c->cooking_time_ms, next.target_c, f, out, n);
+    else {
+        const char *stuck = panel_words(); /* START held or wet: it would do nothing */
+        if (stuck != NULL) (void)snprintf(out, n, "%s", stuck);
+        else cook_ask_text(next.target_c, f, out, n);
+        if (!s_step_ask) s_step_ask_ms = get_time_ms();
+        s_step_ask = true;
+    }
+    return true;
+}
+
+/* Nothing in the program keeps the timer that runs now from ending the cook: it does not go round, nor wait. */
+static bool step_ends(void) {
+    unsigned gap;
+    const cook_settings_t s = cook_settings();
+    return !s_step_wait && (s.end < COOK_END_M1 || cook_chain(s_slots, &s, &gap) != COOK_CHAIN_ROUND);
+}
+
 /* The setting being changed, else base; without a base, how the cook is going. Written only when it changes. */
 static void cook_screen(const char *base) {
     sm_context_t *c = sm_get_context();
@@ -605,6 +704,7 @@ static void cook_screen(const char *base) {
     if (cook_menu_showing(&c->menu)) {
         const cook_settings_t s = cook_settings();
         cook_menu_text(&c->menu, &s, t, sizeof t);
+    } else if (base == NULL && step_words(t, sizeof t)) { /* a program */
     } else if (base == NULL && c->cooking_timer_enabled) {
         cook_time_text(c->cooking_time_ms, t, sizeof t);
     } else {
@@ -623,13 +723,15 @@ static void cook_begin(void) {
     c->keep_warm = false;
     probe_loop_init(&c->probe);
     arrival_init(&s_arrival);
+    s_step_wait = s_step_ask = false;
+    s_steps_timed_ms = 0u;
     alone_init(&s_alone, get_time_ms(), panel_touches());
     s_cut[0] = '\0';
 }
 
 bool state_handlers_timer_counts(void) {
     const sm_context_t *c = sm_get_context();
-    return c->current_state == STATE_HEATING && (!c->use_probe || c->probe.reached);
+    return c->current_state == STATE_HEATING && !s_step_wait && (!c->use_probe || c->probe.reached);
 }
 
 /* The pan loop's target. False when probe control ended the cook. */
@@ -650,7 +752,7 @@ static bool cook_pan_target(float pan_c, float *target) {
     if (!c->use_probe) return true;
     float probe_c = NAN;
     const bool ok = read_food_probe(&probe_c);
-    c->probe.timer_ms = c->timer_set_ms; /* it may be set while cooking */
+    c->probe.timer_ms = s_steps_timed_ms + c->timer_set_ms; /* it may be set while cooking */
     const probe_loop_status_t st = probe_loop_step(&c->probe, want, ok, probe_c, pan_c, MIN_TEMP, COOK_MAX_TARGET_C,
                                                    get_time_ms(), target);
     if (st == PROBE_LOOP_OK) return true;
@@ -668,7 +770,7 @@ static bool cook_pan_target(float pan_c, float *target) {
 /* No timer will end this cook, and nobody touched anything for 4 h: it only ends the heat. */
 static bool cook_left_alone(void) {
     const sm_context_t *c = sm_get_context();
-    if (!alone_step(&s_alone, get_time_ms(), panel_touches(), (c->cooking_timer_enabled && c->timer_end != COOK_END_REPEAT) || c->profile.active)) return false;
+    if (!alone_step(&s_alone, get_time_ms(), panel_touches(), ((c->cooking_timer_enabled && c->timer_end != COOK_END_REPEAT) || c->profile.active) && step_ends())) return false;
     power_set_level(0);
     watchdog_feed();
     chime_start(&s_chime, get_time_ms(), panel_touches());
@@ -680,6 +782,17 @@ static bool cook_left_alone(void) {
 static bool cook_timer_ended(void) {
     sm_context_t *c = sm_get_context();
     if (!c->cooking_timer_enabled || c->cooking_time_ms > 0u) return false;
+    cook_settings_t next;
+    if (step_next(&next)) {
+        const cook_settings_t was = cook_settings();
+        if (!cook_step_asks(&was, &next)) {
+            step_take(&next);
+            return false;
+        }
+        c->cooking_timer_enabled = false; /* the present target goes on, for 4 h at most (cook_left_alone); step_update() asks */
+        chime_start(&s_chime, get_time_ms(), panel_touches());
+        return false;
+    }
     chime_start(&s_chime, get_time_ms(), panel_touches());
     if (c->timer_end == COOK_END_REPEAT && c->timer_set_ms > 0u) {
         c->cooking_time_ms = c->timer_set_ms;
@@ -715,6 +828,7 @@ void state_idle_entry(void) {
     led_set_pattern(LED_STEADY_GREEN);
     display_show_message("READY");
     s_screen[0] = '\0';
+    s_slots_read = 0u;
     s_cut_touches = panel_touches();
     display_update_temperature(sm_get_context()->target_temperature); /* not what COOLING last showed */
     sm_get_context()->keep_warm = false; /* the knob sets the next cook's temperature again */
@@ -761,6 +875,7 @@ void state_idle_update(void) {
         watchdog_feed();
         return;
     }
+    slots_read(1u);
     /* Check for start button */
     if ((button_is_pressed(BUTTON_START) || s_start_asked) && sm_get_context()->target_temperature > 0) {
         s_start_asked = false;
@@ -774,6 +889,17 @@ void state_idle_update(void) {
         if (sm_get_context()->use_probe && !read_food_probe(&probe_c)) {
             const char *bad = food_probe_fault();
             display_show_message(bad ? bad : "PLUG IN THE PROBE");
+            watchdog_feed();
+            return;
+        }
+        slots_read(COOK_MEMORY_SLOTS);
+        const cook_settings_t first = cook_settings();
+        unsigned gap = 0u;
+        const cook_chain_t chain = cook_chain(s_slots, &first, &gap);
+        if (chain == COOK_CHAIN_GAP || chain == COOK_CHAIN_LONG) {
+            char why[24];
+            snprintf(why, sizeof why, chain == COOK_CHAIN_GAP ? "M%u IS EMPTY" : "OVER 72 H IN ALL", gap);
+            state_handlers_notice(why);
             watchdog_feed();
             return;
         }
@@ -1181,6 +1307,7 @@ void state_heating_update(void) {
         return;
     }
 
+    step_update();
     if (cook_timer_ended() || cook_left_alone()) return;
     cook_screen(NULL);
 

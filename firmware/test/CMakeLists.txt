@@ -987,6 +987,35 @@ target_link_libraries(test_comforts m)
 add_dependencies(test_comforts gen_config gen_fault_list gen_transition_table)
 add_test(NAME comforts_tests COMMAND test_comforts)
 
+# Programs: a chain of memories
+add_executable(test_steps ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES} ${PANEL_SOURCES}
+    ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
+    ../components/control/cook_menu.c ../components/control/cook_notes.c ../components/control/probe_loop.c
+    ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
+    ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
+    state_machine_stubs.c test_steps.c)
+target_compile_definitions(test_steps PRIVATE TEMPER_PAN_CONTROL_C1=1 CONFIG_TEMPER_BENCH_COOKER=1
+    CONFIG_TEMPER_BENCH_COIL_MAX_C=105)
+target_compile_options(test_steps PRIVATE -O2 -ffp-contract=off)
+target_include_directories(test_steps PRIVATE ${INCLUDE_DIRS} ${PANEL_INCLUDES})
+target_link_libraries(test_steps m)
+add_dependencies(test_steps gen_config gen_fault_list gen_transition_table)
+add_test(NAME steps_tests COMMAND test_steps)
+
+add_executable(test_steps_gate ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES} ${PANEL_SOURCES}
+    ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
+    ../components/control/cook_menu.c ../components/control/cook_notes.c ../components/control/probe_loop.c
+    ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
+    ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
+    state_machine_stubs.c test_steps_gate.c)
+target_compile_definitions(test_steps_gate PRIVATE TEMPER_PAN_CONTROL_C1=1 CONFIG_TEMPER_BENCH_COOKER=1
+    CONFIG_TEMPER_BENCH_COIL_MAX_C=105)
+target_compile_options(test_steps_gate PRIVATE -O2 -ffp-contract=off)
+target_include_directories(test_steps_gate PRIVATE ${INCLUDE_DIRS} ${PANEL_INCLUDES})
+target_link_libraries(test_steps_gate m)
+add_dependencies(test_steps_gate gen_config gen_fault_list gen_transition_table)
+add_test(NAME steps_gate_tests COMMAND test_steps_gate)
+
 # The loud sounder, in the cook image and in the inhibited one
 add_executable(test_sounder_cook ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES} ${PANEL_SOURCES}
     ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c

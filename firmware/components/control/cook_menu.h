@@ -8,8 +8,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* What happens when the timer ends (the Control Freak's four choices). */
-typedef enum { COOK_END_STOP = 0, COOK_END_KEEP_WARM, COOK_END_CONTINUE, COOK_END_REPEAT, COOK_END_COUNT } cook_end_t;
+/* What happens when the timer ends (the Control Freak's four choices), or go on with what a memory holds. */
+typedef enum { COOK_END_STOP = 0, COOK_END_KEEP_WARM, COOK_END_CONTINUE, COOK_END_REPEAT,
+               COOK_END_M1, COOK_END_M2, COOK_END_M3, COOK_END_M4, COOK_END_M5, COOK_END_COUNT } cook_end_t;
 typedef enum { COOK_FIELD_TEMP = 0, COOK_FIELD_TIMER, COOK_FIELD_END, COOK_FIELD_SPEED, COOK_FIELD_PROBE,
                COOK_FIELD_MEMORY, COOK_FIELD_UNIT, COOK_FIELD_COUNT } cook_field_t;
 
@@ -54,6 +55,7 @@ typedef struct {
     uint32_t press_ms;
     uint32_t prefs;                /* COOK_PREF_*, as in the memory */
     cook_settings_t found;         /* what the slot holds, when full */
+    const uint32_t *steps;         /* the slots' words, for THEN M1 to M5; NULL: not offered */
 } cook_menu_t;
 
 void cook_menu_init(cook_menu_t *m);
@@ -64,8 +66,22 @@ bool cook_menu_step(cook_menu_t *m, cook_settings_t *s, float min_c, float max_c
 void cook_menu_memory(cook_menu_t *m, const cook_memory_t *mem);
 uint32_t cook_memory_pack(const cook_settings_t *s);
 bool cook_memory_unpack(uint32_t word, cook_settings_t *s); /* false: not a set of settings */
+
+/* A program is a chain of memories: each step's ending names the next. The step after s, from the slots' words; false: none, or it is empty.
+ *
+ * Nobody may be there when a step ends. So a step that could make the pan hotter only asks: the present target stays, a beep, and START goes
+ * on. A step down goes by itself. A step without a time asks too, whichever way it goes: that is "wait for me". */
+void cook_menu_steps(cook_menu_t *m, const uint32_t *slots); /* COOK_MEMORY_SLOTS words, 0: empty; read again whenever they are shown */
+bool cook_step_next(const uint32_t *slots, const cook_settings_t *s, float min_c, float max_c, cook_settings_t *next);
+bool cook_step_asks(const cook_settings_t *now, const cook_settings_t *next); /* hotter, or between pan and probe */
+/* Where the chain goes. ROUND: it never ends by itself, like REPEAT. LONG: over COOK_TIMER_MAX_MIN in all, the most one timer can be set to. */
+typedef enum { COOK_CHAIN_ENDS = 0, COOK_CHAIN_ROUND, COOK_CHAIN_LONG, COOK_CHAIN_GAP } cook_chain_t;
+cook_chain_t cook_chain(const uint32_t *slots, const cook_settings_t *s, unsigned *gap); /* gap: the empty slot, 1 to 5 */
 bool cook_menu_showing(const cook_menu_t *m);
 void cook_menu_text(const cook_menu_t *m, const cook_settings_t *s, char *out, size_t n);
 int cook_shown(float c, bool fahrenheit); /* as the panel shows it */
 void cook_time_text(uint32_t ms, char *out, size_t n);
+void cook_then_text(uint32_t ms, float next_c, bool fahrenheit, char *out, size_t n);  /* 0:09:58 THEN 43 C */
+void cook_ask_text(float next_c, bool fahrenheit, char *out, size_t n);                /* PRESS START FOR 95 C */
+void cook_going_text(bool up, float target_c, bool fahrenheit, char *out, size_t n);   /* COOLING TO 43 C */
 #endif

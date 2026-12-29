@@ -15,8 +15,13 @@ bool cook_menu_showing(const cook_menu_t *m) { return m->showing; }
 
 /* Bits: 0-8 whole degrees, 9-21 minutes, 22-23 ending, 24-27 speed, 28 probe; 29-31 are 101. */
 #define MEMORY_TAG 5u
+/* With a next step: 0-21 as above, 22-28 ending x 8 + speed - 3, 29 probe, 30-31 are 11. A program from before reads such a slot as empty. */
+#define STEP_TAG 3u
 uint32_t cook_memory_pack(const cook_settings_t *s)
 {
+    if (s->end >= COOK_END_M1)
+        return (uint32_t)lroundf(s->target_c) | s->timer_min << 9 | ((uint32_t)s->end * 8u + s->speed - COOK_SPEED_MIN) << 22 |
+               (s->by_probe ? 1u << 29 : 0u) | STEP_TAG << 30;
     return (uint32_t)lroundf(s->target_c) | s->timer_min << 9 | (uint32_t)s->end << 22 | (uint32_t)s->speed << 24 |
            (s->by_probe ? 1u << 28 : 0u) | MEMORY_TAG << 29;
 }
@@ -25,7 +30,14 @@ bool cook_memory_unpack(uint32_t w, cook_settings_t *s)
 {
     *s = (cook_settings_t){.target_c = (float)(w & 511u), .timer_min = w >> 9 & 8191u, .end = (cook_end_t)(w >> 22 & 3u),
                            .speed = (uint8_t)(w >> 24 & 15u), .by_probe = (w >> 28 & 1u) != 0u};
-    return w >> 29 == MEMORY_TAG && s->target_c >= 1.0f && s->target_c <= 300.0f && s->timer_min <= COOK_TIMER_MAX_MIN &&
+    const bool step = w >> 30 == STEP_TAG;
+    if (step) {
+        s->end = (cook_end_t)(w >> 25 & 15u);
+        s->speed = (uint8_t)((w >> 22 & 7u) + COOK_SPEED_MIN);
+        s->by_probe = (w >> 29 & 1u) != 0u;
+        if (s->end < COOK_END_M1 || s->end >= COOK_END_COUNT) return false;
+    }
+    return (step || w >> 29 == MEMORY_TAG) && s->target_c >= 1.0f && s->target_c <= 300.0f && s->timer_min <= COOK_TIMER_MAX_MIN &&
            s->speed >= COOK_SPEED_MIN && s->speed <= COOK_SPEED_MAX;
 }
 
@@ -84,14 +96,14 @@ static uint32_t timer_next(uint32_t t, bool up)
     return t > d ? t - d : 0u;
 }
 
-static void change(cook_field_t field, cook_settings_t *s, float min_c, float max_c, bool up, int n)
+static void change(cook_field_t field, cook_settings_t *s, cook_end_t last, float min_c, float max_c, bool up, int n)
 {
     switch (field) {
     case COOK_FIELD_TIMER:
         while (n-- > 0) s->timer_min = timer_next(s->timer_min, up);
         break;
     case COOK_FIELD_END:
-        if (up && s->end < COOK_END_REPEAT) s->end = (cook_end_t)(s->end + 1);
+        if (up && s->end < last) s->end = (cook_end_t)(s->end + 1);
         if (!up && s->end > COOK_END_STOP) s->end = (cook_end_t)(s->end - 1);
         break;
     case COOK_FIELD_SPEED:
@@ -137,14 +149,57 @@ bool cook_menu_step(cook_menu_t *m, cook_settings_t *s, float min_c, float max_c
     m->stepped = true;
     m->step_ms = now_ms;
     const cook_settings_t was = *s;
-    change(m->field, s, min_c, max_c, up, fast ? 5 : 1);
+    change(m->field, s, m->steps != NULL ? COOK_END_M5 : COOK_END_REPEAT, min_c, max_c, up, fast ? 5 : 1);
     return was.target_c != s->target_c || was.timer_min != s->timer_min || was.end != s->end || was.speed != s->speed ||
            was.by_probe != s->by_probe;
 }
 
+void cook_menu_steps(cook_menu_t *m, const uint32_t *slots) { m->steps = slots; }
+
+bool cook_step_next(const uint32_t *slots, const cook_settings_t *s, float min_c, float max_c, cook_settings_t *next)
+{
+    if (slots == NULL || s->end < COOK_END_M1 || s->end >= COOK_END_COUNT || !cook_memory_unpack(slots[s->end - COOK_END_M1], next)) return false;
+    next->target_c = fminf(fmaxf(next->target_c, min_c), max_c);
+    return true;
+}
+
+bool cook_step_asks(const cook_settings_t *now, const cook_settings_t *next)
+{
+    return !(next->target_c <= now->target_c) || next->by_probe != now->by_probe;
+}
+
+cook_chain_t cook_chain(const uint32_t *slots, const cook_settings_t *s, unsigned *gap)
+{
+    cook_settings_t at = *s;
+    uint32_t min = 0u;
+    for (unsigned n = 0; n <= COOK_MEMORY_SLOTS; n++) {
+        min += at.timer_min;
+        if (at.end < COOK_END_M1) return at.end == COOK_END_REPEAT ? COOK_CHAIN_ROUND : min > COOK_TIMER_MAX_MIN ? COOK_CHAIN_LONG : COOK_CHAIN_ENDS;
+        *gap = (unsigned)(at.end - COOK_END_M1) + 1u;
+        cook_settings_t next;
+        if (!cook_step_next(slots, &at, 0.0f, 1000.0f, &next)) return COOK_CHAIN_GAP;
+        at = next;
+    }
+    return COOK_CHAIN_ROUND; /* six steps and still going: a slot came twice */
+}
+
+/* THEN M2: 43C 6:00 */
+static void step_text(const uint32_t *slots, const cook_settings_t *s, bool f, char *out, size_t n)
+{
+    cook_settings_t next;
+    const unsigned slot = (unsigned)(s->end - COOK_END_M1) + 1u;
+    char t[12] = "";
+    if (!cook_step_next(slots, s, 0.0f, 1000.0f, &next)) {
+        (void)snprintf(out, n, "THEN M%u: EMPTY", slot);
+        return;
+    }
+    if (next.timer_min > 0u) (void)snprintf(t, sizeof t, " %u:%02u", (unsigned)(next.timer_min / 60u) % 100u, (unsigned)(next.timer_min % 60u));
+    (void)snprintf(out, n, "THEN M%u: %d%c%s%s", slot, cook_shown(next.target_c, f), f ? 'F' : 'C', t, next.by_probe ? " P" : "");
+}
+
 void cook_menu_text(const cook_menu_t *m, const cook_settings_t *s, char *out, size_t n)
 {
-    static const char *const end[COOK_END_COUNT] = {"THEN STOP", "THEN KEEP WARM", "THEN CONTINUE", "THEN REPEAT"};
+    static const char *const end[COOK_END_M1] = {"THEN STOP", "THEN KEEP WARM", "THEN CONTINUE", "THEN REPEAT"};
     const bool f = (m->prefs & COOK_PREF_F) != 0u;
     if (n == 0u) return;
     switch (m->field) {
@@ -159,8 +214,10 @@ void cook_menu_text(const cook_menu_t *m, const cook_settings_t *s, char *out, s
             char t[12] = "";
             if (m->found.timer_min > 0u) (void)snprintf(t, sizeof t, " %u:%02u", (unsigned)(m->found.timer_min / 60u) % 100u,
                                                         (unsigned)(m->found.timer_min % 60u));
-            (void)snprintf(out, n, "M%u %d%c%s%s", (unsigned)m->slot, cook_shown(m->found.target_c, f), f ? 'F' : 'C', t,
-                           m->found.by_probe ? " PROBE" : "");
+            const int at = snprintf(out, n, "M%u %d%c%s%s", (unsigned)m->slot, cook_shown(m->found.target_c, f), f ? 'F' : 'C', t,
+                                    !m->found.by_probe ? "" : m->found.end >= COOK_END_M1 ? " P" : " PROBE");
+            if (m->found.end >= COOK_END_M1 && at > 0 && (size_t)at < n)
+                (void)snprintf(out + at, n - (size_t)at, ">M%u", (unsigned)(m->found.end - COOK_END_M1 + 1));
         }
         break;
     case COOK_FIELD_TIMER:
@@ -169,7 +226,8 @@ void cook_menu_text(const cook_menu_t *m, const cook_settings_t *s, char *out, s
         else (void)snprintf(out, n, "TIMER %u H %u MIN", (unsigned)(s->timer_min / 60u), (unsigned)(s->timer_min % 60u));
         break;
     case COOK_FIELD_END:
-        (void)snprintf(out, n, "%s", end[s->end < COOK_END_COUNT ? s->end : COOK_END_STOP]);
+        if (s->end >= COOK_END_M1) step_text(m->steps, s, f, out, n);
+        else (void)snprintf(out, n, "%s", end[s->end]);
         break;
     case COOK_FIELD_SPEED:
         (void)snprintf(out, n, "SPEED %u OF 10", (unsigned)s->speed);
@@ -185,8 +243,28 @@ void cook_menu_text(const cook_menu_t *m, const cook_settings_t *s, char *out, s
 
 int cook_shown(float c, bool f) { return (int)lroundf(f ? c * 1.8f + 32.0f : c); }
 
-void cook_time_text(uint32_t ms, char *out, size_t n)
+static void hms(uint32_t ms, unsigned t[3])
 {
     const uint32_t sec = ms / 1000u + (ms % 1000u != 0u);
-    if (n) (void)snprintf(out, n, "%u:%02u:%02u LEFT", (unsigned)(sec / 3600u), (unsigned)(sec / 60u % 60u), (unsigned)(sec % 60u));
+    t[0] = (unsigned)(sec / 3600u);
+    t[1] = (unsigned)(sec / 60u % 60u);
+    t[2] = (unsigned)(sec % 60u);
+}
+void cook_time_text(uint32_t ms, char *out, size_t n)
+{
+    unsigned t[3];
+    hms(ms, t);
+    if (n) (void)snprintf(out, n, "%u:%02u:%02u LEFT", t[0], t[1], t[2]);
+}
+
+void cook_then_text(uint32_t ms, float c, bool f, char *out, size_t n)
+{
+    unsigned t[3];
+    hms(ms, t);
+    (void)snprintf(out, n, "%u:%02u:%02u THEN %d %c", t[0], t[1], t[2], cook_shown(c, f), f ? 'F' : 'C');
+}
+void cook_ask_text(float c, bool f, char *out, size_t n) { (void)snprintf(out, n, "PRESS START FOR %d %c", cook_shown(c, f), f ? 'F' : 'C'); }
+void cook_going_text(bool up, float c, bool f, char *out, size_t n)
+{
+    (void)snprintf(out, n, "%s TO %d %c", up ? "HEATING" : "COOLING", cook_shown(c, f), f ? 'F' : 'C');
 }
