@@ -435,7 +435,10 @@ static void status_dump(void)
     bool sink_low = false, coil_low = false;
     float sink_c = read_heatsink_temperature_status(&sink_low);
     float coil_c = read_coil_temperature_status(&coil_low);
-    ESP_LOGI(TAG, "food probe J9: %s %.2f C | sink %s %.1f C, coil %s %.1f C, rim %s %.1f C, bay %s %.1f C | fascia TMP122 "
+    float probe_c = NAN;
+    rtd_food_state_t probe = platform_ui_food_state(&probe_c);
+    ESP_LOGI(TAG, "food probe (panel): %s %.2f C", food_name(probe), (double)probe_c);
+    ESP_LOGI(TAG, "controller J9 (kept free): %s %.2f C | sink %s %.1f C, coil %s %.1f C, rim %s %.1f C, bay %s %.1f C | fascia TMP122 "
                   "%s %.2f C",
              food_name(food), (double)food_c,
              sink_low ? "cold/open" : (isfinite(sink_c) ? "ok" : "invalid"), (double)sink_c,
@@ -633,6 +636,11 @@ bool diag_console_line(const char *line, bool overflow)
         platform_ui_diag_screen(DIAG_UI_TEST_MS);
         ESP_LOGI(TAG, "ui test: %u ms beep, test screen for %lu s%s", (unsigned)DIAG_UI_TEST_BEEP_MS,
                  (unsigned long)(DIAG_UI_TEST_MS / 1000u), platform_ui_present() ? "" : " (UI board ABSENT)");
+        break;
+    case DIAG_CMD_FOOD_ICE:
+    case DIAG_CMD_FOOD_CLEAR:
+        if ((g = gate_now(&run_en_low, &st)) != DIAG_GATE_OK) refused("food", g);
+        else platform_ui_food_ice(k == DIAG_CMD_FOOD_ICE); /* the UI task answers */
         break;
     case DIAG_CMD_BLOWER: set_override(&s_blower, &c, "blower"); break;
     case DIAG_CMD_FACEFAN:

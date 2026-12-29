@@ -1,6 +1,6 @@
 # Panel R2: what the program must know
 
-The panel's food probe has its own converter, U11: a MAX31865, the same chip and the same parts round it as the controller's U50. `rtd_food.c` and `rtd_food_service.c` work as they are. Only the way to the chip is new. The program does not have this yet; `pins.py --ui` prints a note until it does.
+The panel's food probe has its own converter, U11: a MAX31865, the same chip and the same parts round it as the controller's U50. `rtd_food.c` and `rtd_food_service.c` work as they are. Only the way to the chip is new. **The program has it since the R2 integration** (`ui_esp32.c`, `ui_qual.c`, `rtd_food.c`, `probe_loop.c`): run on the host against a model of U11, compiled for the controller, never run on a board. `diag food ice` stores the ice-water reading, `diag food clear` forgets it. A probe programme ends 4 hours after START plus the timer's time; that figure is the program's own.
 
 ## 1. Expander U1 (`main/platform/ui_board_map.h`)
 

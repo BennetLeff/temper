@@ -58,6 +58,8 @@ static void test_parse_valid(void)
     expect("diag i2c scan", DIAG_CMD_I2C_SCAN);
     expect("diag ui", DIAG_CMD_UI);
     expect("diag ui test", DIAG_CMD_UI_TEST);
+    expect("diag food ice", DIAG_CMD_FOOD_ICE);
+    expect("diag food clear", DIAG_CMD_FOOD_CLEAR);
     expect_pct("diag blower 0", DIAG_CMD_BLOWER, false, 0);
     expect_pct("diag blower 1", DIAG_CMD_BLOWER, false, 1);
     expect_pct("diag blower 55", DIAG_CMD_BLOWER, false, 55);
@@ -104,6 +106,8 @@ static void test_parse_bounds(void)
 static void test_parse_junk(void)
 {
     expect("diag blower", DIAG_CMD_INVALID);
+    expect("diag food", DIAG_CMD_INVALID);
+    expect("diag food 5", DIAG_CMD_INVALID);
     expect("diag facefan", DIAG_CMD_INVALID);
     expect("diag blower 50 60", DIAG_CMD_INVALID);
     expect("diag blower 50%", DIAG_CMD_INVALID);
@@ -178,6 +182,8 @@ static void test_gated_set(void)
     (void)diag_cmd_parse("diag i2c scan", &c);  assert(diag_cmd_gated(&c));
     (void)diag_cmd_parse("diag ui test", &c);   assert(diag_cmd_gated(&c));
     (void)diag_cmd_parse("diag blower 0", &c);  assert(diag_cmd_gated(&c));
+    (void)diag_cmd_parse("diag food ice", &c);  assert(diag_cmd_gated(&c)); /* it writes the flash */
+    (void)diag_cmd_parse("diag food clear", &c); assert(diag_cmd_gated(&c));
     (void)diag_cmd_parse("diag blower 100", &c); assert(diag_cmd_gated(&c));
     (void)diag_cmd_parse("diag facefan 0", &c); assert(diag_cmd_gated(&c));
     (void)diag_cmd_parse("diag facefan 37", &c); assert(diag_cmd_gated(&c));

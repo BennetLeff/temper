@@ -347,7 +347,8 @@ void state_init_update(void) {
  * Cooking settings: timer, what follows it, heating speed, probe control
  * ============================================================================ */
 extern const cook_memory_t *cook_memory_store(void); /* cook_memory_nvs.c */
-extern bool read_food_probe(float *t_c); /* food_rtd_esp32.c: true only with a fresh, good reading */
+extern bool read_food_probe(float *t_c); /* ui_esp32.c (panel, U11): true only with a fresh, good reading */
+extern const char *food_probe_fault(void); /* a wrong or broken probe, in words; NULL: none, or simply not plugged in */
 static char s_screen[32]; /* the first line as cook_screen() last wrote it; empty after another message */
 
 static void cook_use_probe(bool on) {
@@ -491,13 +492,18 @@ static bool cook_pan_target(float pan_c, float *target) {
     if (!c->use_probe) return true;
     float probe_c = NAN;
     const bool ok = read_food_probe(&probe_c);
+    c->probe.timer_ms = c->timer_set_ms; /* it may be set while cooking */
     const probe_loop_status_t st = probe_loop_step(&c->probe, want, ok, probe_c, pan_c, MIN_TEMP, COOK_MAX_TARGET_C,
                                                    get_time_ms(), target);
     if (st == PROBE_LOOP_OK) return true;
     power_set_level(0);
     buzzer_beep(BEEP_PAN_REMOVED_MS);
     watchdog_feed();
-    show_message_then_transition(st == PROBE_LOOP_LOST ? "PROBE UNPLUGGED" : "IS THE PROBE IN?", STATE_COOLDOWN);
+    const char *bad = food_probe_fault();
+    show_message_then_transition(st == PROBE_LOOP_LOST       ? (bad ? bad : "PROBE UNPLUGGED")
+                                 : st == PROBE_LOOP_TOO_HOT  ? "PROBE TOO HOT"
+                                 : st == PROBE_LOOP_TIME_OUT ? "PROBE COOK: 4 H OVER"
+                                                             : "IS THE PROBE IN?", STATE_COOLDOWN);
     return false;
 }
 
@@ -572,7 +578,8 @@ void state_idle_update(void) {
         }
         float probe_c;
         if (sm_get_context()->use_probe && !read_food_probe(&probe_c)) {
-            display_show_message("PLUG IN THE PROBE");
+            const char *bad = food_probe_fault();
+            display_show_message(bad ? bad : "PLUG IN THE PROBE");
             watchdog_feed();
             return;
         }

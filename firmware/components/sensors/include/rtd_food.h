@@ -18,6 +18,7 @@
 #ifndef RTD_FOOD_H
 #define RTD_FOOD_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -28,6 +29,7 @@ typedef struct {
     float r_ref_ohm;     /* 4300, R130 RT0805BRD074K3L */
     float r0_ohm;        /* 1000, Pt1000 */
     float r_pullup_ohm;  /* 1e6, R_bias_p (sense+ to BIAS) */
+    float lead_ohm;      /* the probe's cable, subtracted; 0 with four wires up to the sensor */
     float ice_offset_k;  /* measured reading at 0 C, subtracted; 0 until calibrated */
 } rtd_food_params_t;
 
@@ -53,6 +55,13 @@ void rtd_food_default_params(rtd_food_params_t *p);
 float rtd_food_ratio_to_ohm(const rtd_food_params_t *p, double ratio);
 float rtd_food_ohm_to_c(const rtd_food_params_t *p, float r_ohm);
 rtd_food_state_t rtd_food_classify(uint16_t code, uint8_t fault_status);
+/* The converter on panel R2 (U11): the same parts, and a probe on two wires: 1 m of 0.22 mm2, there and back. */
+#define RTD_FOOD_PANEL_LEAD_OHM 0.16f
+#define RTD_FOOD_ICE_MAX_K      3.0f /* a larger error in ice water is not the board's: no offset */
+/* For the 21-character panel: words for a probe that is wrong or broken, NULL for any other state. */
+const char *rtd_food_fault_word(rtd_food_state_t s);
+/* reading_c: a good reading with the probe in stirred ice water, converted with *p. The new offset, or false. */
+bool rtd_food_ice_offset(const rtd_food_params_t *p, float reading_c, float *offset_k);
 /* Classify, and convert only an OK reading (*t_c = NAN otherwise). */
 rtd_food_state_t rtd_food_read(const rtd_food_params_t *p, uint16_t code, uint8_t fault_status, float *t_c);
 

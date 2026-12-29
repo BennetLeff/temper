@@ -63,6 +63,8 @@ typedef enum {
     DIAG_CMD_I2C_SCAN,
     DIAG_CMD_UI,
     DIAG_CMD_UI_TEST,
+    DIAG_CMD_FOOD_ICE,   /* the food probe stands in stirred ice water: store its error */
+    DIAG_CMD_FOOD_CLEAR,
     DIAG_CMD_BLOWER,
     DIAG_CMD_FACEFAN,
 } diag_cmd_kind_t;

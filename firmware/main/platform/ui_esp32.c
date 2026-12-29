@@ -1,6 +1,6 @@
 /*
  * UI board Rev 2 on J7 / SPI3 (zapote/controller DECISIONS C3, C26; zapote/ui-board DECISIONS U19-U25):
- * SSD1322 OLED, MCP23S08 expander (buttons, buzzer, the TMAG5170 and TMP122 select requests), the
+ * SSD1322 OLED, MCP23S08 expander (buttons, buzzer, the TMAG5170, TMP122 and food converter select requests), the
  * TMAG5170 magnetic knob on the sensor tab and the TMP122 fascia temperature sensor. ESP-IDF only; the
  * logic is host-tested in components/platform/ui_qual.c, components/sensors/{tmag5170,knob,tmp122}.c;
  * host doubles of this file's API: firmware/test/state_machine_stubs.c.
@@ -21,6 +21,7 @@
  * released and test_display_communication() fails; nothing here can cause heating.
  */
 #if defined(ESP_PLATFORM)
+#include <math.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -45,19 +46,23 @@
 #include "tmag5170.h"
 #include "knob.h"
 #include "tmp122.h"
+#include "max31865.h"
+#include "rtd_food_service.h"
+#include "nvs.h"
 #include "diag_cmd.h"
 
 /* U21 item 2: CS_EXP# held >= 600 ns after the last clock; U22: sensor frames <= 2.5 MHz. */
 _Static_assert(UI_EXP_CS_POSTTRANS_CYCLES >= 3, "U21: cs_ena_posttrans >= 3 bit cycles");
 _Static_assert((long long)UI_EXP_CS_POSTTRANS_CYCLES * 1000000000LL >= 600LL * UI_EXP_SPI_CLOCK_HZ,
                "U21: CS_EXP# must stay low >= 600 ns after the last clock");
+_Static_assert(UI_FOOD_SPI_CLOCK_HZ <= 500000 && UI_FOOD_SPI_MODE == 1, "panel R2: U11 in mode 1, at 500 kHz at most");
 _Static_assert(UI_QUAL_SPI_CLOCK_HZ <= 2500000, "U22: TMAG5170 frames at <= 2.5 MHz");
 
 extern uint32_t get_time_ms(void); /* platform_esp32.c */
 
 static const char *TAG = "ui";
 
-static spi_device_handle_t s_oled, s_exp, s_qual; /* s_qual: no hardware CS, qualified frames only */
+static spi_device_handle_t s_oled, s_exp, s_qual, s_food_dev; /* s_qual, s_food_dev: no hardware CS, qualified frames only */
 static SemaphoreHandle_t s_bus;                      /* the UI bus lock: every SPI3 transfer */
 static StaticSemaphore_t s_bus_buf;
 static portMUX_TYPE s_mux = portMUX_INITIALIZER_UNLOCKED;
@@ -77,11 +82,15 @@ static struct {
     bool present;
     knob_state_t knob;   /* magnetic knob (U25) */
     bool knob_pushed;
+    rtd_food_state_t food;   /* food probe (U11): last state, and its reading while that is OK */
+    float food_c;
+    uint32_t food_ms;
+    enum { FOOD_ICE_NONE = 0, FOOD_ICE_SET, FOOD_ICE_CLEAR } food_ice; /* asked for by the console */
     tmp122_svc_t fascia; /* TMP122 (U10): latest reading, fail-closed */
     platform_ui_diag_t diag;  /* bench console copy (fields the UI task owns), refreshed every pass */
     uint32_t diag_screen_until; /* bench test screen up while now < this (0 = off) */
     bool diag_screen_on;
-} s_ui = {.inputs = 0xFFu, .enabled = 0xFFu, .knob = KNOB_ABSENT};
+} s_ui = {.inputs = 0xFFu, .enabled = 0xFFu, .knob = KNOB_ABSENT, .food = RTD_FOOD_NO_READING};
 
 /* UI task only. */
 static uint8_t s_fb[PLATFORM_OLED_FB_BYTES];
@@ -92,8 +101,8 @@ static knob_t s_knob;
 static ui_exp_watch_t s_watch;
 static platform_ui_link_t s_link;    /* UI-lost tracker, under s_mux (UI task polls, control task takes the STOP) */
 static knob_gate_t s_gate;           /* knob heating interlock (knob.h), under s_mux: same split as s_link */
+static rtd_food_service_t s_food;    /* its own holds, one a pass at most: a failed U11 is "no reading", never a lost panel */
 static uint32_t s_exp_resets;        /* UI task: MCP23S08 reset verdicts, for the bench console */
-#define UI_BUTTONS_MASK (UI_BIT_BTN_START | UI_BIT_BTN_STOP | UI_BIT_BTN_BACK)
 
 /* ---------------------------------------------------------------- UI bus lock */
 static bool bus_lock(void *ctx)
@@ -166,7 +175,7 @@ static bool exp_read(uint8_t reg, uint8_t *v)
     return ok;
 }
 
-/* U21 item 1 (ui_qual.c): OLAT (GP3, GP7 high, buzzer off) before IODIR, then read-back. An absent
+/* U21 item 1 (ui_qual.c): OLAT (GP3, GP5, GP7 high, buzzer off) before IODIR, then read-back. An absent
  * board reads 0xFF on every register (MISO pull-up), which never matches UI_EXP_IODIR. */
 static bool exp_configure(void)
 {
@@ -200,6 +209,77 @@ static bool tmp122_read(uint16_t *word)
     return true;
 }
 
+/* ---------------------------------------------------------------- food probe (U11, panel R2) */
+static bool food_select(void *ctx, bool selected)
+{
+    (void)ctx;
+    return ui_qual_food_select(&s_qops, selected, s_buzz_last);
+}
+
+static bool food_xfer(void *ctx, const uint8_t *tx, uint8_t *rx, size_t n)
+{
+    (void)ctx;
+    if (!s_food_dev || n == 0u || n > 4u) return false;
+    spi_transaction_t t = {.flags = SPI_TRANS_USE_TXDATA | SPI_TRANS_USE_RXDATA, .length = 8u * n};
+    memcpy(t.tx_data, tx, n);
+    if (spi_device_polling_transmit(s_food_dev, &t) != ESP_OK) return false;
+    memcpy(rx, t.rx_data, n);
+    return true;
+}
+
+/* The ice point: NVS "food_probe" / "ice_mk", thousandths of a kelvin, for this board and this probe. */
+static bool food_ice_nvs(int32_t *mk, bool write)
+{
+    nvs_handle_t h;
+    if (nvs_open("food_probe", write ? NVS_READWRITE : NVS_READONLY, &h) != ESP_OK) return false;
+    esp_err_t e = write ? nvs_set_i32(h, "ice_mk", *mk) : nvs_get_i32(h, "ice_mk", mk);
+    if (write && e == ESP_OK) e = nvs_commit(h);
+    nvs_close(h);
+    return e == ESP_OK;
+}
+
+/* A new start for the service: at boot and whenever the panel was found again (it clears RTD_FOOD_LINK_STUCK too). */
+static void food_start(void)
+{
+    static const rtd_food_link_t link = {.bus_lock = bus_lock, .bus_unlock = bus_unlock, .select = food_select, .xfer = food_xfer};
+    rtd_food_params_t p;
+    rtd_food_default_params(&p);
+    p.lead_ohm = RTD_FOOD_PANEL_LEAD_OHM;
+    int32_t mk = 0;
+    if (food_ice_nvs(&mk, false) && mk >= -1000 * (int32_t)RTD_FOOD_ICE_MAX_K && mk <= 1000 * (int32_t)RTD_FOOD_ICE_MAX_K)
+        p.ice_offset_k = (float)mk / 1000.0f;
+    rtd_food_service_init(&s_food, &link, &p);
+}
+
+/* Every pass with a panel: one hold at most (two expander writes and up to four bytes, 0.1 ms). */
+static void food_pass(bool present, uint32_t now)
+{
+    float t_c = NAN;
+    rtd_food_state_t st = RTD_FOOD_NO_READING;
+    if (present) {
+        rtd_food_service_tick(&s_food, (uint64_t)esp_timer_get_time());
+        st = rtd_food_service_state(&s_food, &t_c);
+    }
+    portENTER_CRITICAL(&s_mux);
+    bool changed = st != s_ui.food;
+    int ice = s_ui.food_ice;
+    s_ui.food_ice = FOOD_ICE_NONE;
+    s_ui.food = st;
+    s_ui.food_c = t_c;
+    s_ui.food_ms = now;
+    portEXIT_CRITICAL(&s_mux);
+    if (changed) ESP_LOGI(TAG, "food probe (U11): state %d", (int)st);
+    if (ice == FOOD_ICE_NONE) return;
+    float k = 0.0f;
+    if (ice == FOOD_ICE_SET && !(st == RTD_FOOD_OK && rtd_food_ice_offset(&s_food.params, t_c, &k))) {
+        ESP_LOGW(TAG, "food probe: no offset stored: it must read within %.0f K of 0 C in stirred ice water, and reads %.2f C", (double)RTD_FOOD_ICE_MAX_K,
+                 (double)t_c);
+        return;
+    }
+    int32_t mk = (int32_t)lroundf(k * 1000.0f);
+    if (food_ice_nvs(&mk, true)) s_food.params.ice_offset_k = k;
+    ESP_LOGI(TAG, "food probe: ice offset now %.3f K%s", (double)s_food.params.ice_offset_k, s_food.params.ice_offset_k == k ? "" : " (NOT stored)");
+}
 
 /* ---------------------------------------------------------------- SSD1322 */
 static bool oled_tx(bool data, const uint8_t *p, size_t n)
@@ -272,6 +352,7 @@ static void ui_reacquired(uint32_t now, bool *oled_pending, uint32_t *oled_ready
 {
     platform_debounce_init(&s_deb);
     memset(&s_watch, 0, sizeof s_watch);
+    food_start();
     tmag5170_invalidate(&s_tmag); /* U21 item 8: configure the sensor again */
     portENTER_CRITICAL(&s_mux);
     platform_ui_link_reacquired(&s_link, now); /* keeps a latched STOP until it is taken */
@@ -338,8 +419,8 @@ static void ui_io_task(void *arg)
             bool gpio_ok = exp_read(MCP23S08_GPIO, &raw);
             bool iodir_ok = exp_read(MCP23S08_IODIR, &iodir);
             bool ok = gpio_ok && iodir_ok && iodir == UI_EXP_IODIR;
-            /* U21 item 8: IODIR back at a value other than 0x37 on two polls in a row = the expander
-             * reset. Both selects float high through their pull-ups; restore the configuration now and
+            /* U21 item 8: IODIR back at a value other than UI_EXP_IODIR on two polls in a row = the expander
+             * reset. All three selects float high through their pull-ups; restore the configuration now and
              * count the outage as a UI loss (U14 item 2: a press in it was not seen). */
             diag_raw = raw;
             diag_raw_ok = gpio_ok;
@@ -422,10 +503,12 @@ static void ui_io_task(void *arg)
             portEXIT_CRITICAL(&s_mux);
         }
 
+        food_pass(present, now);
+
         /* Heating interlock: one sample per knob update, and "not seated" on every pass without a board
          * (a missing knob poll is caught by the gate's own 100 ms). */
         bool seated = present && s_knob.state == KNOB_PRESENT;
-        bool released = (stable & UI_BUTTONS_MASK) == UI_BUTTONS_MASK && !s_knob.pushed;
+        bool released = ui_controls_released(stable, s_knob.pushed);
 
         portENTER_CRITICAL(&s_mux);
         bool was_seated = s_gate.seated;
@@ -550,6 +633,9 @@ bool platform_ui_init(void)
     if (spi_bus_add_device(SPI3_HOST, &oled, &s_oled) != ESP_OK) s_oled = NULL;
     if (spi_bus_add_device(SPI3_HOST, &exp, &s_exp) != ESP_OK) s_exp = NULL;
     if (spi_bus_add_device(SPI3_HOST, &qual, &s_qual) != ESP_OK) s_qual = NULL;
+    spi_device_interface_config_t food = {.mode = UI_FOOD_SPI_MODE, .clock_speed_hz = UI_FOOD_SPI_CLOCK_HZ, .spics_io_num = -1, .queue_size = 1};
+    if (spi_bus_add_device(SPI3_HOST, &food, &s_food_dev) != ESP_OK) s_food_dev = NULL; /* no food probe; the panel works without */
+    food_start();
     if (!s_bus || !s_oled || !s_exp || !s_qual) {
         ESP_LOGE(TAG, "UI SPI3 devices not added (bus missing?): no UI");
         return false;
@@ -576,7 +662,7 @@ bool platform_ui_init(void)
     s_ui.dirty = true;
     portEXIT_CRITICAL(&s_mux);
 
-    if (xTaskCreatePinnedToCore(ui_io_task, "ui_io", 4096, NULL, 2, NULL, 0) != pdPASS) {
+    if (xTaskCreatePinnedToCore(ui_io_task, "ui_io", 5120, NULL, 2, NULL, 0) != pdPASS) {
         ESP_LOGE(TAG, "UI I/O task not created");
         portENTER_CRITICAL(&s_mux);
         s_ui.present = false;
@@ -600,6 +686,39 @@ bool platform_ui_fascia_temperature(float *temp_c)
     bool ok = tmp122_svc_get(&s_ui.fascia, get_time_ms(), temp_c);
     portEXIT_CRITICAL(&s_mux);
     return ok;
+}
+
+/* Any task: true only with a good reading under 1 s old. The pan loop, its limits and the timer stay in charge (probe_loop.h). */
+bool read_food_probe(float *t_c)
+{
+    uint32_t now = get_time_ms();
+    portENTER_CRITICAL(&s_mux);
+    bool ok = s_ui.food == RTD_FOOD_OK && (int32_t)(now - s_ui.food_ms) < 1000;
+    *t_c = ok ? s_ui.food_c : NAN;
+    portEXIT_CRITICAL(&s_mux);
+    return ok;
+}
+
+rtd_food_state_t platform_ui_food_state(float *t_c)
+{
+    portENTER_CRITICAL(&s_mux);
+    rtd_food_state_t st = s_ui.food;
+    *t_c = s_ui.food_c;
+    portEXIT_CRITICAL(&s_mux);
+    return st;
+}
+
+const char *food_probe_fault(void)
+{
+    float t;
+    return rtd_food_fault_word(platform_ui_food_state(&t));
+}
+
+void platform_ui_food_ice(bool set)
+{
+    portENTER_CRITICAL(&s_mux);
+    s_ui.food_ice = set ? FOOD_ICE_SET : FOOD_ICE_CLEAR;
+    portEXIT_CRITICAL(&s_mux);
 }
 
 float platform_ui_fascia_derate_temp_c(void)
@@ -749,6 +868,9 @@ bool button_is_pressed(button_id_t button)
             pressed = knob_gate_take_start(&s_gate, now, (in & UI_BIT_BTN_START) == 0);
             if (COOK_START_ARMS && !pressed && (in & UI_BIT_BTN_START) == 0 && s_ui.knob != KNOB_PRESENT) {
                 set_line(s_ui.line1, sizeof s_ui.line1, "PUT THE KNOB ON"); /* or START looks dead */
+                s_ui.dirty = true;
+            } else if (COOK_START_ARMS && !pressed && (in & UI_BIT_BTN_START) == 0 && !knob_gate_start_permitted(&s_gate, now)) {
+                set_line(s_ui.line1, sizeof s_ui.line1, "LET ALL BUTTONS GO"); /* held or stuck since power-up */
                 s_ui.dirty = true;
             }
             break;

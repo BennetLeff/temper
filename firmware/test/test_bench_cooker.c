@@ -686,6 +686,28 @@ static void test_no_probe_refuses_to_start(void)
     TEST_ASSERT_EQUAL_INT(STATE_IDLE, state_machine_get_state());
     TEST_ASSERT_EQUAL_STRING("PLUG IN THE PROBE", mock_sm_get_last_display_message());
 }
+static void test_wrong_or_too_hot_probe(void)
+{
+    extern void mock_sm_set_food_fault(const char *w);
+    ready();
+    probe_on(60);
+    mock_sm_set_food_probe(false, NAN);
+    mock_sm_set_food_fault("WRONG OR BROKEN PROBE");
+    press(BUTTON_START);
+    ticks(50);
+    TEST_ASSERT_EQUAL_INT(STATE_IDLE, state_machine_get_state());
+    TEST_ASSERT_EQUAL_STRING("WRONG OR BROKEN PROBE", mock_sm_get_last_display_message());
+    mock_sm_set_food_fault(NULL);
+    ready();
+    probe_on(60);
+    press(BUTTON_START);
+    cook(6000);
+    TEST_ASSERT_TRUE(mock_sm_get_power_level() > 0u);
+    mock_sm_set_food_probe(true, 251.0f);
+    ticks(5);
+    TEST_ASSERT_EQUAL_STRING("PROBE TOO HOT", mock_sm_get_last_display_message());
+    TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
+}
 /* The probe reads 2 C low, or water boils below the target: the timer must still start and end the cook. */
 static void test_timer_ends_though_target_is_never_reached(void)
 {
@@ -922,6 +944,7 @@ int main(void)
     RUN_TEST(test_timer_waits_for_the_probe);
     RUN_TEST(test_probe_pulled_out_stops);
     RUN_TEST(test_no_probe_refuses_to_start);
+    RUN_TEST(test_wrong_or_too_hot_probe);
     RUN_TEST(test_probe_left_on_the_counter_stops);
     RUN_TEST(test_timer_ends_though_target_is_never_reached);
     RUN_TEST(test_knob_in_keep_warm_does_not_reheat);

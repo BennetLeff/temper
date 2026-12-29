@@ -16,6 +16,7 @@
 #include <stdint.h>
 
 #include "knob.h"
+#include "rtd_food.h"
 
 /* Blower full-speed floor requested by the state machine (fan_set_speed(FAN_SPEED_MAX)), read by
  * thermal_blower_tick() (thermal_io.c) and applied on top of the fan law (never below it). */
@@ -30,6 +31,10 @@ bool platform_ui_present(void);
  * TMP122_STALE_MS. A derate must use platform_ui_fascia_derate_temp_c(), which fails closed (hot). */
 bool platform_ui_fascia_temperature(float *temp_c);
 float platform_ui_fascia_derate_temp_c(void);
+/* Food probe on panel R2 (U11): state, and the temperature while it is RTD_FOOD_OK. read_food_probe() is the one for control. */
+rtd_food_state_t platform_ui_food_state(float *t_c);
+/* The probe stands in stirred ice water now: store its error for this board and probe; false: forget it. */
+void platform_ui_food_ice(bool set);
 /* Magnetic knob (U25): seated / acquiring / absent, and pushed. */
 knob_state_t platform_ui_knob_state(bool *pushed);
 

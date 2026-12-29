@@ -8,6 +8,7 @@
 static const uint8_t SELECT_BIT[UI_QUAL_N] = {
     [UI_QUAL_TMAG5170] = (uint8_t)UI_BIT_TMAG_CS,
     [UI_QUAL_TMP122] = (uint8_t)UI_BIT_TMP_CS,
+    [UI_QUAL_FOOD] = (uint8_t)UI_BIT_FOOD_CS,
 };
 
 unsigned ui_qual_frame_bits(ui_qual_dev_t dev)
@@ -50,11 +51,19 @@ bool ui_qual_transfer(const ui_qual_ops_t *ops, ui_qual_dev_t dev, bool buzzer_o
     return ok && released;
 }
 
+bool ui_qual_food_select(const ui_qual_ops_t *ops, bool selected, bool buzzer_on)
+{
+    if (!selected) ops->delay_us(ops->ctx, UI_QUAL_SETTLE_US); /* after the frame */
+    bool ok = ops->exp_write(ops->ctx, MCP23S08_OLAT, selected ? ui_qual_olat_select(UI_QUAL_FOOD, buzzer_on) : ui_qual_olat_idle(buzzer_on));
+    if (selected) ops->delay_us(ops->ctx, UI_QUAL_SETTLE_US);
+    return ok;
+}
+
 bool ui_qual_exp_configure(const ui_qual_ops_t *ops)
 {
     if (!ops || !ops->bus_lock(ops->ctx)) return false;
     uint8_t iodir = 0, gppu = 0, olat = 0;
-    /* OLAT first (GP3, GP7 high, buzzer off), so no output ever starts at the wrong level. */
+    /* OLAT first (GP3, GP5, GP7 high, buzzer off), so no output ever starts at the wrong level. */
     bool ok = ops->exp_write(ops->ctx, MCP23S08_IOCON, 0x00u) &&
               ops->exp_write(ops->ctx, MCP23S08_OLAT, ui_qual_olat_idle(false)) &&
               ops->exp_write(ops->ctx, MCP23S08_IPOL, 0x00u) &&

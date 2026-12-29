@@ -694,8 +694,10 @@ add_test(NAME platform_logic_tests COMMAND test_platform_logic)
 # UI board Rev 2 (zapote/ui-board DECISIONS U20-U25): the qualified chip-select transport against an
 # MCP23S08 + gate model, the TMAG5170 knob sensor against a register-level part model, the knob
 # interpretation, and the TMP122 fascia temperature.
-add_executable(test_ui_qual test_ui_qual.c ../components/platform/ui_qual.c)
-target_include_directories(test_ui_qual PRIVATE ../components/platform/include ../main/platform)
+add_executable(test_ui_qual test_ui_qual.c ../components/platform/ui_qual.c ../components/sensors/rtd_food_service.c
+               ../components/sensors/rtd_food.c ../components/sensors/rtd_convert.c)
+target_link_libraries(test_ui_qual m)
+target_include_directories(test_ui_qual PRIVATE ../components/platform/include ../main/platform ../components/sensors/include ../components/hal/include)
 target_compile_options(test_ui_qual PRIVATE -UNDEBUG -Wall -Wextra -Werror)
 add_test(NAME ui_qual_tests COMMAND test_ui_qual)
 

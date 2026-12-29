@@ -10,7 +10,12 @@
  * device is selected only while its GP is low and neither hardware chip select is active; the U21
  * sequence that uses them lives in components/platform/ui_qual.c. `verify_ui.py` on the UI board
  * traces each role below from its GP pin to the part.
+ * Panel R2 (hardware/cooker-set/panel): GP5 is no longer spare. It asks for the food probe's converter U11 (MAX31865), qualified by U12
+ * in the same way.
  */
+
+#include <stdbool.h>
+#include <stdint.h>
 
 /* MCP23S08 opcode: 0100 A1 A0 R/W. IOCON.HAEN = 0 (reset default), so the address bits are 00. */
 #define UI_EXP_OPCODE_WRITE 0x40u
@@ -30,18 +35,22 @@
 #define UI_BIT_BTN_BACK   (1u << 2) /* GP2: back button (SW3); firmware's BUTTON_BACK, also the fault reset */
 #define UI_BIT_TMAG_CS    (1u << 3) /* GP3: output, TMAG5170 CS# request, idle HIGH (qualified, U20) */
 #define UI_BIT_TMAG_ALERT (1u << 4) /* GP4: input, TMAG5170 ALERT (open drain, active low, R25) */
-#define UI_BIT_SPARE5     (1u << 5) /* GP5: spare input (pulled up) */
+#define UI_BIT_FOOD_CS    (1u << 5) /* GP5: output, food converter U11 CS# request, idle HIGH (panel R2, R27) */
 #define UI_BIT_BUZZER     (1u << 6) /* GP6: output, high = self-oscillating buzzer on (U28) */
 #define UI_BIT_TMP_CS     (1u << 7) /* GP7: output, TMP122 CS# request, idle HIGH (qualified, U10, U20) */
 
-/* GP3 and GP7 are outputs driven HIGH (both devices deselected), GP6 an output (buzzer off). OLAT is
+/* What the first START after power-up waits for (knob_gate, knob.h): START, STOP and BACK all seen up once, on the panel or in the case, and
+ * the knob not pushed. A stuck button therefore never heats. inputs: the debounced GPIO register. */
+#define UI_BUTTONS_MASK   (UI_BIT_BTN_START | UI_BIT_BTN_STOP | UI_BIT_BTN_BACK)
+static inline bool ui_controls_released(uint8_t inputs, bool knob_pushed) { return (inputs & UI_BUTTONS_MASK) == UI_BUTTONS_MASK && !knob_pushed; }
+
+/* GP3, GP5 and GP7 are outputs driven HIGH (all three devices deselected), GP6 an output (buzzer off). OLAT is
  * written with UI_EXP_OLAT_IDLE BEFORE IODIR makes them outputs (OLAT resets to 0x00 and would drive
- * them low; U21 item 1); at power-up/reset they are inputs and R26 (GP3) / R17 (GP7) hold the requests
- * high. IODIR reads back 0x37 once configured and 0xFF after an expander reset (U14 item 2). */
-#define UI_EXP_OLAT_IDLE ((uint8_t)(UI_BIT_TMAG_CS | UI_BIT_TMP_CS))                       /* 0x88 */
-#define UI_EXP_IODIR ((uint8_t)(0xFFu & ~(UI_BIT_TMAG_CS | UI_BIT_BUZZER | UI_BIT_TMP_CS))) /* 0x37 */
-#define UI_EXP_GPPU  ((uint8_t)(UI_BIT_BTN_START | UI_BIT_BTN_STOP | UI_BIT_BTN_BACK | UI_BIT_TMAG_ALERT | \
-                                UI_BIT_SPARE5))
+ * them low; U21 item 1); at power-up/reset they are inputs and R26 (GP3) / R27 (GP5) / R17 (GP7) hold the
+ * requests high. IODIR reads back 0x17 once configured and 0xFF after an expander reset (U14 item 2). */
+#define UI_EXP_OLAT_IDLE ((uint8_t)(UI_BIT_TMAG_CS | UI_BIT_FOOD_CS | UI_BIT_TMP_CS)) /* 0xA8 */
+#define UI_EXP_IODIR ((uint8_t)(0xFFu & ~(UI_EXP_OLAT_IDLE | UI_BIT_BUZZER))) /* 0x17 */
+#define UI_EXP_GPPU  ((uint8_t)(UI_BIT_BTN_START | UI_BIT_BTN_STOP | UI_BIT_BTN_BACK | UI_BIT_TMAG_ALERT)) /* 0x17 */
 
 /* UI bus timing (zapote/ui-board DECISIONS U13, U14).
  * OLED SSD1322: 8 MHz (cycle >= 100 ns; 62.5 ns half period vs 20 ns min high/low).
@@ -59,6 +68,9 @@
  * scope check of the sensor's MISO eye) and the TMP122 (<= 5 MHz) share this one device configuration. */
 #define UI_QUAL_SPI_CLOCK_HZ 1000000
 #define UI_SPI_MODE       0
+/* U11 (food probe) alone: mode 1, and 500 kHz at most, because 2.2 kOhm stand in its data line on purpose (panel/FIRMWARE.md section 3). */
+#define UI_FOOD_SPI_CLOCK_HZ 500000
+#define UI_FOOD_SPI_MODE  1
 /* Frame writes in <= 512-byte chunks, one per UI poll, so input polling is never starved (C26;
  * the SPI3 bus is created with max_transfer_sz = 512 in controller_board_esp32.c). */
 #define UI_FRAME_CHUNK    512u

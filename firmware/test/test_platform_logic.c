@@ -619,7 +619,7 @@ static void test_ui_gp7_deselected_output(void)
     assert(UI_BIT_TMP_CS == 0x80u);
     assert((UI_EXP_IODIR & UI_BIT_TMP_CS) == 0u);   /* output */
     assert((UI_EXP_IODIR & UI_BIT_BUZZER) == 0u);
-    assert(UI_EXP_IODIR == 0x37u);                    /* Rev 2 (U21): GP3, GP6, GP7 outputs */
+    assert(UI_EXP_IODIR == 0x17u);                    /* panel R2: GP3, GP5, GP6, GP7 outputs */
     assert((UI_EXP_OLAT_IDLE & UI_BIT_TMP_CS) != 0u); /* CS# high = deselected */
     assert((UI_EXP_OLAT_IDLE & UI_BIT_TMAG_CS) != 0u);
     assert((UI_EXP_OLAT_IDLE & UI_BIT_BUZZER) == 0u); /* buzzer off */

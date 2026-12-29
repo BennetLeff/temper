@@ -22,20 +22,30 @@ probe_loop_status_t probe_loop_step(probe_loop_t *p, float target_c, bool probe_
     probe_ok = probe_ok && isfinite(probe_c);
     if (!p->started) {
         p->started = true;
-        p->last_ms = p->idle_since_ms = now_ms;
+        p->last_ms = p->begun_ms = p->idle_since_ms = now_ms;
         p->pan_sp_c = pan_min_c;
         p->idle_ref_c = probe_ok ? probe_c : -INFINITY;
     }
     const float dt = fminf((float)(uint32_t)(now_ms - p->last_ms) / 1000.0f, 1.0f);
     p->last_ms = now_ms;
 
+    if ((uint32_t)(now_ms - p->begun_ms) > PROBE_COOK_MAX_MS + p->timer_ms) {
+        *pan_sp_c = NAN;
+        return PROBE_LOOP_TIME_OUT;
+    }
+    if (probe_ok && probe_c > PROBE_TOO_HOT_C) {
+        *pan_sp_c = NAN;
+        return PROBE_LOOP_TOO_HOT;
+    }
+
+    const float top = fminf(pan_max_c, target_c + PROBE_PAN_OVER_C);
     if (!probe_ok) {
         if (!p->lost) {
             p->lost = true;
             p->lost_since_ms = now_ms;
         }
         const bool gone = (uint32_t)(now_ms - p->lost_since_ms) > PROBE_LOST_MS;
-        *pan_sp_c = gone ? NAN : p->pan_sp_c; /* a missed reading holds the last target */
+        *pan_sp_c = gone ? NAN : fmaxf(fminf(p->pan_sp_c, top), pan_min_c); /* a missed reading holds the last target */
         return gone ? PROBE_LOOP_LOST : PROBE_LOOP_OK;
     }
     p->lost = false;
@@ -49,7 +59,6 @@ probe_loop_status_t probe_loop_step(probe_loop_t *p, float target_c, bool probe_
     const float e = target_c - probe_c;
     if (e <= PROBE_REACHED_C) p->reached = true;
     if (fabsf(e) < INTEG_BAND_K) p->integ_k = fminf(fmaxf(p->integ_k + KI_PER_S * e * dt, INTEG_MIN_K), INTEG_MAX_K);
-    const float top = fminf(pan_max_c, target_c + PROBE_PAN_OVER_C);
     p->pan_sp_c = fmaxf(fminf(target_c + KP * (e - rise_k) + p->integ_k, top), pan_min_c);
     *pan_sp_c = p->pan_sp_c;
 

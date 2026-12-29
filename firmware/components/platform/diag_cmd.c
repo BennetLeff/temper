@@ -102,6 +102,9 @@ diag_cmd_kind_t diag_cmd_parse(const char *line, diag_cmd_t *out)
     } else if (strcmp(tok[1], "ui") == 0) {
         if (n == 2u) c.kind = DIAG_CMD_UI;
         else if (strcmp(tok[2], "test") == 0) c.kind = DIAG_CMD_UI_TEST;
+    } else if (strcmp(tok[1], "food") == 0) {
+        if (n == 3u && strcmp(tok[2], "ice") == 0) c.kind = DIAG_CMD_FOOD_ICE;
+        else if (n == 3u && strcmp(tok[2], "clear") == 0) c.kind = DIAG_CMD_FOOD_CLEAR;
     } else if (strcmp(tok[1], "blower") == 0 || strcmp(tok[1], "facefan") == 0) {
         diag_cmd_kind_t k = tok[1][0] == 'b' ? DIAG_CMD_BLOWER : DIAG_CMD_FACEFAN;
         if (n != 3u) goto done;
@@ -119,7 +122,7 @@ done: /* release / pct are only ever set together with DIAG_CMD_BLOWER / DIAG_CM
 
 const char *diag_cmd_usage(void)
 {
-    return "diag help | status | power | i2c [scan] | ui [test] | blower <0..100|auto> | facefan <0..100|auto>"
+    return "diag help | status | power | i2c [scan] | ui [test] | food <ice|clear> | blower <0..100|auto> | facefan <0..100|auto>"
            "  (i2c, ui test, blower, facefan: RUN_EN low and IDLE/FAULT/RUNAWAY_FAULT only; overrides end "
            "after 60 s)";
 }
@@ -131,6 +134,9 @@ bool diag_cmd_gated(const diag_cmd_t *c)
     case DIAG_CMD_I2C:
     case DIAG_CMD_I2C_SCAN:
     case DIAG_CMD_UI_TEST:
+        return true;
+    case DIAG_CMD_FOOD_ICE: /* they write the flash */
+    case DIAG_CMD_FOOD_CLEAR:
         return true;
     case DIAG_CMD_BLOWER:
     case DIAG_CMD_FACEFAN:

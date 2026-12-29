@@ -770,7 +770,7 @@ config_t g_config = {
     .runaway = RUNAWAY_DEFAULT,
 };
 
-/* Food probe (food_rtd_esp32.c on the target). */
+/* Food probe (ui_esp32.c on the target). */
 static bool s_food_ok;
 static float s_food_c;
 void mock_sm_set_food_probe(bool ok, float t_c) { s_food_ok = ok; s_food_c = t_c; }
@@ -783,4 +783,7 @@ const cook_memory_t *cook_memory_store(void)
     static const cook_memory_t m = {memory_load, memory_save};
     return &m;
 }
+static const char *s_food_fault;
+void mock_sm_set_food_fault(const char *w) { s_food_fault = w; }
+const char *food_probe_fault(void) { return s_food_fault; }
 bool read_food_probe(float *t_c) { *t_c = s_food_c; return s_food_ok; }

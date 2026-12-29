@@ -17,7 +17,7 @@
  * together (U20: hardware only current-limits that case).
  *
  * ui_qual_exp_configure() is U21 step 1: OLAT (GP3, GP7 high, buzzer off) BEFORE IODIR makes them
- * outputs (OLAT resets to 0x00), then read-back. ui_exp_watch_step() classifies the per-poll IODIR
+ * outputs (OLAT resets to 0x00), then read-back. Panel R2: GP5 too. ui_exp_watch_step() classifies the per-poll IODIR
  * read-back: one mismatch is a suspect read; two in a row is an expander reset (IODIR back at 0xFF)
  * that needs ui_qual_exp_configure() and a TMAG5170 re-init (U21 item 8).
  */
@@ -31,7 +31,7 @@
 extern "C" {
 #endif
 
-typedef enum { UI_QUAL_TMAG5170 = 0, UI_QUAL_TMP122 = 1, UI_QUAL_N } ui_qual_dev_t;
+typedef enum { UI_QUAL_TMAG5170 = 0, UI_QUAL_TMP122 = 1, UI_QUAL_FOOD = 2, UI_QUAL_N } ui_qual_dev_t;
 
 #define UI_QUAL_SETTLE_US 2u /* steps 3 and 4: >= 1 us (U21), 2 for margin */
 
@@ -46,14 +46,18 @@ typedef struct {
     void *ctx;
 } ui_qual_ops_t;
 
-unsigned ui_qual_frame_bits(ui_qual_dev_t dev);      /* 32, 16, or 0 for an unknown device */
-uint8_t ui_qual_olat_idle(bool buzzer_on);           /* GP3, GP7 high; GP6 = buzzer */
+unsigned ui_qual_frame_bits(ui_qual_dev_t dev);      /* 32, 16; 0 for an unknown device, and for U11, whose frames differ in length */
+uint8_t ui_qual_olat_idle(bool buzzer_on);           /* GP3, GP5, GP7 high; GP6 = buzzer */
 uint8_t ui_qual_olat_select(ui_qual_dev_t dev, bool buzzer_on); /* idle with the one target bit low */
 
 /* U21 steps 1-5. tx/rx hold ui_qual_frame_bits(dev) / 8 bytes. False on any failed step (and nothing
  * touched for an unknown device or a failed lock). */
 bool ui_qual_transfer(const ui_qual_ops_t *ops, ui_qual_dev_t dev, bool buzzer_on, const uint8_t *tx,
                       uint8_t *rx);
+
+/* Panel R2's food converter U11: 16, 24 or 32 clocks a frame, in its own mode and speed, so rtd_food_service.h runs the hold and this is its
+ * select step (steps 2 and 4 above). The caller holds the bus lock. Selects U11 alone, or releases all three; the buzzer bit as it is. */
+bool ui_qual_food_select(const ui_qual_ops_t *ops, bool selected, bool buzzer_on);
 
 /* U21 item 1: IOCON, OLAT (idle, buzzer off) before IODIR, IPOL, GPPU, IODIR; read back IODIR, GPPU
  * and OLAT. True only if all three hold the configured values. Takes the bus lock for the sequence. */
