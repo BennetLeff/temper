@@ -1,5 +1,5 @@
 id,group,item,part_number,qty,unit_low,unit_high,basis,date,source,note
-P01,boards,Power board s59 R2: 5 made and 2 assembled,power-s59/ORDER.md,1,1235,1560,estimate,2026-12-29,JLCPCB,"Not quoted. Ten lines that JLCPCB must buy in are 550 to 800 of it, with 35 % for import; bare boards scaled from s57's quote of 2026-12-03. No shipping, duty or inspection"
+P01,boards,Power board s59 R2: 5 made and 2 assembled,power-s59/ORDER.md,1,1235,1560,estimate,2026-12-29,JLCPCB,"Not quoted. Ten lines that JLCPCB must buy in are 550 to 800 of it, with 35 % for import; bare boards scaled from s57's quote of 2026-12-03. No shipping, duty or inspection. C5 and C6: four of TDK's 10 uF type, $46 at DigiKey's price for one (2026-12-29), $61 with the 35 %"
 P03,boards,Bench fuse 20 A Class CC,Littelfuse CCMR020.TXP,2,10.99,31.70,read,2026-12-22,allfuses.com; RS,F1 on the bench; do not fit KLDR025
 P10,boards,Spare soft-start fuse 250 mA,Schurter 3403.0160.11,3,1,3,estimate,,LCSC C3156959,F3 is soldered; it opens if heating starts while K1 is open
 P05,boards,Controller R8-VIA R2: 5 made and 2 assembled,SEND/1-boards-jlcpcb/ORDER.md,1,435,555,estimate,2026-12-29,JLCPCB,Not quoted; worked out for the board before R2. Needs filled and capped 0.300 mm holes
@@ -45,7 +45,7 @@ M07,mains,Switched outlet box after the stop switch for the 15 V adapter,,1,15,4
 T04,tools,Insulation tester 500 V,,1,100,400,estimate,,,
 T05,tools,TC2050 programming lead and clip; 10-way ribbon breakout; USB cable to cut or USB breakout; USB isolator,TC2050-IDC-NL; TC2050-CLIP,1,70,130,estimate,,,"The controller has no USB socket. USB D- is pad 6 and D+ pad 7 of J11: find them at the breakout with a meter, the ribbon numbers differ. VBUS wire open. Power J13 first"
 T06,tools,LCR meter to 100 kHz,DER EE DE-5000,1,97.78,176.00,read,2026-12-22,eBay; Amazon,Reads 10 and 100 kHz; not 40 kHz
-T07,tools,Isolated thermocouple logger; glass-fibre type K wires,,1,100,300,estimate,,,
+T07,tools,Isolated thermocouple logger; glass-fibre type K wires,,1,100,300,estimate,,,"At least 8 channels at once: C5, C6, C38 to C41 and the air beside them, all on live parts (MAINS-S57.md part 3), besides coil, heatsink and transistors. Wires 0.25 mm or thinner; glued to the case, not to a pin"
 T08,tools,Discharge resistor tool; labels; fire extinguisher,,1,60,120,estimate,,,
 T09,tools,Film capacitor 0.33 uF 630 V polypropylene and wire for the coil test,,2,2,6,estimate,,,
 S01,test-gear,Supplies A; P; B and C,BENCH-S57 equipment table,1,650,2600,estimate,,Rent or borrow,Isolated 0-295 V is the expensive one
@@ -109,3 +109,5 @@ K21,cooker,"Programming lead inside the box: a second Tag-Connect cable, cut to 
 K22,cooker,"Programming socket in the right wall: 3.5 mm, three contacts, M6 thread, nut; NOT a USB socket. With a silicone cap plug for it",Same Sky SJ1-3513,1,2.5,6,estimate,,https://www.sameskydevices.com/product/resource/sj1-351x.pdf,"$1.96 and 28,124 in stock on DigiKey, 2026-12-29; the cap plug guessed. -25 to 85 C, 500 V for a minute. Not sealed: silicone round its thread, cap on when unused"
 K23,cooker,"Lead from that socket to the USB isolator: 3.5 mm plug with three contacts, 0.3 m of screened pair, and a USB-A plug to solder",,1,5,15,estimate,,,"Tip D+, ring D-, sleeve ground; the red +5 V wire is not connected. Only ever into the isolator of T05. Prices not read"
 C39,cooker,"Sleeve for the J14 to J16 cable, 5 mm, 0.7 m, and 40 cable ties 2.5 x 100 mm, rated 85 C or more",RNF-100-3/16 class,1,5,15,estimate,,,The ties hold the leads to the printed eyes on cradle and walls. Prices not read
+S07,test-gear,Optional: damper across C39: 2 film capacitors 0.22 uF 630 V,B32652A6224K000,2,,,none,,TDK,Buy only if BENCH-S57.md F2a or a thermocouple asks for it: power-s59/DAMPER.md. No live price read
+S08,test-gear,"Optional: damper across C39: 6 metal film resistors 2 ohm 2 W; 1.0 mm tinned wire, PTFE sleeve",PR02000202008JR500,6,,,none,,Vishay,As S07

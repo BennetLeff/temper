@@ -9,6 +9,9 @@ Left out: heat from parts except the relay, its resistor, the fuse and R153, the
 import json, sys
 
 WALL, COIL = 16.5, 29.4             # A rms: 15 A limit + 10 %; 28 A x 1.05 trip
+BUS = 0.97 * COIL                   # between C5, C6 and the bridge. Its alternating part is 0.83 of the coil's (the root of 1 - (16.5 / 29.4)^2; 0.71 until 2026-12-29 was wrong). 0.97 gives
+                                    # the same heat with the 1.5 MHz resonance against C38 to C41 counted: 0.94 to 1.01 by an independent review's sum over 60 harmonics (../tank/bus_caps.py names
+                                    # it). Until that is measured (BENCH-S57.md F2a); without it, 0.83
 AIR, H = 50.0, 29.0                 # C, W/m2K on each face (../heat-1800, the design point)
 AC_FACTOR = 1.2                     # assumption: extra coil-frequency loss in 61 to 70 um copper (skin depth 0.3 mm), edge crowding
 LIMIT = 105.0                       # C, copper: 25 C under the 130 C laminate rating
@@ -76,11 +79,11 @@ def solve(path, map_file=None, board_file=None):
     pad_on = lambda net, *refs: [n for n in pads if n.split(".")[0] in refs and net_of(n) == net]
     jobs = [("ac_l_in", WALL, pad_on("ac_l_in", "J1"), pad_on("ac_l_in", "F1")), ("ac_n_in", WALL, pad_on("ac_n_in", "J1"), pad_on("ac_n_in", "L1")),
             ("l_filt", WALL, pad_on("l_filt", "L1"), pad_on("l_filt", "BR1")), ("n_filt", WALL, pad_on("n_filt", "L1"), pad_on("n_filt", "BR1")),
-            ("hv_ret", WALL, pad_on("hv_ret", "BR1"), pad_on("hv_ret", "R5")), ("hv_ret", COIL * .71, pad_on("hv_ret", "C5", "C6"), pad_on("hv_ret", "R5")),
-            ("leg_ret", (WALL ** 2 + (COIL * .71) ** 2) ** .5, pad_on("leg_ret", "R5"), pad_on("leg_ret", "Q3", "Q6")),
+            ("hv_ret", WALL, pad_on("hv_ret", "BR1"), pad_on("hv_ret", "R5")), ("hv_ret", BUS, pad_on("hv_ret", "C5", "C6"), pad_on("hv_ret", "R5")),
+            ("leg_ret", (WALL ** 2 + (BUS) ** 2) ** .5, pad_on("leg_ret", "R5"), pad_on("leg_ret", "Q3", "Q6")),
             ("sw_a", COIL, pad_on("sw_a", "Q2", "Q3"), pad_on("sw_a", "T1")),
             ("bus_p", WALL, pad_on("bus_p", "BR1"), pad_on("bus_p", "Q2", "Q5", "Q3", "Q6")),
-            ("bus_p", COIL * .71, pad_on("bus_p", "C5", "C6"), pad_on("bus_p", "Q2", "Q5", "Q3", "Q6"))]
+            ("bus_p", BUS, pad_on("bus_p", "C5", "C6"), pad_on("bus_p", "Q2", "Q5", "Q3", "Q6"))]
     if old: jobs += [("l_f", WALL, pad_on("l_f", "F1"), pad_on("l_f", "L1")), ("coil_feed", COIL, pad_on("coil_feed", "T1"), pad_on("coil_feed", "J2")),
                      ("res_a", COIL, pad_on("res_a", "J5"), pad_on("res_a", "C21", "C22", "C23", "C151", "C152")),
                      ("sw_b", COIL, pad_on("sw_b", "C21", "C22", "C23", "C151", "C152"), pad_on("sw_b", "Q5", "Q6"))]
@@ -167,7 +170,7 @@ def solve(path, map_file=None, board_file=None):
         u = np.where(done, 0, t); j, i = np.unravel_index(u.argmax(), u.shape); done |= np.hypot(X - X[j, i], Y - Y[j, i]) < 20
         nets = sorted({net for net, m in masks.items() if m[:, j, i].any()})
         print(f"  hot spot {n + 1}: {t[j, i]:5.1f} C at ({X[j, i]:.0f}, {Y[j, i]:.0f}) {' '.join(nets)}"); bad |= t[j, i] > LIMIT
-    print(("FAIL" if bad else "PASS") + f" copper alone, limit {LIMIT:.0f} C")
+    print(("FAIL" if bad else "PASS") + f" copper alone, limit {LIMIT:.0f} C" + (". This even air is a guess for the whole board; ../enclosure/board.py has the box's own air at each place, and layout.py judges that" if bad else ""))
     return bad
 
 

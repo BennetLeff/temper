@@ -6,7 +6,7 @@
  * Every other check for this uses the coil current or the pan's temperature. If the coil reading is wrong as well, a stage
  * that ignores its off command goes unnoticed. Two signals do not pass through the coil's transformer:
  *   the wall sensor (T2, power board s59, J14): the board draws 0.24 A with the bridge off;
- *   the bus voltage (J4.11/12): 18 uF of film hold the line's peak while nothing draws, and fall towards zero twice a
+ *   the bus voltage (J4.11/12): 18 to 22 uF of film hold the line's peak while nothing draws, and fall towards zero twice a
  *   line cycle as soon as something does. Lowest over highest sample in a half: 0.93 or more off, 0.55 or less at 60 W.
  * Figures: a model of the bus, nothing measured. Either signal is enough. Both, and the coil's CT_MON, come through ADC1.
  */

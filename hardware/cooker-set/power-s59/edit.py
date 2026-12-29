@@ -498,7 +498,8 @@ for d in b.GetDrawings():
 PULL = ("0603WAF3302T5E", "0603WAF1002T5E")               # R125, the line sensor's pull-up, 33 k to 10 k: at 33 k the pulse could be under 300 us
 TRIG, CHOKE = ("SN74LVC1G17DBVR", "74LVC1G17GV,125"), ("B82726S2243A020", "B82726S2203A020")      # JLCPCB has 3 of the first. TI's -Q1 part has wider
 # limits: U40's bias-loss trip would go from 83 to 135 us and its start margin to nothing. Nexperia's are tighter: 74 us, 0.39 V (ORDER.md). The choke's data sheet name is the 20 A one
-for v, refs in ((PULL, ["R125"]), (TRIG, ["U15", "U24", "U40", "U47"]), (CHOKE, ["L1"])):
+BUS = ("B32676G1905K000", "B32676G1106K")                 # C5, C6: 9 uF has no stock; 10 uF, 750 V, same case and pins (ORDER.md, tank/bus_caps.txt)
+for v, refs in ((PULL, ["R125"]), (TRIG, ["U15", "U24", "U40", "U47"]), (CHOKE, ["L1"]), (BUS, ["C5", "C6"])):
     for r in refs: assert part(r).GetValue() == v[0]; part(r).SetValue(v[1]); part(r).SetField("MPN", v[1])
 
 b.BuildConnectivity()
@@ -516,7 +517,7 @@ def fresh(m):
 path.write_text(re.sub(r'\(uuid "([^"]+)"\)', fresh, path.read_text()))
 s, lib = sch.schematic(Path("section.kicad_sch").read_text(), Path("native21.kicad_sym").read_text(), DROP, RENET, new)
 assert s.count(PULL[0]) == 2                              # R125's symbol and its one instance
-assert s.count(TRIG[0]) == 8 and s.count(CHOKE[0]) == 2
-for v in (PULL, TRIG, CHOKE): s, lib = s.replace(*v), lib.replace(*v)
+assert s.count(TRIG[0]) == 8 and s.count(CHOKE[0]) == 2 and s.count(BUS[0]) == 4
+for v in (PULL, TRIG, CHOKE, BUS): s, lib = s.replace(*v), lib.replace(*v)
 Path("section.kicad_sch").write_text(s); Path("native21.kicad_sym").write_text(lib)
 print("s59 written:", len(b.GetFootprints()), "parts")

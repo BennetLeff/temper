@@ -29,7 +29,7 @@
 | Wall-current sensor | T2 (Talema AC1020, 1000:1) with a 50 ohm load, on J16, cable to the controller's J14; from s59 R2 on, the same cable also carries relay K2's coil | `circuit.txt` |
 | Line sensor | U36 beside the low-voltage area, its resistors on the mains side | design rules |
 | Earth | J6 earths the low-voltage side; J17 earths C3 and C4 at the back. Each has its own wire to the chassis stud | design rules |
-| Copper heat | hottest 101 C beside the transistors, limit 105. Includes K1, R152 and F1; other parts' heat is not included, and K1's 5 mohm contact is an assumption | `copper.txt` |
+| Copper heat | hottest 109 C beside the transistors in this sum's even air, limit 105; in the box's own air 102 (`../enclosure/board.txt`, which decides). Includes K1, R152 and F1; other parts' heat is not included, and K1's 5 mohm contact is an assumption | `copper.txt` |
 | Pads | all 395 fitted parts against the makers' drawings | `../lands` |
 
 - **How it starts:** at plug-in the bus charges through R147 (4.8 A peak). The 24 V comes up after about 1.5 s and closes K1.

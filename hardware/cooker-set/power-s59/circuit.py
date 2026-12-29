@@ -52,8 +52,9 @@ check({r for (r, _), m in N.items() if m == "pe"} == {"J6", "NT1"}, "earth reach
 fitted = [sum(not F[c].IsDNP() for c in g) for g in (A, B)]
 check(fitted == [7, 7], f"{fitted[0]} and {fitted[1]} capacitors fitted, one empty place each")
 
-print("Soft start, 132 V line, bus 18.4 uF + 10 % and 47 uF (assumed) in the 24 V supply")
-R, RF, C = 33.0, 0.8 / 0.25, 18.4e-6 * 1.1 + 47e-6       # F3: 800 mV at 0.25 A in its data sheet
+BUS = sum({"B32676G1106K": 10e-6, "B32652A0104K000": 100e-9}[V[r]] for r in ("C5", "C6", "C38", "C39", "C40", "C41"))
+print(f"Soft start, 132 V line, bus {BUS * 1e6:.1f} uF + 10 % and 47 uF (assumed) in the 24 V supply")
+R, RF, C = 33.0, 0.8 / 0.25, BUS * 1.1 + 47e-6           # F3: 800 mV at 0.25 A in its data sheet
 worst = (0, 0, 0)
 for deg in range(0, 180, 10):
     v = i2t = pk = 0.0

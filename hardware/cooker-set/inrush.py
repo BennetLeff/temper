@@ -1,25 +1,26 @@
 """s57 plug-in surge: peak current, I2t, bus peak, and how long the bus stays above the firmware limit.
 Standard library only; about 10 s. Calculated from part values, not measured.
 
-Line at phase theta -> source L and R -> BR1 (2 x 1.0 V) -> 18.4 uF +10 % film bus, D3 + D17 clamp, 357 k bleed.
+Line at phase theta -> source L and R -> BR1 (2 x 1.0 V) -> 20.4 uF +10 % film bus, D3 + D17 clamp, 357 k bleed.
 The bus is discharged at plug-in. The choke's leakage (about 8 uH) is left out, which overstates the current. The X
 capacitors (2 x 1.0 uF) are left out too; they add some I2t in F1, up to about 25 % in the damped cases.
 """
 import math
 
-C = 18.4e-6 * 1.1
+C = 20.4e-6 * 1.1                              # C5, C6: 10 uF each since 2026-12-29
+C_LOW = 20.4e-6 * 0.9
 BLEED = 1 / (1 / 440e3 + 1 / 1895.8e3)        # R3 + R4, R26..R30
 VBR, RCL = 335.2, (466.8 - 335.2) / 129.8      # 2 x 30KPA150CA: min breakdown, slope to 233.4 V at 129.8 A each
 VBR_MAX = 370.6                                # above the 2 x 184.36 V maximum breakdown: overstates peak and bleed
 LIMITS = [("F1 KLDR025 melting", 226.0), ("F1 CCMR020 melting, lowest estimate", 56.0)]
 BR1_I2T, BR1_T = 510.0, 8.3e-3                 # GBJ2510 at 8.3 ms; a short pulse is scaled as I2 x sqrt(t)
-CAP_PEAK = 2 * 765.0                           # C5 + C6 pulse rating
+CAP_PEAK = 2 * 850.0                           # C5 + C6 pulse rating: 85 V/us x 10 uF
 FW_LOW, FW_HIGH = 217.1, 244.8                 # 1210 mV over-range limit with D-11's 6 %
 OVP_LOW = 271.85
 PS2_START = 1.5                                # MPM-20-24 set-up, typical at 115 VAC full load: bus sensing appears
 
 
-def surge(vrms, theta, L, R, dt=2e-8, vbr=VBR):
+def surge(vrms, theta, L, R, dt=2e-8, vbr=VBR, C=C):
     w = 2 * math.pi * 60
     i = v = t = pk = i2t = vpk = e = 0.0
     while t < 9e-3:
@@ -59,6 +60,8 @@ for name, L, R in CASES:
 print(f"\nWorst peak {worst[0]:.0f} A = {worst[0] / CAP_PEAK:.0%} of C5 + C6's pulse rating")
 for name, lim in LIMITS:
     print(f"Worst I2t {worst[1]:.2f} A2s = {worst[1] / lim:.1%} of {name} ({lim:.0f} A2s)")
+low = [surge(140, math.pi / 2, L, R, vbr=VBR_MAX, C=C_LOW) for _, L, R in CASES]
+print(f"Capacitors 10 % low instead, 140 V: at most {max(q[0] for q in low):.0f} A, bus {max(q[2] for q in low):.0f} V")
 br1 = 2 * worst[1] / worst[0] ** 2             # half-sine of the same peak and I2t
 print(f"BR1 GBJ2510: {br1 * 1e6:.0f} us pulse, {worst[1] / (BR1_I2T * math.sqrt(br1 / BR1_T)):.0%} of its I2t rating scaled to that length")
 assert worst[0] < 0.5 * CAP_PEAK and worst[1] < 0.1 * min(l for _, l in LIMITS)

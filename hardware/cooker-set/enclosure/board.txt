@@ -1,53 +1,64 @@
 Copper of s59 in the box, 35 C kitchen and 5 more for air coming round, fans at 100 %, K1's contact taken as 5 mohm. Limit 105 C
 h under the board: lane 52, at K1 27, at R152 29, middle 23 W/m2K; on top 8, none under K1's body
-Same grid in ../power-s59/copper.py's even air: within 0.3 C of its five hot spots
+Same grid in ../power-s59/copper.py's even air: within 0.04 C of its five hot spots
                                                              hottest four places, C (x, y)
-  15 A wall, 28 A coil                                         91 (238,7)    88 (75,8)    88 (232,-12)    87 (252,-17)
-  16.5 A and 29.4 A: 10 and 5 % over                           98 (238,7)    95 (232,-12)    94 (75,8)    93 (252,-17)
-  15 and 28 A, 100 V mains: R153 at its worst                  92 (238,7)    90 (207,-23)    90 (232,-12)    88 (75,8)
-  15 and 28 A, grilles 45 % open                               93 (238,7)    90 (232,-12)    90 (75,8)    89 (252,-17)
-  15 and 28 A, 40 C kitchen                                    96 (238,7)    93 (75,8)    93 (232,-12)    92 (252,-17)
-  15 and 28 A, K1's contact 8 mohm                             97 (238,7)    97 (249,-15)    95 (229,-12)    88 (75,8)
-  15 and 28 A, K1's contact 10 mohm                           103 (249,-15)   102 (237,8)   101 (230,-11)    92 (211,-3)
-  15 and 28 A, half the solved speed at K1                    108 (238,7)   107 (243,-24)   104 (228,-11)   102 (255,-8)
-  the same with K1's contact 8 mohm                           117 (238,7)   117 (249,-15)   115 (229,-12)   107 (211,-3)
+  15 A wall, 28 A coil                                         95 (74,8)    91 (86,24)    91 (238,7)    91 (58,20)
+  16.5 A and 29.4 A: 10 and 5 % over                          102 (74,8)    98 (238,7)    97 (86,24)    96 (60,22)
+  15 and 28 A, 100 V mains: R153 at its worst                  95 (74,8)    93 (238,7)    91 (86,24)    91 (58,20)
+  15 and 28 A, grilles 45 % open                               98 (74,8)    94 (86,24)    93 (238,7)    93 (60,22)
+  15 and 28 A, 40 C kitchen                                   100 (74,8)    96 (86,24)    96 (238,7)    96 (58,20)
+  15 and 28 A, K1's contact 8 mohm                             97 (238,7)    97 (249,-15)    95 (229,-12)    95 (74,8)
+  15 and 28 A, K1's contact 10 mohm                           104 (249,-15)   102 (237,8)   101 (230,-11)    95 (74,8)
+  15 and 28 A, half the solved speed at K1                    109 (238,7)   107 (244,-24)   104 (228,-11)   102 (256,-8)
+  the same with K1's contact 8 mohm                           117 (249,-15)   117 (238,7)   115 (229,-12)   107 (211,-3)
 Thermostat K18 (100 C, opens at 95 to 105, on K1's copper). Copper under it: 84 C at 15 and 28 A, 96 in a 40 C kitchen with fans at 80 %, 95 with K1's contact at 10 mohm. Over 95 it may open: a stop, and no danger
   a contact going bad, all the air: copper under it is at 105 with 15 mohm, and the hottest copper then at 118 C (settled; the glue's and the housing's lag come on top)
   a contact going bad, half the air at K1: copper under it is at 105 with 6 mohm, and the hottest copper then at 112 C (settled; the glue's and the housing's lag come on top)
-loss 1: K1 102.2 C with its contact at 10 mohm if the vanes before the fan lose 1 heads (2.0 taken)
-loss 2: K1 103.5 C with its contact at 10 mohm if the vanes before the fan lose 2 heads (2.0 taken)
-loss 3: K1 104.6 C with its contact at 10 mohm if the vanes before the fan lose 3 heads (2.0 taken)
-loss 4: K1 105.7 C with its contact at 10 mohm if the vanes before the fan lose 4 heads (2.0 taken)
-loss 5: K1 106.7 C with its contact at 10 mohm if the vanes before the fan lose 5 heads (2.0 taken)
+loss 1: K1 102.4 C with its contact at 10 mohm if the vanes before the fan lose 1 heads (2.0 taken)
+loss 2: K1 103.6 C with its contact at 10 mohm if the vanes before the fan lose 2 heads (2.0 taken)
+loss 3: K1 104.8 C with its contact at 10 mohm if the vanes before the fan lose 3 heads (2.0 taken)
+loss 4: K1 105.9 C with its contact at 10 mohm if the vanes before the fan lose 4 heads (2.0 taken)
+loss 5: K1 106.9 C with its contact at 10 mohm if the vanes before the fan lose 5 heads (2.0 taken)
   0 A, fans at 35 %, 35 C kitchen                              95 (241,-28)    86 (192,-31)    82 (212,-35)    80 (173,-35)
   0 A, fans at 35 %, 40 C, fans at 80 % of that               101 (241,-28)    93 (192,-31)    88 (212,-35)    86 (173,-35)
   0 A, fans at 35 %, 35 C, half the speed at K1                97 (241,-28)    88 (192,-31)    83 (212,-35)    81 (173,-35)
   12 A, fans at 47 %, 35 C kitchen                             94 (242,-28)    93 (192,-31)    88 (212,-35)    86 (173,-35)
-  12 A, fans at 47 %, 40 C, fans at 80 % of that              104 (241,-28)   102 (192,-31)    97 (212,-35)    95 (173,-35)
+  12 A, fans at 47 %, 40 C, fans at 80 % of that              104 (241,-28)   102 (192,-31)    98 (212,-35)    95 (173,-35)
   12 A, fans at 47 %, 35 C, half the speed at K1              100 (241,-28)    98 (192,-31)    93 (212,-35)    90 (173,-35)
   16 A, fans at 56 %, 35 C kitchen                             90 (192,-31)    88 (242,-28)    84 (212,-35)    83 (173,-35)
   16 A, fans at 56 %, 40 C, fans at 80 % of that              103 (241,-28)   101 (192,-31)    96 (212,-35)    94 (173,-35)
   16 A, fans at 56 %, 35 C, half the speed at K1              101 (241,-28)    98 (192,-31)    93 (212,-35)    91 (173,-35)
   20 A, fans at 68 %, 35 C kitchen                             86 (192,-31)    85 (242,-27)    81 (212,-35)    80 (173,-35)
-  20 A, fans at 68 %, 40 C, fans at 80 % of that               98 (192,-31)    97 (242,-27)    93 (212,-35)    91 (173,-35)
+  20 A, fans at 68 %, 40 C, fans at 80 % of that               98 (192,-31)    97 (242,-27)    93 (212,-35)    92 (173,-35)
   20 A, fans at 68 %, 35 C, half the speed at K1              102 (241,-28)    98 (192,-31)    94 (212,-35)    91 (173,-35)
-  24 A, fans at 83 %, 35 C kitchen                             84 (242,-26)    84 (192,-31)    79 (209,-20)    79 (237,8)
-  24 A, fans at 83 %, 40 C, fans at 80 % of that               96 (241,-26)    95 (192,-31)    90 (209,-20)    90 (237,8)
-  24 A, fans at 83 %, 35 C, half the speed at K1              105 (241,-27)    97 (192,-31)    94 (237,8)    93 (229,-10)
-  28 A, fans at 100 %, 35 C kitchen                            91 (238,7)    88 (75,8)    88 (232,-12)    87 (252,-17)
-  28 A, fans at 100 %, 40 C, fans at 80 % of that             103 (238,7)   100 (232,-12)   100 (75,8)    98 (252,-17)
-  28 A, fans at 100 %, 35 C, half the speed at K1             108 (238,7)   107 (243,-24)   104 (228,-11)   102 (255,-8)
+  24 A, fans at 83 %, 35 C kitchen                             84 (242,-26)    84 (74,8)    84 (192,-31)    81 (79,27)
+  24 A, fans at 83 %, 40 C, fans at 80 % of that               96 (241,-26)    95 (74,8)    95 (192,-31)    92 (79,27)
+  24 A, fans at 83 %, 35 C, half the speed at K1              105 (241,-27)    98 (192,-31)    94 (237,8)    93 (229,-10)
+  28 A, fans at 100 %, 35 C kitchen                            95 (74,8)    91 (86,24)    91 (238,7)    91 (58,20)
+  28 A, fans at 100 %, 40 C, fans at 80 % of that             108 (74,8)   104 (86,24)   103 (60,22)   103 (238,7)
+  28 A, fans at 100 %, 35 C, half the speed at K1             109 (238,7)   107 (244,-24)   104 (228,-11)   102 (256,-8)
+A slow fan at 28 A, 40 C kitchen. The most coil current that keeps the copper at 104 C, 1 under the limit:
+  fans at 80 % of their order: 107.8 C at 28 A; 26.6 A, 5 % less (27.0 with 15 A still from the wall, 26.6 if that falls too and the fans are told less)
+  fans at 85 % of their order: 105.7 C at 28 A; 27.4 A, 2 % less (27.5 with 15 A still from the wall, 27.4 if that falls too and the fans are told less)
+  fans at 90 % of their order: 103.7 C at 28 A; 28.0 A, 0 % less (28.0 with 15 A still from the wall, 28.0 if that falls too and the fans are told less)
+  26.5 A, 15 A wall, 40 C, fans at 80 % of full               102 (74,8)   102 (238,7)   100 (232,-12)    98 (90,20)
+  26.5 A, 14.2 A wall, so told 93 %; at 80 % of that          104 (74,8)   101 (238,7)   100 (86,24)    99 (60,22)
+  28 A, 15 A wall, 40 C, fans at 90 %: no cut yet             104 (74,8)   100 (86,24)    99 (238,7)    99 (60,22)
 The heat of the transistors' and the bridge's leads is not in this model; ../heat-1800/lane.txt has it, on the older stage 55 board. Both must pass.
 gap = 18.7
-peak = 90.9
-stress = 98.1
-low = 92.4
-shut = 93.0
-hot = 95.9
-worn = 97.2
-k10 = 103.5
-strip = 108.4
-thermostat = 84.1
-late = 118.1
+peak = 95.3
+stress = 101.7
+low = 95.3
+shut = 97.7
+hot = 100.3
+worn = 97.3
+k10 = 103.6
+strip = 108.5
+cut = 102.1
+cut_law = 103.6
+slow = 103.7
+thermostat = 84.2
+late = 118.2
 idle = 101.3
 part = 104.0
+uncut = 107.8

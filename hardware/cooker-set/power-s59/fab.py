@@ -11,6 +11,8 @@ for r in ("F2", "R130", "R38"):                                                 
         q = row(r); assert q[1] == r; rows.remove(q)
 q = row("J3"); q[1], q[3], q[4], q[6] = "J3,J18,J19", "C160745", "B2P3-VH(LF)(SN)", "JLC (Extended); 21,770 in stock 2026-12-29; JLC hand-solders"
 q = row("L1"); q[0] = q[4] = "B82726S2203A020"; q[3] = "C1534260"; q[6] = "JLC (Extended), Global Sourcing; none in stock 2026-12-29; JLC hand-solders"
+q = row("C5"); assert q[1] == "C5,C6"; q[0], q[3], q[4] = "B32676G1106K", "C7079099", "B32676G1106K Z 1"
+q[6] = "JLC (Extended), Global Sourcing: DigiKey 495-B32676G1106KZ1-ND, 18,689 there 2026-12-29, none at JLC; C3789525 is TDK's own number B32676G1106K000, none either; JLC hand-solders"
 q = row("U47"); q[0] = q[4] = "74LVC1G17GV,125"; q[3] = "C6076"; q[6] = "JLC (Extended); Nexperia, 1,739 in stock 2026-12-29; no other maker: U40 sets the bias-loss trip time"
 row("D4")[1] += ",D21"
 q = row("C21"); q[1] = ",".join(f"C{n}" for n in (*range(201, 208), *range(211, 218))); q[2] = "Bank_Film_P22.5_Radial"

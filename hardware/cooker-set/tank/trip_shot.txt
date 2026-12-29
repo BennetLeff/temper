@@ -1,19 +1,19 @@
 Bus fed through 1 kohm; 50 kHz bench image; coil across the bridge, behind T1, in place of coil and capacitors
 
-the coil: 1.0 uH measured in place, never above 100 V
+the coil: 1.0 uH measured in place, never above 95 V
   bus V | both trips dead: calculated, bound | shunt trip alone: least, expected, most | coil trip alone: least, expected, most
-     40 |                162 A,  190 A          |           92, 124, 159 A              |           92, 110, 143 A
-     55 |                223 A,  261 A          |          105, 145, 201 A              |          105, 130, 180 A
-     65 |                263 A,  308 A          |          114, 159, 227 A              |          114, 143, 203 A
-     75 |                304 A,  356 A          |          122, 172, 251 A              |          122, 156, 227 A
-     85 |                345 A,  403 A          |          130, 185, 275 A              |          130, 168, 250 A
-    100 |                405 A,  474 A          |          142, 204, 311 A              |          143, 187, 285 A
+     40 |                169 A,  200 A          |           92, 126, 164 A              |           93, 111, 145 A
+     55 |                233 A,  275 A          |          105, 146, 205 A              |          106, 131, 182 A
+     65 |                275 A,  325 A          |          114, 160, 230 A              |          114, 144, 206 A
+     75 |                318 A,  374 A          |          122, 173, 255 A              |          122, 157, 229 A
+     85 |                360 A,  424 A          |          130, 185, 279 A              |          131, 169, 252 A
+     95 |                402 A,  474 A          |          139, 198, 302 A              |          139, 182, 276 A
 
-At the limits (true bus 102 V, 0.9 uH in place, capacitors + 10 %): 483 A at most, rated 495
-Raised, for a quick board: shunt trip, 120 kohm from TP52 to TP5: trips at 185 A; at 100 V switch-off 222, 277, 364 A (least, expected, most)
-    at 65 V: 189, 224, 262 A
-Raised, for a quick board: coil trip, 2.0 ohm across R39: trips at 183 A; at 100 V switch-off 231, 276, 357 A (least, expected, most)
-    at 65 V: 196, 223, 260 A
+At the limits (true bus 96 V, 0.9 uH in place, capacitors + 10 %): 481 A at most, rated 495
+Raised, for a quick board: shunt trip, 120 kohm from TP52 to TP5: trips at 185 A; at 95 V switch-off 219, 273, 357 A (least, expected, most)
+    at 65 V: 190, 227, 271 A
+Raised, for a quick board: coil trip, 2.0 ohm across R39: trips at 183 A; at 95 V switch-off 227, 271, 350 A (least, expected, most)
+    at 65 V: 198, 226, 267 A
 Shunt trip blinded by 10 kohm from TP52 to TP5: TP5 rests at 1.50 V and would need 1204 A to trip
 R39 reads 15.0 mV per amp through a 0.3 us filter: work back with i = (v + 0.3 us x dv/dt) / 15.0 mV; with 2.0 ohm across it, 0.12 us and 6.0 mV
 PASS

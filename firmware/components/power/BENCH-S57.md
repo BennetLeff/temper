@@ -52,6 +52,8 @@ leads leave on opposite sides.
 |---|---|---|---|
 | C6.1 | bus_p | through | bus + |
 | C6.3 | hv_ret | through | bus − |
+| C39.1 | bus_p | through | ringing on the bus (F2a) |
+| C39.2 | hv_ret | through | ringing on the bus (F2a) |
 | J19.1 | k2_in | through | PS2 input +, by way of relay K2 |
 | J1.2 | ac_n_in | through | PS2 input −, by way of L1 |
 | C208.1 | coil_feed | through | empty place: way out for the current in C1 |
@@ -335,7 +337,18 @@ wrongly.
    second into a 2000 ms session. It shows how old the measurement is, and needs at least 2 A of tank current: with an empty
    coil at 50 V that may take a lower frequency or a higher voltage.
 2. T1's ratio: compare TP22 with the calibrated probe on the coil lead at 5 A peak or more. 15.0 mV per amp, within 3 %.
-   Then [TRIP-TEST.md](TRIP-TEST.md), before step 3: it needs the bench image and these settings.
+2a. **The ringing between the bus capacitors.** By the sums C5 and C6 ring with the four small films C38 to C41 at about 1.6 MHz each time the bridge switches. That warms the films
+   and nobody has measured it (`hardware/cooker-set/tank/bus_caps.txt`). Two leads, twisted, 100 mm at most, soldered beforehand to C39's pins under the board; **isolated probe, HOT**, AC coupled, 20 MHz or more.
+   At 170 V, the coil at the most current the supply holds, 5 A rms or more: one picture of 20 µs, starting just before a switching. Read four things:
+   - **frequency:** 1.4 to 1.75 MHz. Anything else: the board or a capacitor is not as drawn. Meter C38 to C41 before going on;
+   - **V,** half the first full swing from crest to trough, after the switching spike itself, in mV;
+   - **decay,** the time until the swing is down to 37 %, in µs. About 3 by the sums;
+   - the step that started it: **2.83 × coil amps rms × sin(lag),** both from `diag power`.
+
+   Work out **V ÷ step × √decay.** The sums give 320. **Over 350: fit the damper before any step over 17.5 A** ([DAMPER.md](../../../hardware/cooker-set/power-s59/DAMPER.md)); a film would pass 20 K at 28 A. 350 or less: go on without it,
+   and the thermocouples of MAINS-S57 decide. At a small current the bridge turns over more slowly, so this may read low: it can condemn, not acquit. Write the four figures down.
+
+   Then [TRIP-TEST.md](TRIP-TEST.md), before step 3: it needs the bench image and these settings. **If the damper is wanted, fit it before that test.**
 3. Discharge, wait 60 s, confirm under 5 V before touching anything. Set the two bus-record settings back to 0 and off.
 
 ## Not covered here

@@ -89,6 +89,8 @@ python3 -I tank/wall_wave.py > "$t/wave" && cmp -s "$t/wave" tank/wall_wave.txt 
 if python3 -I tank/wall_wave.py --break > /dev/null; then echo "wall_wave.py missed an uncorrected input filter"; exit 1; fi
 python3 -I tank/trip_shot.py > "$t/shot" && cmp -s "$t/shot" tank/trip_shot.txt || { echo "FAIL tank/trip_shot.txt: the trip test"; exit 1; }
 if python3 -I tank/trip_shot.py --break > /dev/null; then echo "trip_shot.py missed too small a coil"; exit 1; fi
+python3 -I tank/bus_caps.py > "$t/bus" && cmp -s "$t/bus" tank/bus_caps.txt || { echo "FAIL tank/bus_caps.txt: C5 and C6"; exit 1; }
+if python3 -I tank/bus_caps.py --break > /dev/null; then echo "bus_caps.py missed a missing capacitor"; exit 1; fi
 values tank/values_1800.txt || { echo "FAIL tank/values_1800.txt: the chosen coil and capacitors"; exit 1; }
 if sed '/^  88 7+7 0.350  30/s/ 98 %/ 80 %/' tank/values_1800.txt | values; then echo "the values check missed a bad row"; exit 1; fi
 python3 -B one-board/cooling.py | cmp - one-board/cooling.txt

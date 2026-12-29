@@ -146,7 +146,7 @@ static void test_second_cook(void)
 static void test_three_stops_lock(bool wide)
 {
     double most = 0;
-    unsigned n = 0, third = 0, second = 0, low = 0;
+    unsigned n = 0, third = 0, second = 0, low = 0, empty = 0;
     for (unsigned a = CONFIG_TEMPER_LINE_PAUSE ? 2 : 1; a < 4; a++) for (unsigned l = 0; l < 5; l += wide ? 1 : 2) for (unsigned r = 0; r < 7; r += wide ? 1 : 3) {
         board();
         K.k1_dead = true; K.soft_ohm = 33;
@@ -162,12 +162,19 @@ static void test_three_stops_lock(bool wide)
             t++;
             unsigned rises = tele().gate_rises;
             power_set_level(100); go(2200);
+            /* An all but empty coil (0.5 ohm or less) hardly loads the bus: the missing pan may be seen first, and up to 0.3 s later.
+             * That time is for the missing pan alone: a stop for K1 must have come within the 2.2 s. */
+            bool late = F.gate;
+            for (int m = 0; F.gate && R[r] <= 0.5 && m < 300; m++) go(1);
             assert(!F.gate && tele().gate_rises == rises + 1); /* no second try before the request was withdrawn */
+            assert(!late || tele().pan_refusal == N21_PAN_NO_PAN_STOP);
+            if (R[r] <= 0.5 && tele().pan_refusal == N21_PAN_NO_PAN_STOP) { empty++; break; }
             assert(k1_named() || (LINE[a] == 108 && tele().line_loss == N21_LINE_LOW && power_service_tripped())); /* the 100 V floor was sooner */
             assert(power_service_tripped() || F.pads_live);
             power_set_level(0); go(300);
         }
         assert(t <= 3 && !tele().still_on);
+        if (tele().pan_refusal == N21_PAN_NO_PAN_STOP) { assert(f3_share() < 0.5); continue; }
         if (!k1_named()) { low++; continue; }
         assert(tele().fault == N21_FAULT_K1_OPEN);
         assert(t == 3 || tele().line_loss == N21_LINE_LOW); /* the 100 V floor locks it sooner, and the part is named all the same */
@@ -181,7 +188,7 @@ static void test_three_stops_lock(bool wide)
     assert(until(is_on, 10000));
     press_start(); go(100); power_set_level(100); go(1500);
     assert(F.gate && B.k1_proven && !has_fault());
-    printf("K1 open, START every 2.5 s: %u pans, locked by the third stop %u, sooner %u, by the 100 V floor alone %u; F3 worst %.2f of its curve over all of them\n", n, third, second, low, most);
+    printf("K1 open, START every 2.5 s: %u pans, locked by the third stop %u, sooner %u, by the 100 V floor alone %u, held for want of a pan %u; F3 worst %.2f of its curve over all of them\n", n, third, second, low, empty, most);
     assert(most < 0.5);
     tests++;
 }

@@ -22939,7 +22939,7 @@
 				)
 			)
 		)
-		(property "Value" "B32676G1905K000"
+		(property "Value" "B32676G1106K"
 			(at 18.75 27.85 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -22973,7 +22973,7 @@
 				)
 			)
 		)
-		(property "MPN" "B32676G1905K000"
+		(property "MPN" "B32676G1106K"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -66819,7 +66819,7 @@
 				)
 			)
 		)
-		(property "Value" "B32676G1905K000"
+		(property "Value" "B32676G1106K"
 			(at 18.75 27.85 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -66853,7 +66853,7 @@
 				)
 			)
 		)
-		(property "MPN" "B32676G1905K000"
+		(property "MPN" "B32676G1106K"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)

@@ -35,7 +35,8 @@ _Static_assert(CONFIG_TEMPER_BENCH_FAN_PCT >= 75 && CONFIG_TEMPER_BENCH_FAN_PCT 
 #define BOX_FAN_SPIN_PER_S   0.08f     /* a fan is judged against a speed that climbs this fast, 35 % to full in 8 s. A guess: measure the fan (OPEN.md H4) */
 #define BOX_FAN_CLIMB        0.07f     /* every climb, from rest and at START: speed x its rise per second. From 0.35 to full in 6.3 s. This keeps the power the fans
                                         * need to speed up the same at every speed; the 15 V adapter gives 60 W (enclosure/fan_peak.txt) */
-#define BOX_FAN_STOPPED      0.8f      /* below this share of the ordered speed: no good reading. With both fans at 0.8 of any ordered speed in a 40 C kitchen the board stays just under 105 C (enclosure/board.txt) */
+#define BOX_FAN_STOPPED      0.8f      /* below this share of the ordered speed: no good reading. With both fans at 0.8 of the ordered speed in a 40 C kitchen the board stays under 105 C up to 26.6 A in the coil, not at 28: 108 (enclosure/board.txt).
+                                        * So under 0.9 the coil is to be held at 26.5 A. NOT DONE YET: hardware/cooker-set/OPEN.md, H35 */
 #define BOX_FAN_LOST_MS      5500      /* no good reading for this long, for any reason: that fan counts as stopped */
 #define BOX_FAN_START_MS     2500      /* and heating starts only on one this recent */
 #define BOX_FAN_SINK_LO_C    55.0f     /* as read; full speed at 65, the heating stop is at 77 */

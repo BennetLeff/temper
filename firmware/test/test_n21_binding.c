@@ -24,6 +24,10 @@ static unsigned tests;
 #define NEAR(a, b, tol) (fabs((double)(a) - (double)(b)) <= (tol))
 
 /* ============================================================ fake HAL */
+/* Bus capacitors: C5 and C6, 10 uF each, and four of 0.1 uF. CMakeLists.txt also builds both ends of their 10 %. */
+#ifndef BUS_F
+#define BUS_F 20.4e-6
+#endif
 typedef struct {
     uint64_t now;
     bool pads_live, gate, has_gate, permit, bus_fault, rail_ok, sup_run_ok;
@@ -84,7 +88,7 @@ typedef struct {
     uint16_t other[8];   /* U15's other inputs */
     unsigned ext_reads, other_reads, other_fail; /* other_fail: bit per channel */
     /* Power that still flows with RUN_EN low while the pads toggle (a driver that ignores its enable), watts. The coil reading
-     * stays at zero: the second fault. film: the bus holds its peak while nothing draws, as 18.4 uF do. */
+     * stays at zero: the second fault. film: the bus holds its peak while nothing draws, as BUS_F does. */
     bool stuck_hard;
     double stuck_w, film_v, wall_noise_a, dip;
     uint64_t film_t;
@@ -230,13 +234,13 @@ static float bus_at(uint64_t t)
         F.held_v = v;
         return (float)(v * (1 + F.bus_noise * noise()));
     }
-    if (F.series_ohm > 0) { /* 18.4 uF behind it, the tank as a resistor, and 6 W for the 24 V supply */
+    if (F.series_ohm > 0) { /* the bus capacitors behind it, the tank as a resistor, and 6 W for the 24 V supply */
         for (; F.film_t < t; F.film_t += 125) {
             double req = 1e9;
             if (running() && F.model_L > 0) { double z = model_z(NULL); req = z * z / (0.8106 * F.model_R); }
             for (int q = 0; q < 5; q++) {
                 double line = (F.line_present ? 1 - F.dip : 0) * F.vbus_peak * fabs(sin(6.283185307179586 * 60e-6 * ((double)F.film_t + 25.0 * q)));
-                double c = 18.4e-6 / 25e-6, draw = F.film_v > 40 ? 6 / F.film_v : 0; /* implicit step: 0.3 ohm is far quicker than 25 us */
+                double c = BUS_F / 25e-6, draw = F.film_v > 40 ? 6 / F.film_v : 0; /* implicit step: 0.3 ohm is far quicker than 25 us */
                 double free = fmax(0, (c * F.film_v - draw) / (c + 1 / req)), v = (c * F.film_v - draw + line / F.series_ohm) / (c + 1 / req + 1 / F.series_ohm);
                 double i = line > free ? (line - v) / F.series_ohm : 0;
                 F.film_v = line > free ? v : free;
@@ -250,7 +254,7 @@ static float bus_at(uint64_t t)
     if (F.film) { /* it follows the line up, and down only as fast as something draws */
         for (; F.film_t < t; F.film_t += 125) {
             double line = (F.line_present ? 1 - F.dip : 0) * F.vbus_peak * fabs(sin(6.283185307179586 * 60e-6 * (double)F.film_t)), V = F.vbus_peak / sqrt(2);
-            double w = stuck_draws() ? F.stuck_w : running() ? 600 : 0, tau = w > 0 ? V * V / w * 18.4e-6 : 5.0;
+            double w = stuck_draws() ? F.stuck_w : running() ? 600 : 0, tau = w > 0 ? V * V / w * BUS_F : 5.0;
             F.film_v = fmax(line, F.film_v * exp(-125e-6 / tau));
         }
         return (float)F.film_v;

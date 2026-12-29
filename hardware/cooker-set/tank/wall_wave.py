@@ -2,9 +2,10 @@
 """What current does the cooker draw from the wall, and does the firmware read its true rms? Everything here is calculated.
 
 Part 1 reads the sensor's circuit off the boards. Part 2 works out the line current in time: mains with its own distortion and
-impedance, the filter capacitors and choke, the bridge rectifier, 18.4 uF of film capacitor and the coil circuit as a load that
+impedance, the filter capacitors and choke, the bridge rectifier, 20.4 uF of film capacitor and the coil circuit as a load that
 follows the bus. Part 3 feeds that current through the sensor's circuit into the firmware's own wall_current.c, compiled here.
-Needs cc and numpy. About 20 s. Run: python3 wall_wave.py > wall_wave.txt      --break: without the firmware's correction, must fail"""
+Needs cc and numpy. About 20 s. Run: python3 wall_wave.py > wall_wave.txt      --break: without the firmware's correction, must fail
+--bus 0.9 or 1.1: the bus capacitors at that end of their tolerance"""
 import re, subprocess, sys, tempfile
 from itertools import product
 from pathlib import Path
@@ -36,7 +37,7 @@ def values(board):
 # ---------------------------------------------------------------- 1. the sensor's circuit
 P, K = values(HERE.parent / "power-s59/board/section.kicad_pcb"), values(HERE.parent / "controller-r8via/board/controller.kicad_pcb")
 PART = {"RC1206FR-07100RL": 100, "0603WAF1001T5E": 1e3, "RC0603FR-0741K2L": 41.2e3, "CL21A106KAYNNNE": 10e-6, "RC0603FR-0710KL": 10e3,
-        "RT0603BRD0747KL": 47e3, "RC0603FR-07100KL": 100e3, "GRM1885C1H103JA01D": 10e-9, "CC0603KRX7R9BB104": 100e-9, "R463N410050N1K": 1e-6, "B32676G1905K000": 9e-6, "B32652A0104K000": 100e-9,
+        "RT0603BRD0747KL": 47e3, "RC0603FR-07100KL": 100e3, "GRM1885C1H103JA01D": 10e-9, "CC0603KRX7R9BB104": 100e-9, "R463N410050N1K": 1e-6, "B32676G1106K": 10e-6, "B32652A0104K000": 100e-9,
         "AC1020": 1000, "B82726S2203A020": 18e-6}                        # the last two: turns; stray inductance, TDK's typical figure
 p, k = (lambda r: PART[P[r]]), (lambda r: PART[K[r]])
 RB = 1 / (1 / p("R148") + 1 / p("R149"))
@@ -61,6 +62,7 @@ check(abs(macro("WALL_FS_HZ") / RATE - 1) < 1e-4, f"and takes the ADC's real {RA
 
 # ---------------------------------------------------------------- 2. the line current
 CX, CB, LK = p("C1"), p("C5") + p("C6") + sum(p(f"C{n}") for n in range(38, 42)), p("L1")
+if "--bus" in sys.argv: CB *= float(sys.argv[sys.argv.index("--bus") + 1])
 assert p("C2") == CX
 DT, N, W60 = 1e-6, 16667, 2 * np.pi / 16667
 ADAPTER = ((3.0, 100e-6), (1.5, 150e-6))                                # its series resistance and capacitor: assumed, a common and a peaky one

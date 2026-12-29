@@ -1,32 +1,33 @@
 Plugged in at the line crest
 source                               V rms  A peak    A2s  bus V  clamp J s > limit
-2 uH, no resistance (bound)            120     534   2.84    335    0.001       3.1
-2 uH, no resistance (bound)            132     587   3.45    369    0.244       3.8
-2 uH, no resistance (bound)            140     623   3.89    390    0.420       4.2
-2 uH, 60 mOhm                          120     463   2.15    292    0.000       2.1
-2 uH, 60 mOhm                          132     510   2.60    321    0.000       2.8
-2 uH, 60 mOhm                          140     541   2.93    341    0.040       3.3
-10 uH, 60 mOhm                         120     224   1.12    314    0.000       2.7
-10 uH, 60 mOhm                         132     246   1.35    346    0.076       3.4
-10 uH, 60 mOhm                         140     261   1.53    367    0.230       3.8
-100 uH inlet filter, 60 mOhm           120      74   0.39    328    0.000       3.0
-100 uH inlet filter, 60 mOhm           132      81   0.47    362    0.188       3.7
-100 uH inlet filter, 60 mOhm           140      86   0.53    379    0.362       4.0
-50 uH, 300 mOhm (ordinary outlet)      120      93   0.43    292    0.000       2.1
-50 uH, 300 mOhm (ordinary outlet)      132     102   0.52    321    0.000       2.8
-50 uH, 300 mOhm (ordinary outlet)      140     108   0.59    341    0.039       3.3
+2 uH, no resistance (bound)            120     562   3.32    335    0.002       3.5
+2 uH, no resistance (bound)            132     619   4.03    369    0.271       4.3
+2 uH, no resistance (bound)            140     656   4.54    390    0.465       4.7
+2 uH, 60 mOhm                          120     484   2.47    290    0.000       2.3
+2 uH, 60 mOhm                          132     533   3.00    319    0.000       3.1
+2 uH, 60 mOhm                          140     566   3.38    339    0.026       3.6
+10 uH, 60 mOhm                         120     235   1.29    313    0.000       2.9
+10 uH, 60 mOhm                         132     258   1.57    345    0.075       3.7
+10 uH, 60 mOhm                         140     274   1.77    366    0.245       4.2
+100 uH inlet filter, 60 mOhm           120      78   0.45    328    0.000       3.3
+100 uH inlet filter, 60 mOhm           132      86   0.54    361    0.204       4.1
+100 uH inlet filter, 60 mOhm           140      91   0.61    379    0.396       4.5
+50 uH, 300 mOhm (ordinary outlet)      120      97   0.49    290    0.000       2.3
+50 uH, 300 mOhm (ordinary outlet)      132     107   0.60    319    0.000       3.1
+50 uH, 300 mOhm (ordinary outlet)      140     113   0.67    339    0.026       3.6
 
-Worst peak 623 A = 41% of C5 + C6's pulse rating
-Worst I2t 3.89 A2s = 1.7% of F1 KLDR025 melting (226 A2s)
-Worst I2t 3.89 A2s = 6.9% of F1 CCMR020 melting, lowest estimate (56 A2s)
-BR1 GBJ2510: 20 us pulse, 16% of its I2t rating scaled to that length
+Worst peak 656 A = 39% of C5 + C6's pulse rating
+Worst I2t 4.54 A2s = 2.0% of F1 KLDR025 melting (226 A2s)
+Worst I2t 4.54 A2s = 8.1% of F1 CCMR020 melting, lowest estimate (56 A2s)
+Capacitors 10 % low instead, 140 V: at most 594 A, bus 390 V
+BR1 GBJ2510: 21 us pulse, 18% of its I2t rating scaled to that length
 
 Share of random plug-ins with the bus still over the firmware limit when sensing appears (1.5 s)
   2 uH, 60 mOhm                          120 V  0% to 27%
-  2 uH, 60 mOhm                          140 V  30% to 43%
-  10 uH, 60 mOhm                         120 V  18% to 35%
-  10 uH, 60 mOhm                         140 V  38% to 48%
-  100 uH inlet filter, 60 mOhm           120 V  25% to 38%
-  100 uH inlet filter, 60 mOhm           140 V  42% to 52%
-  50 uH, 300 mOhm (ordinary outlet)      120 V  0% to 25%
-  50 uH, 300 mOhm (ordinary outlet)      140 V  32% to 42%
+  2 uH, 60 mOhm                          140 V  33% to 43%
+  10 uH, 60 mOhm                         120 V  22% to 37%
+  10 uH, 60 mOhm                         140 V  40% to 50%
+  100 uH inlet filter, 60 mOhm           120 V  28% to 42%
+  100 uH inlet filter, 60 mOhm           140 V  45% to 52%
+  50 uH, 300 mOhm (ordinary outlet)      120 V  0% to 28%
+  50 uH, 300 mOhm (ordinary outlet)      140 V  32% to 43%

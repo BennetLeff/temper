@@ -12,8 +12,8 @@ PASS filter capacitors to their own earth terminal
 PASS one earth tie, and only one
 PASS earth reaches the low-voltage ground only through NT1, 8 mm of copper at J6
 PASS 7 and 7 capacitors fitted, one empty place each
-Soft start, 132 V line, bus 18.4 uF + 10 % and 47 uF (assumed) in the 24 V supply
-PASS plug-in: 4.8 A peak, 0.029 A2s through F3 (melts at 0.2), 1.0 J in R147, bus 184 V after 0.1 s; the 24 V comes up at about 1.5 s
+Soft start, 132 V line, bus 20.4 uF + 10 % and 47 uF (assumed) in the 24 V supply
+PASS plug-in: 4.8 A peak, 0.030 A2s through F3 (melts at 0.2), 1.0 J in R147, bus 184 V after 0.1 s; the 24 V comes up at about 1.5 s
 PASS relay never closes: F3 can carry 1.25 x 0.25 A for long, so R147 gets at most 3.2 W of its 5 W
 PASS shorted bus: 3.6 A, 15 times F3's rating
      a 24 V coil would need 23.7 V at 50 C air after running at 15 A; the supply may give 22.8

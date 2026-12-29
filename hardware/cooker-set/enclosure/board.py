@@ -9,6 +9,7 @@ from scipy.sparse.linalg import LinearOperator, cg, splu
 import air
 HERE = os.path.dirname(os.path.abspath(__file__))
 M = np.load(os.path.join(HERE, "board_heat.npz"))
+SLOW, CUT = 0.9, 26.5                                   # asked of the firmware (OPEN.md, H35): a fan under this share of its order, so many A in the coil at most
 LIMIT, CONTACT = float(M["limit"]), 1e3 * float(M["contact_ohm"])          # C; mohm, assumed for K1
 EVEN_H, EVEN_AIR = 29.0, 50.0                           # copper.py's
 BOARD_W = 45.0                                          # as layout.py, at 28 A
@@ -99,13 +100,13 @@ if __name__ == "__main__":
     # first: this grid and solver against copper.py's own, in copper.py's even air
     want = [(float(a), float(b), float(c)) for a, b, c in re.findall(r"hot spot \d+: +([\d.]+) C at \((-?\d+), (-?\d+)\)", open(os.path.join(HERE, "../power-s59/copper.txt")).read())]
     even = solve(np.full((NY, NX), 2 * EVEN_H), np.full((NY, NX), EVEN_AIR), heat_map(float(M["wall"]), float(M["coil"]), extra=0, volts=100))
-    off = max(abs(float(np.nanmax(np.where(np.hypot(X - x, Y - y) < 1, even, np.nan))) - t) for t, x, y in want)
-    if len(want) < 5 or off > 0.5:
+    off = max(abs(o[0] - t) for o, (t, x, y) in zip(spots(even, 5), want))             # picked as copper.py picks them. Until 2026-12-29 this looked within 1 mm of its rounded places: 0.4 C off by that alone
+    if len(want) < 5 or off > 0.1:
         sys.exit(f"FAIL this grid is {off:.1f} C off ../power-s59/copper.txt")
     q = fans(air.SPEED); hu = under_h(q); at = lambda x, y: hu[np.argmin(abs(Y[:, 0] - y)), np.argmin(abs(X[0] - x))]
     print(f"Copper of s59 in the box, 35 C kitchen and 5 more for air coming round, fans at {100 * air.SPEED:.0f} %, K1's contact taken as {CONTACT:.0f} mohm. Limit {LIMIT:.0f} C")
     print(f"h under the board: lane {air.lane(q['lane'])[1]:.0f}, at K1 {at(232, -13):.0f}, at R152 {at(203, -31):.0f}, middle {at(150, 90):.0f} W/m2K; on top {air.over(q['over'])[1]:.0f}, none under K1's body")
-    print(f"Same grid in ../power-s59/copper.py's even air: within {off:.1f} C of its five hot spots")
+    print(f"Same grid in ../power-s59/copper.py's even air: within {off:.2f} C of its five hot spots")
     K = {}
 
     def row(key, name, *a, **k):
@@ -138,11 +139,24 @@ if __name__ == "__main__":
         wall = 15 * (a / 28) ** 2
         for name, room, share, st in (("35 C kitchen", 40, 1, 1), ("40 C, fans at 80 % of that", 45, KNOWN, 1), ("35 C, half the speed at K1", 40, 1, 0.5)):
             row(f"a{a}_{room}_{st}", f"{a} A, fans at {100 * law(a):.0f} %, {name}", room, fans(law(a) * share), wall=wall, coil=a, strip=st)
+    print(f"A slow fan at 28 A, 40 C kitchen. The most coil current that keeps the copper at {LIMIT - 1:.0f} C, 1 under the limit:")
+    for share in (0.8, 0.85, 0.9):
+        def least(full):                                             # box_fans.c goes by the larger of coil / 28 and wall / 15: 15 A from the wall keeps the fans at full speed
+            lo, hi = 20.0, 28.0; hot = lambda a: peak(45, fans((1.0 if full else law(a)) * share), wall=15 if full else 15 * a / 28, coil=a) - (LIMIT - 1)
+            if hot(hi) <= 0: return hi
+            for _ in range(9): mid = (lo + hi) / 2; lo, hi = (mid, hi) if hot(mid) <= 0 else (lo, mid)
+            return lo
+        a, c = least(True), least(False); most = peak(45, fans(share)); K[f"slow{100 * share:.0f}"] = most
+        print(f"  fans at {100 * share:.0f} % of their order: {most:.1f} C at 28 A; {min(a, c):.1f} A, {100 * (1 - min(a, c) / 28):.0f} % less ({a:.1f} with 15 A still from the wall, {c:.1f} if that falls too and the fans are told less)")
+    row("cut", f"{CUT} A, 15 A wall, 40 C, fans at 80 % of full", 45, fans(KNOWN), coil=CUT)
+    row("cut_law", f"{CUT} A, {15 * CUT / 28:.1f} A wall, so told {100 * law(CUT):.0f} %; at 80 % of that", 45, fans(law(CUT) * KNOWN), wall=15 * CUT / 28, coil=CUT)
+    row("slow", f"28 A, 15 A wall, 40 C, fans at {100 * SLOW:.0f} %: no cut yet", 45, fans(SLOW))
     print("The heat of the transistors' and the bridge's leads is not in this model; ../heat-1800/lane.txt has it, on the older stage 55 board. Both must pass.")
     print(f"gap = {air.GAPS['pa'] * ((q['under'] + q['lane']) / 0.0101) ** 2:.1f}")
-    for k in ("peak", "stress", "low", "shut", "hot", "worn", "k10", "strip"):
+    for k in ("peak", "stress", "low", "shut", "hot", "worn", "k10", "strip", "cut", "cut_law", "slow"):
         print(f"{k} = {K[k]:.1f}")
     print(f"thermostat = {use:.1f}")
     print(f"late = {max(late):.1f}")
     print(f"idle = {max(v for k, v in K.items() if re.match('a0.*_1$', k)):.1f}")
-    print(f"part = {max(v for k, v in K.items() if re.match('a[1-9].*_1$', k)):.1f}")
+    print(f"part = {max(v for k, v in K.items() if re.match('a[1-9].*_1$', k) and k != 'a28_45_1'):.1f}")
+    print(f"uncut = {K['a28_45_1']:.1f}")
