@@ -698,6 +698,20 @@ target_link_libraries(test_board_watch m)
 set_target_properties(test_board_watch PROPERTIES C_STANDARD 11)
 target_compile_options(test_board_watch PRIVATE -UNDEBUG -Wall -Wextra -Werror)
 add_test(NAME board_watch_tests COMMAND test_board_watch)
+# main.c's monitor loop, thermal_io.c, platform_esp32.c and controller_board_esp32.c as they are, with fake ESP headers
+set(TARGET_FILES ../main/thermal_io.c ../main/platform/platform_esp32.c ../main/platform/power_watch.c ../components/hal/esp32/controller_board_esp32.c
+    ../components/hal/controller_board.c ../components/hal/emc2301.c ../components/power/blower_aux.c ../components/platform/platform_logic.c
+    ../components/control/thermal_mgmt.c ../components/control/board_watch.c ../components/control/box_fans.c ../components/sensors/hs_ntc.c
+    ../components/sensors/rim_ntc.c ../components/sensors/rtd_convert.c)
+add_executable(test_target_files test_target_files.c ${TARGET_FILES})
+target_compile_definitions(test_target_files PRIVATE ESP_PLATFORM=1 CONFIG_TEMPER_BENCH_COOKER=1 CONFIG_TEMPER_BENCH_COIL_MAX_C=105
+    CONFIG_TEMPER_POWER_HW_BINDING=1 CONFIG_TEMPER_POWER_WALL_SENSOR=1 CONFIG_TEMPER_POWER_MODE_COMMISSIONED=1)
+target_include_directories(test_target_files BEFORE PRIVATE esp_stub .. ../main ../main/platform ../components/control ../components/safety
+    ../components/hal/include ../components/power/include ../components/platform/include ../components/sensors/include)
+target_link_libraries(test_target_files m)
+set_target_properties(test_target_files PROPERTIES C_STANDARD 11 C_EXTENSIONS ON)
+target_compile_options(test_target_files PRIVATE -UNDEBUG -Wno-unused-parameter)
+add_test(NAME target_files_tests COMMAND test_target_files)
 add_executable(test_box_fans test_box_fans.c ../components/control/box_fans.c ../components/control/thermal_mgmt.c)
 target_compile_definitions(test_box_fans PRIVATE CONFIG_TEMPER_BENCH_COOKER=1 CONFIG_TEMPER_BENCH_COIL_MAX_C=105)
 target_include_directories(test_box_fans PRIVATE ${INCLUDE_DIRS} ../components/power/include)
@@ -911,6 +925,34 @@ target_include_directories(test_start_gate_only PRIVATE ${INCLUDE_DIRS} ${PANEL_
 target_link_libraries(test_start_gate_only m)
 add_dependencies(test_start_gate_only gen_config gen_fault_list gen_transition_table)
 add_test(NAME start_gate_tests COMMAND test_start_gate_only)
+
+# The loud sounder, in the cook image and in the inhibited one
+add_executable(test_sounder_cook ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES} ${PANEL_SOURCES}
+    ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
+    ../components/control/cook_menu.c ../components/control/probe_loop.c
+    ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
+    ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
+    state_machine_stubs.c test_sounder.c)
+target_compile_definitions(test_sounder_cook PRIVATE TEMPER_PAN_CONTROL_C1=1 CONFIG_TEMPER_BENCH_COOKER=1
+    CONFIG_TEMPER_BENCH_COIL_MAX_C=105)
+target_compile_options(test_sounder_cook PRIVATE -O2 -ffp-contract=off)
+target_include_directories(test_sounder_cook PRIVATE ${INCLUDE_DIRS} ${PANEL_INCLUDES})
+target_link_libraries(test_sounder_cook m)
+add_dependencies(test_sounder_cook gen_config gen_fault_list gen_transition_table)
+add_test(NAME sounder_tests COMMAND test_sounder_cook)
+add_executable(test_sounder_setup ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES} ${PANEL_SOURCES}
+    ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
+    ../components/control/cook_menu.c ../components/control/probe_loop.c
+    ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
+    ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
+    state_machine_stubs.c test_sounder.c)
+target_compile_definitions(test_sounder_setup PRIVATE TEMPER_PAN_CONTROL_C1=1 CONFIG_TEMPER_BENCH_COOKER=1
+    CONFIG_TEMPER_BENCH_COIL_MAX_C=105 CONFIG_TEMPER_POWER_MODE_INHIBITED=1)
+target_compile_options(test_sounder_setup PRIVATE -O2 -ffp-contract=off)
+target_include_directories(test_sounder_setup PRIVATE ${INCLUDE_DIRS} ${PANEL_INCLUDES})
+target_link_libraries(test_sounder_setup m)
+add_dependencies(test_sounder_setup gen_config gen_fault_list gen_transition_table)
+add_test(NAME sounder_setup_tests COMMAND test_sounder_setup)
 
 # An empty pan, and one that boils dry, at up to 1800 W; and what the guard costs. One group a run, on each of two pan models.
 add_executable(test_dry_pan_only ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES}

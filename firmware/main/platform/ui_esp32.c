@@ -237,11 +237,9 @@ static void food_start(void)
 {
     static const rtd_food_link_t link = {.bus_lock = bus_lock, .bus_unlock = bus_unlock, .select = food_select, .xfer = food_xfer};
     rtd_food_params_t p;
-    rtd_food_default_params(&p);
-    p.lead_ohm = RTD_FOOD_PANEL_LEAD_OHM;
     int32_t mk = 0;
-    if (food_ice_nvs(&mk, false) && mk >= -1000 * (int32_t)RTD_FOOD_ICE_MAX_K && mk <= 1000 * (int32_t)RTD_FOOD_ICE_MAX_K)
-        p.ice_offset_k = (float)mk / 1000.0f;
+    const bool have = food_ice_nvs(&mk, false);
+    rtd_food_panel_params(&p, have, mk);
     rtd_food_service_init(&s_food, &link, &p);
 }
 

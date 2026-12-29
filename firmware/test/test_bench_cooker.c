@@ -359,6 +359,7 @@ static void test_fault_names_the_plug(void)
 static void test_the_24v_is_named_late(void)
 {
     extern void mock_sm_set_24v_word(const char *w), mock_sm_set_fault_cause(const char *w), mock_sm_set_stage_tripped(bool t);
+    extern const char *mock_sm_get_fault_line(void);
     for (int k = 0; k < 4; k++) { /* named; too late; another cause is known; another fault */
         power_up(1.0f, 1000.0f, 0.0f, 1000.0f);
         one_press_start();

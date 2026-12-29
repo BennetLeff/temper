@@ -192,7 +192,19 @@ latches a `CT_MON` fault, and `diag power` calls the wall current `unplugged or 
    After section A's checks have passed, type `diag stage repaired` on the USB console. It answers `stored as sound`. Switch off and on: `diag stage` must now say fault `none`, and the panel no longer shows the words.
    It does not get past `POWER STAGE FAILED`: there it is refused. Measure Q2, Q3, Q5 and Q6, replace the bad ones, then type `diag stage repaired REPLACED`. `STAGE NOT RELEASED` on a board that has already heated means the controller's memory was lost, and a failure with it: measure the four then too. `bringup.py flash` reminds of it.
 3. Unplug one sensor at a time and read `diag status`; PERMIT must stay low. Coil: `coil_fault 1`. Heatsink: `hs_fault 1`. Pan:
-   `rtd_fault 1` or no sample. The rim raises no fault of its own, and an open one looks like a cold one. There is no air sensor: J14 carries the wall current.
+   `rtd_fault 1` or no sample. The rim raises no fault of its own, and an open one looks like a cold one. Air sensor: START is refused.
+   **3a. The wires between the program and its parts, before any heat.** The computer tests do not reach the panel's driver, nor a wrong plug. With the `inhibited` image, type `diag status` each time. The panel itself
+   says `SETUP: NO HEATING` throughout. One thing at a time, back in place before the next. One wrong line: stop and find out why.
+   | Do | What `diag status` must show, and nothing else may change |
+   |---|---|
+   | warm the coil bead, then the heatsink bead, then the air bead, each alone between two fingers for a minute | line `U15:`: that reading 3 °C or more up. If heatsink and air change places, J2's contacts are crossed: the heatsink's hardware trip would then watch the air |
+   | unplug J1, then J2 | coil no reading; then heatsink **and** air no reading |
+   | hold a strip of paper at the opening where the air goes in, then where it comes out | drawn in at the first, blown out at the second, for each fan by itself. **A fan fitted backwards has the right speed: the program does not find it** |
+   | unplug the left fan J10, then the right fan J15 | `fan J10` falls to 0 rpm; then `face fan J15`: tach at its top, 8191 or near |
+   | press START, STOP, BACK and then the knob, one at a time | line `UI:`: that one shows 1, or `pushed`, and no other. Lift the knob off: `knob` says so |
+   | plug in a 12 V adapter (same plug, plus inside), then none, on USB alone | `15 V input` about 12, then about 0 |
+   | food probe: in a hand; in ice water; pulled out; its plug's two contacts joined | line `food probe (panel)`: rises within a minute; 0 °C within 1; no reading; a fault |
+   | listen | the loud sounder J17 and the panel's small buzzer are silent with this image. J17 is heard first in MAINS-S57 2.3 |
 4. COMMISSIONING step 1:
    - Item 1: rails from `diag power`. The SUP_RUN_OK drop needs a debugger to halt the processor and a scope on expander pin P14.
    - Item 3: only that BUS_FAULT is high and PERMIT low with J4.10 open. Tying J4.10 low is allowed only here, with no power board on

@@ -49,6 +49,7 @@ The firmware needs 100 to 140 V. Below that it waits and says so; once armed, le
 So bypass the lamp and set 120 V **before** the controller's first arming.
 
 0. **Iron or magnetic steel pans only. Never aluminium or copper, at any step:** 150 to 210 A in the first cycles, more at the worst tolerances (`hardware/cooker-set/tank/start_peak.txt`), with only the hardware trip to save the transistors.
+   **Before the first START,** at `READY`: hold STOP down for 6 seconds, then BACK, then push the knob down for 6 seconds. The panel must name that control after 5 (`STOP IS HELD OR WET`, `KNOB IS PRESSED DOWN`), and no heat may start. The loud sounder is silent.
 1. **Empty glass.** Press START. It must stop by itself within about 6 seconds and report no pan. Meter: no sustained power.
 2. **Pan with 1 litre.** Press START, let it run 10 seconds, press STOP. Tank current 17.5 A or less, wall current 15 A or less, no fault.
    `diag power` must call the wall current `ok`. Record the figure after **"before trim"** and the power meter's current together, at the highest current this step reaches: they are `wall_untrimmed_a` and `wall_meter_a`. Never use the first figure: it already holds the last trim, and a second trim worked out from it would undo the first.
@@ -58,8 +59,8 @@ So bypass the lamp and set 120 V **before** the controller's first arming.
 3. **Each stop, once, while heating:** STOP; lift the pan; lift the knob; open the left fan's
    speed switch; open the right fan's (the bench switches, reused; no hands near plugs). Then the stop switch, last.
    Each must end heating, within about 6 seconds for the fans. Closing a tach switch again must **not**
-   restart it. After a fan fault, switch off and on.
-4. **Five minutes,** then stop and check by thermocouple: coil, heatsink, the back edge of BR1's case (stop above 123 °C), the copper beside relay K1's contact pins (stop above 100 °C), the hottest resonant capacitor, J1's screws. Coil under its limit, heatsink under
+   restart it. After a fan fault, switch off and on. **At the fan's fault the loud sounder J17 must sound** (it is silent in every normal state), and the panel must name the right fan.
+4. **Five minutes,** and at the end, still heating, `diag status`: write down power, coil current, room, heatsink, air and coil. A bead lying loose reads a believable 25 to 45 °C for ever, and **the program does not notice a loose heatsink or air bead.** At full power the sums say heatsink 20 to 25 °C and air about 10 °C over the room; at 15 A the heatsink only about 7. **A heatsink bead that has not risen, or that differs by over 8 °C from a thermocouple beside it: stop.** Then stop and check by thermocouple: coil, heatsink, the back edge of BR1's case (stop above 123 °C), the copper beside relay K1's contact pins (stop above 100 °C), the hottest resonant capacitor, J1's screws. Coil under its limit, heatsink under
    80 °C, capacitor no more than 20 °C above the air and under 105 °C, no smell, no discoloration. The readings must agree with `diag status` within 6 °C, **except the coil's:** put its thermocouple on the middle turns of the **inner** section, the hottest place. The coil's own sensor sits between the two sections and reads less there. Note both at the same moment.
    **While it runs,** the isolated meter on AC millivolts from F1's clip nearest the heatsink to RV1's lead nearest J1 reads relay K1's contact and a little copper. Over 8 mV for each ampere from the wall (120 mV at 15 A), stop: the copper there is worked out for no more.
 5. **Boil 1 litre,** checking every 5 minutes. Then 2 litres. Record power, time and the temperatures.

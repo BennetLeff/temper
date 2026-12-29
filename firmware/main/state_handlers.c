@@ -1207,7 +1207,7 @@ void state_fault_entry(void) {
     /* Alert user */
     led_set_pattern(LED_FAULT);
     display_show_fault_name(fault_name()); /* the panel's second line keeps it as long as the fault lasts */
-    buzzer_beep_continuous();
+    if (state_machine_sounder()) buzzer_beep_continuous();
 
     /* Log to EEPROM */
     eeprom_log_fault(sm_get_context()->fault_code, get_time_ms());

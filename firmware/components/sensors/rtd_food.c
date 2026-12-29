@@ -20,6 +20,14 @@ void rtd_food_default_params(rtd_food_params_t *p)
     p->ice_offset_k = 0.0f;
 }
 
+void rtd_food_panel_params(rtd_food_params_t *p, bool have_ice, int32_t ice_mk)
+{
+    rtd_food_default_params(p);
+    p->lead_ohm = RTD_FOOD_PANEL_LEAD_OHM;
+    const float k = (float)ice_mk / 1000.0f;
+    if (have_ice && fabsf(k) <= RTD_FOOD_ICE_MAX_K) p->ice_offset_k = k;
+}
+
 float rtd_food_ratio_to_ohm(const rtd_food_params_t *p, double ratio)
 {
     if (!p || !(p->r_ref_ohm > 0.0f) || !(p->r_pullup_ohm > 0.0f)) return NAN;

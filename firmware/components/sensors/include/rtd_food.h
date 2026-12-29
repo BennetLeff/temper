@@ -57,6 +57,8 @@ float rtd_food_ohm_to_c(const rtd_food_params_t *p, float r_ohm);
 rtd_food_state_t rtd_food_classify(uint16_t code, uint8_t fault_status);
 /* The converter on panel R2 (U11): the same parts, and a probe on two wires: 1 m of 0.22 mm2, there and back. */
 #define RTD_FOOD_PANEL_LEAD_OHM 0.16f
+/* have_ice: a stored offset, thousandths of a kelvin; one outside RTD_FOOD_ICE_MAX_K is not used. */
+void rtd_food_panel_params(rtd_food_params_t *p, bool have_ice, int32_t ice_mk);
 #define RTD_FOOD_ICE_MAX_K      3.0f /* a larger error in ice water is not the board's: no offset */
 /* For the 21-character panel: words for a probe that is wrong or broken, NULL for any other state. */
 const char *rtd_food_fault_word(rtd_food_state_t s);

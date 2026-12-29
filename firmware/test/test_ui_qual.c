@@ -11,6 +11,7 @@
 #include "ui_board_map.h"
 #include "ui_qual.h"
 #include <assert.h>
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -365,8 +366,12 @@ static void test_food_probe_through_the_panel(void)
         x.gp6_watch = b;
         m_food_dead = false; m_fault = 0;
         rtd_food_params_t p;
-        rtd_food_default_params(&p);
-        p.lead_ohm = RTD_FOOD_PANEL_LEAD_OHM;
+        rtd_food_panel_params(&p, true, 3001);                           /* a stored offset that no ice water gives */
+        assert(p.ice_offset_k == 0.0f && fabsf(p.lead_ohm - 0.16f) < 1e-6f && p.r_ref_ohm == 4300.0f);
+        rtd_food_panel_params(&p, true, -1250);
+        assert(p.ice_offset_k == -1.25f);
+        rtd_food_panel_params(&p, false, -1250);
+        assert(p.ice_offset_k == 0.0f);
         const double r = 1385.055 + 0.16, q = r * (1.0 / 4300.0 + 1.0 / 1.0e6);  /* 100 C at the tip, IEC 60751, and the cable */
         m_code = (uint16_t)(q * 32768.0 + 0.5);
         rtd_food_service_t s;

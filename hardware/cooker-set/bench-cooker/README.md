@@ -159,6 +159,7 @@ The 15 V adapter plugs in straight after the stop switch.
 | NO BLOWER PWR | the fans' 12 V supply on the controller, or J13 |
 | PWM NOT RUNNING, SETTINGS MEMORY | the controller itself: `diag status` |
 | A FAN IS NOT TURNING, A FAN HAS STOPPED | either fan, or its plug |
+| IS THE PROBE IN? | the food probe reads less than it did, or does not rise. With one beep. The heat is held at or under what it was. Look whether its tip is in the food. After cold food was added this is normal: it goes away when the food has warmed up again |
 | NO PAN SENSOR READING | J3 |
 | LOW HEAT: SEE WATER | not a fault: the cooker cannot tell that there is water left. Look into the pan. STOP, let glass and pan cool under 40 °C, then START |
 | PANEL NOT ANSWERING, or a blank panel | the J7 cable: some are sold reversed |
@@ -176,7 +177,8 @@ stops at its own sensor's `coil_max_c` in `bringup.py`: 105 °C at first and nev
 | Sensor | Where | Rule |
 |---|---|---|
 | Coil, J1 | on the winding between two turns, in PTFE tube inside a silicone-glass sleeve | it is a low-voltage part touching a mains part. The reviewer must accept this insulation |
-| Heatsink, J2 | screwed to the sink as in `bench-sink-r1` | |
+| Heatsink, J2 | screwed to the sink as in `bench-sink-r1` | loose, it reads a believable 25 to 45 °C and takes the hardware trip with it; only the thermostat on J3 is left. Tug it at each assembly |
+| Air, J2 | in the air over the power board | tug it too |
 | Pan, J3 | flat Pt100 pressed up against the glass by a 30 mm disc of extra-soft silicone foam in the printed `sensor_dish`, which sits in the coil's eye | keep 10 mm or more from the winding |
 | Rim, J12 | glass bead beside the Pt100, against the glass | reads `cold/open` below about 92 °C: normal |
 
@@ -191,7 +193,7 @@ which is what `firmware/config.yaml` has.
    cables do not come in these boards' pin order. The keyed fan plugs carry the fan's own four leads. On J13 a reversed lead or a wrong adapter is now only refused; J1 and J7 can still destroy parts if reversed.
 4. Follow `firmware/components/power/BENCH-S57.md` from A to F: low voltage only. A.3 covers the test leads, the board, the heatsink and the sensors.
    Cut its seven base windows in step 2, or the test leads cannot come off later without undoing the heatsink.
-   At B.2 warm the coil sensor by hand, then the heatsink sensor alone, then the air sensor alone, and see the right reading move: heatsink and air sensor share plug J2, and all of them read alike when cold. A heatsink sensor on the wrong pins has lost its hardware trip.
+   At B.2 warm the coil sensor by hand, then the heatsink sensor alone, then the air sensor alone, and see the right reading move: heatsink and air sensor share plug J2, and all of them read alike when cold. **Before that, tug each bead's lead lightly: none may move.** The program cannot tell a loose heatsink or air bead, nor a fan fitted backwards: do all of B.3a, with the strip of paper at both openings. A heatsink sensor on the wrong pins has lost its hardware trip.
 5. Stop. The qualified person reviews the results, the insulation and this cooker. Only then connect the mains path.
 6. Follow `firmware/components/power/MAINS-S57.md`, which ends in "Using it". Heating will not start without the magnetic knob. A second person present, never unattended.
 

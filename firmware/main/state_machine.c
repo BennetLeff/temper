@@ -402,6 +402,10 @@ system_state_t state_machine_get_state(void) {
 }
 
 bool state_machine_sounder(void) {
+#if CONFIG_TEMPER_POWER_MODE_INHIBITED
+    /* This image never heats, so its self test never passes: that is how it stands on the bench, not an alarm. */
+    if (sm_ctx.fault_code == FAULT_SELF_TEST_FAILED && !power_stage_still_on()) return false;
+#endif
     return sm_ctx.current_state == STATE_FAULT || sm_ctx.current_state == STATE_RUNAWAY_FAULT;
 }
 

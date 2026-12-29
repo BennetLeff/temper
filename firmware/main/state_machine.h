@@ -214,7 +214,7 @@ void state_machine_set_target_temp(float temp_celsius);
  */
 system_state_t state_machine_get_state(void);
 
-/** The loud sounder J17 (expander P03): while a fault stands, silent in every other state. The panel has a buzzer of its own. */
+/** The loud sounder J17 (expander P03): while a fault stands, silent in every other state and in the `inhibited` image's own SETUP. The panel has a buzzer of its own. */
 bool state_machine_sounder(void);
 
 /**
