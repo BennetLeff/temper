@@ -536,6 +536,18 @@ static void power_dump(void)
 #endif
 }
 
+static void stage_dump(void)
+{
+    static const char *const K2[] = {"open, waiting", "closed, 24 V rising", "closed", "closed, judging the stage", "open for good"};
+    static const char *const WHY[] = {"-", "24 V with K2 open", "no 24 V", "24 V there, BUS_FAULT stands"};
+    n21_binding_t *b = n21_hw_binding();
+    if (b == NULL) { ESP_LOGI(TAG, "stage: n/a (binding not started)"); return; }
+    n21_telemetry_t t;
+    n21_telemetry(b, &t);
+    ESP_LOGI(TAG, "stage: %s | K2 %s, last failure %s, closed %lu times | verdict writes %lu", n21_fault_name(t.fault), K2[t.k2],
+             WHY[t.k2_why], (unsigned long)t.k2_closings, (unsigned long)t.stage_writes);
+}
+
 static void ui_dump(void)
 {
     platform_ui_diag_t u;
@@ -646,6 +658,14 @@ bool diag_console_line(const char *line, bool overflow)
     case DIAG_CMD_FACEFAN:
         set_override(&s_fan, &c, "face fan");
         s_fan_changed = true; /* apply (or release) at once, not at the next 1 s service */
+        break;
+    case DIAG_CMD_STAGE: stage_dump(); break;
+    case DIAG_CMD_STAGE_REPAIRED:
+        if ((g = gate_now(&run_en_low, &st)) != DIAG_GATE_OK) refused("stage repaired", g);
+        else if (n21_stage_repaired(n21_hw_binding()))
+            ESP_LOGW(TAG, "stage: stored as sound. Switch off and on: K2 stays open until then");
+        else
+            ESP_LOGW(TAG, "stage: REFUSED. Not stored, or the stage was on in this session: unplug, repair, then ask again");
         break;
     case DIAG_CMD_INVALID:
     default: ESP_LOGW(TAG, "usage: %s", diag_cmd_usage()); break;

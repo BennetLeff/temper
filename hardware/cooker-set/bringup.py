@@ -47,6 +47,9 @@ COOK_BY = {
     "reviewer_mains": "the reviewer's name, once they release limited mains",
 }
 EXTRA = {"f_max_hz": "F1, bench image only: start frequency if the resonance map asks for another than 50000, Hz"}
+RELEASE = """Once for each new controller, or after its memory was erased: the panel says STAGE NOT RELEASED (`diag stage` says it too) and relay
+K2 keeps the 24 V away. After BENCH-S57 part A has passed, type `diag stage repaired` on the USB console, then switch off and on.
+POWER STAGE FAILED is another matter: the stage was found stuck on. Repair it first."""
 WALL_DRIFT_MAX = 1.010      # of the firmware's 2 %; the rest is for other pans' waveforms and the transformer (tank/wall_wave.txt part 4)
 COOK_EXTRA = {
     # wall_true_a and wall_raw_a until 2026-12-24, when the firmware began to undo the sensor's input filter: a pair from before is no trim for it
@@ -234,6 +237,7 @@ def flash(image, port):
         stop("nothing was flashed")
     if idf(image, "-p", port, "flash"):
         stop("flashing failed; see above")
+    print(RELEASE)
 
 
 def plain(line):
@@ -302,6 +306,7 @@ def show():
     for image, names in (("inhibited", {}), ("bench", BENCH_BY), ("cook", {**BENCH_BY, **COOK_BY})):
         left = [n for n in names if n not in r]
         print(f"{image}: " + ("ready to build" if not left else f"{len(left)} readings missing"))
+    print(RELEASE)
 
 
 def put(name, value):

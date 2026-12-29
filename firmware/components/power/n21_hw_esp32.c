@@ -57,6 +57,7 @@
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "sdkconfig.h"
+#include "nvs.h"
 #include <math.h>
 #include <string.h>
 
@@ -745,6 +746,30 @@ static bool hw_read_bias_good(void *ctx, bool *high)
 }
 #endif
 
+static bool hw_relay_24v(void *ctx, bool closed) { (void)ctx; return ctrl_board_set_en_24v(closed); }
+/* The verdict on the stage in NVS: "power" / "stage", u32. init_nvs() has run. NVS keeps the old word if the power goes during a write. */
+static bool hw_stage_read(void *ctx, uint32_t *w)
+{
+    (void)ctx;
+    nvs_handle_t h;
+    if (nvs_open("power", NVS_READONLY, &h) != ESP_OK) return false;
+    esp_err_t e = nvs_get_u32(h, "stage", w);
+    nvs_close(h);
+    return e == ESP_OK;
+}
+static bool hw_stage_write(void *ctx, uint32_t w)
+{
+    nvs_handle_t h;
+    if (nvs_open("power", NVS_READWRITE, &h) != ESP_OK) return false;
+    esp_err_t e = nvs_set_u32(h, "stage", w);
+    if (e == ESP_OK) e = nvs_commit(h);
+    nvs_close(h);
+    uint32_t back = 0;
+    bool ok = e == ESP_OK && hw_stage_read(ctx, &back) && back == w;
+    if (!ok) ESP_LOGE(TAG, "verdict on the power stage not stored: %s", esp_err_to_name(e));
+    return ok;
+}
+
 /* RUN_EN (GPIO14, C23): ANDed with the interlock latch by U37, so it only removes permission.
  * Preset low and made an output by ctrl_board_init(); this only changes its level. */
 static bool hw_run_gate(void *ctx, bool on)
@@ -820,6 +845,10 @@ static void acq_task(void *arg)
 
 _Static_assert(CONFIG_TEMPER_POWER_TANK_CEILING_DA <= TANK_CEILING_MAX_DA,
                "tank ceiling over the configuration limit");
+
+#if !CONFIG_TEMPER_POWER_WALL_SENSOR
+#error "the R2 power board has the wall sensor: TEMPER_POWER_WALL_SENSOR"
+#endif
 
 static n21_config_t config_from_kconfig(void)
 {
@@ -905,6 +934,7 @@ n21_init_t n21_hw_start(bool (*bench_permit)(void))
 #if CONFIG_TEMPER_POWER_SHADOW_RMS
         .shadow_half = hw_shadow_half,
 #endif
+        .relay_24v = hw_relay_24v, .stage_record_read = hw_stage_read, .stage_record_write = hw_stage_write,
         .ctx = &hw,
     };
     const n21_config_t cfg = config_from_kconfig();

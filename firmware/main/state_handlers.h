@@ -112,6 +112,8 @@ const char *self_test_failure(void);
 bool check_safety_interlocks(void);
 bool fault_cleared(void);
 void show_message_then_transition(const char *msg, system_state_t next_state);
+/* Every tick while power_stage_still_on(): the screen and the alarm, over whatever was shown before. */
+void state_handlers_unplug(void);
 
 #ifdef __cplusplus
 }

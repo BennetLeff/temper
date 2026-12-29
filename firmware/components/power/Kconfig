@@ -70,7 +70,7 @@ config TEMPER_LINE_PAUSE
     default n
     help
         Off: one missing half cycle, or one under 100 V, locks the power stage until the cooker is switched off.
-        On: the gates go off just as fast, but if nothing else is found, and the line is good again for 1 s inside 3 s, the
+        On: the gates go off just as fast, but if nothing else is found, and the line is good again for 1.8 s inside 3 s, the
         stage starts afresh from the top frequency. Three times in ten minutes; then it locks. Any other finding locks
         at once. A loose mains contact or a relay K1 that does not close can look like a poor line and is then loaded up
         to three times more. See n21_binding.h "Line pause".
@@ -83,11 +83,22 @@ config TEMPER_POWER_CALIBRATED
 config TEMPER_POWER_WALL_SENSOR
     bool "Power board s59: wall-current sensor on the controller's J14"
     depends on TEMPER_POWER_HW_BINDING
-    default n
+    default y
     help
         The bridge stops within 0.1 s if the sensor is unplugged, shorted, off its scale, or disagrees with the firmware's
         own estimate. J14 is then not an air temperature input. Raises no limit by itself. hardware/cooker-set/bringup.py
-        turns it on. Never for a board without the sensor (s58 and before).
+        turns it on. The R2 boards always have it, and relay K2 does not close before it was read: the binding is not built without.
+
+config TEMPER_POWER_NO_OFF_CHECK
+    bool "Leave out the check for power that flows with the bridge switched off (loosens a protection; 100 C and below only)"
+    depends on TEMPER_BENCH_COOKER && TEMPER_BENCH_SPRUNG_MAX_C = 0
+    default n
+    help
+        The check judges the bus voltage and the wall sensor: neither passes through the coil's current transformer. It stops for
+        good within about 0.15 s, opens relay K2 and stores that until "diag stage repaired"; if power flows even then, the panel says
+        UNPLUG. It is in every image. Only a cooker whose hottest setting is 100 C may leave it out, and only with the reviewer's
+        written approval of this switch, by name. K2 then still proves that it opens before each start, but nothing opens it on
+        a stuck stage. components/power/include/off_check.h, relay24.h.
 
 config TEMPER_POWER_S59_RAISED
     bool "Power board s59: the three raised limits (MAINS-S57.md part 3, after the reviewer's second release)"

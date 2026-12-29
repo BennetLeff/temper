@@ -188,6 +188,9 @@ latches a `CT_MON` fault, and `diag power` calls the wall current `unplugged or 
    does not match the controller: stop.** A coil reading `cold/open` in a cool room can be the limit's tolerance: warm the coil to 30 °C
    and look again. Then warm the coil sensor alone and the heatsink sensor alone: the matching reading must move. The two plugs are
    interchangeable, and both sensors read alike when cold.
+   **2a. Release the power stage, once for each controller.** The controller remembers whether the power stage was ever found stuck on. A new one has no record, says `STAGE NOT RELEASED` and keeps relay K2 open, so no 24 V ever comes.
+   After section A's checks have passed, type `diag stage repaired` on the USB console. It answers `stored as sound`. Switch off and on: `diag stage` must now say fault `none`, and the panel no longer shows the words.
+   Type it again only after the power stage was repaired or the controller's memory erased, **never to get past `POWER STAGE FAILED`** without a repair. `bringup.py flash` reminds of it.
 3. Unplug one sensor at a time and read `diag status`; PERMIT must stay low. Coil: `coil_fault 1`. Heatsink: `hs_fault 1`. Pan:
    `rtd_fault 1` or no sample. The rim raises no fault of its own, and an open one looks like a cold one. There is no air sensor: J14 carries the wall current.
 4. COMMISSIONING step 1:
@@ -200,6 +203,11 @@ latches a `CT_MON` fault, and `diag power` calls the wall current `unplugged or 
 ## C. Power board alive, bus dead, drivers disabled
 
 Join the boards through the breakout, and plug the J14 to J16 cable in: `diag power` must now say wall current `ok`, below 0.3 A. Supply B stays disconnected, with 10 kΩ across the bus. **PERMIT stays low.**
+
+**Relay K2 in C to F.** The 24 V reaches the board only through K2, which the controller closes. The `inhibited` and `bench` images do so without mains: 3.3 s after they start, once all sensors read well; if no 24 V follows within
+30 s, K2 opens and they try again 10 s later. `diag stage` says where they are. The gates stay off either way. **Turn supply P to zero before K2 closes again, every time:** at 150 V its output capacitors would go into PS2 without R153, the resistor that limits
+the surge, because the test lead comes in after it. So: P at zero, wait for K2's click, then raise P to 150 V within 20 s; if K2 has let go meanwhile, P back to zero and wait for the next click. To open K2 for a test, hold the controller in reset, then take P to zero before letting go.
+Once `diag stage` says `K2 closed` it stays closed until the controller restarts. A session is refused until K2 is proven and 0.2 s have passed since BUS_FAULT went low.
 
 1. **Current direction, before supply P is on.** Controller on, so the comparator has its 3.3 V. Supply C at 5 A into Q2.3 (+) and out of C208.1 (−), **not J2, which is behind the capacitors on s59**. C208's place is empty: solder a lead into its hole nearer T1 from the top, and remove it afterwards.
    Scope TP22 (current signal) and TP21 to TP40, single shot. At the moment the current starts, TP22 must step **up** by about 75 mV and TP21 be high

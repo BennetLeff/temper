@@ -29,17 +29,18 @@ Do not rely on `diag power` for this: the controller goes off with the same swit
 
 ## 1. No power stage: `inhibited` image
 
-1. Every test lead except the bus monitor pair, HOT and SELV, the stand-in and the 10 kΩ resistor are gone; J4.13 is closed. Insulation test and earth check repeated. Covers on. Fuse in. J3's cutoff
-   connected. J14 to J16 cable in. Meter from F1's clip nearest the heatsink to RV1's lead nearest J1: 33 to 45 Ω, or K1 is welded: stop.
-2. Lamp in circuit, variable transformer at zero, pan with water on. Switch on. The panel says `SETUP: NO HEATING`.
-3. Raise slowly to 120 V. The relay K1 clicks once, somewhere under 100 V, when the 24 V comes up. It must not chatter: if it does, switch off. The lamp may flash, then goes dark. If it stays lit: switch off.
-   **Then, before any START,** with the isolated meter: 24 V present (TP4 to TP26, 22.8 to 25.2 V) and under 0.1 V AC and DC across R147. More means K1 has not closed, and
-   the first heating would open F3, which is soldered. No 24 V with 170 V on the bus means the cutoff loop on J3 is open.
+1. Every test lead except the bus monitor pair, HOT and SELV, the stand-in and the 10 kΩ resistor are gone; J4.13 is closed. Insulation test and earth check repeated. Covers on. F1's and F4's fuses in. The thermostats' three plugs on J3,
+   J18 and J19. J14 to J16 cable in: it carries the wall sensor and relay K2's coil. Meter from F1's clip nearest the heatsink to RV1's lead nearest J1: 33 to 45 Ω, or K1 is welded: stop. The isolated meter's leads on **TP60 (24 V) and TP61 (its return), both on the top**, fitted now, with the mains off.
+2. Lamp in circuit, variable transformer at zero, pan with water on. Switch on. The panel says `SETUP: NO HEATING`. **If it says `STAGE NOT RELEASED`,** this controller was never told that the power stage is sound, and K2 stays open: BENCH-S57 B2a.
+3. Raise slowly to 120 V. This image never raises RUN_EN and never drives the gates, but it does close relay K2, which lets the mains reach the 24 V supply. It first shows for 3.3 s that K2 is open, then closes it; if no 24 V comes within 30 s it opens again
+   and tries once more 10 s later. So K2 may click several times on the way up. **With K2 closed and 80 V or more, the relay K1 clicks once, up to 2 s later; at 120 V both must have clicked within 20 s.** K1 must not chatter: if it does, switch off. The lamp may flash, then goes dark. If it stays lit: switch off.
+   `diag stage` must say `K2 closed`. **Then, before any START,** with the isolated meter: 22.8 to 25.2 V from TP60 to TP61, and under 0.1 V AC and DC across R147. More means K1 has not closed, and
+   the first heating would open F3, which is soldered. No 24 V with 170 V on the bus means the 24 V supply's feed is open: F4's fuse, a plug off J3, J18 or J19, a thermostat, or K2. `RELAY K2 STUCK CLOSED` on the panel or in `diag stage`: the 24 V was there with K2 told to be open. Stop.
 4. `diag power` within 5 V of the meter on the bus monitor pair (add 2 % for its resistors), near 170 V; BUS_FAULT 0. The meter shows only standby power.
 5. With an isolated probe, measure the line zero against the LINE_ZC pulse centre: within 250 µs. Enter nothing if it is; otherwise stop, because
    `bringup.py` does not set that offset.
 6. Variable transformer at 120 V, lamp bypassed: use the stop switch three times, a minute apart. With the isolated probe on the bus, the peak must stay below 217 V
-   (about 170 V expected). K1 must click about 1.5 s after each switch-on.
+   (about 170 V expected). At each switch-on the controller starts too: K2 must click after about 4 s and K1 up to 2 s after it, once each. K1 clicking without K2, or before it, means K2 is stuck closed: stop.
 7. Switch off and time the bus down to 5 V on the meter. Over 60 s: stop, the wait above is too short.
 
 ## 2. First heat: `cook` image

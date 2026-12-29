@@ -118,6 +118,7 @@ bool power_bus_fault_tripped(void)
     n21_telemetry_t t;
     n21_telemetry(b, &t);
     bool bus_fault = gpio_get_level((gpio_num_t)CTRL_GPIO_BUS_FAULT_RB) == 1;
+    bus_fault = bus_fault && relay24_bus_fault_counts(t.k2);
     bool permit = gpio_get_level((gpio_num_t)CTRL_GPIO_PERMIT_RB) == 1;
     return platform_power_bus_trip(true, bus_fault, permit, t.pads_live && t.gate_on);
 #else
@@ -227,6 +228,29 @@ bool power_stage_tripped(void)
 #endif
 }
 
+bool power_stage_still_on(void)
+{
+    n21_binding_t *b = n21_hw_binding();
+    if (b == NULL) return false;
+    n21_telemetry_t t;
+    n21_telemetry(b, &t);
+    return t.still_on;
+}
+
+bool power_stage_stuck(void)
+{
+    n21_binding_t *b = n21_hw_binding();
+    if (b == NULL) return false;
+    n21_telemetry_t t;
+    n21_telemetry(b, &t);
+    return t.fault == N21_FAULT_STUCK_ON;
+}
+
+void power_relay_tick(void)
+{
+    n21_relay_tick(n21_hw_binding());
+}
+
 power_arm_t power_arm_state(void)
 {
 #if CONFIG_TEMPER_POWER_HW_BINDING
@@ -264,7 +288,7 @@ static void fault_seen(platform_fault_seen_t *s)
     if (b == NULL) return;
     n21_telemetry_t t;
     n21_telemetry(b, &t);
-    s->bus_fault = gpio_get_level((gpio_num_t)CTRL_GPIO_BUS_FAULT_RB) == 1;
+    s->bus_fault = gpio_get_level((gpio_num_t)CTRL_GPIO_BUS_FAULT_RB) == 1 && relay24_bus_fault_counts(t.k2);
     s->binding_fault = t.fault != N21_FAULT_NONE;
     s->line = t.line_loss == N21_LINE_LOST ? PLATFORM_LINE_LOST : t.line_loss == N21_LINE_LOW ? PLATFORM_LINE_LOW : PLATFORM_LINE_OK;
 #endif
@@ -283,11 +307,24 @@ const char *power_fault_cause(int fault_code)
     }
 }
 
+#if CONFIG_TEMPER_POWER_HW_BINDING && !CONFIG_TEMPER_POWER_MODE_INHIBITED
+static const char *trip_word(void)
+{
+    platform_fault_seen_t seen;
+    fault_seen(&seen);
+    const char *plug = platform_fault_word(PLATFORM_FAULT_BUS, &seen); /* only the sensor whose trip is up */
+    return plug ? plug : "SENSOR OFF OR TOO HOT";
+}
+#endif
 const char *power_arm_reason(void)
 {
 #if !CONFIG_TEMPER_POWER_HW_BINDING
     return NULL;
 #elif CONFIG_TEMPER_POWER_MODE_INHIBITED
+    n21_telemetry_t t = {0};
+    n21_telemetry(n21_hw_binding(), &t);
+    /* K2 stays open for these, so the 24 V that this image is to show never comes. */
+    if (t.fault == N21_FAULT_STAGE_UNKNOWN || t.fault == N21_FAULT_STAGE_FAILED || t.fault == N21_FAULT_K2_WELDED) return n21_fault_name(t.fault);
     return "SETUP: NO HEATING";
 #else
     n21_binding_t *b = n21_hw_binding();
@@ -303,14 +340,18 @@ const char *power_arm_reason(void)
     n21_telemetry(b, &t);
     if (t.fault != N21_FAULT_NONE) return n21_fault_name(t.fault);
     if (!b->ops.read_status(b->ops.ctx, &s)) return "INPUTS UNREADABLE";
+    if (t.k2 != RELAY24_ON) { /* the 24 V is off, or not proven yet: BUS_FAULT and the bus reading say nothing */
+        if (!s.rail_ok) return "3.3 V OUT OF RANGE";
+        if (s.trip_input) return trip_word();
+        if (!s.sup_run_ok) return "NO PAN SENSOR READING";
+        if (!t.zc_locked) return "NO MAINS AT THE BOARD";
+        if (t.k2_why == RELAY24_NO_24V) return "NO 24 V: J3 14 18 19";
+        if (t.k2_why == RELAY24_BOARD) return "POWER BOARD FAULT";
+        return b->wall_seen ? "SELF TEST" : "WAITING: WALL SENSOR";
+    }
     if (s.bus_fault) return "MAINS OR POWER BOARD";
     if (!s.rail_ok) return "3.3 V OUT OF RANGE";
-    if (s.trip_input) {
-        platform_fault_seen_t seen;
-        fault_seen(&seen);
-        const char *plug = platform_fault_word(PLATFORM_FAULT_BUS, &seen); /* only the sensor whose trip is up */
-        return plug ? plug : "SENSOR OFF OR TOO HOT";
-    }
+    if (s.trip_input) return trip_word();
     if (!s.sup_run_ok) return "NO PAN SENSOR READING";
     if (t.sample_invalid || t.sample_us == 0) return "NO BUS READING";
     if (!s.latch_ok) return NULL;

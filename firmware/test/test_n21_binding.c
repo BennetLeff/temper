@@ -55,6 +55,7 @@ typedef struct {
     /* Interlock: permit = the latch (latch_ok). PERMIT_RB = latch AND RUN_EN (C23) unless U37 /
      * PERMIT is stuck. */
     bool permit_stuck_high, permit_stuck_low;
+    bool real_latch; /* fake_power_up(): tripped at power-up and by every source, granted only by a reset */
     /* Power board BIAS_GOOD on J4.1, option P: bias_ok AND PERMIT, reaching VIH at GPIO35
      * bias_rise_us after RUN_EN rises (0.53 ms worst case, c50). */
     bool bias_fitted, bias_ok, bias_stuck_high, bias_read_fail, bias_read_since_rise;
@@ -81,6 +82,12 @@ typedef struct {
     bool zc_high;
     uint16_t other[8];   /* U15's other inputs */
     unsigned ext_reads, other_reads, other_fail; /* other_fail: bit per channel */
+    /* Power that still flows with RUN_EN low while the pads toggle (a driver that ignores its enable), watts. The coil reading
+     * stays at zero: the second fault. film: the bus holds its peak while nothing draws, as 18.4 uF do. */
+    bool stuck_hard;
+    double stuck_w, film_v, wall_noise_a, dip;
+    uint64_t film_t;
+    bool film;
 } fake_t;
 static fake_t F;
 static n21_binding_t B;
@@ -177,9 +184,12 @@ static bool f_capture(void *c, n21_pwm_capture_t *cap)
     }
     return F.pads_live;
 }
+/* Any source of its own trips the latch at once, and it stays tripped (controller DECISIONS C6). */
+static void hw_latch(void) { if (F.bus_fault || !F.rail_ok || !F.sup_run_ok || F.trip_input) F.permit = false; }
 static bool f_status(void *c, n21_status_rb_t *s)
 {
     (void)c;
+    if (F.real_latch) hw_latch();
     *s = (n21_status_rb_t){F.permit, F.bus_fault, F.rail_ok, F.sup_run_ok, permit_rb(), F.trip_input};
     return !F.status_fail;
 }
@@ -192,6 +202,7 @@ static bool f_reset(void *c)
     return true;
 }
 static bool running(void);
+static bool stuck_draws(void) { return F.stuck_w > 0 && (F.stuck_hard || (F.pads_live && !F.gate)); } /* hard: a failed stage, no input stops it */
 static double wall_true_rms(void);
 #define ZC_LINE_V 62.6
 /* The rectified line at t, V, behind the wiring. */
@@ -209,6 +220,14 @@ static float bus_at(uint64_t t)
         if (!running()) v = fmax(v, F.held_v);
         F.held_v = v;
         return (float)(v * (1 + F.bus_noise * noise()));
+    }
+    if (F.film) { /* it follows the line up, and down only as fast as something draws */
+        for (; F.film_t < t; F.film_t += 125) {
+            double line = (F.line_present ? 1 - F.dip : 0) * F.vbus_peak * fabs(sin(6.283185307179586 * 60e-6 * (double)F.film_t)), V = F.vbus_peak / sqrt(2);
+            double w = stuck_draws() ? F.stuck_w : running() ? 600 : 0, tau = w > 0 ? V * V / w * 18.4e-6 : 5.0;
+            F.film_v = fmax(line, F.film_v * exp(-125e-6 / tau));
+        }
+        return (float)F.film_v;
     }
     return F.vbus_peak * fabsf(sinf(6.28318530718f * 60.0f * (float)t * 1e-6f));
 }
@@ -335,12 +354,15 @@ static size_t f_edges(void *c, uint64_t *t, bool *lv, size_t max)
 /* True wall current now: the tank's power over an unsmoothed bus follows the line, 93 % efficient, 0.3 A for the rest. */
 static double wall_true_rms(void)
 {
+    if (!F.line_present) return 0;
+    if (stuck_draws()) return F.stuck_w / 0.95 / (F.vbus_peak / sqrt(2)) + 0.3;
     if (!running() || F.model_L <= 0) return 0.3;
     double lag, i = 0.900316316 * F.vbus_peak / sqrt(2) / model_z(&lag);
     return i * i * F.model_R / 0.93 / (F.vbus_peak / sqrt(2)) + 0.3;
 }
 static void wall_sample(void)
 {
+    (void)bus_at(F.now);
     double a = wall_true_rms();
     if (a > F.wall_max) F.wall_max = a;
     if (F.wall_none) return;
@@ -355,6 +377,7 @@ static void wall_sample(void)
         return;
     }
     double mv = idle + F.wall_scale * 45.69 * a * sqrt(2) * sin(6.283185307179586 * 60e-6 * (double)(F.now - 1003000) - 0.364); /* the input filter's lag */
+    if (F.wall_noise_a > 0) { static uint32_t r = 1; r = r * 1664525u + 1013904223u; mv += F.wall_noise_a * 45 * ((r >> 8) / 8388608.0 - 1); }
     wall_sum_add(&F.wall, &F.wall_unfilter, (float)fmin(fmax(mv, 0), 3100));
 }
 static void f_wall(void *c, wall_sum_t *s)
@@ -399,10 +422,33 @@ static void fake_reset(bool with_gate)
     F.wall_scale = 1;
     F.wall_idle_mv = 1540;
     F.wall_unfilter.fs_hz = 8000; /* run_ms steps 125 us */
+    F.film = true;
+    F.film_t = F.now;
 }
+/* fake_reset() is the moment after START: the latch is granted. This is the moment the plug goes in: it is tripped, and stays so
+ * until somebody presses START. */
+static void fake_power_up(void)
+{
+    fake_reset(true);
+    F.permit = false;
+    F.real_latch = true;
+}
+/* K2 and the stored verdict. Here the 24 V was proven long ago; the way there is test_board_r2.c's, with the real relay24.c.
+ * There the mains are measured before the proof ends, so run_ms() starts K1's wait for a good line only at the first half cycle. */
+static bool k2_ok(void *c, bool on) { (void)c; (void)on; return true; }
+static bool stage_sound(void *c, uint32_t *w) { (void)c; *w = N21_STAGE_SOUND; return true; }
+static bool stage_store(void *c, uint32_t w) { (void)c; (void)w; return true; }
+static n21_init_t init_proven(n21_binding_t *b, const n21_config_t *c, const n21_hw_ops_t *o, power_binding_t *pb)
+{
+    n21_init_t r = n21_binding_init(b, c, o, pb);
+    if (b && b->initialized) { b->k2.begun = b->k2_closed = true; b->k2.state = b->tm.k2 = RELAY24_ON; b->k1_from_us = 0; }
+    return r;
+}
+#define n21_binding_init init_proven
 static n21_hw_ops_t ops(void)
 {
     n21_hw_ops_t o = OPS;
+    o.relay_24v = k2_ok; o.stage_record_read = stage_sound; o.stage_record_write = stage_store;
     if (!F.has_gate) o.run_gate = NULL;
     if (!F.bias_fitted) o.read_bias_good = NULL;
     return o;
@@ -426,7 +472,10 @@ static void run_ms(unsigned ms)
         wall_sample();
         if (isfinite(G_aux) && F.now % 100000 == 0) (void)n21_set_aux_allowance(&B, G_aux);
         if (F.acquiring && F.now % 625 == 0) n21_acquire_step(&B);
-        if (F.now % 10000 == 0) power_service_tick();
+        if (F.now % 10000 == 0) {
+            power_service_tick();
+            if (!B.tm.have_half) B.k1_line_us = 0;
+        }
     }
 }
 /* The start sequence's wait: time runs on, and so does the acquisition context (the control task
@@ -1925,8 +1974,7 @@ static void test_permit_rb_follows_gate(void)
 /* Power-up with the latch tripped: nothing arms until one operator request, then captures appear. */
 static void test_arm_from_power_up(void)
 {
-    fake_reset(true);
-    F.permit = false;
+    fake_power_up();
     assert(bind_commissioned(commissioned_cfg()));
     F.rail_ok = false;
     run_ms(300);
@@ -1979,6 +2027,7 @@ static void test_line_turned_up(void)
     F.vbus_peak = 170.0f;
     run_ms(300);
     assert(n21_arm_state(&B) == N21_ARM_ARMED && !F.gate);
+    F.film = false;                           /* the film would hold the old peak for seconds: not what is asked here */
     F.vbus_peak = 120.0f;                     /* 85 V rms */
     run_ms(300);
     assert(power_service_tripped() && inhibited());
@@ -2019,6 +2068,8 @@ static void test_plug_in_surge(void)
         run_ms(300);
         assert(n21_arm_state(&B) == N21_ARM_NEEDS_RESET && n21_request_interlock_reset(&B, true));
         run_ms(300);
+        assert(n21_arm_state(&B) == N21_ARM_SETTLING); /* the stall hid the line: relay K1 may have let go */
+        run_ms(1800);
         assert(n21_arm_state(&B) == N21_ARM_ARMED && !F.gate);
         F.vbus_force_mv = 1215;               /* armed and idle: the latch is unchanged */
         run_ms(20);
@@ -2691,6 +2742,287 @@ static void test_sag_does_not_trip(void)
     assert(F.gate && !power_service_tripped() && t.freq_reason != TF_UP_INVALID && t.last_half.est.tank_rms_a > 8.5);
     tests++;
 }
+/* ============================================================ power with the bridge switched off */
+/* Cook at full, command zero, then w watts keep flowing with a coil reading of zero. Time to the stop in ms, or -1 in 2 s. */
+static int stuck_ms(double w, bool wall, bool bus)
+{
+    n21_telemetry_t t;
+    fake_reset(true);
+    s59_pan(3.6);
+    F.film = true; F.film_t = F.now;
+    n21_config_t c = s59_cfg();
+    if (!wall) { c.wall_sensor = false; c.inlet_target_a = 13.5f; c.freq.zvs_lag_deg = 45; assert(n21_config_set_tank_ceiling(&c, 17.5f)); }
+    assert(bind_commissioned(c));
+    run_ms(200);
+    power_set_level(100);
+    run_ms(2000);
+    assert(F.gate);
+    F.stuck_w = w;
+    if (!bus) F.vbus_force_mv = (N21_VBUS_BIAS_V + N21_VBUS_V_PER_V * 168) * 1e3f; /* the bus reading hangs */
+    power_set_level(0);
+    for (int ms = 0; ms < 2000; ms += 10) {
+        run_ms(10);
+        n21_telemetry(&B, &t);
+        if (t.fault == N21_FAULT_NONE) continue;
+        assert(t.fault == N21_FAULT_STUCK_ON && inhibited() && !test_pwm_generation() && !strcmp(n21_fault_name(t.fault), "power on while off"));
+        run_ms(100);
+        assert(!stuck_draws());                                  /* the pads are low too: the drive itself is gone */
+        run_ms(1000);
+        n21_telemetry(&B, &t);
+        assert(!t.still_on);                                     /* and it helped */
+        return ms + 10;
+    }
+    return -1;
+}
+static void test_stuck_on_is_found(void)
+{
+    static const double W[] = {60, 100, 150, 300, 650, 1750};
+    for (unsigned k = 0; k < 6; k++) {
+        int ms = stuck_ms(W[k], true, true);
+        printf("stuck at %4.0f W, coil reading zero: stopped after %d ms\n", W[k], ms);
+        assert(ms > 0 && ms <= 200);
+    }
+    int bus = stuck_ms(300, false, true);                        /* the bus alone: no wall sensor needed */
+    assert(bus > 0 && bus <= 200);
+    int alone = stuck_ms(650, true, false);                      /* the wall sensor alone */
+    assert(alone > 0 && alone <= 200 && stuck_ms(650, false, false) == -1);
+    tests++;
+}
+/* Ordinary use: starts and stops, a noisy sensor, a mains dip, no wall samples. None of it is power. */
+static void test_off_check_stays_quiet(void)
+{
+    for (int k = 0; k < 5; k++) {
+        n21_telemetry_t t;
+        fake_reset(true);
+        s59_pan(3.6);
+        F.film = true; F.film_t = F.now;
+        if (k == 1) F.wall_noise_a = 0.6;  /* 15.6 mV rms, twice the most assumed */
+        n21_config_t c = s59_cfg();
+            assert(bind_commissioned(c));
+        run_ms(1200);
+        for (int n = 0; n < 12; n++) {
+            power_set_level(n % 3 ? 100 : 20);
+            run_ms(100 + 90 * (unsigned)n);
+            power_set_level(0);
+            F.dip = k == 2 ? 0.3 : 0;
+            if (k == 3) F.wall_scale = 200;                      /* off its scale for a moment, at idle */
+            run_ms(k == 3 ? 40 : 60 + 70 * (unsigned)n);
+            F.wall_scale = 1; F.dip = 0;
+            run_ms(200);
+        }
+        n21_telemetry(&B, &t);
+        assert(t.fault == N21_FAULT_NONE && !t.still_on);
+    }
+    /* It cannot be switched off in the configuration: the binding does not start. Only the build option leaves it out. */
+    n21_telemetry_t t;
+    fake_reset(true);
+    n21_config_t no = s59_cfg();
+    no.off_check = false;
+    assert(!bind_commissioned(no) && inhibited());
+    /* The first 3 s after switch-on: the supplies fill and the wall sensor settles. Nothing is judged. */
+    fake_power_up();
+    F.film = false;
+    F.wall_noise_a = 5;
+    n21_config_t c = s59_cfg();
+    assert(bind_commissioned(c));
+    run_ms(2900);
+    n21_telemetry(&B, &t);
+    assert(t.fault == N21_FAULT_NONE && !t.armed_line && !t.still_on && t.halves_ok > 200);
+    tests++;
+}
+#if CONFIG_TEMPER_POWER_NO_OFF_CHECK
+/* The build option of the 100 C range: nothing is looked for. */
+static void test_off_check_left_out(void)
+{
+    for (int hard = 0; hard < 2; hard++) {
+        n21_telemetry_t t;
+        fake_reset(true);
+        s59_pan(3.6);
+        F.film = true; F.film_t = F.now;
+        n21_config_t c = s59_cfg();
+        assert(!c.off_check && bind_commissioned(c));
+        run_ms(200);
+        F.stuck_w = 650; F.stuck_hard = hard;
+        if (hard) pwm_disable_all();
+        run_ms(1000);
+        n21_telemetry(&B, &t);
+        assert(!t.still_on && t.fault != N21_FAULT_STUCK_ON);
+    }
+    tests++;
+}
+#endif
+/* A failed stage: no input stops it. Cook, stop for `why`, w watts flow on. Time from the stop to still_on in ms, or -1 in 3 s. */
+static int still_on_ms(double w, int why, bool wall, bool bus)
+{
+    n21_telemetry_t t;
+    fake_reset(true);
+    s59_pan(3.6);
+    F.film = true; F.film_t = F.now;
+    n21_config_t c = s59_cfg();
+    assert(bind_commissioned(c));
+    run_ms(200);
+    power_set_level(100);
+    run_ms(2000);
+    assert(F.gate);
+    F.stuck_w = w; F.stuck_hard = true;
+    if (!wall) F.wall_scale = 0;
+    if (!bus) F.vbus_force_mv = (N21_VBUS_BIAS_V + N21_VBUS_V_PER_V * 168) * 1e3f;
+    if (why == 0) power_set_level(0);                             /* an ordinary stop: the check itself trips first */
+    if (why == 1) { pwm_disable_all(); }                          /* any fault of the cooker's: the pads go low at once */
+    if (why == 2) F.permit_stuck_low = true;                      /* the hardware's own cut-out */
+    for (int ms = 0; ms < 3000; ms += 10) {
+        run_ms(10);
+        n21_telemetry(&B, &t);
+        if (!t.still_on) continue;
+        assert(inhibited() && !test_pwm_generation());
+        F.stuck_w = 0;
+        run_ms(500);
+        n21_telemetry(&B, &t);
+        assert(t.still_on);                                      /* latched: it may come back */
+        return ms + 10;
+    }
+    return -1;
+}
+/* The plug goes in with the latch tripped, as it always is. */
+static void plug_in(double w)
+{
+    fake_power_up();
+    s59_pan(3.6);
+    F.stuck_w = w; F.stuck_hard = true;
+    assert(bind_commissioned(s59_cfg()));
+}
+static int until_still_on(int most_ms)
+{
+    for (int ms = 0; ms < most_ms; ms += 10) {
+        n21_telemetry_t t;
+        n21_telemetry(&B, &t);
+        if (t.still_on) { assert(inhibited()); return ms; }
+        run_ms(10);
+    }
+    return -1;
+}
+/* Failed before the plug goes in, or found so after a restart: said without anybody pressing START, whatever BUS_FAULT says. */
+static void test_failed_before_power_up(void)
+{
+    static const double W[] = {60, 150, 650, 1750};
+    for (unsigned k = 0; k < 4; k++)
+        for (int how = 0; how < 3; how++) {
+            plug_in(W[k]);
+            F.bus_fault = how == 1;
+            if (how == 2) { run_ms(500); assert(n21_request_interlock_reset(&B, true)); } /* START at once */
+            int ms = until_still_on(60000);
+            printf("failed stage at %4.0f W at power-up (%s): still on after %d ms\n", W[k],
+                   how == 1 ? "BUS_FAULT standing" : how ? "START at once" : "latch tripped", ms);
+            assert(ms > 0 && ms <= 3300);
+            assert(F.permit == false || how == 2);
+        }
+    /* The wall sensor alone (the bus reading comes over the 24 V supply), and the bus alone. */
+    plug_in(650); F.vbus_force_mv = 30; assert(until_still_on(60000) > 0);
+    plug_in(650); F.wall_scale = 0; assert(until_still_on(60000) > 0);
+    /* The controller runs, the cooker's plug follows later. */
+    for (int s = 1; s <= 10; s += 3) {
+        plug_in(1750);
+        F.line_present = false; F.film_v = 0;
+        assert(until_still_on(s * 1000) == -1);                   /* no mains, no message */
+        F.line_present = true;
+        int ms = until_still_on(60000);
+        assert(ms > 0 && ms <= (s < 3 ? 2300 : 400));
+    }
+    tests++;
+}
+/* The same moments with a sound stage. Nothing may be said, or the owner learns to ignore it. */
+static uint32_t dice(uint32_t n) { static uint32_t r = 7; r = r * 1664525u + 1013904223u; return (r >> 8) % n; }
+static void quiet(const char *what)
+{
+    n21_telemetry_t t;
+    run_ms(1000);
+    n21_telemetry(&B, &t);
+    printf("sound stage, %s: fault %s, still on %d, %u halves seen\n", what, n21_fault_name(t.fault), t.still_on, (unsigned)t.halves_ok);
+    assert(!t.still_on && t.fault != N21_FAULT_STUCK_ON);
+}
+static void plug(bool in)
+{
+    F.line_present = in;
+    F.wall_scale = 1;
+    if (!in) return;
+    F.wall_scale = 40; run_ms(20); F.wall_scale = 1;              /* the surge into the supplies and the film: 12 A for 20 ms */
+}
+static void test_sound_stage_before_start(void)
+{
+    plug_in(0); run_ms(60000); quiet("nobody presses START for a minute");
+    plug_in(0); F.bus_fault = true; run_ms(20000); quiet("BUS_FAULT standing");
+    plug_in(0); F.vbus_force_mv = 30; F.bus_fault = true; run_ms(20000); quiet("no 24 V: no bus reading, BUS_FAULT standing");
+    static const unsigned LATE[] = {500, 2900, 3100, 5000, 30000};
+    for (unsigned k = 0; k < 5; k++) {
+        plug_in(0); F.line_present = false; F.film_v = 0; run_ms(LATE[k]);
+        plug(true); quiet("plug in late");
+    }
+    plug_in(0); run_ms(4000);
+    for (int n = 0; n < 200; n++) {                               /* a loose plug: contact and no contact, 2 to 400 ms each */
+        plug(false); run_ms(2 + dice(n % 2 ? 40 : 400));
+        if (n % 5 == 0) F.film_v *= 0.2;
+        plug(true); run_ms(2 + dice(n % 3 ? 60 : 400));
+    }
+    quiet("plug wiggled 200 times");
+    static const double RAMP[] = {0.1, 1, 5, 30};                 /* seconds from 0 to 120 V and back, on a variac */
+    for (unsigned k = 0; k < 4; k++) {
+        plug_in(0); F.film_v = 0; run_ms(4000);
+        int n = (int)(RAMP[k] * 1000 / 5);
+        for (int d = 0; d < 2; d++)
+            for (int i = 0; i <= n; i++) { F.vbus_peak = 1 + 169 * (float)(d ? n - i : i) / (float)n; run_ms(5); }
+        quiet("mains turned up and down");
+    }
+    plug_in(0); F.wall_noise_a = 0.8; run_ms(60000); quiet("20.8 mV rms on the wall pin");
+    tests++;
+}
+static void test_failed_stage_is_reported(void)
+{
+    static const double W[] = {60, 150, 650, 1750};
+    for (unsigned k = 0; k < 4; k++)
+        for (int why = 0; why < 3; why++) {
+            int ms = still_on_ms(W[k], why, true, true);
+            printf("failed stage at %4.0f W, stop %d: still on after %d ms\n", W[k], why, ms);
+            assert(ms > 0 && ms <= 400);
+        }
+    assert(still_on_ms(650, 1, false, true) > 0 && still_on_ms(650, 1, true, false) > 0);
+    for (int why = 0; why < 3; why++) assert(still_on_ms(0, why, true, true) == -1); /* a stop that worked */
+    tests++;
+}
+/* Noise on the wall pin alone, nothing flowing, a minute at idle: how much is too much. */
+static bool noise_trips(double mv)
+{
+    n21_telemetry_t t;
+    fake_reset(true);
+    s59_pan(3.6);
+    F.film = true; F.film_t = F.now;
+    F.wall_noise_a = mv / 26.0;
+    n21_config_t c = s59_cfg();
+    assert(bind_commissioned(c));
+    run_ms(60000);
+    n21_telemetry(&B, &t);
+    printf("noise %.1f mV rms on the wall pin, 60 s at idle: %s\n", mv, n21_fault_name(t.fault));
+    return t.fault != N21_FAULT_NONE;
+}
+static void test_wall_noise_margin(void)
+{
+    assert(!noise_trips(8) && !noise_trips(20.8) && noise_trips(26));
+    tests++;
+}
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C > 0
+/* Over 100 C the firmware does not start without the check, nor without the wall sensor. */
+static void test_no_start_without_the_check(void)
+{
+    for (int k = 0; k < 3; k++) {
+        fake_reset(true);
+        s59_pan(3.6);
+        n21_config_t c = s59_cfg();
+        if (k == 1) c.off_check = false;                          /* on by default */
+        if (k == 2) { c.wall_sensor = false; c.inlet_target_a = 13.5f; c.freq.zvs_lag_deg = 45; assert(n21_config_set_tank_ceiling(&c, 17.5f)); }
+        assert(bind_commissioned(c) == (k == 0));
+    }
+    tests++;
+}
+#endif
 /* Why it stopped, for the panel: a missing half cycle, or one under 100 V with the timing still there. */
 static void test_line_loss_is_named(void)
 {
@@ -2741,7 +3073,7 @@ static void test_pause_rides_through(void)
         if (!off) { assert(LOSS[d].depth < 1); continue; }              /* a single low half can be too short to see */
         paused++;
         assert(off <= dip_from + 45000 && !F.pads_live && n21_line_paused(&B));                /* off as fast as the lock-out was */
-        while (F.now < back + 950000) { run_ms(1); assert(!F.gate && !F.pads_live); }
+        while (F.now < back + 1750000) { run_ms(1); assert(!F.gate && !F.pads_live); }
         assert(gate_back(400) && !power_service_tripped() && !n21_line_paused(&B));
         assert(NEAR(80e6 / F.programmed.period, 60000, 700));           /* from the top frequency, the least current */
         run_ms(500);
@@ -2815,7 +3147,7 @@ static void pause_fault(int f, bool on)
 static void test_pause_never_hides_a_fault(void)
 {
     /* When: with the loss, inside it, as the line comes back, half way through the good halves, just before the restart. */
-    static const int AT_MS[] = {0, 15, 30, 60, 550, 1020};
+    static const int AT_MS[] = {0, 15, 30, 60, 900, 1810};
     unsigned runs = 0, restarts = 0, named = 0;
     for (int f = 0; f < PF_N; f++) for (unsigned a = 0; a < sizeof AT_MS / sizeof AT_MS[0]; a++) for (int stays = 0; stays < 2; stays++) for (unsigned q = 0; q < 4; q++) {
         if (f == PF_STUCK && !stays && AT_MS[a] < 60) continue;         /* gone before the coil's own current has died down */
@@ -2851,6 +3183,20 @@ int main(void)
 #else
 int main(void)
 {
+#if CONFIG_TEMPER_POWER_NO_OFF_CHECK
+    test_off_check_left_out();
+#else
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C > 0 /* the other tests use boards this range does not start on */
+    test_no_start_without_the_check();
+    if (tests == 1) { printf("n21 binding: over 100 C no start without the check\n"); return 0; }
+#endif
+    test_stuck_on_is_found();
+    test_off_check_stays_quiet();
+    test_failed_before_power_up();
+    test_sound_stage_before_start();
+    test_failed_stage_is_reported();
+    test_wall_noise_margin();
+#endif
     test_line_loss_is_named();
     test_line_share();
     test_sag_does_not_trip();

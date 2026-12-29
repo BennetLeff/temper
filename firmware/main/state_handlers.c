@@ -1151,6 +1151,17 @@ static const char *fault_name(void) {
     return f == FAULT_THERMAL_RUNAWAY && s_preheat_too_long ? "TARGET NOT REACHED" : state_machine_get_fault_string(f);
 }
 
+void state_handlers_unplug(void) {
+    static uint32_t s_said_for = UINT32_MAX; /* once for each fault state entered: the call writes the first line too */
+    const uint32_t entry = sm_get_context()->state_entry_time;
+    if (s_said_for != entry) display_show_fault_name("POWER IS STILL ON");
+    s_said_for = entry;
+    display_show_message("UNPLUG THE COOKER NOW"); /* 21 characters is all the panel shows */
+    buzzer_beep_continuous();
+    power_set_level(0);
+    watchdog_feed();
+}
+
 void state_fault_entry(void) {
     s_reset_armed = false;
     s_cause = power_fault_cause(sm_get_context()->fault_code);

@@ -10,6 +10,14 @@
 #define LINE_FRESH_US 12000u   /* newest half cycle must have ended within ~1.4 halves */
 #define REF_REFRESH_SAMPLES 8u /* LM4040 reference channel re-read cadence */
 #define RESET_MIN_INTERVAL_US 1000000u
+#if CONFIG_TEMPER_POWER_NO_OFF_CHECK && (!CONFIG_TEMPER_BENCH_COOKER || CONFIG_TEMPER_BENCH_SPRUNG_MAX_C > 0)
+#error "TEMPER_POWER_NO_OFF_CHECK is for settings of 100 C and below only"
+#endif
+#if CONFIG_TEMPER_POWER_NO_OFF_CHECK
+#define OFF_CHECK_ALWAYS false
+#else
+#define OFF_CHECK_ALWAYS true
+#endif
 
 n21_config_t n21_config_default(void)
 {
@@ -32,6 +40,7 @@ n21_config_t n21_config_default(void)
         .start_check_us = 2000u,
     };
     (void)n21_config_set_tank_ceiling(&c, TANK_CEILING_DEFAULT_A);
+    c.off_check = OFF_CHECK_ALWAYS; /* set here, not in n21_hw_esp32.c, so that the host tests notice when it is gone */
     return c;
 }
 
@@ -143,6 +152,10 @@ static void pads_off(n21_binding_t *b)
 static bool config_ok(const n21_config_t *c)
 {
     float ceiling = c->limits.tank_limit_a;
+    if (OFF_CHECK_ALWAYS && !c->off_check) return false;
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C > 0 /* never over 100 C without the second signal */
+    if (!c->wall_sensor) return false;
+#endif
     return c->timer_hz && tank_freq_config_ok(&c->freq) && c->input_deadtime_ns &&
            tank_ceiling_ok(ceiling) &&
            /* s59's three raised limits stand or fall with its sensor, and that only after it was compared with a meter */
@@ -204,15 +217,25 @@ static bool status(n21_binding_t *b, n21_status_rb_t *s)
         /* Unknown is treated as faulted. */
         *s = (n21_status_rb_t){.latch_ok = false, .bus_fault = true, .rail_ok = false,
                                .sup_run_ok = false, .permit_rb = false};
+        b->k1_from_us = now_us(b);
         return false;
     }
+    if (s->bus_fault) b->k1_from_us = now_us(b);
     return true;
+}
+
+/* The soft start's relay K1 hangs on the 24 V and nothing reports it. Heat before it has closed runs through R147 and blows F3,
+ * which is soldered. So count from the last moment it may have been open (n21_binding.h "Relay K1"). Every way to RUN_EN asks here. */
+static bool k1_shut(const n21_binding_t *b, uint64_t now)
+{
+    return b->k2.state == RELAY24_ON && now - b->k1_from_us >= K1_AFTER_BUS_FAULT_US && now >= b->k1_line_us;
 }
 
 /* Every source healthy, the latch granted, and PERMIT_RB following the run gate (C23: PERMIT =
  * latch AND RUN_EN, so it is low while the gate is off). */
 static bool interlock_healthy(const n21_binding_t *b, const n21_status_rb_t *s)
 {
+    if (b->k2.state != RELAY24_ON) return false; /* a healthy board before the proof is a bridged contact, or 24 V left from before a restart */
     return s->latch_ok && !s->bus_fault && s->rail_ok && s->sup_run_ok && s->permit_rb == b->gate_on;
 }
 
@@ -243,6 +266,10 @@ static void wall_half(n21_binding_t *b, n21_half_result_t *r)
     const input_limits_cfg_t *l = &b->cfg.limits;
     wall_sum_t sum = {0};
     b->ops.wall_half(b->ops.ctx, &sum);
+    if (b->k2_moved_us && now_us(b) - b->k2_moved_us < K2_WALL_US) { /* K2's coil wires share the sensor's cable: says nothing */
+        b->tm.wall_a = NAN;
+        return;
+    }
     float a;
     wall_state_t st = wall_close(&b->wall, &sum, b->cfg.wall_gain_trim, &a);
     b->tm.wall_a = a;
@@ -263,6 +290,26 @@ static void wall_half(n21_binding_t *b, n21_half_result_t *r)
     /* At switch-on the sensor's capacitors charge for about 0.9 s. Until its first good reading nothing can arm
      * (service pre-arm), so wait for it; still nothing after WALL_SETTLE_US is a fault. */
     if (b->wall_bad_n >= WALL_FAULT_HALVES && (b->wall_seen || now_us(b) - b->init_us > WALL_SETTLE_US)) latch(b, N21_FAULT_WALL_SENSOR);
+}
+
+/* Once per half line cycle, after wall_half(). A stop takes the pads low as well. If power flows even then, the firmware has
+ * nothing left to switch: say so (still_on). At switch-on the supplies fill and the wall sensor settles, so nothing is judged for
+ * WALL_SETTLE_US; after that it is, whether START was pressed or not: the latch powers up tripped, and a stage may have failed before. */
+static void off_half(n21_binding_t *b)
+{
+    bool enough = b->bus_n >= 8;
+    float lo = enough ? b->bus_lo : NAN, hi = enough ? b->bus_hi : NAN;
+    b->bus_n = 0;
+    if (isfinite(b->tm.wall_a)) b->quiet_n = b->gate_on || b->tm.wall_a > OFF_WALL_A ? 0 : b->quiet_n < 255 ? b->quiet_n + 1u : 255;
+    if (!b->cfg.off_check) return;
+    if (off_check_half(&b->off, b->half_live && !b->gate_on, b->tm.wall_a, lo, hi)) latch(b, N21_FAULT_STUCK_ON);
+    if (off_check_half(&b->stopped, (b->armed_line || now_us(b) - b->init_us > WALL_SETTLE_US) && !b->pads_live && !b->gate_on, b->tm.wall_a, lo, hi)) b->tm.still_on = true;
+}
+static void off_bus(n21_binding_t *b, float bus)
+{
+    b->bus_lo = b->bus_n ? fminf(b->bus_lo, bus) : bus;
+    b->bus_hi = b->bus_n ? fmaxf(b->bus_hi, bus) : bus;
+    b->bus_n++;
 }
 
 /* Once per half line cycle, r == NULL when the half failed to close (stale or broken samples). */
@@ -364,6 +411,7 @@ void n21_acquire_step(n21_binding_t *b)
                 wall_half(b, NULL);
                 half_closed(b, NULL);
             }
+            off_half(b);
         }
         if (b->ops.shadow_half) {
             /* Bench shadow RMS (telemetry only: nothing below reads tm.shadow_*). */
@@ -391,6 +439,7 @@ void n21_acquire_step(n21_binding_t *b)
             invalid = true;
         else if (s == N21_SIG_OVERRANGE) latch(b, N21_FAULT_VBUS_OVERRANGE); /* D-11 latch */
         else if (s != N21_SIG_OK) invalid = true;                      /* D-20 O13: re-arms */
+        if (s == N21_SIG_OK) off_bus(b, bus);
         s = n21_ct_mon_from_mv(&b->cfg.analog, ct_mv, &ct_a);
         if (s == N21_SIG_OVERRANGE) latch(b, N21_FAULT_TANK_PEAK);
         else if (s != N21_SIG_OK) latch(b, N21_FAULT_CT_MON);
@@ -480,6 +529,18 @@ static bool line_ready(const n21_binding_t *b, uint64_t now)
     return b->agg.halves > 0 && now >= b->agg.last_end_us && now - b->agg.last_end_us <= LINE_FRESH_US;
 }
 
+/* Under the lock, once per control tick. A gap in the mains can let K1 go while the 5 V behind BUS_FAULT holds on. The supply may
+ * then need its whole set-up time again, so K1 counts as open until K1_AFTER_LINE_US of good line. */
+static void k1_line(n21_binding_t *b, uint64_t now)
+{
+    const n21_half_result_t *h = &b->tm.last_half;
+    bool good = b->zc.locked && b->tm.have_half && now >= h->end_us && now - h->end_us <= LINE_FRESH_US &&
+                b->tm.halves_bad == b->k1_bad && h->line_rms_v >= K1_LINE_V;
+    b->k1_bad = b->tm.halves_bad;
+    if (b->k2.state != RELAY24_ON) b->k1_line_us = 0; /* no bus reading without the 24 V: until then K2's proof watches the mains */
+    else if (!good) b->k1_line_us = now + K1_AFTER_LINE_US;
+}
+
 static bool sample_fresh(const n21_binding_t *b, uint64_t now)
 {
     return b->have_sample && now >= b->last_sample_us && now - b->last_sample_us <= b->cfg.sample_max_age_us;
@@ -546,7 +607,7 @@ static bool pause_step(n21_binding_t *b, uint64_t now, const n21_status_rb_t *s,
         b->pause_bad = b->tm.halves_bad;
         memset(&b->agg, 0, sizeof b->agg); /* the line record will hold the good halves only */
     }
-    *ready = b->tm.halves_ok - b->pause_ok >= LINE_PAUSE_GOOD_HALVES;
+    *ready &= b->tm.halves_ok - b->pause_ok >= LINE_PAUSE_GOOD_HALVES;
     return true;
 }
 static bool line_paused(void *ctx) { return n21_line_paused(ctx); }
@@ -573,8 +634,9 @@ static bool sample(void *ctx, uint32_t *now32, bridge_feedback_t *f, bool *line,
      * stuck high, PERMIT shorted high). Latched before the bridge can arm or start. */
     else if (!b->gate_on && s.permit_rb) latch(b, N21_FAULT_HW);
     lock(b);
+    k1_line(b, now);
     bool ok = true;
-    bool may_arm = true;
+    bool may_arm = k1_shut(b, now);
 #if CONFIG_TEMPER_LINE_PAUSE
     if (b->line_paused) ok = pause_step(b, now, &s, &may_arm);
 #endif
@@ -583,7 +645,7 @@ static bool sample(void *ctx, uint32_t *now32, bridge_feedback_t *f, bool *line,
     } else if (!b->armed_line) {
         /* Pre-arm: the adapter has no line record, so power_service never reaches apply and the
          * pads stay low. Readback and invalid-sample conditions only delay arming here. */
-        if (may_arm && adc_ready(b, now) && interlock_healthy(b, &s) && line_ready(b, now) && (b->wall_seen || !b->cfg.wall_sensor)) {
+        if (adc_ready(b, now) && may_arm && interlock_healthy(b, &s) && line_ready(b, now) && (b->wall_seen || !b->cfg.wall_sensor)) {
             if (!b->pads_live) {
                 /* With the run gate low the drivers stay disabled (hardware gap H1 otherwise,
                  * where init has already refused to bind). */
@@ -774,6 +836,11 @@ n21_init_t n21_binding_init(n21_binding_t *b, const n21_config_t *c, const n21_h
         !ops->interlock_reset_pulse || !ops->read_adc1 || !ops->read_ext_adc || !ops->read_ct_zc ||
         !ops->line_zc_edges || (c->wall_sensor && !ops->wall_half))
         return N21_INIT_ERROR;
+    if (!ops->relay_24v || !ops->stage_record_read || !ops->stage_record_write || !ops->relay_24v(ops->ctx, false) ||
+        !ops->read_status) return N21_INIT_ERROR;
+    uint32_t verdict = 0;
+    if (!ops->stage_record_read(ops->ctx, &verdict)) verdict = 0;
+    if (verdict != N21_STAGE_SOUND) latch(b, verdict == N21_STAGE_STUCK ? N21_FAULT_STAGE_FAILED : N21_FAULT_STAGE_UNKNOWN);
     b->cfg = *c;
     b->mode = c->mode;
     b->pan_model_w = c->max_power_w;
@@ -868,6 +935,7 @@ bool n21_request_interlock_reset(n21_binding_t *b, bool confirmed)
         return false;
     n21_status_rb_t s;
     if (!status(b, &s) || s.latch_ok || s.bus_fault || !s.rail_ok || !s.sup_run_ok) return false;
+    if (b->k2.state != RELAY24_ON) return false;
     if (s.permit_rb) { latch(b, N21_FAULT_HW); return false; }
     if (b->mode == N21_MODE_BENCH) {
         bool bias = false;
@@ -890,6 +958,7 @@ n21_arm_t n21_arm_state(n21_binding_t *b)
     if (!b || !b->initialized || b->mode != N21_MODE_COMMISSIONED) return N21_ARM_NOT_USED;
     if (b->fault != N21_FAULT_NONE) return N21_ARM_BLOCKED;
     if (b->armed_line) return N21_ARM_ARMED;
+    if (b->k2.state != RELAY24_ON) return N21_ARM_SOURCE_BAD;
     n21_status_rb_t s;
     lock(b);
     bool readings = !b->invalid && sample_fresh(b, now_us(b)); /* a reset would be refused without them */
@@ -903,7 +972,10 @@ n21_arm_t n21_arm_state(n21_binding_t *b)
 const char *n21_fault_name(n21_fault_t f)
 {
     static const char *const NAME[] = {"none", "hardware", "bus over-range", "CT_MON", "tank peak", "RMS channel",
-                                       "tank RMS", "phase", "CT_ZC stale", "PWM", "wall sensor"};
+                                       "tank RMS", "phase", "CT_ZC stale", "PWM", "wall sensor",
+                                       "power on while off",
+                                       "RELAY K2 STUCK CLOSED", "POWER STAGE FAILED", "STAGE NOT RELEASED",
+    };
     return (unsigned)f < sizeof NAME / sizeof NAME[0] ? NAME[f] : "?";
 }
 
@@ -952,6 +1024,68 @@ void n21_telemetry(n21_binding_t *b, n21_telemetry_t *t)
     unlock(b);
 }
 
+#define STORE_TRIES 5u
+void n21_relay_tick(n21_binding_t *b)
+{
+    if (!b || !b->initialized) return;
+    n21_status_rb_t s;
+    bool read = status(b, &s);
+    uint64_t now = now_us(b);
+    lock(b);
+    bool fresh = sample_fresh(b, now) && isfinite(b->tm.vbus_mv);
+    /* The bench steps feed the 24 V supply from a DC source, without mains: no line pulses, and no halves to judge. These two
+     * modes never bind the adapter. So K2 is tried without a line, again every RELAY24_RETRY_US. */
+    bool bench = b->mode != N21_MODE_COMMISSIONED, no_line = bench && !b->zc.locked;
+    relay24_in_t in = {
+        .now_us = now, .mains = b->zc.locked || bench, .bench = bench,
+        .checks = read && s.rail_ok && s.sup_run_ok && !s.trip_input && b->fault == N21_FAULT_NONE && (b->wall_seen || no_line) &&
+                  now - b->init_us > WALL_SETTLE_US && (b->quiet_n >= OFF_FAULT_HALVES || no_line),
+        .bus_fault = s.bus_fault,
+        .bus_seen = fresh && b->tm.vbus_mv >= N21_VBUS_INVALID_MV, .surge = fresh && b->tm.vbus_mv >= N21_VBUS_OVERRANGE_MV,
+        .stuck = b->fault == N21_FAULT_STUCK_ON, .still_on = b->tm.still_on,
+    };
+    unlock(b);
+    bool was = b->k2_closed, close = relay24_step(&b->k2, &in);
+    /* K2 never opens under a running bridge: RUN_EN low, pads off, then the pin. relay24.c opens it only for a stuck stage, 0.3 s
+     * after that stop, or before anything could arm. This is the net under it. */
+    if (!close && (b->gate_on || b->pads_live)) { pads_off(b); latch(b, N21_FAULT_HW); }
+    if (!b->ops.relay_24v(b->ops.ctx, close)) {
+        pads_off(b);
+        latch(b, N21_FAULT_HW);
+        (void)b->ops.relay_24v(b->ops.ctx, false);
+        close = false;
+    }
+    if (close != was) {
+        b->k2_closed = close;
+        lock(b);
+        b->k2_moved_us = now;
+        unlock(b);
+    }
+    if (b->k2.why == RELAY24_WELDED) latch(b, N21_FAULT_K2_WELDED);
+    /* Once per fault, with RUN_EN and the PWM low. A failed write is repeated a few times: K2 is open or opens without it. */
+    if ((in.stuck || in.still_on) && !b->stuck_stored && b->store_tries < STORE_TRIES &&
+        (!b->store_tries || now - b->store_us >= 1000000u)) {
+        b->store_tries++;
+        b->store_us = now;
+        b->stuck_stored = b->ops.stage_record_write(b->ops.ctx, N21_STAGE_STUCK);
+    }
+    lock(b);
+    b->tm.k2 = b->k2.state;
+    b->tm.k2_why = b->k2.why;
+    b->tm.k2_closings = b->k2.closings;
+    b->tm.stage_writes = b->store_tries;
+    unlock(b);
+}
+
+bool n21_stage_repaired(n21_binding_t *b)
+{
+    if (!b || !b->initialized) return false;
+    lock(b);
+    bool seen = b->fault == N21_FAULT_STUCK_ON || b->tm.still_on;
+    unlock(b);
+    return !seen && b->ops.stage_record_write(b->ops.ctx, N21_STAGE_SOUND);
+}
+
 /* BENCH has no bound adapter. POST must still measure real pad timing. Only the control
  * task calls this, and only after the operator requests the diagnostic with RUN_EN down. */
 bool n21_bench_qualify(n21_binding_t *b, bool confirmed)
@@ -978,7 +1112,7 @@ static bool bench_ready(n21_binding_t *b)
 {
     if (!b->ops.bench_permit || !b->ops.bench_permit()) return false;
     n21_status_rb_t s;
-    if (!status(b, &s) || !interlock_healthy(b, &s)) return false;
+    if (!status(b, &s) || !interlock_healthy(b, &s) || !k1_shut(b, now_us(b))) return false;
     bool bias = false;
     if (!b->ops.read_bias_good || !b->ops.read_bias_good(b->ops.ctx, &bias) || bias != b->gate_on)
         return false;

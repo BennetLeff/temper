@@ -177,6 +177,7 @@ static void test_strap_pins_used_only_as_allowed(void)
         }
         /* GPIO0 and GPIO3 belong to the I2C and PCNT drivers, not the boot table. */
         assert(o->gpio != 0 && o->gpio != 3);
+        assert(o->gpio != 46 || o->op == 'C' || o->arg == 0); /* EN_24V: low from the first moment */
     }
 }
 
@@ -185,6 +186,9 @@ static void test_strap_pins_used_only_as_allowed(void)
 static void test_fan_tach_pin(void)
 {
     const ctrl_pin_t *tach = ctrl_pin_find(CTRL_GPIO_FAN_TACH);
+    const ctrl_pin_t *pwm = ctrl_pin_find(CTRL_GPIO_EN_24V);
+    assert(pwm && pwm->external_pull == CTRL_PULL_DOWN && pwm->internal_pull != CTRL_PULL_UP && pwm->init_level == 0);
+    assert(CTRL_GPIO_EN_24V == 46 && pwm->fn == CTRL_FN_GPIO_OUT && pwm->owner == CTRL_OWNER_N21 && pwm->boot_apply);
     assert(tach && tach->gpio == 3 && tach->fn == CTRL_FN_PCNT && tach->owner == CTRL_OWNER_BLOWER);
     assert(tach->external_pull == CTRL_PULL_UP && !tach->boot_apply);
     assert(CTRL_BLOWER_TACH_GLITCH_NS <= 12700u);

@@ -37,6 +37,7 @@
 #include "../components/control/box_fans.h"
 #include "sdkconfig.h"
 #include "config.h"
+#include "power_arm.h"
 #if CONFIG_TEMPER_POWER_HW_BINDING
 #include "n21_hw.h"
 #endif
@@ -141,6 +142,7 @@ static void control_task(void *arg) {
 #endif
         state_machine_update();
         power_service_tick();
+        power_relay_tick();
         rtd_sample_t pan;
         bool fresh = rtd_service_latest_sample(&pan) && pan.spi_ok && !pan.fault_status &&
                      isfinite(pan.t_c) && pan.r_ohm > RTD_SHORT_FAULT_OHM &&

@@ -323,12 +323,22 @@ void state_machine_update(void) {
     /* BIAS_GOOD checks 1 and 3 (B13 H2): every tick, every state, keyed to PERMIT_RB. */
     if (check_bias_good()) return;
 
+    /* Power flows on after a stop: nothing the user presses may hide that or lead out of it. */
+    if (power_stage_still_on()) {
+        sm_ctx.message_pending = false;
+        if (!fault_already_latched()) enter_hardware_latched_fault(FAULT_POWER_STAGE);
+        state_handlers_unplug();
+        return;
+    }
+
 #if !CONFIG_TEMPER_POWER_MODE_BENCH
     /* A tripped bridge stays off until the MCU resets, whatever the state asks for. Say so in every
      * state. POST covers INIT; the specific causes keep their own codes. */
     if (power_stage_tripped() && sm_ctx.current_state != STATE_INIT && !fault_already_latched()) {
         sm_ctx.message_pending = false;
-        enter_hardware_latched_fault(power_bus_fault_tripped()          ? FAULT_IGBT_SHORT
+        enter_hardware_latched_fault(
+                                     power_stage_stuck()                ? FAULT_POWER_STAGE :
+                                     power_bus_fault_tripped()          ? FAULT_IGBT_SHORT
                                      : power_tank_overcurrent_tripped() ? FAULT_OVER_CURRENT
                                                                         : FAULT_POWER_STAGE);
         return;

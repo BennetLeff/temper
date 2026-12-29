@@ -15,13 +15,15 @@ High closes K2 on the power board, which lets 24 V reach the gate drivers. Low o
 Start:
 
 1. Gate pads low, RUN_EN low, EN_24V low.
-2. Both fans turning, sensors good.
+2. Sensors good, mains there. (The fans are judged before START, not before K2: with K2 closed and RUN_EN low nothing heats.)
 3. **Proof that K2 opens:** with EN_24V low, wait for the 24 V to run down; **BUS_FAULT must go high**. If it is still low at the time limit, K2 is stuck closed or 24 V comes in another way: a fault, no heat. The run-down time is the power board's and is not known here: measure it at bring-up, then set the limit.
 4. EN_24V high. **Wait for BUS_FAULT low**, with a time limit. 60 ms covers only the relay; the 24 V filter and the isolated supply come on top. Not low in time: EN_24V low, a fault.
 5. Reset the latch. PERMIT is still low.
 6. At START raise RUN_EN, and check BIAS_GOOD 2 ms after PERMIT reads high.
 
-Low again on any fault, on a stuck power stage and in standby.
+**Overridden by the program as built (`relay24.h`, `n21_binding.h`):** EN_24V does *not* go low in standby, at an ordinary stop or for another fault. Opening K2 raises BUS_FAULT, which locks the power stage until a restart, and lets relay K1 go. It goes low only for a stage that stays on, 0.3 s after RUN_EN and the pads went low; before arming, when the proof fails; and when the pin does not follow. Every restart proves K2 again.
+
+**Relay K1 (the soft start) hangs on the same 24 V and nothing reads it back.** Between step 4 and RUN_EN the program waits: 250 ms of BUS_FAULT low in the proof, never less than 200 ms at any other start, and 1.8 s of good mains after any gap in the line. Earlier heat would go through F3, 250 mA, soldered.
 
 **While EN_24V is low, and until step 4 has ended, a high BUS_FAULT is no fault.** `power_bus_fault_tripped()` must not see it then (`state_machine.c`, two places), or every standby ends as FAULT_IGBT_SHORT, which only a power cycle clears. From step 5 on it counts as before. The red lamp D20 is lit in standby: that is normal.
 

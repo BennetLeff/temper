@@ -392,6 +392,19 @@ static void test_bench_cooling(void)
     assert(bench_cooling_update(&proof, 150, 150, true, true));
 }
 
+static void test_stage_commands(void)
+{
+    diag_cmd_t c;
+    expect("diag stage", DIAG_CMD_STAGE);
+    expect("diag stage repaired", DIAG_CMD_STAGE_REPAIRED);
+    assert(diag_cmd_parse("diag stage repaired", &c) == DIAG_CMD_STAGE_REPAIRED && diag_cmd_gated(&c));
+    assert(diag_cmd_parse("diag stage", &c) == DIAG_CMD_STAGE && !diag_cmd_gated(&c));
+    assert(strstr(diag_cmd_usage(), "stage [repaired]"));
+    expect("diag stage repair", DIAG_CMD_INVALID);
+    expect("diag stage repaired now", DIAG_CMD_INVALID);
+    expect("stage repaired", DIAG_CMD_NONE);
+}
+
 int main(void)
 {
     TEST(test_bench_cooling);
@@ -412,6 +425,7 @@ int main(void)
     TEST(test_release);
     TEST(test_facefan_drive);
     TEST(test_blower_cmd);
+    TEST(test_stage_commands);
     printf("%u diag_cmd tests passed\n", tests);
     return 0;
 }

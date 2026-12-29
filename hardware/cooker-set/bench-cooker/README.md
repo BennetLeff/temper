@@ -143,6 +143,16 @@ The 15 V adapter plugs in straight after the stop switch.
 | COIL SENSOR J1, HEATSINK SENSOR J2, SENSORS J1 AND J2, PAN SENSOR J3 | that plug, then that sensor. J1 and J2: no reading at all, so not heat. J3: the pan sensor's own trip, which can also be real heat |
 | LEFT FAN J10, RIGHT FAN J15, FANS J10 AND J15 | that fan or its plug |
 | MAINS DIPPED, MAINS UNDER 100 V | the mains failed for a moment or sagged. Off at the switch for 10 s, then on. If it comes back often: the socket, the lead, another load on the circuit |
+| **UNPLUG THE COOKER NOW**, POWER IS STILL ON | pull the plug at once: power still flows after every stop the program has. The power stage must be repaired |
+| POWER STAGE FAILED | the same was found before. It stays until the stage is repaired and `diag stage repaired` is typed |
+| STAGE NOT RELEASED | a new controller, or one whose memory was erased: BENCH-S57 B2a |
+| NO 24 V: J3 14 18 19 | the three thermostats' plugs J3, J18, J19, then fuse F4, then the J14 to J16 cable, which carries relay K2's coil. Thermostats: let it cool |
+| RELAY K2 STUCK CLOSED | the 24 V was there though K2 was told to be open. Switch off; K2 or its lead needs repair |
+| NO MAINS AT THE BOARD | fuse F1, J1, the lead |
+| WAITING: WALL SENSOR | the J14 to J16 cable, if it stays longer than a few seconds |
+| 15 V ADAPTER J13, WRONG 15 V ADAPTER | the adapter: missing, or its voltage is outside 13.5 to 16.0 V |
+| AIR SENSOR J2, WARM AIR: CHECK VENTS, NO AIR OVER THE BOARD | the air sensor's plug; then the openings and both fans |
+| RIM SENSOR: PLUG J12 | that plug, then that sensor |
 | NO BLOWER PWR | the fans' 12 V supply on the controller, or J13 |
 | PWM NOT RUNNING, SETTINGS MEMORY | the controller itself: `diag status` |
 | A FAN IS NOT TURNING, A FAN HAS STOPPED | either fan, or its plug |

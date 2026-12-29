@@ -16,6 +16,12 @@ const char *power_fault_cause(int fault_code);
 const char *power_arm_reason(void);
 /* The power service latched a trip: no output until the MCU resets. */
 bool power_stage_tripped(void);
+/* Power still flows after a stop that took RUN_EN and the PWM away. Latched. Only the plug is left. */
+bool power_stage_still_on(void);
+/* The stuck-on fault itself is latched: it outranks BUS_FAULT, which follows when K2 takes the 24 V away. */
+bool power_stage_stuck(void);
+/* K2 and the stored verdict, once per control tick after power_service_tick(). */
+void power_relay_tick(void);
 /* One reset request, for a deliberate operator press only. Never starts heating. */
 bool power_arm_request(void);
 #endif

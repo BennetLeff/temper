@@ -24,6 +24,8 @@ for p in B.POINTS:
 off, gain, bound = B.calibration(r)
 assert (off, gain) == (3000, 1020000) and abs(bound - 0.5 * 4166.7 / GAIN) < 2, (off, gain, bound)
 B.settings("inhibited", {})
+names = open(os.path.join(B.FW, "components/power/n21_binding.c")).read()
+assert '"STAGE NOT RELEASED"' in names and '"POWER STAGE FAILED"' in names and "diag stage repaired" in B.RELEASE     # the panel's own words
 refused(B.settings, "bench", r)                                    # no reviewer yet
 for n, v in r.items():
     B.put(n, str(v))

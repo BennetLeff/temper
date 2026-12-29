@@ -67,12 +67,20 @@
  *     2 s of no-pan evidence with the bridge running: an empty coil, or a pan lifted mid-cook.
  *     The acquisition context records it; the next control tick (<= 10 ms) drops RUN_EN.
  */
+#ifdef ESP_PLATFORM
+#include "sdkconfig.h" /* the structs below depend on it: every file must see the same */
+#endif
 #include "power_service.h"
 #include "line_zc.h"
 #include "n21_pins.h"
 #include "n21_signal.h"
 #include "tank_freq.h"
 #include "wall_current.h"
+#include "off_check.h"
+#include "relay24.h"
+/* The stored verdict on the power stage. Anything else, also none at all: not known to be sound, K2 stays open. */
+#define N21_STAGE_SOUND 0x5A17E0C1u
+#define N21_STAGE_STUCK 0xA5E81F3Eu
 #include <stdatomic.h>
 
 typedef enum { N21_MODE_INHIBITED = 0, N21_MODE_BENCH = 1, N21_MODE_COMMISSIONED = 2 } n21_mode_t;
@@ -87,6 +95,7 @@ typedef struct {
     bool wall_sensor;          /* s59's wall-current sensor is on J14 (n21_config_power_s59) */
     float wall_outside_a;     /* current on the same cord that the sensor cannot see: the 15 V adapter: what it adds to the rms at up to 55 W from the wall */
     float wall_gain_trim;      /* 0 => 1.0 and the untrimmed error; bench: wall meter vs reading, one point */
+    bool off_check;            /* look for power that still flows with the bridge switched off (off_check.h). On by default */
     input_limits_cfg_t limits; /* input_limits_native21(); est_error from the bench */
     n21_analog_cal_t analog;
     uint32_t vbus_error_bound_uv; /* measured 12 dB residual at ADC input, 0 = unknown */
@@ -158,6 +167,11 @@ typedef struct {
     /* Required with cfg.wall_sensor: hands over and clears the sum (wall_sum_add) of the J14 samples since the last call. Called once
      * per line half in the acquisition context. */
     void (*wall_half)(void *, wall_sum_t *);
+    /* Required. relay_24v: EN_24V; false if the pin does not follow. The record is one word that outlives a power cut; the write
+     * returns true only once it reads back. Control context, except the write from n21_stage_repaired(). */
+    bool (*relay_24v)(void *, bool closed);
+    bool (*stage_record_read)(void *, uint32_t *);
+    bool (*stage_record_write)(void *, uint32_t);
     void *ctx;
 } n21_hw_ops_t;
 
@@ -165,7 +179,11 @@ typedef enum {
     N21_FAULT_NONE = 0, N21_FAULT_HW, N21_FAULT_VBUS_OVERRANGE, N21_FAULT_CT_MON,
     N21_FAULT_TANK_PEAK, N21_FAULT_RMS_CHANNEL, N21_FAULT_TANK_RMS, N21_FAULT_PHASE,
     N21_FAULT_CT_ZC_STALE, N21_FAULT_PWM,
-    N21_FAULT_WALL_SENSOR     /* s59: missing, wrong idle level, off the scale, or at odds with the estimate */
+    N21_FAULT_WALL_SENSOR,    /* s59: missing, wrong idle level, off the scale, or at odds with the estimate */
+    N21_FAULT_STUCK_ON,       /* power still flows with the bridge switched off (off_check.h) */
+    N21_FAULT_K2_WELDED,      /* the 24 V is there with K2 open */
+    N21_FAULT_STAGE_FAILED,   /* stored: a stage was stuck on, and nobody has said it was repaired */
+    N21_FAULT_STAGE_UNKNOWN,  /* no readable record */
 } n21_fault_t;
 
 /* Why the current request is held refused (n21_binding.h "Pan refusals"). */
@@ -177,6 +195,15 @@ typedef enum {
 /* Why sample() gave up on the line, for the panel's words: no LINE_ZC timing, or timing but no half cycle of 100 V or more. */
 typedef enum { N21_LINE_OK = 0, N21_LINE_LOST, N21_LINE_LOW } n21_line_loss_t;
 
+/* Relay K1 bridges the soft start (R147, F3) and hangs on the 24 V; nothing reads it back. BUS_FAULT clears when the 24 V has passed
+ * about 5 V. After that: at most 30 ms to its full height (Mean Well MPM-20: rise time), K1 pulls in at 20.4 V at worst
+ * (power-s59/circuit.txt), 15 ms to close at its rated voltage (Hongfa HF105F). 200 ms leaves three times that.
+ * After a gap in the line: 1.5 s set-up (MPM-20, typical), then the same, 1.8 s. */
+#define K1_AFTER_BUS_FAULT_US 200000u
+#define K1_AFTER_LINE_US      1800000u
+#define K1_LINE_V             85.0f   /* MPM-20: from 80 V */
+#define K2_WALL_US            30000u  /* 20 ms after K2 moved (power board R2), and the half cycle that was open */
+
 /* Line pause (CONFIG_TEMPER_LINE_PAUSE, off by default). When the line is the only thing lost, the control tick that would have
  * locked the stage takes the gate and the pads down instead and drops the line record, so the stage must arm again. It may after
  * LINE_PAUSE_GOOD_HALVES in a row, each with its timing, LINE_PAUSE_BACK_V or more. Everything else locks as it
@@ -184,7 +211,7 @@ typedef enum { N21_LINE_OK = 0, N21_LINE_LOST, N21_LINE_LOW } n21_line_loss_t;
  * current with the gates off, a bad reading; so do LINE_PAUSE_MAX_US without a restart, and a loss after LINE_PAUSE_TRIES in LINE_PAUSE_WINDOW_US.
  * Relay K1 hangs on the board's 24 V. If that goes, the 5 V behind it goes and BUS_FAULT locks: a pause never spans the bus filling
  * again. If the 24 V only sags, K1 may open and close again on a bus that is still full; the second of good halves covers that. */
-#define LINE_PAUSE_GOOD_HALVES 120u
+#define LINE_PAUSE_GOOD_HALVES 120u     /* and K1_AFTER_LINE_US, the longer of the two */
 #define LINE_PAUSE_BACK_V      104.0f
 #define LINE_PAUSE_NO_COIL_A   1.0f
 #define LINE_PAUSE_QUIET_US    20000u
@@ -236,6 +263,10 @@ typedef struct {
     float wall_a;              /* s59 wall-current sensor, A RMS over the last line cycle; NAN without a reading */
     float wall_raw_a;          /* the same before wall_gain_trim: the only figure a new trim may be worked out from */
     wall_state_t wall_state;
+    bool still_on;             /* power still flows after a stop that also took the PWM away: only the plug is left. Latched */
+    relay24_state_t k2;
+    relay24_why_t k2_why;      /* of the last attempt that failed */
+    uint32_t k2_closings, stage_writes;
 } n21_telemetry_t;
 
 /* U15's other inputs, for components/control/board_watch.h: one more channel every eighth sample, all five within 25 ms. They only
@@ -290,6 +321,18 @@ typedef struct n21_binding {
     uint64_t gate_edge_us;      /* last RUN_EN change */
     atomic_uint_least32_t gate_rises;
     bool half_live;             /* pads live at every sample of the open half */
+    off_check_t off, stopped;   /* RUN_EN low with the pads toggling; and with the pads low too, after a stop */
+    float bus_lo, bus_hi;       /* of the open half, also with a fault latched (half.s stops then) */
+    unsigned bus_n;
+    relay24_t k2;               /* control context */
+    uint8_t quiet_n;            /* halves in a row, bridge off and the wall sensor read, without power */
+    bool stuck_stored;
+    unsigned store_tries;
+    bool k2_closed;             /* what EN_24V was last told */
+    uint64_t k2_moved_us;       /* under the lock */
+    uint64_t k1_from_us, k1_line_us; /* BUS_FAULT was last up then; the line is good enough for K1 from then on */
+    uint32_t k1_bad;
+    uint64_t store_us;
     wall_t wall;
     bool wall_seen;             /* one believable wall reading since init: needed to arm */
     uint64_t init_us;
@@ -337,6 +380,11 @@ typedef enum {
 n21_arm_t n21_arm_state(n21_binding_t *);
 void n21_telemetry(n21_binding_t *, n21_telemetry_t *);
 bool n21_u15(n21_binding_t *, n21_u15_t *); /* any task; false only for NULL */
+/* Control task, once per tick after power_service_tick(), in every mode: K2 (relay24.h) and the stored verdict. */
+void n21_relay_tick(n21_binding_t *);
+/* The owner's word that the stage was repaired, from the USB console only. Counts from the next restart. Refused while this
+ * session has seen the stage stuck: switch off first. */
+bool n21_stage_repaired(n21_binding_t *);
 const char *n21_fault_name(n21_fault_t);
 /* Bench sessions (N21_MODE_BENCH only, adapter not bound): bounded live PWM with every fault
  * check of the acquisition path plus capture timing checked against the programmed cycle. */

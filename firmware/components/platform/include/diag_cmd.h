@@ -23,6 +23,9 @@
  */
 #include <stdbool.h>
 #include <stdint.h>
+#ifdef ESP_PLATFORM
+#include "sdkconfig.h"
+#endif
 
 #include "state_machine.h"
 
@@ -67,6 +70,8 @@ typedef enum {
     DIAG_CMD_FOOD_CLEAR,
     DIAG_CMD_BLOWER,
     DIAG_CMD_FACEFAN,
+    DIAG_CMD_STAGE,          /* read-only: K2 and the stored verdict on the power stage */
+    DIAG_CMD_STAGE_REPAIRED, /* gated: stores "sound". Counts from the next restart; drives nothing */
 } diag_cmd_kind_t;
 
 typedef struct {

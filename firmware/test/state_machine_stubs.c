@@ -166,6 +166,8 @@ void mock_sm_set_heatsink_ntc_state(int state);
 void mock_soak_nvs_erase(void);
 #endif
 
+static bool s_alarm; /* the continuous one; a beep never ends it (platform_logic.c) */
+bool mock_sm_get_alarm(void) { return s_alarm; }
 void mock_sm_reset(void) {
     extern void mock_sm_set_arm(int state, bool grants);
     mock_sm_set_arm(POWER_ARM_READY, false);
@@ -173,6 +175,11 @@ void mock_sm_reset(void) {
     mock_sm_set_stage_tripped(false);
     extern void mock_sm_set_board(const char *stop, const char *notice);
     mock_sm_set_board(NULL, NULL);
+    extern void mock_sm_set_still_on(bool s);
+    mock_sm_set_still_on(false);
+    extern void mock_sm_set_stuck(bool s);
+    mock_sm_set_stuck(false);
+    s_alarm = false;
 #ifdef TEMPER_PAN_CONTROL_C1
     mock_sm_set_heatsink_ntc_state(-1);
     mock_soak_nvs_erase();   /* a fresh unit; a power cycle is state_machine_init() alone */
@@ -420,11 +427,12 @@ void buzzer_beep(uint32_t duration_ms) {
 }
 
 void buzzer_beep_continuous(void) {
+    s_alarm = true;
     mock_sm_state.buzzer_beep_calls++;
 }
 
 void buzzer_stop(void) {
-    /* No-op */
+    s_alarm = false;
 }
 
 /* Buttons */
@@ -633,6 +641,12 @@ const char *power_fault_cause(int fault_code) { (void)fault_code; return mock_ca
 static bool mock_stage_tripped;
 void mock_sm_set_stage_tripped(bool t) { mock_stage_tripped = t; if (!t) mock_cause = NULL; /* mock_sm_reset */ }
 bool power_stage_tripped(void) { return mock_stage_tripped; }
+static bool mock_still_on;
+void mock_sm_set_still_on(bool s) { mock_still_on = s; }
+static bool mock_stuck;
+void mock_sm_set_stuck(bool s) { mock_stuck = s; }
+bool power_stage_stuck(void) { return mock_stuck; }
+bool power_stage_still_on(void) { return mock_still_on; }
 bool power_arm_request(void) {
     mock_arm_requests++;
     if (mock_arm_grants) mock_arm = POWER_ARM_WAITING;

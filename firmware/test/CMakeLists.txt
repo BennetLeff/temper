@@ -587,7 +587,8 @@ add_executable(test_n21_binding test_n21_binding.c
     ../components/power/wall_current.c ../components/power/n21_signal.c ../components/power/n21_binding.c
     ../components/power/power_service.c ../components/power/fullbridge_adapter.c
     ../components/power/burst_scheduler.c ../components/power/input_limits.c
-    ../components/power/blower_aux.c ../components/power/line_zc.c ../components/power/tank_freq.c)
+    ../components/power/blower_aux.c ../components/power/line_zc.c ../components/power/tank_freq.c
+    ../components/power/off_check.c ../components/power/relay24.c)
 target_include_directories(test_n21_binding PRIVATE ../components/power/include ../components/hal/include)
 target_link_libraries(test_n21_binding m)
 target_compile_options(test_n21_binding PRIVATE -UNDEBUG -Wall -Wextra -Werror)
@@ -606,6 +607,42 @@ target_include_directories(test_n21_binding_bench PRIVATE ../components/power/in
 target_link_libraries(test_n21_binding_bench m)
 target_compile_options(test_n21_binding_bench PRIVATE -UNDEBUG -Wall -Wextra -Werror)
 add_test(NAME n21_binding_bench_tests COMMAND test_n21_binding_bench)
+# The option of the 100 C range that leaves out the check for power while switched off: the same suite, without that check's own tests.
+add_executable(test_n21_binding_no_off_check ${N21_BINDING_SOURCES})
+target_compile_definitions(test_n21_binding_no_off_check PRIVATE CONFIG_TEMPER_BENCH_COOKER=1 CONFIG_TEMPER_POWER_NO_OFF_CHECK=1)
+target_include_directories(test_n21_binding_no_off_check PRIVATE ../components/power/include ../components/hal/include)
+target_link_libraries(test_n21_binding_no_off_check m)
+target_compile_options(test_n21_binding_no_off_check PRIVATE -UNDEBUG -Wall -Wextra -Werror -Wno-unused-function)
+add_test(NAME n21_binding_no_off_check_tests COMMAND test_n21_binding_no_off_check)
+add_executable(test_n21_binding_sprung ${N21_BINDING_SOURCES})
+target_compile_definitions(test_n21_binding_sprung PRIVATE CONFIG_TEMPER_BENCH_COOKER=1 CONFIG_TEMPER_BENCH_SPRUNG_MAX_C=250)
+target_include_directories(test_n21_binding_sprung PRIVATE ../components/power/include ../components/hal/include)
+target_link_libraries(test_n21_binding_sprung m)
+target_compile_options(test_n21_binding_sprung PRIVATE -UNDEBUG -Wall -Wextra -Werror)
+add_test(NAME n21_binding_sprung_tests COMMAND test_n21_binding_sprung)
+# Relay K2 in the 24 V supply's mains feed and relay K1 on that 24 V, on the real binding with a model of the power board; also with
+# the owner's option TEMPER_LINE_PAUSE.
+set(BOARD_R2_SOURCES ${N21_BINDING_SOURCES})
+list(REMOVE_ITEM BOARD_R2_SOURCES test_n21_binding.c) # included by test_board_r2.c
+foreach(v "test_board_r2;0" "test_board_r2_pause;1")
+    list(GET v 0 t)
+    list(GET v 1 pause)
+    add_executable(${t} test_board_r2.c ${BOARD_R2_SOURCES})
+    target_compile_definitions(${t} PRIVATE CONFIG_TEMPER_BENCH_COOKER=1 CONFIG_TEMPER_LINE_PAUSE=${pause})
+    target_include_directories(${t} PRIVATE ../components/power/include ../components/hal/include)
+    target_link_libraries(${t} m)
+    target_compile_options(${t} PRIVATE -UNDEBUG -Wall -Wextra -Werror -Wno-unused-function)
+    add_test(NAME ${t}_tests COMMAND ${t})
+endforeach()
+add_executable(test_relay24 test_relay24.c ../components/power/relay24.c)
+target_include_directories(test_relay24 PRIVATE ../components/power/include)
+target_compile_options(test_relay24 PRIVATE -UNDEBUG -Wall -Wextra -Werror)
+add_test(NAME relay24_tests COMMAND test_relay24)
+add_executable(test_off_check test_off_check.c ../components/power/off_check.c)
+target_include_directories(test_off_check PRIVATE ../components/power/include)
+target_link_libraries(test_off_check m)
+target_compile_options(test_off_check PRIVATE -UNDEBUG -Wall -Wextra -Werror)
+add_test(NAME off_check_tests COMMAND test_off_check)
 
 # Stage-15 tank ceiling: trip derivation, config caps, f_res fit, no-pan clamp and the bounded
 # per-pan frequency loop (pure), against a first-harmonic series-RLC tank model.
@@ -743,7 +780,8 @@ add_executable(test_rms_shadow test_rms_shadow.c
     ../components/power/rms_shadow.c ../components/power/wall_current.c ../components/power/n21_signal.c ../components/power/n21_binding.c
     ../components/power/power_service.c ../components/power/fullbridge_adapter.c
     ../components/power/burst_scheduler.c ../components/power/input_limits.c
-    ../components/power/blower_aux.c ../components/power/line_zc.c ../components/power/tank_freq.c)
+    ../components/power/blower_aux.c ../components/power/line_zc.c ../components/power/tank_freq.c
+    ../components/power/off_check.c ../components/power/relay24.c)
 target_include_directories(test_rms_shadow PRIVATE ../components/power/include ../components/hal/include)
 target_link_libraries(test_rms_shadow m)
 target_compile_options(test_rms_shadow PRIVATE -UNDEBUG -Wall -Wextra -Werror)
@@ -893,7 +931,7 @@ target_include_directories(test_sprung_cooker_only PRIVATE ${INCLUDE_DIRS}
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/include)
 target_link_libraries(test_sprung_cooker_only m)
 add_dependencies(test_sprung_cooker_only gen_config gen_fault_list gen_transition_table)
-foreach(g sensor frozen lost fading hold cooking)
+foreach(g sensor frozen lost fading hold cooking unplug)
     add_test(NAME sprung_${g}_tests COMMAND test_sprung_cooker_only ${g})
 endforeach()
 

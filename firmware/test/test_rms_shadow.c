@@ -194,6 +194,9 @@ static bool k_shadow(void *c, uint32_t f, float *rms, uint32_t *fs)
     return K.shadow_ok;
 }
 
+static bool k_24v(void *c, bool on) { (void)c; (void)on; return true; }
+static bool k_stage(void *c, uint32_t *w) { (void)c; *w = N21_STAGE_SOUND; return true; }
+static bool k_store(void *c, uint32_t w) { (void)c; (void)w; return true; }
 static bool G_shadow_ok = true;
 static void run_shadow_binding(bool with_shadow, float value, n21_telemetry_t *t, n21_fault_t *fault)
 {
@@ -206,6 +209,7 @@ static void run_shadow_binding(bool with_shadow, float value, n21_telemetry_t *t
         .delay_us = k_delay,
         .read_status = k_stat, .interlock_reset_pulse = k_rst, .read_adc1 = k_adc1, .read_ext_adc = k_ext,
         .read_ct_zc = k_zc, .line_zc_edges = k_edges, .shadow_half = with_shadow ? k_shadow : NULL,
+        .relay_24v = k_24v, .stage_record_read = k_stage, .stage_record_write = k_store,
     };
     assert(n21_binding_init(&NB, &c, &o, NULL) == N21_INIT_BENCH);
     for (unsigned i = 0; i < 4000; i++) {          /* 2.5 s of 625 us acquisition */

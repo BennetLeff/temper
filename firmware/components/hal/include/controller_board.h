@@ -234,8 +234,7 @@ bool ctrl_board_run_en_killed(void);
  * and the RUN_EN pad reads back low (PERMIT = latch AND RUN_EN, C23). Used to gate bench calibration. */
 bool ctrl_board_run_en_low(void);
 /* EN_24V: high closes relay K2 in the power board's 24 V. False if the pad does not read back as asked. The start order and the
- * proof that K2 opens belong to the power binding: nothing else may call this, and until the binding does, K2 stays open, the
- * drivers have no 24 V, BUS_FAULT holds the latch tripped, and nothing can heat. */
+ * proof that K2 opens belong to n21_relay_tick() (relay24.h): nothing else may call this. */
 bool ctrl_board_set_en_24v(bool on);
 bool ctrl_board_poll_expander(void);              /* control task, every tick; debounces BLW_PG */
 bool ctrl_board_sounder(bool on);                /* monitor task: J17, for alarms only (platform_sounder_on()) */

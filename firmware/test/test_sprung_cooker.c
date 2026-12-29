@@ -1,5 +1,5 @@
 /* The bench cooker with the sprung sensor C1's limit of 250 C, on the ring pan: is it C1, does it still tell the truth, does it touch.
- * One group a run: sensor, frozen, lost, fading, hold, cooking. Every number printed is the model's; nothing is measured.
+ * One group a run: sensor, frozen, lost, fading, hold, cooking, unplug. Every number printed is the model's; nothing is measured.
  * Two kinds of check. TEST_ASSERT on a worst number: no worse than now. goal_case() and goal_end() (goals.h): what it has to do before
  * this range is unlocked. A missed goal is printed, "GOAL MISSED:"; the misses of today are listed in sprung_known.h, and only a new
  * one fails, because the range is locked. */
@@ -757,6 +757,90 @@ static void test_water_boils_on(void)
     }
 }
 
+/* ---- Power that no stop ends ---- */
+extern void mock_sm_set_still_on(bool on);
+extern void mock_sm_set_stuck(bool on);
+extern void mock_sm_set_power_bus_fault(bool tripped);
+extern bool mock_sm_get_alarm(void);
+extern void buzzer_stop(void);
+extern const char *mock_sm_get_fault_line(void);
+extern void mock_sm_set_stage_tripped(bool t);
+
+/* Whatever ended the cook, the panel says to pull the plug, the alarm sounds, and no button changes either. */
+static void test_unplug_is_said_and_stays(void)
+{
+    static const button_id_t KEY[] = {BUTTON_BACK, BUTTON_STOP, BUTTON_START};
+    for (int why = 0; why < 5; why++) {
+        pan(0, OIL, 0, 1750.0f);
+        start(120.0f, 10);
+        run_s(20.0f);
+        TEST_ASSERT_TRUE(heating_state());
+        if (why == 1) mock_sm_set_stage_tripped(true);
+        if (why == 2) enter_hardware_latched_fault(FAULT_OVER_TEMP);
+        if (why == 3) { sm_get_context()->fault_code = FAULT_THERMAL_RUNAWAY; transition_to(STATE_RUNAWAY_FAULT); }
+        if (why == 4) show_message_then_transition("COMPLETE", STATE_COOLDOWN);
+        tick();
+        TEST_ASSERT_FALSE(says("UNPLUG THE COOKER NOW"));
+        mock_sm_set_still_on(true);
+        tick();
+        for (unsigned k = 0; k < 4; k++) {
+            TEST_ASSERT_TRUE(says("UNPLUG THE COOKER NOW"));
+            TEST_ASSERT_EQUAL_STRING("POWER IS STILL ON", mock_sm_get_fault_line());
+            TEST_ASSERT_TRUE(mock_sm_get_alarm() && state_machine_sounder()); /* the panel's buzzer and the loud one, J17 */
+            TEST_ASSERT_EQUAL_UINT32(0, mock_sm_get_power_level());
+            TEST_ASSERT_TRUE(state_machine_get_state() == STATE_FAULT || state_machine_get_state() == STATE_RUNAWAY_FAULT);
+            if (k == 3) break;
+            buzzer_stop();                                       /* whoever ends the alarm: it is back at once */
+            mock_sm_press_button(KEY[k]);
+            run_s(1.0f);
+            mock_sm_release_button(KEY[k]);
+            run_s(1.0f);
+        }
+        if (why != 3) { transition_to(STATE_RUNAWAY_FAULT); tick(); TEST_ASSERT_EQUAL_STRING("POWER IS STILL ON", mock_sm_get_fault_line()); } /* a second fault writes its own name */
+    }
+    TEST_ASSERT_TRUE(4 + 12 * strlen(mock_sm_get_last_display_message()) <= 256 && 4 + 12 * strlen(mock_sm_get_fault_line()) <= 256); /* the panel */
+}
+
+/* The controller has just started, the latch is tripped, BUS_FAULT stands: UNPLUG is said there too, before anybody presses START. */
+static void test_unplug_is_said_at_power_up(void)
+{
+    pan(0, OIL, 0, 1750.0f);
+    rig_power_up();
+    transition_to(STATE_INIT);
+    mock_sm_set_arm(POWER_ARM_WAITING, false);
+    mock_sm_set_power_bus_fault(true);
+    run_s(3.0f);
+    TEST_ASSERT_EQUAL(STATE_INIT, state_machine_get_state());
+    mock_sm_set_still_on(true);
+    tick();
+    TEST_ASSERT_TRUE(says("UNPLUG THE COOKER NOW") && mock_sm_get_alarm() && state_machine_sounder());
+    TEST_ASSERT_EQUAL(FAULT_POWER_STAGE, state_machine_get_fault());
+}
+/* K2 takes the 24 V away after a stuck stage and BUS_FAULT rises. The fault keeps its name, whichever is seen first. */
+static void test_bus_fault_does_not_rename_a_stuck_stage(void)
+{
+    for (int late = 0; late < 2; late++) {
+        pan(0, OIL, 0, 1750.0f);
+        start(120.0f, 10);
+        run_s(20.0f);
+        mock_sm_set_stuck(true);
+        mock_sm_set_stage_tripped(true);
+        if (!late) mock_sm_set_power_bus_fault(true);
+        tick();
+        mock_sm_set_power_bus_fault(true);
+        run_s(5.0f);
+        TEST_ASSERT_EQUAL(STATE_FAULT, state_machine_get_state());
+        TEST_ASSERT_EQUAL(FAULT_POWER_STAGE, state_machine_get_fault());
+    }
+    pan(0, OIL, 0, 1750.0f);                                         /* without a stuck stage BUS_FAULT keeps its own name */
+    start(120.0f, 10);
+    run_s(20.0f);
+    mock_sm_set_stage_tripped(true);
+    mock_sm_set_power_bus_fault(true);
+    tick();
+    TEST_ASSERT_EQUAL(FAULT_IGBT_SHORT, state_machine_get_fault());
+}
+
 int main(int argc, char **argv)
 {
     const char *g = argc > 1 ? argv[1] : "";
@@ -788,8 +872,12 @@ int main(int argc, char **argv)
     } else if (strcmp(g, "cooking") == 0) {
         RUN_TEST(test_ordinary_cooking_goes_on);
         RUN_TEST(test_water_boils_on);
+    } else if (strcmp(g, "unplug") == 0) {
+        RUN_TEST(test_unplug_is_said_and_stays);
+        RUN_TEST(test_unplug_is_said_at_power_up);
+        RUN_TEST(test_bus_fault_does_not_rename_a_stuck_stage);
     } else {
-        printf("sensor, frozen, lost, fading, hold or cooking?\n");
+        printf("sensor, frozen, lost, fading, hold, cooking or unplug?\n");
         return 2;
     }
     return UnityEnd();
