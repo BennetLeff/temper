@@ -1,0 +1,32 @@
+stage,what,part,qty,usd_each,basis,source,note
+1a,Red silicone 2.8 oz,Momentive RTV106,1,43.22,read 2026-12-29,https://skygeek.com/rtv106-3g.html,in stock; also does the ovens and S1 itself
+1a,Titanium grade 2 foil 0.1 to 0.127,TA2,1,12.58,seen in search 2026-12-28,https://www.ebay.com/itm/166324505686,page refuses reading; ask for thickness and grade
+1a,Aluminium flat 3/16 x 4 x 18 in,6061-T6511,1,18.85,seen in search 2026-12-29,https://www.speedymetals.com/p-2238-316-x-4-6061-t6511-aluminum-extruded.aspx,cut into four plates 4 x 4 in: the stand-in for the glass
+1a,Step drill 4 to 20 mm by 2 mm,Wokin 759020,2,8.29,seen in search 2026-12-29,https://zoro.com/wokin-4-20x2mm-titanium-coated-step-drill-bit-759020/i/G012181534,sold in twos; has the 18 mm step
+1a,Hollow punches to 20 mm: 7 9 18,cheap set,1,15,guess,,S1's own list has three Mayhew at 18.29 each
+1a,8 mm hardwood dowel; ball-pen spring; M5 rod and nuts; PTFE film; tape; gloves; 1000 grit; hardboard 3/16,,1,20,guess,,
+1a,Shipping,,1,20,guess,,
+1b,Thermocouple K 0.127 mm glass braid 40 in,Evolution Sensors k1x-wbwx-36g-ex-0-25-fgxx-40-stwl,3,21.00,read 2026-12-29,https://evosensors.com/products/k1x-wbwx-36g-ex-0-25-fgxx-40-stwl,cap; pan; spare. Glass braid not PFA: PFA ends at 260
+1b,Thermocouple K 24 gage glass braid 40 in,k1x-wbwx-24g-ex-0-25-fgxx-40-stwl,2,12.00,read 2026-12-29,https://evosensors.com/products/k1x-wbwx-24g-ex-0-25-fgxx-40-stwl,one for the program; one for the separate limit controller
+1b,Thermocouple board MAX31856,Adafruit 3263,3,17.50,read 2026-12-29,https://www.adafruit.com/product/3263,in stock
+1b,Raspberry Pi Pico,Adafruit 4864,1,4.00,read 2026-12-29,https://www.adafruit.com/product/4864,in stock; solder the pins. One may be lying about from other projects
+1b,Heater switch,Pololu 2815,1,8.49,read 2026-12-29,https://www.pololu.com/product/2815,off when its ON pin is left open; 32 V recommended at most
+1b,Cartridge heaters 24 V 40 W 6 x 20 (5),OSEPP 3D-002,1,10.70,seen in search 2026-12-29,https://octopart.com/part/osepp/3D-002,three used; two spare
+1b,24 V 160 W power brick (closed; earthed),Mean Well GST160A24-R7B,1,67.14,read 2026-12-29,https://www.trcelectronics.com/products/mean-well-gst160a24-r7b,in stock; needs a cord; no open mains anywhere in the rig
+1b,Separate limit controller 12 to 24 V with alarm relay,Auber SYL-2L52,1,49.99,seen in search 2026-12-29,https://www.ebay.com/itm/202000051256,page refuses reading: ask that it runs from 24 V DC and takes type K
+1b,Relay 24 V 40 A with socket,TMC RELAYCAR24,1,8.99,seen in search 2026-12-29,https://www.ebay.com/itm/234848654312,the limit controller works this one
+1b,Aluminium bar 3/4 x 3 x 12 in,Zoro G0934166,1,20.29,seen in search 2026-12-29,https://www.zoro.com/zoro-select-flat-al-6061-34-x-3-in-1-ft-61f75x3-12/i/G0934166,heater block; oven lid; guide block
+1b,PEEK rod 8 x 500 mm,,1,28.42,read 2026-12-29,https://www.beeplastic.com/products/peek-rods-8-50mm-500mm,stems for the rig and for S1
+1b,Heat-proof paste 3 oz,J-B Weld ExtremeHeat 37901,1,11.99,read 2026-12-29,https://www.jbweld.com/product/j-b-extremeheat,holds the thermocouple beads and heaters
+1b,Ceramic wool 1 x 12 x 24 in,2600 F 8 lb,1,13.49,seen in search 2026-12-29,https://www.ebay.com/itm/201588565559,mask; long sleeves; do not cut it indoors
+1b,Iron skillet 6.5 in,Lodge classic,1,15.95,read 2026-12-29,https://www.lodgecastiron.com/products/round-cast-iron-classic-skillet,the rough pan; never for food again
+1b,Three used pans: clad; enamel; plain or brushed steel,second hand,3,10,guess,,flat inside for 110 mm; never for food again
+1b,Mica 0.5 mm sheet,,1,8,guess,,
+1b,Steel tin; oven tray; two bricks; terminal blocks; wire; buzzer; USB lead; mains cord,,1,35,guess,,
+1b,Leather gloves; goggles; ABC fire extinguisher,,1,45,guess,,skip what is there
+1b,Shipping,,1,45,guess,,
+2,Real glass,Vollrath 59500P5-1,1,50.49,read 2026-12-29,https://www.webstaurantstore.com/vollrath-59500p5-1-mirage-pro-ceramic-glass/92259500P51.html,drilled at home for heat and leak only. NOT for the cooker and not for strength
+2,Diamond hole saws 18 mm (5),,1,12.99,seen in search 2026-12-29,,a Walmart listing; look for 0.71 inch / 18 mm glass drill bit 5-pack
+2,Platinum chip board MAX31865,Adafruit 3328,1,14.95,read 2026-12-29,https://www.adafruit.com/product/3328,for S1's Pt100 and the reference chip; the Pt1000 needs the PT1000 version
+2,S1 parts for three,hardware/cooker-set/pan-sensor/BUY.csv,1,S1,computed by total.py,,less the silicone; foil and PEEK rod already bought in stage 1
+2,60-a-minute gearmotor and crank,,1,20,guess,,10 000 presses in 3 h

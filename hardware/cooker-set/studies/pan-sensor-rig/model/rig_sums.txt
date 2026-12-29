@@ -1,0 +1,40 @@
+1. Heat the block must give, pan's middle at 250, block 76 x 76 x 19 in the pan, 25 mm wool over it and under the plate
+   small iron skillet, base 125      58 W;  flux down through the middle  568 W/m2, so pan's underside is 0.06 K under its inside
+   iron, base 200                   171 W;  flux down through the middle  568 W/m2, so pan's underside is 0.06 K under its inside
+   clad steel, base 150              95 W;  flux down through the middle  568 W/m2, so pan's underside is 0.02 K under its inside
+   clad steel, base 200             168 W;  flux down through the middle  568 W/m2, so pan's underside is 0.02 K under its inside
+   thin steel, base 150              59 W;  flux down through the middle  568 W/m2, so pan's underside is 0.04 K under its inside
+   without wool under the plate that flux is about 4614 W/m2: 0.46 K through 5 mm of iron, 0.32 through clad 2.5
+   warm-up of block and 1 kg of iron with 120 W, 45 W lost on the way: 37 min
+
+2. Heater stuck on (switch shorted, nobody there): where it would settle
+   block in a small pan, 3 heaters       487 C by a straight line (radiation makes it less): the cut-out is needed
+   the same, 2 heaters                   333 C by a straight line (radiation makes it less): the cut-out is needed
+   Small oven: the block with strips on it and an aluminium lid, 76 x 76 x 40 in all, ceramic wool round it in a steel tin
+   wool 25 mm: needs 30 W at 260, 35 W at 300; 120 W stuck on would go far over 500 C: the cut-out is needed. Two 40 W / 24 V heaters on 12 V give 20 W: stuck on 182 C, three 30 W: 260 C
+   wool 50 mm: needs 23 W at 260, 27 W at 300; 120 W stuck on would go far over 500 C: the cut-out is needed. Two 40 W / 24 V heaters on 12 V give 20 W: stuck on 232 C, three 30 W: 336 C
+   So for a long run the supply itself can be the limit: 12 V, and wool taken away until full power, never switched, settles between 270 and 300 C. To be measured, not trusted from this sum.
+
+3. What hours in a hotter oven are worth at 260, by activation energy
+   kJ/mol              70     100     130     200     268
+     14 h at 300        42      68     108     326     952
+     24 h at 300        72     116     186     559    1632
+     50 h at 300       151     241     387    1166    3400
+    129 h at 300       388     623     999    3007    8772
+    332 h at 300      1000    1603    2571    7739   22577
+    100 h at 280       177     226     289     511     890
+     24 h at 315       105     198     373    1632    6850
+   That paper's rubber, started at 400 % stretch: down to the failing 45 % after h: 240 C 16793, 250 C 5035, 260 C 1583, 280 C 178, 300 C 23
+   and has 101 % left after 1000 h at 260. So S1 is not hopeless, and the margin in time is only 1.6
+   How many hours of cooking are 1000 h at 260? One hour a week at 250, one at 200, five under 150, in wear hours at 260 a year:
+     70 kJ/mol:  49.8 a year; 1000 h last 20 years. A busy kitchen, 2 h a day at 250: 540 a year, 1.9 years
+     130 kJ/mol:  31.1 a year; 1000 h last 32 years. A busy kitchen, 2 h a day at 250: 417 a year, 2.4 years
+     268 kJ/mol:  16.4 a year; 1000 h last 61 years. A busy kitchen, 2 h a day at 250: 230 a year, 4.4 years
+
+4. A pan pushed sideways over the cap: how far does the cap walk off its pin?
+   check, very thin ring: 340 N/mm, handbook strip in half pull, half shear 340
+   ring, taken as flat and tight: 5.6 N/mm new, 22 aged. It hangs in a bow, so at first it gives almost nothing: this is the stiffest it can be
+   friction 0.2: pan drags the cap with 0.44 N, pin holds back at most 0.55; the cap goes at least 0.00 mm sideways, plus the slack of the bow, up to about 0.3
+   friction 0.4: pan drags the cap with 0.88 N, pin holds back at most 0.55; the cap goes at least 0.06 mm sideways, plus the slack of the bow, up to about 0.3
+   friction 0.7: pan drags the cap with 1.54 N, pin holds back at most 0.55; the cap goes at least 0.18 mm sideways, plus the slack of the bow, up to about 0.3
+   The drawing's own limit is 0.3 off the pin, at 0.4 the cap no longer lies down flat. So a pan pushed sideways may leave it wrong; a cap left one degree untrue reads about 1 K lower still (rig_heat.txt), so this costs accuracy, not safety. No test in TESTS.md looks: the rig's test 3 does.

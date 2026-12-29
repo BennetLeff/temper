@@ -1,0 +1,27 @@
+Block or pan at 250, room 25 all round, steady: reads low by, K / 63 % of a step 25 to 200, s   (pans: clad, brushed, carbon, machined, rough, enamel), last: spread between pans, K
+S1 complete, glass                                     1.03/0.38   1.12/0.43   1.27/0.52   1.37/0.58   2.28/1.24   1.07/0.41   1.26
+S1 complete, stainless plate                           0.97/0.38   1.05/0.43   1.20/0.52   1.29/0.58   2.15/1.24   1.02/0.41   1.17
+S1 complete, aluminium plate                           0.96/0.38   1.05/0.43   1.19/0.52   1.28/0.58   2.13/1.24   1.01/0.41   1.16
+thermocouple 0.127 in place of chips, glass            0.32/0.09   0.38/0.10   0.48/0.14   0.55/0.16   1.26/0.45   0.35/0.09   0.93
+  the same, stainless plate                            0.31/0.09   0.36/0.10   0.45/0.14   0.52/0.16   1.18/0.45   0.33/0.09   0.87
+  no housing, no blanket: stem, spring, ring; glass    0.60/0.09   0.70/0.10   0.90/0.13   1.03/0.15   2.50/0.44   0.65/0.09   1.91
+  no housing, but ceramic wool round the pin; aluminium   0.51/0.09   0.60/0.10   0.77/0.13   0.88/0.15   2.08/0.44   0.56/0.09   1.57
+  the same, stainless plate                            0.58/0.09   0.68/0.10   0.87/0.13   1.00/0.15   2.41/0.44   0.63/0.09   1.83
+  the same, aluminium plate                            0.58/0.09   0.68/0.10   0.87/0.13   0.99/0.15   2.40/0.44   0.63/0.09   1.82
+  stainless, thermocouple of 0.255 (30 AWG)            0.68/0.09   0.81/0.10   1.05/0.13   1.21/0.16   2.91/0.45   0.75/0.09   2.22
+  stainless, thermocouple of 0.080 (40 AWG)            0.55/0.09   0.64/0.10   0.82/0.13   0.94/0.15   2.29/0.44   0.60/0.09   1.74
+
+Faults planted in the cheap rig (aluminium plate, wool round the pin): low by, K, clad / rough, spread
+  good                          0.51 /  2.08   1.57
+  burnt oil 0.2 on the cap      2.71 /  3.90   1.19
+  half the force                0.52 /  2.14   1.62
+  one degree left untrue        1.46 /  3.20   1.74
+  two degrees left untrue       2.06 /  4.01   1.95
+  one pan clean, the next with 0.2 of burnt oil, clad: 2.19 K apart
+
+A pan that does not touch, cap level with nothing, 0.1 / 0.3 of air under it, clad: low by 5 / 8 K
+
+How long until the plate has caught up, cold plate, pan arrives at 250 at once-like 25 K/s: low by after 10, 60, 300, 900 s
+  glass        1.10   0.63   0.60   0.60
+  stainless    1.08   0.61   0.59   0.59
+  aluminium    1.02   0.60   0.58   0.58

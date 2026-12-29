@@ -2,6 +2,8 @@
 
 Nothing here is done yet. Order: oven test of the strips first (weeks), bench test beside it. **Real pans on a cooker only after both pass.**
 
+**Before all of this: `../studies/pan-sensor-rig` (2026-12-29), stage 1a, cold, about $146.** It adds what this page never asked: a pan pushed sideways over the cap 100 times: no tear, dry, and the cap 0.3 mm or less off its pin. By sum it may walk 0.3 to 0.5, which costs about 1 °C.
+
 ## A. Oven test of the ring: RTV106 in three ovens
 
 The sheet promises 260 C continuous and 315 for short times, no hours. The ring sees 260 at a 260 C pan [calculated]. A maker's published table on such rubbers (`study/age.py`): a one-part moisture-cured silicone, not this one, loses **half its stretch in 1000 h at 254 C, about 500 h at 260, 56 at 280, 7 at 300**. The ring can lose far more than half: 45 % is left of 400 when it fails.

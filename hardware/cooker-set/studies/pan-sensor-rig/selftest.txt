@@ -1,0 +1,29 @@
+ok    good:   
+ok    rough iron 4.0 low, as with thick copper wires: F FAIL: 150: 1.93 K apart (clad 0.29 low, iron_rough 2.22); 200: 2.72 K apart (clad 0.39 low, iron_rough 3.11); 250: 3.49 K apar  
+ok    rough iron 2.9 low: in between: F AGAIN: 150: 1.32 K apart (clad 0.29 low, iron_rough 1.61); 200: 1.86 K apart (clad 0.39 low, iron_rough 2.26); 250: 2.39 K apar  
+ok    second setting 0.9 lower: cocked cap: F AGAIN: 150: 0.87 K apart (clad 0.29 low, iron_rough 1.15); 200: 1.23 K apart (clad 0.39 low, iron_rough 1.62); 250: 1.57 K apar  
+ok    pan still warming 1.5 K in 5 minutes: F MISSING: no usable run  
+ok    a third of the readings lost: F MISSING: no usable run  
+ok    no rough iron pan tried: F MISSING: 150: 0.06 K apart (copper 0.28 low, brushed 0.33); 200: 0.08 K apart (clad 0.38 low, brushed 0.46); 250: 0.10 K apart (c  
+ok    only 3 pans at 200: F MISSING: 150: 0.87 K apart (clad 0.29 low, iron_rough 1.16); 200: 3 pans of 4; 250: 1.57 K apart (clad 0.59 low, iron_rough 2.16)  
+ok    slow, 2.6 s: G FAIL: 63 % after 2.71, 2.71, 2.71 s  
+ok    rather slow, 1.4 s: G AGAIN: 63 % after 1.49, 1.49, 1.49 s  
+ok    cap stays down: B FAIL: back_mm -0.4 (no name; want 0.9 to 1.1)  
+ok    pan 0.8 hollow: A FAIL: pan_gap_mm 0.8 (clad; want 0 to 0.5); pan_gap_mm 0.8 (brushed; want 0 to 0.5); pan_gap_mm 0.8 (enamel; want 0 to 0.5); p  
+ok    one drop: D FAIL: leak_drops 1 (no name; want 0 to 0)  
+ok    ring torn by the pushes: C FAIL: push_torn 1 (no name; want 0 to 0)  
+ok    cap walked 0.6 off its pin: C FAIL: push_off_mm 0.6 (no name; want 0 to 0.3)  
+ok    only 40 pushes: C MISSING: push_count 40, want 100  
+ok    leak sheet left empty: D MISSING: leak_drops  
+ok    rubber gone after 9 h at 300: E FAIL: used up after about 9 h at 300 (1 % stretch, 20.0 times stiffer at the end): no published law brings that to 1000 h at 2  
+ok    rubber gone after 18 h at 300: E AGAIN: used up after about 18 h at 300: undecided; only ovens at 280 and 260 can tell  
+ok    oven stopped at 8 h: E MISSING: only 8 h of 24  
+ok    rubber keeps its stretch but is 5 times stiffer: E FAIL: used up after about 12 h at 300 (284 % stretch, 5.0 times stiffer at the end): no published law brings that to 1000 h at  
+ok    crack after 8 h: E FAIL: used up after about 3 h at 300 (300 % stretch, 1.0 times stiffer at the end): no published law brings that to 1000 h at   
+ok    cement cracks in the cycles: I FAIL: after 50 cycles the reading has moved +1.20 K (the specification wants 1000)  
+ok    dirt costs 5 K: H FAIL: dirt makes it read 4.9 K lower; 2 to 3 is expected and must be wiped off  
+ok    1000 h at 260, rubber halves in 500: K PASS: 100 % left after 1000 h, 2.0 times stiffer  
+ok    1000 h at 260, rubber halves in 250: K FAIL: used up after about 788 h: under 45 % stretch, over 4 times stiffer, or cracked  
+ok    stopped at 500 h, all well: K MISSING: 500 h of 1000, 3 strips of 3  
+ok     empty folder is not a pass
+28 cases, 0 wrong
