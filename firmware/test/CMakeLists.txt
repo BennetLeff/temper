@@ -1038,6 +1038,19 @@ target_include_directories(test_wall_menu PRIVATE ${INCLUDE_DIRS} ${PANEL_INCLUD
 target_link_libraries(test_wall_menu m)
 add_dependencies(test_wall_menu gen_config gen_fault_list gen_transition_table)
 add_test(NAME wall_menu_tests COMMAND test_wall_menu)
+add_executable(test_count_up ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES} ${PANEL_SOURCES}
+    ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c
+    ../components/control/cook_menu.c ../components/control/cook_notes.c ../components/control/probe_loop.c
+    ../components/control/thermal_mgmt.c ../components/control/low_temp_control.c
+    ../components/control/pid_control.c ../components/control/thermal_mass.c ../components/control/profiles.c
+    state_machine_stubs.c test_count_up.c)
+target_compile_definitions(test_count_up PRIVATE TEMPER_PAN_CONTROL_C1=1 CONFIG_TEMPER_BENCH_COOKER=1
+    CONFIG_TEMPER_BENCH_COIL_MAX_C=105)
+target_compile_options(test_count_up PRIVATE -O2 -ffp-contract=off)
+target_include_directories(test_count_up PRIVATE ${INCLUDE_DIRS} ${PANEL_INCLUDES})
+target_link_libraries(test_count_up m)
+add_dependencies(test_count_up gen_config gen_fault_list gen_transition_table)
+add_test(NAME count_up_tests COMMAND test_count_up)
 # The loud sounder, in the cook image and in the inhibited one
 add_executable(test_sounder_cook ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES} ${C1_CHECK_SOURCES} ${PANEL_SOURCES}
     ../components/sensors/rim_ntc.c ../main/pan_control.c ../main/state_machine.c ../main/state_handlers.c

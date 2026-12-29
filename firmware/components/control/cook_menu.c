@@ -270,6 +270,13 @@ void cook_time_text(uint32_t ms, char *out, size_t n)
     if (n) (void)snprintf(out, n, "%u:%02u:%02u LEFT", t[0], t[1], t[2]);
 }
 
+void cook_up_text(uint32_t ms, char *out, size_t n)
+{
+    unsigned t[3];
+    hms(ms / 1000u * 1000u, t);
+    (void)snprintf(out, n, "%u:%02u:%02u COOKING", t[0], t[1], t[2]);
+}
+
 void cook_then_text(uint32_t ms, float c, bool f, char *out, size_t n)
 {
     unsigned t[3];

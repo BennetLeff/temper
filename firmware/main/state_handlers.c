@@ -602,6 +602,12 @@ static void say_board(void) {
     state_handlers_notice(w);
 }
 
+/* Without a timer the panel counts up from when the pan was hot. The first minute says HEATING, as before; so does a cook that
+ * goes on after its timer. A cook by the probe shows no time. */
+#define COOK_UP_FROM_MS 60000u
+static bool s_was_hot; /* in this cook: a pan lifted and put back counts on */
+static uint32_t s_heating_ms;
+
 /* A program: the timer's ending names a memory, and the cook goes on with it (cook_menu.h). Only in HEATING. */
 #define STEP_UP_NEAR_K  10.0f                /* the pan this near a hotter target has reached it, as PREHEAT has it */
 #define STEP_UP_MOST_MS COOK_MAX_PREHEAT_MS  /* the pan's, or the probe's that reads low, is then as hot as it gets: the timer starts */
@@ -650,6 +656,7 @@ static void step_update(void) {
         const bool hot = !s_step_up || at >= c->target_temperature - near_k || (uint32_t)(now - s_step_ms) >= STEP_UP_MOST_MS;
         if (hot && at <= c->target_temperature + ARRIVAL_NEAR_C) {
             s_step_wait = false;
+            s_heating_ms = now;
             if (!s_step_up) buzzer_beep(BEEP_ARRIVED_MS); /* cooled down: the arrival's own beep is only for the way up */
         }
     }
@@ -710,6 +717,8 @@ static void cook_screen(const char *base) {
     } else if (base == NULL && step_words(t, sizeof t)) { /* a program */
     } else if (base == NULL && c->cooking_timer_enabled) {
         cook_time_text(c->cooking_time_ms, t, sizeof t);
+    } else if (base == NULL && !c->keep_warm && !c->use_probe && c->timer_set_ms == 0u && (uint32_t)(get_time_ms() - s_heating_ms) >= COOK_UP_FROM_MS) {
+        cook_up_text(get_time_ms() - s_heating_ms, t, sizeof t);
     } else {
         snprintf(t, sizeof t, "%s", base != NULL ? base : c->keep_warm ? "KEEP WARM" : c->use_probe ? "FOOD, HEATING" : "HEATING");
     }
@@ -726,6 +735,7 @@ static void cook_begin(void) {
     c->keep_warm = false;
     probe_loop_init(&c->probe);
     arrival_init(&s_arrival);
+    s_was_hot = false;
     s_step_wait = s_step_ask = false;
     s_steps_timed_ms = 0u;
 #ifdef TEMPER_PAN_CONTROL_C1
@@ -1181,6 +1191,8 @@ void state_preheat_update(void) {
 
 void state_heating_entry(void) {
     s_preheat_too_long = false;
+    if (!s_was_hot) s_heating_ms = get_time_ms();
+    s_was_hot = true;
 #ifdef TEMPER_PAN_CONTROL_C1
     /* PREHEAT started the loop; it continues here. Any other way in starts it. */
     if (sm_get_context()->previous_state != STATE_PREHEAT || !pan_control_is_running()) {

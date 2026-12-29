@@ -87,6 +87,7 @@ bool cook_menu_showing(const cook_menu_t *m);
 void cook_menu_text(const cook_menu_t *m, const cook_settings_t *s, char *out, size_t n);
 int cook_shown(float c, bool fahrenheit); /* as the panel shows it */
 void cook_time_text(uint32_t ms, char *out, size_t n);
+void cook_up_text(uint32_t ms, char *out, size_t n);                                   /* 0:12:34 COOKING: no timer is set */
 void cook_then_text(uint32_t ms, float next_c, bool fahrenheit, char *out, size_t n);  /* 0:09:58 THEN 43 C */
 void cook_ask_text(float next_c, bool fahrenheit, char *out, size_t n);                /* PRESS START FOR 95 C */
 void cook_going_text(bool up, float target_c, bool fahrenheit, char *out, size_t n);   /* COOLING TO 43 C */
