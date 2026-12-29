@@ -331,5 +331,5 @@ makes room for a factory-soldered BR1 (`bench-cooker/br1.txt`). The files in `po
 
 **Still open:** see [OPEN.md](OPEN.md), the one list of decisions and work left. A build starts INHIBITED (no power) until calibration.
 
-**Known limit, not fixed:** the coil sensor cannot tell a cold coil from a broken wire below about 8 °C. With worst-case supply and
-converter errors that rises to roughly 17 to 22 °C, and the cooker would then refuse to start. Measure it on the first controllers.
+**Known limit:** the coil sensor cannot tell a cold coil from a broken wire below −3 °C at worst, on controller R2 with the program that reads it through U15 (`controller-r8via/beads.txt`).
+Before, it was 8 °C, and 17 to 22 at worst. Measure it on the first controllers.

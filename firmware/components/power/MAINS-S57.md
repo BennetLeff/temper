@@ -24,12 +24,15 @@ refuses the cook image without them.
 Outlet → GFCI → stop switch → isolation transformer → variable transformer → lamp limiter with bypass → power meter → box inlet → T2 → J1. The 15 V adapter plugs in
 straight after the stop switch, ahead of the isolation transformer, so its voltage does not follow the variable transformer.
 
+**Dark is not off.** With the adapter out, or with F4 or a thermostat open, the panel and the 24 V are dead while the bus, about 170 V, the coil, its leads and most of the board are live through F3 and R147. There is no lamp for it.
+
 A second person is present. **Before touching anything: stop switch off, wait 60 s, then read the bus monitor pair with a meter. It must be under 5 V.**
-Do not rely on `diag power` for this: the controller goes off with the same switch. Never above 126 V.
+Do not rely on `diag power` for this: the controller goes off with the same switch. **Without the monitor pair: pull the plug, wait 10 minutes, then meter the bus.** Never above 126 V.
 
 ## 1. No power stage: `inhibited` image
 
-1. Every test lead except the bus monitor pair, HOT and SELV, the stand-in and the 10 kΩ resistor are gone; J4.13 is closed. Insulation test and earth check repeated. Covers on. F1's and F4's fuses in. The thermostats' three plugs on J3,
+1. Every test lead except the bus monitor pair, HOT and SELV, the stand-in and the 10 kΩ resistor are gone; J4.13 is closed. Insulation test and earth check repeated. **L and N at J1, plug pulled, F1's fuse out:** from the inlet's L pin to F1's clip nearest J1 under 1 Ω, from its N pin to that clip open. Swapped, everything works and the fuse sits in the neutral. Covers on.
+   **A strip of paper at each opening, fans running on the adapter alone:** drawn in where air enters, blown out where it leaves, for both fans. A fan fitted backwards has the right speed, and the program does not find it. F1's and F4's fuses in. The thermostats' three plugs on J3,
    J18 and J19. J14 to J16 cable in: it carries the wall sensor and relay K2's coil. Meter from F1's clip nearest the heatsink to RV1's lead nearest J1: 33 to 45 Ω, or K1 is welded: stop. The isolated meter's leads on **TP60 (24 V) and TP61 (its return), both on the top**, fitted now, with the mains off.
 2. Lamp in circuit, variable transformer at zero, pan with water on. Switch on. The panel says `SETUP: NO HEATING`. **If it says `STAGE NOT RELEASED`,** this controller was never told that the power stage is sound, and K2 stays open: BENCH-S57 B2a.
 3. Raise slowly to 120 V. This image never raises RUN_EN and never drives the gates, but it does close relay K2, which lets the mains reach the 24 V supply. It first shows for 3.3 s that K2 is open, then closes it; if no 24 V comes within 30 s it opens again

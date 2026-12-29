@@ -20,6 +20,9 @@ coil value below is calculated or taken from earlier design work. No part has be
 - **Hard, bare, level counter.** A cloth or mat under the cooker shuts all three drains; a cloth over the edge shuts the overflows.
 - **Water under the glass, or cracked glass: pull the plug at the wall socket, not at the cooker; if the counter is wet, switch the breaker off first.** Water that comes out under the glass may be live. Nobody knows whether water got in: it counts as in. Unplug, wait 10 minutes, open, look (`../enclosure/README.md`, step 6).
 
+- **Dark is not off.** The panel is dark too when the 15 V adapter is out or has failed, and the inside is then live, about 170 V. Nothing on the cooker shows it. Before you open or repair anything: **pull the plug, wait 10 minutes, then meter the bus.**
+- **No words on the panel, no cooking.** If it is blank, or says something you do not know, press STOP, lift the pan and pull the plug.
+
 1. Pan with 1.5 to 6 litres of cold tap water on the glass, knob on the panel.
 2. Turn the mains switch on. The panel says `PRESS START` after a few seconds, or says what is missing.
 3. Press START once. It tests itself, finds the pan and heats. In the model, water boils in 8 to 25 minutes, depending on
@@ -72,13 +75,13 @@ The meters and supplies cost more than the cooker if bought. Borrow or rent them
    the heatsink short of the transistors. A 2 mm aluminium plate behind the transistors only, and thermal putty behind BR1 and on both faces of the strip there, removes that:
    the putty gap is 0.47 to 4.46 mm, so BR1 never touches first, and BR1 is calculated at 130 °C or less with the heatsink at its 77 °C
    limit (`br1.txt`). You then solder nothing permanent on the power board, and need no board preheater. If JLCPCB declines a part, it goes back to you.
-5. **Two fans, chosen for 28 A:** San Ace 9GA0812P1G61, 80 x 38 mm. The left one (J10) blows along the heatsink's fins; the right one (J15) cools the power board and feeds the coil's jet plate. Both speed inputs are joined on J15 contact 4. They slow down with the coil current and run flat out when anything is hot or unknown.
+5. **Two fans, chosen for 28 A:** San Ace 9GA0812P1G61, 80 x 38 mm. The left one (J10) blows along the heatsink's fins; the right one (J15) cools the power board and feeds the coil's jet plate. Each has its own speed input, J10 contact 4 and J15 contact 4, with the same order on both. They slow down with the coil current and run flat out when anything is hot or unknown.
    Heating ends with a fault if either gives no reading of at least 80 % of its speed for 5.5 seconds. Before the first power-up, check that both supplies start their fan from cold. The calculation: `../enclosure/air.py` and `layout.py`, part 7.
 6. **15 V from a plug-in adapter after the stop switch, not from the power board.** This removes a mains lead, the supply under the cover,
    and the bench supply for the controller after the first power-up. One switch
    controls everything, so switching off and on also clears a latched trip. Its 45 W or so do not pass the wall-current sensor, so the firmware adds 0.65 A for them: they are drawn in pulses.
 7. **Coil current starts at 17.5 A** and goes up in steps to 28 A, which 1800 W needs, as the temperatures are measured: `MAINS-S57.md` part 3.
-8. **J9 stays empty.** It is kept for the second chip in the later pan sensor (`../pan-sensor/wiring.csv`), once the software reads it. Its plug also fits J3, so label J3's lead.
+8. **J9 stays empty.** It is kept for the second chip in the later pan sensor (`../pan-sensor/wiring.csv`), once the software reads it. Its plug, 5-way PH, does not fit J3, which is 4-way XH.
 9. **Cutoffs, chosen 2026-12-23,** in series in the 24 V supply's mains feed. **On s59 R2 that feed runs on the board:** fuse F4, 82 ohm resistor R153, J3 (heatsink: the 85 °C thermostat and the one-shot cutoff), J18 (jet plate), J19 (relay K1), then the relay K2, which the controller closes. The three plugs are the same and may be swapped; with any one missing there is no 24 V. They act if the firmware does not. Places and temperatures: `../enclosure/layout.py`, part 8.
    - An 85 °C thermostat on the heatsink: 72 °C there with a tenth less air, 77 at the firmware's own stop, so only 3 °C to spare; it opens at 80 to 90, with the hottest transistor at 129 to 141 °C if its body is as hot as the plate. In the fan's draught it may read 5 °C low, which gives 147 against a rating of 150: cover it with silicone, and find the plate temperature at which it opens with the fan running.
    - A 90 °C thermostat in the coil's outgoing air: 72 °C in use, opens at 85 to 95, which is when the air falls to about 57 to 70 % at full power. With no air at all it is slow; the coil's own sensor comes first.
@@ -86,6 +89,7 @@ The meters and supplies cost more than the cooker if bought. Borrow or rent them
    - **A 100 °C thermostat (K18) glued to the live copper beside relay K1,** for a bad relay contact. It was 105 until the review of 2026-12-29. By the sums (`../enclosure/board.txt`) that copper is at 84 °C in use, and the hottest copper at 112 to 118 when it opens at its latest, 105; the laminate stands 130. In a 40 °C kitchen with weak fans the copper under it reaches 96, so it may then stop the cooker without a fault. The glue is K19, an epoxy that conducts heat and not current, good for 150 °C; a full day to cure. Its body goes between F3 and F4, its leads at K1. Its body is insulated (1500 V at 100 °C by its sheet), and both it and the copper are live.
    - **Their leads are 24 AWG, too thin for the plugs' contacts (22 to 18 AWG).** K04 and K18 get spliced tails of 20 AWG (K20); K06 ends in the lever connectors.
    - **Keep the three pairs apart,** each tied by itself: two that touch with worn insulation could bridge a thermostat. **At assembly unplug each in turn, mains off in between: the 24 V must be gone each time.** With all three in and the mains off, each thermostat alone must read under 1 Ω at its plug.
+   - **Test the thermostats once a year, and after any stop by heat.** They can weld shut, and nothing notices: no reading changes, and unplugging does not show it either. Plug pulled, 10 minutes waited, all three plugs off: a meter on each plug's two contacts while a hot-air gun warms that thermostat slowly, a thermocouple beside it. It must open within 5 °C of 85, 90 or 100, and close again when cool. **Keep the hot air off the one-shot cutoff,** which shares J3 with the 85 °C one: over 110 °C it opens for good. One that does not open: replace it before the next cook.
    - **R153 is always hot,** 160 to 195 °C on its face by Vishay's curve. No wire, tie or sleeve within 10 mm of it.
    - **The thermostats reset themselves.** The 24 V then returns, but losing it while armed is a fault that holds until the cooker is switched off and on (`24 V LOST: TOO HOT?`), and heating needs START.
    - **The thermostats may switch 3.0 A resistive or 1.8 A inductive at 120 V** ([Cantherm's F20 sheet](https://www.cantherm.com/wp-content/uploads/2017/05/cantherm_f20e061.pdf)). Its 6.3 A is a short-circuit figure; an earlier version of this page took it for a surge rating. The supply alone would draw 20 A at switch-on. R153, a plain 82 ohm wirewound part on the board, holds it to 2.5 A at most, under the peak of the 1.8 A rating. **The sheet gives no figure for capacitor loads or how often: ask Cantherm.** F4 takes a 5 x 20 mm **315 mA slow ceramic fuse** (K08), which you fit: a shorted supply draws 1.4 A, 4.6 times its rating, and opens it within 5 s. 500 mA could take over a minute with 170 W in R153. Never fit a bigger one.
@@ -139,8 +143,8 @@ The 15 V adapter plugs in straight after the stop switch.
 
 | Words | Look at |
 |---|---|
-| MAINS OR POWER BOARD | the switch; then fuse F1; then F4 and the plugs J3, J18 and J19, each of which takes the 24 V away; then F3 on the board, which opens if K1 fails: the board then stays dead |
-| SENSOR J1 OR J2 | a plug off, or a coil colder than about 8 °C, at worst 22: warm the room or the coil |
+| MAINS OR POWER BOARD | **the board can be live all the same.** The switch; then fuse F1; then F4 and the plugs J3, J18 and J19, each of which takes the 24 V away; then F3 on the board, which opens if K1 fails: the board then stays dead |
+| SENSOR J1 OR J2 | a plug off, or a bead colder than −3 °C (coil) or −13 °C (heatsink), at worst |
 | SENSOR OFF OR TOO HOT | coil, heatsink or pan sensor over its limit or unplugged |
 | COIL SENSOR J1, HEATSINK SENSOR J2, SENSORS J1 AND J2, PAN SENSOR J3 | that plug, then that sensor. J1 and J2: no reading at all, so not heat. J3: the pan sensor's own trip, which can also be real heat |
 | LEFT FAN J10, RIGHT FAN J15, FANS J10 AND J15 | that fan or its plug |
@@ -185,7 +189,7 @@ stops at its own sensor's `coil_max_c` in `bringup.py`: 105 °C at first and nev
 |---|---|---|
 | Coil, J1 | on the winding between two turns, in PTFE tube inside a silicone-glass sleeve | it is a low-voltage part touching a mains part. The reviewer must accept this insulation |
 | Heatsink, J2 | screwed to the sink as in `bench-sink-r1` | loose, it reads a believable 25 to 45 °C and takes the hardware trip with it; only the thermostat on J3 is left. Tug it at each assembly |
-| Air, J2 | in the air over the power board | tug it too |
+| Air, J2, contacts 4 and 5 | in the air between relay K1 and the board | the program expects it there: a warning and less power from 52 °C, none at 62, stop at 65. **Not in the coil's outgoing air:** that is at 72 °C in use, and the cooker would stop on every long cook. Its holder and insulation are being drawn (2026-12-29), and the limits may move with them. Tug it too |
 | Pan, J3 | flat Pt100 pressed up against the glass by a 30 mm disc of extra-soft silicone foam in the printed `sensor_dish`, which sits in the coil's eye | keep 10 mm or more from the winding |
 | Rim, J12 | glass bead beside the Pt100, against the glass | reads `cold/open` below about 92 °C: normal |
 
@@ -197,7 +201,7 @@ which is what `firmware/config.yaml` has.
 1. Now, while the boards are made: print the jig, wind the practice coil, then the real one. Buy and measure the glass.
 2. Build the box (`../enclosure`, steps 1 to 5). Dry-fit the boards, heatsink, coil and glass.
 3. Crimp and label the leads. Check every contact against `wiring.csv` with a meter, plugs off the boards. The fan and ready-made
-   cables do not come in these boards' pin order. The keyed fan plugs carry the fan's own four leads. On J13 a reversed lead or a wrong adapter is now only refused; J1 and J7 can still destroy parts if reversed.
+   cables do not come in these boards' pin order. The keyed fan plugs carry the fan's own four leads. On J13 a reversed lead or a wrong adapter is now only refused, and J1 carries one bead, which has no plus. **J7 can still destroy parts: 5 V sits beside 3.3 V. Meter its cable 1 to 1 and 12 to 12 before it is plugged in.**
 4. Follow `firmware/components/power/BENCH-S57.md` from A to F: low voltage only. A.3 covers the test leads, the board, the heatsink and the sensors.
    Cut its seven base windows in step 2, or the test leads cannot come off later without undoing the heatsink.
    At B.2 warm the coil sensor by hand, then the heatsink sensor alone, then the air sensor alone, and see the right reading move: heatsink and air sensor share plug J2, and all of them read alike when cold. **Before that, tug each bead's lead lightly: none may move.** The program cannot tell a loose heatsink or air bead, nor a fan fitted backwards: do all of B.3a, with the strip of paper at both openings. A heatsink sensor on the wrong pins has lost its hardware trip.

@@ -15,7 +15,7 @@ and P's terminals covered, an insulated knob on the TP5 resistor may be turned; 
 ## Why no board change is needed
 
 - **The bus can be dead with everything fitted.** PS2 is fed through its own connector pins, J19.1 and J1.2, with J1.1,
-  F1, F4, J3 and J18 empty. J19.1 is the last point before the relay K2, so K2 must be closed (step C2). Nothing then drives l_filt, so the rectifier BR1 has no input. The relay K1 clicks once when the 24 V comes up: normal.
+  F1, J3 and J18 empty; F4's fuse is in, and leads nowhere while J3 is open. J19.1 is the last point before the relay K2, so K2 must be closed (step C2). Nothing then drives l_filt, so the rectifier BR1 has no input. The relay K1 clicks once when the 24 V comes up: normal.
 - **The gates can stay connected.** With the bus discharged and 10 kΩ across it, the transistors switch no power.
   The real gates are the load, so the old 10 nF dummy loads are not needed.
 - **The trips can be tested by injecting small signals** at R39 and TP5. See D for what that leaves untested.
@@ -150,7 +150,7 @@ when F is done.
 
 ## A. Unpowered
 
-1. Photograph both sides. Confirm J1, J3, J18, J19, F1 and F4 are empty. Meter from F1's clip nearest the heatsink to RV1's lead nearest J1 (l_sw to l_f): 33 to 45 Ω. Near 0 means the relay K1 is stuck closed.
+1. Photograph both sides. Fit F4's 315 mA fuse first of all, while its place is free (`power-s59/ORDER.md`). Confirm J1, J3, J18, J19 and F1 are empty. Meter from F1's clip nearest the heatsink to RV1's lead nearest J1 (l_sw to l_f): 33 to 45 Ω. Near 0 means the relay K1 is stuck closed.
 2. Meter checks: no short from C6.1 to C6.3; about 10 kΩ from each gate to its source; no gate shorted to its drain.
    No path at all from any HOT point to J4, to SELV ground or to PE. SELV ground to PE is meant to connect, through the wide copper NT1 beside J6: under 0.1 Ω from J6.1 to TP40.
 3. Cut seven windows in the base under the board, in mm from the board's rear left corner. They are the only way to remove the bottom-side leads
@@ -169,7 +169,7 @@ when F is done.
 4. In this order: the bottom-side leads above (heat-resistant wire); the board on its base; the heatsink with its
    2 mm plate and insulation (bench-sink README §6.2, gauging the transistors against the plate), with thermal putty behind the factory-fitted BR1
    and on both faces of the insulating strip there (`hardware/cooker-set/bench-cooker/br1.txt`; no screw); the sensors; the insulation test.
-   Leave the three thermostat plugs off J3, J18 and J19 and the fuse out of F4. Repeat check 2. BR1 feeds nothing to the bus in this document.
+   Leave the three thermostat plugs off J3, J18 and J19. Repeat check 2. BR1 feeds nothing to the bus in this document.
 5. Solder the 10 kΩ resistor across the C6 tails. **It stays on for B and C.**
 6. PS2 test lead, connected and unpowered: its + reaches J19.1 and K2's pin 2, not PS2 pin 1 while K2 is open, and has no connection to J19.2,
    nor to F4's contact nearer L1 (well above 10 kΩ; bleed resistors are in the way). If it reaches J19.2, the contact is in the wrong cavity: PS2 would stay dead.
@@ -182,17 +182,17 @@ latches a `CT_MON` fault, and `diag power` calls the wall current `unplugged or 
 1. First power at 0.3 A with the fans unplugged. Check 3.3 V, and that all four PWM lines and
    RUN_EN stay low through reset, boot, a held reset, and with the controller unpowered.
 2. Power off. Plug in the panel, all sensors and the fans, change to the cooker's 15 V adapter, and
-   **check with a meter that its lead gives +15 V on the J13.1 contact before plugging it in: J13 has no reverse protection.** Power on. `diag status` must show
+   check with a meter that its lead gives +15 V on the J13.1 contact before plugging it in. (Since controller R2 a reversed lead or a wrong adapter is refused and harms nothing.) **Meter the panel's J7 cable, plugs off: 1 to 1 and 12 to 12.** Some are sold reversed, and that puts 5 V on 3.3 V parts. Power on. `diag status` must show
    the coil, heatsink and pan sensors within 6 °C of a thermometer beside them. The rim sensor reads `cold/open` below about 92 °C:
    normal. Check it by warming its tip past 100 °C with hot air, or on hot metal. **A coil or heatsink reading 20 °C or more high means the firmware
-   does not match the controller: stop.** A coil reading `cold/open` in a cool room can be the limit's tolerance: warm the coil to 30 °C
-   and look again. Then warm the coil sensor alone and the heatsink sensor alone: the matching reading must move. The two plugs are
-   interchangeable, and both sensors read alike when cold.
+   does not match the controller: stop.** A coil reading `cold/open` in a room above 0 °C is a fault in the bead, its plug or the controller: its limit is −3 °C at worst
+   (`hardware/cooker-set/controller-r8via/beads.txt`). Then warm the coil sensor alone, the heatsink sensor alone and the air sensor alone: the matching reading must move. J1 has 2 ways and J2 has 5, so
+   the plugs cannot change places, but contacts can, and all three read alike when cold.
    **2a. Release the power stage, once for each controller.** The controller remembers whether the power stage was ever found stuck on. A new one has no record, says `STAGE NOT RELEASED` and keeps relay K2 open, so no 24 V ever comes.
    After section A's checks have passed, type `diag stage repaired` on the USB console. It answers `stored as sound`. Switch off and on: `diag stage` must now say fault `none`, and the panel no longer shows the words.
    It does not get past `POWER STAGE FAILED`: there it is refused. Measure Q2, Q3, Q5 and Q6, replace the bad ones, then type `diag stage repaired REPLACED`. `STAGE NOT RELEASED` on a board that has already heated means the controller's memory was lost, and a failure with it: measure the four then too. `bringup.py flash` reminds of it.
 3. Unplug one sensor at a time and read `diag status`; PERMIT must stay low. Coil: `coil_fault 1`. Heatsink: `hs_fault 1`. Pan:
-   `rtd_fault 1` or no sample. The rim raises no fault of its own, and an open one looks like a cold one. Air sensor: START is refused.
+   `rtd_fault 1` or no sample. The rim, J12: the console logs `box: RIM SENSOR: PLUG J12` within a few seconds; a cook image shows that on the panel and refuses START. Air sensor, J2 contacts 4 and 5: `air` gives no reading, and START is refused.
    **3a. The wires between the program and its parts, before any heat.** The computer tests do not reach the panel's driver, nor a wrong plug. With the `inhibited` image, type `diag status` each time. The panel itself
    says `SETUP: NO HEATING` throughout. One thing at a time, back in place before the next. One wrong line: stop and find out why.
    | Do | What `diag status` must show, and nothing else may change |
@@ -352,7 +352,7 @@ Before mains: remove the bus tails and **every other test lead, HOT and SELV**, 
 bus monitor pair stays. A SELV pair left on is dangerous too: TP18 touching its return stops leg B from being disabled, and TP20 touching its return
 hides every bus fault from the controller. Remove the C208 lead too. Remove the PS2 lead last: with it still on and the board powered as in C (rule P), TP18, probed through its window,
 must be high with PERMIT low; with supply P then off, `diag power` must show BUS_FAULT high. Then
-fit J1's cord, the three thermostat plugs (J3, J18, J19), F4's 315 mA fuse and the F1 fuse chosen for the bench, and repeat A2 and the insulation test. The live lead goes **through T2** before J1.1; the neutral does not.
+fit J1's cord, the three thermostat plugs (J3, J18, J19), and the F1 fuse chosen for the bench (F4's is in since A1), and repeat A2 and the insulation test. The live lead goes **through T2** before J1.1; the neutral does not.
 
 The controller keeps the same 15 V adapter as in B to F, now plugged in after the mains stop switch, so one switch controls everything and a power cycle
 clears a latched trip.

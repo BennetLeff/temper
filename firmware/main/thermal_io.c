@@ -136,7 +136,7 @@ float read_glass_rim(void) { return s_rim_glass_c; }
 const char *board_notice(void) { const board_watch_out_t o = {.air_warm = s_air_warm}; return board_watch_notice(&o); }
 
 /* Heatsink and coil: board_bead_merge(). NTC_OK and (for HS / COIL, both readings cold) NTC_BELOW_RANGE give a temperature; the latter is the ADC range
- * floor (nominal: sink about -4 C, coil about 8 C). It cannot establish cooling or continuity.
+ * floor (with U15 at worst: sink -13 C, coil -3 C). It cannot establish cooling or continuity.
  * Preserve the flag for the blower, plausibility check, recovery and BENCH interlocks. */
 static bool read_ntc(unsigned idx, const ntc_channel_t *ch, bool below_range_ok, float *temp_c,
                      bool *below_range)

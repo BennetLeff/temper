@@ -217,8 +217,8 @@ a 10 k / 100 nF filter (30 k / 33 nF for coil and heatsink on R8-VIA; C29): read
 (`ntc_input_settled()`, ≤ 28 ms from power-up), and its ≤ 3.3 ms lag is
 negligible next to the 100 ms thermal ticks. The calibrated 12 dB ADC range ends at 2.9 V.
 Both the coil and heatsink channels have a divider that keeps them inside it.
-Colder than about 8 °C (coil) or −4 °C (heatsink) they read cold/open, nominal; see the
-fixture checks for the worst case. Either condition requests full blower speed and prevents
+Read through U15 by ratio (controller R2), a coil bead reads down to −3 °C and a heatsink bead down to −13 °C at worst
+(`hardware/cooker-set/controller-r8via/beads.txt`); colder reads as cold/open. Either condition requests full blower speed and prevents
 BENCH cooling proof. The rim has no usable reading below about 92 °C and
 the bay below about 1 °C at nominal supply. See the
 [isolated fixture checks](components/power/COMMISSIONING-S57.md).

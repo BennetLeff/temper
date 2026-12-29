@@ -63,7 +63,7 @@ indications at 3.304 V with nominal resistors. No board has been measured here.
 
 On R8-VIA both inputs have the same 1 kΩ / 5.9 kΩ divider, with a 16.5 kΩ pull-up at J1 and 30 kΩ at J2. The firmware
 uses those values since 2026-12-22; `hardware/cooker-set/analog.py` checks them against the board. A room-temperature coil
-now reads normally. Below about 8 °C (coil) or −4 °C (heatsink) a reading is reported as `cold/open`, because it cannot be told
+now reads normally. **On controller R2 the program reads both through U15, by ratio:** the limits are then −3 °C (coil) and −13 °C (heatsink) at worst (`controller-r8via/beads.txt`). What follows is for the processor's own inputs alone, as on R1. Below about 8 °C (coil) or −4 °C (heatsink) a reading is reported as `cold/open`, because it cannot be told
 from a disconnected wire, and the self-test refuses to start. Those are nominal: with the highest rail and a +50 mV ADC error the coil limit
 rises to roughly 17 to 22 °C, so a cold kitchen could stop a worst-case unit from starting. Never use fixture loads in place of real sensors on a
 paired system.
