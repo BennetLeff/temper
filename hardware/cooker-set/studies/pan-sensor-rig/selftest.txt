@@ -14,6 +14,13 @@ ok    one drop: D FAIL: leak_drops 1 (no name; want 0 to 0)
 ok    ring torn by the pushes: C FAIL: push_torn 1 (no name; want 0 to 0)  
 ok    cap walked 0.6 off its pin: C FAIL: push_off_mm 0.6 (no name; want 0 to 0.3)  
 ok    only 40 pushes: C MISSING: push_count 40, want 100  
+ok    burnt sugar holds the cap down, wiped and pressed: L FAIL: sugar_back_mm 0.05 (1; want 0.9 to 1.1); sugar_back_mm 0.05 (2; want 0.9 to 1.1); sugar_back_mm 0.05 (3; want 0.9 to 1.1  
+ok    back, but in 6 s: L FAIL: sugar_back_s 6 (no name; want 0 to 1)  
+ok    sugar tore the ring: L FAIL: sugar_torn 1 (no name; want 0 to 0)  
+ok    sugar held it until it was wiped: L PASS: sugar_count 3; sugar_back_mm 0.97, 0.96, 0.94; sugar_back_s 0.5; sugar_torn 0; sugar_drops 0  
+ok    sugar burnt on only once: L MISSING: sugar_count 1, want 3  
+ok    three burns, one height: L MISSING: 1 heights for 3 burns: one line each  
+ok    sugar test not done: L MISSING: sugar_back_mm  
 ok    leak sheet left empty: D MISSING: leak_drops  
 ok    rubber gone after 9 h at 300: E FAIL: used up after about 9 h at 300 (1 % stretch, 20.0 times stiffer at the end): no published law brings that to 1000 h at 2  
 ok    rubber gone after 18 h at 300: E AGAIN: used up after about 18 h at 300: undecided; only ovens at 280 and 260 can tell  
@@ -26,4 +33,4 @@ ok    1000 h at 260, rubber halves in 500: K PASS: 100 % left after 1000 h, 2.0 
 ok    1000 h at 260, rubber halves in 250: K FAIL: used up after about 788 h: under 45 % stretch, over 4 times stiffer, or cracked  
 ok    stopped at 500 h, all well: K MISSING: 500 h of 1000, 3 strips of 3  
 ok     empty folder is not a pass
-28 cases, 0 wrong
+35 cases, 0 wrong

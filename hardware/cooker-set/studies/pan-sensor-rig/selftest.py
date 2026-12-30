@@ -21,15 +21,19 @@ def make(d, pans=PANS, tau=.35, hand={}, strips=None, extra=0., drift=0., gap=0,
     log(d, "dirt", "dirt", "clad", 250, lambda t: 250 - .51 - dirt - OFF(250), lambda t: 250)
     for n in (0, 25, 50): log(d, f"cycle{n}", "cycle", "clad", 250, lambda t: 250 - .5 - cyc * n / 50 - OFF(250), lambda t: 250, note=str(n))
     H = [("pan_gap_mm", p, .2) for p in pans] + [("back_mm", "", .98), ("back_s", "", .4), ("force_g", "", 215), ("push_count", "", 100), ("push_off_mm", "", .15), ("push_torn", "", 0), ("push_drops", "", 0), ("leak_drops", "", 0), ("wear_count", "", 10000), ("wear_drops", "", 0), ("wear_back_mm", "", .95)]
+    H += [("sugar_free_mm", "", .95), ("sugar_count", "", 3), ("sugar_back_mm", 1, .97), ("sugar_back_mm", 2, .96), ("sugar_back_mm", 3, .94), ("sugar_back_s", "", .5), ("sugar_torn", "", 0), ("sugar_drops", "", 0)]
+    if hand.get("one_height"): H = [h for h in H if h[:2] not in (("sugar_back_mm", 2), ("sugar_back_mm", 3))]
     open(d + "/hand.csv", "w").write("item,sample,value,when\n" + "".join(f"{a},{b},{hand.get(a, c)},\n" for a, b, c in H if hand.get(a, c) is not None))
     rows = [(300, h, 400 * law(h) * random.gauss(1, .04), 2 * law(h) ** .5, 0) for h in (0, 3, 8, 14, 24) for _ in range(3)] if strips is None else strips
     open(d + "/strips.csv", "w").write("oven_C,hours,stretch_pct,long50_mm,crack\n" + "".join("%g,%g,%.0f,%.2f,%d\n" % r for r in rows))
 def long(half, last=1000): return [(300, h, 400 * .97 ** h, 2 * .97 ** (h / 2), 0) for h in (0, 14, 24) for _ in range(3)] + [(260, h, 400 * .5 ** (h / half), 2 * .5 ** (h / half / 2), 0) for h in (24, 100, 250, 500, 1000) if h <= last for _ in range(3)]
-CASES = [("good", {}, 0, dict(A="PASS", B="PASS", C="PASS", D="PASS", E="PASS", F="PASS", G="PASS", H="PASS", I="PASS", J="PASS", K="MISSING")),
+CASES = [("good", {}, 0, dict(A="PASS", B="PASS", C="PASS", D="PASS", E="PASS", F="PASS", G="PASS", H="PASS", I="PASS", J="PASS", K="MISSING", L="PASS")),
     ("rough iron 4.0 low, as with thick copper wires", dict(pans=dict(PANS, iron_rough=4.0)), 1, dict(F="FAIL")), ("rough iron 2.9 low: in between", dict(pans=dict(PANS, iron_rough=2.9)), 2, dict(F="AGAIN")),
     ("second setting 0.9 lower: cocked cap", dict(extra=.9), 2, dict(F="AGAIN")), ("pan still warming 1.5 K in 5 minutes", dict(drift=1.5), 2, dict(F="MISSING")), ("a third of the readings lost", dict(gap=.35), 2, dict(F="MISSING")),
     ("no rough iron pan tried", dict(pans=dict(clad=.5, brushed=.6, enamel=.56, copper=.5)), 2, dict(F="MISSING")), ("only 3 pans at 200", dict(skip=(("enamel", 200),)), 2, dict(F="MISSING")), ("slow, 2.6 s", dict(tau=2.6), 1, dict(G="FAIL")), ("rather slow, 1.4 s", dict(tau=1.4), 2, dict(G="AGAIN")),
     ("cap stays down", dict(hand=dict(back_mm=-.4)), 1, dict(B="FAIL")), ("pan 0.8 hollow", dict(hand=dict(pan_gap_mm=.8)), 1, dict(A="FAIL")), ("one drop", dict(hand=dict(leak_drops=1)), 1, dict(D="FAIL")), ("ring torn by the pushes", dict(hand=dict(push_torn=1)), 1, dict(C="FAIL")), ("cap walked 0.6 off its pin", dict(hand=dict(push_off_mm=.6)), 1, dict(C="FAIL")), ("only 40 pushes", dict(hand=dict(push_count=40)), 2, dict(C="MISSING")),
+    ("burnt sugar holds the cap down, wiped and pressed", dict(hand=dict(sugar_free_mm=0, sugar_back_mm=.05)), 1, dict(L="FAIL")), ("back, but in 6 s", dict(hand=dict(sugar_back_s=6)), 1, dict(L="FAIL")), ("sugar tore the ring", dict(hand=dict(sugar_torn=1)), 1, dict(L="FAIL")),
+    ("sugar held it until it was wiped", dict(hand=dict(sugar_free_mm=0)), 0, dict(L="PASS")), ("sugar burnt on only once", dict(hand=dict(sugar_count=1)), 2, dict(L="MISSING")), ("three burns, one height", dict(hand=dict(one_height=1)), 2, dict(L="MISSING")), ("sugar test not done", dict(hand=dict(sugar_back_mm=None)), 2, dict(L="MISSING")),
     ("leak sheet left empty", dict(hand=dict(leak_drops=None)), 2, dict(D="MISSING")), ("rubber gone after 9 h at 300", dict(law=lambda h: .78 ** h), 1, dict(E="FAIL")), ("rubber gone after 18 h at 300", dict(law=lambda h: .885 ** h), 2, dict(E="AGAIN")), ("oven stopped at 8 h", dict(strips=[(300, h, 300, 1.8, 0) for h in (0, 3, 8) for _ in range(3)]), 2, dict(E="MISSING")),
     ("rubber keeps its stretch but is 5 times stiffer", dict(strips=[(300, h, 380 - 4 * h, 2 if h < 1 else .4, 0) for h in (0, 14, 24) for _ in range(3)]), 1, dict(E="FAIL")), ("crack after 8 h", dict(strips=[(300, h, 300, 1.8, h >= 8) for h in (0, 3, 8, 14, 24) for _ in range(3)]), 1, dict(E="FAIL")),
     ("cement cracks in the cycles", dict(cyc=1.2), 0, dict(I="FAIL")), ("dirt costs 5 K", dict(dirt=5), 0, dict(H="FAIL")),
@@ -39,6 +43,7 @@ for name, kw, code, want in CASES:
     with tempfile.TemporaryDirectory() as d:
         make(d, **kw); A, note, c = J.judge(d); exp = dict(good, **want); w = {q: (A[q][0], exp[q]) for q in exp if A[q][0] != exp[q]}
         if "no rough" in name or "readings lost" in name or "still warming" in name: w.pop("H", None)                     # the dirty run is compared with the clean one, which is unusable there
+        if ("until it was wiped" in name) != any("held the cap down before wiping" in x for x in note) and "wiped and pressed" not in name: w["note"] = "sugar note"
         bad = bool(w) or c != code; wrong += bad; print(("WRONG " if bad else "ok    ") + f"{name}: " + "; ".join(f"{q} {A[q][0]}: {A[q][1][:120]}" for q in want if len(want) < 5), w or "", "" if c == code else f"exit {c}, want {code}")
 with tempfile.TemporaryDirectory() as d: _, _, c = J.judge(d); wrong += c != 2; print("ok     empty folder is not a pass" if c == 2 else "WRONG empty folder")
 if len(sys.argv) == 3 and sys.argv[1] == "--keep": os.makedirs(sys.argv[2], exist_ok=True); make(sys.argv[2])

@@ -42,17 +42,26 @@ Each run: `python3 record.py --port ... --test T --sample NAME --set C`. Wait un
 
 14. **Test 4, pans.** Plate on two bricks, wool under it, pan, block, wool on top. For each of four pans (`iron`, `clad`, `enamel`, `steel`): 150, 200, 250. Then heater off, cold, lift, wipe cap and pan, set down, 250 again. `--test pan`. About 3 h a pan.
 15. **Test 5, speed.** Block at 150 on the bricks by itself, its thermocouple `ref` in the pocket. Log runs 10 s; then lower the block by two wooden handles onto the cap, plate at room heat. Three times. `--test step --sample block --set 150`.
-    **Test 5b, another pan** (added 2026-12-30, not judged by `judge.py`): the program will take a sudden fall of the reading for another pan (over half its height above 25 C within 3 s). Log 10 times a second, block and cap steady at 80, then at 150: lift the block by its handles, 10 s of nothing, block back; then lift it and set a cold, thin steel pan on the cap; then the same with the pan's base wet, at 80 only. Three times each. Heater off, gloves on. Wanted: how fast and how far the reading falls each time. How hot the pan's ring gets needs our own coil: first cooker, two thermocouples.
+    **Test 5b, another pan** (added 2026-12-30, not judged by `judge.py`): the program will take a sudden fall of the reading for another pan (over half its height above 25 C within 3 s). Log 10 times a second, block and cap steady at 80, then at 150: lift the block by its two wooden handles as in test 5, 10 s of nothing, block back; then lift it and set a cold, dry, thin steel pan on the cap. Three times each. Heater off, gloves on. Wanted: how fast and how far the reading falls each time. How hot the pan's ring gets needs our own coil: first cooker, two thermocouples.
 16. **Test 6, silicone at 300 C, the killer.** Small oven: strips on a wire mesh on the block, a second plate over them on 20 mm steel spacers, wool 50 mm round it in a steel tin with a 5 mm vent. One thermocouple among the strips. Limit 320. 8 strips: take 2 out at 8 h, 3 at 14, 3 at 24; 3 kept new. Days of 6 to 8 hours are fine: count only the hours above 295. `--test oven`. For each strip: marks 20.0 apart, hang 50 g, note how much longer (`long50_mm`); pull along a ruler to tearing (`stretch_pct`); bend round 3 mm (`crack`). Into `strips.csv`.
 17. **Test 7, dirt.** Oil and sugar burnt on the cap's top, dry, about 0.2 thick; clad pan, 250. `--test dirt --sample clad`. Expect 2 to 3 C lower. For the instructions: wipe the cap.
+
+18. **Test 7b, burnt sugar. NOT before the owner has said yes: it needs an exception to safety rule 4** (1 ml of syrup, put on **cold**, boiled dry before 120 C, outdoors like every hot test). Molten sugar sticks to skin and burns deep: gloves, goggles, nobody's hand under the pan. Without the yes stage 1 stays open at question L. Last of the hot tests: it may cost the ring. Will the cap come back after a spill has burnt round it? The second plate and cap from step 3; guide block, PEEK stem and spring moved over to it (170 to 250 g, as in step 8). No thermocouple in this cap.
+    - Two spoons of sugar in one of hot water. With a syringe **1 ml** into the ring round the cap and on the glass 10 mm round it, all cold.
+    - Clad pan, kitchen foil smooth round its base, block in it, as in test 4: the cap is held level. Limit 220. Slowly to 110, wait until it stops hissing, then **180 C for 20 minutes.** Heat off, leave it until everything reads under 40.
+    - Lift the pan. **Do not touch the cap.** Height after one minute: `sugar_free_mm` (0 is level; peel off foil that stuck to the cap). For information only.
+    - Now as in a kitchen: damp cloth, one minute. Press the cap once with a finger, let go. Height `sugar_back_mm`, time `sugar_back_s`. If it stays down: warm wet cloth on it for 5 minutes, wipe, press again, and write that second result.
+    - Three times on the same ring: `sugar_count` 3, every height on a line of its own. Then loupe, `sugar_torn` (0 or 1), and `leak_cup` 24 h, `sugar_drops`.
+
+    **Pass: back to 0.9 to 1.1 in 1 s after wiping and pressing, all three times, no tear, dry.** The sentence for the person, "Press the sensor cap after wiping. It must spring back", then does its work. Fail: the cap is held down by something a person cannot wipe off, and S1 needs another ring.
 
 `python3 judge.py FOLDER` gives PASS, FAIL, AGAIN or MISSING for each. **Go on only at STAGE 1: PASSED.**
 
 ## Stage 2: one whole S1 in real glass (about $651)
-18. Drill the Vollrath plate at home: 18 mm diamond saw, water, tape both sides, wood under it, slow, no pressure; three holes 90 apart. **This plate is for heat and water only. It says nothing about strength and never goes into the cooker.** Face shield.
-19. Build S1 by BUILD, test it by `TESTS.md` B, on this rig's block, with a second Pt100 in it.
-20. **Test 8, heat cycles:** on 5 min, off 10. Read at 0, 25, 50, later 1000: `--test cycle --sample clad --set 250 --note 50`.
-21. **Test 9, wear:** gearmotor, 10 000 presses, then height and 24 h of water: `wear_*`.
+19. Drill the Vollrath plate at home: 18 mm diamond saw, water, tape both sides, wood under it, slow, no pressure; three holes 90 apart. **This plate is for heat and water only. It says nothing about strength and never goes into the cooker.** Face shield.
+20. Build S1 by BUILD, test it by `TESTS.md` B, on this rig's block, with a second Pt100 in it.
+21. **Test 8, heat cycles:** on 5 min, off 10. Read at 0, 25, 50, later 1000: `--test cycle --sample clad --set 250 --note 50`.
+22. **Test 9, wear:** gearmotor, 10 000 presses, then height and 24 h of water: `wear_*`.
 
 ## Stage 3: 1000 h at 260, the only test that approves the ring
 Not at home by our own rule (`TESTS.md` A). `TESTS.md` A says what goes in and when it comes out; the 260 rows go into the same `strips.csv`.

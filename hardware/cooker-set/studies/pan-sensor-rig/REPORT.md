@@ -20,6 +20,7 @@
 | 4 | Silicone at 300 C | lasts 24 h (45 % stretch left, under 4 times stiffer) | used up before 14 h | stage 1b, **$542** |
 | 5 | Four pans, 150, 200, 250 C | 2 C apart or less | over 3 | |
 | 6 | Speed, thin thermocouple | 1 s or less (S1 itself: 2 wanted, 3 allowed) | over 2 | |
+| 6b | Burnt sugar round the cap (added 2026-12-30) | after a damp wipe and one press back in 1 s, three times, no tear, dry | stays down | sugar, a syringe |
 | 7 | One whole S1 in real glass, 50 then 1000 heat cycles, 10,000 presses | `TESTS.md` B; moves 0.5 C or less | else | stage 2, **$651** |
 | 8 | Silicone 1000 h at 260 | 45 % stretch left, under 4 times stiffer, no crack | else | stage 3 |
 
@@ -49,6 +50,7 @@
 ## Needs the owner
 - Send the glass question.
 - Buy stage 1a, or not.
+- **An exception to a safety rule, not decided by me:** test 7b burns 1 ml of syrup round the cap (rule 4 says no food or water near a hot pan). Until there is a yes it is not done.
 - **Loosening a protection, not decided by me:** ageing at home alone. It could be made safer (12 V supply too weak to pass about 300 C even stuck on, `model/rig_sums.txt`), but `TESTS.md` forbids it and I kept that.
 
 ## Unproven
@@ -57,4 +59,4 @@
 - The program and `record.py` on real parts.
 
 ## Files
-`TEST-STEPS.md` (safety, build, steps) · `BUY.csv`, `total.py` · `sheets/` to fill in · `judge.py`, proved by `selftest.py` (28 cases, all right) · `pico/main.py`, `pico/record.py`, `pico/test_host.py` · `print/rig.png` · `model/rig_heat.py`, `model/rig_sums.py`. The jigs to print are the existing `pan-sensor/stl/jig_*`.
+`TEST-STEPS.md` (safety, build, steps) · `BUY.csv`, `total.py` · `sheets/` to fill in · `judge.py`, proved by `selftest.py` (35 cases, all right) · `pico/main.py`, `pico/record.py`, `pico/test_host.py` · `print/rig.png` · `model/rig_heat.py`, `model/rig_sums.py`. The jigs to print are the existing `pan-sensor/stl/jig_*`.

@@ -97,6 +97,7 @@ The two chips may still differ by 0.3 after matching [guess], so a crack of 10 u
 | Second chip | Pt1000 against Pt100, steady, 0, 100 and 250 C, 2.8 C taken off for its two thin wires | within 1 | over 2 |
 | Force | 8 mm dowel on the cap, whole stand on a kitchen scale; press until level with the glass | 170 to 250 g | under 100, over 300 |
 | Return | 3.0 down, let go, 20 times, cold and with the glass at 200 C | back to 1.0 +-0.1 in 1 s | stays down |
+| Burnt sugar | as the rig's test 7b (`../studies/pan-sensor-rig/TEST-STEPS.md`), once, after all the others | after a damp wipe and one press back to 1.0 +-0.1 in 1 s; then dry in the leak test | stays down, ring torn, one drop |
 | Tilt | block's edge on a 3 mm shim | speed under 3 s | |
 | Leak | 25 mm of water, 24 h; then 30 presses under water | dry | one drop |
 | Drains | 20 ml of water poured into the head past a cut practice ring | runs from all three holes in 10 s, none on the splices | stands, or wets the plugs |

@@ -9,9 +9,11 @@ LIM = dict(spread_ok=2.0, spread_fail=3.0, repeat=0.5, steady_K=0.2, wait_s=900,
            stretch=45., stiff=4., hot_h=14., go_h=24., dirt=3.0, drift=0.5)
 HAND = dict(pan_gap_mm=("A", 0, .5, "each pan's middle over a straight edge"), back_mm=("B", .9, 1.1, "cap's height after 20 presses, worst"), back_s=("B", 0, 1, "time to come back"), force_g=("B", 100, 300, "force with the cap level with the plate"),
             push_count=("C", 100, 1e9, "pushes of a pan sideways"), push_off_mm=("C", 0, .3, "cap off its pin afterwards"), push_torn=("C", 0, 0, "ring or glue torn, 0 no 1 yes"), push_drops=("D", 0, 0, "drops in 24 h after the pushes"), leak_drops=("D", 0, 0, "drops in 24 h, new ring"),
+            sugar_count=("L", 3, 1e9, "times syrup burnt round the cap"), sugar_back_mm=("L", .9, 1.1, "height after a damp wipe and one press"), sugar_back_s=("L", 0, 1, "time to come back then"), sugar_torn=("L", 0, 0, "ring or glue torn, 0 no 1 yes"), sugar_drops=("L", 0, 0, "drops in 24 h afterwards"),
             wear_count=("J", 1e4, 1e9, "presses"), wear_drops=("J", 0, 0, "drops in 24 h after the presses"), wear_back_mm=("J", .9, 1.1, "height after the presses"))
-NAMES = dict(A="Do the owner's pans reach the cap", B="Ring lets the cap come back", C="Ring survives a pan pushed sideways", D="No leak", E="Silicone at 300 C, 24 h", F="Pans read alike, 150 to 250 C", G="Fast enough", H="Burnt dirt on the cap", I="Heat cycles", J="10 000 presses", K="Silicone at 260 C, 1000 h")
-STAGE1 = "ABCDEFG"
+NAMES = dict(A="Do the owner's pans reach the cap", B="Ring lets the cap come back", C="Ring survives a pan pushed sideways", D="No leak", E="Silicone at 300 C, 24 h", F="Pans read alike, 150 to 250 C", G="Fast enough", H="Burnt dirt on the cap", I="Heat cycles", J="10 000 presses", K="Silicone at 260 C, 1000 h", L="Burnt sugar lets go of the cap")
+INFO = ("sugar_free_mm",)                                                                      # height before wiping: told, not judged
+STAGE1 = "ABCDEFGL"
 
 
 def f(x):
@@ -126,13 +128,17 @@ def judge(folder):
     H = table(os.path.join(folder, "hand.csv")); got = {}
     for r in H:
         v = f(r.get("value"))
-        if r.get("item") not in HAND: note.append(f"hand.csv: item {r.get('item')} unknown") if r.get("item") else None
+        if r.get("item") not in HAND and r.get("item") not in INFO: note.append(f"hand.csv: item {r.get('item')} unknown") if r.get("item") else None
         elif v is not None: got.setdefault(r["item"], []).append((v, r.get("sample", "")))
-    for q in "ABCDJ":
+    for q in "ABCDJL":
         items = [k for k, v in HAND.items() if v[0] == q]; miss = [k for k in items if k not in got]; bad = [f"{k} {v:g} ({s or 'no name'}; want {HAND[k][1]:g} to {HAND[k][2]:g})" if HAND[k][2] < 1e8 else f"{k} {v:g}, want {HAND[k][1]:g}" for k in items for v, s in got.get(k, []) if not HAND[k][1] <= v <= HAND[k][2]]
         few = q == "A" and "pan_gap_mm" in got and len(got["pan_gap_mm"]) < 4
         short = [b for b in bad if "_count" in b]; hard = [b for b in bad if "_count" not in b]
         A[q] = ("FAIL", "; ".join(hard)) if hard else ("MISSING", "; ".join(miss + short + (["fewer than 4 pans"] if few else []))) if miss or short or few else ("PASS", "; ".join(f"{k} " + ", ".join(f"{v:g}" for v, _ in got[k]) for k in items))
+    s = [v for v, _ in got.get("sugar_free_mm", [])]
+    if any(v < .9 for v in s): note.append(f"burnt sugar held the cap down before wiping, {sum(v < .9 for v in s)} of {len(s)} times (lowest {min(s):g}): the sentence for the person is needed")
+    n = got.get("sugar_count"); n = n[0][0] if n else 0
+    if A["L"][0] == "PASS" and len(got["sugar_back_mm"]) < n: A["L"] = ("MISSING", f"{len(got['sugar_back_mm'])} heights for {n:g} burns: one line each")
     o = offsets(runs.get("match", []), note); A["F"] = pans(runs.get("pan", []), o, note) if runs.get("pan") else ("MISSING", "no pan runs")
     S = []
     for r in runs.get("step", []):
@@ -167,7 +173,7 @@ def judge(folder):
 def main():
     if len(sys.argv) != 2 or not os.path.isdir(sys.argv[1]): print(__doc__); return 2
     A, note, code = judge(sys.argv[1])
-    for q in "ABCDEFGHIJK": print(f"{q}  {A[q][0]:8s}{NAMES[q]}: {A[q][1]}")
+    for q in "ABCDEFGHIJKL": print(f"{q}  {A[q][0]:8s}{NAMES[q]}: {A[q][1]}")
     for n in note: print("   note:", n)
     print("\nSTAGE 1:", ("PASSED: buy the real glass and build one whole S1", "FAILED: stop, spend nothing more on this design until the failed point is solved", "NOT FINISHED")[code]); print("THE RING:", "approved for 1000 h at 260" if A["K"][0] == "PASS" else "not approved"); return code
 

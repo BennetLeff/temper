@@ -27,6 +27,11 @@ Nothing in it depends on the outer case. **The case must give it** (heights from
 | What gets past the ring | drips from three holes at radius 9 to 12: an earthed surface with a way out must lie under it |
 | Rim bead | at radius 15; held by an ear of this sensor's PEEK head, 201 C at a 260 pan, 227 at 300. Not by nylon: that melts at 187 |
 
+## For the person who cooks
+To go into the instructions, word for word: **"Press the sensor cap after wiping. It must spring back."** Wipe with a damp cloth, cooker off and cold.
+
+Why: sugar or sauce that burns in the ring round the cap can hold it level with the glass [calculated; the rig's test 7b tries it]. The spring lifts with 1.5 to 1.8 N there, burnt sugar may hold with ten times that, a finger is stronger. A cap held down still reads a flat pan well, but a hollow one late, up to 13 s. If it does not come back after a second wipe with warm water, do not cook on it.
+
 ## Numbers
 | | Calculated | Limit |
 |---|---|---|
