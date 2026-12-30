@@ -20,8 +20,8 @@ current is at most bus voltage x √(C / L): 474 A at 95 V, and 481 A with every
 | 95 V | 474 A | 198 A (139 to 302) | 182 A (139 to 276) |
 
 **So 180 A is still expected at 95 V, but the coil trip only just reaches it:** in about 7 of 10 calculated boards. A quicker one stays below, and its trip is then raised as described under the shots. Never more than 95 V instead.
-**Without a Rogowski probe raising is the usual way, not the exception:** this page then asks for 200 A, which the coil trip at its normal level reaches in only half the boards. Raised, all of them pass 200 A from 65 V up (201 to 260 A).
-**With the damper fitted (`hardware/cooker-set/power-s59/DAMPER.md`)** the bus holds 0.44 µF more: the bound goes from 481 to 486 A at 95 V, still under 495. A damper fitted after this test: repeat row 6.
+**Without a Rogowski probe raising is the usual way, not the exception:** this page then asks for 200 A, which the coil trip at its normal level reaches in only half the boards. Raised, all of them pass 200 A from 65 V up (201 to 260 A). A raised shunt trip may need 75 V for it (at 65 V 193 to 263 A, by the review of 2026-12-29).
+**With the damper fitted (`hardware/cooker-set/power-s59/DAMPER.md`)** the bus holds 0.11 µF more: the bound goes from 481 to 482 A at 95 V, still under 495. A damper fitted after this test: repeat row 6.
 
 ## Extra equipment
 
@@ -99,15 +99,15 @@ Go to the next row only if every shot in the row passed. Before each row, prove 
 |---|---|---|---|---|
 | 1 | **neither**: both blinded. Trigger on Q6's gate | 40 V | 2 | **120 to 200 A,** and `diag power`, read **before supply P goes off,** shows BUS_FAULT 0 and no fault. No current means nothing was tested |
 | 2 | shunt trip; coil trip blinded | 55 V, then 65, 75, 85. Trigger on BUS_FAULT | 2 each | trips every time |
-| 3 | the same | 95 V, or less once 180 A is passed | until 3 with each image are over 180 A and pass rule 6 is met, 24 at most | the result for the shunt trip |
+| 3 | the same | 95 V, or less once 180 A is passed (200 without the probe) | until 3 with each image are over 180 A and pass rule 6 is met, 24 at most | the result for the shunt trip |
 | 4 | coil trip; shunt trip blinded | 40 V, then 55, 65, 75, 85 | 2 each | trips every time |
-| 5 | the same | 95 V, or less once 180 A is passed | as row 3 | the result for the coil trip |
+| 5 | the same | 95 V, or less once 180 A is passed (200 without the probe) | as row 3 | the result for the coil trip |
 | 6 | both; **all blinding and raising off, stand-in out, J4.13 closed** | the highest used above | 5 | trips every time, from the board as it will be used |
 
 A shunt trip at its highest allowed level may not fire at 40 V: there is not enough current. That is why row 2 starts at 55.
 In row 6 the current-direction latch may end a shot whose first pulse was cut short. Such a shot does not count; repeat it. Row 6 shows only the quicker of the two trips.
 
-**A quick board is a good board, and may stay under 180 A** (without the probe: under 200, and half of them will). Then **raise the trip under test**, keep the other blinded, and repeat row 3 or 5 **from 65 V, going up only until 180 A is passed:** about 190 to 270 A there. At 95 V it could be 357.
+**A quick board is a good board, and may stay under 180 A** (without the probe: under 200, and half of them will). Then **raise the trip under test**, keep the other blinded, and repeat row 3 or 5 **from 65 V, going up only until 180 A is passed, 200 without the probe:** about 190 to 270 A there. A raised shunt trip may need 75 V for 200 A. At 95 V it could be 357.
 Those shots prove the switch-off at 180 A; the shots at the normal level, which must all have passed, prove level and time. **Never raise the voltage or make the coil smaller instead.**
 
 ## Pass

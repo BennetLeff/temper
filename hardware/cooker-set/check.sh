@@ -78,6 +78,7 @@ if [ -x "$cad" ]; then
   ("$cad" -B enclosure/corners.py > "$t/corners" 2>&1 && cmp -s "$t/corners" enclosure/corners.txt && echo yes > "$t/corners.ok") &
   ("$cad" -B enclosure/case_air.py --check > "$t/case_air" 2>&1 && cmp -s "$t/case_air" enclosure/case_air.txt && echo yes > "$t/case_air.ok") &
   ("$cad" -B enclosure/bead_place.py > "$t/bead" 2>&1 && cmp -s "$t/bead" enclosure/bead_place.txt && echo yes > "$t/bead.ok") &
+  ("$cad" -B power-s59/damper.py > "$t/damper" 2>&1 && cmp -s "$t/damper" power-s59/damper.txt && "$cad" -B heat-1800/s59_parts.py > "$t/parts" && cmp -s "$t/parts" heat-1800/s59_parts.txt && echo yes > "$t/damper.ok") &
   (if "$cad" -B enclosure/box.py --break > "$t/solid.break" 2>&1; then exit 1; fi; grep -q "^  .*cradle.* share" "$t/solid.break" && echo yes > "$t/solid.break.ok") &
 else echo "SKIPPED box cutting files: no $cad"; fi
 python3 -I inrush.py | cmp - inrush.txt
@@ -146,6 +147,7 @@ if [ -x "$cad" ]; then
   [ -f "$t/corners.ok" ] || { echo "FAIL enclosure/corners.txt: cooling with several things wrong"; exit 1; }
   [ -f "$t/case_air.ok" ] || { echo "FAIL enclosure/case_air.txt: what the insides need from a case"; exit 1; }
   [ -f "$t/bead.ok" ] || { echo "FAIL enclosure/bead_place.txt: what the air bead at relay K1 reads"; exit 1; }
+  [ -f "$t/damper.ok" ] || { echo "FAIL power-s59/damper.txt or heat-1800/s59_parts.txt: the prepared damper in the box, the parts' heat on s59"; exit 1; }
   [ -f "$t/solid.break.ok" ] || { echo "box.py missed a moved part"; exit 1; }
   [ -f "$t/s1.ok" ] || { grep -v ^PASS "$t/s1"; exit 1; }
   echo "PASS sprung sensor S1 fits the box, a lowered one, blocked drains, a turned head, a joint on the cap and a short rim bead are caught"

@@ -1,0 +1,8 @@
+The older board (stage 55), 16.5 A wall, 29.4 A coil, air 41 C, 15 W/m2K all over, 53 under the lane, 8 on top of it. run_bus.py, 2026-12-29. Copper at 20 C for the resistances; warm in the sums
+bus_c56_q2-p0125-pl18: 1.400 W at 19 A, 3.88 mOhm, copper at 20 C
+bus_c56_q5-p0125-pl18: 2.276 W at 19 A, 6.31 mOhm, copper at 20 C
+hv_c56-p00625-pl18: 1.492 W at 19 A, 4.13 mOhm, copper at 20 C
+bus 0: c28_h15_jet53: laminate: 1 mm-block copper peak 124 C, +6.0; laminate: FET-row copper 122 C, +8.1; R58: 1206 terminal derating at 0.063 W 116 C, +12.7
+bus 0.83: c28_h15_jet53: laminate: 1 mm-block copper peak 134 C, -3.7; laminate: FET-row copper 129 C, +0.9; R58: 1206 terminal derating at 0.063 W 125 C, +3.4
+bus 0.97: c28_h15_jet53: laminate: 1 mm-block copper peak 143 C, -13.0; laminate: FET-row copper 136 C, -6.4; R58: 1206 terminal derating at 0.063 W 133 C, -4.7
+bus 0: the old way, as in lane.txt

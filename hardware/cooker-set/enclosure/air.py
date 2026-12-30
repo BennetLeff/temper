@@ -256,7 +256,8 @@ def board_h(q):
     return (under(q["under"])[1] + top) / 2, lane(q["lane"])[1], top
 
 
-# Solved with the board's own heat model, ../heat-1800/lane.txt: air C, h of the rest (both faces), h under the lane, h on top of the lane, C to spare at the tightest spot
+# Bus current wrong in all of these, 10 to 19 C too kind at (41, 15, 53, 8): ../heat-1800/README.md, OPEN.md H37.
+# Solved with the older board's own heat model, ../heat-1800/lane.txt: air C, h of the rest (both faces), h under the lane, h on top of the lane, C to spare at the tightest spot
 SOLVED = [(41, 16, 55, 8, 8.0), (41, 15, 53, 8, 6.0), (41, 14, 51, 8, 3.9), (41, 13, 46, 8, -0.2), (41, 14, 48, 7, 1.6),
           (41, 13, 46, 7, -0.9), (41, 12, 44, 7, -3.7), (41, 11, 40, 7, -8.2), (45, 14, 50, 5, -2.7), (45, 14, 42, 5, -7.4),
           (45, 14, 35, 5, -12.2), (45, 12, 50, 5, -5.6), (45, 12, 42, 5, -10.6), (40, 12, 42, 5, -5.8), (45, 12, 35, 5, -15.8),

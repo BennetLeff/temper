@@ -1,0 +1,33 @@
+The damper of DAMPER.md: two capacitors in series, four resistors side by side, on a plate over the board. Not fitted, not built, not measured
+
+The board's 82 taller parts, without C39, and 113 parts of the box, in 3D:
+PASS nearest part of the board: 4.0 mm from plate, front part (it stands at x 156 to 182, y 46 to 60), need 2
+PASS nearest part of the box: lane_rail, 2.7 from posts, need 2 (metal below)
+PASS the resistors' nearest part of the box: tray_stacks, 10.4, need 10
+PASS the resistors' nearest part of the board: part at x 169, y 53, 11.2, need 10
+PASS the resistors to the damper's own capacitors and plate: 10.1, need 10
+PASS live parts to the earthed heatsink: 25.8 from rail 1, need 8
+PASS live parts to the earthed bar_screws: 9.4 from capacitor Ca, need 8
+PASS live parts to the earthed shield: 22.8 from capacitor Ca, need 8
+PASS live parts to the earthed clamp bar: 10.0 from rail 1, need 8
+PASS but the two posts, which stand in C39's holes: 6.3, need 6, and a sleeve; the board's own nearest part stands 2.6 from that bar
+     free up to the plastic roof: 21, over capacitor Ca
+
+Inductance: 139 nH by the shape of the wires, posts, pins and rails; 27 more at most inside the resistors (Vishay's curve: a 1.2 ohm one has 1.35 times its resistance at 1.6 MHz; all of that taken as inductance is 108 nH)
+     together 166; the capacitors' own is in the shape. 60 to 200 is tried below, at 29.4 A in the coil
+PASS within what is tried
+     as built               hardest worked film 3.5 A, 10 K | C5, C6 12 K | damper 2.7 A, 3.5 W, 0.88 W a resistor
+     60 nH                  hardest worked film 2.4 A,  5 K | C5, C6 11 K | damper 2.9 A, 4.2 W, 1.06 W a resistor
+     200 nH                 hardest worked film 3.8 A, 12 K | C5, C6 12 K | damper 2.4 A, 2.9 W, 0.73 W a resistor
+     one capacitor shorted  hardest worked film 3.9 A, 13 K | C5, C6 13 K | damper 2.3 A, 2.7 W, 0.68 W a resistor
+     one resistor off       hardest worked film 3.3 A,  9 K | C5, C6 12 K | damper 2.3 A, 3.6 W, 1.21 W a resistor
+     no damper              hardest worked film 4.9 A, 20 K | C5, C6 17 K
+     ringing with it: 1.7 MHz, falls to 37 % in 1.5 us, against 2.8 without
+
+Warmth, in 69 C of air, the most MAINS-S57.md allows beside C38 to C41
+PASS resistors 148 C at their hottest point, 160 with one off; Vishay allows 220 (75 K per W, for one alone)
+PASS capacitors: all of 2.9 A goes through each. 4 A at 1.8 MHz is taken as 20 K (TDK: 6.8 A at 100 kHz; its curves end at 1 MHz): 11 K, and 5 for the resistors beside them: 85 C, TDK allows 110
+     TRIP-TEST.md's bound with its 0.11 uF: 482 A at 95 V, of 495
+
+Both capacitors shorted at once: 396 A through the resistors at 198 V. One shorted: none
+Weight about 20 g on two M3 nylon screws; in a drop of 50 g it pulls 10 N

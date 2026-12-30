@@ -345,7 +345,8 @@ wrongly.
    - **decay,** the time until the swing is down to 37 %, in µs. About 3 by the sums;
    - the step that started it: **2.83 × coil amps rms × sin(lag),** both from `diag power`.
 
-   Work out **V ÷ step × √decay.** The sums give 320. **Over 350: fit the damper before any step over 17.5 A** ([DAMPER.md](../../../hardware/cooker-set/power-s59/DAMPER.md)); a film would pass 20 K at 28 A. 350 or less: go on without it,
+   Work out **V ÷ step × √decay.** The sums give 320, and a film passes 20 K at 28 A from about 356. **Over 350: take the picture again and check all four readings;** their errors alone put some sound boards over it. **Still over 350: no step over 17.5 A in the coil until the electrical reviewer has seen the picture.**
+   By itself it does not order the damper ([DAMPER.md](../../../hardware/cooker-set/power-s59/DAMPER.md)). 350 or less: go on,
    and the thermocouples of MAINS-S57 decide. At a small current the bridge turns over more slowly, so this may read low: it can condemn, not acquit. Write the four figures down.
 
    Then [TRIP-TEST.md](TRIP-TEST.md), before step 3: it needs the bench image and these settings. **If the damper is wanted, fit it before that test.**

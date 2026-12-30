@@ -40,18 +40,9 @@ OPEN the films: 29 K here and 41 there, against 20. 69 C of air is then the most
 On the bench, across C39 (BENCH-S57.md F2a). Each switching of the bridge turns its current over: a step of 2.83 x coil A rms x sin(lag)
    after each step: 190 mV crest per amp of the step, at 1.58 MHz, falling to 37 % in 2.8 us. At 5 A and 60 degrees: 2.3 V
    Work out: (mV crest per amp of the step) x root of (us to 37 %). As drawn 320, and the hardest worked film then carries 4.4 A at 28 A and 68 degrees; its current goes with this figure.
-   4.9 A warm a film by 20 K: that is 356. Over 350: fit the damper before going past 17.5 A. Under: go on, and the thermocouples decide
-   At a small current the bridge turns it over more slowly, and the resonance is excited less than here: read it at the most current the step gives
-
-The damper, not fitted (../power-s59/DAMPER.md): 0.44 uF with 0.33 ohm across C39
-   30 nH in its wires and parts    at 29.4 A: film 2.2 A, 4 K | C5, C6 13.3 A, 9 K | damper 3.8 A, 4.9 W in its resistors
-   50 nH                           at 29.4 A: film 2.7 A, 6 K | C5, C6 13.4 A, 10 K | damper 3.7 A, 4.6 W in its resistors
-   80 nH                           at 29.4 A: film 3.4 A, 10 K | C5, C6 13.7 A, 11 K | damper 3.4 A, 3.9 W in its resistors
-   50 nH, all 10 % and 5 % low     at 29.4 A: film 2.6 A, 6 K | C5, C6 13.4 A, 10 K | damper 3.8 A, 4.6 W in its resistors
-   50 nH, two resistors open       at 29.4 A: film 2.6 A, 6 K | C5, C6 13.5 A, 10 K | damper 3.0 A, 4.6 W in its resistors
-   Taken for the parts: 6 W, so 1.0 W in each of six resistors of 2 W; Vishay's 75 K/W puts their hottest point 75 K over the air, 220 C allowed. In both films together at most 3.0 A.
-   Down two copper wires, 1.0 mm thick and 30 long, at 75 K: at most 1.5 W go into the board. The rest warms the air over it (6.6 l/s) by 0.8 K
-   it adds to the bus: TRIP-TEST.md's bound goes from 481 to 486 A at 95 V, of 495
+   4.9 A warm a film by 20 K: that is 356. Over 350 twice: no step over 17.5 A until the electrical reviewer has seen the picture. Under: go on, and the thermocouples decide
+   At a small current the bridge turns it over more slowly, and the resonance is excited less than here: read it at the most current the step gives.
+   A damper across C39 is prepared, not fitted: ../power-s59/DAMPER.md, its sums ../power-s59/damper.txt
 
 Single pulses, 10 % uneven, against 850 A each: aluminium pan at START, 210 A: 0.14; 633 A, nothing stopping it: 0.41
 From the mains itself, 132 V: 0.55 A at 120 Hz: nothing. The bus swings from 0 to its crest: 119 V from mean to zero at 132 V, 126 at 140;

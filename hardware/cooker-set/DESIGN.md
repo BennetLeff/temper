@@ -131,7 +131,7 @@ Cooling at a 35 C kitchen, fans taken at 70 % of a straight line between two cat
 |---|---|---|---|
 | Coil, 129 W: the worst accepted (105 mohm at 40 kHz, cold) at the 29.4 A trip | right, 133 jets of 2.2 mm, then up between the turns | hotter, inner section 101 C with a pan at 100 C; 116 if the jets are 40 % weaker, 123 with every tolerance too and over a post. 144 if half the cooling by the turns' sides and top is missing as well: only the coil sensor's stop covers that, set by the measured difference to the inner turns (`OPEN.md` H24). Before 2026-12-29 this row came from a wrong formula | 130 |
 | Board, s59's own copper | right, with a fast lane under the transistors' copper; relay K1 sits where the air under the board leaves | 95 C at 15 and 28 A, 102 at 16.5 and 29.4 A; in a 40 C kitchen with fans as slow as the firmware accepts 104 at most from idle to 24 A, **108 at 28 A, so the firmware must hold the coil at 26.5 A there: 104 (`OPEN.md`, H35, not done yet)** (`enclosure/board.txt`). Takes K1's contact as 5 mohm, a guess: at 10 it is 104. **If only half the calculated air reaches K1: 108.** That flow is solved without inertia, so it is the weakest figure here | 105; laminate 130 |
-| Board, with the transistors' leads | the same | 4 C to spare (8 before the vanes of 2026-12-27), **on the older stage 55 board** (`heat-1800/lane.txt`) | 0 |
+| Board, with the parts' own heat and the transistors' leads | the same | **open** (`OPEN.md`, H37): by a first estimate 103 to 107 C at R5. The older board's "4 C to spare" had the bus current wrong (`heat-1800/README.md`) | 105 C |
 | Heatsink | left, along the fins | 0.33 C/W | 0.44 |
 
 Two San Ace 9GA0812P1G61, 80 x 38 mm, in place of five fans since 2026-12-24.

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784 889" font-family="sans-serif"><rect width="100%" height="100%" fill="#fff"/><text x="14" y="21" font-size="14" text-anchor="start">From above, in the board's own x and y (mm). Air from left to right. The board's rear edge and the heatsink are at the top.</text>
+<polygon points="273,315 483,315 483,126 525,77 658,77 658,504 273,504" fill="#f3e9c6" stroke="#333" stroke-width="2"/>
+<rect x="14" y="168" width="416" height="66" fill="#bbb" stroke="#333" />
+<rect x="371" y="234" width="63" height="32" fill="#bbb" stroke="#333" />
+<text x="210" y="206" font-size="13" text-anchor="middle">clamp bar of the transistors: earthed metal</text>
+<circle cx="490" cy="462" r="11" fill="#fff" stroke="#333"/>
+<text x="511" y="487" font-size="12" text-anchor="middle">H7: 3.2 mm at 128, 54</text>
+<circle cx="588" cy="112" r="11" fill="#fff" stroke="#333"/>
+<text x="567" y="137" font-size="12" text-anchor="middle">H9: 3.2 mm at 142, 4</text>
+<rect x="56" y="248" width="130" height="67" fill="#eee" stroke="#333" stroke-dasharray="4"/>
+<text x="121" y="269" font-size="12" text-anchor="middle">C39, new, 6 mm up</text>
+<rect x="294" y="332" width="126" height="63" fill="#cfe0f2" stroke="#333" />
+<text x="357" y="370" font-size="13" text-anchor="middle">Ca 0.22 uF</text>
+<rect x="294" y="424" width="126" height="63" fill="#cfe0f2" stroke="#333" />
+<text x="357" y="461" font-size="13" text-anchor="middle">Cb 0.22 uF</text>
+<polyline points="504,220 644,220" fill="none" stroke="#777" stroke-width="3" stroke-linejoin="round"/>
+<rect x="532" y="207" width="84" height="27" fill="#e9b9a8" stroke="#333" />
+<text x="574" y="225" font-size="12" text-anchor="middle">2 ohm</text>
+<polyline points="504,266 644,266" fill="none" stroke="#777" stroke-width="3" stroke-linejoin="round"/>
+<rect x="532" y="252" width="84" height="27" fill="#e9b9a8" stroke="#333" />
+<text x="574" y="271" font-size="12" text-anchor="middle">2 ohm</text>
+<polyline points="504,312 644,312" fill="none" stroke="#777" stroke-width="3" stroke-linejoin="round"/>
+<rect x="532" y="298" width="84" height="27" fill="#e9b9a8" stroke="#333" />
+<text x="574" y="316" font-size="12" text-anchor="middle">2 ohm</text>
+<polyline points="504,357 644,357" fill="none" stroke="#777" stroke-width="3" stroke-linejoin="round"/>
+<rect x="532" y="343" width="84" height="27" fill="#e9b9a8" stroke="#333" />
+<text x="574" y="362" font-size="12" text-anchor="middle">2 ohm</text>
+<polyline points="174,281 174,329 259,329 304,364" fill="none" stroke="#c22" stroke-width="5" stroke-linejoin="round"/>
+<polyline points="410,364 410,455" fill="none" stroke="#a3a" stroke-width="5" stroke-linejoin="round"/>
+<polyline points="304,455 304,416 504,416 504,210" fill="none" stroke="#a3a" stroke-width="5" stroke-linejoin="round"/>
+<polyline points="69,281 69,339 259,339 284,404 644,404 644,210" fill="none" stroke="#25a" stroke-width="5" stroke-linejoin="round"/>
+<circle cx="174" cy="281" r="6" fill="#222" stroke="#333"/>
+<text x="174" y="357" font-size="12" text-anchor="middle">C39.1 bus_p</text>
+<circle cx="69" cy="281" r="6" fill="#222" stroke="#333"/>
+<text x="69" y="357" font-size="12" text-anchor="middle">C39.2 hv_ret</text>
+<circle cx="504" cy="210" r="4" fill="#222" stroke="#333"/>
+<circle cx="504" cy="378" r="4" fill="#222" stroke="#333"/>
+<circle cx="644" cy="210" r="4" fill="#222" stroke="#333"/>
+<circle cx="644" cy="378" r="4" fill="#222" stroke="#333"/>
+<circle cx="304" cy="364" r="4" fill="#222" stroke="#333"/>
+<circle cx="410" cy="364" r="4" fill="#222" stroke="#333"/>
+<circle cx="304" cy="455" r="4" fill="#222" stroke="#333"/>
+<circle cx="410" cy="455" r="4" fill="#222" stroke="#333"/>
+<polyline points="273,525 658,525" fill="none" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<text x="466" y="522" font-size="13" text-anchor="middle">55</text>
+<polyline points="483,63 658,63" fill="none" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<text x="570" y="60" font-size="13" text-anchor="middle">25</text>
+<polyline points="679,77 679,504" fill="none" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<text x="693" y="294" font-size="13" text-anchor="middle">61</text>
+<polyline points="252,350 252,504" fill="none" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<polyline points="252,315 252,322" fill="none" stroke="#333" stroke-width="1" stroke-linejoin="round"/>
+<text x="234" y="448" font-size="13" text-anchor="middle">27</text>
+<text x="14" y="550" font-size="13" text-anchor="start">Red: plus. Blue: minus. Violet: between; the link of the two capacitors runs under the plate. Wires 1.0 mm in PTFE sleeve.</text>
+<text x="14" y="566" font-size="13" text-anchor="start">Plate: G10 or FR-4, 1.6 thick, underside 10 over the board. Rear corner cut 6 x 7.</text>
+<text x="14" y="582" font-size="13" text-anchor="start">Capacitor holes: x 101.5, 116.5; y 40, 53. Rail holes: x 130, 150; y 18, 42. All 1.2 mm.</text>
+<text x="14" y="609" font-size="14" text-anchor="start">From the front (heights squeezed; mm over the board)</text>
+<rect x="14" y="854" width="672" height="7" fill="#9c9" stroke="#333" />
+<rect x="273" y="803" width="385" height="7" fill="#f3e9c6" stroke="#333" />
+<rect x="14" y="627" width="672" height="7" fill="#ddd" stroke="#333" />
+<rect x="532" y="742" width="84" height="17" fill="#e9b9a8" stroke="#333" />
+<polyline points="504,803 504,751 532,751" fill="none" stroke="#777" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="644,803 644,751 616,751" fill="none" stroke="#777" stroke-width="3" stroke-linejoin="round"/>
+<rect x="294" y="727" width="126" height="77" fill="#cfe0f2" stroke="#333" />
+<rect x="469" y="810" width="42" height="44" fill="#eee" stroke="#333" />
+<rect x="567" y="810" width="42" height="44" fill="#eee" stroke="#333" />
+<rect x="567" y="634" width="42" height="109" fill="#eee" stroke="#333" opacity="0.6"/>
+<rect x="56" y="749" width="130" height="79" fill="#eee" stroke="#333" stroke-dasharray="4"/>
+<polyline points="174,854 174,794 301,798" fill="none" stroke="#c22" stroke-width="5" stroke-linejoin="round"/>
+<polyline points="69,854 69,799" fill="none" stroke="#25a" stroke-width="5" stroke-linejoin="round"/>
+<text x="588" y="662" font-size="12" text-anchor="middle">H9</text>
+<text x="490" y="836" font-size="12" text-anchor="middle">H7</text>
+<text x="693" y="639" font-size="12" text-anchor="start">roof 50.4</text>
+<text x="693" y="728" font-size="12" text-anchor="start">top 29.1</text>
+<text x="693" y="763" font-size="12" text-anchor="start">23.6</text>
+<text x="693" y="816" font-size="12" text-anchor="start">10</text>
+<text x="693" y="860" font-size="12" text-anchor="start">0</text></svg>

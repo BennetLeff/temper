@@ -28,7 +28,6 @@ G, DVDT = 0.1, 85e6
 SMALL, SMALL_ESL, SMALL_ESR = 0.1e-6, 8e-9, 14e-3                      # C38 to C41, each
 SMALL_G = 5.4 ** 2 * SMALL_ESR / 20                                    # W per K, from TDK's 5.4 A
 allowed = lambda f: 5.4 * np.exp(np.log(f / 1e5) / math.log(10) * math.log(4.96 / 5.4))    # A for 20 K in a film, straight on TDK's curve
-DAMP = (0.44e-6, 1 / 3, 50e-9)                                         # ../power-s59/DAMPER.md: two of 0.22 uF, six of 2 ohm; the inductance of wires and parts is a guess, 30 to 80 tried
 AIR = 70.0                                                             # C, the most MAINS-S57.md allows round C5 and C6
 K = 40
 POINTS = (("cast iron, 120 V", 27.9, 43.2, 59.1), ("the worst pan, 120 V", 28.0, 48.2, 67.5), ("the worst pan, 140 V", 27.7, 51.8, 69.4))    # coil A, kHz, degrees
@@ -127,14 +126,8 @@ if __name__ == "__main__":
     print(f"   after each step: {1e3 * now[3]:.0f} mV crest per amp of the step, at {now[0] / 1e6:.2f} MHz, falling to 37 % in {1e6 * now[1]:.1f} us. At 5 A and 60 degrees: {now[3] * 2 ** 1.5 * 5 * math.sin(q):.1f} V")
     figure, hard = 1e3 * now[3] * (1e6 * now[1]) ** .5, work(28, 43.2e3, math.radians(68))[0][2:6].max()      # a dying wave's rms goes with crest x root of the time it takes to die
     print(f"   Work out: (mV crest per amp of the step) x root of (us to 37 %). As drawn {figure:.0f}, and the hardest worked film then carries {hard:.1f} A at 28 A and 68 degrees; its current goes with this figure.")
-    print(f"   {allowed(now[0]):.1f} A warm a film by 20 K: that is {figure * allowed(now[0]) / hard:.0f}. Over 350: fit the damper before going past 17.5 A. Under: go on, and the thermocouples decide")
-    print("   At a small current the bridge turns it over more slowly, and the resonance is excited less than here: read it at the most current the step gives")
-    print("\nThe damper, not fitted (../power-s59/DAMPER.md): 0.44 uF with 0.33 ohm across C39")
-    for name, d in (("30 nH in its wires and parts", (DAMP[0], DAMP[1], 30e-9)), ("50 nH", DAMP), ("80 nH", (DAMP[0], DAMP[1], 80e-9)), ("50 nH, all 10 % and 5 % low", (DAMP[0] * .9, DAMP[1] * .95, 50e-9)), ("50 nH, two resistors open", (DAMP[0], .5, 50e-9))):
-        a, h = sweep(29.4, damp=d); print(f"   {name:31s} at 29.4 A: film {a[:, 2:6].max():.1f} A, {h[:, 2:6].max():.0f} K | C5, C6 {a[:, :2].max():.1f} A, {h[:, :2].max():.0f} K | damper {a[:, 6].max():.1f} A, {h[:, 6].max():.1f} W in its resistors")
-    w = 6.0 / 6; print(f"   Taken for the parts: 6 W, so {w:.1f} W in each of six resistors of 2 W; Vishay's 75 K/W puts their hottest point {75 * w:.0f} K over the air, 220 C allowed. In both films together at most {a[:, 6].max():.1f} A.\n"
-          f"   Down two copper wires, 1.0 mm thick and 30 long, at 75 K: at most {2 * 390 * math.pi * 0.5e-3 ** 2 / 30e-3 * 75:.1f} W go into the board. The rest warms the air over it ({14 * 4.719e-4 * 1000:.1f} l/s) by {6 / (1.09 * 1005 * 14 * 4.719e-4):.1f} K")
-    print(f"   it adds to the bus: TRIP-TEST.md's bound goes from 481 to {481 * math.sqrt(1 + DAMP[0] * 1.1 / 22.44e-6):.0f} A at 95 V, of 495")
+    print(f"   {allowed(now[0]):.1f} A warm a film by 20 K: that is {figure * allowed(now[0]) / hard:.0f}. Over 350 twice: no step over 17.5 A until the electrical reviewer has seen the picture. Under: go on, and the thermocouples decide")
+    print("   At a small current the bridge turns it over more slowly, and the resonance is excited less than here: read it at the most current the step gives.\n   A damper across C39 is prepared, not fitted: ../power-s59/DAMPER.md, its sums ../power-s59/damper.txt")
     pk = DVDT * C
     print(f"\nSingle pulses, 10 % uneven, against {pk:.0f} A each: aluminium pan at START, 210 A: {105 * 1.1 / pk:.2f}; 633 A, nothing stopping it: {316.5 * 1.1 / pk:.2f}")
     print(f"From the mains itself, 132 V: {2 * math.pi * 60 * 132 * C * 1.1:.2f} A at 120 Hz: nothing. The bus swings from 0 to its crest: {132 * 2 ** .5 * 2 / math.pi:.0f} V from mean to zero at 132 V, {140 * 2 ** .5 * 2 / math.pi:.0f} at 140;"

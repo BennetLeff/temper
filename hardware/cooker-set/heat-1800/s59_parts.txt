@@ -1,0 +1,31 @@
+Copper of s59, C (x, y), limit 105. 5.3 W of parts added at 29.4 A; a transistor's middle lead carries 0.0845 W per K to its case
+35 C kitchen, 15 and 28 A
+   as board.py                  95 (74,8)    91 (86,24)    91 (238,7)    91 (58,20)
+   with the parts              104 (39,13)   101 (62,14)    98 (77,1)    97 (80,22)
+   and leads, cases at 85 C    103 (38,13)    99 (62,14)    96 (77,1)    96 (80,22)
+   and leads, cases at 100 C   107 (38,13)   102 (62,14)    99 (77,1)    97 (80,23)
+the same, 16.5 and 29.4 A
+   as board.py                 102 (74,8)    98 (238,7)    97 (86,24)    96 (60,22)
+   with the parts              111 (39,13)   107 (62,14)   104 (77,1)   103 (81,21)
+   and leads, cases at 85 C    108 (38,13)   104 (74,8)   103 (57,19)   100 (86,24)
+   and leads, cases at 100 C   112 (38,13)   107 (62,14)   104 (77,1)   103 (81,21)
+40 C kitchen, 26 A
+   as board.py                  95 (238,7)    94 (74,8)    93 (232,-12)    91 (252,-17)
+   with the parts              102 (39,13)   100 (62,14)    96 (77,1)    95 (80,22)
+   and leads, cases at 85 C    101 (38,13)    98 (62,14)    95 (238,7)    95 (77,1)
+   and leads, cases at 100 C   105 (38,13)   101 (62,14)    97 (8,3)    97 (77,1)
+40 C kitchen, fans at 80 %, 28 A
+   as board.py                 108 (74,8)   104 (86,24)   103 (60,22)   103 (238,7)
+   with the parts              118 (39,13)   115 (62,14)   111 (77,1)   110 (80,22)
+   and leads, cases at 85 C    113 (39,13)   109 (62,14)   107 (81,21)   107 (77,1)
+   and leads, cases at 100 C   117 (39,13)   113 (62,14)   110 (77,1)   109 (80,22)
+40 C kitchen, fans at 80 %, 26.5 A
+   as board.py                 102 (74,8)   102 (238,7)   100 (232,-12)    98 (90,20)
+   with the parts              112 (39,13)   109 (62,14)   106 (77,1)   104 (81,21)
+   and leads, cases at 85 C    108 (39,13)   105 (62,14)   102 (81,21)   102 (238,7)
+   and leads, cases at 100 C   112 (38,13)   109 (62,14)   105 (77,1)   104 (80,22)
+35 C kitchen, fans at 80 %, 26 A
+   as board.py                  97 (238,7)    95 (74,8)    94 (232,-12)    93 (252,-17)
+   with the parts              105 (39,13)   103 (62,14)    99 (77,1)    98 (81,21)
+   and leads, cases at 85 C    103 (39,13)   100 (62,14)    97 (238,7)    97 (77,1)
+   and leads, cases at 100 C   107 (38,13)   104 (62,14)   100 (77,1)    98 (80,23)
