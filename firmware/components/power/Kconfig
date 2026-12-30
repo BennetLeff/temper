@@ -35,6 +35,15 @@ config TEMPER_BENCH_FIRST_PULSE_Q3
         pwm_leg_high_first); dead time, release and pads stay the same. bringup.py builds it as "bench-q3" and refuses it in a cook image;
         without TEMPER_POWER_MODE_BENCH it does not compile.
 
+config TEMPER_BENCH_EDGE
+    bool "Bench: single hard switching pulses into an air coil, no running bridge (EDGE-TEST.md step 2)"
+    depends on TEMPER_POWER_MODE_BENCH && TEMPER_POWER_HW_BINDING && !TEMPER_BENCH_FIRST_PULSE_Q3
+    default n
+    help
+        One double pulse for each typed command, into the 20 uH air coil and a laboratory supply. Never with a cooking coil or mains. bringup.py
+        builds it as "bench-edge" and refuses it in any other image; without TEMPER_POWER_MODE_BENCH it does not compile. Such an image cannot
+        run the bridge at all. See components/power/include/edge_shot.h.
+
 config TEMPER_BENCH_COOKER
     bool "Bench cooker limits (undrilled glass, own coil, water only)"
     depends on TEMPER_POWER_HW_BINDING

@@ -673,6 +673,42 @@ foreach(v "low;18.36e-6" "high;22.44e-6")
         add_test(NAME ${t}_bus_${end}_tests COMMAND ${t}_bus_${end})
     endforeach()
 endforeach()
+# EDGE-TEST.md step 2, the image "bench-edge": the pulses, the checks before a shot on the real binding, the pads on a model of the chip.
+# Fault injection: mutants_edge_shot.py.
+add_executable(test_edge_shot test_edge_shot.c ../components/power/edge_shot.c)
+target_include_directories(test_edge_shot PRIVATE ../components/power/include)
+target_link_libraries(test_edge_shot m)
+target_compile_options(test_edge_shot PRIVATE -UNDEBUG -Wall -Wextra -Werror)
+add_test(NAME edge_shot_tests COMMAND test_edge_shot)
+add_executable(test_edge_fire test_edge_fire.c ../components/power/edge_shot.c ${BOARD_R2_SOURCES})
+target_compile_definitions(test_edge_fire PRIVATE CONFIG_TEMPER_BENCH_COOKER=1 CONFIG_TEMPER_BENCH_EDGE=1 CONFIG_TEMPER_POWER_MODE_BENCH=1)
+target_include_directories(test_edge_fire PRIVATE ../components/power/include ../components/hal/include)
+target_link_libraries(test_edge_fire m)
+target_compile_options(test_edge_fire PRIVATE -UNDEBUG -Wall -Wextra -Werror -Wno-unused-function)
+add_test(NAME edge_fire_tests COMMAND test_edge_fire)
+add_executable(test_edge_hw test_edge_hw.c ../components/power/edge_shot.c)
+target_include_directories(test_edge_hw PRIVATE edge_stub ../components/power/include ../components/hal/include)
+target_link_libraries(test_edge_hw m)
+target_compile_options(test_edge_hw PRIVATE -UNDEBUG -Wall -Wextra -Werror)
+set_target_properties(test_edge_hw PROPERTIES C_STANDARD 11)
+add_test(NAME edge_hw_tests COMMAND test_edge_hw)
+# The way from the typed line to the shot: the bench part of main/diag_console.c, cut out as it stands.
+set(EDGE_CONSOLE ${CMAKE_CURRENT_BINARY_DIR}/edge_console)
+add_custom_command(
+    OUTPUT ${EDGE_CONSOLE}/bench_part.inc ${EDGE_CONSOLE}/line_part.inc
+    COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/cut_edge_console.py ${CMAKE_CURRENT_SOURCE_DIR}/../main/diag_console.c ${EDGE_CONSOLE}
+    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/cut_edge_console.py ${CMAKE_CURRENT_SOURCE_DIR}/../main/diag_console.c
+    VERBATIM
+)
+add_executable(test_edge_console test_edge_console.c ${EDGE_CONSOLE}/bench_part.inc ${EDGE_CONSOLE}/line_part.inc
+    ../components/power/edge_shot.c ../components/platform/diag_cmd.c ../components/sensors/rtd_cal.c ../components/sensors/rtd_convert.c
+    ../components/control/thermal_mgmt.c)
+target_include_directories(test_edge_console PRIVATE ${EDGE_CONSOLE} ../components/power/include ../components/platform/include ../components/hal/include
+    ../main ../components/sensors/include ../components/control)
+target_link_libraries(test_edge_console m)
+target_compile_options(test_edge_console PRIVATE -UNDEBUG -Wall -Wextra -Werror -Wno-unused-function)
+set_target_properties(test_edge_console PROPERTIES C_STANDARD 11)
+add_test(NAME edge_console_tests COMMAND test_edge_console)
 add_executable(test_relay24 test_relay24.c ../components/power/relay24.c)
 target_include_directories(test_relay24 PRIVATE ../components/power/include)
 target_compile_options(test_relay24 PRIVATE -UNDEBUG -Wall -Wextra -Werror)

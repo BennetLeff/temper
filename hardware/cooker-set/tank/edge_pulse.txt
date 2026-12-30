@@ -1,0 +1,59 @@
+1. Who is on (the 20 A row; the other rows differ in the first pulse's length only)
+under test | lead | first pulse | pause: the current's way | second pulse: switched on into | after: the coil empties through | never commanded
+Q2 | Q6 on, no current | Q2 + Q6 | Q6 on, body diode of Q3, coil at 0 V | Q3's conducting diode | diodes of Q3 and Q5 into the bus | Q3, Q5
+Q3 | Q5 on, no current | Q3 + Q5 | Q5 on, body diode of Q2, coil at 0 V | Q2's conducting diode | diodes of Q2 and Q6 into the bus | Q2, Q6
+Q5 | Q3 on, no current | Q5 + Q3 | Q3 on, body diode of Q6, coil at 0 V | Q6's conducting diode | diodes of Q6 and Q2 into the bus | Q6, Q2
+Q6 | Q2 on, no current | Q6 + Q2 | Q2 on, body diode of Q5, coil at 0 V | Q5's conducting diode | diodes of Q5 and Q3 into the bus | Q5, Q3
+No leg has both its transistors in one shot, so no shift between the commands, however large, can short a leg.
+The page's soft pulse for comparison (Q2 + Q6 off together, then the other two on): the coil then stands at -1 times the bus against its current and empties; nothing is left for the diode to carry.
+
+2. The pulses, 20 uH air coil. Current broken and switched into: as wanted, then lowest and highest (coil and bus 10 % off, gate delay +/- 0.3 us)
+bus | wanted | first pulse, us | pause | second | broken and switched into | highest, end of the second pulse | bus at the hard edge
+ 50 V |  0 A | 0.000 | 3.0 | 1.5 | 0.0 A, 0.0 to 0.0 | 3 A, at most 4 | 50 V
+ 50 V | 10 A | 4.500 | 3.0 | 1.5 | 9.9 A, 7.5 to 13.0 | 12 A, at most 17 | 49 V
+ 50 V | 20 A | 8.500 | 3.0 | 1.5 | 19.5 A, 15.4 to 24.6 | 22 A, at most 28 | 46 V
+100 V |  0 A | 0.000 | 3.0 | 1.5 | 0.0 A, 0.0 to 0.0 | 5 A, at most 8 | 100 V
+
+3. The wrong coil by mistake, 10 % low; bus and capacitors 10 % high. Highest current with the shunt trip at its highest level and slowest | with every trip dead
+10 uH, step 1's
+   50 V 0 A: 8 | 8
+   50 V 10 A: 33 | 33
+   50 V 20 A: 54 | 54
+   100 V 0 A: 16 | 16
+1 uH, the trip test's
+   50 V 0 A: 79 | 79
+   50 V 10 A: 221 tripped | 260
+   50 V 20 A: 221 tripped | 275
+   100 V 0 A: 157 | 157
+about 80 uH, a cooking coil without its capacitor
+   50 V 0 A: 1 | 1
+   50 V 10 A: 4 | 4
+   50 V 20 A: 7 | 7
+   100 V 0 A: 2 | 2
+The order is 50 V at 0, 10, 20 A, then 100 V at 0 A, and starts again once the bus was under 25 V. The 1 uH coil gives 29 to 79 A already in the first shot. The next,
+50 V and 10 A, would pass 137 A even with a coil of 1.1 uH, a bus of 45 V and the quickest gate: over the trip's highest level, 115 A. So the board trips there and the program locks.
+Every row above, with every trip dead and in any order, also for a coil changed with the bus up, stays at or under 275 A: 55 % of the 495 A the transistors may take.
+The program sees a trip, not a current below it: whoever tests must read the current after each shot.
+
+4. The stand-in at J4.13 (1 kohm, 1 nF, 1.1 us with the leads) after the shortest pulse 1.5 us: 2.46 V, 2.0 wanted. So the direction detector sees a right direction in every shot, whatever the coil does.
+
+5. A restart of the chip in the middle of a pulse. Only a restart by the program itself, after a crash, leaves the pulse unit running, on a clock set back from 80 to 40 MHz: what is left takes twice
+as long. (That restart first prints for milliseconds, so it should come long after the shot; any other reset lets the pads go and the board pulls them low: shorter.) Highest current, bus 10 % high,
+every trip dead: all pulses twice as long | pulses without end, V x root(C / L), capacitors 10 % high
+right coil, 10 % low
+   50 V 0 A: 9 | 61
+   50 V 10 A: 34 | 61
+   50 V 20 A: 51 | 61
+   100 V 0 A: 17 | 123
+10 uH, 10 % low
+   50 V 0 A: 17 | 87
+   50 V 10 A: 63 | 87
+   50 V 20 A: 85 | 87
+   100 V 0 A: 34 | 174
+1 uH, 10 % low
+   50 V 0 A: 161 | 275
+   50 V 10 A: 275 | 275
+   50 V 20 A: 275 | 275
+   100 V 0 A: 321 | 549
+Pulses twice as long, the worst a restart can do, pass 495 A in no case, so nothing is added against it. Pulses without end, which nothing here can cause, would in: 1 uH, 10 % low, 100 V, 0 A.
+PASS

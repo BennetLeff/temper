@@ -125,7 +125,65 @@ This is for steps 1 and 5. No new rig, the board's own shunt trip ends the pulse
 **2. Hard pulses on purpose, cut short:** a transistor switches on while its partner's diode carries the current. After step 3, and only with the 150 V diodes.
 **The whole step is this: 50 V at 0, 10 and 20 A on all four transistors; then, if all four were clean, 100 V at 0 A. Not on this board: 100 V from 10 A up, and anything at 170 V.** Normal running does not need those edges, and they could cost the only good board.
 
-**How to fire it: open.** The images of today only switch the two halves in turn. A separate image, `bench-edge`, is being reviewed (2026-12-30). <!-- STEP 2 COMMANDS: the set-up, the build and flash lines and the typed commands of bench-edge go here, with that image's own patch --> **Until its commands stand here, step 2 cannot be done, and the coil stays at 20 A.**
+**How to fire it: the image `bench-edge`,** one typed line, one double pulse, then everything off. Reviewed twice on paper, never run (2026-12-30). It offers the four shots of this step and refuses everything else.
+
+Two of the four transistors get no command in a shot, so no overlap can short a leg (`hardware/cooker-set/tank/edge_pulse.txt`):
+
+| Under test | Stays on | Carries the pause, and is switched into | Never commanded | Diodes to measure |
+|---|---|---|---|---|
+| Q2 | Q6 | Q3's body diode | Q3, Q5 | Q2's and Q3's |
+| Q3 | Q5 | Q2's body diode | Q2, Q6 | Q3's and Q2's |
+| Q5 | Q3 | Q6's body diode | Q6, Q2 | Q5's and Q6's |
+| Q6 | Q2 | Q5's body diode | Q5, Q3 | Q6's and Q5's |
+
+| Bus | Wanted | First pulse | Pause | Second pulse | Real current switched into | Highest |
+|---|---|---|---|---|---|---|
+| 50 V | 0 A | none | - | 1.5 µs | 0 | 4 A |
+| 50 V | 10 A | 4.5 µs | 3 µs | 1.5 µs | 8 to 13 A | 17 A |
+| 50 V | 20 A | 8.5 µs | 3 µs | 1.5 µs | 15 to 25 A | 28 A |
+| 100 V | 0 A | none | - | 1.5 µs | 0 | 8 A |
+
+*Set up* as for step 1, with these differences:
+
+1. **The 20 µH air coil for both voltages.** Measured in place on Q2.3 and Q5.3: 18 to 22 µH. The 10 µH and the 1 µH coil are out of the room, the cooking coil is off its terminals.
+2. **No resistor at TP5.** The board's trips stand at their own levels and are only a net here.
+3. **The mains cord is out of the wall and in the tester's hand** whenever supply B goes on, and stays in sight after that. Supply B: limit 55 V, later 110 V, through the 1 kΩ, 10 kΩ across the bus. Never 187 V. Rule P holds.
+4. The current-direction stand-in on, J4.13 open. It blinds that detector for this step; the over-current trips, the bus trip and the driver's enable stay.
+5. `bringup.py build bench-edge`, then `bringup.py flash bench-edge PORT`; it asks for the word EDGE. **It is not the cooker's program:** the panel says EDGE TEST: NO COOKING, the console `IMAGE bench-edge`. A fault or STAGE NOT RELEASED may show in its place; any other words: stop.
+
+**Never touch or change the coil unless the meter on the bus reads under 5 V. Nothing on the board and nothing in the program can notice a coil changed with the bus up.**
+
+*Before every session, and after every `bench stop`:*
+
+1. Supply P on; K2 and K1 have clicked; supply B off. **The meter on the bus reads under 5 V and stays there for 10 s.** With K1 shut, a cord left in the wall would hold it near 170 V. If it does not fall, find out why first.
+2. `bench qualify CONFIRM`. It is refused with the bus over 25 V or K1 not shut. It runs a shot for each transistor with the drivers off and compares the pads.
+3. **On every new board, with a scope on J4.5 to J4.8, one by one and then two at a time:** the pads show the pulses of the table for 50 V, 20 A, both of a pair end together, and there is no spike at start, before the first pulse or after the last. **Until that has been seen, no supply B.**
+4. The console names the slowest look of the read-back. Write it down. By count 100 to 150 ns; over 200 it refuses by itself.
+
+*Then* supply B on, wait until the bus stands, and type, for example:
+
+    edge q2 50 0 CONFIRM
+    edge q2 50 10 CONFIRM
+    edge q2 50 20 CONFIRM
+    edge q2 100 0 CONFIRM
+
+`q2`, `q3`, `q5`, `q6`. The order is always the one above and the program keeps to it. **Once the bus was under 25 V, for a probe or a coil, it starts again at 50 V, 0 A.** All four transistors at 50 V first; 100 V only when all four were clean there.
+
+It also refuses:
+
+- a second shot within 10 s, and any within 10 s of a start;
+- a bus more than 10 % from the volts typed, and **any bus over 110 V, whatever was typed. That is also what mains look like: if it says so, pull the cord first, then look at supply B;**
+- mains seen by the zero detector in the last 2 s, or a detector that does not answer;
+- a standing fault, a tripped latch, fans or sensors not as they must be, or pads that did not follow in the trial.
+
+`bench stop` ends the readiness. **Then supply B down before `bench qualify CONFIRM`.** After `PERMIT fell` or `FIRED WRONG`: supply B off, find out why, switch off and on.
+`FIRED, but the read-back missed it`: the shot was fired, only not checked. It does not count; repeat it.
+
+*After every shot, before the next, read the coil's current.* The program sees a trip, not a wrong current:
+
+- 50 V, 0 A: about 3 A at the end of the pulse. **Over 5 A: wrong coil. Stop.**
+- 50 V, 10 A: 8 to 13 A at the first break. **15 A or more: the 10 µH coil. 2 or 3 A: a cooking coil. Stop.** The 1 µH coil trips the board here at the latest.
+- In the pause the current stays level. If it falls to zero, something other than the partner's diode carries it. Stop.
 
 Expected, 25 °C, three models:
 
@@ -139,7 +197,11 @@ Expected, 25 °C, three models:
 **100 V without current comes near the 300 V stop on a sound board, and the diode may pass its 120 V in every row but the first.** Neither stop is raised for that. A shot over one of them means: **stop and show the reviewer.** It does not say that the board is bad.
 Must show:
 - the gate pad of the transistor switching on rises in one go, and the node turns over once. **If the pad falls back to about 6 V and the node flips back: stop, write it down, go no higher.** One of the three models shows returns even at 50 V, and with the longest lead does not finish at 20 A there. That does not make the board bad. It says that everything rests on the detector, and the reviewer must see the picture before more than 20 A;
-- the drain and the diodes, own and partner's, under their stops.
+- the drain and the diodes, own and partner's, under their stops;
+- **no 100 V if any diode showed more than 75 V at 50 V and 0 A.** It could then pass its stop at 100 V. Note the true bus volts with each reading and scale the diode's to 50 V first: a bus at 45 V reads a tenth too kind;
+- the slope at the partner's diode at 20 A: over 70 V/ns, write it down for the reviewer.
+
+*Afterwards* flash the image needed next and read its first words before any coil or mains goes back on.
 
 **3. The driver's disable delay,** with BENCH-S57 E4: from TP18 (TP38) rising to R18.1 and R20.1 falling, both probes matched to 5 ns first, cold and warm. **190 ns or less: the current-direction detector stops the first hard edge. Longer: no more than 20 A in the coil, ever, on this board.** Step 2 does not make up for it any more, since it does not reach 170 V.
 

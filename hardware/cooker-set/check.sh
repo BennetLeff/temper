@@ -97,6 +97,8 @@ python3 -I tank/trip_shot.py > "$t/shot" && cmp -s "$t/shot" tank/trip_shot.txt 
 if python3 -I tank/trip_shot.py --break > /dev/null; then echo "trip_shot.py missed too small a coil"; exit 1; fi
 python3 -I tank/edge_shot.py > "$t/edge" && cmp -s "$t/edge" tank/edge_shot.txt || { echo "FAIL tank/edge_shot.txt: single pulses"; exit 1; }
 if python3 -I tank/edge_shot.py --break > /dev/null; then echo "edge_shot.py missed the trip test's coil at 170 V"; exit 1; fi
+python3 -I tank/edge_pulse.py > "$t/pulse" && cmp -s "$t/pulse" tank/edge_pulse.txt || { echo "FAIL tank/edge_pulse.txt: hard pulses of bench-edge"; exit 1; }
+if python3 -I tank/edge_pulse.py --break > /dev/null; then echo "edge_pulse.py missed Q2's pulses sent to Q3"; exit 1; fi
 python3 -I tank/bus_caps.py > "$t/bus" && cmp -s "$t/bus" tank/bus_caps.txt || { echo "FAIL tank/bus_caps.txt: C5 and C6"; exit 1; }
 if python3 -I tank/bus_caps.py --break > /dev/null; then echo "bus_caps.py missed a missing capacitor"; exit 1; fi
 values tank/values_1800.txt || { echo "FAIL tank/values_1800.txt: the chosen coil and capacitors"; exit 1; }

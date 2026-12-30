@@ -354,7 +354,7 @@ static void init_peripherals(void) {
  */
 void app_main(void) {
     ESP_LOGI(TAG, "=================================");
-    ESP_LOGI(TAG, "  Induction Cooker Firmware");
+    ESP_LOGI(TAG, BOOT_TITLE);
     ESP_LOGI(TAG, "  Version: 1.0.0");
     ESP_LOGI(TAG, "=================================");
     

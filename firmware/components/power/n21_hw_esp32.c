@@ -145,6 +145,9 @@ static bool pads_gpio_low(void)
     return ok;
 }
 
+#if CONFIG_TEMPER_BENCH_EDGE
+static bool force_off(void);
+#else
 static bool force_off(void)
 {
     bool ok = true;
@@ -156,6 +159,7 @@ static bool force_off(void)
     }
     return ok;
 }
+#endif
 
 /* The timer task cuts the physical gate independently of the control task, even if a
  * capture or the console blocks. Only the owner task updates the binding and cancels. */
@@ -188,6 +192,9 @@ static bool hw_bench_guard(void *ctx, uint32_t ms)
     return err == ESP_OK || err == ESP_ERR_INVALID_STATE; /* already expired */
 }
 
+#if CONFIG_TEMPER_BENCH_EDGE
+#include "edge_hw_esp32.inc" /* no running bridge in this image */
+#else
 /* The driver can only release a pad at once, so the release goes to the force registers. pwm_create makes the first
  * two operators and the first timer of group 0; pwm_release_at_zero refuses if they do not hold this bridge's forced state. */
 static uint32_t pwm_count(void *ctx) { (void)ctx; return MCPWM0.timer[MCPWM0.operator_timersel.operator0_timersel].timer_status.timer_value; }
@@ -422,6 +429,8 @@ static bool hw_read_ct_zc(void *ctx, uint32_t *zc, uint64_t *t)
     xSemaphoreGive(hw.cap_mutex);
     return ok;
 }
+
+#endif /* CONFIG_TEMPER_BENCH_EDGE */
 
 /* ------------------------------------------------------------------ ADC1 continuous (C12) */
 _Static_assert(SOC_ADC_DIGI_MAX_BITWIDTH == 12, "review thermal saturation detection");
@@ -943,6 +952,9 @@ n21_init_t n21_hw_start(bool (*bench_permit)(void))
 #endif
 #if CONFIG_TEMPER_POWER_SHADOW_RMS
         .shadow_half = hw_shadow_half,
+#endif
+#if CONFIG_TEMPER_BENCH_EDGE
+        .edge_fire = hw_edge_fire, .line_dark = hw_line_dark,
 #endif
         .relay_24v = hw_relay_24v, .stage_record_read = hw_stage_read, .stage_record_write = hw_stage_write,
         .ctx = &hw,

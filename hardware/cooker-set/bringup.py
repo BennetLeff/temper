@@ -6,9 +6,10 @@
   bringup.py step AMPS coil= coil_read= sink= cap= cap_air= br1= other= under= wall=
                                        temperatures (C) after five minutes at that coil limit, and the power meter's highest amps;
                                        coil: thermocouple on the INNER section's middle turns, coil_read: the coil sensor in `diag status` then
-  bringup.py build inhibited|bench|bench-q3|cook
-  bringup.py flash inhibited|bench|bench-q3|cook PORT
+  bringup.py build inhibited|bench|bench-q3|bench-edge|cook
+  bringup.py flash inhibited|bench|bench-q3|bench-edge|cook PORT
                                        bench-q3: the bench image whose first pulse goes through Q3, for TRIP-TEST.md only
+                                       bench-edge: single hard pulses into an air coil, for EDGE-TEST.md step 2 only; it cannot run the bridge
   bringup.py watch PORT                read `diag power` once a second and print it plainly
 
 Readings live in bringup.json beside this file (not in git). Settings follow firmware/components/power/BENCH-S57.md.
@@ -55,6 +56,9 @@ On the bench, supply P stands at zero whenever the controller starts, now includ
 POWER STAGE FAILED is another matter: the stage was found stuck on. Measure Q2, Q3, Q5 and Q6, replace the bad ones, then type
 `diag stage repaired REPLACED`. Without the last word it is refused. STAGE NOT RELEASED on a cooker that has already cooked means its
 memory was lost, and a failure with it: measure the four in that case too."""
+EDGE_ASK = """This is NOT the cooker's program. It fires single hard pulses, EDGE-TEST.md step 2.
+Mains plug pulled and in your hand, cooking coil off its terminals, the 20 uH air coil on them, the stand-in at J4.13 fitted,
+bus from the laboratory supply only? Type EDGE: """
 WALL_DRIFT_MAX = 1.010      # of the firmware's 2 %; the rest is for other pans' waveforms and the transformer (tank/wall_wave.txt part 4)
 COOK_EXTRA = {
     # wall_true_a and wall_raw_a until 2026-12-24, when the firmware began to undo the sensor's input filter: a pair from before is no trim for it
@@ -181,6 +185,8 @@ def settings(image, r):
               "TEMPER_POWER_VBUS_TRIPS_VERIFIED=y", "TEMPER_POWER_CT_ZC_INVERTED=" + ("y" if r["ct_zc_inverted"] else "n"), "TEMPER_POWER_F_MAX_HZ=" + ("60000" if image == "cook" else str(int(r.get("f_max_hz", 50000))))]   # cook: every tank check starts at 60 kHz; from 50, 5 to 22 % of pans trip at 17.5 A (tank/noise_check.txt)
     if image == "bench-q3":
         lines.append("TEMPER_BENCH_FIRST_PULSE_Q3=y")                       # TRIP-TEST.md's other direction
+    if image == "bench-edge":
+        lines += ["TEMPER_BENCH_EDGE=y", "APP_PROJECT_VER_FROM_CONFIG=y", 'APP_PROJECT_VER="bench-edge"']      # its own name, also in the chip's boot lines
     if image == "cook":
         pair = [r.get("wall_meter_a"), r.get("wall_untrimmed_a")]
         if (None in pair) != (pair == [None, None]):
@@ -231,6 +237,8 @@ def finished(image, text, got):
         stop("slower fans without their readings: take " + slow[0] + " out of sdkconfig.defaults and `set fan_pct`, fan_pa, fan_lane_ms and fan_k1_c")
     if image != "bench-q3" and "CONFIG_TEMPER_BENCH_FIRST_PULSE_Q3=y" in got:
         stop("TEMPER_BENCH_FIRST_PULSE_Q3 is for the bench-q3 image only")
+    if image != "bench-edge" and "CONFIG_TEMPER_BENCH_EDGE=y" in got:
+        stop("TEMPER_BENCH_EDGE is for the bench-edge image only")
 
 
 def build(image):
@@ -278,8 +286,12 @@ def flash(image, port):
     same_board(port)
     if image == "cook" and input("Mains unplugged, and the pan off the glass? Type yes: ") != "yes":
         stop("nothing was flashed")
+    if image == "bench-edge" and input(EDGE_ASK) != "EDGE":
+        stop("nothing was flashed")
     if idf(image, "-p", port, "flash"):
         stop("flashing failed; see above")
+    if image == "bench-edge":
+        print("This controller now holds the EDGE TEST, not the cooker's program. Afterwards flash the image you need next, and look at its first words.")
     print(RELEASE)
 
 
@@ -387,7 +399,7 @@ def put(name, value):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    images = ("inhibited", "bench", "bench-q3", "cook")
+    images = ("inhibited", "bench", "bench-q3", "bench-edge", "cook")
     if a == ["show"]:
         show()
     elif len(a) == 3 and a[0] == "set":

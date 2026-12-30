@@ -34,7 +34,8 @@ extern "C" {
 #endif
 
 /* Separate, exact commands. Only the BENCH image connects them to the power path. */
-typedef enum { BENCH_NONE, BENCH_QUALIFY, BENCH_RESET, BENCH_STOP, BENCH_200MS, BENCH_2S } bench_cmd_t;
+typedef enum { BENCH_NONE, BENCH_QUALIFY, BENCH_RESET, BENCH_STOP, BENCH_200MS, BENCH_2S,
+               BENCH_EDGE /* never from bench_parse(): image "bench-edge", edge_parse() */ } bench_cmd_t;
 bench_cmd_t bench_parse(const char *line, bool overflow);
 
 /* The fan tach can report its previous window for several monitor ticks.

@@ -78,6 +78,9 @@
 #include "wall_current.h"
 #include "off_check.h"
 #include "relay24.h"
+#if CONFIG_TEMPER_BENCH_EDGE
+#include "edge_shot.h"
+#endif
 /* The stored verdict on the power stage. Anything else, also none at all: not known to be sound, K2 stays open. */
 #define N21_STAGE_SOUND 0x5A17E0C1u
 #define N21_STAGE_STUCK 0xA5E81F3Eu
@@ -172,6 +175,12 @@ typedef struct {
     bool (*relay_24v)(void *, bool closed);
     bool (*stage_record_read)(void *, uint32_t *);
     bool (*stage_record_write)(void *, uint32_t);
+#if CONFIG_TEMPER_BENCH_EDGE
+    /* EDGE-TEST.md step 2, image "bench-edge" only. Fires the plan once, timed and ended by hardware, reads the pads and PERMIT back meanwhile
+     * and leaves all four pads low. false: nothing was fired. live false: the trial, refused by the hardware side if RUN_EN is up. */
+    bool (*edge_fire)(void *, const edge_plan_t *, bool live, edge_seen_t *);
+    bool (*line_dark)(void *); /* the mains' zero detector answers, and sees no voltage now */
+#endif
     void *ctx;
 } n21_hw_ops_t;
 
@@ -371,6 +380,13 @@ typedef struct n21_binding {
     bool line_paused;           /* TEMPER_LINE_PAUSE only; control context, as the next three */
     uint64_t pause_us[LINE_PAUSE_TRIES]; /* when the last ones began */
     uint32_t pauses, pause_ok, pause_bad; /* how many; halves counted when the good ones began */
+#if CONFIG_TEMPER_BENCH_EDGE
+    edge_ladder_t edge_ladder;
+    uint64_t edge_last_us;      /* the last shot, 0: none since the start */
+    uint64_t line_edge_us;      /* last edge of LINE_ZC, 0: none; under the lock */
+    bool edge_bus_was_dead;     /* since n21_edge_fire() last looked: the coil may be another one now; under the lock */
+    uint32_t edge_look_ns;      /* the slowest look of the read-back since the start, for the console */
+#endif
 } n21_binding_t;
 
 n21_config_t n21_config_default(void);
@@ -432,4 +448,11 @@ bool n21_bench_cutoff(const n21_hw_ops_t *ops);
 bool n21_bench_start(n21_binding_t *, uint32_t duration_ms, bool operator_confirmed);
 bool n21_bench_poll(n21_binding_t *);  /* false once stopped (time-out or fault) */
 void n21_bench_stop(n21_binding_t *);
+#if CONFIG_TEMPER_BENCH_EDGE
+/* One double pulse (edge_shot.h), in the control context; returns with everything off. Before it, the same pulses are fired with the drivers
+ * off and must read back as ordered. n21_bench_start() does nothing in this image. cut_ns: when PERMIT fell, for EDGE_FIRED_CUT. */
+edge_result_t n21_edge_fire(n21_binding_t *, const edge_order_t *, bool operator_confirmed, uint32_t *cut_ns);
+/* In place of n21_bench_qualify(): the trial of all four transistors, drivers off, on a dead bus with K1 shut. *why: if refused. */
+bool n21_edge_qualify(n21_binding_t *, bool operator_confirmed, edge_result_t *why);
+#endif
 #endif

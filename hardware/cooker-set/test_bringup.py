@@ -63,10 +63,42 @@ assert "config TEMPER_BENCH_FIRST_PULSE_Q3\n" in kconfig and not any("FIRST_PULS
 for image in ("inhibited", "bench", "cook"):
     refused(B.finished, image, text, got + ["CONFIG_TEMPER_BENCH_FIRST_PULSE_Q3=y"])
 B.finished("bench-q3", text, got + ["CONFIG_TEMPER_BENCH_FIRST_PULSE_Q3=y"])
+# the hard pulses of EDGE-TEST step 2: the bench image's settings and its own three, and no other image holds them
+edge = B.settings("bench-edge", B.load())
+assert set(edge) - set(bench) == {"TEMPER_BENCH_EDGE=y", "APP_PROJECT_VER_FROM_CONFIG=y", 'APP_PROJECT_VER="bench-edge"'} and not set(bench) - set(edge)
+refused(B.settings, "bench-edge", {})
+refused(B.settings, "bench-edge", {**B.load(), "reviewer_bench_firmware": "old"})
+assert "config TEMPER_BENCH_EDGE\n" in kconfig and not any("EDGE" in s or "PROJECT_VER" in s for s in bench + cook + q3 + B.settings("inhibited", {}))
+for image in ("inhibited", "bench", "bench-q3", "cook"):
+    refused(B.finished, image, text, got + ["CONFIG_TEMPER_BENCH_EDGE=y"])
+B.finished("bench-edge", text, got + ["CONFIG_TEMPER_BENCH_EDGE=y"])
+refused(B.finished, "bench-edge", "".join(f"CONFIG_{s}\n" for s in edge), [f"CONFIG_{s}" for s in edge if s != "TEMPER_BENCH_EDGE=y"])
+# flashing it asks, and only the whole word will do
+class Port:
+    said, sent = "", []
+def flashed(answer, image="bench-edge"):
+    Port.said, Port.sent = "", []
+    mark = os.path.join(B.BUILD, image)
+    os.makedirs(mark, exist_ok=True)
+    open(os.path.join(mark, "built"), "w").write(B.firmware_id() + "\n" + "".join(f"CONFIG_{s}\n" for s in B.settings(image, B.load())))
+    B.input = lambda words: (setattr(Port, "said", words), answer)[1]
+    B.idf = lambda image, *a: Port.sent.append((image, a)) or 0
+    B.flash(image, "PORT")
+keep = B.BUILD, B.idf, B.same_board
+B.BUILD, B.same_board = tempfile.mkdtemp(), lambda port: None
+for answer in ("", "yes", "edge", "EDGE "):
+    refused(flashed, answer)
+    assert not Port.sent and "NOT the cooker's program" in Port.said and "air coil" in Port.said
+flashed("EDGE")
+assert Port.sent == [("bench-edge", ("-p", "PORT", "flash"))]
+flashed("no", "bench")
+assert not Port.said and len(Port.sent) == 1                       # the plain bench image asks nothing, as before
+B.BUILD, B.idf, B.same_board = keep
+del B.input
 # quieter fans: never by a line somewhere in the settings, only by readings
 slow = "CONFIG_TEMPER_BENCH_FAN_PCT="
 assert "config TEMPER_BENCH_FAN_PCT\n" in kconfig and re.search(r"config TEMPER_BENCH_FAN_PCT\n(?:    (?!default).*\n)*    default 100\n", kconfig)
-for image in ("inhibited", "bench", "bench-q3", "cook"):
+for image in ("inhibited", "bench", "bench-q3", "bench-edge", "cook"):
     refused(B.finished, image, text, got + [slow + "84"])
     B.finished(image, text, got + [slow + "100"])
 assert not any("FAN_PCT" in s for s in cook + bench)

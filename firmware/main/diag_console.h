@@ -17,9 +17,17 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "sdkconfig.h"
 #include "blower_aux.h"
 #include "../components/control/thermal_mgmt.h"
 #include "../components/control/board_watch.h"
+
+/* The image's name in app_main()'s first lines. */
+#if CONFIG_TEMPER_BENCH_EDGE
+#define BOOT_TITLE "  BENCH-EDGE: single hard pulses, NOT the cooker's program"
+#else
+#define BOOT_TITLE "  Induction Cooker Firmware"
+#endif
 
 /* One console line (NUL-terminated, no line ending). overflow: the line was longer than the reader's
  * buffer. Returns true if it was a diag line (handled here), false to hand it to the next parser. */

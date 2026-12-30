@@ -413,6 +413,9 @@ void n21_acquire_step(n21_binding_t *b)
     bool lv[8];
     size_t edges = b->ops.line_zc_edges ? b->ops.line_zc_edges(b->ops.ctx, t, lv, 8) : 0;
     for (size_t i = 0; i < edges && i < 8; i++) line_zc_edge(&b->zc, t[i], lv[i]);
+#if CONFIG_TEMPER_BENCH_EDGE
+    if (edges) b->line_edge_us = now ? now : 1u;
+#endif
 
     /* Half-cycle boundaries come from LINE_ZC only (DECISIONS 2026-10-06). */
     uint64_t zero;
@@ -525,6 +528,9 @@ void n21_acquire_step(n21_binding_t *b)
     b->invalid = invalid;
     b->invalid_pending |= invalid;
     b->samples++;
+#if CONFIG_TEMPER_BENCH_EDGE
+    if (!isfinite(bus) || bus < EDGE_BUS_DEAD_V || (b->have_sample && now - b->last_sample_us > EDGE_BUS_GAP_US)) b->edge_bus_was_dead = true;
+#endif
     b->last_sample_us = now;
     b->have_sample = true;
     b->tm.bus_v = bus;
@@ -1190,6 +1196,10 @@ bool n21_bench_cutoff(const n21_hw_ops_t *ops)
 
 bool n21_bench_start(n21_binding_t *b, uint32_t ms, bool confirmed)
 {
+#if CONFIG_TEMPER_BENCH_EDGE
+    (void)b; (void)ms; (void)confirmed;
+    return false; /* this image has no running bridge */
+#endif
     if (!b || !b->initialized || b->mode != N21_MODE_BENCH || !confirmed || b->bench_active ||
         b->gate_on || b->pads_live || !b->ops.run_gate || !b->ops.bench_guard ||
         !n21_vbus_qualified(&b->cfg) ||
@@ -1243,3 +1253,118 @@ bool n21_bench_poll(n21_binding_t *b)
     }
     return true;
 }
+
+#if CONFIG_TEMPER_BENCH_EDGE
+#if CONFIG_TEMPER_POWER_MODE_COMMISSIONED
+#error "TEMPER_BENCH_EDGE is for the bench-edge image only"
+#endif
+/* The trial: the shot itself, with RUN_EN low, so the drivers are disabled. */
+static bool edge_trial(n21_binding_t *b, const edge_plan_t *p)
+{
+    n21_status_rb_t s;
+    if (b->gate_on || !gate_set(b, false) || !status(b, &s) || s.permit_rb) return false;
+    for (unsigned k = 0; k < 3u; k++) { /* a look that began too late says nothing: again */
+        edge_seen_t seen = {0};
+        uint32_t cut;
+        const bool fired = b->ops.edge_fire(b->ops.ctx, p, false, &seen);
+        const edge_verdict_t v = edge_judge(p, false, &seen, &cut);
+        if (seen.slowest_ns > b->edge_look_ns) b->edge_look_ns = seen.slowest_ns;
+        if (!fired) return false;
+        if (v == EDGE_AS_ORDERED) return true;
+        if (v == EDGE_WRONG) { pads_off(b); latch(b, N21_FAULT_PWM); return false; }
+    }
+    return false;
+}
+
+static bool edge_ready(const n21_binding_t *b, bool confirmed)
+{
+    return b && confirmed && b->initialized && b->mode == N21_MODE_BENCH && !b->bench_active && !b->gate_on && !b->pads_live &&
+           b->ops.run_gate && b->ops.bench_guard && b->ops.edge_fire && b->ops.line_dark;
+}
+
+bool n21_edge_qualify(n21_binding_t *b, bool confirmed, edge_result_t *why)
+{
+    *why = EDGE_NO_IMAGE_STATE;
+    if (!edge_ready(b, confirmed)) return false;
+    *why = EDGE_NO_FAULT;
+    if (b->fault != N21_FAULT_NONE) return false;
+    /* A dead bus proves that the mains are off, whatever their zero detector says: with K1 shut they hold the bus near 170 V. Through R147,
+     * with K1 open, they would too, but not with F3 blown. */
+    *why = EDGE_NO_DEAD_BUS;
+    lock(b);
+    const bool dead = n21_vbus_qualified(&b->cfg) && adc_ready(b, now_us(b)) && isfinite(b->tm.bus_v) && fabsf(b->tm.bus_v) < EDGE_BUS_DEAD_V;
+    unlock(b);
+    if (!dead || !k1_shut(b, now_us(b))) return false;
+    *why = EDGE_NO_TRIAL;
+    for (uint8_t q = 0; q < EDGE_PADS; q++) {
+        edge_plan_t p;
+        const edge_order_t o = {.pad = q, .volt = 0, .amp = EDGE_AMPS - 1u}; /* the longest there is */
+        if (!edge_plan(&o, &p) || !edge_trial(b, &p)) return false;
+    }
+    return b->fault == N21_FAULT_NONE;
+}
+
+/* The mains by their zero detector: pulses for as long as they are there. The other sign of them is a bus over EDGE_BUS_MAX_V. */
+static edge_result_t edge_no_mains(n21_binding_t *b)
+{
+    lock(b);
+    const uint64_t now = now_us(b), last = b->line_edge_us;
+    const bool seen = b->zc.locked || (last && now - last < EDGE_LINE_QUIET_US);
+    unlock(b);
+    if (seen) return EDGE_NO_MAINS;
+    return b->ops.line_dark(b->ops.ctx) ? EDGE_FIRED : EDGE_NO_LINE_SENSE;
+}
+
+static bool edge_bus_ok(n21_binding_t *b, const edge_order_t *o)
+{
+    lock(b);
+    const float bus = b->tm.bus_v, want = EDGE_VOLT[o->volt];
+    const bool ok = adc_ready(b, now_us(b)) && isfinite(bus) && bus <= EDGE_BUS_MAX_V && fabsf(bus - want) <= EDGE_BUS_TOL * want;
+    unlock(b);
+    return ok;
+}
+
+edge_result_t n21_edge_fire(n21_binding_t *b, const edge_order_t *o, bool confirmed, uint32_t *cut_ns)
+{
+    edge_plan_t p;
+    *cut_ns = 0;
+    if (!edge_ready(b, confirmed) || !n21_vbus_qualified(&b->cfg) || !edge_plan(o, &p)) return EDGE_NO_IMAGE_STATE;
+    if (b->fault != N21_FAULT_NONE) return EDGE_NO_FAULT;
+    if (now_us(b) - (b->edge_last_us ? b->edge_last_us : b->init_us) < EDGE_WAIT_US) return EDGE_NO_WAIT;
+    lock(b);
+    const bool high = isfinite(b->tm.bus_v) && b->tm.bus_v > EDGE_BUS_MAX_V, was_dead = b->edge_bus_was_dead;
+    b->edge_bus_was_dead = false;
+    unlock(b);
+    if (was_dead) b->edge_ladder = (edge_ladder_t){0};
+    if (high) return EDGE_NO_HIGH_BUS;
+    if (!edge_ladder_allows(&b->edge_ladder, o)) return EDGE_NO_LADDER;
+    edge_result_t r = edge_no_mains(b);
+    if (r != EDGE_FIRED) return r;
+    if (!edge_bus_ok(b, o)) return EDGE_NO_BUS;
+    n21_status_rb_t s;
+    if (!status(b, &s)) return EDGE_NO_INTERLOCK;
+    if (s.permit_rb) { latch(b, N21_FAULT_HW); return EDGE_NO_INTERLOCK; }
+    if (!bench_ready(b)) return EDGE_NO_INTERLOCK;
+    if (!edge_trial(b, &p)) return EDGE_NO_TRIAL;
+    /* From here on a try counts as a shot, whatever comes of it. The timer task takes RUN_EN and the pads down after EDGE_GUARD_MS. */
+    b->edge_last_us = now_us(b);
+    const uint64_t until = b->edge_last_us + EDGE_GUARD_MS * 1000u;
+    edge_seen_t seen = {0};
+    bool up = b->ops.bench_guard(b->ops.ctx, EDGE_GUARD_MS) && gate_set(b, true) && wait_since(b, b->gate_edge_us, b->cfg.start_check_us) &&
+              bench_ready(b) && edge_no_mains(b) == EDGE_FIRED && edge_bus_ok(b, o) && now_us(b) + 1000u < until;
+    const bool fired = up && b->ops.edge_fire(b->ops.ctx, &p, true, &seen);
+    n21_bench_stop(b); /* RUN_EN, then the pads, then the timer */
+    if (seen.slowest_ns > b->edge_look_ns) b->edge_look_ns = seen.slowest_ns;
+    if (!fired) { latch(b, N21_FAULT_HW); return EDGE_NO_START; }
+    switch (edge_judge(&p, true, &seen, cut_ns)) {
+    case EDGE_AS_ORDERED: break;
+    case EDGE_NOT_SEEN: return b->fault == N21_FAULT_NONE ? EDGE_FIRED_UNSEEN : EDGE_FIRED_CUT;
+    case EDGE_CUT: latch(b, N21_FAULT_HW); return EDGE_FIRED_CUT;
+    case EDGE_WRONG:
+    default: latch(b, N21_FAULT_PWM); return EDGE_FIRED_WRONG;
+    }
+    if (b->fault != N21_FAULT_NONE) return EDGE_FIRED_CUT; /* the measuring task stopped it: `diag power` names the fault */
+    edge_ladder_done(&b->edge_ladder, o);
+    return EDGE_FIRED;
+}
+#endif

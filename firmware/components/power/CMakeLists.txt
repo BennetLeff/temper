@@ -8,6 +8,9 @@ if(CONFIG_TEMPER_POWER_HW_BINDING)
     list(APPEND POWER_SRCS "n21_hw_esp32.c")
     list(APPEND POWER_REQUIRES esp_adc esp_rom freertos)
 endif()
+if(CONFIG_TEMPER_BENCH_EDGE)
+    list(APPEND POWER_SRCS "edge_shot.c") # the image "bench-edge" only
+endif()
 # PRIV ../..: firmware/config.h (generated from config.yaml), read by n21_hw_esp32.c only.
 idf_component_register(SRCS ${POWER_SRCS} INCLUDE_DIRS "include" PRIV_INCLUDE_DIRS "../.."
                        REQUIRES ${POWER_REQUIRES})

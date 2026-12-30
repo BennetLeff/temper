@@ -135,6 +135,13 @@ static bench_cmd_t s_cmd;
 static uint32_t s_cmd_at;
 static bool s_inflight;
 static atomic_bool s_qualified;
+#if CONFIG_TEMPER_BENCH_EDGE
+static edge_order_t s_edge; /* with s_cmd == BENCH_EDGE, under s_cmd_mux */
+#define EDGE_WORDS_SCREEN "EDGE TEST: NO COOKING" /* 21 characters, the panel's width */
+#define EDGE_WORDS_USAGE "edge q2|q3|q5|q6 50 0|10|20 CONFIRM, then 100 0: one double pulse, one transistor, volts, amps in the 20 uH air coil. No other volts or amps. " \
+                         "Before it, with the bus dead: bench qualify CONFIRM. To stop: bench stop"
+extern void display_show_message(const char *msg);
+#endif
 extern bool thermal_bench_cooling_proven(void);
 extern bool test_hardware_comparators(void);
 extern bool test_rtd_sensor(void);
@@ -181,6 +188,38 @@ bool bench_application_permit(void)
            test_hardware_comparators() && test_rtd_sensor();
 }
 
+#if CONFIG_TEMPER_BENCH_EDGE
+/* EDGE-TEST.md step 2: one typed line, one shot. Returns with everything off. */
+static void edge_process(n21_binding_t *b, const edge_order_t *o)
+{
+    static const char *const Q[EDGE_PADS] = {"Q2", "Q3", "Q5", "Q6"};
+    uint32_t cut = 0;
+    const edge_result_t r = n21_edge_fire(b, o, true, &cut);
+    ESP_LOGW(TAG, "EDGE %s, %u V, %u A: %s", Q[o->pad], (unsigned)EDGE_VOLT[o->volt], (unsigned)EDGE_AMP[o->amp], edge_result_name(r));
+    if (r == EDGE_FIRED_CUT) ESP_LOGW(TAG, "EDGE PERMIT fell %lu ns after the first gate command; all off by then or later", (unsigned long)cut);
+    if (r == EDGE_FIRED) ESP_LOGI(TAG, "EDGE all off. Read the current before the next shot; %u s at least", (unsigned)(EDGE_WAIT_US / 1000000u));
+    if (b->fault) { s_qualified = false; ESP_LOGE(TAG, "EDGE fault: %s", n21_fault_name(b->fault)); }
+}
+/* Nobody may take this image for the cooker's: on the panel at every moment without a fault, on the console twice a minute. */
+static void edge_words_tick(void)
+{
+    static uint32_t shown, said;
+    static bool begun;
+    const uint32_t t = now_ms();
+    const system_state_t st = state_machine_get_state();
+    if (!begun || t - shown >= 500u) {
+        shown = t;
+        const char *why = st == STATE_INIT && (t / 2000u & 1u) ? power_arm_reason() : NULL; /* STAGE NOT RELEASED and the like in turn with it */
+        if (st == STATE_INIT || st == STATE_IDLE) display_show_message(why ? why : EDGE_WORDS_SCREEN);
+    }
+    if (!begun || t - said >= 30000u) {
+        said = t;
+        ESP_LOGW(TAG, "IMAGE bench-edge: single hard pulses into an air coil, NOT the cooker's program. No mains, no pan.");
+    }
+    begun = true;
+}
+#endif
+
 static void bench_process(bench_cmd_t cmd, uint32_t issued)
 {
     n21_binding_t *b = n21_hw_binding();
@@ -208,11 +247,27 @@ static void bench_process(bench_cmd_t cmd, uint32_t issued)
     }
     ok = ok && now_ms() - issued <= 100u && ctrl_board_run_en_low();
     if (cmd == BENCH_QUALIFY) {
+#if CONFIG_TEMPER_BENCH_EDGE
+        if (ok) {
+            edge_result_t why;
+            ok = n21_edge_qualify(b, true, &why);
+            if (!ok) ESP_LOGW(TAG, "EDGE %s", edge_result_name(why));
+            ESP_LOGI(TAG, "EDGE read-back: slowest look %lu ns so far, %u allowed", (unsigned long)b->edge_look_ns, EDGE_LOOK_MAX_NS);
+        }
+#else
         ok = ok && n21_bench_qualify(b, true);
+#endif
         s_qualified = ok;
     } else {
         ok = ok && s_qualified && st == STATE_IDLE && thermal_blower_start_permitted() &&
              thermal_bench_cooling_proven() && test_fan_operation() && !check_safety_interlocks();
+#if CONFIG_TEMPER_BENCH_EDGE
+        if (cmd == BENCH_EDGE) {
+            edge_order_t o = s_edge; /* s_inflight: nobody writes it now */
+            if (ok) { edge_process(b, &o); return; }
+            ESP_LOGW(TAG, "EDGE %s", edge_result_name(EDGE_NO_IMAGE_STATE));
+        }
+#endif
         if (cmd == BENCH_RESET) ok = ok && n21_request_interlock_reset(b, true);
         else if (cmd == BENCH_200MS || cmd == BENCH_2S)
             ok = ok && n21_bench_start(b, cmd == BENCH_200MS ? 200u : 2000u, true);
@@ -224,6 +279,9 @@ static void bench_process(bench_cmd_t cmd, uint32_t issued)
 
 void bench_control_tick(void)
 {
+#if CONFIG_TEMPER_BENCH_EDGE
+    edge_words_tick();
+#endif
     portENTER_CRITICAL(&s_cmd_mux);
     bench_cmd_t cmd = s_cmd;
     uint32_t issued = s_cmd_at;
@@ -602,6 +660,26 @@ static void set_override(diag_ovr_t *o, const diag_cmd_t *c, const char *what)
 
 bool diag_console_line(const char *line, bool overflow)
 {
+#if CONFIG_TEMPER_BENCH_EDGE
+    if (strncmp(line, "edge", 4) == 0) {
+        edge_order_t o;
+        if (!edge_parse(line, overflow, &o)) {
+            ESP_LOGW(TAG, "%s", EDGE_WORDS_USAGE);
+        } else {
+            portENTER_CRITICAL(&s_cmd_mux);
+            const bool free_now = !s_inflight && s_cmd == BENCH_NONE;
+            if (free_now) s_edge = o;
+            portEXIT_CRITICAL(&s_cmd_mux);
+            if (free_now) submit_bench(BENCH_EDGE);
+            else ESP_LOGW(TAG, "bench busy, request dropped");
+        }
+        return true;
+    }
+    if (strncmp(line, "bench start", 11) == 0) {
+        ESP_LOGW(TAG, "bench-edge has no running bridge. %s", EDGE_WORDS_USAGE);
+        return true;
+    }
+#endif
 #if CONFIG_TEMPER_POWER_MODE_BENCH
     if (strncmp(line, "bench ", 6) == 0) {
         submit_bench(bench_parse(line, overflow));
