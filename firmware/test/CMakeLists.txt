@@ -752,6 +752,12 @@ add_executable(test_cook_notes test_cook_notes.c ../components/control/cook_note
 target_compile_options(test_cook_notes PRIVATE -UNDEBUG)
 target_link_libraries(test_cook_notes m)
 add_test(NAME cook_notes_tests COMMAND test_cook_notes)
+add_executable(test_cook_ask test_cook_ask.c ../components/platform/platform_logic.c)
+target_include_directories(test_cook_ask PRIVATE ../main ../components/platform/include ../components/sensors/include ../components/hal/include ../components/power/include)
+target_compile_options(test_cook_ask PRIVATE -UNDEBUG -O2 -Wall -Wextra -Werror)
+target_link_libraries(test_cook_ask m)
+add_dependencies(test_cook_ask gen_config gen_fault_list gen_transition_table)
+add_test(NAME cook_ask_tests COMMAND test_cook_ask)
 add_executable(test_pan_heat_watch test_pan_heat_watch.c ../components/control/pan_heat_watch.c)
 target_compile_options(test_pan_heat_watch PRIVATE -UNDEBUG)
 target_link_libraries(test_pan_heat_watch m)
@@ -1167,7 +1173,7 @@ foreach(g quiet stuck)
     add_test(NAME sprung_${g}_tests COMMAND test_sprung_quiet_only ${g})
 endforeach()
 
-# The same with the top setting that would ship (COOK_SPRUNG_TOP_C; the others are built with the aim, 250).
+# The same with the top setting that would ship (COOK_SPRUNG_TOP_C; the others are built with the aim, 250), and the question over 230 C.
 get_target_property(says_src test_sprung_quiet_only SOURCES)
 list(REMOVE_ITEM says_src test_sprung_quiet.c)
 get_target_property(says_inc test_sprung_quiet_only INCLUDE_DIRECTORIES)

@@ -85,6 +85,15 @@ static void tick(void) /* 10 ms */
     state_machine_update();
 }
 static void run_s(float s) { for (int n = (int)(s * 100.0f); n > 0; n--) tick(); }
+/* One click of the knob, one press of BACK: the answer to the question over 230 C (cook_ask.h). */
+static void click_knob(button_id_t b) { mock_sm_press_button(b); tick(); mock_sm_release_button(b); run_s(0.4f); }
+static void press_back(void) { mock_sm_press_button(BUTTON_BACK); run_s(0.2f); mock_sm_release_button(BUTTON_BACK); run_s(0.3f); }
+static void answer(void) { click_knob(BUTTON_TEMP_DOWN); press_back(); }
+static bool it_asks(void)
+{
+    const char *m = mock_sm_get_last_display_message();
+    return !strcmp(m, "ANYBODY THERE?") || !strcmp(m, "TURN KNOB, THEN BACK");
+}
 
 /* Power-up with this pan at t0; armed, in READY. The caller has filled in P after ring_pan_init(). */
 static void rig_power_up(void)

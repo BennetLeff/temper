@@ -55,6 +55,9 @@ extern float read_pan_temperature(void);
  * temperature is its latest conversion. */
 #include "pan_control.h"
 #include "../components/control/bench_cooker.h"
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+#include "../components/control/cook_ask.h"
+#endif
 #if CONFIG_TEMPER_BENCH_PREHEAT_BY_PROGRESS
 #include "../components/control/preheat_progress.h"
 #define COOK_BY_PROGRESS 1
@@ -482,6 +485,15 @@ static void fault_keep(void) {
 static chime_t s_chime;
 static arrival_t s_arrival;
 static alone_t s_alone;
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+static ask_t s_ask;
+static click_t s_click;
+static bool s_person;     /* the knob, then BACK (cook_ask.h), in this pass */
+static bool s_asking;     /* a question stands; */
+static bool s_menu_first; /* somebody was in the menu when it came, and goes on there first, for 30 s at most */
+static uint32_t s_asked_ms;
+#define ASK_MENU_MS 30000u
+#endif
 static lock_t s_lock;
 void state_handlers_notes_reset(void) {
     s_chime.on = false;
@@ -528,6 +540,27 @@ void state_handlers_notice(const char *msg) {
     s_notice_ms = get_time_ms();
 }
 
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+/* The panel asks for the knob, then BACK. */
+static bool wants_answer(void) { return s_asking && !s_menu_first && sm_get_context()->current_state == STATE_HEATING; }
+/* Every pass, before the menu gets them. True: this click of the knob is half the answer and sets nothing. */
+static bool look_for_a_person(bool turned) {
+    const click_event_t e = click_step(&s_click, get_time_ms(), button_is_pressed(BUTTON_BACK), turned, wants_answer());
+    s_person = e == CLICK_PERSON;
+    return e == CLICK_TAKEN;
+}
+/* NOW PRESS BACK stands before the menu; where the knob went on and set something, in turn with it. */
+static bool now_back(void) { return wants_answer() && s_click.first && !(cook_menu_showing(&sm_get_context()->menu) && get_time_ms() / 1000u % 2u != 0u); }
+#endif
+
+/* BACK for the menu. While the panel asks for it, it is the answer and changes nothing. */
+static bool cook_back(void) {
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+    if (wants_answer()) return false;
+#endif
+    return button_is_pressed(BUTTON_BACK);
+}
+
 /* BACK and the knob. True when a setting changed. */
 static bool cook_controls(void) {
     sm_context_t *c = sm_get_context();
@@ -539,9 +572,12 @@ static bool cook_controls(void) {
 #ifdef TEMPER_PAN_CONTROL_C1
     c->menu.wall = wall_limit_fitted() || (c->menu.prefs & COOK_PREF_WALL) != 0u;
 #endif
-    const bool up = button_is_pressed(BUTTON_TEMP_UP), down = button_is_pressed(BUTTON_TEMP_DOWN);
+    bool up = button_is_pressed(BUTTON_TEMP_UP), down = button_is_pressed(BUTTON_TEMP_DOWN);
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+    if (look_for_a_person(up || down)) up = down = false;
+#endif
     if (!cook_menu_step(&c->menu, &s, MIN_TEMP, c->keep_warm ? COOK_KEEP_WARM_C : COOK_MAX_TARGET_C, get_time_ms(),
-                        button_is_pressed(BUTTON_BACK), up, down)) {
+                        cook_back(), up, down)) {
         if (c->menu.prefs == prefs) return false;
         display_set_fahrenheit((c->menu.prefs & COOK_PREF_F) != 0u);
         display_update_temperature(c->target_temperature);
@@ -759,7 +795,11 @@ static void cook_screen(const char *base) {
         s_notice = false;
         s_screen[0] = '\0';
     }
-    if (cook_menu_showing(&c->menu)) {
+    if (cook_menu_showing(&c->menu)
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+        && !now_back()
+#endif
+    ) {
         const cook_settings_t s = cook_settings();
         if (cook_menu_asks(&c->menu, &s) && (uint32_t)(get_time_ms() - c->menu.touched_ms) >= COOK_ASKS_AFTER_MS) cook_waits_text(&s, t, sizeof t);
         else cook_menu_text(&c->menu, &s, t, sizeof t);
@@ -792,6 +832,10 @@ static void cook_begin(void) {
     pan_control_set_wall_w(cook_wall_w(c->menu.prefs));
 #endif
     alone_init(&s_alone, get_time_ms(), panel_touches());
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+    s_ask = (ask_t){0};
+    s_person = s_asking = s_menu_first = false;
+#endif
     s_cut[0] = '\0';
 }
 
@@ -843,6 +887,35 @@ static bool cook_left_alone(void) {
     show_message_then_transition("4 H WITHOUT TIMER", STATE_COOLDOWN);
     return true;
 }
+
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+/* Whether the question waits for the menu. */
+static void menu_first(void) {
+    if (!s_asking) s_asked_ms = get_time_ms();
+    s_menu_first = (s_menu_first || !s_asking) && cook_menu_showing(&sm_get_context()->menu) && (uint32_t)(get_time_ms() - s_asked_ms) < ASK_MENU_MS;
+}
+/* Very hot for long (cook_ask.h): beeps and asks; without an answer it ends the heat, and true. */
+static bool cook_nobody_there(float target_c) {
+    const ask_event_t e = ask_step(&s_ask, get_time_ms(), s_person, target_c);
+    s_asking = e != ASK_NO;
+    menu_first();
+    if (e == ASK_BEEP) buzzer_beep(BEEP_PAN_REMOVED_MS);
+    if (e != ASK_END) return false;
+    power_set_level(0);
+    watchdog_feed();
+    chime_start(&s_chime, get_time_ms(), panel_touches());
+    show_message_then_transition("NOBODY ANSWERED", STATE_COOLDOWN);
+    return true;
+}
+/* The question, in turn with what a program asks. NULL: no question, or not its turn. */
+static const char *ask_words(void) {
+    if (!wants_answer()) return NULL;
+    if (s_click.first) return "NOW PRESS BACK";
+    if (s_step_due && get_time_ms() / 6000u % 2u != 0u) return NULL; /* 6 s: a program says up to three things, 2 s each */
+    if (click_wet(&s_click)) return "BACK IS WET: WIPE IT";
+    return get_time_ms() / 2000u % 2u == 0u ? "TURN KNOB, THEN BACK" : "ANYBODY THERE?"; /* what to do, twice in those 6 s */
+}
+#endif
 
 /* True when the end of the timer ended the cook. */
 static bool cook_timer_ended(void) {
@@ -1312,6 +1385,12 @@ void state_heating_update(void) {
     } else {
         (void)cook_controls();
     }
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+    if (sm_get_context()->profile.active) {
+        const bool up = button_is_pressed(BUTTON_TEMP_UP), down = button_is_pressed(BUTTON_TEMP_DOWN);
+        (void)look_for_a_person(up || down);
+    }
+#endif
     float target;
     if (!cook_pan_target(current_temp, &target)) return;
 
@@ -1379,7 +1458,12 @@ void state_heating_update(void) {
 
     if (step_update()) return;
     if (cook_timer_ended() || cook_left_alone()) return;
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+    if (cook_nobody_there(target)) return;
+    cook_screen(ask_words());
+#else
     cook_screen(NULL);
+#endif
 
     cook_reading(current_temp);
 

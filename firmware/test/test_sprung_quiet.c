@@ -60,6 +60,7 @@ static quiet_t half_hour(float set)
     quiet_t q = {.cooks = 1};
     const uint32_t dips = pan_control_watch()->dips;
     for (int s = 0; s < 1800 && heating_state(); s++) {
+        if (it_asks()) answer();
         run_s(1.0f);
         const float d = P.t[0] - set;
         q.s++;

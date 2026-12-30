@@ -192,6 +192,8 @@ The 15 V adapter plugs in straight after the stop switch.
 | PUT THE KNOB ON, with the knob on | the magnet: it must be magnetised across its diameter. A compass needle swings round once as you turn it |
 | TARGET NOT REACHED | after 45 minutes, from START or from a hotter step's beginning, the pan had not come within 10 °C of its target as read; the sensor reads low through the glass. Switch off at the wall and on, then set a lower target. Pots of over 2 kg: use less water. A smaller pot that had been held warm for some minutes before: the empty-pan guard keeps its heat low, and less water makes it worse (`../OPEN.md`, R27). If the pan was much hotter than it said, do not go on: look for the cause. The log and `diag status` still call it THERMAL RUNAWAY |
 | THERMAL RUNAWAY | the pan got hotter with the power off, or current flowed that nobody asked for. Pull the plug; the power stage may be stuck on |
+| ANYBODY THERE? and TURN KNOB, THEN BACK, in turn, with beeps; then NOBODY ANSWERED | sprung sensor only, with a beep every 3 seconds: 30 minutes with a target over 230 °C since START or the last answer. **One click of the knob, then BACK within 8 seconds** (NOW PRESS BACK) is the answer; that click sets nothing, further ones do. Nothing else counts, and nothing before it asks: a cloth can turn the knob, and water can press a button. Without an answer the heat ends after 2 minutes, also when a timer is running |
+| BACK IS WET: WIPE IT | BACK closed by itself while it asked. Wipe it, wait up to 2 minutes, then the knob and BACK; STOP works as always |
 
 ## Coil test, before any board is connected
 
