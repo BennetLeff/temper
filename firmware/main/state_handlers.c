@@ -212,12 +212,25 @@ static bool pan_refused_exit(void) {
     return true;
 }
 
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+/* The supervisor stopped on a rise soon after lost contact: a pan put back over a lowered setting, or a stage that stays on. The readings cannot
+ * tell for certain, so the stop is the same, and the words are true of both and right for both. */
+static bool s_rose_after_loss;
+static const char *look_rose(uint32_t ms) { /* 2 s each */
+    static const char *const LOOK[] = {"TAKE THE PAN OFF", "OFF 10 S, THEN ON", "AGAIN? DO NOT USE IT"};
+    return LOOK[ms / 2000u % 3u];
+}
+#endif
+
 #ifdef TEMPER_PAN_CONTROL_C1
 /* PREHEAT / HEATING: leave the handler unless the loop is holding or ran. */
 static bool pan_control_exit(pan_control_status_t pc) {
     switch (pc) {
     case PAN_CONTROL_RUNAWAY: /* supervisor 2a / 2b: the power stage is not obeying */
         watchdog_feed();
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+        s_rose_after_loss = pan_control_rose_after_loss();
+#endif
         enter_hardware_latched_fault(FAULT_THERMAL_RUNAWAY);
         return true;
     case PAN_CONTROL_SENSOR_FAULT: /* already reported */
@@ -835,6 +848,7 @@ static void cook_begin(void) {
 #if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
     s_ask = (ask_t){0};
     s_person = s_asking = s_menu_first = false;
+    s_rose_after_loss = false;
 #endif
     s_cut[0] = '\0';
 }
@@ -1650,6 +1664,9 @@ static const char *look_24v(uint32_t ms) { /* all that it can be, 2 s each */
 static const char *fault_name(void) {
     const fault_code_t f = sm_get_context()->fault_code;
     if (s_cause != NULL) return s_cause;
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+    if (f == FAULT_THERMAL_RUNAWAY && s_rose_after_loss) return "READING WENT UP";
+#endif
     return f == FAULT_THERMAL_RUNAWAY && s_preheat_too_long ? "TARGET NOT REACHED" : state_machine_get_fault_string(f);
 }
 
@@ -1705,6 +1722,9 @@ void state_fault_update(void) {
     const char *why = sm_get_context()->fault_code == FAULT_SELF_TEST_FAILED ? power_arm_reason() : NULL;
     if (sm_get_context()->fault_code == FAULT_POWER_STAGE && s_cause != NULL) why = "OFF 10 S, THEN ON"; /* it was the mains, or relay K1 */
     if (s_cause_24v) why = look_24v(sm_get_context()->state_duration);
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+    if (sm_get_context()->fault_code == FAULT_THERMAL_RUNAWAY && s_rose_after_loss) why = look_rose(sm_get_context()->state_duration);
+#endif
     if (sm_get_context()->fault_code == FAULT_SELF_TEST_FAILED && (why == NULL || !strcmp(why, "SELF TEST"))) why = self_test_failure();
     display_show_message(with_hot_glass(why ? why : fault_name()));
 

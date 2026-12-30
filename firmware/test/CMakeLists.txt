@@ -1173,7 +1173,7 @@ foreach(g quiet stuck)
     add_test(NAME sprung_${g}_tests COMMAND test_sprung_quiet_only ${g})
 endforeach()
 
-# The same with the top setting that would ship (COOK_SPRUNG_TOP_C; the others are built with the aim, 250), and the question over 230 C.
+# The same with the top setting that would ship (COOK_SPRUNG_TOP_C; the others are built with the aim, 250), the question over 230 C, and words.
 get_target_property(says_src test_sprung_quiet_only SOURCES)
 list(REMOVE_ITEM says_src test_sprung_quiet.c)
 get_target_property(says_inc test_sprung_quiet_only INCLUDE_DIRECTORIES)

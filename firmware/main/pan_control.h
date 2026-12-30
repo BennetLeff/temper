@@ -224,6 +224,9 @@ void pan_control_hold_off(bool off);
 const pan_sensor_proof_t *pan_control_proof(void);
 const pan_heat_watch_t *pan_control_watch(void);
 const pan_bead_check_t *pan_control_bead(void);
+/** The supervisor latched on a rise (stage 2b) less than regood_s after lost contact: a pan put back, or a stage that is on. Both look alike when the
+ *  current reads 0, so this may choose words, never whether to stop. */
+bool pan_control_rose_after_loss(void);
 #endif
 
 #ifdef __cplusplus

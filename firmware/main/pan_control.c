@@ -479,6 +479,7 @@ static float ring_cap_w(float pan_c)
 
 const pan_sensor_proof_t *pan_control_proof(void) { return &s_proof; }
 const pan_heat_watch_t *pan_control_watch(void) { return &s_watch; }
+bool pan_control_rose_after_loss(void) { return s_sup.latched == PSUP_LATCH_RISING && s_sup.since_lost_s < s_sup.p.regood_s; }
 const pan_bead_check_t *pan_control_bead(void) { return &s_bead; }
 #endif
 

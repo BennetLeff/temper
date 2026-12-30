@@ -1,10 +1,11 @@
-/* The sprung sensor's range as it would ship (its top setting is COOK_SPRUNG_TOP_C, not the 250 the other tests are built with): what can be set, and the question
- * after 30 minutes over 230 C. */
+/* The sprung sensor's range as it would ship (its top setting is COOK_SPRUNG_TOP_C, not the 250 the other tests are built with): what can be set, the question after
+ * 30 minutes over 230 C, and the words after a stop that may be a pan put back or a stage that stays on. */
 #include "sprung_cooker_rig.h"
 #include "../components/control/bench_cooker.h"
 #include "../components/control/cook_ask.h"
 void setUp(void) { s_lies = false; }
 void tearDown(void) {}
+extern const char *mock_sm_get_fault_line(void);
 extern uint32_t mock_sm_get_buzzer_beeps(void);
 #define SAYS(w) TEST_ASSERT_EQUAL_STRING(w, mock_sm_get_last_display_message())
 #define STATE(s) TEST_ASSERT_EQUAL_INT(s, state_machine_get_state())
@@ -185,6 +186,84 @@ static void test_a_menu_that_never_closes(void)
     TEST_ASSERT_FALSE(heating_state());
 }
 
+/* Contact fades from 170 C on, the alarm, the setting down to 150 C, the pan put back. stuck: from there on the stage stays on. */
+static bool put_back(int kind, uint32_t seed, bool stuck, bool lies)
+{
+    hold(kind, seed, 170.0f);
+    run_s(200.0f);
+    if (!heating_state()) return false;
+    const float good = P.h_c;
+    for (int s = 0; s < 900 && strcmp(mock_sm_get_last_display_message(), "PAN MUST TOUCH SENSOR") != 0; s++) {
+        P.h_c = good * powf(5.0f / good, fminf((float)s / 600.0f, 1.0f));
+        run_s(1.0f);
+    }
+    run_s(10.0f);
+    state_machine_set_target_temp(150.0f);
+    run_s(50.0f);
+    if (!heating_state()) return false;
+    P.h_c = good;
+    s_lies = lies;
+    if (stuck) P.stuck_w = P.stage_w;
+    for (int s = 0; s < 1200 && heating_state(); s++) run_s(0.1f);
+    P.stuck_w = 0.0f; /* the fault takes the 24 V away */
+    return state_machine_get_fault() == FAULT_THERMAL_RUNAWAY;
+}
+static void neutral(void)
+{
+    static const char *const W[] = {"TAKE THE PAN OFF", "OFF 10 S, THEN ON", "AGAIN? DO NOT USE IT"};
+    TEST_ASSERT_EQUAL_STRING("READING WENT UP", mock_sm_get_fault_line());
+    int seen = 0;
+    for (int i = 0; i < 200; i++) {
+        run_s(0.1f);
+        const char *m = mock_sm_get_last_display_message();
+        TEST_ASSERT_TRUE(strlen(m) <= 21u && strstr(m, "RUNAWAY") == NULL);
+        for (int j = 0; j < 3; j++) if (strcmp(m, W[j]) == 0) seen |= 1 << j;
+    }
+    TEST_ASSERT_EQUAL_INT(7, seen);
+    /* the stop itself is as it was: latched, no power, BACK does not end it */
+    press(BUTTON_BACK);
+    run_s(2.0f);
+    STATE(STATE_FAULT);
+    TEST_ASSERT_EQUAL_INT(FAULT_THERMAL_RUNAWAY, state_machine_get_fault());
+    TEST_ASSERT_EQUAL_UINT32(0u, mock_sm_get_power_level());
+}
+static void test_the_words_fit_both(void)
+{
+    int falsely = 0, real = 0;
+    for (int k = 0; k < RP_KINDS; k++) for (uint32_t seed = 0; seed < 4; seed++) {
+        if (put_back(k, 20u + seed, false, false)) {
+            falsely++;
+            neutral();
+        }
+        if (put_back(k, 20u + seed, true, true)) {
+            TEST_ASSERT_EQUAL_INT(2, pan_control_supervisor_latch()); /* by the same rule: nothing here tells the two apart */
+            real++;
+            neutral();
+        }
+    }
+    printf("pan put back over a lowered setting: %d of 20 stopped; the stage stuck on as well, current reading as asked: %d of 20\n", falsely, real);
+    TEST_ASSERT_TRUE(falsely >= 3 && real >= 15);
+}
+/* Where the current shows it, or the contact was never lost, it says what it is. */
+static void test_a_plain_runaway_keeps_its_name(void)
+{
+    for (int k = 0; k < 2; k++) {
+        if (k == 0) TEST_ASSERT_TRUE(put_back(RP_CLAD, 40u, true, false));
+        else {
+            hold(RP_CLAD, 42u, 170.0f);
+            run_s(200.0f);
+            state_machine_set_target_temp(150.0f);
+            s_lies = true;
+            P.stuck_w = P.stage_w;
+            for (int s = 0; s < 1200 && heating_state(); s++) run_s(0.1f);
+            P.stuck_w = 0.0f;
+        }
+        STATE(STATE_FAULT);
+        TEST_ASSERT_EQUAL_INT(k == 0 ? 1 : 2, pan_control_supervisor_latch());
+        TEST_ASSERT_EQUAL_STRING("THERMAL RUNAWAY", mock_sm_get_fault_line());
+    }
+}
+
 int main(void)
 {
     UnityBegin("test_sprung_says.c");
@@ -193,5 +272,7 @@ int main(void)
     RUN_TEST(test_a_restless_back);
     RUN_TEST(test_the_knob_still_sets);
     RUN_TEST(test_a_menu_that_never_closes);
+    RUN_TEST(test_the_words_fit_both);
+    RUN_TEST(test_a_plain_runaway_keeps_its_name);
     return UnityEnd();
 }
