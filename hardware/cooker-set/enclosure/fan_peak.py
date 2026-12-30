@@ -26,33 +26,28 @@ def run(J, most, gentle, rest, tau=0.3, dt=0.002):
         top = max(top, REST + 2 * p / BUCK)
     return top, t
 
-def warm(late, dt=0.5):
+def warm(late, dt=1.0):
     """Hottest copper on the power board after a START on a hot board, C: with full air at once, and with the fans held at their idle speed for `late` seconds.
     Before it: full power until settled in a 40 C kitchen, then the coil off while the fans slow down as box_fans.c does, 33 s. Full current from the first moment.
     Only half the laminate's heat capacity counts, so the copper warms faster than it can."""
-    import json, numpy as np, scipy.sparse as sp, board
-    from scipy.sparse.linalg import splu
+    import json, numpy as np, board
     g = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cut/frame.json")))["AIR"]
-    C = 0.5 * 1.6e-3 * 1850 * 1100 * board.G ** 2
+    C = 0.5 * 1.6e-3 * 1850 * 1100 * board.G ** 2 / 4                              # of each of the four layers
     def air_at(speed, wall, coil):
-        q = air.right_fan(g, speed)[1]
-        rise = board.BOARD_W * (0.15 + 0.85 * (coil / 28) ** 2) / (air.RHO * air.CP * (q["lane"] + q["under"] + q["over"])) / 2
-        h = board.under_h(q); h[board.LANE] = air.lane(q["lane"])[1]
-        h += board.RAD + np.where(board.RELAY, 0, air.over(q["over"])[1] + board.RAD)
-        t = np.full(h.shape, 45 + rise); t[board.PAST] = 45 + 4 * rise
-        return splu((board.L + sp.diags(h[board.ON] * board.G ** 2 + C / dt)).tocsc()), (board.heat_map(wall, coil) + h * t * board.G ** 2)[board.ON].astype(float)
-    def go(x, seconds, lu, p):
+        h, t, near = board.faces(45, air.right_fan(g, speed)[1], coil)
+        p = board.heat_map(wall, coil, room=near, share=1.0); p["case"] = CASE         # the heatsink, 0.7 kg, stays as warm as it was: the safe side
+        board.LU.clear(); return board.system(h, t, p, hold=C / dt)      # the solver is set up again for each air
+    def go(x, seconds, dia, p):
         top = x.max()
         for _ in range(int(round(seconds / dt))):
-            x = lu.solve(p + C / dt * x); top = max(top, x.max())
+            x = board.cgsolve(dia, p + C / dt * x, x); top = max(top, x.max())
         return x, top
-    settled = board.temps(45, air.right_fan(g, 1.0)[1])[board.ON]
+    h, t, near = board.faces(45, air.right_fan(g, 1.0)[1]); p = board.heat_map(15, 28, room=near); CASE = p["case"]; settled = board.cgsolve(*board.system(h, t, p))
     x = settled
     for k in range(11):
         x, _ = go(x, 3, *air_at(max(LOW, 1 - 0.06 * (k + 1)), 0, 0))
-    full, slow = air_at(1.0, 15, 28), air_at(LOW, 15, 28)
+    y, b1 = go(x, late, *air_at(LOW, 15, 28)); full = air_at(1.0, 15, 28)
     _, a = go(x, 300, *full)
-    y, b1 = go(x, late, *slow)
     _, b2 = go(y, 300, *full)
     return settled.max(), x.max(), y.max(), a, max(b1, b2)
 

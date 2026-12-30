@@ -18,15 +18,15 @@ def solve(inlet, q, wall, coil, mohm):
     k, d = (q["under"] + q["lane"]) / 0.0101, (x[0, 1] - x[0, 0]) * 1e-3
     fx, fy, inn = vx * k * air.GAP * d * RC, vy * k * air.GAP * d * RC, src * k * RC
     warm = B.BOARD_W * (0.15 + 0.85 * (coil / 28) ** 2) / (RC * (q["lane"] + q["under"] + q["over"])) / 2
-    hu = B.under_h(q); hu[B.LANE] = air.lane(q["lane"])[1]
-    ho = B.RAD + np.where(B.RELAY, 0, air.over(q["over"])[1] + B.RAD)
+    hu = B.under_h(q); hu[B.LANE] = air.lane(q["lane"])[1]        # h for the gap's air; radiation goes to the base
+    ho = np.where(B.RELAY, 0, air.over(q["over"])[1] + B.RAD); far = np.full(ho.shape, inlet + 2 * warm)
     ids = -np.ones(on.shape, int); ids[on] = np.arange(on.sum()); n = on.sum()
     cell = lambda a, a0, b, top: np.clip(((a - a0) / b).round().astype(int), 0, top)
     bi, bj = cell(x[0], B.X[0, 0], 1e3 * B.G, B.NX - 1), cell(y[:, 0], B.Y[0, 0], 1e3 * B.G, B.NY - 1)
     ai, aj = cell(B.X[0], x[0, 0], 1e3 * d, on.shape[1] - 1), cell(B.Y[:, 0], y[0, 0], 1e3 * d, on.shape[0] - 1)
     under = np.full(B.X.shape, inlet + warm); under[B.PAST] = inlet + 4 * warm
     for _ in range(4):
-        t = B.solve(hu + ho, (hu * under + ho * (inlet + 2 * warm)) / (hu + ho), B.heat_map(wall, coil, mohm))
+        t = B.solve((hu + B.RAD, ho), ((hu * under + B.RAD * far) / (hu + B.RAD), far), B.heat_map(wall, coil, mohm, room=inlet + warm))
         tb = np.where(np.isnan(t), inlet + 2 * warm, t)[np.ix_(bj, bi)]; w = hu[np.ix_(bj, bi)] * d * d
         I, J, V, dia = [], [], [], inn + w
         for a, b, f, m in ((ids[:, :-1], ids[:, 1:], fx, on[:, :-1] & on[:, 1:]), (ids[:-1], ids[1:], fy, on[:-1] & on[1:])):
@@ -60,7 +60,7 @@ if __name__ == "__main__":
     h = 0.683 * (c["v"] * r / nu) ** 0.466 * 0.7 ** (1 / 3) * k_ / r
     print(f"The air passes it at {c['v']:.1f} m/s. In its double sleeve, {1e3 * r:.0f} across, it follows in about {1100 * 2000 * r / 4 / h:.0f} s (63 %; plastic taken as 1100 kg/m3 and 2000 J/kgK)")
     cap = lambda t: min(1.0, max(0.0, (NONE - t) / (NONE - FULL)))
-    print(f"\nLimits: warning {WARN:.0f}, less power from {FULL:.0f}, none at {NONE:.0f}, stop {STOP:.0f} C. taken: what board.py and air_bead.py take. Copper: hottest, this sum and board.py's, which is on the safe side; K18: under the relay's thermostat, which opens at 95 to 105")
+    print(f"\nLimits: warning {WARN:.0f}, less power from {FULL:.0f}, none at {NONE:.0f}, stop {STOP:.0f} C. taken: what board.py and air_bead.py take. Copper: hottest, this sum and board.py's; K18: under the relay's thermostat, which opens at 95 to 105")
     print("kitchen openings |  K1's contact 5 mohm: bead taken  copper  K18 | 10 mohm: bead  copper  K18 | 10 mohm with the program's limit: power, bead, copper")
     for room in (35.0, 40.0):
         for o in (1.0, 0.5, 0.35, 0.25, 0.18, 0.13, 0.09, 0.06, 0.04):

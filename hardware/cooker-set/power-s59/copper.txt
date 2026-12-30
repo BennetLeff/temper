@@ -1,24 +1,25 @@
-16.5 A from the wall, 29.4 A in the coil, 50 C air, 29 W/m2K on each face
-  ac_l_in    16.5 A    0.31 mohm   0.08 W
-  ac_n_in    16.5 A    2.26 mohm   0.62 W
-  l_filt     16.5 A    9.97 mohm   2.71 W
-  n_filt     16.5 A    7.24 mohm   1.97 W
-  hv_ret     16.5 A    2.74 mohm   0.75 W
-  hv_ret     28.5 A    5.43 mohm   5.30 W
-  leg_ret    32.9 A    0.45 mohm   0.58 W
-  sw_a       29.4 A    5.10 mohm   5.29 W
-  bus_p      16.5 A    1.87 mohm   0.51 W
-  bus_p      28.5 A    5.69 mohm   5.55 W
-  l_sw       16.5 A    0.11 mohm   0.03 W
-  l_f        16.5 A    1.18 mohm   0.32 W
-  coil_feed  29.4 A    0.58 mohm   0.60 W
-  coil_out   29.4 A    0.72 mohm   0.75 W
-  coil_ret   29.4 A    0.70 mohm   0.72 W
-  sw_b       29.4 A    7.98 mohm   8.27 W
-  heat 40.2 W, relay, its resistor, fuse and R153 included
-  hot spot 1: 108.7 C at (74, 8) sw_a
-  hot spot 2: 103.8 C at (48, 19) bus_p hv_ret sw_b
-  hot spot 3: 101.9 C at (78, 27) bus_p hv_ret sw_b
-  hot spot 4: 100.6 C at (93, 12) bus_p hv_ret l_filt sw_a
-  hot spot 5:  97.7 C at (103, 30) bus_p hv_ret sw_a sw_b
-FAIL copper alone, limit 105 C. This even air is a guess for the whole board; ../enclosure/board.py has the box's own air at each place, and layout.py judges that
+Copper of s59 at 20 C: 16.5 A from the wall, 29.4 A in the coil, 43.2 kHz, 59.1 degrees behind. mohm: that path alone, direct current. W: with its share of the time, 1.2 on the coil's paths, and the bus by its harmonics
+  live, inlet to F1                    16.5 A  100 % of the time   0.24 mohm  0.07 W
+  neutral, inlet to L1                 16.5 A  100 % of the time   1.75 mohm  0.48 W
+  live, F1 to K1                       16.5 A  100 % of the time   0.08 mohm  0.02 W
+  live, K1 to L1                       16.5 A  100 % of the time   0.91 mohm  0.25 W
+  live, L1 to BR1                      16.5 A  100 % of the time   7.66 mohm  2.09 W
+  neutral, L1 to BR1                   16.5 A  100 % of the time   5.52 mohm  1.50 W
+  Q3 to R5                             29.4 A   50 % of the time   1.21 mohm  0.63 W
+  Q2 to T1                             29.4 A   50 % of the time   3.40 mohm  1.76 W
+  Q3 to T1                             29.4 A   50 % of the time   5.28 mohm  2.74 W
+  Q6 to R5                             29.4 A   50 % of the time   0.10 mohm  0.05 W
+  Q5 to C211 to C217                   29.4 A   50 % of the time   6.51 mohm  3.38 W
+  Q6 to C211 to C217                   29.4 A   50 % of the time   6.15 mohm  3.19 W
+  T1 to C201 to C207                   29.4 A  100 % of the time   0.45 mohm  0.47 W
+  C201 to C207 to the coil             29.4 A  100 % of the time   0.46 mohm  0.48 W
+  coil to C211 to C217                 29.4 A  100 % of the time   0.30 mohm  0.31 W
+  bus to Q2, C5 and C6 alone           35.7 A   50 % of the time   3.98 mohm  2.51 W
+  bus to Q2, rectifier                 16.5 A   50 % of the time   1.04 mohm  0.14 W
+  bus to Q5, C5 and C6 alone           35.7 A   50 % of the time   6.63 mohm  3.65 W
+  bus to Q5, rectifier                 16.5 A   50 % of the time   3.73 mohm  0.51 W
+  R5 to the bus, C5 and C6 alone       35.7 A  100 % of the time   4.18 mohm  4.93 W
+  R5 to the bus, rectifier             16.5 A  100 % of the time   2.14 mohm  0.58 W
+  bus: C5 and C6 bring 35.7 A, C38 and C39 9.8, C40 and C41 10.9, the added loss of high frequency counted as current; the watts beside 'C5 and C6 alone' are for all three together
+  heat 29.7 W, about a third more once warm. By layer, top to bottom: 6.9, 5.8, 7.0, 10.1
+Temperatures: ../enclosure/board.txt

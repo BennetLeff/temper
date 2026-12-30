@@ -35,12 +35,12 @@ _Static_assert(CONFIG_TEMPER_BENCH_FAN_PCT >= 75 && CONFIG_TEMPER_BENCH_FAN_PCT 
 #define BOX_FAN_SPIN_PER_S   0.08f     /* a fan is judged against a speed that climbs this fast, 35 % to full in 8 s. A guess: measure the fan (OPEN.md H4) */
 #define BOX_FAN_CLIMB        0.07f     /* every climb, from rest and at START: speed x its rise per second. From 0.35 to full in 6.3 s. This keeps the power the fans
                                         * need to speed up the same at every speed; the 15 V adapter gives 60 W (enclosure/fan_peak.txt) */
-#define BOX_FAN_STOPPED      0.8f      /* below this share of the ordered speed: no good reading. With both fans at 0.8 of the ordered speed in a 40 C kitchen the board stays under 105 C up to 26.6 A in the coil, not at 28: 108 (enclosure/board.txt).
-                                        * So under 0.9 the coil is held at 26.5 A, BOX_FAN_SLOW_COIL_A */
+#define BOX_FAN_STOPPED      0.8f      /* below this share of the ordered speed: no good reading. With both fans at 0.8 of the ordered speed in a 40 C kitchen the board as drawn stays under 105 C
+                                        * up to 21.8 A in the coil only (heat-1800/cures.txt). So under 0.9 the coil is held at BOX_FAN_SLOW_COIL_A */
 #define BOX_FAN_LOST_MS      5500      /* no good reading for this long, for any reason: that fan counts as stopped */
 #define BOX_FAN_START_MS     2500      /* and heating starts only on one this recent */
 #define BOX_FAN_SLOW         0.9f      /* below this share of the speed it can have reached a fan is slow; under 0.8 it counts as stopped */
-#define BOX_FAN_SLOW_COIL_A  26.5f     /* and the coil gets this at most: 102 to 104 C on the board with both at 0.8 in a 40 C kitchen (enclosure/board.txt; OPEN.md H35) */
+#define BOX_FAN_SLOW_COIL_A  26.5f     /* and the coil gets this at most. TOO MUCH for the board as drawn, 124 C with both at 0.8 in a 40 C kitchen; enough once its straps and air guide are in (OPEN.md H35, H37) */
 #define BOX_FAN_SLOW_MS      3000      /* slow: no reading of 0.9 for so long, for any reason. One lost reading is not enough; the copper takes minutes */
 #define BOX_FAN_AGAIN_MS     1500      /* while it is held: every reading must be good, one a second, */
 #define BOX_FAN_WELL_MS      10000     /* for so long */

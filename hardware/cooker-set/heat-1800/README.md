@@ -1,15 +1,46 @@
-# Can the power board take 1800 W? Open again: the sums below have the bus current wrong
+# Can the power board take 1800 W? Not as it is drawn
 
-**2026-12-29. Do not use the margins below, nor `lane.txt` and `result.txt`.** This older model gives the bridge the whole coil current, not 0.71 of it as `board.py` did. But it lets 16.4 of the 29.4 A come from the films C38 to C41, right beside the transistors. In truth nearly all of the alternating part comes from C5 and C6, across the whole board, and it is larger. `run_bus.py` sends it that way (`bus.txt`), at 16.5 and 29.4 A, h 15 all over, 53 in the lane, 41 °C air:
+**2026-12-29. By our own sums s59's copper reaches 118 °C at 15 A from the wall and 28 A in the coil; its limit is 105.** The sum is `../enclosure/board.py`; `../OPEN.md` H37 is the open point. Nothing is measured.
 
-| Bus current from C5 and C6 | Hottest copper, stage 55 board | To the laminate's 130 °C |
+| s59 as drawn, hottest copper | °C |
+|---|---|
+| 15 and 28 A, 35 °C kitchen | 118 |
+| 16.5 and 29.4 A | 127 |
+| 28 A, 40 °C kitchen, fans at 90 % / 80 % | 128 / 132 |
+| K1's contact at 10 mΩ: round K1 / hottest | 105 / 118 |
+| half the calculated air at K1: round K1 / hottest | 109 / 118 |
+
+**Grid:** at 0.25 mm instead of 0.5 the hottest place comes out 2 °C lower. **Not sure:** the 1.2 for high frequency in the coil's paths (at 1.0 it is 5 °C cooler), the laminate's 0.3 W/mK (0.4: 1.5 °C cooler), the transistors' leads (they take heat out; without them 11 °C hotter), the worst accepted pan (3 °C hotter).
+
+## Why the older board's model said 143 and ours 111
+
+At 16.5 and 29.4 A, near shunt R5. The older model (stage 55 board, `bus.txt`) was mostly right; ours was too kind. Each line changes one thing:
+
+| Step | °C at R5 | change |
 |---|---|---|
-| as it was | 124 °C | 6.0 to spare |
-| 0.83 of the coil's: no ringing | 134 °C | 3.7 over |
-| **0.97: with the ringing, as `board.py` takes it** | 143 °C, at shunt R5 | **13.0 over** |
+| older board, our solver, current into R5 at a point | 149 | (that study itself: 143 to 145) |
+| current spread over R5's pads | 140 | -9 |
+| s59's copper in place of the older board's | 140 | 0 |
+| no heat out through the transistors' leads | 144 | +4 |
+| **all four layers as one sheet** (our error) | 130 | **-14** |
+| **each transistor half the current all the time, not all of it half the time** (our error), with our 1.2 for high frequency and copper at 105 °C | 122 | **-8** |
+| the box's own air by `air.py` | 121 | 0 |
+| 5 W/m²K of radiation from each face (counted by us only, kept) | 110 | -11 |
 
-- **s59 is not that board.** Its own sum, `../enclosure/board.txt`, has 0.97 and says 95 °C at 15 and 28 A, but leaves out the parts' heat. With it, a first estimate says 104, at R5 (`s59_parts.py`, `s59_parts.txt`). The two models differ by 30 °C there at the same current (143 against 111); not explained.
-- **What still rests on the old figures:** `SOLVED` in `../enclosure/air.py`, and through it the "older board" lines and checks of `layout.py`, `corners.py` and `case_air.py`. They pass, and should not be believed. The box's air was sized with them. See `../OPEN.md`, H37.
+Copper weight is the same in both. Both errors are out since 2026-12-29: `../power-s59/copper.py` solves each path by its share of the time, `../enclosure/board.py` the four layers with the laminate between them.
+
+## Cures
+
+`cures.py` tries them, `cures.txt` has all cases. **No cure is drawn or decided.**
+
+- **Recommended: three straps and an air guide.** 8 x 1 mm copper in an insulating sleeve, soldered by hand: `sw_b` from Q5 and Q6 to C211 to C217, `sw_a` from Q2 and Q3 to T1, and Q3's source pin to Q6's. A guide over the strip above the transistors sends the 13 CFM of the board's top through it. 91 °C in normal use, 103 at most. Straps that take only half the current instead of three quarters change nothing at that. **Price:** about 0.7 m of copper strip and sleeving and an hour's soldering for each cooker, one printed part, and two plated holes near (145, 72) in `sw_a`, where only the top layer has copper. T1 itself has none. The strap in the lane takes about 2 of its 10 mm; its own heat, about 0.5 W for each, goes into the air.
+- **Without any change of the board:** the same without `sw_a`, whose far end, T1, has no hole. 94 and 104, but 96 and 106 if the straps take only half.
+- **They do not touch the bridge's loop:** `sw_a` and `sw_b` are outside it, and the joint from Q3 to Q6 lies parallel to copper in it, so the loop gets smaller. R5's two sense pads stay as they are.
+- **Not worth it:** R5 of half the value, 2.5 °C, and the trip's signal halves. C5 and C6 right beside the films, 3 °C at the most.
+- **Not to be had:** 3 or 4 oz outer copper. [JLCPCB](https://jlcpcb.com/capabilities/pcb-capabilities) makes multilayer boards with 1 or 2 oz outside only (read 2026-12-29); by our sums 4 oz alone would not have been enough either.
+- **No bar on the bus itself:** `bus_p` and `hv_ret` run in the inner layers. No solder reaches them.
+
+**The older sums, `lane.txt`, `result.txt` and below, have the bus current wrong. Do not use their margins.** `run_bus.py` sends it the right way (`bus.txt`): 143 °C at R5 against 124.
 
 ## The sums as they were
 

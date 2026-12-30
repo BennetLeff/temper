@@ -254,32 +254,3 @@ def board_h(q):
     """h all over (mean of both faces), under the lane, and on the board's top."""
     top = over(q["over"])[1]
     return (under(q["under"])[1] + top) / 2, lane(q["lane"])[1], top
-
-
-# Bus current wrong in all of these, 10 to 19 C too kind at (41, 15, 53, 8): ../heat-1800/README.md, OPEN.md H37.
-# Solved with the older board's own heat model, ../heat-1800/lane.txt: air C, h of the rest (both faces), h under the lane, h on top of the lane, C to spare at the tightest spot
-SOLVED = [(41, 16, 55, 8, 8.0), (41, 15, 53, 8, 6.0), (41, 14, 51, 8, 3.9), (41, 13, 46, 8, -0.2), (41, 14, 48, 7, 1.6),
-          (41, 13, 46, 7, -0.9), (41, 12, 44, 7, -3.7), (41, 11, 40, 7, -8.2), (45, 14, 50, 5, -2.7), (45, 14, 42, 5, -7.4),
-          (45, 14, 35, 5, -12.2), (45, 12, 50, 5, -5.6), (45, 12, 42, 5, -10.6), (40, 12, 42, 5, -5.8), (45, 12, 35, 5, -15.8),
-          (45, 10, 50, 5, -9.1), (45, 10, 42, 5, -14.5), (45, 10, 35, 5, -20.1), (45, 10, 28, 5, -26.7), (45, 8, 42, 5, -19.5),
-          (45, 8, 35, 5, -25.8), (45, 8, 28, 5, -33.1)]
-
-
-FIT = []
-
-
-def spare(air, rest, lane_h, top):
-    """C to spare at the board: a least-squares fit through all solved cases in 1/h, taken worse by its largest error; 1 C lost per C of hotter air. h past the strongest solved
-    case counts as that case; past the weakest: None. (Until 2026-12-27 it was the nearest weaker case, in steps of 2 C and more.)"""
-    row = lambda r, l, o: [1, 1 / r, 1 / l, 1 / o]
-    of = lambda c, q: sum(u * v for u, v in zip(c, q))
-    if not FIT:                                        # normal equations by hand: KiCad's Python has no numpy
-        a, b = [row(*q[1:4]) for q in SOLVED], [q[4] + q[0] - 41 for q in SOLVED]
-        m = [[sum(r[i] * r[j] for r in a) for j in range(4)] + [sum(r[i] * y for r, y in zip(a, b))] for i in range(4)]
-        for i in range(4):
-            m[i] = [v / m[i][i] for v in m[i]]
-            m = [r if k == i else [u - r[i] * v for u, v in zip(r, m[i])] for k, r in enumerate(m)]
-        c = [r[4] for r in m]; FIT.extend((c, max(abs(of(c, q) - y) for q, y in zip(a, b))))
-    if rest < 8 or lane_h < 28 or top < 5:
-        return None
-    return of(FIT[0], row(min(rest, 16), min(lane_h, 55), min(top, 8))) - FIT[1] - (air - 41)

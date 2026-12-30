@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Cooling with several things wrong at once. Uses air.py (coil, board) and sink.py (heatsink), as layout.py part 7 does.
 The fans run as the firmware runs them at full power: all out. (WARM matters only if air.SPEED is lowered again.)
-Two looks at the board: `board` is C to spare in the older stage 55 model with every part's heat; `copper` the hottest copper of s59 itself, without the transistors' leads.
+`copper` is the hottest copper of s59, parts and leads counted; `K1` the hottest round relay K1 and F1. Until 2026-12-29 a third look, the older stage 55 board, stood here: its sums had the bus current wrong.
 The ranges are guesses, wide on purpose; the shares are of these draws, not chances for a real cooker. Nothing here is measured.
-Run: ~/.local/share/temper/cadenv/bin/python -B corners.py > corners.txt   (needs scipy; about 30 s, six processes, or as many as PROCS says)"""
+Run: ~/.local/share/temper/cadenv/bin/python -B corners.py > corners.txt   (needs scipy; about 10 min, six processes, or as many as PROCS says)"""
 import json, math, os, re, sys
 import numpy as np
 import air, board as s59, sink
@@ -16,7 +16,7 @@ RANGE = {"room": ("kitchen, C", 20, 35, 40), "back": ("warm air coming round aga
          "miss": ("share of the jets' air that misses the turns", 0.05, 0.2, 0.5),
          "strip": ("air at relay K1 against the solved flow", 1.0, 1.0, 0.5)}
 TAKEN = {k: v[2] for k, v in RANGE.items()}
-LIMIT = {"coil": 130.0, "board": 0.0, "copper": 105.0, "transistors": 125.0}
+LIMIT = {"coil": 130.0, "copper": 105.0, "K1": 105.0, "transistors": 125.0}
 BOARD_W = 45.0                                          # as layout.py
 WARM = (100.0, 69.6)                                    # coil, and hottest face (the sensor reads 4.6 less): firmware box_fans.h is at full speed there. One signal drives both fans.
 # The coil's is 15 below its stop at 115, the highest that bringup.py sets, and only after a measured step; at the first stop of 105 the fans are full from 90
@@ -46,26 +46,17 @@ coil = lambda v: right(v, speed(v))[1]
 transistors = lambda v: 122 + 1.2 * (face(v, speed(v)) - 80) + 42 * (v["heat"] - 1)      # layout.py: 122 C at an 80 C face
 
 
-def board(v):
-    """C to spare at the board's tightest spot; -99 where no solved case is weak enough to say."""
-    q, _ = right(v, speed(v))
-    b = q["lane"] + q["under"] + q["over"]
-    warm = v["room"] + v["back"] + BOARD_W * v["heat"] / (air.RHO * air.CP * b) / 2
-    m = air.spare(warm, *air.board_h(q))
-    return -99.0 if m is None else m - (v["heat"] - 1) * (130 - warm - m)
-
-
 def copper(v):
-    """Hottest copper of s59, C (board.py). With the choke and K1's contact as drawn."""
-    s = speed(v)
-    return s59.peak(v["room"] + v["back"], right(v, s)[0], heat=v["heat"], mohm=v["k1"], strip=v["strip"])
+    """Hottest copper of s59, C, and the hottest round K1 (board.py)."""
+    s = speed(v); t = s59.temps(v["room"] + v["back"], right(v, s)[0], heat=v["heat"], mohm=v["k1"], strip=v["strip"], share=s * v["fan"] / air.SHARE)
+    return float(np.nanmax(t)), s59.corner(t)
 
 
 SINK = {}
 
 
-JOBS = {"coil": coil, "board": board, "copper": copper, "transistors": transistors}
-ok = lambda n, x: x >= LIMIT[n] if n == "board" else x <= LIMIT[n]
+JOBS = {"coil": coil, "copper": copper, "transistors": transistors}
+ok = lambda n, x: x <= LIMIT[n]
 cool = {**TAKEN, "room": 25}
 ROWS = [("as designed", TAKEN)] + [(f"only {n}: {bad} for {taken}", {**TAKEN, k: bad}) for k, (n, good, taken, bad) in RANGE.items() if bad != taken] + [
     ("kitchen at 25, the rest as designed", cool),
@@ -85,14 +76,15 @@ if __name__ == "__main__":
     with multiprocessing.Pool(int(os.environ.get("PROCS", 6))) as p:
         flat = p.map(one, [(n, v) for n in JOBS for v in todo], chunksize=10)
     all_ = {n: flat[i * len(todo):(i + 1) * len(todo)] for i, n in enumerate(JOBS)}
-    print("28 A in the coil without end. ! is past the limit. Board: C to spare at its tightest spot\n")
-    print(f"  {'':62s} | coil 130 | board 0 | copper 105 | transistors 125")
+    all_["copper"], all_["K1"] = map(list, zip(*all_["copper"]))
+    print("28 A in the coil without end. ! is past the limit. The copper is past it as designed: OPEN.md H37\n")
+    print(f"  {'':62s} | coil 130 | copper 105 | K1 105  | transistors 125")
     for r, (name, _) in enumerate(ROWS):
-        print(f"  {name:62s} | " + " | ".join(f"{all_[n][r]:6.0f} C{' ' if ok(n, all_[n][r]) else '!'}" if n != "board" else f"{all_[n][r]:6.1f}{' ' if ok(n, all_[n][r]) else '!'} " for n in JOBS))
-    got = {n: np.array(all_[n][len(ROWS):]) for n in JOBS}
+        print(f"  {name:62s} | " + " | ".join(f"{all_[n][r]:6.0f} C{' ' if ok(n, all_[n][r]) else '!'}" for n in LIMIT))
+    got = {n: np.array(all_[n][len(ROWS):]) for n in LIMIT}
     good = {n: np.array([ok(n, x) for x in g]) for n, g in got.items()}
     print("\n400 draws between good and bad, most often near the design's value:")
-    for n in JOBS:
-        g = np.sort(got[n]) if n != "board" else np.sort(got[n])[::-1]
+    for n in LIMIT:
+        g = np.sort(got[n])
         print(f"  {n:12s} within its limit in {100 * good[n].mean():3.0f} %; middle {np.median(g):.4g}, worst twentieth {g[380]:.4g}")
     print(f"  all four     {100 * np.mean(np.logical_and.reduce(list(good.values()))):3.0f} %")

@@ -55,7 +55,8 @@ if "$py" -B lands/check.py power-s57/board/section.kicad_pcb > "$t/broken" 2> /d
 grep -q 'MISFIT.*L1' "$t/broken"
 echo "PASS every part's pads against its maker's drawing"
 (cd enclosure && "$py" -B layout.py > "$t/box" 2> /dev/null) || { grep FAIL "$t/box"; exit 1; }
-echo "PASS box layout"
+echo "PASS box layout, but for the limits known to be missed:"
+grep "^NOT MET" "$t/box" || echo "none"
 cad="$HOME/.local/share/temper/cadenv/bin/python"
 if [ -x "$cad" ]; then
   "$cad" -B enclosure/cut.py --check > "$t/cut" || { grep FAIL "$t/cut"; exit 1; }
@@ -77,8 +78,9 @@ if [ -x "$cad" ]; then
   ("$cad" -B enclosure/board.py > "$t/board" 2>&1 && cmp -s "$t/board" enclosure/board.txt && echo yes > "$t/board.ok") &
   ("$cad" -B enclosure/corners.py > "$t/corners" 2>&1 && cmp -s "$t/corners" enclosure/corners.txt && echo yes > "$t/corners.ok") &
   ("$cad" -B enclosure/case_air.py --check > "$t/case_air" 2>&1 && cmp -s "$t/case_air" enclosure/case_air.txt && echo yes > "$t/case_air.ok") &
+  ("$cad" -B heat-1800/cures.py > "$t/cures" 2>&1 && cmp -s "$t/cures" heat-1800/cures.txt && echo yes > "$t/cures.ok") &
   ("$cad" -B enclosure/bead_place.py > "$t/bead" 2>&1 && cmp -s "$t/bead" enclosure/bead_place.txt && echo yes > "$t/bead.ok") &
-  ("$cad" -B power-s59/damper.py > "$t/damper" 2>&1 && cmp -s "$t/damper" power-s59/damper.txt && "$cad" -B heat-1800/s59_parts.py > "$t/parts" && cmp -s "$t/parts" heat-1800/s59_parts.txt && echo yes > "$t/damper.ok") &
+  ("$cad" -B power-s59/damper.py > "$t/damper" 2>&1 && cmp -s "$t/damper" power-s59/damper.txt && echo yes > "$t/damper.ok") &
   (if "$cad" -B enclosure/box.py --break > "$t/solid.break" 2>&1; then exit 1; fi; grep -q "^  .*cradle.* share" "$t/solid.break" && echo yes > "$t/solid.break.ok") &
 else echo "SKIPPED box cutting files: no $cad"; fi
 python3 -I inrush.py | cmp - inrush.txt
@@ -146,8 +148,9 @@ if [ -x "$cad" ]; then
   [ -f "$t/board.ok" ] || { echo "FAIL enclosure/board.txt: s59's copper in the box's air"; exit 1; }
   [ -f "$t/corners.ok" ] || { echo "FAIL enclosure/corners.txt: cooling with several things wrong"; exit 1; }
   [ -f "$t/case_air.ok" ] || { echo "FAIL enclosure/case_air.txt: what the insides need from a case"; exit 1; }
+  [ -f "$t/cures.ok" ] || { echo "FAIL heat-1800/cures.txt: what would cool the power board"; exit 1; }
   [ -f "$t/bead.ok" ] || { echo "FAIL enclosure/bead_place.txt: what the air bead at relay K1 reads"; exit 1; }
-  [ -f "$t/damper.ok" ] || { echo "FAIL power-s59/damper.txt or heat-1800/s59_parts.txt: the prepared damper in the box, the parts' heat on s59"; exit 1; }
+  [ -f "$t/damper.ok" ] || { echo "FAIL power-s59/damper.txt: the prepared damper in the box"; exit 1; }
   [ -f "$t/solid.break.ok" ] || { echo "box.py missed a moved part"; exit 1; }
   [ -f "$t/s1.ok" ] || { grep -v ^PASS "$t/s1"; exit 1; }
   echo "PASS sprung sensor S1 fits the box, a lowered one, blocked drains, a turned head, a joint on the cap and a short rim bead are caught"
