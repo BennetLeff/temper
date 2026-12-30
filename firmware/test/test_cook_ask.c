@@ -62,13 +62,13 @@ static void test_clicks(void)
     begin_click(0u);
     knob();
     assert(level(false, 400u) + level(true, 200u) == 0 && level(false, 300u) == 1 && level(true, 200u) + level(false, 300u) == 0);
-    /* BACK needs its rest before the knob; the click is taken all the same, and the next one does */
+    /* BACK needs its rest before the knob; until then the knob sets, and the click after it does */
     begin_click(0u);
     assert(level(true, 200u) + level(false, 1000u) == 0);
     knob();
-    assert(taken == 1 && !c.first && level(false, 1100u) == 0);
+    assert(taken == 0 && !c.first && level(false, 1100u) == 0);
     knob();
-    assert(taken == 2 && c.first && level(false, 400u) + level(true, 200u) + level(false, 300u) == 1);
+    assert(taken == 1 && c.first && level(false, 400u) + level(true, 200u) + level(false, 300u) == 1);
     /* a hand that turns on: the first click is taken, the others set, and BACK still answers */
     begin_click(0u);
     for (int i = 0; i < 6; i++) { knob(); assert(level(false, i % 2 ? 200u : 1500u) == 0); }
@@ -119,6 +119,12 @@ static void test_a_wet_back(void)
     (void)level(false, 4000u);
     for (int i = 0; i < 6; i++) (void)(level(true, 100u) + level(false, 500u));
     assert(!click_wet(&c));
+    /* but a BACK that goes on closing every second is wet, and the knob sets beside it from the first click on */
+    begin_click(0u);
+    (void)level(false, 4000u);
+    taken = 0;
+    for (int i = 0; i < 8; i++) { (void)(level(true, 100u) + level(false, 500u)); knob(); (void)level(false, 400u); }
+    assert(click_wet(&c) && taken == 0);
     /* nobody looked for some seconds after the knob: from the start */
     begin_click(0u);
     knob();

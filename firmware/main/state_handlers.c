@@ -918,7 +918,7 @@ static const char *ask_words(void) {
     if (now_back()) return "NOW PRESS BACK";
     if (s_step_due && get_time_ms() / 6000u % 2u != 0u) return NULL; /* 6 s: a program says up to three things, 2 s each */
     if (s_set_timer) return "SET TIMER: 4 H NEARLY";
-    if (click_wet(&s_click)) return "BACK IS WET: WIPE IT";
+    if (click_wet(&s_click) || (s_click.down && (uint32_t)(get_time_ms() - s_click.edge_ms) >= 5000u)) return "BACK IS WET: WIPE IT";
     return get_time_ms() / 2000u % 2u == 0u ? "TURN KNOB, THEN BACK" : "ANYBODY THERE?"; /* what to do, twice in those 6 s */
 }
 

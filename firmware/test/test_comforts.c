@@ -481,7 +481,8 @@ static void test_the_next_cook_begins_anew(void)
         if (k == 0) {
             while (min_since(t0) < 239.0f) ticks(1);
             s_pan.t_pan = s_pan.t_water = s_pan.t_read = s_pan.t_under = 70.0f; /* cold food in: it heats, in pulses */
-            while (min_since(t0) < 239.9f || mock_sm_get_power_level() == 0u) ticks(1);
+            while (min_since(t0) < 239.9f || (min_since(t0) < 239.98f && mock_sm_get_power_level() == 0u)) ticks(1);
+            TEST_ASSERT_TRUE(mock_sm_get_power_level() > 0u);
             mock_sm_advance_time(14400000u - (uint32_t)(get_time_ms() - t0)); /* the end falls into one of them */
             ticks(1);
             SAYS("4 H WITHOUT TIMER");

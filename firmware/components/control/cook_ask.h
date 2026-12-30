@@ -20,10 +20,10 @@
 #define CLICK_TURNS_MS  5000u   /* and a turn that goes on for so long is a cloth */
 #define CLICK_STRAY     2u      /* so many times BACK closed by itself while it asked: wet, until one is forgotten, */
 #define CLICK_FORGET_MS 120000u /* one every so long */
-#define CLICK_ALONE_MS  3000u   /* closings nearer to the one before count as one */
+#define CLICK_ALONE_MS  3000u   /* closings nearer to the last one counted count with it */
 #define CLICK_SEEN_MS   1000u   /* nobody looked for so long: from the start again */
 /* all 0: begins. first: the knob was turned, now BACK. asked: it asked in the last pass, too */
-typedef struct { bool on, asked, down, good, first; uint8_t stray; uint32_t edge_ms, knob_ms, turn_ms, seen_ms, forget_ms; } click_t;
+typedef struct { bool on, asked, down, good, first; uint8_t stray; uint32_t edge_ms, stray_ms, knob_ms, turn_ms, seen_ms, forget_ms; } click_t;
 typedef enum { CLICK_NONE = 0, CLICK_TAKEN, CLICK_PERSON } click_event_t; /* TAKEN: this click of the knob is half the answer and sets nothing. PERSON: the answer */
 
 static inline bool click_wet(const click_t *c) { return c->stray >= CLICK_STRAY; }
@@ -32,7 +32,7 @@ static inline bool click_wet(const click_t *c) { return c->stray >= CLICK_STRAY;
 static inline click_event_t click_step(click_t *c, uint32_t now_ms, bool down, bool turned, bool asks)
 {
     if (!c->on || (uint32_t)(now_ms - c->seen_ms) > CLICK_SEEN_MS)
-        *c = (click_t){.on = true, .down = down, .asked = c->asked, .stray = c->stray, .edge_ms = now_ms, .knob_ms = now_ms - CLICK_TURN_MS, .forget_ms = now_ms};
+        *c = (click_t){.on = true, .down = down, .asked = c->asked, .stray = c->stray, .edge_ms = now_ms, .stray_ms = now_ms - CLICK_ALONE_MS - 1u, .knob_ms = now_ms - CLICK_TURN_MS, .forget_ms = now_ms};
     c->seen_ms = now_ms;
     if (!asks || !c->asked) {
         c->first = c->good = false;
@@ -49,8 +49,9 @@ static inline click_event_t click_step(click_t *c, uint32_t now_ms, bool down, b
         if ((uint32_t)(now_ms - c->knob_ms) >= CLICK_TURN_MS) {
             c->turn_ms = now_ms;
             if (asks && !down && !click_wet(c)) {
-                if (!c->first) e = CLICK_TAKEN;
-                c->first = (uint32_t)(now_ms - c->edge_ms) >= CLICK_REST_MS;
+                const bool rested = (uint32_t)(now_ms - c->edge_ms) >= CLICK_REST_MS;
+                if (!c->first && rested) e = CLICK_TAKEN; /* beside a restless BACK it is no half of an answer: it sets */
+                c->first = rested;
             }
         } else if ((uint32_t)(now_ms - c->turn_ms) > CLICK_TURNS_MS) c->first = false;
         c->knob_ms = now_ms;
@@ -63,7 +64,8 @@ static inline click_event_t click_step(click_t *c, uint32_t now_ms, bool down, b
     if (!down) return c->good && for_ms <= CLICK_DOWN_MS ? CLICK_PERSON : e;
     c->good = c->first && (uint32_t)(now_ms - c->knob_ms) >= CLICK_LEAST_MS;
     c->first = false;
-    if (!c->good && for_ms > CLICK_ALONE_MS && !click_wet(c)) {
+    if (!c->good && (uint32_t)(now_ms - c->stray_ms) > CLICK_ALONE_MS && !click_wet(c)) {
+        c->stray_ms = now_ms;
         if (c->stray++ == 0u) c->forget_ms = now_ms;
     }
     return e;
