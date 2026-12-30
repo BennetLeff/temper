@@ -224,7 +224,7 @@ static void test_entered_at_the_panel(void)
     knob(2);
     SAYS("M2 EMPTY: HOLD BACK");
     hold_back(200);
-    SAYS("M2 SAVED");
+    SAYS("M2 SAVED, TIMER ON");
     ticks(600);
     knob(42);
     SAYS("SET 85 C");
@@ -601,7 +601,7 @@ static void test_nobody_answers(void)
         TEST_ASSERT_FALSE(sm_get_context()->keep_warm);
         SAYS("HEATING TO 95 C");
         /* If it gets there is the empty-pan guard's to say: after a long wait it may keep the power low, and then the 45 min end the cook
-         * (OPEN.md R26). The knob in a plain cook does no better. */
+         * (OPEN.md R27). The knob in a plain cook does no better. */
         for (int i = 0; i < 300000 && state_machine_get_state() == STATE_HEATING; i++) watch(1);
         TEST_ASSERT_TRUE(state_machine_get_state() != STATE_HEATING);
     }

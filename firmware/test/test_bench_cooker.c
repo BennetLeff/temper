@@ -814,7 +814,7 @@ static void test_memory_in_the_cooker(void)
     ticks(200);
     mock_sm_release_button(BUTTON_BACK);
     ticks(5);
-    TEST_ASSERT_EQUAL_STRING("M1 SAVED", mock_sm_get_last_display_message());
+    TEST_ASSERT_EQUAL_STRING("M1 SAVED, TIMER ON", mock_sm_get_last_display_message());
     ready();
     knob(-1);
     back(5);

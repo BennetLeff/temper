@@ -75,7 +75,7 @@ When 5 passes, the bench cooker does its first job: switch on, press START, boil
 Only with row 7 signed, `wall_meter_a` and `wall_untrimmed_a` recorded, item 1's cold and hot comparison passed (`wall_drift`), and the bench proof that switching stays clean at 30 degrees of lag (BENCH-S57 F1).
 The first run at each step has the second person at the stop switch.
 
-**No step over 26 A in the coil while the kitchen is over 35 °C,** until H35 in `hardware/cooker-set/OPEN.md` is closed: the program does not yet lower the current when a fan is slow. Read the room beside the cooker before each step over 26 A.
+**No step over 26 A in the coil while the kitchen is over 35 °C,** until H35 in `hardware/cooker-set/OPEN.md` is closed: the program lowers the current to 26.5 A when a fan is slow, but that is probably still too much (H37). Read the room beside the cooker before each step over 26 A.
 
 1. **Gate before any run that may reach 15 A: the wall sensor cold and hot.** The capacitor in its input filter (C72) may change by 15 % with temperature; that alone would let the cord carry about 15.3 A.
    Still at 17.5 A in the coil and 13.5 A from the wall, with the image that holds the trim. Leave the cooker off and open to the room for two hours. Heat the same pan of water at the highest setting and note, at the first

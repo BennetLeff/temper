@@ -408,6 +408,9 @@ void thermal_blower_tick(void)
     const bool alone = now_ms > FANS_KNOWN_MS && !both_fans(box_fan_turning);
     const bool trip = other || alone || power_stage_still_on() || (in.latched_fault && counts);
     box_fans_pan(&s_box_fans, read_pan_temperature(), s_rim_glass_c);
+#if CONFIG_TEMPER_POWER_HW_BINDING
+    if (slow) tank_a *= 28.0f / BOX_FAN_SLOW_COIL_A; /* told as for 28 A: a lower order would make a fan that cannot go faster look right again */
+#endif
     (void)box_fans_step(&s_box_fans, tank_a, wall_a, sink_c, coil_c, COOK_COIL_TRIP_C, trip || s_air_warm, BLOWER_TICK_S);
     (void)box_fans_order(&s_box_fans, BLOWER_TICK_S);
     s_blower.stall.min_rpm = box_fans_min_rpm(s_box_fans.judged);

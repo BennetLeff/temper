@@ -10,7 +10,7 @@ from pathlib import Path
 import mutants_comforts as mc
 
 SH, CM, UP, PL = mc.SH, mc.CM, mc.UP, "components/control/probe_loop.c"
-TESTS = ["test_steps", "test_steps_gate", "test_ui_panel"]
+TESTS = ["test_steps", "test_steps_gate", "test_ui_panel", "test_cook_menu_only"]
 MUTANTS = [
     # nothing gets hotter by itself
     ("up_by_itself", CM, "return !(next->target_c <= now->target_c) || next->by_probe != now->by_probe || next->speed > now->speed;", "(void)now;\n    return next->target_c != next->target_c;"),
@@ -98,6 +98,8 @@ MUTANTS = [
     ("wait_does_not_count_for_the_4_h", SH, "return !s_step_wait && (s.end", "return (s.end"),
     ("answer_under_a_notice", SH, "c->cooking_timer_enabled || s_notice || cook_menu_showing", "c->cooking_timer_enabled || cook_menu_showing"),
     ("a_step_in_keep_warm", SH, "    if (c->profile.active || (c->keep_warm && !s_step_due)) return false;", "    if (c->profile.active) return false;"),
+    ("saved_and_the_timer_unsaid", CM, "s->timer_min > 0u ? \"SAVED, TIMER ON\"", "false ? \"SAVED, TIMER ON\""),
+    ("timer_said_when_it_is_off", CM, "s->timer_min > 0u ? \"SAVED, TIMER ON\"", "true ? \"SAVED, TIMER ON\""),
     ("target_511", CM, "s->target_c <= 300.0f", "s->target_c <= 511.0f"),
     ("timer_any", CM, " && s->timer_min <= COOK_TIMER_MAX_MIN", ""),
     ("speed_any", CM, "           s->speed >= COOK_SPEED_MIN && s->speed <= COOK_SPEED_MAX;", "           true;"),

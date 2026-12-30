@@ -19,6 +19,8 @@ static struct {
     bool left_stuck, right_stuck, no_u15, alarm, chip_gone, bus_fault, permit, gate_on, lost_24v;
     double left, right;                        /* rpm */
     double left_lags, right_lags;              /* so much of its ordered speed is missing, 0 to 1 */
+    double wall_a;
+    double left_loss, right_loss;              /* it cannot go over so much less than full speed: worn, choked or low on supply */
     bool clamped;                              /* the last n21_set_thermal_tank_limit() */
     float clamp_a;
     double pulses;
@@ -112,6 +114,7 @@ void n21_telemetry(n21_binding_t *b, n21_telemetry_t *t)
                            .sample_us = (uint64_t)B.us, .sample_invalid = B.no_bus, .fault = B.fault, .still_on = B.still_on,
                            .have_half = B.tank > 0, .halves_ok = B.halves};
     t->last_half.est.tank_rms_a = (float)B.tank;
+    t->last_half.est.i_ps_a = (float)B.wall_a;
 }
 /* As n21_hw_esp32.c hw_read_status() reads them. */
 static bool read_status(void *ctx, n21_status_rb_t *s)
@@ -403,7 +406,7 @@ _Static_assert(sizeof(ctrl_exp_inputs_t) == 8 && sizeof(n21_status_rb_t) == 6, "
 _Static_assert(sizeof(platform_fault_seen_t) == 32 && sizeof(board_watch_out_t) == 48, "a new cause: a row in ROW[]");
 _Static_assert(N21_FAULT_K1_OPEN == 15, "a new fault of the power stage: see the loop in table()");
 
-static enum { STORY, BEFORE, BEFORE_LATE, AFTER, SLOW } mode;
+static enum { STORY, BEFORE, BEFORE_LATE, AFTER, SLOW, WORN } mode;
 static void (*wrong)(void), (*right)(void);
 static double end_s, right_s = 2, look_s = 90; /* look_s: when BEFORE is read */
 static void told(void)                                         /* one run of the table */
@@ -532,8 +535,47 @@ static void slow_step(void)
     if (k == 1670) { assert(!B.clamped); thermal_set_sensor_faults(false, true); }
     if (k == 1675) { assert(B.clamped && near(B.clamp_a, 17.5, 1e-6)); longjmp(over, 1); }
 }
+/* A fan with a top speed, at full current from 20 s on, the coil held as the program asks and the wall current with it. The fans are told what 28 A
+ * needs while it is held, so the fan stays slow, without a pause, and under 80 % it is still found. */
+static const int TOP[] = {76, 78, 84, 88, 92};
+static int top, which; /* which: 0 the left, 1 the right, 2 both */
+static void worn_step(void)
+{
+    const int k = (int)((double)B.us * 1e-5 + 0.5);
+    static bool ended;
+    if (k < 200) return;
+    ended |= !is_fan_running();
+    B.gate_on = !ended;
+    B.tank = ended ? 0 : B.clamped ? B.clamp_a : 28;
+    B.wall_a = ended ? 0 : 15 * B.tank * B.tank / 784;
+    B.halves++;
+    if (top < 80 && k == 400) { assert(ended && thermal_power_cap_pct() == 0); longjmp(over, 1); }
+    if (top >= 80) assert(!ended && thermal_power_cap_pct() == 100);
+    if (k >= 400) assert(top < 80 || B.clamped == (top < 90));
+    if (k >= 400) assert(thermal_box_fan_speed() > 0.999f);
+    if (k == 3000) longjmp(over, 1);
+}
 static void slow_fans(void)
 {
+    for (int i = 0; i < 15; i++) {
+        int st;
+        fflush(NULL);
+        const pid_t p = fork();
+        assert(p >= 0);
+        if (p == 0) {
+            mode = WORN; top = TOP[i / 3]; which = i % 3;
+            if (which != 1) B.left_loss = 1 - top / 100.0;
+            if (which != 0) B.right_loss = 1 - top / 100.0;
+            B.sink = 45; B.coil = 60; B.pan = 90; B.rim = 3300; B.own_pan = true;
+            exp_pin(CTRL_EXP_LATCHED_FAULT_RB, false);
+            init_peripherals();
+            if (!setjmp(over)) monitor_task(NULL);
+            _exit(0);
+        }
+        assert(waitpid(p, &st, 0) == p);
+        if (st != 0) printf("a fan with a top speed of %d %%, %s: wrong\n", TOP[i / 3], i % 3 == 0 ? "left" : i % 3 == 1 ? "right" : "both");
+        assert(st == 0);
+    }
     for (slow_case = 0; slow_case < 8; slow_case++) {
         int st;
         fflush(NULL);
@@ -574,8 +616,8 @@ void vTaskDelayUntil(TickType_t *last, TickType_t ms)
         B.us += 10000;
         const double full = 10500, duty = B.chip_gone ? 1 : B.fan[EMC2301_REG_FAN_SETTING] / 255.0, want = 2000 + (full - 2000) * duty;
         const bool power = B.v15 > 9;
-        B.left += ((power && !B.left_stuck && !exp_out(CTRL_EXP_FAN_OFF, false) ? want * (1 - B.left_lags) : 0) - B.left) * 0.01;   /* 1 s behind */
-        B.right += ((power && !B.right_stuck ? want * (1 - B.right_lags) : 0) - B.right) * 0.01;
+        B.left += ((power && !B.left_stuck && !exp_out(CTRL_EXP_FAN_OFF, false) ? fmin(want * (1 - B.left_lags), full * (1 - B.left_loss)) : 0) - B.left) * 0.01;   /* 1 s behind */
+        B.right += ((power && !B.right_stuck ? fmin(want * (1 - B.right_lags), full * (1 - B.right_loss)) : 0) - B.right) * 0.01;
         if (B.right > B.fastest) B.fastest = B.right;
         B.pulses += B.left / 60 * 2 * 0.01;
         const double c = B.right > 960 ? 7864320 / B.right : 8191;
@@ -584,7 +626,7 @@ void vTaskDelayUntil(TickType_t *last, TickType_t ms)
         (void)ctrl_board_poll_expander();
         power_relay_tick();
     }
-    if (mode == STORY) story(); else if (mode == SLOW) slow_step(); else told();
+    if (mode == STORY) story(); else if (mode == SLOW) slow_step(); else if (mode == WORN) worn_step(); else told();
 }
 int main(int argc, char **argv)
 {

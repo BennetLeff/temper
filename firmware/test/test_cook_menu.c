@@ -175,7 +175,8 @@ static void test_memory_save_and_load(void)
     step(500, false, true, false);
     hold(3000);
     TEST_ASSERT_EQUAL_INT(1, saves); /* once, however long it is held */
-    TEST_ASSERT_EQUAL_STRING("M2 SAVED", text());
+    TEST_ASSERT_EQUAL_STRING("M2 SAVED, TIMER ON", text()); /* what was saved stays set: said, or the next cook takes its hours over */
+    TEST_ASSERT_EQUAL_UINT32(90, s.timer_min);
     TEST_ASSERT_EQUAL_FLOAT(62.0f, s.target_c);
 
     s = (cook_settings_t){.target_c = 100.0f, .speed = 10};
@@ -211,6 +212,11 @@ static void test_memory_save_that_fails_says_so(void)
     step(500, false, true, false);
     hold(2000);
     TEST_ASSERT_EQUAL_STRING("M1 NOT SAVED", text());
+    save_ok = true;
+    step(500, false, false, false);
+    hold(2000);
+    TEST_ASSERT_EQUAL_UINT32(0, s.timer_min);
+    TEST_ASSERT_EQUAL_STRING("M1 SAVED", text()); /* no timer to speak of */
 }
 /* Kept by another build with higher limits, or damaged. */
 static void test_memory_never_loads_past_the_limits(void)

@@ -233,7 +233,7 @@ void cook_menu_text(const cook_menu_t *m, const cook_settings_t *s, char *out, s
         break;
     case COOK_FIELD_MEMORY:
         if (m->slot == 0u) (void)snprintf(out, n, "MEMORY: TURN KNOB");
-        else if (m->kept != 0) (void)snprintf(out, n, "M%u %s", (unsigned)m->slot, m->kept > 0 ? "SAVED" : "NOT SAVED");
+        else if (m->kept != 0) (void)snprintf(out, n, "M%u %s", (unsigned)m->slot, m->kept < 0 ? "NOT SAVED" : s->timer_min > 0u ? "SAVED, TIMER ON" : "SAVED");
         else if (!m->full) (void)snprintf(out, n, "M%u EMPTY: HOLD BACK", (unsigned)m->slot);
         else {
             char t[12] = "";
