@@ -11,14 +11,14 @@ H = open(os.path.join(B.HERE, "../../../firmware/components/control/board_watch.
 WARN, FULL, NONE, STOP = (float(re.search(r"AIR_BEAD_%s_C\s+([\d.]+)f" % n, H).group(1)) for n in ("WARN", "FULL", "NONE", "STOP"))
 cap = lambda t: min(1.0, max(0.0, (NONE - t) / (NONE - FULL)))
 print("Limits read from the firmware: warning %.0f C, less power from %.0f, none at %.0f, stop %.0f" % (WARN, FULL, NONE, STOP))
-print("The place drawn for the bead (bead_place.txt) reads less when the openings clog: 47.6 C at 18 % open, 51.2 at 9 %. The warning then comes only at about 8 % open (30 in a 40 C kitchen); thermostat K18 on the copper opens before that, at 30 to 21 %, or from the start with a bad contact. The board's hottest copper passes the laminate's 130 C before either (OPEN.md H37).")
+print("The place drawn for the bead (bead_place.txt) reads less when the openings clog: 46 C at 18 % open, 49 at 9 %. The warning then comes only at about 6 % open (13 in a 40 C kitchen); thermostat K18 on the copper opens before that, at 25 to 19 %, or at 65 to 30 % with a contact of 10 mohm, and the board's hottest copper is then at 118 C at most (OPEN.md H34).")
 print("openings: share of what is drawn. Copper: hottest place with K1's contact at 5 and 10 mohm; limit %.0f C, laminate 130" % B.LIMIT)
 print("                 air through    without the limit          with it: share of full power, bead, copper")
 for room in (35.0, 40.0):
     for o in (1.0, 0.5, 0.35, 0.25, 0.18, 0.13, 0.09, 0.06, 0.04, 0.02):
         def at(p):                                             # p: share of 28 A squared
             q = air.right_fan(g, 0.35 + 0.65 * p, openings=o)[1]
-            flow = q["lane"] + q["under"] + q["over"]
+            flow = air.board(q)
             return q, flow, room + 5 + 2 * B.BOARD_W * (0.15 + 0.85 * p) / (air.RHO * air.CP * flow)
         lo, hi = 0.0, 1.0
         for _ in range(30):                                    # where the limit and the bead agree

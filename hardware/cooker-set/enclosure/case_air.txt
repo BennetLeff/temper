@@ -1,28 +1,28 @@
 Clear openings, cm2, for full power without end with the worst coil that is accepted, a 35 C kitchen and 5 more for air that comes round, pan at 100 C.
-Wanted: board no more than 1 C hotter than in the box as drawn (118 C, itself over the limit of 105: ../OPEN.md H37); K1 with a 10 mohm contact 105.4, as there; coil with jets 40 % weaker 124; air behind the coil 78; heatsink 0.396 C/W
+Wanted: board no more than 1 C hotter than in the box as drawn (91 C); K1 with a 10 mohm contact 105.0, as there; coil with jets 40 % weaker 124; air behind the coil 78; heatsink 0.396 C/W
 Taken as lost: 2.0 velocity heads on the way in, 2.5 at each way out. A finer grille or a sharper turn needs more: opening times the root of its heads over these
 
   way in | board out | heatsink out | coil out |  CFM r   l | board |   K1  | coil  |  air | C/W
-     100 |        60 |           35 |       20 |    43    44 |  -0.3 | 105.1 | 116.1 | 77.1 | 0.308 | good
+     100 |        60 |           35 |       20 |    43    44 |  -0.1 |  99.4 | 117.1 | 77.7 | 0.308 | good
   one changed at a time:
-      60 |        60 |           35 |       20 |    40    41 |   1.7 | 107.2 | 119.6 | 79.4 | 0.322 | NO: board, k1, exit
-      80 |        60 |           35 |       20 |    42    43 |   0.4 | 105.8 | 117.3 | 77.9 | 0.312 | NO: k1
-     130 |        60 |           35 |       20 |    44    45 |  -0.8 | 104.6 | 115.3 | 76.5 | 0.304 | good
-     100 |        30 |           35 |       20 |    40    44 |   1.7 | 107.2 | 119.4 | 79.3 | 0.307 | NO: board, k1, exit
-     100 |        40 |           35 |       20 |    42    44 |   0.6 | 106.0 | 117.6 | 78.1 | 0.307 | NO: k1, exit
-     100 |       103 |           35 |       20 |    44    44 |  -0.7 | 104.6 | 115.3 | 76.6 | 0.308 | good
-     100 |        60 |           15 |       20 |    43    32 |  -0.6 | 104.8 | 115.6 | 76.7 | 0.373 | good
-     100 |        60 |           25 |       20 |    43    40 |  -0.4 | 105.0 | 115.9 | 77.0 | 0.327 | good
-     100 |        60 |           50 |       20 |    43    46 |  -0.2 | 105.2 | 116.3 | 77.2 | 0.295 | good
-     100 |        60 |           35 |       10 |    43    44 |  -0.4 | 104.9 | 119.2 | 79.2 | 0.308 | NO: exit
-     100 |        60 |           35 |       15 |    43    44 |  -0.3 | 105.1 | 116.9 | 77.7 | 0.308 | good
-     100 |        60 |           35 |       30 |    43    44 |  -0.2 | 105.1 | 115.5 | 76.7 | 0.308 | good
+      60 |        60 |           35 |       20 |    41    41 |   0.8 | 101.5 | 120.6 | 80.1 | 0.323 | NO: exit
+      80 |        60 |           35 |       20 |    43    43 |   0.2 | 100.1 | 118.2 | 78.5 | 0.313 | NO: exit
+     130 |        60 |           35 |       20 |    44    45 |  -0.4 |  98.9 | 116.2 | 77.1 | 0.304 | good
+     100 |        30 |           35 |       20 |    41    44 |   0.8 | 101.4 | 120.6 | 80.1 | 0.307 | NO: exit
+     100 |        40 |           35 |       20 |    42    44 |   0.3 | 100.3 | 118.6 | 78.8 | 0.307 | NO: exit
+     100 |       103 |           35 |       20 |    44    44 |  -0.4 |  98.9 | 116.2 | 77.2 | 0.308 | good
+     100 |        60 |           15 |       20 |    44    32 |  -0.3 |  99.1 | 116.5 | 77.4 | 0.373 | good
+     100 |        60 |           25 |       20 |    44    40 |  -0.2 |  99.3 | 116.9 | 77.6 | 0.327 | good
+     100 |        60 |           50 |       20 |    43    46 |  -0.1 |  99.5 | 117.2 | 77.8 | 0.295 | good
+     100 |        60 |           35 |       10 |    43    44 |  -0.2 |  99.3 | 120.2 | 79.8 | 0.308 | NO: exit
+     100 |        60 |           35 |       15 |    43    44 |  -0.2 |  99.4 | 117.9 | 78.3 | 0.308 | NO: exit
+     100 |        60 |           35 |       30 |    43    44 |  -0.1 |  99.5 | 116.5 | 77.3 | 0.308 | good
   all four a fifth smaller:
-      80 |        48 |           28 |       16 |    42    41 |   0.6 | 106.1 | 118.3 | 78.6 | 0.324 | NO: k1, exit
+      80 |        48 |           28 |       16 |    42    41 |   0.3 | 100.3 | 119.4 | 79.3 | 0.324 | NO: exit
 
 Asked of a case, all four together: 100 in, 60 out for the board, 35 for the heatsink, 20 for the coil. The way in is the one that matters most to the board
-Air that comes round: all of it together leaves 6.2 C warmer than it came. The 5 C taken above is what comes in if 45 % of what goes out is drawn in again.
-The coil's own air is far the hottest, 37 C over what came in. It leaves high at the rear and must not be led towards the way in.
+Air that comes round: all of it together leaves 6.1 C warmer than it came. The 5 C taken above is what comes in if 45 % of what goes out is drawn in again.
+The coil's own air is far the hottest, 38 C over what came in. It leaves high at the rear and must not be led towards the way in.
 
 way = 100
 board_out = 60

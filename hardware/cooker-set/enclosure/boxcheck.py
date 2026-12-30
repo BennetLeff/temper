@@ -291,11 +291,22 @@ def run(custom, printed, bought, CHECK, BREAK, here):
     check(d >= 8, f"so are the M3 inserts of duct and cradle: {d:.0f}. Those of dam, lane rail and baffle are nylon screws in plain holes")
     import air
     zone = lambda y0, y1, z0, z1: M.B(-11.05, -10.95, y0, y1, z0, z1)                 # a slice through the baffle's middle
-    for name, q, want in (("over the board", (0.0, 204.6, 10.4, 62.0), air.SLOTS), ("under it", (24.2, 204.6, 0.0, 10.4), air.LOW_SLOTS)):
+    for name, q, want in (("over the board, top_guide's mouth included", (0.0, 204.6, 10.4, 62.0), air.SLOTS + (air.GUIDE_Y[1] - air.GUIDE_Y[0]) * (D.TOP_CU + 1e3 * air.GUIDE_H - 12.4) * 1e-6), ("under it", (24.6, 204.6, 0.0, 10.4), air.LOW_SLOTS)):
         slab = zone(*q)
         solid = sum(shared_slab(slab, p) for n in names for p in SOL[n] if six(p)[0] <= 204.6 and six(p)[2] < -10.95 and six(p)[3] > -11.05)
         open_ = (slab.volume - solid) / 0.1 * 1e-6
         check(abs(open_ / want - 1) <= 0.06, f"the baffle's plane is {1e4 * open_:.1f} cm2 open {name}, air.py takes {1e4 * want:.1f}")
+    # the printed parts beside the power board: what the print (0.3), the transistors' leads and the board's stand may take away
+    big = lambda s: max(six(s)[1] - six(s)[0], six(s)[3] - six(s)[2]) > 150                                      # the bare board: guide and rail stand on it or 0.6 under it
+    parts = [s for s in SOL["board_power"] if not big(s)]; bars = [s for s in parts if abs(six(s)[5] - six(s)[4] - 1.0) < 0.02 and max(six(s)[1] - six(s)[0], six(s)[3] - six(s)[2]) > 5.5]
+    gap = lambda n, those: min(p.distance_to(q) for p in SOL[n] for q in those)
+    check(len(bars) == 31, f"{len(bars)} copper bars on the power board's model")
+    for n, those, what, want in (("top_guide", parts, "the parts on the board, copper bars and transistors included", 0.5), ("top_guide", SOL["clamp_bar"], "the clamp bar", 0.5), ("top_guide", SOL["baffle"], "the baffle", 0.35), ("lane_rail", bars, "the copper bars under the board", 0.9)):
+        g = gap(n, those); check(g >= want - 0.001, f"{n} keeps {g:.2f} from {what}, {want} wanted")
+    c, lid, z = six(SOL["clamp_bar"][0]), [six(s) for s in SOL["top_guide"]], D.TOP_CU + 1.0
+    under = [s for s in bars if six(s)[4] > 11 and min(six(s)[1], c[1]) > max(six(s)[0], c[0]) and min(six(s)[3], c[3]) > max(six(s)[2], c[2])]
+    bare = [s for s in under if not any(q[0] <= max(six(s)[0], c[0]) - 1 and q[1] >= min(six(s)[1], c[1]) + 1 and q[2] <= max(six(s)[2], c[2]) - 1 and q[3] >= min(six(s)[3], c[3]) + 1 for q in lid)]
+    check(len(under) == 4 and not bare, f"{len(under)} bare copper bars lie under the earthed clamp bar, {c[4] - max(six(s)[5] for s in under):.2f} below it, and top_guide's lid reaches 1 or more past the edges of each overlap" + "".join(f"; not over the one at {six(s)[2]:.0f}, {six(s)[0]:.0f}" for s in bare))
     # what comes up with the top: straight up, nothing may be in its way
     top = ["deck", "glass", "silicone", "mica", "lens", "thermo_coil", "jet_plate", "bar_shims", "hang_screws", "sensor_dish", "sensor_sponge", "pan_sensor", "air_duct", "coil_former", "winding", "display", "board_panel", "board_tab", "tab_bracket", "button_seal", "lug_J2", "lug_J5", "earth_screws", "rear_sill", "rear_foam", "side_foam", "deck_foam"] + [n for n in custom if n.startswith(("seat_", "earth_strip_"))] + [n for n in printed if n.startswith(("bar_", "spacer_", "panel_post", "button_", "rail_"))]
     rest = [n for n in names if n not in top and not n.startswith(("rail", "knob", "magnet"))]

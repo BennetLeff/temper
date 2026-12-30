@@ -239,7 +239,7 @@ def out_of(t, box):
     return t[2] <= box[0] or t[1] >= box[1] or t[4] <= box[2] or t[3] >= box[3]
 
 
-check(set(front) <= {"C40", "C41", "U42", "R20", "R18"}, f"board's front strip, taken as 20 tall: its only parts over 10 long are {', '.join(sorted(front))}")
+check(set(front) <= {"C40", "C41", "U42", "R20", "R18", "W8"}, f"board's front strip, taken as 20 tall: its only parts over 10 long are {', '.join(sorted(front))}")
 bare = [t[0] for t in TANK if not out_of(t, NOTCH)]
 check(all(out_of(t, LNOTCH) for t in TANK), "no part at tank or bridge voltage stands under the lining's cut at the inlet")
 # round each edge of the lining: sideways and up from the nearest part, through its thickness, back over it to the metal
@@ -383,7 +383,7 @@ A_OUT = AREA("rear grille (board out)") + AREA("left grille (board out)")
 g_ = GRILLES["front grille (right fan in)"]
 A_IN = 0.95 * VANES["n"] * VANES["way"] * (g_[5] - VANES["dam"][0] - VANES["ties"][1] / math.cos(math.radians(20)) * int((g_[5] - g_[4]) / VANES["ties"][0])) * 1e-6      # between the vanes, above the dam, less the ties and 5 % for the print; the vanes end 6.1 before the right fan's face, the wall's outside is 12.7 before it
 AIR = dict(HD=HD, SECTIONS=SECTIONS, a_jet=a_jet, a_out=a_out, a_skirt=a_skirt, a_slice=a_slice, a_drain=drain(), PLENUM=PLENUM, GLASS_Z=GLASS_Z, MICA=MICA, RIM_TOP=RIM_TOP, COIL_W=COIL_W, A_IN=A_IN, A_OUT=A_OUT)
-BOARD_W = 45.0                                                         # heat into the board's air; the board's model has 30 in its copper and small parts at 28 A and 16.5 A (../heat-1800/lane.txt)
+BOARD_W = 45.0                                                         # heat into the board's air; the board's model has 25 in its copper, 12 in parts on it and 8 in parts that stand off it at 28 A and 15 A (board.txt)
 LIMIT = C["electrical"]["winding_limit_C"]
 
 
@@ -391,7 +391,7 @@ def right(speed, share=0.7, openings=1.0, jets=1.0, rest=1.0, pan=100.0, **other
     """Coil temperature, air at the board, h of the rest, the lane and the board's top, the pressure, and the flows. other: areas in place of AIR's."""
     g = {**AIR, **other}
     p, q = AIRFLOW.right_fan(g, speed, share, openings)
-    board = q["lane"] + q["under"] + q["over"]
+    board = AIRFLOW.board(q)
     warm = ROOM + BACK + BOARD_W / (AIRFLOW.RHO * AIRFLOW.CP * board) / 2
     return AIRFLOW.winding(q["coil"], COIL_W, jets, ROOM + BACK, g, rest, pan)[0], warm, AIRFLOW.board_h(q), p, q
 
@@ -461,19 +461,20 @@ check(abs(solved - gap_pa) <= 2, f"that gap's pressure by the solved flow, out b
 check(gap_pa <= 0.2 * p, f"the gap under the board stands at {gap_pa:.0f} of the {p:.0f} Pa, so the lane can empty into it")
 print(f"  -- power board: air {warm:.0f} C, {rest:.0f} W/m2K over all of it, {fast:.0f} in the lane under the transistors' copper. Its copper is judged below, by board.py")
 shut = right(S0, 0.7, 0.45 / 0.65)
-check((q["lane"] + q["under"] + q["over"]) / A_OUT <= 5, f"air leaves the board's grilles at {(q['lane'] + q['under'] + q['over']) / A_OUT:.1f} m/s, own rule 5")
+check(AIRFLOW.board(q) / A_OUT <= 5, f"air leaves the board's grilles at {AIRFLOW.board(q) / A_OUT:.1f} m/s, own rule 5")
 print(f"  -- {len(holes)} jet holes of {HD:.1f} mm; without the plate, about 0.4 m/s under the coil gives h near 6 W/m2K. The jet plate is not optional")
 print("  -- either fan stopped: heating ends, each has its own speed input. No case with one fan is claimed")
 print(f"  -- noise: {AIRFLOW.FAN['dba']:.0f} dBA each at full speed by the maker; two at {S0 * 100:.0f} % about {AIRFLOW.noise(S0):.0f}, at 50 % {AIRFLOW.noise(0.5):.0f}, at 35 % {AIRFLOW.noise(0.35):.0f} (usual rule, 50 log of speed; free air, not in a box)")
 
 # Heatsink: worked out in sink.py, with spreading in its base
 BT = {k: float(v) for k, v in re.findall(r"^(\w+) = ([\d.]+)", open(os.path.join(HERE, "board.txt")).read(), re.M)}
-HOT = {"15 and 28 A": BT["peak"], "16.5 and 29.4 A": BT["stress"], "grilles 45 % open": BT["shut"], "40 C kitchen": BT["hot"], "the same, fans at 90 %": BT["slow"], "the same, fans as slow as the firmware accepts, 28 A": BT["uncut"], "and 12 to 24 A": BT["part"]}
-met(BT["peak"] <= 95 and max(HOT.values()) <= 105, "H37", "s59's own copper in this air, parts and leads counted (board.py), 95 C wanted at 15 and 28 A and 105 at most in the others: " + ", ".join(f"{v:.0f} at {k}" for k, v in HOT.items()) + ". Do not order s59 before that is settled")
+HOT = {"15 and 28 A": BT["peak"], "16.5 and 29.4 A": BT["stress"], "grilles 45 % open": BT["shut"], "40 C kitchen": BT["hot"], "the same, fans at 90 %": BT["slow"], "the same, fans at 80 %, as slow as the firmware accepts, 28 A": BT["uncut"], "and 12 to 24 A": BT["part"]}
+met(BT["peak"] <= 95 and max(HOT.values()) <= 105, "H37", "s59's own copper in this air, parts and leads counted (board.py), 95 C wanted at 15 and 28 A and 105 at most in the others: " + ", ".join(f"{v:.0f} at {k}" for k, v in HOT.items()) + ". With the printed air guide giving half of what is worked out: " + f"{BT['half']:.0f}, and {BT['half_far']:.0f} in a 40 C kitchen with fans at 80 %; without it {BT['none']:.0f} and {BT['none_far']:.0f}")
+met(max(BT["half"] - 10, BT["half_far"], BT["half_stress"], BT["half_strip"]) <= 105, "H37", f"the same limits with that guide giving half its gain")
 met(BT["k10_k1"] <= 105, "H37", f"round relay K1 with its contact at 10 mohm: {BT['k10_k1']:.1f} C, 105 at most")
 check(BT["idle"] <= 105, f"the board at rest with slow fans: {BT['idle']:.0f} C")
-met(max(BT["cut"], BT["cut_law"]) <= 104, "H35", f"a slow fan in a 40 C kitchen, with the coil held at 26.5 A: {BT['cut']:.0f} C with the fans at 80 %, {BT['cut_law']:.0f} if the wall current falls too and they are told less; 104 wanted. 26.5 A is not enough on the board as it is")
-check(BT["strip_k1"] <= 115, f"if only half the solved air reaches relay K1: {BT['strip_k1']:.0f} C round it, over our 105 but under 115, and the laminate stands 130. The first runs measure it")
+met(max(BT["cut"], BT["cut_law"]) <= 104, "H35", f"a slow fan in a 40 C kitchen, with the coil held at 26.5 A: {BT['cut']:.0f} C with the fans at 80 %, {BT['cut_law']:.0f} if the wall current falls too and they are told less; 104 wanted")
+met(BT["strip_k1"] <= 105, "H37", f"if only half the solved air reaches relay K1: {BT['strip_k1']:.1f} C round it, 105 at most; the laminate stands 130. The first runs measure it")
 K = {k: float(v) for k, v in re.findall(r"^(\w+) = ([\d.]+)", open(os.path.join(HERE, "sink.txt")).read(), re.M)}
 RTH = 0.44                                                            # ../one-board/cooling.txt: devices' face at 80 C, transistors 122 C, 40 C air, 90 W
 check(K["rth"] <= 0.9 * RTH, f"heatsink, left fan at {S0 * 100:.0f} %, with a 6 mm plate: {K['cfm']:.0f} CFM, {K['rth']:.2f} C/W under the hottest device; {RTH} keeps the transistors under 125 C at 28 A. 10 % to spare wanted")

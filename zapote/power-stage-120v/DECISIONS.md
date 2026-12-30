@@ -1901,6 +1901,8 @@ Also corrected the same day: FAB-JLCPCB.md no longer claims JLC uses NP-155F. JL
 54. **Gate network for the S4 diode limits: R_on 68 Ω 2512 + Cgs 4.7 nF on the CFD7, built as candidate 39; CM8 + 39 Ω
     becomes a value-only swap (2026-10-15; study and decision).** Study:
     `validation-results/01-switching-parasitics/gate-network-2026-10-15/README.md`.
+    **Superseded in part by item 95 (2026-12-30) for the cooker's power board s59: the four 4.7 nF are ordered empty there. The rest of this item, 68 Ω
+    included, stands. The text below is unchanged.**
     - **Controls:**
       - 317 of 320 device-study rows reproduce within 1 mV (worst 0.2 V); energy rows match exactly;
       - split-vs-symmetric, open-branch, the CM8 proxy and the recovery-charge fixture against D-24 also pass.
@@ -3095,3 +3097,67 @@ Also corrected the same day: FAB-JLCPCB.md no longer claims JLC uses NP-155F. JL
     - **Wired in:** (1) the datasheet-ledger gate: every V/ns stress must cite its grid (`{"file", "s4_grid": {"case", "slew_Vns"}}`, value equal within 0.005 V/ns and the grid edge-complete) or carry an `s4_grid_exempt` reason; the scorecard stops on ledger-gate errors, so every scorecard run enforces it. The 6 typical-Qrr stresses now cite c55 `cfd7_c39_tt125/s4L` (49.70), the 6 maximum-Qrr stresses `cfd7_c39_tt260/s4L` (68.58); 4 history / superseded-bound rows are exempt with reasons. (2) c55 `c20_switching.py` and the gate-network `analyze.py` refuse the slew and the diode dv/dt check for gapped grids; `analyze.py` keeps refused grids out of the Pareto set and the feasible list. (3) `ratchet`: every git-tracked result file under validation-results/ is scanned; the 22 files that have gaps today are registered in `s4_edges_known.json` with the reason their slew is not used; a new gapped file, a count that grows, or a stale entry fails.
     - **Controls:** `test_s4_edges.py` (23 cases, including the c55 short-window grid refused and the long-window grid at 68.58) and `native-21/verification/datasheet-ledger/tests/test_s4_grid.py` (9 cases); the existing `test_gate.py` passes, with its re-sorted-margins case now redirecting only b3 citations. Gate PASS; the ledger report is byte-identical.
     - **What it turned up:** c55's README range for CM8 47-82 ohm / 2.2 nF quoted 65.8 V/ns from a grid with 4 missing edges (now 70.7-78.5 at 47-68 ohm, 82 ohm refused); the b15 diode-alternate grids (`b15-proto-alternates/results/c39-sims/*/full`, 3 / 17 / 24 S4 and 4 S5 rows) and the s51-matrix grids (17-144 rows; the 67.43 V/ns s51 maximum-Qrr figure) are short-window figures that have not been re-run in the long window. gn.py's row format is unchanged, so c55's bit-identical reproduction controls still hold.
+
+95. **Gate-source capacitors C55 / C56 / C62 / C63 ordered EMPTY and turn-off diodes D6 to D9 150 V on s59 R3; supersedes the Cgs part of item 54
+    (2026-12-30, owner's standing order to decide and record).** Numbered 95 because `claude/native21-s55-unified` already uses 85 to 94.
+    - **Scope:** the cooker's power board `hardware/cooker-set/power-s59`. BOM row C85980 and four CPL rows out, do-not-fit marks in schematic and board.
+      Copper, holes, masks and every other row are unchanged. D6 to D9 go from PMEG6030EP (60 V) to ROHM
+      RB058LAM150TR (150 V, C509924), values only. 68 Ω, 1 Ω, snubbers, bias and dead time stay; D10 at relay K1 stays the 60 V part. The native-21 sources, its ledger
+      and its older order files keep 4.7 nF: they are the record of that board, not of this one.
+    - **Why:** two models made apart from each other (reports `gate` and `gate2` of the s59 R3 review; kept outside the repo, they hold Infineon's model
+      file). Item 54's study used the package's 2.82 nH alone in the source. The mounted part has about 6.6 nH (5.2 to 9.3) in package and lead, and it
+      has no source pin of its own for the gate.
+      - **With 4.7 nF** the transistor that has just switched off comes on again once it breaks more than 30 to 40 A. That is normal soft switching: at
+        28 A in the coil and 45° of lag the crest breaks 40 A. Loss per edge at 56 A 172 µJ against 24 (125 °C, 6.6 nH).
+      - **Empty** it does not come on again up to 50 A; at 56 A 2 to 14 A do.
+      - Heat is never higher empty; the gate supply saves 0.14 / 0.22 / 0.33 W at 25 / 40 / 60 kHz; zero-voltage switching is kept at 17.5 to 28 A.
+      - Confidence that empty is better or no worse: 85 % (first model), about 90 % in normal running (second).
+    - **What is lost, plainly:**
+      - **The 70 V/ns limit of the body diode is NOT shown to be kept in a hard edge.** Item 54 held it at 49.7 V/ns. Without the capacitors the second
+        model gives 54 to 66 V/ns at the pads with the real leads, and 79 to 108 at 10 and 20 A in item 54's own frame, 119 to 165 at the largest
+        charge. The first report's "about 61" does not hold. On the die itself every fit gives 130 to 300.
+      - diF/dt stays under 1,300 A/µs: 439 at most in the second model.
+      - ISO6721FBDR (U43, U44) is rated 100 V/ns: 108 to 165 would pass that too. A lost heartbeat edge is an availability matter by the S6 study; the
+        rating is a rating.
+      - A hard edge of 10 A or more may not finish its turn-on with 1 Ω in the turn-off path: 5 to 7 mJ instead of 0.6 to 0.8.
+      - 60 V turn-off diodes would see 49 to 57 V in reverse at 50 to 56 A, and 75 to 86 V in a hard edge. Hence the 150 V ones, below.
+    - **What keeps hard edges away instead:** the controller's current-direction detector (its item C39), the firmware's lag limit and its 5° stop. Not
+      proven on hardware. The detector is blind to a current that turns inside the dead time, watches leg A only, and has little signal near the mains' zeros.
+    - **C39's 79 ns now rests on something else.** C39 allows the driver's disable delay 190 ns, or 269 ns if the 79 ns are added that the partner's gate
+      needs to reach 1.9 V: 68 Ω × 4.7 nF, the transistor's own capacitance left out. Without the capacitors that sum gives 0. In the model the
+      transistor's own 11.7 nF gives **210 ns** (203 at 150 °C; 300 with 4.7 nF). That is typical data only; at 30 % less about 150 ns, still over 79. The
+      driver's delay is in no data sheet and is unmeasured (EDGE-TEST step 3). **Use 190 ns as the limit, not 269.**
+    - **Seen while this was carried out, not in either report: trip currents.** Our run of the second model unchanged (its 40 and 56 A repeat its figures),
+      switch-off of 120 and 180 A at 95 and 170 V, 25 and 125 °C:
+
+      | Fit | Diode in reverse | Drain at the pads | On the die | Comes on again |
+      |---|---|---|---|---|
+      | 4.7 nF, 1 Ω | 14 to 61 V | 384 to 483 V | 725 to 801 V, the model's clamp | 420 to 859 A |
+      | empty, 1 Ω | **69 to 79 V** | 281 to 335 V | 432 to 516 V | no |
+      | empty, 120 Ω bead | **75 to 112 V** | 414 to 482 V | 480 to **702 V** | no |
+
+      So empty is the better fit there as well, **but the 60 V diodes are over their rating in every trip, and a bead makes diode and drain worse.** The
+      260 A cases did not compute. A third report (`gate3`, two more models) then settled diodes, resistors and beads:
+    - **Diodes: 150 V, RB058LAM150TR.** 100 V parts pass their own limit in the bench's hard pulses (82 to 199 V in three models). The 150 V part, with its
+      capacitance as it changes with voltage, in our run of the second model: 46 V at 40 A, 97 at 56 A, 83 to 107 in trips (source lead 6.6 nH); 110, 166 and
+      110 to 141 with the longest lead, 9.3 nH: at 56 A that is its breakdown. The harshest of `gate3`'s models gives 241 to 256. Bench stop 120 V.
+      - Checked part by part: JLCPCB has one and the same footprint record for the old and the new part (pin 1 left, cathode); ROHM's sheet, page 5: land
+        1.40 × 2.00 mm at 4.40, body 2.5 × 3.7, bar = cathode, against 1.40 × 2.10 at 4.40 on the board. The placement file does not change.
+      - Forward voltage 0.84 V at most at 3 A (60 V part 0.53). The gate that must stay off stays at −0.7 V or lower, trips and the weakest bias included;
+        the lowest threshold taken is 2.7 V. Leakage at 125 °C and 150 V about 0.3 mA. Loss for each edge within 3 %.
+      - **The trip's kick:** 216 to 255 V above a bus of 95 V, 174 to 241 with the 60 V part. TRIP-TEST allows 230. Not raised; asked of the reviewer
+        (OPEN.md R30). At a bus of 288 V the kick is 136 to 177 V, 505 V on the die at the most.
+    - **1 Ω stays.** 2.2 and 4.7 Ω do not finish the hard edge either; loss at 56 A goes from 23 to 36 and 56 µJ, 101 with 10 Ω.
+    - **No bead.** Good in one of `gate3`'s models. In the second model the die goes from 460 to 559 to 727 V in a trip of 120 A at 170 V (650 allowed), and a bead
+      that saturates does not finish the hard edge. Ten may lie loose in the box; nothing asks for them.
+    - **THE GAP THAT IS LEFT: a hard edge at 170 V and 10 A or more may not finish, and no cure is proven.** Two of three models; 27 to 43 returns in a microsecond;
+      102 to 146 V/ns at a diode rated for 70. The first real protection is the current-direction detector: with it 9 to 39 mJ, 3 to 10 K for an edge. With a
+      dead detector the firmware ends it after about 10.6 ms, 54 to 139 K more in the die for each event (silicon alone). The bench tests hard edges only at 50 V to 20 A and at 100 V
+      without current, because more could cost the only good board. **So more than 20 A in the coil needs five things** (EDGE-TEST, top), the driver's delay of
+      190 ns or less without exception and the qualified reviewer's written yes to this gap (OPEN.md R29) among them.
+    - **All of this is calculated. Nothing is measured.** The bench decides: `firmware/components/power/EDGE-TEST.md`, before more than 20 A in the coil.
+    - **Reverses if** soft single pulses show a transistor switching off twice without the capacitors. **The 4.7 nF are then no cure to fit by hand:** in the second
+      model they put both dies of a leg at their clamp, 796 V, in a hard edge at 10 A. The gate network then needs a new design, with a source pin of its own
+      for the gate (a four-pin transistor) first in line.
+    - **Guard:** `power-s59/circuit.py` fails if one of the four is in BOM or CPL, or not marked on the board or in the schematic,
+      and if one of D6 to D9 is another part.

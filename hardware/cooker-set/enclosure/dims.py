@@ -22,7 +22,12 @@ WALL_FEET = [(-73.5, -62.5), (-73.5, 19), (-73.5, 205), (-73.5, 284.5), (306.5, 
 # M3 up through the base: (x, y, which part)
 FLOOR = [(-24, 94, "duct"), (-24, 183, "duct"), (-24, 45, "duct"), (-5, 31, "lane"), (91, 31, "lane"), (-15.5, 40.5, "baffle"), (-15.5, 198.9, "baffle"), (56, -9, "dam"), (120, -8, "dam"), (165, -44, "dam"), (296, 118, "rear dam"), (296, 168, "rear dam"),
          (-18, 245, "cradle"), (75, 245, "cradle"), (170, 245, "cradle"), (215, 209, "cradle"), (280, 200, "cradle")]
-RAIL_Y = 25.0                                       # the lane rail under the board; the dam's face is at -2.0
+TOP_CU = 11.6                                       # top of the power board's copper
+GUIDE_FEET = [(1.6, 0), (19, 0), (110, 0), (3, 1), (53, 1), (112, 1)]        # x of the feet on which top_guide stands on the board, on the side of the pins (0) or of the film capacitors (1)
+GUIDE_NOTCH = [(72.3, 77.3, 5, 9), (36.4, 41.4, 21, 25), (89.8, 109.8, 21, 25)]      # cut 2.0 high where W17, W25 and W20 lie under its walls: 0.9 to 1.0 free on every side
+GUIDE_POCKET = [5.5, 23.5, 45.6, 63.6]                                  # x of C62, C63, C56 and C55, small capacitors, ordered empty since 2026-12-30; the pockets stay, no harm; 0.1 from its right wall: there the wall is 0.5 thick, not 0.8, and 0.4 from them
+GUIDE_TONGUE = 122.0                                # x to which its lid alone goes on, over bar W1, which lies under the clamp bar's rear end
+RAIL_Y = 25.4                                       # the lane rail under the board; the dam's face is at -2.0
 # Drains, one printed pipe each, from flush with the shield to under the base: two at the front, in the 17 mm between the boards, and one at the right rear. Any one may be blocked (spill.py).
 DRAINS = [(37, 197.5), (78, 197.5), (240, 266)]
 PIPE = dict(bore=(24.0, 8.0), wall=1.3, flange=(36.0, 18.0), rim=1.2, edge=0.6, nozzle=F["NOZZLE"], end=-6.2, taper=12.0, notch=(3.0, 2.4))     # ovals, along x by y. The flange lies in the shield's hole, on the lining; its face falls from flush at the rim to rim - edge lower at the bore.

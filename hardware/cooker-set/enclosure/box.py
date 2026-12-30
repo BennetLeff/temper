@@ -423,10 +423,23 @@ BAFFLE_LOW = [(46.4 + 14.6 * i, 12.2) for i in range(10)]        # to the gap un
 
 def baffle():
     """Between the front space and the board: shares the air out. It stands on the base; low slots let a set share under the board, high ones over it, and only the lane's mouth (y under 24) is open. A shelf reaches to 0.5 from the board's edge."""
-    s = fuse([B(-12, -10, 0.2, 204.0, 10.4, 61.5), B(-12, -10, 24.4, 204.0, 0, 11), B(-12, -0.5, 0.2, 204.0, 10.4, 12.0)] + [B(x - 3, -10, y - 5, y + 5, 0, 8) for x, y, who in D.FLOOR if who == "baffle"])
+    s = fuse([B(-12, -10, 0.2, 204.0, 10.4, 61.5), B(-12, -10, 24.8, 204.0, 0, 11), B(-12, -0.5, 0.2, 204.0, 10.4, 12.0)] + [B(x - 3, -10, y - 5, y + 5, 0, 8) for x, y, who in D.FLOOR if who == "baffle"])
     s = s.cut(B(-13, -9, 11.0, 21.7, 17.0, 43.6), B(-13, -9, 0, 26.7, 25.2, 35.4), B(-10.6, -9, 0, 6, 46, 57.2))        # the clamp bar's end, its screw, a dent for the thermostat
     return s.cut(*[B(-13, -9, y, y + w, 24, 35.5) for y, w in BAFFLE_SLOTS], *[B(-13, -9, y, y + w, 1.5, 9.0) for y, w in BAFFLE_LOW], C(*F["POSTS"]["P2"], 0, 70, 5.2),
-                 *[C(x, y, -1, 7, 1.25) for x, y, who in D.FLOOR if who == "baffle"])
+                 *[C(x, y, -1, 7, 1.25) for x, y, who in D.FLOOR if who == "baffle"],
+                 B(-13, -9, air.GUIDE_Y[0] - 1.2, air.GUIDE_Y[1] + 1.2, 12.0, 17.4))                      # top_guide goes in here
+
+
+def top_guide():
+    """A flat tunnel on the power board along the transistors' pins: two walls and a lid, open below. The right fan's space blows through it over the copper that is hottest. It stands on the board on six small feet, its lid 0.6 under
+    the clamp bar, and its front end sits in the baffle. Being an insulator between the live board and that bar, it takes nothing from the distance between them: for that its lid goes on as a tongue over W1. Lay it on the board before the bar goes on.
+    Fits: a print is good to 0.3 (send.py) and the transistors stand up to 0.35 out of place, so 0.55 to them, BR1, the film capacitors and the clamp bar; tape on the lid takes up what is left there (README.md, step 5)."""
+    (x0, x1), (y0, y1), T = air.GUIDE_X, air.GUIDE_Y, 0.8
+    x0 += 0.05; z, lid = D.TOP_CU, D.TOP_CU + 1e3 * air.GUIDE_H; low = z + 1e3 * air.GUIDE_SLIT; step, off = 78.0, 0.5      # behind it the left wall stands 0.5 further in: bridge BR1 reaches to y 7.0
+    s = [B(x0, x1, y1, y1 + T, low, lid + 1), B(x0, step, y0 - T, y0, low, lid + 1), B(step - T, x1, y0 - T + off, y0 + off, low, lid + 1), B(x0, step, y0 - T, y1 + T, lid, lid + 1), B(step - T, D.GUIDE_TONGUE, y0 - T + off, y1 + T, lid, lid + 1)]
+    s += [B(x - 1, x + 1, *((y1, y1 + T) if right else (y0 - T, y0) if x < step else (y0 - T + off, y0 + off)), z, low + 0.5) for x, right in D.GUIDE_FEET]
+    return fuse(s).cut(B(x0 - 1, 0.5, y0 - 2, y1 + 2, 0, 12.4),                                                # over the baffle's shelf
+                       *[B(x - 2, x + 2, y1 - 1, y1 + 0.3, 0, z + 1.6) for x in D.GUIDE_POCKET], *[B(a, b, c, d, 0, z + 2.0) for a, b, c, d in D.GUIDE_NOTCH])                            # over three of the board's copper bars
 
 
 def mouth(x0, x1, grow=0.0):
@@ -456,7 +469,7 @@ def coil_duct():
 
 
 def lane_rail():
-    """Makes the fast lane under the transistors' copper; the dam is its other side. 0.6 under the board, between the pins. Held by nylon screws."""
+    """Makes the fast lane under the transistors' copper; the dam is its other side. 0.6 under the board, between the pins, 1.0 beside the bars W11 and W12. Held by nylon screws."""
     y = D.RAIL_Y
     s = [B(-9.5, 95, y - 0.8, y + 0.8, 0, 9.4), B(-9.5, 95, y - 0.8, y + 3, 0, 1.6)] + [B(x - 5, x + 5, y, yy + 4, 0, 6) for x, yy, who in D.FLOOR if who == "lane"]
     return fuse(s).cut(*[C(x, yy, -1, 7, 1.25) for x, yy, who in D.FLOOR if who == "lane"])
@@ -761,7 +774,7 @@ def custom():
 
 def printed():
     out = walls()
-    out.update(**{f"rail_{a}_{b}": rail(a == "right", b == "rear") for a in ("left", "right") for b in ("front", "rear")}, hood=hood(), duct=duct(), dam=dam(), cradle=cradle(), prog_bar=prog_bar(), baffle=baffle(), coil_duct=coil_duct(), lane_rail=lane_rail(), rear_dam=rear_dam(), skirt=skirt(), drip_rim=drip_rim(), air_duct=air_duct(), rear_sill=rear_sill(), **{"post_fence_" + n: post_fence(n) for n in F["PILLARS"]}, sensor_dish=sensor_dish(), **{f"drain_pipe_{i + 1}": drain_pipe(q) for i, q in enumerate(D.DRAINS)})
+    out.update(**{f"rail_{a}_{b}": rail(a == "right", b == "rear") for a in ("left", "right") for b in ("front", "rear")}, hood=hood(), duct=duct(), dam=dam(), cradle=cradle(), prog_bar=prog_bar(), baffle=baffle(), coil_duct=coil_duct(), lane_rail=lane_rail(), top_guide=top_guide(), rear_dam=rear_dam(), skirt=skirt(), drip_rim=drip_rim(), air_duct=air_duct(), rear_sill=rear_sill(), **{"post_fence_" + n: post_fence(n) for n in F["PILLARS"]}, sensor_dish=sensor_dish(), **{f"drain_pipe_{i + 1}": drain_pipe(q) for i, q in enumerate(D.DRAINS)})
     out.update(bars()); out.update(panel_parts())
     return out
 

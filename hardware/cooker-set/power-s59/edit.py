@@ -81,6 +81,25 @@ def bar(name, pitch, hole, pad, length, width):
     return through(name, [("1", 0, 0, hole, pad), ("2", pitch, 0, hole, pad)], [(m - l, -w), (m + l, -w), (m + l, w), (m - l, w)], [(m - e, -w - .25), (m + e, -w - .25), (m + e, w + .25), (m - e, w + .25)])
 
 
+def copper_bar(length, width):
+    """A solid copper bar, tinned, lying flat on its own net and soldered all over: Milliohm HoT-T-W-L-I. Two pads a millimetre apart, 0.2 wider than the bar all round; paste in windows over 78 %, webs of 0.27 to 0.37 mm between them for the flux's gas: the maker's sheet asks for nothing (ORDER.md)."""
+    f = p.FOOTPRINT(b)
+    f.SetFPID(p.LIB_ID("temper", f"Copper_Bar_{length:g}x{width:g}")); f.SetAttributes(p.FP_SMD)
+    l, w = length / 2 + .2, width / 2 + .2; long = l - .5
+    for number, side in (("1", -1), ("2", 1)):
+        q = p.PAD(f); q.SetNumber(number); q.SetShape(p.PAD_SHAPE_RECT); q.SetAttribute(p.PAD_ATTRIB_SMD); q.SetSize(V(long, 2 * w)); q.SetPosition(V(side * (.5 + long / 2), 0))
+        ls = p.LSET(); ls.AddLayer(p.F_Cu); ls.AddLayer(p.F_Mask); q.SetLayerSet(ls); f.Add(q)
+        nx, ny = max(1, round(long / 2.6)), max(1, round(2 * w / 2.6)); dx, dy = long / nx, 2 * w / ny
+        for i in range(nx):
+            for j in range(ny):
+                q = p.PAD(f); q.SetNumber(""); q.SetShape(p.PAD_SHAPE_RECT); q.SetAttribute(p.PAD_ATTRIB_SMD); q.SetSize(V(dx * .883, dy * .883)); q.SetPosition(V(side * (.5 + (i + .5) * dx), -w + (j + .5) * dy))
+                ls = p.LSET(); ls.AddLayer(p.F_Paste); q.SetLayerSet(ls); f.Add(q)
+    l, w = length / 2, width / 2; box = lambda m: [(-l - m, -w - m), (l + m, -w - m), (l + m, w + m), (-l - m, w + m)]
+    shape(f, p.F_Fab, box(0), 0.1); shape(f, p.F_CrtYd, box(.25), 0.05); shape(f, p.F_SilkS, box(.35), 0.15)
+    q = p.FP_3DMODEL(); q.m_Filename = f"${{KIPRJMOD}}/../models3d/Copper_Bar_{length:g}x{width:g}.step"; f.Models().push_back(q)      # models3d/make.py
+    return f
+
+
 def tie(w=8.0):
     """Copper joining two nets, and nothing else: the one place where low-voltage ground meets the mains earth."""
     f = p.FOOTPRINT(b)
@@ -105,7 +124,7 @@ def transformer():
 new = []
 
 
-def add(ref, src, x, y, rot, pads, value, names=None, dnp=False, bom=True):
+def add(ref, src, x, y, rot, pads, value, names=None, dnp=False, bom=True, under=False):
     """src: a part already on the board, a (library, name) pair of KiCad's own, or a footprint drawn above."""
     if isinstance(src, str):
         f = p.FOOTPRINT(part(src))
@@ -126,6 +145,7 @@ def add(ref, src, x, y, rot, pads, value, names=None, dnp=False, bom=True):
         q.SetNetCode(0)
         if q.GetNumber() in pads: q.SetNet(net(pads[q.GetNumber()] or f"unconnected-({ref}-{names[q.GetNumber()]}-Pad{q.GetNumber()})"))
     f.SetPath(p.KIID_PATH(f"/{sch.ROOT}/{sch.uid(ref)}"))
+    if under: f.Flip(V(x, y), p.FLIP_DIRECTION_LEFT_RIGHT)
     if dnp: f.SetDNP(True); f.SetExcludedFromBOM(True)
     f.Value().SetVisible(False)
     new.append(dict(ref=ref, value=value, fp=f.GetFPID().GetUniStringLibId(), dnp=dnp, bom=bom, pins=[(n, names[n], pads[n]) for n in pads]))
@@ -429,6 +449,96 @@ pour("selv_gnd", p.F_Cu, rect(105.4, 159.5, 113.4, 167.5), 2, "selv_gnd earth ti
 for i in range(5):
     for j in range(4): via("selv_gnd", 106.4 + 1.5 * i, 160.7 + 1.5 * j, 0.8, 0.4)
 
+# ---------------------------------------------------------------- R3: the heat (../OPEN.md H37, ../heat-1800/README.md)
+def gone_track(n, layer, a, c):
+    """The one track of net n between these two points goes"""
+    k = [t for t in b.GetTracks() if t.GetClass() != "PCB_VIA" and t.GetNetname() == n and t.GetLayer() == layer and {at(t.GetStart()), at(t.GetEnd())} == {a, c}]
+    assert k, (n, a, c)
+    for t in k: b.Delete(t)
+
+
+def gone_via(n, *where):
+    for w in where:
+        k = [t for t in b.GetTracks() if t.GetClass() == "PCB_VIA" and t.GetNetname() == n and at(t.GetPosition()) == w]
+        assert len(k) == 1, (n, w); b.Delete(k[0])
+
+
+def outline(name, layer, pts):
+    (z,) = [z for z in b.Zones() if z.GetZoneName() == name and z.IsOnLayer(layer)]
+    o = z.Outline().Outline(0); o.Clear()
+    for q in pts: o.Append(V(*q))
+    o.SetClosed(True); z.HatchBorder()
+
+
+F_, B_ = p.F_Cu, p.B_Cu
+# (a) leg_ret comes down to C56 and to U2 on top, from R5's own copper: its via stood in the middle of sw_b, and its track cut the return plane. R13 turned round, so that its leg_ret end is the lower one
+gone_via("leg_ret", (46.38, 23.3)); gone_track("leg_ret", IN1, (46.38, 23.3), (46.38, 12.2))
+for a, c in (((46.375, 21.8), (46.38, 23.3)), ((46.4, 23.5), (46.38, 23.3)), ((45.6, 24.3), (46.4, 23.5)), ((45.6, 24.9), (45.6, 24.3)), ((40.4, 30.1), (45.6, 24.9)), ((40.4, 33.3), (40.4, 30.1)), ((39.8, 33.9), (40.4, 33.3))): gone_track("leg_ret", F_, a, c)
+gone_track("leg_a-gate_l", F_, (41.4, 12.425), (42.45, 12.425)); part("R13").SetOrientationDegrees(270)
+track("leg_a-gate_l", F_, 0.4, (41.4, 10.775), (42.45, 10.775))
+# R11's via, at Q2, 0.55 mm further from the pins: its hole in the planes left bus_p only 1.5 mm past Q2's gate pin, the warmest place of all. As far as R54's end allows
+gone_via("sw_a", (59.6, 13.3)); track("sw_a", F_, 0.3, (59.6, 13.3), (59.75, 13.45), (59.75, 13.85)); via("sw_a", 59.75, 13.85)
+outline("leg_ret Q6.3-R5.1-R13.2", F_, [(31.0, 0.6), (43.6, 0.6), (43.6, 8.2), (42.1, 9.7), (42.1, 15.2), (42.85, 16.0), (42.85, 21.4), (44.3, 22.85), (47.2, 22.85), (47.2, 24.4), (41.3, 24.4), (41.3, 13.0), (39.0, 13.0), (39.0, 12.2), (31.0, 12.2)])
+track("leg_ret", F_, 0.4, (46.375, 21.8), (46.375, 23.6))
+track("leg_ret", F_, 0.8, (43.9, 23.8), (43.9, 31.9), (42.9, 32.9), (40.8, 32.9), (39.8, 33.9))
+# Q6's C63 likewise: its way back crossed the plus plane aslant and cut 8 mm out of what feeds Q5. It now runs in the return plane, a slot of 0.7 mm
+gone_track("leg_ret", IN2, (24.27, 23.3), (19.3, 9.7)); track("leg_ret", IN1, 0.3, (24.27, 23.3), (24.27, 11.5))
+# (b) the shunt's sense pair on top, over the whole return plane, 0.4 apart from centre to centre; it dives only at y 30, in the hole that C40's pin makes anyway
+gone_via("ocp_kelvin_p", (35.0, 12.1)); gone_via("ocp_kelvin_n", (35.0, 13.1), (41.3, 31.8))
+for n, l, pts in (("ocp_kelvin_p", IN1, ((35.0, 12.1), (42.2, 12.1), (42.2, 30.8))), ("ocp_kelvin_n", IN1, ((35.0, 13.1), (41.3, 13.1), (41.3, 31.8)))):
+    for a, c in zip(pts, pts[1:]): gone_track(n, l, a, c)
+for a, c in (((35.0, 20.55), (35.95, 21.5)), ((35.95, 21.5), (35.95, 39.6))): gone_track("leg_b-out_l", F_, a, c)
+track("leg_b-out_l", F_, 0.6, (35.0, 20.55), (32.6, 22.95), (32.6, 30.3), (35.95, 33.65), (35.95, 39.6))
+track("ocp_kelvin_p", F_, 0.2, (35.0, 12.1), (34.45, 12.65), (34.45, 13.65), (36.0, 15.2), (36.0, 29.6), (36.8, 30.4), (39.9, 30.4), (40.4, 30.9), (42.1, 30.9), (42.2, 30.8))
+track("ocp_kelvin_n", F_, 0.2, (35.0, 13.1), (35.1, 13.2), (35.1, 13.73), (36.4, 15.03), (36.4, 29.43), (36.97, 30.0), (41.3, 30.0)); via("ocp_kelvin_n", 41.3, 30.0)
+track("ocp_kelvin_n", IN2, 0.3, (41.3, 30.0), (41.3, 31.8))
+# (c) R5's return pad: straight down to C40's pin on top, and six vias in its upper edge. The old ones stood lower and took a bite out of sw_b and of the plus plane
+gone_via("hv_ret", (35.75, 16.25), (35.8, 15.3), (34.95, 14.6), (36.75, 14.55), (35.85, 13.95), (37.65, 13.95))
+outline("hv_ret R5.4", F_, [(36.7, 13.3), (40.9, 13.3), (40.9, 29.6), (36.7, 29.6)])
+for x, y in ((37.0, 14.6), (37.7, 14.6), (39.4, 14.6), (40.2, 14.6), (39.45, 13.75), (40.2, 13.75)): via("hv_ret", x, y, 0.8, 0.4)      # none beside the sense contact at x 38.5
+for x, y in ((37.3, 27.4), (37.3, 28.6)): via("hv_ret", x, y, 0.6, 0.3)
+for x, y in ((37.1, 9.1), (40.0, 8.7), (36.0, 9.5), (36.0, 8.5), (36.0, 7.5), (39.9, 7.7)): via("leg_ret", x, y)
+# (d) C5's return stitches out of the way of the plus plane
+# all of them now stand in one wall from the plane's right-hand edge, none lower than y 66, and the current has 7 mm on the left and all the plane below
+gone_via("hv_ret", (216.0, 71.0), (220.5, 71.0), (205.6, 72.6), (207.8, 72.6), (205.6, 55.2), (207.8, 55.2))
+for x, y in ((216.0, 63.5), (220.5, 63.5), (209.2, 53.4), (209.2, 55.5), (209.2, 57.6), (209.2, 59.7)): via("hv_ret", x, y, 1.6, 0.8)
+# F1's clip and K1's contact pin: their copper goes on below, under the board, where nothing else is
+pour("l_sw", (IN1, IN2, B_), rect(222.4, 8.0, 234.0, 15.0), 1, "l_sw cools F1 and K1")      # not longer: it also cools the copper under thermostat K18, which must feel a bad contact in time
+pour("l_f", (IN1, IN2, B_), rect(237.6, 10.0, 256.0, 21.4), 1, "l_f cools K1")
+# R152: more holes at its ends
+for x in (189.4, 190.7):
+    for y in (-34.5, -33.0, -31.9, -30.4): via("v24_raw", x, y)
+for y in (-31.9, -30.8, -29.7): via("v24_raw", 192.0, y); via("k1_coil", 198.0, y)      # in its pads: the maker fills and caps every via
+# K1's two coil pins get copper of their own to lose the relay's heat
+pour("k1_coil", (F_, IN1, IN2, B_), rect(222.5, -35.5, 241.7, -24.7), 1, "k1_coil cools K1")
+pour("k1_coil", (F_, IN1, IN2, B_), rect(210.0, -28.1, 222.5, -24.7), 2, "k1_coil, R152 to K1")      # R152's end is 15 C warmer: the bridge below the tray's hole H2 brings its heat over
+pour("n_ls", (F_, IN1, IN2, B_), rect(243.2, -35.5, 253.0, -24.7), 1, "n_ls cools K1")
+# Q3 to R5: the inner leg_ret goes 3 mm lower, 8 mm wide past Q3's drain instead of 5
+outline("leg_ret sources", IN1, [(18.0, 0.6), (58.0, 0.6), (58.0, 17.7), (42.6, 17.7), (42.6, 12.5), (18.0, 12.5)])
+# Q3's drain to Q2's source: 5.6 mm of strip between the pins and sw_b instead of 3.8
+outline("sw_a leg-A link", B_, [(46.5, 0.6), (76.5, 0.6), (76.5, 15.2), (47.5, 15.2), (47.5, 12.5), (46.5, 12.5)])
+# sw_b under the board: a straight upper edge, the holes round other nets are left to the filler
+outline("sw_b leg B-C21..C23", B_, [(200.6, 37.2), (188.0, 37.2), (188.0, 36.8), (150.0, 36.8), (150.0, 37.2), (110.0, 37.2), (110.0, 19.7), (100.5, 19.7), (100.5, 15.6), (83.7, 15.6), (83.7, 9.8), (79.7, 9.8), (79.7, 18.4), (44.5, 18.4), (44.5, 15.7), (31.0, 15.7), (31.0, 0.6), (12.5, 0.6), (12.5, 9.7), (0.6, 9.7), (0.6, 27.0),
+                                    (77.0, 27.0), (77.0, 27.3), (100.5, 27.3), (100.5, 50.0), (188.6, 50.0), (188.6, 176.6), (194.5, 176.6), (197.0, 183.5), (246.0, 183.5), (246.0, 114.5), (200.6, 114.5)])
+# the four gate resistors, 0.18 W each, and those that turn off, 0.05 W each, get copper at both ends. Q6's last one stays narrow: the shunt's sense pair runs past it
+for g, n in ((4.5, "leg_b-%s_h"), (22.5, "leg_b-%s_l"), (44.6, "leg_a-%s_l"), (62.6, "leg_a-%s_h")):
+    pour(n % "off", F_, rect(g + 2.0, 15.0, g + 10.8, 20.2), 1, f"{n % 'off'} cools its resistor")
+    if g != 22.5: pour(n % "out", F_, rect(g + 10.8, 15.0, g + 13.6, 20.2), 1, f"{n % 'out'} cools its other resistor")
+    pour(n % "out", F_, rect(g - 1.7, 8.7, g + 3.3, 14.3), 3, f"{n % 'out'} cools its resistor"); pour(n % "gate", F_, rect(g - 1.6, 14.9, g + 2.0, 20.3), 3, f"{n % 'gate'} cools its resistor")
+# an old thin l_filt track, beside l_filt's own pour and partly out of it, pushed sw_b back; the pour does its work
+for a, c in (((91.7, 4.6), (93.7, 6.6)), ((93.7, 6.6), (93.7, 8.0)), ((93.7, 8.0), (101.3, 15.6)), ((101.3, 15.6), (112.1, 15.6)), ((112.1, 15.6), (130.1, 33.6))): gone_track("l_filt", B_, a, c)
+# (e) solid copper bars on the bared pours
+# mains to the bridge: at 60 Hz the whole bar counts, and its strips lie in the warmest corner
+W = [("n_filt", 1, 6, 18, 117.7, 19.6, 90, False), ("n_filt", 1, 5, 40, 143.6, 30.6, 0, False), ("n_filt", 1, 5, 40, 185.0, 30.6, 0, False),
+     ("l_filt", 1, 6, 18, 117.7, 19.6, 90, True), ("l_filt", 1, 3, 30, 135.0, 31.4, 0, True), ("l_filt", 1, 3, 30, 168.0, 31.2, 0, True), ("l_filt", 1, 3, 30, 201.5, 31.4, 0, True),
+     ("sw_b", 1, 5, 16, 19.7, 16.5, 0, True), ("sw_b", 1, 6, 25, 176.0, 43.2, 0, True), ("sw_a", 1, 6, 11, 106.8, 33.3, 90, False),
+     ("sw_b", 1, 5, 40, 48.6, 21.1, 0, True), ("sw_b", 1, 5, 21, 86.4, 21.1, 0, True), ("sw_b", 1, 6, 25, 105.3, 33.2, 90, True), ("sw_b", 1, 6, 25, 122.8, 43.6, 0, True), ("sw_b", 1, 6, 25, 149.3, 43.6, 0, True),
+     ("sw_a", 1, 5, 21, 62.3, 12.5, 0, True), ("sw_a", 1, 3, 6, 74.83, 10.6, 90, False), ("sw_a", 1, 3, 6, 74.83, 10.6, 90, True), ("sw_a", 1, 5, 16, 85.5, 13.4, 0, False), ("sw_a", 1, 6, 18, 99.8, 24.2, 0, False), ("sw_a", 1, 6, 25, 121.6, 42.6, 0, False), ("sw_a", 1, 6, 11, 141.2, 42.6, 0, False),
+     ("sw_a", 1, 6, 25, 145.6, 61.5, 90, False), ("sw_a", 1, 6, 11, 145.6, 81.5, 90, False),
+     ("hv_ret", 1, 3, 6, 38.9, 19.6, 90, False), ("l_f", 1, 6, 18, 244.1, -7.4, 90, True), ("l_sw", 1, 6, 18, 226.1, -6.8, 90, True), ("v24_raw", 1, 4.5, 14, 183.5, -32.7, 0, False), ("k1_coil", 1, 6, 11, 204.9, -31.5, 0, False), ("l_f", 1, 4, 11, 253.5, -9.4, 90, True), ("l_f", 1, 4, 11, 246.4, -19.3, 0, True)]
+for i, (n, t, w, l, x, y, rot, under) in enumerate(W, 1):
+    add(f"W{i}", copper_bar(l, w), x, y, rot, {"1": n, "2": n}, f"HoT-{t}-{w}-{l}-I-{'N' if l == 6 else 'W'}-D", {"1": "a", "2": "b"}, under=under)
+
 # low-voltage planes end at x 141.8, 8 mm from U36's live pins, and reach down to U36
 for z in b.Zones():
     if z.GetZoneName() in ("selv_gnd SELV island", "v3v3 SELV island"):
@@ -479,7 +589,7 @@ def text(t, x, y, size=1.3, layer=p.F_SilkS, rot=0):
     q = p.PCB_TEXT(b); q.SetText(t); q.SetPosition(V(x, y)); q.SetTextAngleDegrees(rot); q.SetLayer(layer); q.SetTextSize(V(size, size)); q.SetTextThickness(MM(max(.15, size * .15))); b.Add(q)
 
 
-text("TEMPER POWER S59 R2\n120 V 1800 W  2026-12-29", 178.6, -33.4, 1.1)
+text("TEMPER POWER S59 R3\n120 V 1800 W  2026-12-29", 150.0, -5.45, 1.1)          # clear of W28
 text("COIL 1", 174, 179.5); text("COIL 2", 222, 108); text("FILTER EARTH", 143.6, -27.5); text("EARTH", 117, 173.5)
 text("LIVE LEAD GOES THROUGH T2\nSLEEVE AND TIE LIVE AND NEUTRAL:\nTHEY MUST NOT TOUCH J16'S PLUG", 267.2, -14.4, 0.8)
 text("J16 TO J14", 252.7, -28.5, 0.8, rot=90); text("L", 274.6, -0.3); text("N", 284.1, -0.3)
@@ -493,14 +603,21 @@ for r in [f"H{n}" for n in range(1, 14)] + ["R148", "C180", "R151", "R150", "C18
 text("SPARE", 169, 158.2); text("SPARE", 249, 170.5); text("DANGER: HIGH VOLTAGE", 200, 187)
 for d in b.GetDrawings():
     if isinstance(d, p.PCB_TEXT) and d.GetText().startswith("H2-H10"): d.SetText(d.GetText().replace("H2-H10", "H1-H13"))
-    if isinstance(d, p.PCB_TEXT) and d.GetText().startswith("DANGER: MAINS AND"): d.SetText("DANGER: MAINS, 400 V DC, 850 V PEAK\nAT THE COIL. HOT SIDE IS NOT EARTHED")
+    if isinstance(d, p.PCB_TEXT) and d.GetText().startswith("DANGER: MAINS AND"): d.SetText("DANGER: MAINS, 400 V DC, 850 V PEAK\nAT THE COIL. HOT SIDE IS NOT EARTHED"); d.SetPosition(V(138.07, 36.6))      # was on W21 and W22
+for l in (Path(__file__).resolve().parent / "print.tsv").read_text().splitlines()[1:]:      # names that lay on solder, now beside their part; "-": no room near it, not printed. print_check.py proves all of it
+    r, x, *more = l.split("\t"); q = part(r).Reference()
+    if x == "-": q.SetVisible(False); continue
+    y, turn, size = map(float, more); q.SetTextSize(V(size, size)); q.SetTextThickness(MM(.15)); q.SetKeepUpright(True); q.SetTextAngleDegrees(turn); q.SetPosition(V(float(x), y))
 
 PULL = ("0603WAF3302T5E", "0603WAF1002T5E")               # R125, the line sensor's pull-up, 33 k to 10 k: at 33 k the pulse could be under 300 us
 TRIG, CHOKE = ("SN74LVC1G17DBVR", "74LVC1G17GV,125"), ("B82726S2243A020", "B82726S2203A020")      # JLCPCB has 3 of the first. TI's -Q1 part has wider
 # limits: U40's bias-loss trip would go from 83 to 135 us and its start margin to nothing. Nexperia's are tighter: 74 us, 0.39 V (ORDER.md). The choke's data sheet name is the 20 A one
 BUS = ("B32676G1905K000", "B32676G1106K")                 # C5, C6: 9 uF has no stock; 10 uF, 750 V, same case and pins (ORDER.md, tank/bus_caps.txt)
-for v, refs in ((PULL, ["R125"]), (TRIG, ["U15", "U24", "U40", "U47"]), (CHOKE, ["L1"]), (BUS, ["C5", "C6"])):
+OFF = ("PMEG6030EP,115", "RB058LAM150TR")                 # D6 to D9, the turn-off diodes: 60 V to 150 V, same land (lands/lands.tsv, zapote DECISIONS 95). D10 at K1 keeps the 60 V one
+for v, refs in ((PULL, ["R125"]), (TRIG, ["U15", "U24", "U40", "U47"]), (CHOKE, ["L1"]), (BUS, ["C5", "C6"]), (OFF, ["D6", "D7", "D8", "D9"])):
     for r in refs: assert part(r).GetValue() == v[0]; part(r).SetValue(v[1]); part(r).SetField("MPN", v[1])
+EMPTY = ("C55", "C56", "C62", "C63")                       # the 4.7 nF from gate to source: not fitted, pads and value stay (zapote power-stage-120v DECISIONS 95)
+for r in EMPTY: assert part(r).GetValue() == "GRM1885C1H472JA01D"; part(r).SetDNP(True); part(r).SetExcludedFromBOM(True); part(r).SetExcludedFromPosFiles(True)
 
 b.BuildConnectivity()
 for z in b.Zones(): z.HatchBorder()
@@ -519,5 +636,13 @@ s, lib = sch.schematic(Path("section.kicad_sch").read_text(), Path("native21.kic
 assert s.count(PULL[0]) == 2                              # R125's symbol and its one instance
 assert s.count(TRIG[0]) == 8 and s.count(CHOKE[0]) == 2 and s.count(BUS[0]) == 4
 for v in (PULL, TRIG, CHOKE, BUS): s, lib = s.replace(*v), lib.replace(*v)
+assert s.count(OFF[0]) == 10                              # D6 to D10, symbol and instance each
+for r in ("D6", "D7", "D8", "D9"):
+    one = lambda head, t: re.subn(r'(\(symbol %s(?:(?!\(symbol ).)*?"Value" ")%s"' % (head, re.escape(OFF[0])), r'\g<1>%s"' % OFF[1], t, count=1, flags=re.S)
+    s, n = one(r'"Native21:Part_%s"' % r, s); s, m = one(r'\(lib_id "Native21:Part_%s"\)' % r, s); lib, k = one('"Part_%s"' % r, lib); assert (n, m, k) == (1, 1, 1), r
+assert s.count(OFF[0]) == 2 and s.count(OFF[1]) == 8
+for r in EMPTY:
+    s, n = re.subn(r'(\(symbol \(lib_id "Native21:Part_%s"\) \(at [^)]*\) \(unit 1\)\s*)\(in_bom yes\) \(on_board yes\) \(dnp no\)' % r, r"\1(in_bom no) (on_board yes) (in_pos_files no) (dnp yes)", s)
+    assert n == 1, r
 Path("section.kicad_sch").write_text(s); Path("native21.kicad_sym").write_text(lib)
 print("s59 written:", len(b.GetFootprints()), "parts")

@@ -3,6 +3,7 @@
   KiCad's python:  copper.py --dump BOARD OUT.json
   python3 (numpy, scipy, matplotlib):  copper.py OUT.json            resistances and heat of every current path
                                        copper.py --map OUT.json MAP.npz BOARD   the same on its own cells, layer by layer, for ../enclosure/board.py, which works out temperatures
+                                       copper.py --bars OUT.json   millivolts along each long copper bar at 10 A direct current, for the first check of a new board
 Each net is a resistive sheet on each of the four layers (0.5 mm grid), vias as plated barrels, a soldered lead tying the layers. Figures at 20 C; board.py lets the resistance rise with the copper's own warmth.
 How the currents run (until 2026-12-29 this was wrong, up to half the heat too little near the transistors: ../heat-1800/README.md):
 - Each transistor carries the WHOLE coil current half the time, not half of it all the time. Q2 and Q3 take turns, Q5 and Q6 too; so each path is solved alone and counts for half the time.
@@ -13,7 +14,11 @@ import json, math, os, sys
 
 WALL, COIL = 16.5, 29.4             # A rms the figures are for: 15 A limit + 10 %; 28 A x 1.05 trip
 LAG, KHZ = 59.1, 43.2               # the coil's lag and frequency under cast iron, for the bus harmonics (bus_caps.py). The worst accepted pan, 67.5 degrees and 48.2 kHz, makes the copper 3 C hotter
-AC_FACTOR = 1.2                     # assumption: extra coil-frequency loss in 61 to 70 um copper (skin depth 0.3 mm), edge crowding. At 1.0 the hottest copper is 5 C cooler
+AC_FACTOR = 1.35                    # extra coil-frequency loss of a wide flat pour over the planes: the current crowds to its edges, and the planes carry its image. 1.42 for 6 mm and 1.6 for 16 mm of bare pour alone
+                                    # (../heat-1800/section.py); 1.34 to 1.37 over whole paths by a second model with all four layers. 1.2 was assumed until R3
+bar_hf = lambda part: (0.04 + 0.10 * part) * 1e-3      # m of plain copper that a soldered 1 mm copper bar is worth to the coil's current, on the width it covers; part: its share of the pour's width there. From the same
+                                    # sum: 0.142 mm at 1, 0.099 at 0.6, 0.073 at 0.375. For mains current, and for heat, its full thickness counts
+MAINS = ("ac_l_in", "ac_n_in", "l_sw", "l_f", "l_filt", "n_filt", "v24_raw", "k1_coil")
 EDGE = ((100, 9.57), (1e4, 9.87), (4e4, 10.97), (8e4, 11.78), (1.6e5, 12.56), (3.2e5, 13.25), (1.6e6, 14.23 * 1.15))      # Hz, mohm from C5 and C6 to the bridge; 1.15: skin effect in 70 um at the ringing
 LIMIT = 105.0                       # C, copper: 25 C under the 130 C laminate rating
 COIL_W, R152_W = 1.25, 0.9          # K1's coil and its resistor, warm: 25.2 V, coil 10 % low and at 90 C or more. The 1.1 W of circuit.txt is with a cold coil, for its first minutes
@@ -30,7 +35,7 @@ def dump(board, out):
     import pcbnew as p
     b = p.LoadBoard(board); L = [p.F_Cu, p.In1_Cu, p.In2_Cu, p.B_Cu]; mm = lambda v: round(v / 1e6, 3)
     ring = lambda c: [(mm(c.CPoint(i).x), mm(c.CPoint(i).y)) for i in range(c.PointCount())]
-    d = {"poly": [], "vias": [], "pads": []}
+    d = {"poly": [], "vias": [], "pads": [], "bars": []}
 
     def shape(t, l):
         s = p.SHAPE_POLY_SET(); t.TransformShapeToPolygon(s, l, 0, 5000, p.ERROR_INSIDE)
@@ -48,9 +53,13 @@ def dump(board, out):
         if not q.GetNetname(): continue
         for k, l in enumerate(L):
             if q.IsOnLayer(l): d["pads"] += [[q.GetParentFootprint().GetReference() + "." + q.GetNumber(), q.GetNetname(), k, o, mm(q.GetDrillSizeX())] for o in shape(q, l)]
+    for f in b.GetFootprints():                                             # copper bars, value HoT-thickness-width-length-..., mm
+        if not (f.GetReference()[0] == "W" and f.GetValue().startswith("HoT-")): continue
+        t, w, l = map(float, f.GetValue().split("-")[1:4]); x, y = mm(f.GetPosition().x), mm(f.GetPosition().y); w, l = (w, l) if f.GetOrientationDegrees() % 180 else (l, w)
+        d["bars"].append([f.FindPadByNumber("1").GetNetname(), 3 if f.IsFlipped() else 0, x - w / 2, y - l / 2, x + w / 2, y + l / 2, t, f.GetReference()])
     bb = b.GetBoardEdgesBoundingBox()
     d["box"] = [mm(bb.GetLeft()), mm(bb.GetTop()), mm(bb.GetRight()), mm(bb.GetBottom())]
-    d["pads"].sort(); d["vias"].sort(); d["poly"].sort()                    # KiCad's own order is not always the same
+    d["pads"].sort(); d["bars"].sort(); d["vias"].sort(); d["poly"].sort()                    # KiCad's own order is not always the same
     json.dump(d, open(out, "w"))
 
 
@@ -66,8 +75,16 @@ class Board:
             f = s.fill(out)
             for h in holes: f &= ~s.fill(h)
             s.masks.setdefault(net, np.zeros((4, s.ny, s.nx), bool))[k] |= f; s.cu[k] |= f
+        bars = {q[7] for q in d["bars"]}
         for ref, net, k, o, drill in d["pads"]:
-            f = s.fill(o); s.masks.setdefault(net, np.zeros((4, s.ny, s.nx), bool))[k] |= f; s.cu[k] |= f; s.pads.setdefault(ref, []).append((net, k, f, drill))
+            f = s.fill(o); s.masks.setdefault(net, np.zeros((4, s.ny, s.nx), bool))[k] |= f; s.cu[k] |= f; 
+            if ref.split(".")[0] not in bars: s.pads.setdefault(ref, []).append((net, k, f, drill))      # a bar is copper, not an end of a path
+        s.bar, s.bar_hf = np.zeros((4, s.ny, s.nx)), np.zeros((4, s.ny, s.nx))      # m of soldered copper on each cell; what it is worth at the coil's frequency
+        for net, k, x0, y0, x1, y1, t, ref in d["bars"]:
+            f = (s.X > x0) & (s.X < x1) & (s.Y > y0) & (s.Y < y1); s.bar[k][f] = t * 1e-3
+            if not (s.masks[net][k][f]).all(): raise SystemExit(f"copper.py: {ref} lies off its own copper")
+            j, i = s.at((x0 + x1) / 2, (y0 + y1) / 2); run, n = (s.masks[net][k][:, i], j) if x1 - x0 > y1 - y0 else (s.masks[net][k][j], i)
+            off = np.flatnonzero(~run); wide = (off[off > n].min() - off[off < n].max() - 1) * G; s.bar_hf[k][f] = min(t * 1e-3, bar_hf(min(1, min(x1 - x0, y1 - y0) / wide)))
 
     def fill(s, pts):
         import numpy as np
@@ -87,9 +104,10 @@ class Board:
         if net in s.done: return s.done[net]
         m = s.masks[net]; ix = -np.ones(m.shape, int); ix[m] = np.arange(m.sum()); n = int(m.sum()); I, J, V = [], [], []
 
-        def link(a, c, w): I.append(a); J.append(c); V.append(np.full(len(a), float(w)))
+        def link(a, c, w): I.append(a); J.append(c); V.append(np.broadcast_to(np.asarray(w, float), len(a)))
         for k in range(4):
-            for a, c in ((ix[k][:, :-1], ix[k][:, 1:]), (ix[k][:-1], ix[k][1:])): ok = (a >= 0) & (c >= 0); link(a[ok], c[ok], T[k] / RHO)
+            t = T[k] + (s.bar[k] if net in MAINS else s.bar_hf[k])
+            for a, c, u, v in ((ix[k][:, :-1], ix[k][:, 1:], t[:, :-1], t[:, 1:]), (ix[k][:-1], ix[k][1:], t[:-1], t[1:])): ok = (a >= 0) & (c >= 0); link(a[ok], c[ok], (2 * u * v / (u + v))[ok] / RHO)
         for vn, x, y, dr in s.d["vias"]:
             if vn != net: continue
             j, i = s.at(x, y); ks = [k for k in range(4) if ix[k, j, i] >= 0]
@@ -115,7 +133,7 @@ class Board:
         if len(lab) != 1: raise SystemExit(f"{net}: the current has no copper path")
         l = lab.pop(); k = np.flatnonzero(u["lab"] == l)[1:]
         if l not in u["lu"]: u["lu"][l] = splu(u["L"][k][:, k].tocsc(), permc_spec="MMD_AT_PLUS_A", options=dict(SymmetricMode=True), diag_pivot_thresh=0.0)
-        v = np.zeros(u["N"]); v[k] = u["lu"][l].solve(q[k]); return v[u["a"]] - v[u["c"]]
+        v = np.zeros(u["N"]); v[k] = u["lu"][l].solve(q[k]); s.volts = v; return v[u["a"]] - v[u["c"]]
 
     def heat(s, net, dv, gram):
         """W on each cell of each layer; dv: volts for 1 A of each current, gram: mean products of those currents"""
@@ -134,6 +152,25 @@ def bus_currents():
         f = 2e3 * k * KHZ; q = bc.share(f)[0]; v = I[k - 1] * np.array([q[0] + q[1], q[2] + q[3], q[4] + q[5]])
         s += np.interp(math.log(f), lf, r) * np.real(np.outer(v, v.conj())) / 2
     return s
+
+
+BAR_PATHS = (("Q5.3", "C218.1", "sw_b"), ("Q3.2", "T1.1", "sw_a"), ("L1.3", "BR1.3", "n_filt"), ("L1.4", "BR1.2", "l_filt"))
+
+
+def bar_volts(path):
+    """What a meter reads along each bar's top, probe tips 1 mm from its ends, with 10 A direct current through the path"""
+    import numpy as np
+    d = json.load(open(path)); b = Board(d); b.bar_hf = b.bar                # direct current: a bar counts with its full thickness
+    print("mV along the bar at 10 A direct current, 20 C, probe tips on the bar's top 1 mm from its ends; between the two points named, bars whole. Model: copper.py --bars. Bars of one size in one row of the board should agree with each other.")
+    for a, c, net in BAR_PATHS:
+        if any(k not in b.pads or b.pads[k][0][0] != net for k in (a, c)): raise SystemExit(f"copper.py: {a} or {c} is not on {net}")
+        u = b.net(net); b.drop(net, [a], [c]); v = np.full((4, b.ny, b.nx), np.nan); v[tuple(u["m"].T)] = b.volts[:u["n"]]; out = []
+        for n, k, x0, y0, x1, y1, t, ref in d["bars"]:
+            if n != net: continue
+            x, y = (x0 + x1) / 2, (y0 + y1) / 2; p, q = ((x0 + 1, y), (x1 - 1, y)) if x1 - x0 > y1 - y0 else ((x, y0 + 1), (x, y1 - 1))
+            out.append((abs(v[(k, *b.at(*p))] - v[(k, *b.at(*q))]) * 1e4, ref))
+        print(f"  {a} to {c} ({net}), {abs(b.volts[u['pads'][a]] - b.volts[u['pads'][c]]) * 1e4:.2f} mV in all: " + ", ".join(f"{r} {m:.2f}" for m, r in sorted(out, reverse=True)))
+    return 0
 
 
 def solve(path, map_file=None, board_file=None):
@@ -165,7 +202,7 @@ def solve(path, map_file=None, board_file=None):
         names = sorted(k for k in b.pads if not k.startswith(("TP", "FID", "H"))); who = np.zeros((b.ny, b.nx), "i2"); top = lambda k: [f for _, l, f, _ in b.pads[k] if l == 0]
         for n, k in enumerate(names, 1):
             for f in top(k): who[f] = n
-        np.savez_compressed(map_file, cu=b.cu, tie=tie.astype("f4"), board=b.on, grid=G * 1e-3, x0=b.x0, y0=b.y0, wall=WALL, coil=COIL, contact_ohm=CONTACT, limit=LIMIT, thick=np.array(T), pads=np.array(names), who=who,
+        np.savez_compressed(map_file, cu=b.cu, bar=b.bar.astype("f4"), tie=tie.astype("f4"), board=b.on, grid=G * 1e-3, x0=b.x0, y0=b.y0, wall=WALL, coil=COIL, contact_ohm=CONTACT, limit=LIMIT, thick=np.array(T), pads=np.array(names), who=who,
                             sha256=hashlib.sha256(open(board_file, "rb").read()).hexdigest(), **{"q_" + k: v.astype("f4") for k, v in q.items()}, **{"w_" + k: (w * m / m.sum()).astype("f4") for k, (w, m) in fixed.items()})
         return 0
     print(f"Copper of s59 at 20 C: {WALL} A from the wall, {COIL} A in the coil, {KHZ} kHz, {LAG} degrees behind. mohm: that path alone, direct current. W: with its share of the time, {AC_FACTOR} on the coil's paths, and the bus by its harmonics")
@@ -178,5 +215,6 @@ def solve(path, map_file=None, board_file=None):
 
 if __name__ == "__main__":
     if sys.argv[1] == "--dump": dump(sys.argv[2], sys.argv[3])
+    elif sys.argv[1] == "--bars": sys.exit(int(bar_volts(sys.argv[2])))
     elif sys.argv[1] == "--map": solve(sys.argv[2], sys.argv[3], sys.argv[4])
     else: sys.exit(int(solve(sys.argv[1])))

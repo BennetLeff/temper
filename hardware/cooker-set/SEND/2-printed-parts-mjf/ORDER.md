@@ -2,7 +2,7 @@
 
 **Ready to upload for a price; print one wall first.** Nothing here has been sent, uploaded or bought.
 
-`printed-parts.zip` holds 49 STEP files, millimetres. Make **one of each, and four of `prop`**.
+`printed-parts.zip` holds 50 STEP files, millimetres. Make **one of each, and four of `prop`**.
 
 | Setting | Value |
 |---|---|
@@ -17,6 +17,7 @@
 - **All four walls and `cradle` changed again on 2026-12-29, and `prog_bar` is new.** New small features: eyes for cable ties on `wall_rear`, `wall_left` and `cradle`, slots 1.7 x 3.2 mm (a 1.2 mm feeler passes; no powder left in them); in `wall_front` two posts with 2.5 mm holes 0.9 mm from their inner face, and a pocket with a D-shaped hole 9.8 mm; in `wall_right` a 6.2 mm hole in a web 1.8 mm thick.
 - **`rail_*`: four pieces that meet in half-laps** with 0.1 mm to spare; keep the laps free of powder.
 - **Check on that first wall:** the slots are open (a 2.5 mm rod passes, a 3.5 mm one does not; between the vanes, turned 32 degrees, a 2.5 mm one passes too), no powder is left between vanes and dam, and the insert holes are 5.6 mm.
+- **`top_guide`, `baffle` and `lane_rail` changed on 2026-12-30:** older copies are 0.4 mm too tight for this process. `top_guide` is a flat tunnel 134 mm long, walls 0.8 mm, 0.5 at four small pockets, lid 1.0, its lid 9 mm longer than its walls at one end; ask for it lying on its lid. Straight within 0.3 mm along its length, or it does not lie on the board.
 - The checks for thin walls and gaps were general printing rules, not this shop's own.
 - Brass inserts go in afterwards with a soldering iron.
 

@@ -18,7 +18,10 @@ row("D4")[1] += ",D21"
 q = row("C21"); q[1] = ",".join(f"C{n}" for n in (*range(201, 208), *range(211, 218))); q[2] = "Bank_Film_P22.5_Radial"
 q[6] = "JLC (Extended), Global Sourcing; no public JLC number: select the private-library stock at the BOM step; JLC hand-solders. C208 and C218 stay empty"
 q = row("R125"); assert q[1] == "R125"; rows.remove(q); row("R124")[1] += ",R125"      # 33 k to 10 k
-row("J6")[1] = "J6,J17"; row("D6")[1] += ",D10"; row("R134")[1] += ",R150"; row("C27")[1] += ",C182"
+q = row("C55"); assert q[1] == "C55,C56,C62,C63"; rows.remove(q)                        # not fitted, nothing else on that line; edit.py marks them on the board
+q = row("D6"); assert q[1] == "D6,D7,D8,D9"; q[1] = "D10"                                # the 60 V diode stays at K1 only
+rows.insert(rows.index(q), ["RB058LAM150TR", "D6,D7,D8,D9", q[2], "C509924", "RB058LAM150TR", "SMD", "JLC (Extended); ROHM, 150 V; 3,000 in stock 2026-12-30, one reel. The same part in ROHM's car grade is RB058LAM150TFTR, C3759613"])
+row("J6")[1] = "J6,J17"; row("R134")[1] += ",R150"; row("C27")[1] += ",C182"
 rows += [["HF105F-1/012D-1HSTF", "K1", "Relay_Hongfa_HF105F-1_1A", "C5312067", "HF105F-1/012D-1HSTF", "THT", "JLC (Extended); 365 in stock 2026-12-23; JLC hand-solders"],
          ["RC2512FK-7W120RL", "R152", "R_2512_6332Metric", "C7276687", "RC2512FK-7W120RL", "SMD", "JLC (Extended); the 2 W type (7W), not the 1 W one"],
          ["3403.0160.11", "F3", "Fuse_Schurter_UMT250", "C3156959", "3403.0160.11", "SMD", "JLC (Extended); 69 in stock 2026-12-23"],
@@ -36,13 +39,20 @@ hand = "JLC hand-solders: "
 rows += [["GBJ2510-F", "BR1", "Diode_Bridge_GBJ2510", "C526644", "GBJ2510-F", "THT", hand + "body upright; seat on the lead shoulders"],
          ["TMOV20RP175E", "RV1", "TMOV20RP_ReviewOnly", "C1527834", "TMOV20RP175E", "THT", hand + "leads fit the holes as delivered; seat upright"],
          ["Fuse clip 10 x 38 mm", "F1A,F1B", "one half of F1's land each", "C223911", "01250003H", "THT", hand + "two clips; no fuse fitted"]]
+F = {f.GetReference(): f for f in p.LoadBoard(str(board)).GetFootprints()}
+BARS = {"HoT-1-3-6-I-N-D": ("C56124824", 3580), "HoT-1-3-30-I-W-D": ("C54291960", 8985), "HoT-1-4-11-I-W-D": ("C56124826", 5000), "HoT-1-4.5-14-I-W-D": ("C56124825", 2900),
+        "HoT-1-5-16-I-W-D": ("C56124839", 4910), "HoT-1-5-21-I-W-D": ("C48642456", 1050), "HoT-1-5-40-I-W-D": ("C48686842", 2670),
+        "HoT-1-6-11-I-W-D": ("C49353902", 4245), "HoT-1-6-18-I-W-D": ("C49353899", 3441), "HoT-1-6-25-I-W-D": ("C56124847", 1000)}      # Milliohm's solid copper bars, 1 mm; stock at JLC 2026-12-29
+bars = sorted((r for r in F if r[0] == "W"), key=lambda r: int(r[1:]))
+for v in sorted({F[r].GetValue() for r in bars}):
+    of = [r for r in bars if F[r].GetValue() == v]
+    rows.append([v, ",".join(of), str(F[of[0]].GetFPID().GetLibItemName()), BARS[v][0], v, "SMD", f"JLC (Extended); {BARS[v][1]:,} in stock 2026-12-29; copper bar on tape, machine-placed; see the CPL for the side"])
 with (out / "bom-jlcpcb-order.csv").open("w", newline="") as f: csv.writer(f, lineterminator="\n").writerows(rows)
 
-F = {f.GetReference(): f for f in p.LoadBoard(str(board)).GetFootprints()}
 want = {r: q for q in rows[1:] for r in q[1].split(",")}
 assert len(want) == sum(len(q[1].split(",")) for q in rows[1:]), "a part is on two lines"
 cpl = {r["Designator"]: r for r in csv.DictReader((old / "cpl-jlcpcb-order.csv").open(newline=""))}
-MOVED = ["J2", "J5", "R22", "R23", "R24", "R25", "R67", "R68", "R69", "R70", "U36", "C3", "C4", "J6", "R1", "J3", "R42", "D4", "D5"]
+MOVED = ["J2", "J5", "R22", "R23", "R24", "R25", "R67", "R68", "R69", "R70", "U36", "C3", "C4", "J6", "R1", "J3", "R42", "D4", "D5", "R13"]
 # s58's lines that JLCPCB's own footprints do not agree with (read 2026-12-29). Pin 1 of theirs: J4 right (ours left); PS2's -V top left (ours bottom right).
 # T1: theirs is centred on the four pads, 1.1 mm below the body's centre
 FIX = {"J4": {"Mid Y": "-181.500mm", "Rotation": "180"}, "PS2": {"Rotation": "180"}, "T1": {"Mid Y": "-111.100mm"}}
@@ -70,7 +80,7 @@ for r in sorted(set(want) - {"F1A", "F1B"}):
     elif r in ("D10", "J17", "R150", "C182", "C183", "J18", "J19", "D21"):                                                              # and that of the part it copies
         k = {"D10": "D6", "J17": "J6", "R150": "R134", "C182": "C27", "C183": "C167", "J18": "J3", "J19": "J3", "D21": "D4"}[r]; rot += float(cpl[k]["Rotation"]) - was[k].GetOrientationDegrees()
     elif r == "J16": rot += 180                                                                    # JLCPCB's part has pin 1 on the other side, as the controller's J14 already allows for
-    lines.append([r, f"{x:.3f}mm", f"{-y:.3f}mm", "Top", f"{180 - (180 - rot) % 360:.0f}", want[r][5]])
+    lines.append([r, f"{x:.3f}mm", f"{-y:.3f}mm", "Bottom" if F[r].IsFlipped() else "Top", f"{180 - (180 - rot) % 360:.0f}", want[r][5]])
 lines += [["F1A", "230.870mm", "-7.250mm", "Top", "0", "THT"], ["F1B", "261.830mm", "-7.250mm", "Top", "180", "THT"]]   # each clip's two slots, centred
 lines.sort(key=lambda q: (q[0].rstrip("0123456789"), int("".join(c for c in q[0] if c.isdigit()))))
 with (out / "cpl-jlcpcb-order.csv").open("w", newline="") as f:

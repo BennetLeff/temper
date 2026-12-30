@@ -1,26 +1,26 @@
-Of the drops that reach the opening before the right fan, the share that touches nothing in it, %. 20.1 l/s drawn in, vanes turned 32 degrees. A sum, nothing here is measured
+Of the drops that reach the opening before the right fan, the share that touches nothing in it, %. 20.3 l/s drawn in, vanes turned 32 degrees. A sum, nothing here is measured
  um | vanes as drawn | leaning the other way | louvres, before
- 20 |             47 |                    65 |              65
- 30 |             25 |                    51 |              49
- 50 |              9 |                    37 |              36
- 75 |              3 |                    31 |              31
-100 |              2 |                    27 |              30
-150 |              1 |                    15 |              13
+ 20 |             48 |                    64 |              64
+ 30 |             26 |                    50 |              49
+ 50 |              8 |                    37 |              35
+ 75 |              3 |                    30 |              32
+100 |              2 |                    28 |              31
+150 |              1 |                    15 |              12
 300 |              0 |                     0 |               0
 Thrown at the grille by a sprayer, for the test of the printed samples (README.md, order of work): vanes / louvres
  um, m/s | straight on | from the left | from the right | from above
- 30, 3   |   35 /   65 |   30 /   69 |   30 /   69 |   19 /    2
+ 30, 3   |   35 /   66 |   30 /   69 |   30 /   69 |   19 /    3
  30, 6   |   12 /   54 |   20 /   57 |   21 /   56 |    0 /    0
- 50, 3   |   16 /   57 |   23 /   58 |   24 /   57 |    1 /    0
- 50, 6   |    2 /   50 |   15 /   49 |   15 /   49 |    0 /    0
+ 50, 3   |   16 /   57 |   23 /   58 |   23 /   57 |    2 /    0
+ 50, 6   |    2 /   50 |   16 /   49 |   16 /   49 |    0 /    0
 100, 3   |    4 /   50 |   17 /   48 |   16 /   48 |    0 /    0
-100, 6   |    0 /   47 |   14 /   44 |   13 /   44 |    0 /    0
+100, 6   |    0 /   47 |   14 /   44 |   12 /   44 |    0 /    0
 200, 3   |    0 /   48 |   14 /   44 |   13 /   44 |    0 /    0
-200, 6   |    0 /   47 |   13 /   43 |   12 /   43 |    0 /    0
+200, 6   |    0 /   47 |   13 /   42 |   12 /   43 |    0 /    0
 300, 3   |    0 /   47 |   13 /   42 |   12 /   42 |    0 /    0
 300, 6   |    0 /   46 |   13 /   42 |   12 /   42 |    0 /    0
-From 50 um up the vanes let through at most 0.28 of what louvres do straight on, 0.41 from a side; from above 1 % of all. Drops the fan draws in: 0.24 at 50 um, 0.51 at 30
-pass20 = 47
-pass50 = 9
+From 50 um up the vanes let through at most 0.28 of what louvres do straight on, 0.41 from a side; from above 2 % of all. Drops the fan draws in: 0.21 at 50 um, 0.52 at 30
+pass20 = 48
+pass50 = 8
 pass100 = 2
 other50 = 37

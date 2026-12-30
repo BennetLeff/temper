@@ -1,0 +1,15 @@
+pour 6 mm, no bar: direct  54.0 mohm/m; 43 kHz  76.8 (x1.42), of that in the planes 22.4
+    bar 6 x 1      24.98 mohm/m = 0.33 of the bare pour's heat; the bar takes 0.89; as an even sheet on the bar's own width: 3.78 direct
+    bar 6 x 1.5    23.82 mohm/m = 0.31 of the bare pour's heat; the bar takes 0.90; as an even sheet on the bar's own width: 2.52 direct
+    bar 3 x 2      34.12 mohm/m = 0.44 of the bare pour's heat; the bar takes 0.77; as an even sheet on the bar's own width: 3.78 direct
+pour 10 mm, no bar: direct  32.4 mohm/m; 43 kHz  49.0 (x1.52), of that in the planes 16.4
+    bar 6 x 1      26.50 mohm/m = 0.54 of the bare pour's heat; the bar takes 0.73; as an even sheet on the bar's own width: 3.78 direct
+    bar 6 x 1.5    25.62 mohm/m = 0.52 of the bare pour's heat; the bar takes 0.74; as an even sheet on the bar's own width: 2.52 direct
+    bar 8 x 1.5    21.19 mohm/m = 0.43 of the bare pour's heat; the bar takes 0.83; as an even sheet on the bar's own width: 1.89 direct
+    bar 3 x 2      32.78 mohm/m = 0.67 of the bare pour's heat; the bar takes 0.55; as an even sheet on the bar's own width: 3.78 direct
+pour 16 mm, no bar: direct  20.2 mohm/m; 43 kHz  32.4 (x1.60), of that in the planes 12.0
+    bar 6 x 1      23.17 mohm/m = 0.72 of the bare pour's heat; the bar takes 0.51; as an even sheet on the bar's own width: 3.78 direct
+    bar 6 x 1.5    22.80 mohm/m = 0.70 of the bare pour's heat; the bar takes 0.52; as an even sheet on the bar's own width: 2.52 direct
+    bar 8 x 1.5    20.62 mohm/m = 0.64 of the bare pour's heat; the bar takes 0.62; as an even sheet on the bar's own width: 1.89 direct
+    bar two 6 x 1  16.27 mohm/m = 0.50 of the bare pour's heat; the bar takes 0.80; as an even sheet on the bar's own width: 1.89 direct
+    bar 3 x 2      26.03 mohm/m = 0.80 of the bare pour's heat; the bar takes 0.37; as an even sheet on the bar's own width: 3.78 direct

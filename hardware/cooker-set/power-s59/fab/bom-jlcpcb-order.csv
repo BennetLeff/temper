@@ -24,8 +24,8 @@ ERJ-PA3F4991V,"R71,R72,R74,R75,R131",R_0603_1608Metric,C4036134,ERJ-PA3F4991V,SM
 SN74LVC1G00DBVR,"U22,U23",SOT-23-5,C7826,SN74LVC1G00DBVR,SMD,JLC (Extended)
 0603WAF1002T5E,"R73,R11,R13,R76,R19,R21,R91,R109,R124,R125",R_0603_1608Metric,C25804,0603WAF1002T5E,SMD,JLC (Basic)
 PS122WF680JT4E,"R10,R12,R18,R20",R_2512_6332Metric,C2793964,PS122WF680JT4E,SMD,JLC (Extended)
-GRM1885C1H472JA01D,"C55,C56,C62,C63",C_0603_1608Metric,C85980,GRM1885C1H472JA01D,SMD,JLC (Extended)
-"PMEG6030EP,115","D6,D7,D8,D9,D10",D_SOD-128,C456127,"PMEG6030EP,115",SMD,JLC (Extended); stock at survey: JLC 13136 / LCSC 13136
+RB058LAM150TR,"D6,D7,D8,D9",D_SOD-128,C509924,RB058LAM150TR,SMD,"JLC (Extended); ROHM, 150 V; 3,000 in stock 2026-12-30, one reel. The same part in ROHM's car grade is RB058LAM150TFTR, C3759613"
+"PMEG6030EP,115",D10,D_SOD-128,C456127,"PMEG6030EP,115",SMD,JLC (Extended); stock at survey: JLC 13136 / LCSC 13136
 1206W4F100KT5E,"R53,R54,R57,R58",R_1206_3216Metric,C17928,1206W4F100KT5E,SMD,JLC (Basic)
 IPW65R018CFD7,"Q2,Q3,Q5,Q6",TO-247-3_Vertical_D1.8,C3289047,IPW65R018CFD7,THT,"JLC (Extended), consigned: one recorded DigiKey lot (ship 4 per assembled board + 4 spare; all placements from consigned stock, none from JLC's own); JLC hand-solders, upright on center drain shoulder, pushed toward rear edge"
 CC1206JKNPOCBN102,"C12,C13,C19,C20",C_1206_3216Metric,C113872,CC1206JKNPOCBN102,SMD,JLC (Extended)
@@ -103,3 +103,13 @@ PTF-77-B,F4,Fuseholder_XFCN_PTF-77-B,C22465955,PTF-77-B,THT,"JLC (Extended); 8,0
 GBJ2510-F,BR1,Diode_Bridge_GBJ2510,C526644,GBJ2510-F,THT,JLC hand-solders: body upright; seat on the lead shoulders
 TMOV20RP175E,RV1,TMOV20RP_ReviewOnly,C1527834,TMOV20RP175E,THT,JLC hand-solders: leads fit the holes as delivered; seat upright
 Fuse clip 10 x 38 mm,"F1A,F1B",one half of F1's land each,C223911,01250003H,THT,JLC hand-solders: two clips; no fuse fitted
+HoT-1-3-30-I-W-D,"W5,W6,W7",Copper_Bar_30x3,C54291960,HoT-1-3-30-I-W-D,SMD,"JLC (Extended); 8,985 in stock 2026-12-29; copper bar on tape, machine-placed; see the CPL for the side"
+HoT-1-3-6-I-N-D,"W17,W18,W25",Copper_Bar_6x3,C56124824,HoT-1-3-6-I-N-D,SMD,"JLC (Extended); 3,580 in stock 2026-12-29; copper bar on tape, machine-placed; see the CPL for the side"
+HoT-1-4-11-I-W-D,"W30,W31",Copper_Bar_11x4,C56124826,HoT-1-4-11-I-W-D,SMD,"JLC (Extended); 5,000 in stock 2026-12-29; copper bar on tape, machine-placed; see the CPL for the side"
+HoT-1-4.5-14-I-W-D,W28,Copper_Bar_14x4.5,C56124825,HoT-1-4.5-14-I-W-D,SMD,"JLC (Extended); 2,900 in stock 2026-12-29; copper bar on tape, machine-placed; see the CPL for the side"
+HoT-1-5-16-I-W-D,"W8,W19",Copper_Bar_16x5,C56124839,HoT-1-5-16-I-W-D,SMD,"JLC (Extended); 4,910 in stock 2026-12-29; copper bar on tape, machine-placed; see the CPL for the side"
+HoT-1-5-21-I-W-D,"W12,W16",Copper_Bar_21x5,C48642456,HoT-1-5-21-I-W-D,SMD,"JLC (Extended); 1,050 in stock 2026-12-29; copper bar on tape, machine-placed; see the CPL for the side"
+HoT-1-5-40-I-W-D,"W2,W3,W11",Copper_Bar_40x5,C48686842,HoT-1-5-40-I-W-D,SMD,"JLC (Extended); 2,670 in stock 2026-12-29; copper bar on tape, machine-placed; see the CPL for the side"
+HoT-1-6-11-I-W-D,"W10,W22,W24,W29",Copper_Bar_11x6,C49353902,HoT-1-6-11-I-W-D,SMD,"JLC (Extended); 4,245 in stock 2026-12-29; copper bar on tape, machine-placed; see the CPL for the side"
+HoT-1-6-18-I-W-D,"W1,W4,W20,W26,W27",Copper_Bar_18x6,C49353899,HoT-1-6-18-I-W-D,SMD,"JLC (Extended); 3,441 in stock 2026-12-29; copper bar on tape, machine-placed; see the CPL for the side"
+HoT-1-6-25-I-W-D,"W9,W13,W14,W15,W21,W23",Copper_Bar_25x6,C56124847,HoT-1-6-25-I-W-D,SMD,"JLC (Extended); 1,000 in stock 2026-12-29; copper bar on tape, machine-placed; see the CPL for the side"

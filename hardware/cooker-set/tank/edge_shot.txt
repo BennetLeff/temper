@@ -1,0 +1,25 @@
+R0, the resistor at which the trip just acts with no current: 83 k by the board's values; use the one measured
+true bus V | coil uH | A per us | most with every trip dead | level = wanted - rise in 1.28 us; TP5 resistor as a multiple of R0; break current with the quickest and the slowest trip
+   50 | 10 | 5.0 | 75 A |
+      10 A: 4 A, 1.04 (86 k), 8 to 15
+      20 A: 14 A, 1.17 (97 k), 18 to 25
+      30 A: 24 A, 1.34 (111 k), 28 to 35
+      40 A: 34 A, 1.57 (130 k), 38 to 45
+      50 A: not in one pulse
+      56 A: not in one pulse
+  100 | 10 | 10.0 | 150 A |
+      10 A: no, the rise alone is 13
+      20 A: 7 A, 1.08 (89 k), 16 to 30
+      30 A: 17 A, 1.23 (101 k), 26 to 40
+      40 A: 27 A, 1.42 (117 k), 36 to 50
+      50 A: 37 A, 1.67 (138 k), 46 to 60
+      56 A: 43 A, 1.87 (155 k), 52 to 66
+  170 | 20 | 8.5 | 180 A |
+      10 A: no, the rise alone is 11
+      20 A: 9 A, 1.11 (92 k), 17 to 28
+      30 A: 19 A, 1.26 (104 k), 27 to 38
+      40 A: 29 A, 1.46 (120 k), 37 to 48
+      50 A: 39 A, 1.73 (143 k), 47 to 58
+      56 A: 45 A, 1.95 (161 k), 53 to 64
+supply for a true bus of 50 V: 55 V, 100 V: 110 V, 170 V: 187 V
+PASS

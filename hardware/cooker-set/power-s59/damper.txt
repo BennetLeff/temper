@@ -1,8 +1,8 @@
 The damper of DAMPER.md: two capacitors in series, four resistors side by side, on a plate over the board. Not fitted, not built, not measured
 
-The board's 82 taller parts, without C39, and 113 parts of the box, in 3D:
+The board's 96 taller parts, without C39, and 114 parts of the box, in 3D:
 PASS nearest part of the board: 4.0 mm from plate, front part (it stands at x 156 to 182, y 46 to 60), need 2
-PASS nearest part of the box: lane_rail, 2.7 from posts, need 2 (metal below)
+PASS nearest part of the box: lane_rail, 2.5 from posts, need 2 (metal below)
 PASS the resistors' nearest part of the box: tray_stacks, 10.4, need 10
 PASS the resistors' nearest part of the board: part at x 169, y 53, 11.2, need 10
 PASS the resistors to the damper's own capacitors and plate: 10.1, need 10

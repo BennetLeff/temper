@@ -1,0 +1,5 @@
+mV along the bar at 10 A direct current, 20 C, probe tips on the bar's top 1 mm from its ends; between the two points named, bars whole. Model: copper.py --bars. Bars of one size in one row of the board should agree with each other.
+  Q5.3 to C218.1 (sw_b), 29.50 mV in all: W11 1.18, W12 0.56, W14 0.55, W15 0.53, W13 0.46, W8 0.37, W9 0.34
+  Q3.2 to T1.1 (sw_a), 17.66 mV in all: W16 0.58, W21 0.56, W23 0.55, W20 0.32, W19 0.27, W10 0.23, W24 0.20, W22 0.15, W17 0.15, W18 0.13
+  L1.3 to BR1.3 (n_filt), 26.02 mV in all: W3 1.19, W2 1.18, W1 0.35
+  L1.4 to BR1.2 (l_filt), 32.00 mV in all: W6 1.45, W5 1.43, W7 1.43, W4 0.35

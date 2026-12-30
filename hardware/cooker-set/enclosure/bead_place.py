@@ -17,7 +17,7 @@ def solve(inlet, q, wall, coil, mohm):
     x, y, v = air.gap_flow(q["under"], q["lane"]); x, y, vx, vy, out, ways, src, on = air.GAPS["field"]
     k, d = (q["under"] + q["lane"]) / 0.0101, (x[0, 1] - x[0, 0]) * 1e-3
     fx, fy, inn = vx * k * air.GAP * d * RC, vy * k * air.GAP * d * RC, src * k * RC
-    warm = B.BOARD_W * (0.15 + 0.85 * (coil / 28) ** 2) / (RC * (q["lane"] + q["under"] + q["over"])) / 2
+    warm = B.BOARD_W * (0.15 + 0.85 * (coil / 28) ** 2) / (RC * air.board(q)) / 2
     hu = B.under_h(q); hu[B.LANE] = air.lane(q["lane"])[1]        # h for the gap's air; radiation goes to the base
     ho = np.where(B.RELAY, 0, air.over(q["over"])[1] + B.RAD); far = np.full(ho.shape, inlet + 2 * warm)
     ids = -np.ones(on.shape, int); ids[on] = np.arange(on.sum()); n = on.sum()

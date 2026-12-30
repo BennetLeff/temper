@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """The new circuit on s59: is every pin on the net it should be, and do the values work? Values are read off the board.
 Run with KiCad's Python: circuit.py BOARD [--break]"""
-import math, re, sys
+import csv, math, re, sys
 from pathlib import Path
 import pcbnew
 F = {f.GetReference(): f for f in pcbnew.LoadBoard(sys.argv[1]).GetFootprints()}
 N = {(r, q.GetNumber()): q.GetNetname() for r, f in F.items() for q in f.Pads()}
 V = {r: f.GetValue() for r, f in F.items()}
-if "--break" in sys.argv: N["K1", "4"] = "ac_l_in"; N["K2", "2"] = "tco_l"; V["R149"] = "RC1206FR-071KL"
+if "--break" in sys.argv: N["K1", "4"] = "ac_l_in"; N["K2", "2"] = "tco_l"; N["W8", "2"] = "sw_a"; V["R149"] = "RC1206FR-071KL"; V["D9"] = "PMEG6030EP,115"
 bad = 0
 
 
@@ -35,7 +35,9 @@ pins("24 V supply's feed: fuse, resistor, three thermostat plugs, K2, supply, on
 pins("K2: coil from the controller through J16, contact in that feed", K2="k2_12v k2_in tco_l k2_low", D21="k2_12v k2_low")
 CHAIN = ["l_filt", "ps_f", "ps_r", "tco_1", "tco_2", "k2_in", "tco_l"]
 PARTS = {frozenset(CHAIN[i:i + 2]): r for i, r in enumerate(("F4", "R153", "J3", "J18", "J19", "K2"))}
-on = lambda n: {r for (r, _), m in N.items() if m == n and not r.startswith("TP")}
+on = lambda n: {r for (r, _), m in N.items() if m == n and not r.startswith(("TP", "W"))}              # W: copper bars, checked here
+bars = [r for r in F if r[0] == "W"]
+check(len(bars) == 31 and all(N[r, "1"] == N[r, "2"] and N[r, "1"] and V[r].startswith("HoT-1-") for r in bars), f"{len(bars)} copper bars, each with both its pads on one net")
 wrong = [n for a, n, c in zip(CHAIN, CHAIN[1:], CHAIN[2:]) if on(n) != {PARTS[frozenset((a, n))], PARTS[frozenset((n, c))]}] + ([] if on("tco_l") == {"K2", "PS2"} else ["tco_l"])
 check(not wrong, "nothing else touches any piece of that feed: whichever of the six opens, or is unplugged, PS2 has no live side" + "".join(" " + n for n in wrong))
 other = sorted(on("v24_raw") - {"PS2"})
@@ -51,6 +53,25 @@ pins("one earth tie, and only one", NT1="pe selv_gnd")
 check({r for (r, _), m in N.items() if m == "pe"} == {"J6", "NT1"}, "earth reaches the low-voltage ground only through NT1, 8 mm of copper at J6")
 fitted = [sum(not F[c].IsDNP() for c in g) for g in (A, B)]
 check(fitted == [7, 7], f"{fitted[0]} and {fitted[1]} capacitors fitted, one empty place each")
+
+# The gate network, and the places that are ordered EMPTY. Two gate reviews, 2026-12-30: zapote/power-stage-120v/DECISIONS.md 95.
+# A change of the 1 ohm or of the diodes is one line here, ON or OFF.
+ON, OFF, HOLD = "PS122WF680JT4E", ("1206W4F100KT5E", "RB058LAM150TR"), "0603WAF1002T5E"               # 68 ohm; 1 ohm and 150 V diode; 10 k
+LEGS = (("leg_a", "h", "sw_a", "Q2 R10 R53 D6 R11 C55"), ("leg_a", "l", "leg_ret", "Q3 R12 R54 D7 R13 C56"), ("leg_b", "h", "sw_b", "Q5 R18 R57 D8 R19 C62"), ("leg_b", "l", "leg_ret", "Q6 R20 R58 D9 R21 C63"))
+for leg, side, src, refs in LEGS:
+    q, on_, off_, d, hold, c = refs.split(); g, o, m = (f"{leg}-{n}_{side}" for n in ("gate", "out", "off"))
+    pins(f"gate of {q}", **{q: f"{g} - {src}", on_: f"{o} {g}", off_: f"{m} {o}", d: f"{m} {g}", hold: f"{g} {src}", c: f"{g} {src}"})
+    check([V[r] for r in (on_, off_, d, hold)] == [ON, *OFF, HOLD], f"{q}: on through {V[on_]}, off through {V[off_]} and {V[d]}, held by {V[hold]}")
+EMPTY = {"C55", "C56", "C62", "C63", "C208", "C218"}
+here = Path(sys.argv[1]).resolve().parents[1]
+marked = {r for r, f in F.items() if f.IsDNP()}
+bom = {r for q in csv.reader((here / "fab/bom-jlcpcb-order.csv").open(newline="")) for r in q[1].split(",")}
+cpl = {q["Designator"] for q in csv.DictReader((here / "fab/cpl-jlcpcb-order.csv").open(newline=""))}
+drawn = set(re.findall(r'\(dnp yes\).*?"Reference" "([^"]+)"', (Path(sys.argv[1]).with_suffix(".kicad_sch")).read_text(), re.S))
+if "--break" in sys.argv: bom.add("C55"); cpl.add("C56"); marked.discard("C62"); drawn.discard("C63")
+wrong = [f"{r} {t}" for t, s in (("is in the BOM", EMPTY & bom), ("is in the CPL", EMPTY & cpl), ("is not marked on the board", EMPTY - marked), ("is not marked in the schematic", EMPTY - drawn), ("is marked empty and should be fitted", (marked | drawn) - EMPTY),
+                                 ("may still go into KiCad's own BOM", {r for r in EMPTY if not F[r].IsExcludedFromBOM()})) for r in sorted(s)]
+check(not wrong, "ordered empty: " + " ".join(sorted(EMPTY, key=lambda r: int(r[1:]))) + "; none in BOM or CPL, all marked on the board and in the schematic" + ("" if not wrong else ": " + "; ".join(wrong)))
 
 BUS = sum({"B32676G1106K": 10e-6, "B32652A0104K000": 100e-9}[V[r]] for r in ("C5", "C6", "C38", "C39", "C40", "C41"))
 print(f"Soft start, 132 V line, bus {BUS * 1e6:.1f} uF + 10 % and 47 uF (assumed) in the 24 V supply")

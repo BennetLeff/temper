@@ -1,6 +1,7 @@
 PASS soft start: fuse, then K1 bridging F3 and R147
 PASS 24 V supply's feed: fuse, resistor, three thermostat plugs, K2, supply, one after the other
 PASS K2: coil from the controller through J16, contact in that feed
+PASS 31 copper bars, each with both its pads on one net
 PASS nothing else touches any piece of that feed: whichever of the six opens, or is unplugged, PS2 has no live side
 PASS nothing but PS2 feeds v24_raw: U26 U41 U42 take from it
 PASS wall sensor
@@ -12,6 +13,15 @@ PASS filter capacitors to their own earth terminal
 PASS one earth tie, and only one
 PASS earth reaches the low-voltage ground only through NT1, 8 mm of copper at J6
 PASS 7 and 7 capacitors fitted, one empty place each
+PASS gate of Q2
+PASS Q2: on through PS122WF680JT4E, off through 1206W4F100KT5E and RB058LAM150TR, held by 0603WAF1002T5E
+PASS gate of Q3
+PASS Q3: on through PS122WF680JT4E, off through 1206W4F100KT5E and RB058LAM150TR, held by 0603WAF1002T5E
+PASS gate of Q5
+PASS Q5: on through PS122WF680JT4E, off through 1206W4F100KT5E and RB058LAM150TR, held by 0603WAF1002T5E
+PASS gate of Q6
+PASS Q6: on through PS122WF680JT4E, off through 1206W4F100KT5E and RB058LAM150TR, held by 0603WAF1002T5E
+PASS ordered empty: C55 C56 C62 C63 C208 C218; none in BOM or CPL, all marked on the board and in the schematic
 Soft start, 132 V line, bus 20.4 uF + 10 % and 47 uF (assumed) in the 24 V supply
 PASS plug-in: 4.8 A peak, 0.030 A2s through F3 (melts at 0.2), 1.0 J in R147, bus 184 V after 0.1 s; the 24 V comes up at about 1.5 s
 PASS relay never closes: F3 can carry 1.25 x 0.25 A for long, so R147 gets at most 3.2 W of its 5 W

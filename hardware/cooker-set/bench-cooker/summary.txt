@@ -4,12 +4,12 @@ Wiring: 33 connectors, 179 contacts match the four boards. 4 cables between boar
 15 V adapter: worst load 38 W of 60 W, with the left fan at 1.2 A on J10 and the right one at 1.2 A on J15, both at full speed.
 
 group          low    high  of high, estimated  no price yet
-boards        1950    2562                2499  P08
+boards        2021    2704                2639  P08
 cooker         979    1841                1259  K13
 coil           598    1010                 748  -
 tools          677    1663                1487  -
 mains         1544    7085                6310  -
-test-gear     2555   10520               10520  S04 S07 S08
+test-gear     2560   10540               10540  S04 S09 S07 S08
 box            979    2078                1903  -
-cooker: boards + cooker + box + coil: 4507 to 7491, plus the lines with no price
-everything, all tools and test gear bought: 9282 to 26759, plus the lines with no price
+cooker: boards + cooker + box + coil: 4577 to 7633, plus the lines with no price
+everything, all tools and test gear bought: 9358 to 26920, plus the lines with no price

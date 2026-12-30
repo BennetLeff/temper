@@ -26,16 +26,18 @@ and P's terminals covered, an insulated knob on the TP5 resistor may be turned; 
 | Item | Need |
 |---|---|
 | Supply A | isolated 15 V with an adjustable current limit, for the first power-up in B1; then the cooker's own 15 V adapter (4 A), on J13 |
-| Supply P | isolated 150 V DC, limit 0.3 A, for PS2 (its input range is 113 to 370 V DC) |
+| Supply P | isolated 150 V DC, limit 0.3 A, for PS2 (its input range is 113 to 370 V DC). **82 Ω 5 W, wirewound, in its + lead, always:** it does R153's work if K2 ever closes onto a P that is up, 1.8 A at most. It takes 25 V at 0.3 A, so PS2 still gets 125. Rule P (section C) stays as it is |
 | Supply B | isolated 0 to 295 V DC, limit settable to 50 mA and 0.5 A, for the bus |
 | Supplies P and B | both outputs must be rated to float: P's + can reach about 450 V from earth while B is at 295 V |
-| Supply C | isolated 10 A at a few volts, for the R5 check |
+| Supply C | isolated 10 A at a few volts, for the copper bars (A1) and R5 (D4) |
 | Signal source | floating output, 40 kHz, 1.6 V peak into 3 Ω (0.55 A peak): a small amplifier, not a bare function generator |
+| Scope for EDGE-TEST only | 200 MHz or more, two isolated probes of 200 MHz or more, rated for 600 V: to rent (S09 in `parts.csv`) |
 | Scope | two or more differential or isolated probes rated for 600 V. No grounded clip on any HOT point |
-| Meters | one with 0.01 mV resolution for R5; one rated 600 V |
+| Meters | one with 0.01 mV resolution for R5 and the copper bars; one rated 600 V |
+| Thermocouple meter | battery powered, type K, its inputs isolated from each other for 600 V: T07 in `parts.csv`. C5, C6 and C38 to C41 take six inputs in MAINS-S57 2.4, so 8 leave two for the copper of section G; 12 or more are better, or a second meter. Beads on thin wire, 0.25 mm, each wire in its own polyimide or PTFE sleeve, on live, switching copper |
 | Current probe | calibrated, for the tank lead, 20 A at 40 kHz |
 | J4 breakout | inline 16-way, each line can be opened |
-| PS2 test lead | + is a 3-way VH housing with **one contact**, landing on board pad J19.1 (the pad toward the board's left). − is a ferrule in screw terminal J1.2 (N). J1.1 stays empty. In-line fuse, 1 A, rated for 250 V DC, and a DC-rated switch |
+| PS2 test lead | + is a 3-way VH housing with **one contact**, landing on board pad J19.1 (the one of its two pads that `k2_in` is on; A6 meters it). − is a ferrule in screw terminal J1.2 (N). J1.1 stays empty. In-line fuse, 1 A, rated for 250 V DC, and a DC-rated switch |
 | TP5 resistor | 47 kΩ in series with a ten-turn 100 kΩ, insulated knob, from TP5 to TP27; plus a DC-isolated switch that puts in 47 kΩ alone |
 | Stand-in for the current signal | 1 kΩ from J4.5 to the controller side of J4.13, and 1 nF from there to J4.2, on the breakout, with a clear tag "STEP E ONLY" |
 | Breakout switches | J4.10 (opens), the left fan's speed output at J10 (opens) and the right fan's at J15 (opens), wired out so nobody reaches into the setup |
@@ -152,11 +154,23 @@ when F is done.
 
 ## A. Unpowered
 
-1. Photograph both sides. Fit F4's 315 mA fuse first of all, while its place is free (`power-s59/ORDER.md`). Confirm J1, J3, J18, J19 and F1 are empty. Meter from F1's clip nearest the heatsink to RV1's lead nearest J1 (l_sw to l_f): 33 to 45 Ω. Near 0 means the relay K1 is stuck closed.
+1. The print says S59 R3 (on top, right of the middle of the rear edge, x 150, y −5); an R2 board is never used. Photograph both sides. **The 31 copper bars W1 to W31, 14 on top and 17 underneath: each one under a loupe,** flat, solder on all four sides, none that moves under a finger. First W11, W17, W18 and W25: W11's joint matters most, the other three are plain nickel, which takes solder less well. Then relay K1's two contact pins, K1.3 and K1.4, on both sides: solder must show on the top as well. Fit F4's 315 mA fuse first of all, while its place is free (`power-s59/ORDER.md`). Confirm J1, J3, J18, J19 and F1 are empty. Meter from F1's clip nearest the heatsink to RV1's lead nearest J1 (l_sw to l_f): 33 to 45 Ω. Near 0 means the relay K1 is stuck closed.
+   **1a. Is each bar soldered at both ends? Before any lead goes on.** Supply C, 10 A, between the two points named, clips on the parts' own pins; the 0.01 mV meter's tips on the bar's top, 1 mm from its two ends. Read, swap supply C's leads, read again, take the mean of the two sizes. Off after each path: 10 A warms nothing here in a minute.
+
+   | 10 A through | Bars, mV along each (calculated, 20 °C: `hardware/cooker-set/power-s59/bars.txt`) |
+   |---|---|
+   | Q5.3 to C218.1 (`sw_b`) | **W11 1.18 first,** W12 0.56, W14 0.55, W15 0.53, W13 0.46, W8 0.37, W9 0.34 |
+   | Q3.2 to T1.1 (`sw_a`) | W16 0.58, W21 0.56, W23 0.55, W20 0.32, W19 0.27, W10 0.23, W24 0.20, W22 0.15, W17 0.15, W18 0.13 |
+   | L1.3 to BR1.3 (`n_filt`) | W3 1.19, W2 1.18, W1 0.35 |
+   | L1.4 to BR1.2 (`l_filt`) | W6 1.45, W5 1.43, W7 1.43, W4 0.35 |
+
+   A bar with one end not soldered reads about half or less. **Under 0.7 of the figure, or more than 15 % off its likes** (W2 and W3; W5, W6 and W7; W14 and W15; W21 and W23)**: solder that bar again, with the board preheated, and read again.** All of them 20 % high or low together is the calculation, not the board. W25 to W31 are short or carry little: loupe only.
+   W11 with an open end costs 7 to 9 °C by the sums, any other bar 4 at the most (a reviewer's runs of our model); nothing in use would show it.
 2. Meter checks: no short from C6.1 to C6.3; about 10 kΩ from each gate to its source; no gate shorted to its drain.
+   **Bars of different nets that lie near each other, ohms both ways round, underneath, while they can still be reached:** W16 to W11, W16 to W12, W18 to W12, W4 to W13. All over 1 kΩ once the reading stands still; a few ohms is a solder bridge.
    No path at all from any HOT point to J4, to SELV ground or to PE. SELV ground to PE is meant to connect, through the wide copper NT1 beside J6: under 0.1 Ω from J6.1 to TP40.
 3. Cut seven windows in the base under the board, in mm from the board's rear left corner. They are the only way to remove the bottom-side leads
-   later without undoing the transistor clamps. Mark the board's standoffs first; none falls in a window.
+   later without undoing the transistor clamps; what no window reaches comes off at G. Mark the board's standoffs first; none falls in a window.
 
    | x | y | Reaches |
    |---|---|---|
@@ -168,9 +182,11 @@ when F is done.
    | 30 to 43 | 168 to 180 | SELV: TP20, TP39 |
    | 19 to 36 | 128 to 139 | SELV: TP21, TP22, TP40 |
 
-4. In this order: the bottom-side leads above (heat-resistant wire); the board on its base; the heatsink with its
+4. **Trial fit of the printed `top_guide` first, dry:** guide on the board, clamp bar in place without springs, both screws in. It must lie flat on its six feet, touch no transistor, and let a 0.25 mm feeler through under the bar all along. Sand it where it does not. Then take it out again:
+   **B to F run without the guide.** The four probe leads at R10.1, R12.1, R18.1 and R20.1 (y 9.4) stand where it lies, and nothing here runs long enough to need its air: sessions of 2 s at most, on a supply of 0.5 A. It goes in at G, and no mains comes before that.
+   Then, in this order: the bottom-side leads above (heat-resistant wire), polyimide tape over every bar that a lead crosses, and the bottom readings of check 2 again; the four probe leads on top, out past the transistors' ends, and tape over W1, which lies bare under the clamp bar until the guide is in; the board on its base; the heatsink with its
    2 mm plate and insulation (bench-sink README §6.2, gauging the transistors against the plate), with thermal putty behind the factory-fitted BR1
-   and on both faces of the insulating strip there (`hardware/cooker-set/bench-cooker/br1.txt`; no screw); the sensors; the insulation test.
+   and on both faces of the insulating strip there (`hardware/cooker-set/bench-cooker/br1.txt`; no screw); the sensors; the insulation test. **After clamping, ohms from W1 to W20, W1 to W10 and W2 to W22:** over 1 kΩ, as in check 2.
    Leave the three thermostat plugs off J3, J18 and J19. Repeat check 2. BR1 feeds nothing to the bus in this document.
 5. Solder the 10 kΩ resistor across the C6 tails. **It stays on for B and C.**
 6. PS2 test lead, connected and unpowered: its + reaches J19.1 and K2's pin 2, not PS2 pin 1 while K2 is open, and has no connection to J19.2,
@@ -269,7 +285,8 @@ INHIBITED build, so PERMIT stays low throughout. Restart the controller after ev
 3. **Over-current comparator.** Record TP5 to TP27 at rest. Connect the TP5 resistor at its maximum and lower it until BUS_FAULT
    rises, at about 82 kΩ. Record TP5 again. The fall, rest minus trip, must be between the two limits above. Disconnect it.
 4. **R5 itself.** Supply P off: pass 10.0 A from Q3.3 to C6.3 and read 10.0 mV ± 0.3 mV from TP27 to R33.2.
-   Supply P up again from zero (rule P), same current: TP5 must sit 5.7 mV ± 0.3 mV below its rest value. Remove supply C.
+   **Outside that but from 9.4 to 10.6:** check the 10.0 A and the meter's zero, swap the leads and take the mean. If it stays, write it down, work out this board's trip as 92.6 A × 10.0 ÷ the reading (98.5 A at 9.4, 87.4 at 10.6; 69 to 115 is allowed), and go on. **Under 9.4 or over 10.6: stop.** Near 0 is a solder bridge between R5's two sense contacts: the shunt trip would be blind.
+   Supply P up again from zero (rule P), same current: TP5 must sit 5.7 mV × that reading ÷ 10.0, ± 0.3 mV, below its rest value. Remove supply C.
 
 **What D does not prove:** the response to a real 70 to 115 A current, including layout pickup, and T1's ratio. T1 is
 checked in F. The full-current test is [TRIP-TEST.md](TRIP-TEST.md), after F2; no mains image is built without it.
@@ -315,6 +332,7 @@ Any trip also puts the controller in a fault state: power-cycle it before the ne
 4. **Trip delay.** During a session switch in the 47 kΩ from TP5 to TP27 (about 89 mV, past every limit). Scope TP5,
    BUS_FAULT, TP18 and a gate. This is the hardware path alone; the firmware does not see that signal. Then the same with one 100 ms
    burst of 1.5 V peak across R39.
+   **Here too: the driver's disable delay,** EDGE-TEST step 3: TP18 rising to R18.1 and R20.1 falling, 190 ns or less. Longer: never more than 20 A in the coil on this board.
 5. COMMISSIONING step 2 item 5's brown-out, and item 6's timing, levels, check 1 and check 3, using the gates as fitted. A 5 ms
    BIAS_GOOD dip may stop a BENCH session, because its own check has no glitch filter; that is not a failure.
 
@@ -349,8 +367,40 @@ wrongly.
    By itself it does not order the damper ([DAMPER.md](../../../hardware/cooker-set/power-s59/DAMPER.md)). 350 or less: go on,
    and the thermocouples of MAINS-S57 decide. At a small current the bridge turns over more slowly, so this may read low: it can condemn, not acquit. Write the four figures down.
 
+   Then [EDGE-TEST.md](EDGE-TEST.md), its step 1, then 3, then 2: single pulses to 40 A with 200 MHz probes, because C55, C56, C62 and C63 are empty. **Without those probes no step over 20 A in the coil,** and TRIP-TEST waits.
+
    Then [TRIP-TEST.md](TRIP-TEST.md), before step 3: it needs the bench image and these settings. **If the damper is wanted, fit it before that test.**
 3. Discharge, wait 60 s, confirm under 5 V before touching anything. Set the two bus-record settings back to 0 and off.
+
+## G. The one strip-down, between F and mains
+
+Everything that needs the clamp bar off is done here, once: the leads at the transistors' pins, at C39 and at the gate resistors come off, thermocouples and the air guide go on. After F and TRIP-TEST, before MAINS-S57.
+
+1. All supplies off and unplugged, 60 s waited, bus under 5 V by the meter. The PS2 test lead off J19 and J1; it comes back for step 8.
+2. Clamp bar off. Each transistor's shim and pad stay together in a bag with its name. Heatsink's feet loose, board up off its standoffs, **never held by a transistor.**
+3. **Every test lead off, HOT and SELV, on both sides, but for two pairs that stay for mains:** the bus monitor (C6.1, C6.3) and the 24 V pair (TP4, TP26), both in shrouded sockets, tied down. C208's lead, the C6 tails and the leads on the transistors' pins, at C39 and at R10.1, R12.1, R18.1 and R20.1 are the ones that no window reaches. Clean the places, loupe on each: no bridge, no whisker.
+   A SELV pair left on is dangerous too: TP18 touching its return stops leg B from being disabled, and TP20 touching its return hides every bus fault from the controller.
+4. **Thermocouples, in this order, as many as the meter takes beside those on the capacitors, four at the least before part 3 of MAINS-S57.** Clean the spot, one layer of polyimide tape on it, the bead on the tape, thermally conductive epoxy that does not conduct current over it (K19 in `parts.csv`, a day to cure), the wire tied 10 mm further on.
+
+   | | Place, x and y on the board, mm | Should read at 17.5 A | at 28 A | Why this rank |
+   |---|---|---|---|---|
+   | 1 | fuse F1, copper beside its clip (256, 7) | 47 | 79 | hottest by the cautious model; the wall's 15 A alone heats it |
+   | 2 | relay K1, copper beside contact pin 4 (249, −15) | 57 | 75 | a bad contact shows here first |
+   | 3 | bar W17, middle (75, 10); under the guide | 56 | 79 | hottest by our model in a warm kitchen |
+   | 4 | supply U42, copper at its pins (14, 56) | 83 | 80 | steady heat, no guide and no bar there |
+   | 5 | supply U41, the same (60, 61) | 83 | 81 | the same |
+   | 6 | resistor R152, bar W28's end (192, −31) | 79 | 72 | warmest when the fans run slowly |
+   | 7 | shunt R5, copper beside it (38, 15); under the guide | 55 | 77 | middle of the switching current |
+   | 8 | bar W11, underneath (62, 21) | 55 | 75 | up to 9 °C more if its joint is bad |
+   | 9 | (53, 9); under the guide | 55 | 78 | near W17 |
+   | 10 | bar W19, end by BR1 (93, 13); under the guide | 56 | 77 | near W17 |
+
+   Calculated for a room at 25 °C (`hardware/cooker-set/heat-1800/places.txt`), good to 10 °C at best. Four wires at most under the guide: they stand in its air.
+   **They sit on copper at up to 170 V DC and 400 V peak that switches at 40 kHz, and tape and epoxy are not a protection.** So the meter runs on its battery, stands on something that insulates, touches nothing earthed, and has no USB or computer lead. Fix it where it can be read from outside. **Hands off meter and wires while the plug is in,** and after that until the bus reads under 5 V. If its figures jump about, use the one it shows within 5 s after STOP. All wires leave on the HOT side, 8 mm or more from the clamp bar, the heatsink, the shield and every low-voltage lead; those under the guide leave through its open rear end, never between its lid and the bar, and never over its edge.
+5. Ohms again underneath, as in A2: W16 to W11, W16 to W12, W18 to W12, W4 to W13, over 1 kΩ. Then the board down on its standoffs.
+6. The guide in, for good: notches over W17, W20 and W25, flat on all six feet, its tongue over W1. Trial fit as in A4, with the wires in it. If more than 0.4 mm is free under the bar, polyimide tape on its lid, layer on layer, until a 0.25 mm feeler just goes through: then it cannot rise.
+7. Clamp by `hardware/cooker-set/bench-cooker/README.md`, each shim and pad where it was. Ohms from W1 to W20, W1 to W10 and W2 to W22, over 1 kΩ. Then all of A2 and the insulation test again.
+8. The PS2 test lead back on J19 and J1.2, for the last check below.
 
 ## Not covered here
 
@@ -362,9 +412,7 @@ the measurement sample rates, and the tank RMS settling time.
 
 Mains work continues in [MAINS-S57.md](MAINS-S57.md), and only after the qualified reviewer has signed its first table.
 
-Before mains: remove the bus tails and **every other test lead, HOT and SELV**, through the base windows, and inspect those joints. Only the
-bus monitor pair stays. A SELV pair left on is dangerous too: TP18 touching its return stops leg B from being disabled, and TP20 touching its return
-hides every bus fault from the controller. Remove the C208 lead too. Remove the PS2 lead last: with it still on and the board powered as in C (rule P), TP18, probed through its window,
+Before mains: section G, whole. Only the bus monitor pair and the 24 V pair are left on. Remove the PS2 lead last: with it still on and the board powered as in C (rule P), TP18, probed through its window,
 must be high with PERMIT low; with supply P then off, `diag power` must show BUS_FAULT high. Then
 fit J1's cord, the three thermostat plugs (J3, J18, J19), and the F1 fuse chosen for the bench (F4's is in since A1), and repeat A2 and the insulation test. The live lead goes **through T2** before J1.1; the neutral does not.
 

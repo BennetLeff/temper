@@ -1,24 +1,24 @@
 Limits read from the firmware: warning 52 C, less power from 52, none at 62, stop 65
-The place drawn for the bead (bead_place.txt) reads less when the openings clog: 47.6 C at 18 % open, 51.2 at 9 %. The warning then comes only at about 8 % open (30 in a 40 C kitchen); thermostat K18 on the copper opens before that, at 30 to 21 %, or from the start with a bad contact. The board's hottest copper passes the laminate's 130 C before either (OPEN.md H37).
+The place drawn for the bead (bead_place.txt) reads less when the openings clog: 46 C at 18 % open, 49 at 9 %. The warning then comes only at about 6 % open (13 in a 40 C kitchen); thermostat K18 on the copper opens before that, at 25 to 19 %, or at 65 to 30 % with a contact of 10 mohm, and the board's hottest copper is then at 118 C at most (OPEN.md H34).
 openings: share of what is drawn. Copper: hottest place with K1's contact at 5 and 10 mohm; limit 105 C, laminate 130
                  air through    without the limit          with it: share of full power, bead, copper
-room 35  1.00  34.0 CFM   45.1 C   118  118        100 %   45.1 C   118  118
-room 35  0.50  28.5 CFM   46.1 C   124  124        100 %   46.1 C   124  124
-room 35  0.35  24.3 CFM   47.2 C   130  130        100 %   47.2 C   130  130
-room 35  0.25  20.0 CFM   48.7 C   139  139        100 %   48.7 C   139  139
-room 35  0.18  16.1 CFM   50.8 C   147  147        100 %   50.8 C   147  147
-room 35  0.13  12.6 CFM   53.8 C   154  154         86 %   53.4 C   138  141
-room 35  0.09   9.4 CFM   58.6 C   160  160         56 %   56.4 C   126  131
-room 35  0.06   6.6 CFM   66.4 C   166  169         27 %   59.3 C   129  130
-room 35  0.04   4.6 CFM   78.2 C   173  183          9 %   61.1 C   131  131
-room 35  0.02   2.4 CFM  113.7 C   198  220          0 %   71.9 C   142  142
-room 40  1.00  34.0 CFM   50.1 C   124  124        100 %   50.1 C   124  124
-room 40  0.50  28.5 CFM   51.1 C   130  130        100 %   51.1 C   130  130
-room 40  0.35  24.3 CFM   52.2 C   136  136         98 %   52.2 C   135  135
-room 40  0.25  20.0 CFM   53.7 C   145  145         86 %   53.4 C   133  133
-room 40  0.18  16.1 CFM   55.8 C   154  154         70 %   55.0 C   125  132
-room 40  0.13  12.6 CFM   58.8 C   161  161         51 %   56.9 C   125  128
-room 40  0.09   9.4 CFM   63.6 C   166  166         31 %   58.9 C   128  129
-room 40  0.06   6.6 CFM   71.4 C   173  174         12 %   60.8 C   130  130
-room 40  0.04   4.6 CFM   83.2 C   180  188          1 %   61.9 C   131  131
-room 40  0.02   2.4 CFM  118.7 C   203  225          0 %   76.9 C   147  147
+room 35  1.00  34.7 CFM   45.0 C    91  100        100 %   45.0 C    91  100
+room 35  0.50  28.9 CFM   46.0 C    94  106        100 %   46.0 C    94  106
+room 35  0.35  24.6 CFM   47.1 C    98  112        100 %   47.1 C    98  112
+room 35  0.25  20.2 CFM   48.6 C   105  120        100 %   48.6 C   105  120
+room 35  0.18  16.2 CFM   50.8 C   118  135        100 %   50.8 C   118  135
+room 35  0.13  12.7 CFM   53.7 C   124  142         87 %   53.3 C   118  134
+room 35  0.09   9.4 CFM   58.5 C   131  150         57 %   56.3 C   119  122
+room 35  0.06   6.6 CFM   66.3 C   141  160         28 %   59.2 C   120  122
+room 35  0.04   4.6 CFM   78.1 C   154  173          9 %   61.1 C   121  122
+room 35  0.02   2.4 CFM  113.6 C   190  210          0 %   71.9 C   131  131
+room 40  1.00  34.7 CFM   50.0 C    96  105        100 %   50.0 C    96  105
+room 40  0.50  28.9 CFM   51.0 C    99  111        100 %   51.0 C    99  111
+room 40  0.35  24.6 CFM   52.1 C   103  117         99 %   52.1 C   103  116
+room 40  0.25  20.2 CFM   53.6 C   110  125         86 %   53.4 C   109  124
+room 40  0.18  16.2 CFM   55.8 C   123  140         70 %   55.0 C   115  125
+room 40  0.13  12.7 CFM   58.7 C   129  147         52 %   56.8 C   117  120
+room 40  0.09   9.4 CFM   63.5 C   136  155         31 %   58.9 C   119  121
+room 40  0.06   6.6 CFM   71.3 C   146  165         12 %   60.8 C   120  121
+room 40  0.04   4.6 CFM   83.1 C   159  178          1 %   61.9 C   121  121
+room 40  0.02   2.4 CFM  118.6 C   195  215          0 %   76.9 C   136  136

@@ -34,6 +34,8 @@ J2 and J5 (Würth 7466004R) were opened later the same day: hole 5.2 and land 8.
 
 - **D3, D17:** `check.py` does not measure lead forming.
 - **s59 R2 (2026-12-29):** new lines for K2, F4, R153, C183, D21, J16 (4 ways), J18, J19, L1's 20 A type and Nexperia's 74LVC1G17GV, each from the maker's drawing; 401 parts, all match. NT1 is copper, not a part.
+- **s59 R3 (2026-12-29):** three lines for each of the ten kinds of copper bar: its pads reach past the ends, it rests on both, they are wider than it. The maker's sheet names only some of the lengths in its table, the others by the type code alone, and gives no tolerance and no land. 432 parts, all match.
+- **D6 to D9 (2026-12-30):** RB058LAM150TR from ROHM's drawing, page 5; same land as PMEG6030EP, which D10 keeps. ROHM prints a land 2.00 mm wide, ours is 2.10; its lead is 1.70 at most. JLCPCB's footprint record is the same one for both parts, pin 1 = cathode on the left.
 - **J3, J18, J19 (J11 on s57):** the 1.14 mm square post clears the smallest 1.7 mm hole by 0.01 mm. 1.7 is inside JST's range (1.65 +0.1/-0). JST offers the version with two posts in three places by a note, not a drawing.
 - **Q2, Q3, Q5, Q6:** 1.8 mm holes take the largest lead. The drawing also lets each lead sit 0.25 mm off; I left that out because the leads are long and bend.
 - **D3, D17:** the bends start about 0.5 mm from the body. Use a jig.
@@ -49,6 +51,6 @@ J2 and J5 (Würth 7466004R) were opened later the same day: hole 5.2 and land 8.
 
 - Leaning parts, plugs, wires, screw heads, heat sink and enclosure. Heights are in `lands.tsv` but are not tested.
 - Small parts use KiCad's drawn body for gaps, not the drawing. The fuse cartridge itself is not in the BOM.
-- No tolerance is printed for the pins of J1, J6 and PS2, or for the size of GRM1885C1H472JA01D (0.1 mm taken).
+- No tolerance is printed for the pins of J1, J6 and PS2, or for the size of GRM1885C1H472JA01D (0.1 mm taken; its four places are ordered empty).
 - U14's outline is TI's DDC0006A drawing, read in the TPS3701 sheet, because the TPS3700 sheet has none.
 - A hole is counted as up to 0.08 mm small, JLC's normal limit. Many sources are local files or distributor copies; the `url` column says which.

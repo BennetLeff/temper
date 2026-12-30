@@ -11,7 +11,7 @@ ROOM, BACK = 35.0, 5.0                                   # as layout.py: a hot k
 SINK_W, FACE_W = 90.0, 88.35                             # heat into the heatsink's air; the heat that sink.py's figure is for
 OPEN_FACE = (0.5, 50.3e-4)                               # heads lost at the right fan's own open face, and that face, m2: a guess. The vanes' 2 heads go with the front grille
 WAY_IN, OUT = 2.0, 2.5                                   # heads lost on the common way in (a turn, a mouth, coarse slots) and at every way out (sink.py's figure; air.py takes 1.0 for the board and 1.5 for the coil, so their openings are scaled here)
-WANT = dict(board=1.0, k1=105.0, weak=124.0, exit=78.0, sink=0.396)       # hottest copper, C over the same in the box as drawn, at most: that box is itself over the limit (OPEN.md H37), so a case may only not be worse; K1; coil with jets 40 % weaker (tolerances and a bare patch come on top, 130 at most); air at its thermostat, which opens at 85 or more; C/W
+WANT = dict(board=1.0, k1=105.0, weak=124.0, exit=78.0, sink=0.396)       # hottest copper, C over the same in the box as drawn, at most; K1; coil with jets 40 % weaker (tolerances and a bare patch come on top, 130 at most); air at its thermostat, which opens at 85 or more; C/W
 
 
 def left(extra, a_out):
@@ -27,7 +27,7 @@ def left(extra, a_out):
 
 
 _q = air.right_fan(F["AIR"])[1]
-DRAWN, WANT["k1"] = s59.peak(ROOM + BACK, _q), max(105.0, s59.corner(s59.temps(ROOM + BACK, _q, mohm=10)))      # as board.txt has them. K1 too is just over 105 there
+DRAWN, WANT["k1"] = s59.peak(ROOM + BACK, _q), max(105.0, s59.corner(s59.temps(ROOM + BACK, _q, mohm=10)))      # as board.txt has them
 
 
 def run(way, board_out, sink_out, coil_out, back=BACK, jets=0.6):
@@ -59,7 +59,7 @@ TEST = [dict(way=w) for w in (60, 80, 130)] + [dict(board_out=b) for b in (30, 4
 
 if __name__ == "__main__":
     print("Clear openings, cm2, for full power without end with the worst coil that is accepted, a 35 C kitchen and 5 more for air that comes round, pan at 100 C.")
-    print(f"Wanted: board no more than 1 C hotter than in the box as drawn ({DRAWN:.0f} C, itself over the limit of 105: ../OPEN.md H37); K1 with a 10 mohm contact {WANT['k1']:.1f}, as there; coil with jets 40 % weaker 124; air behind the coil 78; heatsink 0.396 C/W")
+    print(f"Wanted: board no more than 1 C hotter than in the box as drawn ({DRAWN:.0f} C); K1 with a 10 mohm contact {WANT['k1']:.1f}, as there; coil with jets 40 % weaker 124; air behind the coil 78; heatsink 0.396 C/W")
     print(f"Taken as lost: {WAY_IN} velocity heads on the way in, {OUT} at each way out. A finer grille or a sharper turn needs more: opening times the root of its heads over these\n")
     print("  way in | board out | heatsink out | coil out |  CFM r   l | board |   K1  | coil  |  air | C/W")
     show = lambda a: print(f"  {a['way']:6d} | {a['board_out']:9d} | {a['sink_out']:12d} | {a['coil_out']:8d} | {line(run(**a))}", flush=True)

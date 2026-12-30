@@ -1,24 +1,24 @@
-28 A in the coil without end. ! is past the limit. The copper is past it as designed: OPEN.md H37
+28 A in the coil without end. ! is past the limit
 
                                                                  | coil 130 | copper 105 | K1 105  | transistors 125
-  as designed                                                    |    101 C  |    118 C! |     91 C  |    106 C 
-  only kitchen, C: 40 for 35                                     |    107 C  |    124 C! |     96 C  |    112 C 
-  only warm air coming round again, C: 10 for 5                  |    107 C  |    124 C! |     96 C  |    112 C 
-  only fans against a line between their two figures: 0.55 for 0.7 |    110 C  |    125 C! |     96 C  |    110 C 
-  only jets, uneven flow: 0.6 for 1.0                            |    116 C  |    118 C! |     91 C  |    112 C 
-  only heat of coil, board, heatsink: 1.1 for 1.0                |    108 C  |    127 C! |     96 C  |    114 C 
-  only openings: 0.7 for 1.0                                     |    106 C  |    120 C! |     93 C  |    108 C 
-  only relay K1's contact, mohm: 8 for 5                         |    101 C  |    118 C! |     99 C  |    106 C 
-  only cooling by the turns' sides and top against the sum: 0.5 for 1.0 |    112 C  |    118 C! |     91 C  |    106 C 
-  only share of the jets' air that misses the turns: 0.5 for 0.2 |    104 C  |    118 C! |     91 C  |    106 C 
-  only air at relay K1 against the solved flow: 0.5 for 1.0      |    101 C  |    118 C! |    109 C! |    106 C 
-  kitchen at 25, the rest as designed                            |     90 C  |    107 C! |     81 C  |     94 C 
-  kitchen at 25, everything else bad                             |    170 C! |    133 C! |    133 C! |    121 C 
-  everything bad                                                 |    185 C! |    151 C! |    148 C! |    139 C!
+  as designed                                                    |    102 C  |     91 C  |     89 C  |    106 C 
+  only kitchen, C: 40 for 35                                     |    108 C  |     96 C  |     94 C  |    112 C 
+  only warm air coming round again, C: 10 for 5                  |    108 C  |     96 C  |     94 C  |    112 C 
+  only fans against a line between their two figures: 0.55 for 0.7 |    111 C  |     95 C  |     94 C  |    110 C 
+  only jets, uneven flow: 0.6 for 1.0                            |    117 C  |     91 C  |     89 C  |    112 C 
+  only heat of coil, board, heatsink: 1.1 for 1.0                |    109 C  |     96 C  |     94 C  |    114 C 
+  only openings: 0.7 for 1.0                                     |    107 C  |     92 C  |     91 C  |    108 C 
+  only relay K1's contact, mohm: 8 for 5                         |    102 C  |     94 C  |     94 C  |    106 C 
+  only cooling by the turns' sides and top against the sum: 0.5 for 1.0 |    113 C  |     91 C  |     89 C  |    106 C 
+  only share of the jets' air that misses the turns: 0.5 for 0.2 |    105 C  |     91 C  |     89 C  |    106 C 
+  only air at relay K1 against the solved flow: 0.5 for 1.0      |    102 C  |    104 C  |    104 C  |    106 C 
+  kitchen at 25, the rest as designed                            |     91 C  |     81 C  |     79 C  |     94 C 
+  kitchen at 25, everything else bad                             |    172 C! |    125 C! |    125 C! |    121 C 
+  everything bad                                                 |    187 C! |    140 C! |    140 C! |    139 C!
 
 400 draws between good and bad, most often near the design's value:
-  coil         within its limit in 100 %; middle 105.1, worst twentieth 121.5
-  copper       within its limit in  10 %; middle 114.5, worst twentieth 125.9
-  K1           within its limit in  96 %; middle 92.26, worst twentieth 104.3
+  coil         within its limit in  99 %; middle 106, worst twentieth 122.6
+  copper       within its limit in 100 %; middle 90.11, worst twentieth 100.6
+  K1           within its limit in 100 %; middle 89.56, worst twentieth 100.4
   transistors  within its limit in 100 %; middle 104.1, worst twentieth 114.6
-  all four      10 %
+  all four      99 %

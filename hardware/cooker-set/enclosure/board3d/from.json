@@ -6,8 +6,8 @@
  },
  "section.brep": {
   "board": "power-s59/board/section.kicad_pcb",
-  "board_sha256": "507a6f9050b9268538e36cda0d67321e27ab47ea054bd7ce524d2ba9275a3021",
-  "copy_sha256": "d05e076d1b65e655d4d8f68dee93a26dbf65c1d6c373cc9a7f60147dc926fc22"
+  "board_sha256": "fad14e5d2fa63c45343274e63dc3a95157253b43213134a2a7029ce14f93a817",
+  "copy_sha256": "b4e49b54f354b4d7826aafa1d8bcbc6d52878ef79420c5670a39fffaab610479"
  },
  "tab.brep": {
   "board": "panel/board/tab.kicad_pcb",

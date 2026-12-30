@@ -77,7 +77,7 @@ if __name__ == "__main__":
         flat = p.map(one, [(n, v) for n in JOBS for v in todo], chunksize=10)
     all_ = {n: flat[i * len(todo):(i + 1) * len(todo)] for i, n in enumerate(JOBS)}
     all_["copper"], all_["K1"] = map(list, zip(*all_["copper"]))
-    print("28 A in the coil without end. ! is past the limit. The copper is past it as designed: OPEN.md H37\n")
+    print("28 A in the coil without end. ! is past the limit\n")
     print(f"  {'':62s} | coil 130 | copper 105 | K1 105  | transistors 125")
     for r, (name, _) in enumerate(ROWS):
         print(f"  {name:62s} | " + " | ".join(f"{all_[n][r]:6.0f} C{' ' if ok(n, all_[n][r]) else '!'}" for n in LIMIT))

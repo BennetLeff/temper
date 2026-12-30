@@ -14,6 +14,7 @@ PARTS = {
     "XFCN_PTF-77-B": [box(-.95, 23.45, -4.7, 4.7, 0, 11.6), *(leg(x, 0, 1.0, 3.4) for x in (0, 22.5))],                                              # XFCN PTF-77-B, rev A2, lid on
     "AC05_P22.5": [bd.Pos(11.25, 0, 4.75) * bd.Rot(0, 90, 0) * bd.Cylinder(3.75, 17), *(leg(x, 0, .8, 3) + box(min(x, 11.25), max(x, 11.25), -.4, .4, 4.35, 5.15) + bd.Pos(x, 0, 2.6) * bd.Cylinder(.4, 5.1) for x in (0, 22.5))],   # Vishay AC05: 17 long, 7.5 thick; stood 1 mm off the board
     "JST_B2P3-VH_with_plug": [box(-1.95, 9.87, -4.8, 3.7, 0, 16.5), *(leg(x, 0, 1.14, 3.4) for x in (0, 7.92))],                                    # JST eVH, B2P3-VH with VHR-3N on
+    **{f"Copper_Bar_{l}x{w}": [box(-l / 2, l / 2, -w / 2, w / 2, .1, 1.1)] for l, w in ((6, 3), (30, 3), (11, 4), (14, 4.5), (16, 5), (21, 5), (40, 5), (11, 6), (18, 6), (25, 6))},      # Milliohm HoT-1-w-l-I, 1 thick, on 0.1 of solder
 }
 for n, q in PARTS.items():
     f = os.path.join(out, n + ".step")

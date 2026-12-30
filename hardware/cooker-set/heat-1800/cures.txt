@@ -1,32 +1,18 @@
-Hottest copper of s59, C (x, y), limit 105. 28 A in the coil and 15 from the wall unless said.
-                                       35 C, 15/28 A       16.5/29.4 A   40 C, fans 90 %   40 C, fans 80 %        K1 10 mohm    half air at K1
-as it is                             118.1 ( 44, 10)   126.6 ( 45, 20)   127.7 ( 44, 10)   132.3 ( 45, 20)   118.1 ( 44, 10)   118.4 ( 44, 10)
-R5 0.5 mohm                          115.5 ( 64, 15)   124.3 ( 45, 20)   125.2 ( 45, 20)   130.1 ( 45, 19)   115.5 ( 64, 15)   116.4 ( 64, 15)
-strap on sw_b                        105.7 ( 44, 10)   111.8 ( 44, 10)   114.3 ( 44, 10)   117.9 ( 44, 10)   105.7 ( 44, 10)   108.5 (242,-24)
-straps on sw_a and sw_b              100.9 ( 44, 10)   106.3 ( 44, 10)   109.1 ( 44, 10)   112.3 ( 44, 10)   105.3 (249,-15)   108.4 (242,-24)
-and Q3's pin joined to Q6's           93.4 ( 46, 15)    98.7 ( 39, 15)   101.2 ( 46, 15)   104.1 ( 46, 15)   105.3 (249,-15)   108.4 (242,-24)
-the same, straps taking half          97.7 ( 43, 10)   103.1 ( 39, 15)   105.9 ( 43, 10)   109.1 ( 43, 10)   105.3 (249,-15)   108.4 (242,-24)
-Q3's pin joined to Q6's alone        114.0 ( 64, 15)   122.7 ( 45, 20)   123.7 ( 45, 20)   128.4 ( 45, 20)   114.0 ( 64, 15)   114.9 ( 64, 15)
-sw_b strap and Q3 to Q6              102.3 ( 62,  9)   108.6 ( 75,  8)   110.8 ( 62,  9)   114.3 ( 62,  9)   105.3 (249,-15)   108.5 (242,-24)
-air guide on top                     107.9 ( 45, 20)   116.1 ( 45, 20)   116.6 ( 45, 20)   119.9 ( 45, 20)   107.9 ( 45, 20)   108.5 (242,-24)
-sw_b and the guide                    96.7 ( 44, 10)   101.6 ( 44, 10)   103.9 ( 44, 10)   106.2 ( 62,  9)   105.3 (249,-15)   108.4 (242,-24)
-sw_b, Q3 to Q6 and the guide          94.0 ( 62,  9)    99.5 ( 74,  8)   101.3 ( 62,  9)   103.5 ( 74,  8)   105.3 (249,-15)   108.4 (242,-24)
-the same, straps taking half          96.1 ( 62,  9)   101.3 ( 75,  8)   103.5 ( 62,  9)   105.8 ( 62,  9)   105.3 (249,-15)   108.5 (242,-24)
-* three straps and the guide          90.8 (237,  8)    98.5 (231, 32)    98.9 (237,  8)   102.6 (237,  8)   105.3 (249,-15)   108.4 (242,-24)
-* the same, straps taking half        90.8 (237,  8)    98.6 (231, 32)    98.9 (237,  8)   102.6 (237,  8)   105.3 (249,-15)   108.4 (242,-24)
-* and h 18 on top, not 25             92.8 ( 43, 10)    98.6 (231, 32)   100.0 ( 43, 10)   102.6 (237,  8)   105.3 (249,-15)   108.4 (242,-24)
-
-Most coil current that keeps it at 104 C, the wall at 15 A:
-  as it is                         35 C kitchen 24.7 A; 40 C 23.2; 40 C, fans 90 % 22.6; 40 C, fans 80 % 21.8   (30 is as far as it looks)
-  sw_b, Q3 to Q6 and the guide     35 C kitchen 29.9 A; 40 C 29.3; 40 C, fans 90 % 28.8; 40 C, fans 80 % 28.1   (30 is as far as it looks)
-  * with straps half, h 18         35 C kitchen 29.9 A; 40 C 29.9; 40 C, fans 90 % 29.4; 40 C, fans 80 % 28.6   (30 is as far as it looks)
-  all three straps                 35 C kitchen 29.9 A; 40 C 29.6; 40 C, fans 90 % 28.9; 40 C, fans 80 % 27.9   (30 is as far as it looks)
-  * three straps and the guide     35 C kitchen 29.9 A; 40 C 29.9; 40 C, fans 90 % 29.9; 40 C, fans 80 % 29.9   (30 is as far as it looks)
-
-Other places over 105 C, not helped by any of that: R152, the resistor in K1's coil lead, 0.9 W into small pads, with slow fans at part load (15 x (A / 28)^2 from the wall):
-  12 A, 35 C kitchen, fans at 100 % of their order: 102 C
-  12 A, 40 C kitchen, fans at 80 % of their order: 111 C
-  16 A, 35 C kitchen, fans at 100 % of their order: 99 C
-  16 A, 40 C kitchen, fans at 80 % of their order: 110 C
-  20 A, 35 C kitchen, fans at 100 % of their order: 95 C
-  20 A, 40 C kitchen, fans at 80 % of their order: 107 C
+Hottest copper of s59, C (x, y), limit 105. 28 A in the coil and 15 from the wall unless said; 29.4 A goes with 16.5 from the wall. No guide: the top's bare 8 W/m2K
+                                         35 C, 15/28 A         16.5/29.4 A     40 C, fans 90 %     40 C, fans 80 %          K1 10 mohm      half air at K1    12 A, 40 C, 80 %  40 C, 80 %, 29.4 A 40 C, 80 %, 10 mohm       25 C, 15/28 A
+R2, no guide                           123.5 ( 45, 20)     134.1 ( 45, 20)     134.2 ( 45, 20)     139.7 ( 45, 19)     123.5 ( 45, 20)     124.0 ( 45, 19)     111.3 (192,-31)     151.9 ( 45, 19)     139.7 ( 45, 19)     111.2 ( 45, 20)
+  R2, no guide: 24.5 A in the coil keep the copper at 104 C in a 35 C kitchen with fans at 100 %, the wall at 15 A; at 26.5 A it is at 114.4
+  R2, no guide: 23.4 A in the coil keep the copper at 104 C in a 40 C kitchen with fans at 100 %, the wall at 15 A; at 26.5 A it is at 120.4
+  R2, no guide: 22.8 A in the coil keep the copper at 104 C in a 40 C kitchen with fans at 90 %, the wall at 15 A; at 26.5 A it is at 124.5
+  R2, no guide: 22.1 A in the coil keep the copper at 104 C in a 40 C kitchen with fans at 80 %, the wall at 15 A; at 26.5 A it is at 129.3
+R2 with straps, guide                   91.2 ( 14, 56)      98.8 (231, 32)      99.2 (237,  8)     102.8 (237,  8)     105.7 (249,-15)     109.2 (241,-24)     111.3 (192,-31)     111.2 (237,  8)     118.6 (249,-15)      81.0 ( 14, 56)
+R2 with straps, guide, half its gain      91.6 ( 14, 56)      98.8 (231, 32)      99.2 (237,  8)     102.8 (237,  8)     105.7 (249,-15)     109.2 (241,-24)     111.3 (192,-31)     111.2 (237,  8)     118.6 (249,-15)      81.5 ( 14, 56)
+R2 with straps, no guide                93.3 ( 39, 15)      99.1 ( 39, 15)     101.2 ( 39, 15)     104.2 ( 39, 15)     105.7 (249,-15)     109.2 (241,-24)     111.3 (192,-31)     111.2 (237,  8)     118.6 (249,-15)      82.4 ( 39, 15)
+R3, guide                               91.2 ( 60, 61)      98.2 (256,  8)      98.5 ( 73, 10)     101.6 ( 73, 10)      99.7 (249,-15)     103.9 (237,  8)     102.0 (198,-30)     109.9 (256,  8)     112.2 (249,-15)      81.1 ( 60, 61)
+R3, guide, half its gain                92.5 ( 73,  8)      98.5 ( 73,  8)     100.9 ( 73,  8)     104.2 ( 73,  8)      99.7 (249,-15)     103.9 (237,  8)     102.0 (198,-30)     111.0 ( 73,  8)     112.2 (249,-15)      81.4 ( 60, 61)
+R3, no guide                            95.3 ( 73,  8)     101.7 ( 73,  8)     104.0 ( 73,  8)     107.6 ( 73,  8)      99.7 (249,-15)     103.9 (237,  8)     102.0 (198,-30)     114.9 ( 73,  8)     112.2 (249,-15)      84.0 ( 73,  8)
+  R3, guide: 31.7 A in the coil keep the copper at 104 C in a 35 C kitchen with fans at 100 %, the wall at 15 A; at 26.5 A it is at 90.4
+  R3, guide: 30.3 A in the coil keep the copper at 104 C in a 40 C kitchen with fans at 100 %, the wall at 15 A; at 26.5 A it is at 95.5
+  R3, guide: 29.4 A in the coil keep the copper at 104 C in a 40 C kitchen with fans at 90 %, the wall at 15 A; at 26.5 A it is at 97.0
+  R3, guide: 28.6 A in the coil keep the copper at 104 C in a 40 C kitchen with fans at 80 %, the wall at 15 A; at 26.5 A it is at 99.3
+  R3, no guide: 27.1 A in the coil keep the copper at 104 C in a 40 C kitchen with fans at 80 %, the wall at 15 A; at 26.5 A it is at 101.5

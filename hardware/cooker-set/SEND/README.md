@@ -5,17 +5,17 @@ Sending these out for a price is safe. **Mains is not:** a qualified person must
 
 | Folder | Who and what | State | Our guess before quotes |
 |---|---|---|---|
-| [1-boards-jlcpcb](1-boards-jlcpcb/ORDER.md) | Circuit boards: JLCPCB, made and assembled | Ready to upload for a price. | $1905 to 2445 |
+| [1-boards-jlcpcb](1-boards-jlcpcb/ORDER.md) | Circuit boards: JLCPCB, made and assembled | Ready to upload for a price. | $1975 to 2585 |
 | [2-printed-parts-mjf](2-printed-parts-mjf/ORDER.md) | Printed parts: a powder-printing service (JLC3DP, or any HP Multi Jet Fusion shop) | Ready to upload for a price; print one wall first. | $250 to 700 |
 | [3-laminate-g10-g11](3-laminate-g10-g11/ORDER.md) | Glass-epoxy parts: a composites shop with a router | Ready to ask for a price. Release the deck and seat strips only after the glass is measured. | $348 to 690 |
 | [4-metal](4-metal/ORDER.md) | Metal parts: a sheet and CNC shop | Ready to ask for a price. | $140 to 495 |
 | [5-plastic-mica-film](5-plastic-mica-film/ORDER.md) | Clear plastic, mica and film: a plastics shop, or cut by hand | Ready to ask for a price. | $60 to 95 |
 | [6-glass](6-glass/ORDER.md) | Glass: a stock part | Ready to buy as it is, once approved. Buy it first: other parts wait for its size. | $101 to 101 |
 | [7-coil-made-here](7-coil-made-here/ORDER.md) | Coil: wound at home | Ready to print and wind the practice coil. Buy the litz wire only after it measures right. | - |
-| [8-bought-parts](8-bought-parts/ORDER.md) | Bought parts: DigiKey and others | A shopping list, not yet a cart. | $1104 to 1955, and no price yet for K13 |
+| [8-bought-parts](8-bought-parts/ORDER.md) | Bought parts: DigiKey and others | A shopping list, not yet a cart. | $1105 to 1956, and no price yet for K13 |
 | [9-later-pan-sensor-C1](9-later-pan-sensor-C1/ORDER.md) | Sprung pan sensor: several specialist makers | Ready to ask for a price. NOT ready to make: its seal force, a glue test and the glass come first. | - |
 
-**One cooker, everything above: $4507 to 7491**, plus 2 lines with no price (P08, K13). It is mostly estimates, before tax and shipping. It counts two assembled sets of boards, because JLCPCB assembles two at least.
+**One cooker, everything above: $4577 to 7633**, plus 2 lines with no price (P08, K13). It is mostly estimates, before tax and shipping. It counts two assembled sets of boards, because JLCPCB assembles two at least.
 
 ## Order of things
 

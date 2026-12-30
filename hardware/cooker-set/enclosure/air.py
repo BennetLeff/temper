@@ -1,8 +1,9 @@
 """Air through the box with two fans, San Ace 9GA0812P1G61, 80 x 38 mm. Plain sums; layout.py and corners.py use them. Nothing here is measured.
-Left fan: the heatsink (sink.py has its heat). Right fan: one pressurised space at the front that feeds four ways:
+Left fan: the heatsink (sink.py has its heat). Right fan: one pressurised space at the front that feeds five ways:
   lane    under the transistors' copper, between the dam and one rail: fast. It ends in the gap under the board
   under   the rest of the gap under the board, let in by low slots in the baffle; free at the rear
   over    the board's top, through high slots in the baffle
+  guide   on the board's top along the transistors' pins, under a printed lid below the clamp bar (box.py, top_guide): fast, since R3 of the board. Open at its end
   coil    the top slice of the fan's own outlet, and a scoop in the lining's front edge below it, over the shield, into the closed space under the jet plate
 The slots are where the air is shared out, so what the gap leaks further on does not matter much.
 Both fans get one speed signal from J15 and each has its own speed input (J10, J15)."""
@@ -12,9 +13,11 @@ FAN = dict(name="San Ace 9GA0812P1G61", pa=480.0, cfm=100.6, amps=1.2, dba=60.0,
 SHARE = 0.7                                             # of a straight line between those two figures
 SPEED = 1.0                                             # at full power, always: the board needs it and has no sensor to ask for it
 WIDE, LONG, GAP = 0.226, 0.290, 0.010                   # the board across and along the air; the gap under it
-LANE_W, LANE_L = 0.0262, 0.095                          # dam's face to the rail's; its length
+LANE_W, LANE_L = 0.0266, 0.095                          # dam's face to the rail's; its length
 SLIT = 0.0006                                          # open over the rail and over the dam's lip, all along the lane
 LANE_HOLD = 0.88                                       # h over the lane's rear half against its mouth, after those leaks; lane_leak() works it out, layout.py checks
+GUIDE_X, GUIDE_Y, GUIDE_H = (-12.0, 113.0), (7.9, 22.3), 0.0044       # the printed guide on the board: its length, between its walls, mm; from the board to its lid, m
+GUIDE_SLIT, GUIDE_ROUGH = 0.0003, 0.8                  # m, open under both of its walls, all along; share of a smooth duct's h that is believed: parts up to 1.5 high stand in it
 SLOTS = 7.6e-4                                           # m2 open in the baffle to the board's top, fit gaps and the clamp bar's hole included; boxcheck.py measures the drawn one
 LOW_SLOTS = 9.0e-4                                     # m2 open in the baffle to the gap under the board
 VANE_LOSS = 2.0                                        # velocity heads lost in the vanes before the right fan, on the speed between them. A guess, 1.5 to 3; the sample print measures it (README.md, order of work)
@@ -88,6 +91,24 @@ def lane_leak(p, gap, steps=40):
     return lo, out, sum(h[steps // 2:]) / (steps - steps // 2) / h[0]
 
 
+def guide(p, n=60, slit=None):
+    """The guide on the board's top, p Pa before it and the box's own pressure round it: flow in and out, m3/s, h over its length by x, mm: (x, h). Marched like lane_leak(); air is lost under both walls."""
+    a = (GUIDE_Y[1] - GUIDE_Y[0]) * 1e-3 * GUIDE_H; long = (GUIDE_X[1] - GUIDE_X[0]) * 1e-3; d, dx = 4 * a / (2 * (a / GUIDE_H + GUIDE_H)), long / n; slit = GUIDE_SLIT if slit is None else slit
+
+    def march(q):
+        at, h = p - 1.5 * RHO / 2 * (q / a) ** 2, []
+        for _ in range(n):
+            if q <= 0: return 1e9, 0.0, [1.0]
+            f, x = tube(q / a, d, long); h.append(GUIDE_ROUGH * x)
+            at -= f * dx / d * RHO / 2 * (q / a) ** 2
+            q -= math.copysign(0.65 * 2 * slit * dx * math.sqrt(2 * abs(at) / RHO), at)
+        return at, q, h
+    lo, hi = 1e-7, 0.01
+    for _ in range(50): m = (lo + hi) / 2; lo, hi = (m, hi) if march(m)[0] > 0 else (lo, m)
+    _, out, h = march(lo)
+    return lo, out, ([GUIDE_X[0] + (i + 0.5) * dx * 1e3 for i in range(len(h))], h)
+
+
 def under(q):
     """Loss with the slots, h, speed, and what the gap itself takes from the lane's end on."""
     v, d = q / ((WIDE - LANE_W) * GAP), 2 * GAP
@@ -140,6 +161,11 @@ def _gap_flow(q_under, q_lane, d):
     GAPS['field'] = (x, y, vx, vy, out, ways, src, on)   # for bead_place.py
     a, b = np.zeros(on.shape), np.zeros(on.shape); a[:, :-1] += vx / 2; a[:, 1:] += vx / 2; b[:-1] += vy / 2; b[1:] += vy / 2
     return x, y, np.where(on, np.hypot(a, b), 0)
+
+
+def board(q):
+    """All the air that passes the board, m3/s"""
+    return q["lane"] + q["under"] + q["over"] + q["guide"]
 
 
 def over(q):
@@ -231,17 +257,16 @@ def winding(q, watts, factor, air, g, rest=1.0, pan=100.0):
 
 
 def right_fan(g, speed=SPEED, share=SHARE, openings=1.0):
-    """The space's pressure and the four flows, and what the drains lose."""
+    """The space's pressure and the five flows, and what the drains lose."""
     lo, hi = 0.0, FAN["pa"]
     for _ in range(40):
         p = (lo + hi) / 2
         low = flow_at(lambda x: under(x)[0], p)
-        q = dict(lane=flow_at(lambda x: lane(x)[0], p - under(low)[3]), under=low, over=flow_at(lambda x: over(x)[0], p),
+        q = dict(lane=flow_at(lambda x: lane(x)[0], p - under(low)[3]), under=low, over=flow_at(lambda x: over(x)[0], p), guide=guide(p)[0],
                  coil=flow_at(lambda x: coil_path(x, {**g, "a_out": g["a_out"] * openings})[0], p))
         q["drains"] = coil_path(q["coil"], {**g, "a_out": g["a_out"] * openings})[1]
-        board = q["lane"] + q["under"] + q["over"]
-        outside = dyn(board, g["A_OUT"] * openings, 1.0)     # the board's three ways share its outlet; taken off below
-        total = board + q["coil"] + q["drains"]
+        outside = dyn(board(q), g["A_OUT"] * openings, 1.0)     # the board's four ways share its outlet; taken off below
+        total = board(q) + q["coil"] + q["drains"]
         lo, hi = (p, hi) if head(speed, total, share) - dyn(total, g["A_IN"] * openings, VANE_LOSS) - outside > p else (lo, p)
     return p, q
 

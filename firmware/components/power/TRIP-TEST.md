@@ -1,8 +1,10 @@
 # Full-current trip test, power board s59
 
+**HOLD, 2026-12-30: no shot before [EDGE-TEST.md](EDGE-TEST.md) step 1 has passed to 40 A.** Its second reason is gone: D6 to D9 are 150 V parts now, and by our run of the model a trip at 120 to 180 A puts 83 to 141 V on them (110 in another model, over 150 in the harshest). The 60 V parts would have broken down in every trip.
+
 **Written from the netlist and calculations, 2026-12-24, and corrected twice after an independent review; lowered from 100 to 95 V on 2026-12-29, for the 10 µF C5 and C6. Never run. The qualified reviewer must agree to this page before the first shot.**
 It fills row 3 of [MAINS-S57.md](MAINS-S57.md): proof that each of the two hardware over-current trips, alone, switches the bridge off at 180 A or more.
-It is done after [BENCH-S57.md](BENCH-S57.md) F2 and before F3, on the same setup. **No mains, and never more than 95 V on the bus.**
+It is done after [BENCH-S57.md](BENCH-S57.md) F2 and [EDGE-TEST.md](EDGE-TEST.md) step 1, and before F3, on the same setup. **No mains, and never more than 95 V on the bus.**
 
 ## How it works
 
@@ -83,7 +85,7 @@ If not, rent the probe. **Without the probe, ask for 200 A wherever this page sa
    Never the other way round: the controller closes K2 by itself, and with P already up that puts the whole surge on K2's contact. Then supply B on. When the bus meter is steady, write down supply and bus. **True bus = the monitor's reading x 1.02. It must be 0.89 to 0.93 of the supply.** Equal to the supply means the 1 kΩ or the 10 kΩ is missing: stop.
    The monitor must never read over 93 V.
 2. BENCH-S57's start sequence, ending in `bench start 200 CONFIRM`. **After a trip the console says `refused` and the fault is `hardware`. That is the expected answer: the shot was fired. Do not repeat the command.**
-3. Supply B off. Save the scope's samples. Write down: bus voltage, which trip was active, which way the current went, highest current, time from the trip's highest allowed level to the gate falling, highest transistor voltage.
+3. Supply B off. Save the scope's samples: **the record must reach 2 µs past the edge, not only show the edge.** One model has a second event about 0.9 µs after a trip of 180 A or more at a low bus: the current swings back, and the transistor that switched off gets a second kick (374 V and more at the drain with a bus of 50 V). Its author gives it 40 %. Look for it on every picture. Write down: bus voltage, which trip was active, which way the current went, highest current, time from the trip's highest allowed level to the gate falling, highest transistor voltage.
 4. Supply P off as well and turned to zero, both unplugged, bus under 5 V. No transistor shorted: over 1 kΩ, meter + on the first point of each pair (C6.1 to Q2.3 and Q5.3; Q2.3 and Q5.3 to Q3.3). **At C6.1 use the bus lead's soldered tail, not the bus monitor's socket:** that has 100 kΩ in it and would hide a short. Then the next shot.
 
 **Which way the current goes (changed on 2026-12-29).** The outputs are released at a zero of the timer, so the first pulse is always whole, and the trip comes inside it. The image decides its direction, not chance:
@@ -115,7 +117,7 @@ Those shots prove the switch-off at 180 A; the shots at the normal level, which 
 1. Rows 2 to 6: BUS_FAULT rises, the gate of the transistor carrying the current falls, and nothing starts again.
 2. At the normal levels, **from the trip's highest allowed level (119 A shunt, 79 A coil) to the gate off: 2.27 µs at most.** All stress figures for this board assume it. If the current never reached that level, it passes.
 3. Three shots in each direction over 180 A for each trip alone. `trip_test_a` is the third-highest current of the worst of the four sets (two trips, two directions), whole amps, rounded down. **Measured without the probe, divide it by 1.1 first.**
-4. The kick at switch-off no more than 230 V above the bus, on Q3 and on Q6, at 180 to 260 A. With the bus at its over-voltage trip, 288 V, that leaves 80 % of the 650 V rating.
+4. The kick at switch-off no more than 230 V above the bus, on Q3 and on Q6, at 180 to 260 A. With the bus at its over-voltage trip, 288 V, that leaves 80 % of the 650 V rating. **Read it on the first shots of row 2, and again within the 2 µs after the edge: a sound board may fail here.** The model of 2026-12-30 gives 216 to 255 V above a bus of 95 V (174 to 241 with the old diodes). The limit is not raised for that: **over 230 V, stop and show the reviewer** (`hardware/cooker-set/OPEN.md` R30). In the same model the kick shrinks as the bus rises: 136 to 177 V at 288 V, 465 V at the pads and 505 on the die at the most.
 5. Afterwards: no transistor shorted, about 10 kΩ from each gate to its source, BENCH-S57 **D2, D3 and D4** unchanged, and **F1's first session and F2** as before: 15.0 mV per amp proves R39 and R42 are as they were.
 6. For each trip, on Q3 and on Q6: at least two shots that show the gate falling, and two that show the kick, each with that transistor carrying the current.
 
@@ -132,7 +134,7 @@ Then BENCH-S57 F3, and `python3 bringup.py set trip_test_a N`.
 
 - **A cold board at 95 V is not a hot one at 187 V.** The trip parts' delay should not depend on the bus, but the voltage kick and the transistors' losses do.
 - With an aluminium pan the current climbs slower, 10 to 30 A per µs, and rings with the capacitors, whose voltage then adds to the coil's: over 1200 V across the coil's terminals at 160 A. This test has no capacitors in the path.
-- At 100 A per µs, R5's own small inductance can make the shunt trip act early. The real level is the one BENCH-S57 D3 and D4 measured.
+- At 100 A per µs, R5's own small inductance can make the shunt trip act early. About 0.14 V from 1.5 nH, by a reviewer's sum, is more than the trip's own threshold before its filter: expect the shunt-alone shots to switch off below the table's figure and to need the raised trip. That is no fault of the board. The real level is the one BENCH-S57 D3 and D4 measured.
 - The kick on the two upper transistors is not seen.
 - The current-direction latch, the bus over-voltage trip and the firmware's own stops are tested elsewhere.
 - One board, one day. **Aluminium and copper pans stay forbidden after a pass.**

@@ -14,6 +14,7 @@ shasum -a 256 --quiet -c SHA256SUMS
 find power-s57 power-s58/board power-s58/fab power-s59/board power-s59/fab power-s59/models3d controller-r8via panel -type f ! -name .DS_Store ! -name '*.kicad_prl' | sort > "$t/have"
 awk '{print $2}' SHA256SUMS | grep '/' | sort > "$t/want"
 cmp "$t/have" "$t/want"
+for b in power-s59/board/section controller-r8via/board/controller panel/board/ui panel/board/tab; do grep -q "$(shasum -a 256 "$b.kicad_pcb" | cut -c1-16)" README.md || { echo "FAIL README.md: its table has another $b"; exit 1; }; done
 echo "PASS files"
 
 # The slow design-rule runs start first and are read at the end.
@@ -49,7 +50,7 @@ grep -q 'COIL pull-up' "$t/broken"
 bench() { "$py" -B bench.py $s57 ../../firmware/components/power/BENCH-S57.md "$@" 2> "$t/bench.err" || { [ $# -gt 0 ] || cat "$t/bench.err" >&2; return 1; }; }
 bench
 if bench --break > "$t/broken"; then echo "bench.py missed a wrong net"; exit 1; fi
-grep -q 'C6.1' "$t/broken"
+grep -q 'C6.1' "$t/broken" && grep -q 'edge test, D9.1' "$t/broken"
 "$py" -B lands/check.py $s57 > "$t/lands" 2> /dev/null || { cat "$t/lands"; exit 1; }
 if "$py" -B lands/check.py power-s57/board/section.kicad_pcb > "$t/broken" 2> /dev/null; then echo "lands/check.py missed s57's wrong L1"; exit 1; fi
 grep -q 'MISFIT.*L1' "$t/broken"
@@ -69,6 +70,7 @@ if [ -x "$cad" ]; then
   echo "PASS spilled water stays out, on paper"
   "$cad" -B enclosure/deck_load.py foam > "$t/deck" && "$cad" -B enclosure/deck_load.py 15 > /dev/null && "$cad" -B enclosure/deck_load.py 50 > "$t/deck" || { cat "$t/deck"; exit 1; }
   echo "PASS deck under a heavy pot"
+  "$cad" -B heat-1800/section.py > "$t/section" && cmp "$t/section" heat-1800/section.txt || { echo "FAIL heat-1800/section.txt: what a soldered copper bar takes over"; exit 1; }
   "$cad" -B enclosure/machined.py --check
   mkdir "$t/machined" && cp enclosure/step/machined.json "$t/machined"                  # no STEP files there: must fail
   if "$cad" -B enclosure/machined.py --check "$t/machined" > /dev/null; then echo "machined.py missed the missing files"; exit 1; fi
@@ -79,6 +81,7 @@ if [ -x "$cad" ]; then
   ("$cad" -B enclosure/corners.py > "$t/corners" 2>&1 && cmp -s "$t/corners" enclosure/corners.txt && echo yes > "$t/corners.ok") &
   ("$cad" -B enclosure/case_air.py --check > "$t/case_air" 2>&1 && cmp -s "$t/case_air" enclosure/case_air.txt && echo yes > "$t/case_air.ok") &
   ("$cad" -B heat-1800/cures.py > "$t/cures" 2>&1 && cmp -s "$t/cures" heat-1800/cures.txt && echo yes > "$t/cures.ok") &
+  ("$cad" -B heat-1800/places.py > "$t/places" 2>&1 && cmp -s "$t/places" heat-1800/places.txt && echo yes > "$t/places.ok") &
   ("$cad" -B enclosure/bead_place.py > "$t/bead" 2>&1 && cmp -s "$t/bead" enclosure/bead_place.txt && echo yes > "$t/bead.ok") &
   ("$cad" -B power-s59/damper.py > "$t/damper" 2>&1 && cmp -s "$t/damper" power-s59/damper.txt && echo yes > "$t/damper.ok") &
   (if "$cad" -B enclosure/box.py --break > "$t/solid.break" 2>&1; then exit 1; fi; grep -q "^  .*cradle.* share" "$t/solid.break" && echo yes > "$t/solid.break.ok") &
@@ -92,6 +95,8 @@ python3 -I tank/wall_wave.py > "$t/wave" && cmp -s "$t/wave" tank/wall_wave.txt 
 if python3 -I tank/wall_wave.py --break > /dev/null; then echo "wall_wave.py missed an uncorrected input filter"; exit 1; fi
 python3 -I tank/trip_shot.py > "$t/shot" && cmp -s "$t/shot" tank/trip_shot.txt || { echo "FAIL tank/trip_shot.txt: the trip test"; exit 1; }
 if python3 -I tank/trip_shot.py --break > /dev/null; then echo "trip_shot.py missed too small a coil"; exit 1; fi
+python3 -I tank/edge_shot.py > "$t/edge" && cmp -s "$t/edge" tank/edge_shot.txt || { echo "FAIL tank/edge_shot.txt: single pulses"; exit 1; }
+if python3 -I tank/edge_shot.py --break > /dev/null; then echo "edge_shot.py missed the trip test's coil at 170 V"; exit 1; fi
 python3 -I tank/bus_caps.py > "$t/bus" && cmp -s "$t/bus" tank/bus_caps.txt || { echo "FAIL tank/bus_caps.txt: C5 and C6"; exit 1; }
 if python3 -I tank/bus_caps.py --break > /dev/null; then echo "bus_caps.py missed a missing capacitor"; exit 1; fi
 values tank/values_1800.txt || { echo "FAIL tank/values_1800.txt: the chosen coil and capacitors"; exit 1; }
@@ -103,9 +108,16 @@ circuit() { "$py" -B power-s59/circuit.py $one "$@" 2> /dev/null; }
 circuit | cmp - power-s59/circuit.txt
 if circuit --break > "$t/broken"; then echo "circuit.py missed a wrong net"; exit 1; fi
 grep -q 'FAIL soft start.*K1.4' "$t/broken" && grep -q 'FAIL burden' "$t/broken"
+grep -q 'FAIL ordered empty.*C55 is in the BOM; C56 is in the CPL; C62 is not marked on the board; C63 is not marked in the schematic' "$t/broken" || { echo "circuit.py missed a gate capacitor put back"; exit 1; }
+grep -q 'FAIL Q6: .*and PMEG6030EP,115' "$t/broken" || { echo "circuit.py missed a 60 V diode at a gate"; exit 1; }
 "$py" -B lands/check.py --bom power-s59/fab/bom-jlcpcb-order.csv $one > "$t/lands" 2> /dev/null || { cat "$t/lands"; exit 1; }
+print() { "$py" -B power-s59/print_check.py $one "$@" 2> /dev/null; }
+print
+if print --break > "$t/broken"; then echo "print_check.py missed print under a copper bar"; exit 1; fi
+grep -q 'TEMPER POWER.*W28' "$t/broken" && grep -q 'DANGER.*W21' "$t/broken"
 "$py" -B power-s59/copper.py --dump $one "$t/copper.json" 2> /dev/null
 python3 -B power-s59/copper.py "$t/copper.json" | cmp - power-s59/copper.txt
+python3 -B power-s59/copper.py --bars "$t/copper.json" | cmp - power-s59/bars.txt
 python3 -B power-s59/copper.py --map "$t/copper.json" "$t/map.npz" $one                        # the heat map that enclosure/board.py uses is this board's
 same_map() { python3 -I -c 'import sys, numpy as np; a, b = map(np.load, sys.argv[1:3]); sys.exit(sorted(a) != sorted(b) or any(not (np.array_equal(a[k], b[k]) if a[k].dtype.kind in "Ub" else np.allclose(a[k], b[k], rtol=1e-3, atol=1e-7)) for k in a))' "$1" "$2"; }
 same_map "$t/map.npz" enclosure/board_heat.npz || { echo "FAIL enclosure/board_heat.npz is not from this board"; exit 1; }
@@ -148,7 +160,8 @@ if [ -x "$cad" ]; then
   [ -f "$t/board.ok" ] || { echo "FAIL enclosure/board.txt: s59's copper in the box's air"; exit 1; }
   [ -f "$t/corners.ok" ] || { echo "FAIL enclosure/corners.txt: cooling with several things wrong"; exit 1; }
   [ -f "$t/case_air.ok" ] || { echo "FAIL enclosure/case_air.txt: what the insides need from a case"; exit 1; }
-  [ -f "$t/cures.ok" ] || { echo "FAIL heat-1800/cures.txt: what would cool the power board"; exit 1; }
+  [ -f "$t/cures.ok" ] || { echo "FAIL heat-1800/cures.txt: the power board's heat, R3 against R2"; exit 1; }
+  [ -f "$t/places.ok" ] || { echo "FAIL heat-1800/places.txt: what the thermocouples should read"; exit 1; }
   [ -f "$t/bead.ok" ] || { echo "FAIL enclosure/bead_place.txt: what the air bead at relay K1 reads"; exit 1; }
   [ -f "$t/damper.ok" ] || { echo "FAIL power-s59/damper.txt: the prepared damper in the box"; exit 1; }
   [ -f "$t/solid.break.ok" ] || { echo "box.py missed a moved part"; exit 1; }
@@ -157,9 +170,9 @@ if [ -x "$cad" ]; then
   echo "PASS box in 3D: every part placed, none overlap, the top lifts off"
 fi
 for b in one controller ui tab; do
-  jq -er --arg b "$b" 'if ([.violations[]|select(.severity!="warning")]|length)==0 and .unconnected_items==[] and .schematic_parity==[]
-    then "PASS design rules \($b): \(.violations|length) warnings" else error("design rules \($b)") end' "$t/$b.json"
+  python3 -I rules.py $b "$t/$b.json" "$t/$b/$([ $b = one ] && echo section || echo $b).kicad_pcb"
 done
+if python3 -I rules.py one "$t/one.json" "$t/one/section.kicad_pcb" --break > /dev/null; then echo "rules.py missed a kind of warning at the tool's cap"; exit 1; fi
 
 grep -q "1800 W\*\* from the wall" REQUIREMENTS.md && grep -q "1200 W or more with every" REQUIREMENTS.md || { echo "FAIL REQUIREMENTS.md: H1 or H2 was changed"; exit 1; }
 echo "requirements (REQUIREMENTS.md):"; sed -n 's/^| \(H[0-9]\) | \(.*\) | .* | \(.*\) |$/  \1 \2: \3/p' REQUIREMENTS.md | tr -d '*'

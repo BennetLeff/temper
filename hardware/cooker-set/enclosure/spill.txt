@@ -49,18 +49,18 @@ PASS at the fences round the two live posts the water stands 6.1 over the shield
   -- it stays out at 1 degree in 5 s or slower, and in 15 s up to 2.0 degrees, 1.4 with any one drain blocked
 PASS the pipes end 3.0 under the base and 5.0 above the table; 2 and 4 wanted. The way out round the nozzle's rim is 3.3 times its hole
 3. If the glass fails while the fans run
-  -- fans at 100 %: the air loses 60 Pa through the jet holes and holds 6.1 mm of water up on the plate, more as water covers holes. The outlets' floor is 1.7 up, so the water leaves there and hardly any falls into the tray
-  -- fans at 50 %: the air loses 15 Pa through the jet holes and holds 1.5 mm of water up on the plate, more as water covers holes; the outlets' floor is higher, so some of it falls through
+  -- fans at 100 %: the air loses 58 Pa through the jet holes and holds 5.9 mm of water up on the plate, more as water covers holes. The outlets' floor is 1.7 up, so the water leaves there and hardly any falls into the tray
+  -- fans at 50 %: the air loses 14 Pa through the jet holes and holds 1.5 mm of water up on the plate, more as water covers holes; the outlets' floor is higher, so some of it falls through
 PASS up to 101 ml then stand round the coil with the box level, 205 at 1 degree the worst way; ferrite, winding and leads are live, so this water is. 130 level wanted (the floor's lip of before, 3.1 up, gave 184)
-  -- why no drain pipes hang from the plate: air would blow up a dry 8 mm pipe at 11 m/s, and water starts down against rising air only while the root of Wallis' number is under about 0.8; here it is 1.1
+  -- why no drain pipes hang from the plate: air would blow up a dry 8 mm pipe at 10 m/s, and water starts down against rising air only while the root of Wallis' number is under about 0.8; here it is 1.1
   -- all of it runs over an earthed strip on its way out. Whether that trips a GFCI is not known: OPEN.md, R14
 4. The louvres
 PASS a drop falling steeper than 73 degrees from upright hits a slat; IPX3 sprays up to 60. The fans' pull on drops and splashes is not in this. The left fan's grille is such a one: what it draws in meets the earthed heatsink and leaves at the left
 PASS before the right fan: nothing that flies square at the front passes between two vanes, they overlap by 0.2; a level drop passes if it flies 2 to 51 degrees sideways: a hard splash or a spray from there still gets to the fan
 PASS slats across the vanes: a drop falling steeper than 61 degrees from upright hits one, from any side; 60 wanted, as above
-PASS the fan draws 20.1 l/s through them at 5.4 m/s. Of the drops that arrive there, by the paths worked out in drops.py, 9 % of 50 um and 2 % of 100 um get through; 15 and 5 wanted. Leaning the other way 37 % of 50 um would. Of 20 um 47 % get in: fog and steam are not stopped. The sample print is sprayed before the wall is ordered
-PASS the film on them: load factor 0.08 m/s, 0.15 taken as the most before air tears water off upright vanes (the low end of the 0.15 to 0.25 that a handbook gives for vane packs; seen only as quoted by a search, 2026-12-27)
-PASS their floor falls to the outside behind a dam 5.9 high; the fan's pull holds water up 3.5 there, 2 more wanted; 5.3 if the vanes lose 3 heads, the most expected
+PASS the fan draws 20.3 l/s through them at 5.4 m/s. Of the drops that arrive there, by the paths worked out in drops.py, 8 % of 50 um and 2 % of 100 um get through; 15 and 5 wanted. Leaning the other way 37 % of 50 um would. Of 20 um 48 % get in: fog and steam are not stopped. The sample print is sprayed before the wall is ordered
+PASS the film on them: load factor 0.09 m/s, 0.15 taken as the most before air tears water off upright vanes (the low end of the 0.15 to 0.25 that a handbook gives for vane packs; seen only as quoted by a search, 2026-12-27)
+PASS their floor falls to the outside behind a dam 5.9 high; the fan's pull holds water up 3.6 there, 2 more wanted; 5.4 if the vanes lose 3 heads, the most expected
 5. The buttons
 PASS between a button on its switch and the sheet over it: 1.25 drawn, 0.25 to 2.25 with every tolerance at its worst the same way (printed post that hangs the panel 0.3, printed button's length 0.3, laminate left under the pocket 0.1, switch's height 0.2, solder under it 0.1); 0.2 wanted, so that none is held down and each comes back by its switch's own spring
 PASS at the largest gap a finger pushes the sheet 2.8 in: it stretches 21 % and adds about 1.9 N to the switch's own; 35 % and 3 N taken as the most (own rule; feel it on the first deck)
