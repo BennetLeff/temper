@@ -78,17 +78,80 @@ static void test_glass(void)
         assert(gl(&g, &t, 1, true, pan, rim));
     }
 }
+static ask_event_t al(alone_t *a, uint32_t *t, int s, bool timer, int *beeps) /* the last answer */
+{
+    ask_event_t e = ASK_NO;
+    while (s-- > 0) *beeps += (e = alone_step(a, *t += 1000u, false, timer)) == ASK_BEEP;
+    return e;
+}
 static void test_alone(void)
 {
     alone_t a;
-    uint32_t t = 0u - 5000u, touches = 3;
-    bool ends = false;
-    alone_init(&a, t, touches);
-    for (int s = 0; s < 14399; s++) ends |= alone_step(&a, t += 1000, touches, false);
-    assert(!ends && alone_step(&a, t + 1000, touches, false));
-    assert(!alone_step(&a, t + 1000, ++touches, false));
-    for (int s = 0; s < 72 * 3600; s++) ends |= alone_step(&a, t += 1000, touches, true); /* its timer ends it */
-    assert(!ends && !alone_step(&a, t + 14399000, touches, false) && alone_step(&a, t + 14400000, touches, false));
+    uint32_t t = 0u - 5000u;
+    int beeps = 0;
+    alone_init(&a, t);
+    assert(al(&a, &t, 13799, false, &beeps) == ASK_NO && al(&a, &t, 1, false, &beeps) == ASK_BEEP);
+    (void)al(&a, &t, 2, false, &beeps);
+    assert(beeps == 3 && al(&a, &t, 57, false, &beeps) == ASK_WAITING && beeps == 3); /* three at the start, */
+    for (int k = 1; k <= 8; k++) assert(al(&a, &t, 1, false, &beeps) == ASK_BEEP && beeps == 3 + k && al(&a, &t, k < 8 ? 59 : 14, false, &beeps) == ASK_WAITING); /* one a minute, */
+    for (int k = 1; k <= 7; k++) assert(al(&a, &t, 1, false, &beeps) == ASK_BEEP && beeps == 11 + k && al(&a, &t, 14, false, &beeps) == ASK_WAITING); /* every 15 s, */
+    assert(beeps == 18 && al(&a, &t, 1, false, &beeps) == ASK_END); /* and 4 h */
+    alone_init(&a, t);
+    beeps = 0;
+    (void)al(&a, &t, 13798, false, &beeps);
+    assert(alone_step(&a, t, true, false) == ASK_NO && al(&a, &t, 2, false, &beeps) == ASK_BEEP); /* before it asks, no answer */
+    (void)al(&a, &t, 500, false, &beeps);
+    assert(alone_step(&a, t, true, false) == ASK_NO); /* counted from when BACK went down at the latest: never later than a touch did */
+    beeps = 0;
+    assert(al(&a, &t, 13798, false, &beeps) == ASK_NO && al(&a, &t, 1, false, &beeps) == ASK_BEEP && al(&a, &t, 599, false, &beeps) != ASK_END);
+    assert(al(&a, &t, 1, false, &beeps) == ASK_END && beeps == 18);
+    beeps = 0;
+    assert(al(&a, &t, 72 * 3600, true, &beeps) == ASK_NO && beeps == 0); /* its timer ends it */
+    assert(al(&a, &t, 13799, false, &beeps) == ASK_NO && al(&a, &t, 601, false, &beeps) == ASK_END);
+    alone_init(&a, t); /* nobody looked for 5 h */
+    assert(alone_step(&a, t + 5u * 3600000u, false, false) == ASK_END);
+}
+
+/* Against the rule it takes the place of (any touch counted), on random cooks: it never ends the heat later. */
+static uint32_t rnd(uint32_t *s) { *s = *s * 1664525u + 1013904223u; return *s >> 8; }
+static void test_never_later(void)
+{
+    int sooner = 0, same = 0, answered = 0;
+    for (uint32_t seed = 1; seed <= 600u; seed++) {
+        uint32_t r = seed * 7919u, t = rnd(&r) * 256u, was = t; /* was: its last touch, or its timer */
+        const uint32_t mean_s = 20u + rnd(&r) % 7200u;
+        const bool human = seed % 2u;
+        alone_t a;
+        click_t c = {0};
+        alone_init(&a, t);
+        bool timer = false, down = false, new_end = false, old_end = false, asks = false;
+        int hold = 0, clicks = 0, wait = 0;
+        for (long i = 0; i < 10 * 36000L && !old_end; i++) { /* 0.1 s; up to 10 h */
+            t += 100u;
+            const bool before = down;
+            if (hold > 0) hold--;
+            else if (down) { down = false; hold = 4; clicks--; }
+            else if (clicks > 0) { down = true; hold = 1; }
+            else if (wait > 0 && --wait == 0) clicks = 1;
+            else if (asks && human && rnd(&r) % 3000u == 0u) wait = 6; /* the knob now, BACK in 0.6 s */
+            else if (rnd(&r) % (mean_s * 10u) == 0u) { clicks = 1 + (int)(rnd(&r) % 3u); }
+            const bool knob = wait == 6 || rnd(&r) % (mean_s * 10u) == 0u;
+            if (rnd(&r) % 72000u == 0u) { timer = !timer; was = t; } /* set at the panel */
+            if ((down && !before) || knob || timer) was = t;
+            const bool person = click_step(&c, t, down, knob, asks) == CLICK_PERSON;
+            const ask_event_t e = alone_step(&a, t, person, timer);
+            answered += asks && person;
+            asks = e == ASK_BEEP || e == ASK_WAITING;
+            new_end = new_end || e == ASK_END;
+            old_end = (uint32_t)(t - was) >= COOK_ALONE_MS;
+            assert(!old_end || new_end);
+            if (new_end) break;
+        }
+        sooner += new_end && !old_end;
+        same += new_end && old_end;
+    }
+    printf("4 h without a timer, 600 random cooks of up to 10 h: ended sooner than by any touch %d, at the same time %d, later 0; questions answered %d\n", sooner, same, answered);
+    assert(sooner > 40 && answered > 60);
 }
 static void test_lock(void)
 {
@@ -125,4 +188,4 @@ static void test_fahrenheit(void)
     }
     assert(most == 1);
 }
-int main(void) { test_chime(); test_arrival(); test_cut(); test_glass(); test_alone(); test_lock(); test_fahrenheit(); puts("cook notes: ok"); return 0; }
+int main(void) { test_chime(); test_arrival(); test_cut(); test_glass(); test_alone(); test_never_later(); test_lock(); test_fahrenheit(); puts("cook notes: ok"); return 0; }

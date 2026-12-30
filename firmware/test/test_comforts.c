@@ -353,22 +353,182 @@ static void test_lock_against_children(void)
 }
 
 /* No timer that ends it, and nobody there: over after 4 h. Any touch starts the 4 h again; a timer to STOP is left alone. */
+/* One click of the knob, then BACK: "somebody is here" (cook_ask.h). */
+static void click_knob(void) { mock_sm_press_button(BUTTON_TEMP_UP); ticks(1); mock_sm_release_button(BUTTON_TEMP_UP); ticks(40); }
+static void press_back(void) { mock_sm_press_button(BUTTON_BACK); ticks(20); mock_sm_release_button(BUTTON_BACK); ticks(30); }
+static void answer(void) { click_knob(); press_back(); }
+static bool it_asks(void) { return !strcmp(words(), "ANYBODY THERE?") || !strcmp(words(), "TURN KNOB, THEN BACK"); }
+extern uint32_t get_time_ms(void);
+static float min_since(uint32_t t0) { return (float)(uint32_t)(get_time_ms() - t0) / 60000.0f; }
 static void test_a_cook_left_alone_ends(void)
 {
-    for (int k = 0; k < 4; k++) {
-        if (k < 2) { ready(); knob(-15); }
-        else { set_timer(k == 2 ? 60 : 300, k == 2 ? COOK_END_REPEAT : COOK_END_STOP); sm_get_context()->target_temperature = 85.0f; }
+    enum { ALONE, ANSWERS, REPEATS, TIMED, KNOB, ONE_CLICK, KINDS };
+    for (int k = 0; k < KINDS; k++) {
+        if (k == REPEATS || k == TIMED) { set_timer(k == REPEATS ? 60 : 300, k == REPEATS ? COOK_END_REPEAT : COOK_END_STOP); sm_get_context()->target_temperature = 85.0f; }
+        else { ready(); knob(-15); }
+        uint32_t t0 = get_time_ms(); /* the 4 h run from the START */
         start_and_reach();
-        ticks(360000 * 4 - 150000); /* the 4 h run from the START */
+        uint32_t b = 0u;
+        for (int round = 0; round < (k == ANSWERS ? 2 : 1); round++) {
+            for (int i = 0; min_since(t0) < 229.8f; i++) {
+                if (k == KNOB && i % 200 == 50) knob(i % 400 == 50 ? -1 : 1); /* a cloth, a shake: it sets what it sets, and nobody is there */
+                if (k == ONE_CLICK && i % 200 == 50) { press(BUTTON_BACK); press(BUTTON_START); }
+                ticks(600);
+                TEST_ASSERT_FALSE(it_asks());
+            }
+            STATE(STATE_HEATING);
+            b = mock_sm_get_buzzer_beeps();
+            ticks(3000);
+            TEST_ASSERT_EQUAL_INT(k != TIMED, it_asks());
+            TEST_ASSERT_TRUE(k == TIMED || mock_sm_get_buzzer_beeps() > b);
+            if (k != ANSWERS || round == 1) break;
+            const float set = sm_get_context()->target_temperature;
+            ticks(40000);
+            t0 = get_time_ms();
+            click_knob();
+            SAYS("NOW PRESS BACK");
+            press_back();
+            TEST_ASSERT_FALSE(it_asks());
+            TEST_ASSERT_FALSE(cook_menu_showing(&sm_get_context()->menu));
+            TEST_ASSERT_EQUAL_FLOAT(set, sm_get_context()->target_temperature);
+            press(BUTTON_BACK); /* and BACK is the menu's again */
+            TEST_ASSERT_TRUE(cook_menu_showing(&sm_get_context()->menu));
+        }
+        if (k == KNOB) knob(-2);
+        if (k == ONE_CLICK) { ticks(1200); press(BUTTON_BACK); ticks(10); TEST_ASSERT_TRUE(it_asks()); }
+        while (min_since(t0) < 239.5f) ticks(100);
         STATE(STATE_HEATING);
-        if (k == 1) { knob(-1); ticks(360000 * 3); STATE(STATE_HEATING); ticks(360000 - 153000); STATE(STATE_HEATING); }
-        const uint32_t b = mock_sm_get_buzzer_beeps();
-        ticks(156000);
-        if (k == 3) { STATE(STATE_HEATING); continue; }
+        TEST_ASSERT_TRUE(k == TIMED || mock_sm_get_buzzer_beeps() - b >= 14u);
+        ticks(6000);
+        if (k == TIMED) { STATE(STATE_HEATING); continue; }
         TEST_ASSERT_FALSE(state_machine_get_state() == STATE_HEATING);
         TEST_ASSERT_EQUAL_UINT32(0u, mock_sm_get_power_level());
         TEST_ASSERT_EQUAL_INT(FAULT_NONE, state_machine_get_fault());
+    }
+}
+/* The 10 minutes fall into the way up again after a pan was put back, cold: it asks there as well, and ends once it is there. */
+static void test_it_asks_on_the_way_up_too(void)
+{
+    for (int k = 0; k < 2; k++) {
+        ready();
+        knob(-15);
+        const uint32_t t0 = get_time_ms();
+        start_and_reach();
+        while (min_since(t0) < 229.0f) ticks(100);
+        s_pan.t_pan = s_pan.t_water = s_pan.t_read = s_pan.t_under = 30.0f;
+        state_machine_force_state(STATE_NO_PAN);
+        while (min_since(t0) < 230.5f) ticks(100);
+        STATE(STATE_PREHEAT);
+        TEST_ASSERT_TRUE(it_asks());
+        if (k == 1) {
+            answer();
+            TEST_ASSERT_FALSE(it_asks());
+        }
+        while (min_since(t0) < 245.0f) ticks(100);
+        STATE(STATE_PREHEAT); /* the dry-pan guard keeps the heat down here: its water is long used up */
+        TEST_ASSERT_EQUAL_INT(k == 0, it_asks());
+        sm_get_context()->target_temperature = 60.0f;
+        ticks(3000);
+        TEST_ASSERT_EQUAL_INT(k == 1, state_machine_get_state() == STATE_HEATING);
+        TEST_ASSERT_EQUAL_INT(FAULT_NONE, state_machine_get_fault());
+    }
+}
+/* What was done before it asks, on the way up as well, is no answer later; nor is a click of the knob just before it. And with a timer that ends the
+ * cook it does not ask on the way up either: once it is hot the 4 h count again from there. Set and taken off again on the way up, it changes nothing. */
+static void test_old_clicks_do_not_answer_later(void)
+{
+    enum { WHOLE, HALF, TIMED, TIMER_OFF_AGAIN, KINDS };
+    for (int k = 0; k < KINDS; k++) {
+        ready();
+        knob(-15);
+        const uint32_t t0 = get_time_ms();
+        start_and_reach();
+        while (min_since(t0) < 219.0f) ticks(100);
+        s_pan.t_pan = s_pan.t_water = s_pan.t_read = s_pan.t_under = 30.0f;
+        state_machine_force_state(STATE_NO_PAN);
+        while (min_since(t0) < 220.0f) ticks(100);
+        STATE(STATE_PREHEAT);
+        if (k == WHOLE) for (int i = 0; i < 5; i++) { answer(); ticks(700); }
+        if (k >= TIMED) state_machine_set_timer(true, 7200000u);
+        ticks(1000);
+        if (k == TIMER_OFF_AGAIN) state_machine_set_timer(false, 0u);
+        while (min_since(t0) < 229.98f) ticks(1);
+        TEST_ASSERT_FALSE(it_asks());
+        if (k == HALF) click_knob();
+        while (min_since(t0) < 230.0f) ticks(1);
+        if (k == HALF) press_back();
+        ticks(1000);
+        STATE(STATE_PREHEAT);
+        TEST_ASSERT_EQUAL_INT(k != TIMED, it_asks());
+        if (k == TIMED) continue;
+        while (min_since(t0) < 239.9f) ticks(100);
+        TEST_ASSERT_TRUE(it_asks());
+        sm_get_context()->target_temperature = 60.0f;
+        ticks(3000);
+        TEST_ASSERT_FALSE(heats()); /* over at 4 h, as if nobody had been there */
+    }
+}
+/* The end after 4 h: no power from that pass on. And a cook begun right after it, or after a question that stood, begins with nothing of it. */
+static void test_the_next_cook_begins_anew(void)
+{
+    for (int k = 0; k < 2; k++) {
+        ready();
+        knob(-15);
+        const uint32_t t0 = get_time_ms();
+        start_and_reach();
+        while (min_since(t0) < 231.0f) ticks(100);
+        TEST_ASSERT_TRUE(it_asks());
+        if (k == 0) {
+            while (min_since(t0) < 239.0f) ticks(1);
+            s_pan.t_pan = s_pan.t_water = s_pan.t_read = s_pan.t_under = 70.0f; /* cold food in: it heats, in pulses */
+            while (min_since(t0) < 239.9f || mock_sm_get_power_level() == 0u) ticks(1);
+            mock_sm_advance_time(14400000u - (uint32_t)(get_time_ms() - t0)); /* the end falls into one of them */
+            ticks(1);
+            SAYS("4 H WITHOUT TIMER");
+            TEST_ASSERT_TRUE(min_since(t0) >= 239.99f && min_since(t0) < 240.02f);
+            for (int i = 0; i < 1000; i++) { TEST_ASSERT_EQUAL_UINT32(0u, mock_sm_get_power_level()); ticks(1); }
+        }
+        state_machine_force_state(STATE_IDLE);
+        ticks(100);
+        mock_sm_press_button(BUTTON_START);
+        for (int i = 0; i < 6000 && !heats(); i++) {
+            ticks(1);
+            mock_sm_release_button(BUTTON_START);
+        }
+        TEST_ASSERT_TRUE(heats());
+        const float set = sm_get_context()->target_temperature;
+        press_back(); /* BACK is the menu's, from the first pass */
+        TEST_ASSERT_TRUE(cook_menu_showing(&sm_get_context()->menu));
+        ticks(600);
+        TEST_ASSERT_FALSE(it_asks());
+        TEST_ASSERT_EQUAL_FLOAT(set, sm_get_context()->target_temperature);
+    }
+}
+/* By the probe the probe's own 4 h end it as well, and no answer adds to those: it asks for the timer, and BACK opens the menu. */
+static void test_the_probes_end_is_said_before(void)
+{
+    for (int k = 0; k < 2; k++) {
+        ready();
+        probe_on(60);
+        const uint32_t t0 = get_time_ms();
+        start_and_reach();
+        while (min_since(t0) < 229.8f) cook(100);
+        STATE(STATE_HEATING);
+        TEST_ASSERT_TRUE(!it_asks() && strcmp(words(), "SET TIMER: 4 H NEARLY") != 0);
+        const uint32_t b = mock_sm_get_buzzer_beeps();
+        cook(3000);
+        SAYS("SET TIMER: 4 H NEARLY");
         TEST_ASSERT_TRUE(mock_sm_get_buzzer_beeps() > b);
+        if (k == 1) {
+            press(BUTTON_BACK);
+            TEST_ASSERT_TRUE(cook_menu_showing(&sm_get_context()->menu));
+            state_machine_set_timer(true, 7200000u);
+            cook(1500);
+            TEST_ASSERT_TRUE(!it_asks() && strcmp(words(), "SET TIMER: 4 H NEARLY") != 0);
+        }
+        cook(66000);
+        TEST_ASSERT_EQUAL_INT(k == 1, state_machine_get_state() == STATE_HEATING);
+        TEST_ASSERT_EQUAL_INT(FAULT_NONE, state_machine_get_fault());
     }
 }
 
@@ -443,6 +603,10 @@ int main(void)
     RUN_TEST(test_fahrenheit_is_kept);
     RUN_TEST(test_lock_against_children);
     RUN_TEST(test_a_cook_left_alone_ends);
+    RUN_TEST(test_it_asks_on_the_way_up_too);
+    RUN_TEST(test_old_clicks_do_not_answer_later);
+    RUN_TEST(test_the_next_cook_begins_anew);
+    RUN_TEST(test_the_probes_end_is_said_before);
     RUN_TEST(test_nothing_is_written_with_the_stage_armed);
     return UnityEnd();
 }

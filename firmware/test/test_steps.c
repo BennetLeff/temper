@@ -584,12 +584,16 @@ static void test_nobody_answers(void)
             knob(30); /* it can be turned down, not up */
             TEST_ASSERT_EQUAL_FLOAT(65.0f, sm_get_context()->warm_c);
             watch(700);
+            int here = 0, start = 0; /* before the 4 h are over it asks for a person too, in turn with the step's question */
             for (int i = 0; i < 5 * 360000 && state_machine_get_state() == STATE_HEATING; i++) {
                 watch(1);
+                if (!strcmp(words(), "TURN KNOB, THEN BACK")) here++;
+                else if (here > 0) start += !strcmp(words(), "PRESS START FOR 95 C");
                 TEST_ASSERT_TRUE(sm_get_context()->warm_c <= 65.0f && sm_get_context()->keep_warm);
             }
             TEST_ASSERT_TRUE(state_machine_get_state() != STATE_HEATING);
             TEST_ASSERT_EQUAL_INT(FAULT_NONE, state_machine_get_fault());
+            TEST_ASSERT_TRUE(here > 12000 && here < 25000 && start > 6000);
             continue;
         }
         cool_pot(66.0f);
@@ -904,20 +908,64 @@ static void test_a_long_program_by_the_probe(void)
     TEST_ASSERT_EQUAL_INT(FAULT_NONE, state_machine_get_fault());
 }
 
-/* A program that goes round is a REPEAT: 4 h without a touch and it is over. One that ends is left alone. */
+/* In the last 10 minutes of the 4 h a program's own question is still seen and answered: with BACK wet, and what is wrong with START is said, wherever
+ * the turns begin. */
+extern void mock_sm_set_panel_words(const char *w);
+static int seconds_of(const char *what, int n)
+{
+    int k = 0;
+    for (int i = 0; i < n * 100; i++) { cook(1); k += !strcmp(words(), what); }
+    return k / 100;
+}
+static void test_a_program_in_the_last_ten_minutes(void)
+{
+    for (int k = 0; k < 6; k++) {
+        ready();
+        clear_slots();
+        keep(1, S(95, 10, COOK_END_STOP));
+        ready();
+        cook(k * 100);
+        begin(S(80, 30, COOK_END_M1));
+        for (int i = 0; i < 5 * 360000 && strcmp(words(), "TURN KNOB, THEN BACK") != 0; i++) cook(1); /* the 4 h count from the step's own question */
+        STATE(STATE_HEATING);
+        mock_sm_set_panel_words("START IS HELD OR WET");
+        TEST_ASSERT_TRUE(seconds_of("START IS HELD OR WET", 60) >= 8);
+        TEST_ASSERT_TRUE(seconds_of("TURN KNOB, THEN BACK", 60) >= 15);
+        mock_sm_set_panel_words(NULL);
+        for (int i = 0; i < 6; i++) { mock_sm_press_button(BUTTON_BACK); cook(20); mock_sm_release_button(BUTTON_BACK); cook(400); } /* water */
+        TEST_ASSERT_TRUE(seconds_of("BACK IS WET: WIPE IT", 60) >= 25);
+        TEST_ASSERT_TRUE(seconds_of("PRESS START FOR 95 C", 60) >= 12);
+        TEST_ASSERT_EQUAL_FLOAT(80.0f, sm_get_context()->target_temperature);
+        cook(k * 200);
+        press(BUTTON_START);
+        cook(100);
+        TEST_ASSERT_EQUAL_FLOAT(95.0f, sm_get_context()->target_temperature);
+        STATE(STATE_HEATING);
+    }
+}
+
+/* A program that goes round is a REPEAT: after 4 h it is over, unless somebody answers. One that ends is left alone. */
 static void test_a_program_that_goes_round_ends(void)
 {
-    for (int k = 0; k < 2; k++) {
+    for (int k = 0; k < 3; k++) {
         ready();
         clear_slots();
         s_pan.water_kg = 2.0f;
-        keep(1, S(80, 50, k ? COOK_END_M2 : COOK_END_M1));
+        keep(1, S(80, 50, k == 1 ? COOK_END_M2 : COOK_END_M1));
         for (unsigned n = 2; n <= 5; n++) keep(n, S(80, 50, n < 5 ? (cook_end_t)(COOK_END_M1 + n) : COOK_END_STOP));
         begin(S(80, 50, COOK_END_M1));
         watch(4 * 360000 - 150000); /* the 4 h run from the START */
         STATE(STATE_HEATING);
-        watch(156000);
+        for (int i = 0, said = 0; i < 156000; i++) {
+            watch(1);
+            if (!strcmp(words(), "TURN KNOB, THEN BACK") && ++said == 6000 && k == 2) {
+                mock_sm_press_button(BUTTON_TEMP_DOWN); watch(1); mock_sm_release_button(BUTTON_TEMP_DOWN); watch(40);
+                mock_sm_press_button(BUTTON_BACK); watch(20); mock_sm_release_button(BUTTON_BACK); watch(30);
+            }
+            TEST_ASSERT_TRUE(k != 1 || said == 0);
+        }
         if (k == 0) TEST_ASSERT_TRUE(state_machine_get_state() != STATE_HEATING);
+        else if (k == 2) STATE(STATE_HEATING);
         else {
             STATE(STATE_HEATING);
             watch(380000); /* 5 h in all, and the cook is over */
@@ -1077,6 +1125,7 @@ int main(void)
     RUN_TEST(test_a_program_uses_its_copy);
     RUN_TEST(test_a_new_cook_starts_clean);
     RUN_TEST(test_a_long_program_by_the_probe);
+    RUN_TEST(test_a_program_in_the_last_ten_minutes);
     RUN_TEST(test_a_program_that_goes_round_ends);
     RUN_TEST(test_nothing_goes_on_after_a_fault);
     RUN_TEST(test_a_step_by_the_probe);

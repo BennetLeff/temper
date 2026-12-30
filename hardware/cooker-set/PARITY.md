@@ -27,7 +27,7 @@ Theirs: [CMC850 spec sheet](https://savagebros.com/wp-content/uploads/2024/10/Br
 | Overshoot | "to avoid overshoot, use slow" (book); an owner saw over 400 °F at a setting of 300 | probe control at most 2.1 °C over in the model | open |
 | At the top end | after 30 min over 246 °C it pauses and asks | after 30 min over 230 °C it beeps and asks; without one click of the knob and then BACK in 2 min the heat ends; the knob alone and a wet button do not put it off (written, tested on the computer; that range is locked) | none on paper; our top is 240 for now |
 | Boiling 1 quart | about 5 min (a test, seen in a search result) | 3.5 min by sum, but the first build spends 3 to 7.5 min first to see that the pan is not empty | worse in the first build |
-| Extras | power cap, pan learning, cook history, app: none found | screen in °F, a lock, HOT GLASS, an end after 4 h untouched; a power cap, learning and history are being studied | could be ours alone |
+| Extras | power cap, pan learning, cook history, app: none found | screen in °F, a lock, HOT GLASS, an end after 4 h without a timer, unless somebody answers with the knob and BACK; a power cap, learning and history are being studied | could be ours alone |
 | Certified | UL, NSF | none; needs a qualified reviewer even to switch on | not a goal unless the owner sells it |
 
 ## Order of work

@@ -1,5 +1,6 @@
-/* Is anybody there? Over 230 C for 30 minutes since the START or the last answer: beeps and asks. Without an answer in 2 minutes the heat ends.
- * With a timer, too: a timer says how long, not that somebody looks. The Control Freak asks after 30 minutes over 246 C.
+/* Is anybody there? Two questions with one answer. Over 230 C for 30 minutes since the START or the last answer: beeps and asks. Without an answer in
+ * 2 minutes the heat ends. With a timer, too: a timer says how long, not that somebody looks. The Control Freak asks after 30 minutes over 246 C.
+ * And without a timer, 10 minutes before the 4 h are over (alone_step(), cook_notes.h).
  *
  * The answer is one click of the knob, then BACK, and nothing else: water closes a button but does not turn a magnet, a cloth turns the knob but does
  * not press and let go. Not for certain: a knob that keeps moving beside a wet BACK can do it (test/test_cook_ask.c prints how often). An extra, not a

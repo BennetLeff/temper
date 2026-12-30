@@ -119,6 +119,24 @@ static void test_it_asks_after_30_minutes(void)
         }
     }
 }
+/* The probe's own time nearly over while the question over 230 C stands: that question goes first, and it beeps every 3 s, not more. */
+extern void mock_sm_set_food_probe(bool in, float c);
+static void test_both_at_once(void)
+{
+    hold(RP_CLAD, 12u, 235.0f);
+    mock_sm_set_food_probe(true, 150.0f);
+    TEST_ASSERT_TRUE(asks_within(1810.0f));
+    sm_get_context()->use_probe = true;
+    sm_get_context()->probe.used_ms = PROBE_COOK_MAX_MS - 300000u;
+    const uint32_t b = mock_sm_get_buzzer_beeps();
+    run_s(30.0f);
+    STATE(STATE_HEATING);
+    TEST_ASSERT_TRUE(it_asks());
+    TEST_ASSERT_TRUE(mock_sm_get_buzzer_beeps() - b <= 12u);
+    answer();
+    run_s(6.0f);
+    SAYS("SET TIMER: 4 H NEARLY");
+}
 static bool told_wet(void) { return !strcmp(mock_sm_get_last_display_message(), "BACK IS WET: WIPE IT"); }
 /* A BACK pressed singly before it asks is believed; one that closes by itself while it asks is wet: it says so, and is not. */
 static void test_a_restless_back(void)
@@ -270,6 +288,7 @@ int main(void)
     RUN_TEST(test_the_top_setting);
     RUN_TEST(test_it_asks_after_30_minutes);
     RUN_TEST(test_a_restless_back);
+    RUN_TEST(test_both_at_once);
     RUN_TEST(test_the_knob_still_sets);
     RUN_TEST(test_a_menu_that_never_closes);
     RUN_TEST(test_the_words_fit_both);

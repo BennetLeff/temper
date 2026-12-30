@@ -30,7 +30,8 @@ MUTANTS = [
     ("start_wins_over_stop", SH, "    if (!cook_pan_target(current_temp, &target)) return;\n\n#ifdef", "    if (!cook_pan_target(current_temp, &target)) return;\n    if (step_update()) return;\n\n#ifdef"),
     ("probe_step_without_a_probe", SH, "if (next.by_probe && !read_food_probe(&probe_c)) {", "if (false && !read_food_probe(&probe_c)) {"),
     # it ends by itself
-    ("waits_for_ever", SH, "|| c->profile.active) && step_ends())) return false;", "|| c->profile.active || !step_ends()))) return false;"),
+    ("question_hides_the_program", SH, "    if (s_step_due && get_time_ms() / 6000u % 2u != 0u) return NULL;", "    if (s_step_due && !click_wet(&s_click) && get_time_ms() / 6000u % 2u != 0u) return NULL;"),
+    ("waits_for_ever", SH, "|| c->profile.active) && step_ends();", "|| c->profile.active || !step_ends());"),
     ("round_and_round", SH, "return !s_step_wait && (s.end < COOK_END_M1 || cook_chain(s_slots, &s, &gap) != COOK_CHAIN_ROUND);", "(void)gap;\n    return !s_step_wait && s.target_c > 0.0f;"),
     ("a_loop_ends_they_say", CM, "    return COOK_CHAIN_ROUND; /*", "    return COOK_CHAIN_ENDS; /*"),
     ("repeat_at_the_end_ends", CM, "at.end == COOK_END_REPEAT ? COOK_CHAIN_ROUND : min", "min"),

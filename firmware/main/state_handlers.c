@@ -55,9 +55,7 @@ extern float read_pan_temperature(void);
  * temperature is its latest conversion. */
 #include "pan_control.h"
 #include "../components/control/bench_cooker.h"
-#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
 #include "../components/control/cook_ask.h"
-#endif
 #if CONFIG_TEMPER_BENCH_PREHEAT_BY_PROGRESS
 #include "../components/control/preheat_progress.h"
 #define COOK_BY_PROGRESS 1
@@ -498,14 +496,16 @@ static void fault_keep(void) {
 static chime_t s_chime;
 static arrival_t s_arrival;
 static alone_t s_alone;
-#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
-static ask_t s_ask;
 static click_t s_click;
 static bool s_person;     /* the knob, then BACK (cook_ask.h), in this pass */
 static bool s_asking;     /* a question stands; */
 static bool s_menu_first; /* somebody was in the menu when it came, and goes on there first, for 30 s at most */
 static uint32_t s_asked_ms;
 #define ASK_MENU_MS 30000u
+static bool s_set_timer;  /* it asks for a longer timer, not for an answer */
+static bool s_nearly;     /* the probe's time was nearly over in the last pass */
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+static ask_t s_ask;
 #endif
 static lock_t s_lock;
 void state_handlers_notes_reset(void) {
@@ -553,24 +553,34 @@ void state_handlers_notice(const char *msg) {
     s_notice_ms = get_time_ms();
 }
 
-#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+/* Less than the question's 10 minutes left by the probe. No answer adds to that time, only a longer timer does: so it asks for the timer, and BACK is
+ * the menu's. */
+static bool probe_time_nearly_over(void) {
+    const sm_context_t *c = sm_get_context();
+    return c->use_probe && probe_loop_used_ms(&c->probe) >= PROBE_COOK_MAX_MS - COOK_ALONE_ASK_MS;
+}
 /* The panel asks for the knob, then BACK. */
-static bool wants_answer(void) { return s_asking && !s_menu_first && sm_get_context()->current_state == STATE_HEATING; }
+static bool wants_answer(void) {
+    const system_state_t st = sm_get_context()->current_state;
+    return s_asking && !s_set_timer && !s_menu_first && (st == STATE_HEATING || st == STATE_PREHEAT);
+}
 /* Every pass, before the menu gets them. True: this click of the knob is half the answer and sets nothing. */
 static bool look_for_a_person(bool turned) {
     const click_event_t e = click_step(&s_click, get_time_ms(), button_is_pressed(BUTTON_BACK), turned, wants_answer());
     s_person = e == CLICK_PERSON;
     return e == CLICK_TAKEN;
 }
+/* A stored profile has no menu: the knob sets nothing there. */
+static void look_in_a_profile(void) {
+    const bool up = button_is_pressed(BUTTON_TEMP_UP), down = button_is_pressed(BUTTON_TEMP_DOWN);
+    (void)look_for_a_person(up || down);
+}
 /* NOW PRESS BACK stands before the menu; where the knob went on and set something, in turn with it. */
 static bool now_back(void) { return wants_answer() && s_click.first && !(cook_menu_showing(&sm_get_context()->menu) && get_time_ms() / 1000u % 2u != 0u); }
-#endif
 
 /* BACK for the menu. While the panel asks for it, it is the answer and changes nothing. */
 static bool cook_back(void) {
-#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
     if (wants_answer()) return false;
-#endif
     return button_is_pressed(BUTTON_BACK);
 }
 
@@ -586,9 +596,7 @@ static bool cook_controls(void) {
     c->menu.wall = wall_limit_fitted() || (c->menu.prefs & COOK_PREF_WALL) != 0u;
 #endif
     bool up = button_is_pressed(BUTTON_TEMP_UP), down = button_is_pressed(BUTTON_TEMP_DOWN);
-#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
     if (look_for_a_person(up || down)) up = down = false;
-#endif
     if (!cook_menu_step(&c->menu, &s, MIN_TEMP, c->keep_warm ? COOK_KEEP_WARM_C : COOK_MAX_TARGET_C, get_time_ms(),
                         cook_back(), up, down)) {
         if (c->menu.prefs == prefs) return false;
@@ -808,11 +816,7 @@ static void cook_screen(const char *base) {
         s_notice = false;
         s_screen[0] = '\0';
     }
-    if (cook_menu_showing(&c->menu)
-#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
-        && !now_back()
-#endif
-    ) {
+    if (cook_menu_showing(&c->menu) && !now_back()) {
         const cook_settings_t s = cook_settings();
         if (cook_menu_asks(&c->menu, &s) && (uint32_t)(get_time_ms() - c->menu.touched_ms) >= COOK_ASKS_AFTER_MS) cook_waits_text(&s, t, sizeof t);
         else cook_menu_text(&c->menu, &s, t, sizeof t);
@@ -844,10 +848,10 @@ static void cook_begin(void) {
     wall_limit_set((float)cook_wall_a(c->menu.prefs)); /* for the whole cook: it can be set in READY only */
     pan_control_set_wall_w(cook_wall_w(c->menu.prefs));
 #endif
-    alone_init(&s_alone, get_time_ms(), panel_touches());
+    alone_init(&s_alone, get_time_ms());
+    s_person = s_asking = s_menu_first = s_set_timer = s_nearly = false;
 #if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
     s_ask = (ask_t){0};
-    s_person = s_asking = s_menu_first = false;
     s_rose_after_loss = false;
 #endif
     s_cut[0] = '\0';
@@ -891,10 +895,36 @@ static bool cook_pan_target(float pan_c, float *target) {
     return false;
 }
 
-/* No timer will end this cook, and nobody touched anything for 4 h: it only ends the heat. */
-static bool cook_left_alone(void) {
+/* No timer will end this cook: the question before its 4 h are over. True once they are.
+ * A profile counts as one that ends by itself. The three stored ones do not: before anything starts one, take that out. */
+static bool ask_before_the_end(void) {
     const sm_context_t *c = sm_get_context();
-    if (!alone_step(&s_alone, get_time_ms(), panel_touches(), ((c->cooking_timer_enabled && c->timer_end != COOK_END_REPEAT) || c->profile.active) && step_ends())) return false;
+    const bool ends = ((c->cooking_timer_enabled && c->timer_end != COOK_END_REPEAT) || c->profile.active) && step_ends();
+    const ask_event_t e = ends && c->current_state == STATE_PREHEAT ? ASK_NO : alone_step(&s_alone, get_time_ms(), s_person, ends);
+    const bool nearly = probe_time_nearly_over();
+    if (e == ASK_BEEP || (e == ASK_NO && nearly && !s_nearly)) buzzer_beep(BEEP_PAN_REMOVED_MS);
+    s_set_timer = s_nearly = nearly;
+    s_asking = nearly || e != ASK_NO;
+    return e == ASK_END;
+}
+/* Whether the question waits for the menu. */
+static void menu_first(void) {
+    if (!s_asking) s_asked_ms = get_time_ms();
+    s_menu_first = (s_menu_first || !s_asking) && cook_menu_showing(&sm_get_context()->menu) && (uint32_t)(get_time_ms() - s_asked_ms) < ASK_MENU_MS;
+}
+/* The question, in turn with what a program asks. NULL: no question, or not its turn. */
+static const char *ask_words(void) {
+    if (!s_asking) return NULL;
+    if (now_back()) return "NOW PRESS BACK";
+    if (s_step_due && get_time_ms() / 6000u % 2u != 0u) return NULL; /* 6 s: a program says up to three things, 2 s each */
+    if (s_set_timer) return "SET TIMER: 4 H NEARLY";
+    if (click_wet(&s_click)) return "BACK IS WET: WIPE IT";
+    return get_time_ms() / 2000u % 2u == 0u ? "TURN KNOB, THEN BACK" : "ANYBODY THERE?"; /* what to do, twice in those 6 s */
+}
+
+/* The 4 h are over: it only ends the heat. */
+static bool cook_left_alone(void) {
+    if (!ask_before_the_end()) return false;
     power_set_level(0);
     watchdog_feed();
     chime_start(&s_chime, get_time_ms(), panel_touches());
@@ -903,16 +933,13 @@ static bool cook_left_alone(void) {
 }
 
 #if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
-/* Whether the question waits for the menu. */
-static void menu_first(void) {
-    if (!s_asking) s_asked_ms = get_time_ms();
-    s_menu_first = (s_menu_first || !s_asking) && cook_menu_showing(&sm_get_context()->menu) && (uint32_t)(get_time_ms() - s_asked_ms) < ASK_MENU_MS;
-}
 /* Very hot for long (cook_ask.h): beeps and asks; without an answer it ends the heat, and true. */
 static bool cook_nobody_there(float target_c) {
     const ask_event_t e = ask_step(&s_ask, get_time_ms(), s_person, target_c);
-    s_asking = e != ASK_NO;
-    menu_first();
+    if (e != ASK_NO) {
+        s_asking = true;
+        s_set_timer = false; /* a timer is no answer to this one */
+    }
     if (e == ASK_BEEP) buzzer_beep(BEEP_PAN_REMOVED_MS);
     if (e != ASK_END) return false;
     power_set_level(0);
@@ -920,14 +947,6 @@ static bool cook_nobody_there(float target_c) {
     chime_start(&s_chime, get_time_ms(), panel_touches());
     show_message_then_transition("NOBODY ANSWERED", STATE_COOLDOWN);
     return true;
-}
-/* The question, in turn with what a program asks. NULL: no question, or not its turn. */
-static const char *ask_words(void) {
-    if (!wants_answer()) return NULL;
-    if (s_click.first) return "NOW PRESS BACK";
-    if (s_step_due && get_time_ms() / 6000u % 2u != 0u) return NULL; /* 6 s: a program says up to three things, 2 s each */
-    if (click_wet(&s_click)) return "BACK IS WET: WIPE IT";
-    return get_time_ms() / 2000u % 2u == 0u ? "TURN KNOB, THEN BACK" : "ANYBODY THERE?"; /* what to do, twice in those 6 s */
 }
 #endif
 
@@ -1245,7 +1264,8 @@ void state_preheat_update(void) {
 
     /* Read current temperature */
     float current_temp = read_pan_temperature();
-    if (!sm_get_context()->profile.active) (void)cook_controls();
+    if (sm_get_context()->profile.active) look_in_a_profile();
+    else (void)cook_controls();
     float target;
     if (!cook_pan_target(current_temp, &target)) return;
     float temp_error = fminf(target, cook_settings().target_c) - current_temp;
@@ -1313,7 +1333,10 @@ void state_preheat_update(void) {
     char wall[24];
     snprintf(wall, sizeof wall, "WALL LIMIT %u A", cook_wall_a(sm_get_context()->menu.prefs));
     const bool limited = (sm_get_context()->menu.prefs & COOK_PREF_WALL) != 0u; /* why it takes longer, in turn with the rest */
-    cook_screen(limited && get_time_ms() / 2000u % 2u ? wall : sm_get_context()->use_probe ? "FOOD, PREHEATING" : "PREHEATING");
+    (void)ask_before_the_end(); /* a pan put back cold; the heat ends once it is hot again */
+    menu_first();
+    const char *ask = ask_words();
+    cook_screen(ask != NULL ? ask : limited && get_time_ms() / 2000u % 2u ? wall : sm_get_context()->use_probe ? "FOOD, PREHEATING" : "PREHEATING");
     cook_reading(current_temp);
 
     /* Feed watchdog */
@@ -1399,12 +1422,7 @@ void state_heating_update(void) {
     } else {
         (void)cook_controls();
     }
-#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
-    if (sm_get_context()->profile.active) {
-        const bool up = button_is_pressed(BUTTON_TEMP_UP), down = button_is_pressed(BUTTON_TEMP_DOWN);
-        (void)look_for_a_person(up || down);
-    }
-#endif
+    if (sm_get_context()->profile.active) look_in_a_profile();
     float target;
     if (!cook_pan_target(current_temp, &target)) return;
 
@@ -1474,10 +1492,9 @@ void state_heating_update(void) {
     if (cook_timer_ended() || cook_left_alone()) return;
 #if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
     if (cook_nobody_there(target)) return;
-    cook_screen(ask_words());
-#else
-    cook_screen(NULL);
 #endif
+    menu_first();
+    cook_screen(ask_words());
 
     cook_reading(current_temp);
 

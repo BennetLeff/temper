@@ -24,7 +24,7 @@ MUTANTS = [
     # the panel
     ("not_given_to_the_board", SH, "    wall_limit_set((float)cook_wall_a(c->menu.prefs));", "    "),
     ("not_given_to_the_loop", SH, "    pan_control_set_wall_w(cook_wall_w(c->menu.prefs));\n", ""),
-    ("not_said", SH, "cook_screen(limited && ", "cook_screen(false && limited && "),
+    ("not_said", SH, "ask != NULL ? ask : limited && ", "ask != NULL ? ask : false && limited && "),
     ("said_without_one", SH, "const bool limited = (sm_get_context()->menu.prefs & COOK_PREF_WALL) != 0u;", "const bool limited = true;"),
     ("offered_without_the_sensor", CM, "m->wall ? COOK_FIELD_COUNT : COOK_FIELD_WALL", "true ? COOK_FIELD_COUNT : COOK_FIELD_WALL"),
     ("cannot_be_undone_without_the_sensor", SH, "wall_limit_fitted() || (c->menu.prefs & COOK_PREF_WALL) != 0u;", "wall_limit_fitted();"),

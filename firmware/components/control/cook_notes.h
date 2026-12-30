@@ -5,6 +5,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include "cook_ask.h"
 #include "cook_menu.h"
 
 /* The timer has ended: a beep every 3 s until any control is touched, or for 5 min. */
@@ -47,11 +48,14 @@ void glass_init(glass_t *g);
 /* NaN: no reading. A rim bead that reads nothing beside a pan sensor under GLASS_COLD_C is only cold. */
 bool glass_step(glass_t *g, uint32_t now_ms, bool heating, float pan_c, float rim_c);
 
-/* A cook that no timer will end stops 4 h after its last sign of a person, as a probe cook does. Longer cooks: set the timer, up to 72 h. */
-#define COOK_ALONE_MS (4u * 3600000u)
-typedef struct { uint32_t since_ms, touches; } alone_t;
-void alone_init(alone_t *a, uint32_t now_ms, uint32_t touches);
-bool alone_step(alone_t *a, uint32_t now_ms, uint32_t touches, bool timer_ends_it); /* true: end the heat */
+/* A cook that no timer will end stops 4 h after its START or the last answer, as a probe cook does. It asks 10 minutes before: three beeps, one every
+ * minute, and in the last 2 minutes one every 15 s. Only the knob and then BACK answer (cook_ask.h: a wet button and a knob that a cloth turns kept it
+ * going for ever), and only while it asks. Longer cooks: set the timer, up to 72 h. */
+#define COOK_ALONE_MS     (4u * 3600000u)
+#define COOK_ALONE_ASK_MS 600000u
+typedef struct { uint32_t since_ms; uint8_t beeps; } alone_t;
+void alone_init(alone_t *a, uint32_t now_ms);
+ask_event_t alone_step(alone_t *a, uint32_t now_ms, bool person, bool timer_ends_it); /* ASK_END: end the heat. person: click_step() said so */
 
 /* BACK held for 3 s in READY and let go: START and the knob do nothing until that is done again. STOP always works. Held for 5 s and more it
  * is jammed or wet (UI_HELD_MS), and changes nothing. */

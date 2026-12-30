@@ -86,12 +86,28 @@ bool glass_step(glass_t *g, uint32_t now_ms, bool heating, float pan_c, float ri
     return g->hot;
 }
 
-void alone_init(alone_t *a, uint32_t now_ms, uint32_t touches) { *a = (alone_t){now_ms, touches}; }
+void alone_init(alone_t *a, uint32_t now_ms) { *a = (alone_t){.since_ms = now_ms}; }
 
-bool alone_step(alone_t *a, uint32_t now_ms, uint32_t touches, bool timer_ends_it)
+/* How many beeps are due so long after the question came. */
+static uint32_t alone_beeps(uint32_t ms)
 {
-    if (timer_ends_it || touches != a->touches) alone_init(a, now_ms, touches);
-    return (uint32_t)(now_ms - a->since_ms) >= COOK_ALONE_MS;
+    if (ms < 3000u) return ms / 1000u + 1u;
+    if (ms < COOK_ALONE_ASK_MS - 120000u) return 3u + ms / 60000u;
+    return 3u + (COOK_ALONE_ASK_MS - 120000u) / 60000u + (ms - (COOK_ALONE_ASK_MS - 120000u)) / 15000u;
+}
+
+ask_event_t alone_step(alone_t *a, uint32_t now_ms, bool person, bool timer_ends_it)
+{
+    const uint32_t asks_at = COOK_ALONE_MS - COOK_ALONE_ASK_MS;
+    if (timer_ends_it) alone_init(a, now_ms);
+    if (person && (uint32_t)(now_ms - a->since_ms) >= asks_at) alone_init(a, now_ms - CLICK_DOWN_MS); /* from when BACK went down */
+    const uint32_t gone = now_ms - a->since_ms;
+    if (gone < asks_at) return ASK_NO;
+    if (gone >= COOK_ALONE_MS) return ASK_END;
+    const uint32_t due = alone_beeps(gone - asks_at);
+    if (due <= a->beeps) return ASK_WAITING;
+    a->beeps = (uint8_t)due;
+    return ASK_BEEP;
 }
 
 lock_event_t lock_step(lock_t *l, uint32_t now_ms, bool back)
