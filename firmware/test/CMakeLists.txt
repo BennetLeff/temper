@@ -709,6 +709,30 @@ target_link_libraries(test_edge_console m)
 target_compile_options(test_edge_console PRIVATE -UNDEBUG -Wall -Wextra -Werror -Wno-unused-function)
 set_target_properties(test_edge_console PROPERTIES C_STANDARD 11)
 add_test(NAME edge_console_tests COMMAND test_edge_console)
+# The running bridge's read-back, cut out of n21_hw_esp32.c as it stands, on a model of the capture units with time in it. Fault injection: mutants_pad_watch.py.
+set(CAPTURES ${CMAKE_CURRENT_BINARY_DIR}/captures)
+add_custom_command(
+    OUTPUT ${CAPTURES}/regs.inc ${CAPTURES}/captures.inc
+    COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/cut_captures.py ${CMAKE_CURRENT_SOURCE_DIR}/../components/power/n21_hw_esp32.c ${CAPTURES}
+    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/cut_captures.py ${CMAKE_CURRENT_SOURCE_DIR}/../components/power/n21_hw_esp32.c
+    VERBATIM
+)
+add_executable(test_pad_watch test_pad_watch.c ${CAPTURES}/regs.inc ${CAPTURES}/captures.inc ../components/power/n21_signal.c
+    ../components/power/fullbridge_adapter.c ../components/power/input_limits.c ../components/power/blower_aux.c)
+target_include_directories(test_pad_watch PRIVATE ${CAPTURES} ../components/power/include ../components/hal/include)
+target_link_libraries(test_pad_watch m)
+target_compile_options(test_pad_watch PRIVATE -UNDEBUG -O2 -Wall -Wextra -Werror)
+set_target_properties(test_pad_watch PROPERTIES C_STANDARD 11)
+add_test(NAME pad_watch_tests COMMAND test_pad_watch)
+# `bench count CONFIRM`, the read-back over and over: the bench part of main/diag_console.c as every image but "bench-edge" has it.
+add_executable(test_bench_count test_bench_count.c ${EDGE_CONSOLE}/bench_part.inc ${EDGE_CONSOLE}/line_part.inc ../components/platform/diag_cmd.c)
+target_include_directories(test_bench_count PRIVATE ${EDGE_CONSOLE} ../components/power/include ../components/platform/include ../components/hal/include ../main)
+target_link_libraries(test_bench_count m)
+target_compile_options(test_bench_count PRIVATE -UNDEBUG -Wall -Wextra -Werror -Wno-unused-function)
+set_target_properties(test_bench_count PROPERTIES C_STANDARD 11)
+add_test(NAME bench_count_tests COMMAND test_bench_count)
+# A line of sdkconfig.defaults that ESP-IDF ignores stops the build.
+add_test(NAME check_sdkconfig_tests COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/../tools/test_check_sdkconfig.py)
 add_executable(test_relay24 test_relay24.c ../components/power/relay24.c)
 target_include_directories(test_relay24 PRIVATE ../components/power/include)
 target_compile_options(test_relay24 PRIVATE -UNDEBUG -Wall -Wextra -Werror)

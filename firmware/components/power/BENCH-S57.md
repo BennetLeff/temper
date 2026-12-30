@@ -311,6 +311,17 @@ Any trip also puts the controller in a fault state: power-cycle it before the ne
 
 1. **Pads only.** `bench qualify` drives the pads for a few milliseconds with PERMIT low, so set the scope to single-shot. 20.00 µs
    period, both legs complementary, at least 200 ns between any two edges of a pair. All four gates stay at −2 V.
+   **1a. The read-back at 60 kHz, 30,000 times.** The firmware compares the four outputs with its order 100 times a second, and one look that fails locks the cooker. So a sound controller must
+   never fail one. Same set-up as item 1; PERMIT stays low, nothing gets hot. Only here the image is built for the cooker's start frequency: `bringup.py set f_max_hz 60000`, then `build bench` and `flash bench`.
+   Each change of `f_max_hz` clears `reviewer_bench`: the reviewer agrees to this image and to the 50 kHz one after it.
+   1. `diag power`: write down the line "bridge read-back". No look without its edges.
+   2. `bench count CONFIRM`. It takes 5 minutes and speaks once a minute. Meanwhile turn the knob, press BACK, and send `diag status` and `diag ui` now and then: display, knob and console share the chip.
+   3. It must end with "30000 looks, none failed". Write down the "slowest pass": by count about 3 µs; **over 4 µs is not as calculated: report it, no mains.** (Edges are lost from about 8.)
+   4. "a look FAILED after N": write down N, restart the controller and repeat twice. **One failure in all is enough: no mains, tell the reviewer the three numbers.** Do not repeat until it passes.
+   5. Do all of it once more with the controller warm, one hour after switching on.
+   6. **Then the long count: `bench count night CONFIRM`,** 2,880,000 looks in 8 hours. It must end with "2880000 looks, none failed". Five minutes alone prove less than one failure in 10,000 looks, which would still allow a lock-up every 100 seconds of cooking. **Try it first with supply P off and unplugged,** only the 15 V adapter in: if it is accepted so, it may run by itself. If it needs P, somebody stays in the room, as for every step with P. Never with supply B or mains.
+
+   Then `bringup.py set f_max_hz 50000`, build and flash again: the rest of this part is written for 50 kHz.
 2. **First reset and session.** The reset must bring `latch_ok 1` with PERMIT still low until the start. In a 200 ms session probe the
    pairs R10.1 / R12.1 and R18.1 / R20.1: driver dead time 340 to 600 ns on every edge, including the first and last. Then the
    gates themselves, at the transistor leads: no moment with both gates of a leg above 2 V.

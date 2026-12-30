@@ -82,7 +82,7 @@ static bool edge_port(void)
 }
 /* Watches the five lines, interrupts off, from internal memory. The loop is kept to one port read and one clock read; it measures its own
  * slowest pass, because only the real chip can show the pace (HIL). By count of its
- * instructions 0.10 us at 160 MHz, 0.15 us when something is written down. */
+ * instructions 0.07 us at 240 MHz, 0.10 us when something is written down. */
 typedef struct { uint32_t n, full, slowest, at[EDGE_SEEN_MAX], in[EDGE_SEEN_MAX]; } edge_raw_t;
 static void IRAM_ATTR NOINLINE_ATTR edge_look(uint32_t cycles, uint32_t mask, edge_raw_t *r)
 {

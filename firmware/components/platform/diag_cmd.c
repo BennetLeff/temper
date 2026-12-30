@@ -13,6 +13,8 @@ bench_cmd_t bench_parse(const char *line, bool overflow)
     if (!line || overflow) return BENCH_NONE;
     if (!strcmp(line, "bench stop")) return BENCH_STOP;
     if (!strcmp(line, "bench qualify CONFIRM")) return BENCH_QUALIFY;
+    if (!strcmp(line, "bench count CONFIRM")) return BENCH_COUNT;
+    if (!strcmp(line, "bench count night CONFIRM")) return BENCH_COUNT_NIGHT;
     if (!strcmp(line, "bench reset CONFIRM")) return BENCH_RESET;
     if (!strcmp(line, "bench start 200 CONFIRM")) return BENCH_200MS;
     if (!strcmp(line, "bench start 2000 CONFIRM")) return BENCH_2S;

@@ -1,11 +1,12 @@
 # ESP-IDF sdkconfig.defaults for Induction Cooker
 # These settings are applied when running 'idf.py menuconfig'
+# Every line must arrive in the made sdkconfig: tools/check_sdkconfig.py stops the build otherwise.
 
 # Target: ESP32-S3
 CONFIG_IDF_TARGET="esp32s3"
 
-# CPU Frequency: 240 MHz for fast control loops
-CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ=240
+# CPU Frequency: 240 MHz for fast control loops. (CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ only follows from this one.)
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
 
 # FreeRTOS Configuration
 CONFIG_FREERTOS_HZ=1000
@@ -21,9 +22,6 @@ CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU1=y
 # PWM Configuration (MCPWM for gate driver)
 CONFIG_MCPWM_ISR_IRAM_SAFE=y
 CONFIG_MCPWM_CTRL_FUNC_IN_IRAM=y
-
-# ADC Configuration (for temperature sensing)
-CONFIG_ADC_DISABLE_DAC=y
 
 # SPI Configuration (for MAX31865)
 CONFIG_SPI_MASTER_ISR_IN_IRAM=y
@@ -68,8 +66,7 @@ CONFIG_ESP_BROWNOUT_DET_LVL_SEL_7=y
 # Panic behavior - restart on crash
 CONFIG_ESP_SYSTEM_PANIC_PRINT_REBOOT=y
 
-# Wi-Fi disabled (not needed for basic cooker)
-CONFIG_ESP_WIFI_ENABLED=n
+# Wi-Fi: not used. ESP-IDF 5.3 has no switch for it (CONFIG_ESP_WIFI_ENABLED follows from the chip); no code here starts it, so none is linked in.
 
 # Bluetooth disabled (not needed for basic cooker)
 CONFIG_BT_ENABLED=n

@@ -15,4 +15,8 @@ n21_binding_t *n21_hw_binding(void);
 /* Current-direction (capacitive-mode) detector trips seen since power-up: bit 0 leg A high, bit 1 leg A low. RUN_EN going low
  * clears the detector itself, so this records it on the control tick that finds the trip; a trip can be missed. */
 unsigned n21_hw_cm_seen(void);
+/* The bridge's read-back since power-up: looks at the four pads, those in which a pad did not show rise, fall, rise in turn; looks at the tank
+ * current's zero, those without one; the longest pass of the watching loop (pad_watch.h; over a half period it would lose edges). */
+typedef struct { uint32_t pads, pads_lost, ct, ct_lost, slowest_ns; } n21_hw_looks_t;
+n21_hw_looks_t n21_hw_looks(void);
 #endif

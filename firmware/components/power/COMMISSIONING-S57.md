@@ -130,6 +130,7 @@ A reset never starts PWM. Each start needs a fresh explicit request.
 | Input | Intended behavior |
 |---|---|
 | `bench qualify CONFIRM` | Measure pad timing in INIT or IDLE and restore low outputs |
+| `bench count CONFIRM` | The same measurement 30,000 times, 100 a second, RUN_EN low; ends at the first that fails, which locks like any other fault |
 | `bench reset CONFIRM` | Request one interlock reset with the gate low |
 | `bench start 200 CONFIRM` or `bench start 2000 CONFIRM` | Request a bounded session in milliseconds including the gate-rise check |
 | `bench stop` | Remove permission and cancel the session |

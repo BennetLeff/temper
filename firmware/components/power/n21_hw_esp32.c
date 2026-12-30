@@ -29,7 +29,7 @@
  * Captures: MCPWM capture channels read the pads back (io_loop_back). Group 0: HA, LA, CT_ZC.
  * Group 1: HA, HB, LB. HA is captured in both groups and serves as each group's phase reference
  * (HA rises one dead time after the PWM timer zero), so no cross-group timer sync is needed.
- * Capture interrupts are enabled only for a short snapshot window (a few bridge periods).
+ * No interrupt takes part: the caller's processor watches the units for a short snapshot (pad_watch.h).
  *
  * Controller layout L2 (DECISIONS C23, C27): the run gate is RUN_EN on GPIO14 (U37 ANDs it with the
  * latch, so it can only remove permission), owned by controller_board_esp32.c, which presets it low
@@ -44,12 +44,15 @@
 #include "components/control/thermal_mgmt.h" /* C53 sensor-specific upper limits */
 #include "driver/gpio.h"
 #include "driver/mcpwm_prelude.h"
+#include "soc/gpio_struct.h"
 #include "soc/mcpwm_struct.h"
 #include "pwm_release.h"
 #include "driver/spi_master.h"
 #include "esp_adc/adc_cali.h"
 #include "esp_adc/adc_cali_scheme.h"
 #include "esp_adc/adc_continuous.h"
+#include "esp_attr.h"
+#include "esp_cpu.h"
 #include "esp_log.h"
 #include "esp_rom_sys.h"
 #include "esp_timer.h"
@@ -68,12 +71,16 @@ static const int PWM_PIN[4] = {N21_GPIO_PWM_HA, N21_GPIO_PWM_LA, N21_GPIO_PWM_HB
 static const int THERMAL_CH[N21_THERMAL_COUNT] = {N21_ADC1_CH_HS, N21_ADC1_CH_COIL, N21_ADC1_CH_BAY,
                                                    N21_ADC1_CH_RIM};
 
-#define CAP_EDGES 8
-typedef struct {
-    volatile uint32_t value[CAP_EDGES];
-    volatile uint8_t pos[CAP_EDGES];
-    volatile uint8_t n;
-} cap_log_t;
+/* pad_watch.h: the capture units' registers. The two addresses are constants in the code, so that nothing is fetched from flash. */
+#define PAD_WATCH_UNIT(g) ((g) ? &MCPWM1 : &MCPWM0)
+#define PAD_WATCH_RAW(g) (PAD_WATCH_UNIT(g)->int_raw.val)
+#define PAD_WATCH_CLEAR(g, bits) (PAD_WATCH_UNIT(g)->int_clr.val = (bits))
+#define PAD_WATCH_VALUE(g, c) (PAD_WATCH_UNIT(g)->cap_chn[c].val)
+#define PAD_WATCH_FELL(g) (PAD_WATCH_UNIT(g)->cap_status.val)
+#define PAD_WATCH_CYCLES() esp_cpu_get_cycle_count()
+#define PAD_WATCH_LEVELS() (GPIO.in)
+_Static_assert(N21_GPIO_PWM_HA < 32 && N21_GPIO_PWM_LA < 32 && N21_GPIO_PWM_HB < 32 && N21_GPIO_PWM_LB < 32, "GPIO.in");
+#include "pad_watch.h"
 
 enum { C0_HA, C0_LA, C0_CTZC, C1_HA, C1_HB, C1_LB, CAP_COUNT };
 
@@ -90,8 +97,10 @@ typedef struct {
     mcpwm_cap_timer_handle_t cap_timer[2];
     mcpwm_cap_channel_handle_t cap[CAP_COUNT];
     cap_log_t log[CAP_COUNT];
+    pad_start_t look;
     uint32_t cap_hz;
     SemaphoreHandle_t cap_mutex;
+    n21_hw_looks_t looks;
     /* ADC1 continuous */
     adc_continuous_handle_t adc;
     adc_cali_handle_t cali_atten3;
@@ -313,19 +322,6 @@ static bool hw_pwm_update(void *ctx, const bridge_cycle_t *c)
 }
 
 /* ------------------------------------------------------------------ captures */
-static bool IRAM_ATTR on_cap(mcpwm_cap_channel_handle_t ch, const mcpwm_capture_event_data_t *e, void *ctx)
-{
-    (void)ch;
-    cap_log_t *l = ctx;
-    uint8_t n = l->n;
-    if (n < CAP_EDGES) {
-        l->value[n] = e->cap_value;
-        l->pos[n] = e->cap_edge == MCPWM_CAP_EDGE_POS;
-        l->n = n + 1;
-    }
-    return false;
-}
-
 static bool cap_create(void)
 {
     static const struct { unsigned group; int pin; bool loop, neg; } spec[CAP_COUNT] = {
@@ -343,10 +339,8 @@ static bool cap_create(void)
         mcpwm_capture_channel_config_t cc = {.gpio_num = spec[i].pin, .prescale = 1,
                                              .flags.pos_edge = true, .flags.neg_edge = spec[i].neg,
                                              .flags.io_loop_back = spec[i].loop};
-        mcpwm_capture_event_callbacks_t cb = {.on_cap = on_cap};
-        if (mcpwm_new_capture_channel(hw.cap_timer[spec[i].group], &cc, &hw.cap[i]) != ESP_OK ||
-            mcpwm_capture_channel_register_event_callbacks(hw.cap[i], &cb, &hw.log[i]) != ESP_OK)
-            return false;
+        /* No callback, so the driver installs no interrupt. pad_watch.h counts on the i-th one made being channel i % 3 of its unit. */
+        if (mcpwm_new_capture_channel(hw.cap_timer[spec[i].group], &cc, &hw.cap[i]) != ESP_OK) return false;
     }
     for (unsigned g = 0; g < 2; g++)
         if (mcpwm_capture_timer_enable(hw.cap_timer[g]) != ESP_OK ||
@@ -356,12 +350,27 @@ static bool cap_create(void)
     return force_off();
 }
 
-/* Enable the listed channels for window_us, then disable. Caller holds cap_mutex. */
-static void cap_window(const unsigned *list, unsigned n, uint32_t window_us)
+/* Enable the listed channels (a bit each), watch them until each has shown `want` edges from its first rise on, at most window_us; then disable.
+ * Caller holds cap_mutex. Interrupts of this processor are off meanwhile: two and a half periods at most when all is well, window_us at worst. Its tick waits,
+ * nothing else: LINE_ZC, the timers and the ADC have their interrupts on the other one. A flash write waits for the end, or was over before. */
+static void IRAM_ATTR NOINLINE_ATTR cap_look(uint32_t list, uint32_t cycles) { pad_watch(hw.log, list, cycles, &hw.look); }
+static void cap_window(uint32_t list, uint8_t want, uint32_t window_us)
 {
-    for (unsigned k = 0; k < n; k++) { hw.log[list[k]].n = 0; (void)mcpwm_capture_channel_enable(hw.cap[list[k]]); }
-    esp_rom_delay_us(window_us);
-    for (unsigned k = 0; k < n; k++) (void)mcpwm_capture_channel_disable(hw.cap[list[k]]);
+    static portMUX_TYPE look_mux = portMUX_INITIALIZER_UNLOCKED;
+    const uint32_t mhz = esp_rom_get_cpu_ticks_per_us();
+    for (unsigned i = 0; i < CAP_COUNT; i++) {
+        if (!(list & 1u << i)) continue;
+        hw.log[i].n = 0;
+        hw.log[i].want = hw.log[i].left = want;
+        (void)mcpwm_capture_channel_enable(hw.cap[i]);
+    }
+    portENTER_CRITICAL(&look_mux);
+    cap_look(list, window_us * mhz);
+    portEXIT_CRITICAL(&look_mux);
+    for (unsigned i = 0; i < CAP_COUNT; i++)
+        if (list & 1u << i) (void)mcpwm_capture_channel_disable(hw.cap[i]);
+    const uint32_t ns = hw.look.slowest * 1000u / mhz;
+    if (ns > hw.looks.slowest_ns) hw.looks.slowest_ns = ns;
 }
 
 static uint32_t to_pwm_ticks(uint32_t cap_ticks)
@@ -369,15 +378,11 @@ static uint32_t to_pwm_ticks(uint32_t cap_ticks)
     return (uint32_t)(((uint64_t)cap_ticks * 80000000u + hw.cap_hz / 2) / hw.cap_hz);
 }
 
-/* First rise r0, the fall after it f0 and the rise after that r1. */
-static bool edges(const cap_log_t *l, uint32_t *r0, uint32_t *high, uint32_t *period)
+static bool edges(unsigned channel, unsigned pad, uint32_t *r0, uint32_t *high, uint32_t *period)
 {
-    unsigned n = l->n, i = 0;
-    while (i < n && !l->pos[i]) i++;
-    if (i + 2 >= n || l->pos[i + 1] || !l->pos[i + 2]) return false;
-    *r0 = l->value[i];
-    *high = to_pwm_ticks(l->value[i + 1] - l->value[i]);
-    *period = to_pwm_ticks(l->value[i + 2] - l->value[i]);
+    if (!pad_watch_edges(&hw.log[channel], channel, (unsigned)PWM_PIN[pad], &hw.look, r0, high, period)) return false;
+    *high = to_pwm_ticks(*high);
+    *period = to_pwm_ticks(*period);
     return true;
 }
 
@@ -392,14 +397,13 @@ static bool hw_pwm_capture(void *ctx, n21_pwm_capture_t *cap)
     memset(cap, 0, sizeof *cap);
     uint32_t P = hw.cycle.period, dead = hw.cycle.dead_ticks;
     if (!P || xSemaphoreTake(hw.cap_mutex, pdMS_TO_TICKS(2)) != pdTRUE) return false;
-    static const unsigned list[] = {C0_HA, C0_LA, C1_HA, C1_HB, C1_LB};
-    uint32_t window = n21_capture_window_us(P, 3);  /* three bridge periods */
-    cap_window(list, 5, window);
+    cap_window(1u << C0_HA | 1u << C0_LA | 1u << C1_HA | 1u << C1_HB | 1u << C1_LB, 4, n21_capture_window_us(P, 3)); /* three bridge periods at most */
     cap->t_us = (uint64_t)esp_timer_get_time();
     uint32_t a0, a0h, a0p, l0, l0h, l0p, a1, a1h, a1p, b, bh, bp, c, ch, cp;
-    bool ok0 = edges(&hw.log[C0_HA], &a0, &a0h, &a0p) && edges(&hw.log[C0_LA], &l0, &l0h, &l0p);
-    bool ok1 = edges(&hw.log[C1_HA], &a1, &a1h, &a1p) && edges(&hw.log[C1_HB], &b, &bh, &bp) &&
-               edges(&hw.log[C1_LB], &c, &ch, &cp);
+    bool ok0 = edges(C0_HA, HA, &a0, &a0h, &a0p) && edges(C0_LA, LA, &l0, &l0h, &l0p);
+    bool ok1 = edges(C1_HA, HA, &a1, &a1h, &a1p) && edges(C1_HB, HB, &b, &bh, &bp) && edges(C1_LB, LB, &c, &ch, &cp);
+    hw.looks.pads++;
+    if (!ok0 || !ok1) hw.looks.pads_lost++;
     xSemaphoreGive(hw.cap_mutex);
     if (ok1) {
         /* HA rises one dead time after the timer zero: it is the phase reference. */
@@ -416,8 +420,7 @@ static bool hw_read_ct_zc(void *ctx, uint32_t *zc, uint64_t *t)
     (void)ctx;
     uint32_t P = hw.cycle.period, dead = hw.cycle.dead_ticks;
     if (!P || xSemaphoreTake(hw.cap_mutex, pdMS_TO_TICKS(1)) != pdTRUE) return false;
-    static const unsigned list[] = {C0_HA, C0_CTZC};
-    cap_window(list, 2, n21_capture_window_us(P, 2));
+    cap_window(1u << C0_HA | 1u << C0_CTZC, 1, n21_capture_window_us(P, 2));
     *t = (uint64_t)esp_timer_get_time();
     const cap_log_t *ha = &hw.log[C0_HA], *z = &hw.log[C0_CTZC];
     bool ok = false;
@@ -426,6 +429,8 @@ static bool hw_read_ct_zc(void *ctx, uint32_t *zc, uint64_t *t)
         *zc = phase_from(z->value[0], ha->value[i], dead, P);
         ok = true;
     }
+    hw.looks.ct++;
+    if (!ok) hw.looks.ct_lost++;
     xSemaphoreGive(hw.cap_mutex);
     return ok;
 }
@@ -914,6 +919,8 @@ static n21_config_t config_from_kconfig(void)
     c.start_check_us = BIAS_GOOD_PERMIT_RISE_MS * 1000u;
     return c;
 }
+
+n21_hw_looks_t n21_hw_looks(void) { return hw.looks; }
 
 n21_binding_t *n21_hw_binding(void) { return started ? &binding : NULL; }
 

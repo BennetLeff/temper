@@ -228,7 +228,7 @@ Setup:
 4. **Stop paths:**
    - During a session, pull J4.10 high: the session stops (`permit && bus_fault`), the pads go low and PERMIT drops.
    - Repeat with the acquisition task suspended (stale sample → stop) and with the CT_ZC line held (no fault expected at 0 A).
-   - Inject a capture mismatch: swap the HB/LB harness wires. Expect an `N21_FAULT_PWM` stop on the first poll.
+   - **Swapped HB/LB (or HA/LA) harness wires are NOT seen by the program** (corrected 2026-12-30; this line used to promise an `N21_FAULT_PWM` stop). The read-back looks at the chip's own pads, not at the wires behind them. Only the scope finds a swapped wire: with the gates still disconnected, compare each of the four pads with its own driver input and its own driver output, one by one, and write down the four pairs. Do not connect a gate before all four are right.
 5. **Reset and brown-out:**
    - Reset the MCU mid-session: pads low within the reset assertion, drivers low (D-25).
    - Brown out v3v3 slowly: RAIL_OK (P02) trips before the TPS3823 and the 2EDR8259X VDDI UVLO (on ≤ 2.95 V, off ≥ 2.55 V; datasheet ledger, `CONTROLLER-REQUEST.md` "one stale line"), the FMEA order. Record the order.

@@ -158,7 +158,7 @@ Two of the four transistors get no command in a shot, so no overlap can short a 
 1. Supply P on; K2 and K1 have clicked; supply B off. **The meter on the bus reads under 5 V and stays there for 10 s.** With K1 shut, a cord left in the wall would hold it near 170 V. If it does not fall, find out why first.
 2. `bench qualify CONFIRM`. It is refused with the bus over 25 V or K1 not shut. It runs a shot for each transistor with the drivers off and compares the pads.
 3. **On every new board, with a scope on J4.5 to J4.8, one by one and then two at a time:** the pads show the pulses of the table for 50 V, 20 A, both of a pair end together, and there is no spike at start, before the first pulse or after the last. **Until that has been seen, no supply B.**
-4. The console names the slowest look of the read-back. Write it down. By count 100 to 150 ns; over 200 it refuses by itself.
+4. The console names the slowest look of the read-back. Write it down. By count 70 to 100 ns (chip at 240 MHz); over 200 it refuses by itself.
 
 *Then* supply B on, wait until the bus stands, and type, for example:
 

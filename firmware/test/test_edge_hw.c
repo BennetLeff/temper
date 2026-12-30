@@ -141,8 +141,8 @@ esp_err_t rmt_transmit(rmt_channel_handle_t c, rmt_encoder_handle_t e, const voi
     return ESP_OK;
 }
 void esp_rom_gpio_connect_out_signal(uint32_t pin, uint32_t signal, bool inv, bool oen) { assert(!inv && !oen && M.critical); M.route[pin] = signal; }
-uint32_t esp_rom_get_cpu_ticks_per_us(void) { return 160; }
-uint32_t esp_cpu_get_cycle_count(void) { M.ns += M.cycle_ns; return (uint32_t)(int64_t)(M.ns * 0.16); }
+uint32_t esp_rom_get_cpu_ticks_per_us(void) { return 240; }
+uint32_t esp_cpu_get_cycle_count(void) { M.ns += M.cycle_ns; return (uint32_t)(int64_t)(M.ns * 0.24); }
 
 #include "../components/power/edge_hw_esp32.inc"
 
@@ -209,7 +209,7 @@ int main(void)
     /* one look too slow, or all of them: the record says so and nothing counts */
     fresh(true); M.stall_at = 200;
     assert(hw_edge_fire(NULL, &p, true, &s) && s.slowest_ns > 400 && edge_judge(&p, true, &s, &cut) == EDGE_NOT_SEEN);
-    fresh(true); M.cycle_ns = 380;      /* the pace of two reads of the pins' registers at 160 MHz */
+    fresh(true); M.cycle_ns = 380;      /* the pace of a loop with two reads of the pins' registers over the slow bus */
     assert(hw_edge_fire(NULL, &p, true, &s) && edge_judge(&p, true, &s, &cut) == EDGE_NOT_SEEN);
     for (int ns = 60; ns <= 180; ns += 20) { fresh(true); M.cycle_ns = ns; assert(hw_edge_fire(NULL, &p, true, &s) && edge_judge(&p, true, &s, &cut) == EDGE_AS_ORDERED); }
     /* the port is one processor's: the other one gets nothing, and a shot never sets it up */
@@ -221,7 +221,7 @@ int main(void)
     M.stall_at = 0; assert(edge_port()); M.critical = 1; flicker = true;
     edge_look(200000, 0x1Fu << 2, &raw);
     flicker = false; M.critical = 0;
-    edge_read(&raw, 160, &s);
+    edge_read(&raw, 240, &s);
     assert(s.full && s.n == EDGE_SEEN_MAX && edge_judge(&p, false, &s, &cut) == EDGE_NOT_SEEN);
     /* a trial with the drivers on is refused */
     fresh(false); M.run_en = true; assert(!hw_edge_fire(NULL, &p, false, &s) && !M.sent);

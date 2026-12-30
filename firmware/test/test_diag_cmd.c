@@ -347,6 +347,8 @@ static void test_bench_commands(void)
 {
     assert(bench_parse("bench reset CONFIRM", false) == BENCH_RESET);
     assert(bench_parse("bench qualify CONFIRM", false) == BENCH_QUALIFY);
+    assert(bench_parse("bench count CONFIRM", false) == BENCH_COUNT && bench_parse("bench count", false) == BENCH_NONE);
+    assert(bench_parse("bench count night CONFIRM", false) == BENCH_COUNT_NIGHT && bench_parse("bench count night", false) == BENCH_NONE);
     assert(bench_parse("bench start 200 CONFIRM", false) == BENCH_200MS);
     assert(bench_parse("bench start 2000 CONFIRM", false) == BENCH_2S);
     assert(bench_parse("bench stop", false) == BENCH_STOP);

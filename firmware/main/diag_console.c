@@ -135,6 +135,12 @@ static bench_cmd_t s_cmd;
 static uint32_t s_cmd_at;
 static bool s_inflight;
 static atomic_bool s_qualified;
+/* `bench count CONFIRM`: the qualification over and over, one each control tick, drivers off (RUN_EN low). It ends at the first look that does not
+ * read as ordered, which latches the fault like any other: how often a sound bridge would have been locked. */
+#define BENCH_COUNT_LOOKS 30000u         /* 5 minutes */
+#define BENCH_COUNT_NIGHT_LOOKS 2880000u /* 8 hours: fewer than one failure in a million looks, 95 % sure */
+static atomic_uint s_count_left;
+static unsigned s_count_all;
 #if CONFIG_TEMPER_BENCH_EDGE
 static edge_order_t s_edge; /* with s_cmd == BENCH_EDGE, under s_cmd_mux */
 #define EDGE_WORDS_SCREEN "EDGE TEST: NO COOKING" /* 21 characters, the panel's width */
@@ -169,7 +175,7 @@ bool bench_pwm_qualified(void) { return s_qualified; }
 static bool bench_reserved(void)
 {
     portENTER_CRITICAL(&s_cmd_mux);
-    bool busy = s_inflight || s_cmd != BENCH_NONE || s_qualified;
+    bool busy = s_inflight || s_cmd != BENCH_NONE || s_qualified || s_count_left;
     portEXIT_CRITICAL(&s_cmd_mux);
     return busy;
 }
@@ -220,13 +226,27 @@ static void edge_words_tick(void)
 }
 #endif
 
+#if !CONFIG_TEMPER_BENCH_EDGE
+static void count_step(n21_binding_t *b, bool allowed)
+{
+    const unsigned left = s_count_left, done = s_count_all - left;
+    const bool good = allowed && n21_bench_qualify(b, true);
+    s_count_left = good ? left - 1u : 0u;
+    const n21_hw_looks_t k = n21_hw_looks();
+    if (!good) ESP_LOGE(TAG, "bench count: %s after %u good looks", allowed ? "a look FAILED" : "stopped, not allowed now", done);
+    else if (left == 1u) ESP_LOGI(TAG, "bench count: %u looks, none failed", s_count_all);
+    if (!good || left == 1u || done % 6000u == 5999u)
+        ESP_LOGI(TAG, "bench count: %u left, slowest pass %lu ns since power-up", (unsigned)s_count_left, (unsigned long)k.slowest_ns);
+}
+#endif
+
 static void bench_process(bench_cmd_t cmd, uint32_t issued)
 {
     n21_binding_t *b = n21_hw_binding();
     if (!b || b->mode != N21_MODE_BENCH) { s_qualified = false; return; }
-    if (cmd == BENCH_STOP) { s_qualified = false; n21_bench_stop(b); return; }
+    if (cmd == BENCH_STOP) { s_qualified = false; s_count_left = 0u; n21_bench_stop(b); return; }
     system_state_t st = state_machine_get_state();
-    if (!b->bench_active && cmd == BENCH_NONE && !s_qualified) return;
+    if (!b->bench_active && cmd == BENCH_NONE && !s_qualified && !s_count_left) return;
     bool ok = (st == STATE_INIT || st == STATE_IDLE) && !ctrl_board_run_en_killed() &&
               !is_safe_mode_active() && !rtd_service_cal_busy() && !b->fault &&
               state_machine_get_fault() == FAULT_NONE && test_hardware_comparators() && test_rtd_sensor();
@@ -239,6 +259,12 @@ static void bench_process(bench_cmd_t cmd, uint32_t issued)
             s_qualified = false;
             if (b->bench_active) n21_bench_stop(b);
         }
+        return;
+    }
+    if (s_count_left) { /* any other command ends it, and is not carried out */
+#if !CONFIG_TEMPER_BENCH_EDGE
+        count_step(b, ok && cmd == BENCH_NONE && ctrl_board_run_en_low());
+#endif
         return;
     }
     if (cmd == BENCH_NONE) {
@@ -258,6 +284,12 @@ static void bench_process(bench_cmd_t cmd, uint32_t issued)
         ok = ok && n21_bench_qualify(b, true);
 #endif
         s_qualified = ok;
+#if !CONFIG_TEMPER_BENCH_EDGE
+    } else if (cmd == BENCH_COUNT || cmd == BENCH_COUNT_NIGHT) {
+        s_qualified = false;
+        s_count_all = cmd == BENCH_COUNT ? BENCH_COUNT_LOOKS : BENCH_COUNT_NIGHT_LOOKS;
+        s_count_left = ok ? s_count_all : 0u;
+#endif
     } else {
         ok = ok && s_qualified && st == STATE_IDLE && thermal_blower_start_permitted() &&
              thermal_bench_cooling_proven() && test_fan_operation() && !check_safety_interlocks();
@@ -586,6 +618,10 @@ static void power_dump(void)
     unsigned cm = n21_hw_cm_seen();
     ESP_LOGI(TAG, "power: current-direction trips since power-up: A high %s, A low %s", cm & 1u ? "YES" : "none seen",
              cm & 2u ? "YES" : "none seen");
+    const n21_hw_looks_t k = n21_hw_looks();
+    ESP_LOGI(TAG, "power: bridge read-back since power-up: %lu looks at the pads, %lu without their edges; %lu at the tank current's zero, %lu "
+                  "without one; slowest pass %lu ns (over a half period, 8300 at 60 kHz, edges are lost)",
+             (unsigned long)k.pads, (unsigned long)k.pads_lost, (unsigned long)k.ct, (unsigned long)k.ct_lost, (unsigned long)k.slowest_ns);
 #if CONFIG_TEMPER_POWER_MODE_BENCH
     ESP_LOGI(TAG, "power: bench qualified %d, cooling proven %d, start frequency %lu Hz", bench_pwm_qualified(),
              thermal_bench_cooling_proven(), (unsigned long)b->cfg.freq.f_max_hz);
