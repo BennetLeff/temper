@@ -126,6 +126,11 @@ void ptl_step(ptl_t *l, const ptl_input_t *in, ptl_output_t *out)
     pg_update(&l->pg, t_hat, in->power_applied_w, in->power_source, gate);
     float a = p->identify_gain ? pg_gain(&l->pg) : p->fixed_gain_k_per_j;
     if (in->sensor_unproven) a = fmaxf(a, p->pg.a0_k_per_j);
+#if CC_NEW_PAN
+    l->short_ticks = l->other_pan && t_hat < sp - PTL_SHORT_K ? l->short_ticks + 1u : 0u;
+    if (l->short_ticks > (uint32_t)lroundf(PTL_HEAVY_S / p->est.dt_s)) l->other_pan = false;
+    if (l->other_pan) a = fmaxf(a, p->pg.a0_k_per_j);
+#endif
 
     if (in->power_applied_w < l->last_p_cmd - 0.02f * l->pid_p_max_cfg_w) prp_not_all_power(&l->pid);
     float p_cmd = prp_step(&l->pid, sp, t_hat, a);
@@ -141,6 +146,18 @@ void ptl_step(ptl_t *l, const ptl_input_t *in, ptl_output_t *out)
         if (co.reset_integrator) {
             prp_reset_integrator(&l->pid);
         }
+#if CC_NEW_PAN
+        if (co.new_pan) {
+            /* What was learned from the last pan no longer holds. As at START, the setting's ramp begins at the reading, once that has settled, and
+             * the pan counts as a light one until it shows that it is not (PTL_HEAVY_S). Without this a cold, empty pan of thin steel gets the full power that the pot of water
+             * before it needed, for 14 s: its ring is at 300 C before its middle, where the sensor is, has warmed by 10 K. The gain is not learned
+             * again: under a cold steak it comes out far too low. */
+            l->other_pan = true;
+            l->short_ticks = 0u;
+            prp_start(&l->pid, t_hat);
+            p_cmd = 0.0f;
+        }
+#endif
         if (co.override) {
             p_cmd = co.p_override_w;
         }

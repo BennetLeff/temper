@@ -798,6 +798,39 @@ static void test_loop_never_chases_a_cold_reading(void)
     TEST_ASSERT_TRUE(pid_wanted_full_while_lost);
 }
 
+/* Another pan (contact_check.h, new_pan) counts as a light one until it has been short of its setting for five minutes WITHOUT A BREAK: short times
+ * do not add up, and being at the setting never ends it. */
+static void hold_reading(ptl_t *l, float y, float seconds)
+{
+    ptl_output_t o;
+    for (int k = 0; k < (int)lroundf(seconds / 0.1f); k++) {
+        ptl_input_t in = loop_in(y, 110.0f, 0.0f);
+        ptl_step(l, &in, &o);
+    }
+}
+static void test_another_pan_counts_as_light_until_short_for_five_minutes_in_a_row(void)
+{
+    ptl_t l;
+    ptl_params_t p;
+    ptl_default_params(&p);
+    p.detector_enabled = false;
+    TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.1f, p.est.dt_s);
+    TEST_ASSERT_TRUE(ptl_init(&l, &p, 100.0f));
+    hold_reading(&l, 100.0f, 10.0f);
+    l.other_pan = true;
+    l.short_ticks = 0u;
+    hold_reading(&l, 100.0f, 240.0f); /* short for 4 minutes, */
+    hold_reading(&l, 110.0f, 60.0f);  /* at the setting for one, */
+    TEST_ASSERT_EQUAL_UINT32(0u, l.short_ticks);
+    hold_reading(&l, 100.0f, 240.0f); /* short for 4 again: 8 in all, never 5 in a row */
+    TEST_ASSERT_TRUE(l.other_pan);
+    hold_reading(&l, 100.0f, 90.0f);
+    TEST_ASSERT_FALSE(l.other_pan);
+    l.other_pan = true;
+    hold_reading(&l, 110.0f, 900.0f); /* at the setting: it stays one */
+    TEST_ASSERT_TRUE(l.other_pan);
+}
+
 void run_pan_temp_loop_tests(void)
 {
     RUN_TEST(test_guard_decodes_every_max31865_bit);
@@ -825,4 +858,5 @@ void run_pan_temp_loop_tests(void)
     RUN_TEST(test_csw_gate_reverts_and_reset_returns_nominal);
     RUN_TEST(test_loop_fault_forces_zero_power);
     RUN_TEST(test_loop_never_chases_a_cold_reading);
+    RUN_TEST(test_another_pan_counts_as_light_until_short_for_five_minutes_in_a_row);
 }

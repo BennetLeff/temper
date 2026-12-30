@@ -1,5 +1,5 @@
 /* The bench cooker with the sprung sensor C1's limit of 250 C, on the ring pan: is it C1, does it still tell the truth, does it touch.
- * One group a run: sensor, frozen, lost, fading, hold, cooking, unplug. Every number printed is the model's; nothing is measured.
+ * One group a run: sensor, frozen, lost, fading, hold, cooking, swap, unplug. Every number printed is the model's; nothing is measured.
  * Two kinds of check. TEST_ASSERT on a worst number: no worse than now. goal_case() and goal_end() (goals.h): what it has to do before
  * this range is unlocked. A missed goal is printed, "GOAL MISSED:"; the misses of today are listed in sprung_known.h, and only a new
  * one fails, because the range is locked. */
@@ -849,6 +849,275 @@ static void test_bus_fault_does_not_rename_a_stuck_stage(void)
     TEST_ASSERT_EQUAL(FAULT_IGBT_SHORT, state_machine_get_fault());
 }
 
+/* ---- Another pan in the middle of a hold ---- */
+
+/* 0.8 mm ferritic stainless, and 1 mm: the pans whose ring is hot long before the middle knows */
+static const ring_pan_kind_t THIN_PAN[2] = {{"0.8 mm stainless", 0.100f, 25.0f * 0.8e-3f, 3.60e6f * 0.8e-3f, 0.25f, 0.10f, 3.60e6f * 0.6e-3f},
+                                            {"1 mm stainless", 0.120f, 25.0f * 1.0e-3f, 3.60e6f * 1.0e-3f, 0.2f, 0.15f, 3.60e6f * 0.7e-3f}};
+static void swap_in(const ring_pan_kind_t *k, float t_c)
+{
+    const ring_pan_t was = P;
+    ring_pan_init(&P, k, t_c);
+    P.eta = was.eta; P.stage_w = was.stage_w; P.h_c = was.h_c; P.gap_mm = was.gap_mm; P.bead_err_k = was.bead_err_k; P.rng = was.rng;
+    P.missed = was.missed; P.odd = was.odd; P.t_bead = was.t_bead; P.t_cap = was.t_cap; P.t_el = was.t_el; P.t_s = was.t_s; P.coil_x = was.coil_x;
+}
+/* Hottest ring in the ten minutes after; NAN: the hold before was not reached. */
+static float ring_after_swap(int kind, load_t load, int variant, float set, const ring_pan_kind_t *to, bool *stopped)
+{
+    pan(kind, load, variant, 1750.0f);
+    start(set, 10);
+    P.odd = 0.0f;
+    if (!cook_until(set - 3.0f, 2400)) return NAN;
+    run_s(300.0f);
+    if (!heating_state() || fabsf(s_smp.t_c - set) > 5.0f) return NAN;
+    swap_in(to, 15.0f);
+    float hot = 0.0f;
+    for (int s = 0; s < 600 && heating_state(); s++) {
+        run_s(1.0f);
+        hot = fmaxf(hot, ring_pan_hottest(&P));
+    }
+    *stopped = !heating_state();
+    return hot;
+}
+static void test_a_cold_thin_pan_swapped_in(void)
+{
+    static const float SET[] = {45.0f, 60.0f, 80.0f, 95.0f};
+    int n = 0, stops = 0, deep = 0;
+    float water = 0.0f, hot = 0.0f;
+    for (int t = 0; t < 2; t++) for (int v = 0; v < 4; v++) {
+        bool stopped;
+        for (int i = 0; i < 4; i++) for (int k = 0; k < RP_KINDS; k += 2) {
+            const float r = ring_after_swap(k, WATER, v, SET[i], &THIN_PAN[t], &stopped);
+            if (!isfinite(r)) continue;
+            n++;
+            stops += stopped;
+            water = fmaxf(water, r);
+        }
+        const float r = ring_after_swap(RP_IRON, DRY, v, 200.0f, &THIN_PAN[t], &stopped); /* and out of a hold at 200 C */
+        if (isfinite(r)) deep++, hot = fmaxf(hot, r);
+    }
+    printf("cold thin empty pan swapped in: %d water holds, hottest ring %.0f C, %d stopped; %d holds at 200 C, hottest ring %.0f C\n", n, (double)water, stops, deep, (double)hot);
+    TEST_ASSERT_TRUE(n >= 80);
+    TEST_ASSERT_TRUE(deep >= 6);
+    TEST_ASSERT_TRUE(water <= 200.0f); /* 426 before */
+    TEST_ASSERT_TRUE(hot <= 360.0f);   /* 623 before */
+}
+/* Joules drawn in the next 12 s. */
+static float heat_12s(void)
+{
+    float e = 0.0f;
+    for (int i = 0; i < 120; i++) { run_s(0.1f); e += 0.1f * P.p_w; }
+    return e;
+}
+/* The rule's own number: half of the reading's height over 25 C. A pan of 57 C under a hold of 80 is 0.42 of it: full heat goes on, as for cold food.
+ * One of 46 C is 0.62: the setting climbs anew. */
+static void test_how_deep_a_fall(void)
+{
+    float least = 1e9f, most = 0.0f;
+    int n = 0;
+    for (int v = 0; v < 4; v++) for (int deep = 0; deep < 2; deep++) {
+        pan(RP_POT, WATER, v, 1750.0f);
+        start(80.0f, 10);
+        P.odd = 0.0f;
+        TEST_ASSERT_TRUE(cook_until(77.0f, 2400));
+        run_s(300.0f);
+        swap_in(&RP_KIND[RP_IRON], deep ? 46.0f : 57.0f);
+        const float e = heat_12s();
+        if (deep) most = fmaxf(most, e); else least = fminf(least, e);
+        n++;
+    }
+    printf("iron pan put into a hold at 80 C, heat in 12 s: of 57 C at least %.1f kJ, of 46 C at most %.1f kJ (%d)\n", (double)least * 1e-3, (double)most * 1e-3, n);
+    TEST_ASSERT_TRUE(least >= 10000.0f);
+    TEST_ASSERT_TRUE(most <= 7500.0f);
+}
+/* It works for the second pan too, while the first still counts as light. */
+static void test_a_second_swap(void)
+{
+    float first = 0.0f, second = 0.0f;
+    for (int t = 0; t < 2; t++) for (int v = 0; v < 4; v++) {
+        pan(RP_POT, WATER, v, 1750.0f);
+        start(80.0f, 10);
+        P.odd = 0.0f;
+        TEST_ASSERT_TRUE(cook_until(77.0f, 2400));
+        run_s(300.0f);
+        swap_in(&THIN_PAN[t], 15.0f);
+        first = fmaxf(first, heat_12s());
+        swap_in(&RP_KIND[RP_POT], 80.0f); /* the hot pot again, for a minute */
+        P.water_kg = 1.5f; P.t_bulk = 80.0f;
+        run_s(60.0f);
+        TEST_ASSERT_TRUE(heating_state());
+        swap_in(&THIN_PAN[t], 15.0f);
+        second = fmaxf(second, heat_12s());
+    }
+    /* The five minutes are counted anew: a cold iron pan for 4.5 of them, then the thin one. */
+    float ring = 0.0f;
+    int n = 0;
+    for (int v = 0; v < 4; v++) {
+        pan(RP_IRON, DRY, v, 1750.0f);
+        start(230.0f, 10);
+        P.odd = 0.0f;
+        if (!cook_until(225.0f, 2700)) continue;
+        run_s(300.0f);
+        if (!heating_state()) continue;
+        swap_in(&RP_KIND[RP_IRON], 15.0f);
+        run_s(270.0f);
+        TEST_ASSERT_TRUE(heating_state());
+        if (s_smp.t_c > 220.0f) continue;
+        swap_in(&THIN_PAN[1], 15.0f);
+        n++;
+        for (int i = 0; i < 240 && heating_state(); i++) { run_s(1.0f); ring = fmaxf(ring, ring_pan_hottest(&P)); }
+    }
+    printf("at 230 C a cold iron pan, 4.5 minutes later a cold thin one: %d, hottest ring %.0f C\n", n, (double)ring);
+    TEST_ASSERT_TRUE(n >= 3);
+    TEST_ASSERT_TRUE(ring <= 370.0f);
+    printf("thin pan, the hot pot for a minute, thin pan again: heat in 12 s at most %.1f and %.1f kJ\n", (double)first * 1e-3, (double)second * 1e-3);
+    TEST_ASSERT_TRUE(first <= 5000.0f);
+    TEST_ASSERT_TRUE(second <= 5000.0f);
+}
+/* A light pan for five minutes, not for good: an empty iron pan put on cold is to be used. */
+static void test_a_heavy_pan_gets_there(void)
+{
+    int n = 0, late = 0;
+    float worst = 0.0f;
+    static const float SET[] = {180.0f, 210.0f, 220.0f, 230.0f};
+    for (int v = 0; v < 4; v++) for (int i = 0; i < 4; i++) {
+        const float set = SET[i];
+        pan(RP_IRON, DRY, v, 1750.0f);
+        start(set, 10);
+        P.odd = 0.0f;
+        if (!cook_until(set - 5.0f, 2700)) continue;
+        run_s(300.0f);
+        if (!heating_state()) continue;
+        swap_in(&RP_KIND[RP_IRON], 15.0f);
+        run_s(10.0f);
+        n++;
+        int s = 10;
+        for (; s < 1800 && heating_state() && s_smp.t_c < set - 5.0f; s++) { if (it_asks()) answer(); run_s(1.0f); }
+        late += s_smp.t_c < set - 5.0f;
+        worst = fmaxf(worst, (float)s);
+    }
+    printf("cold iron pan put into a hold at 180 to 230 C: %d, not there after 30 min %d, the last after %.0f s\n", n, late, (double)worst);
+    TEST_ASSERT_TRUE(n >= 12);
+    TEST_ASSERT_EQUAL_INT(0, late);
+    TEST_ASSERT_TRUE(worst <= 700.0f);
+    /* STOP and START forget it at once: the pan gets the power that it gets on any START. */
+    pan(RP_IRON, DRY, 1, 1750.0f);
+    start(200.0f, 10);
+    P.odd = 0.0f;
+    TEST_ASSERT_TRUE(cook_until(195.0f, 2700));
+    run_s(300.0f);
+    swap_in(&RP_KIND[RP_IRON], 15.0f);
+    run_s(20.0f);
+    mock_sm_press_button(BUTTON_STOP);
+    run_s(0.1f);
+    mock_sm_release_button(BUTTON_STOP);
+    run_s(5.0f);
+    TEST_ASSERT_FALSE(heating_state());
+    rig_start(230.0f);
+    TEST_ASSERT_TRUE(cook_until(130.0f, 1800));
+    float w = 0.0f;
+    while (heating_state() && s_smp.t_c < 160.0f) {
+        float e = 0.0f;
+        for (int i = 0; i < 100; i++) { run_s(0.1f); e += 0.01f * P.p_w; }
+        w = fmaxf(w, e); /* the mean of 10 s */
+    }
+    printf("STOP and START after a swap: from 130 to 160 C up to %.0f W\n", (double)w);
+    TEST_ASSERT_TRUE(w >= 1300.0f); /* still counted as light: 1100 */
+}
+/* A reading that stops after a swap is still found, and the pan stays cool until then. How soon says little: with next to no heat asked for it takes
+ * 20 minutes, with and without a swap. What the supervisor has latched stays latched. */
+static int found_after_swap(int v, float *ring)
+{
+    pan(RP_IRON, DRY, v, 1750.0f);
+    start(200.0f, 10);
+    P.odd = 0.0f;
+    if (!cook_until(195.0f, 2700)) return -1;
+    run_s(300.0f);
+    if (!heating_state()) return -1;
+    swap_in(&RP_KIND[RP_IRON], 60.0f);
+    run_s(20.0f);
+    if (!cook_until(195.0f, 1200)) return -1;
+    uint8_t seconds = 0;
+    for (int i = 0; i < 120; i++) { /* steady again; the watch of the reading (pan_heat_watch.h) has not begun anew all the while */
+        run_s(1.0f);
+        if (pan_control_watch()->blocks > seconds) seconds = pan_control_watch()->blocks;
+    }
+    TEST_ASSERT_EQUAL_INT(PHW_BLOCKS, seconds);
+    if (!heating_state()) return -1;
+    P.stuck = true;
+    P.stuck_at = P.t_el;
+    int s = 0;
+    for (; s < 2400 && heating_state(); s++) { run_s(1.0f); *ring = fmaxf(*ring, ring_pan_hottest(&P)); }
+    return s;
+}
+static void test_a_swap_hides_no_fault(void)
+{
+    int n = 0, worst = 0, stops = 0;
+    float ring = 0.0f;
+    for (int v = 0; v < 4; v++) {
+        const int s = found_after_swap(v, &ring);
+        if (s < 0) continue;
+        n++;
+        worst = s > worst ? s : worst;
+    }
+    printf("reading stops after a swap in a hold at 200 C: %d, found in %d s at most, hottest ring until then %.0f C\n", n, worst, (double)ring);
+    TEST_ASSERT_TRUE(n >= 3);
+    TEST_ASSERT_TRUE(worst < 1600);
+    TEST_ASSERT_TRUE(ring <= 260.0f);
+    /* A runaway stop while the pan counts as light: the latch is there, stays, and heat does not come back. */
+    for (int v = 0; v < 8; v++) {
+        bool stopped = false;
+        (void)ring_after_swap(RP_POT, WATER, v % 4, v < 4 ? 45.0f : 60.0f, &THIN_PAN[0], &stopped);
+        if (!stopped) continue;
+        stops++;
+        const int latch = pan_control_supervisor_latch();
+        TEST_ASSERT_TRUE(latch != 0);
+        run_s(10.0f);
+        TEST_ASSERT_EQUAL_INT(latch, pan_control_supervisor_latch());
+        TEST_ASSERT_FALSE(heating_state());
+        TEST_ASSERT_EQUAL_UINT32(0u, mock_sm_get_power_level());
+        (void)pan_control_step(95.0f, 10u); /* and if it were stepped again */
+        TEST_ASSERT_EQUAL_INT(latch, pan_control_supervisor_latch());
+    }
+    printf("runaway stops after a swap: %d, each still latched after 10 s\n", stops);
+    TEST_ASSERT_TRUE(stops >= 2);
+}
+
+/* Cold food, a toss and a steak are not another pan: this long, as before that rule. */
+static float back_after(int what, int variant)
+{
+    pan(what == 2 ? RP_IRON : RP_POT, what == 2 ? DRY : WATER, variant, 1750.0f);
+    const float set = what == 2 ? 200.0f : 80.0f;
+    start(set, 10);
+    P.odd = 0.0f;
+    if (!cook_until(set - 3.0f, 2400)) return NAN;
+    run_s(300.0f);
+    if (what == 0) { P.t_bulk = (1.5f * P.t_bulk + 0.5f * 10.0f) / 2.0f; P.water_kg += 0.5f; } /* cold water in */
+    if (what == 1) { const float h = P.h_c, e = P.eta; P.h_c = 5.0f; P.eta = 0.0f; run_s(5.0f); P.h_c = h; P.eta = e; } /* tossed for 5 s */
+    if (what == 2) ring_pan_food(&P);
+    run_s(10.0f);
+    for (int s = 10; s < 1200 && heating_state(); s++) {
+        if (s_smp.t_c >= set - 3.0f) return (float)s;
+        run_s(1.0f);
+    }
+    return heating_state() ? 1200.0f : 9999.0f;
+}
+static void test_cold_food_is_not_another_pan(void)
+{
+    static const char *const WHAT[] = {"0.5 kg of cold water into 1.5", "lifted for 5 s", "a cold steak on iron at 200 C"};
+    static const float MOST[] = {100.0f, 20.0f, 500.0f};
+    for (int w = 0; w < 3; w++) {
+        float worst = 0.0f;
+        for (int v = 0; v < 4; v++) {
+            const float s = back_after(w, v);
+            TEST_ASSERT_TRUE(isfinite(s));
+            worst = fmaxf(worst, s);
+        }
+        printf("%s: back within 3 K after %.0f s at most\n", WHAT[w], (double)worst);
+        TEST_ASSERT_TRUE(worst <= MOST[w]);
+    }
+}
+
 int main(int argc, char **argv)
 {
     const char *g = argc > 1 ? argv[1] : "";
@@ -880,12 +1149,19 @@ int main(int argc, char **argv)
     } else if (strcmp(g, "cooking") == 0) {
         RUN_TEST(test_ordinary_cooking_goes_on);
         RUN_TEST(test_water_boils_on);
+    } else if (strcmp(g, "swap") == 0) {
+        RUN_TEST(test_a_cold_thin_pan_swapped_in);
+        RUN_TEST(test_how_deep_a_fall);
+        RUN_TEST(test_a_second_swap);
+        RUN_TEST(test_a_heavy_pan_gets_there);
+        RUN_TEST(test_a_swap_hides_no_fault);
+        RUN_TEST(test_cold_food_is_not_another_pan);
     } else if (strcmp(g, "unplug") == 0) {
         RUN_TEST(test_unplug_is_said_and_stays);
         RUN_TEST(test_unplug_is_said_at_power_up);
         RUN_TEST(test_bus_fault_does_not_rename_a_stuck_stage);
     } else {
-        printf("sensor, frozen, lost, fading, hold, cooking or unplug?\n");
+        printf("sensor, frozen, lost, fading, hold, cooking, swap or unplug?\n");
         return 2;
     }
     return UnityEnd();

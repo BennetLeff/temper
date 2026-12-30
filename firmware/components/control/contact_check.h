@@ -38,8 +38,20 @@
 #ifndef CONTACT_CHECK_H
 #define CONTACT_CHECK_H
 
+#ifdef ESP_PLATFORM
+#include "sdkconfig.h" /* the structs below depend on it: every file must see the same */
+#endif
 #include <stdbool.h>
 #include <stdint.h>
+
+/* "Another pan" (new_pan_part) is for the sprung sensor only; without it the image is the same as before that rule. */
+#ifndef CC_NEW_PAN
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+#define CC_NEW_PAN 1
+#else
+#define CC_NEW_PAN 0
+#endif
+#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -114,6 +126,10 @@ typedef struct {
     float food_s;
     float again_k;            /**< a probe that passes though the reading fell this far from its highest is run again at once */
     float cool_c;             /**< no probe if the reading, before it fell, and the rim were under this */
+#if CC_NEW_PAN
+    float new_pan_part;       /**< a reading that falls by this part of its height over a room of 25 C in 3 s touches something else than
+                                   before: another, colder pan. 0: off */
+#endif
 } cc_params_t;
 
 typedef struct {
@@ -164,6 +180,9 @@ typedef struct {
     cc_state_t state;
     cc_event_t event;
     bool reset_integrator;
+#if CC_NEW_PAN
+    bool new_pan;         /**< the reading falls as onto another pan (new_pan_part), in any state */
+#endif
 } cc_output_t;
 
 void cc_default_params(cc_params_t *p);

@@ -977,8 +977,10 @@ add_executable(test_pan_temp_estimator_only ${UNITY_SOURCES}
 add_executable(test_contact_check_only ${UNITY_SOURCES}
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/contact_check.c
     test_contact_check.c test_main_contact_check.c)
+target_compile_definitions(test_contact_check_only PRIVATE CC_NEW_PAN=1)
 add_executable(test_pan_temp_loop_only ${UNITY_SOURCES} ${PAN_TEMP_LOOP_SOURCES}
     test_pan_temp_loop.c test_main_pan_temp_loop.c)
+target_compile_definitions(test_pan_temp_loop_only PRIVATE CC_NEW_PAN=1)
 add_executable(test_c1_units_only ${UNITY_SOURCES} ${C1_CHECK_SOURCES}
     test_c1_units.c test_main_c1_units.c)
 add_executable(test_pan_bead_check_only ${UNITY_SOURCES}
@@ -1210,7 +1212,7 @@ target_include_directories(test_sprung_cooker_only PRIVATE ${INCLUDE_DIRS}
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/include)
 target_link_libraries(test_sprung_cooker_only m)
 add_dependencies(test_sprung_cooker_only gen_config gen_fault_list gen_transition_table)
-foreach(g sensor frozen lost fading hold cooking unplug)
+foreach(g sensor frozen lost fading hold cooking swap unplug)
     add_test(NAME sprung_${g}_tests COMMAND test_sprung_cooker_only ${g})
 endforeach()
 

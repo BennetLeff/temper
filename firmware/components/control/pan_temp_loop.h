@@ -95,6 +95,10 @@ typedef struct {
     cc_t cc;
     psg_t guard;
     bool started;
+#if CC_NEW_PAN
+    bool other_pan;          /**< another pan has come (contact_check.h, new_pan): it counts as light, until PTL_HEAVY_S or START */
+    uint32_t short_ticks;    /**< for so long it has been short of the setting */
+#endif
     bool first_phase_open;
     bool ident_phase_open;   /**< first heat-up identification window open */
     bool later_phase_open;   /**< later setpoint step: open until plant_gain's end hold */
@@ -109,6 +113,14 @@ typedef struct {
     bool cs_allow_last;      /**< gate passed to the window this step (logs, co-sim) */
     bool cs_steady_last;
 } ptl_t;
+
+#if CC_NEW_PAN
+/** Another pan counts as a light one until it has been short of the setting by PTL_SHORT_K for so long without a break. A light one gets there
+ *  sooner, and stays one: with the last pan's gain given back to it after a fixed five minutes, its ring went from 190 to 227 C and from 346 to
+ *  429 C (model). A heavy one does not: iron at 230 C never gets there on the power of a light one. */
+#define PTL_HEAVY_S 300.0f
+#define PTL_SHORT_K 3.0f
+#endif
 
 void ptl_default_params(ptl_params_t *p);
 bool ptl_init(ptl_t *l, const ptl_params_t *p, float t0_c);

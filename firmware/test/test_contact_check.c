@@ -38,6 +38,41 @@ static cc_params_t firmware_params_for(float tau_off)
     return p;
 }
 
+/* 20 s at `from`, then a fall by `by` K with this time constant: for how many steps is it another pan? */
+static int another_pan_steps(float part, float from, float by, float tau_s, cc_state_t state)
+{
+    cc_params_t p;
+    cc_default_params(&p);
+    p.new_pan_part = part;
+    cc_t c;
+    TEST_ASSERT_TRUE(cc_init(&c, &p));
+    c.state = state;
+    int n = 0;
+    for (int i = 0; i < 400; i++) {
+        const float t = 0.1f * (float)(i - 200), y = i < 200 ? from : from - by * (1.0f - expf(-t / tau_s));
+        cc_output_t o;
+        cc_step(&c, y, y, 100.0f, 1.8e-3f, 60.0f, &o);
+        TEST_ASSERT_TRUE(i >= 200 || !o.new_pan);
+        n += o.new_pan;
+    }
+    return n;
+}
+static void test_a_deep_fall_is_another_pan(void)
+{
+    cc_params_t d;
+    cc_default_params(&d);
+    TEST_ASSERT_EQUAL_FLOAT(0.0f, d.new_pan_part);
+    TEST_ASSERT_EQUAL_INT(0, another_pan_steps(0.0f, 80.0f, 55.0f, 1.0f, CC_NORMAL)); /* off by default: the flat sensor */
+    TEST_ASSERT_TRUE(another_pan_steps(0.5f, 80.0f, 55.0f, 1.0f, CC_NORMAL) >= 15);   /* a cold pan: while it falls, and a moment more */
+    TEST_ASSERT_TRUE(another_pan_steps(0.5f, 80.0f, 55.0f, 1.0f, CC_LOST) >= 15);     /* also one put on after a lift */
+    TEST_ASSERT_TRUE(another_pan_steps(0.5f, 45.0f, 20.0f, 1.0f, CC_NORMAL) >= 15);   /* in a low hold */
+    TEST_ASSERT_TRUE(another_pan_steps(0.5f, 80.0f, 33.0f, 0.5f, CC_NORMAL) > 0);     /* 33 of 55 K */
+    TEST_ASSERT_EQUAL_INT(0, another_pan_steps(0.5f, 80.0f, 22.0f, 0.5f, CC_NORMAL)); /* 22 of 55 K: cold water into the pot */
+    TEST_ASSERT_EQUAL_INT(0, another_pan_steps(0.5f, 80.0f, 55.0f, 10.0f, CC_NORMAL)); /* off the pan: the glass beside it, slowly */
+    TEST_ASSERT_EQUAL_INT(0, another_pan_steps(0.5f, 200.0f, 175.0f, 8.0f, CC_NORMAL)); /* a steak on iron */
+    TEST_ASSERT_EQUAL_INT(0, another_pan_steps(0.5f, 30.0f, 10.0f, 0.5f, CC_NORMAL)); /* near room temperature nothing can be told */
+}
+
 static void test_defaults_match_screen(void)
 {
     cc_params_t p;
@@ -337,4 +372,5 @@ void run_contact_check_tests(void)
     RUN_TEST(test_flat_reading_is_not_evidence_of_loss);
     RUN_TEST(test_external_request_starts_probe);
     RUN_TEST(test_late_lift_during_probe_remains_lost);
+    RUN_TEST(test_a_deep_fall_is_another_pan);
 }

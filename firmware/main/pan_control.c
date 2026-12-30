@@ -132,6 +132,7 @@ static void ensure_init(void)
     s_params.cc.glass_tau_s = 8.0f;
     s_params.cc.food_s = 120.0f;
     s_params.cc.cool_c = 125.0f;
+    s_params.cc.new_pan_part = 0.5f; /* 0.35 also slowed one steak in six on thin steel, and stopped hardly more */
     s_params.cc.retry_cool_c = 130.0f;
     s_params.cc.again_k = 10.0f; /* a touching pan falls 6 K at most */
     s_params.cc.decay_rms_k = 0.8f;
@@ -472,7 +473,8 @@ static float proof_cap_w(float pan_c)
  * already. Cold food makes the middle read low: then this does not hold. */
 static float ring_cap_w(float pan_c)
 {
-    const float g = pg_valid(&s_loop.pg) ? pg_gain(&s_loop.pg) : 0.0f;
+    float g = pg_valid(&s_loop.pg) ? pg_gain(&s_loop.pg) : 0.0f;
+    if (s_loop.other_pan) g = fmaxf(g, COOK_RING_OTHER_K_J);
     const float k = fmaxf(COOK_RING_K_PER_W, (g > COOK_RING_THIN_K_J ? COOK_RING_THIN_S : COOK_RING_S) * g);
     return isfinite(pan_c) ? fmaxf(COOK_RING_C - pan_c, 0.0f) / k : 0.0f;
 }

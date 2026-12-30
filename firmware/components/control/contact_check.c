@@ -41,6 +41,9 @@ void cc_default_params(cc_params_t *p)
     p->probe_min_sigma = 3.0f;
     p->probe_end_s = 0.0f;
     p->glass_k = p->glass_retry_k = p->glass_cold_k = p->glass_tau_s = p->food_s = p->again_k = p->cool_c = p->retry_cool_c = 0.0f; /* C1 only */
+#if CC_NEW_PAN
+    p->new_pan_part = 0.0f;
+#endif
 }
 
 static uint32_t ticks(float s, float dt)
@@ -346,6 +349,17 @@ static bool fell_too_fast(const cc_t *c, float t_rim)
     return was - mean_y(c, 0u, 5u) > fmaxf(gap, 10.0f) * (1.0f - expf(-20.0f * c->p.dt_s / c->p.glass_tau_s));
 }
 
+#if CC_NEW_PAN
+/* The sensor weighs 40 mJ/K and follows a pan that touches it in 1 to 2 s. Water that takes cold food, a pan under a steak and a sensor
+ * off the pan are all slower than that, or stop earlier. */
+static bool fell_onto_new_pan(const cc_t *c)
+{
+    if (!(c->p.new_pan_part > 0.0f) || c->count < 35u) return false;
+    const float was = mean_y(c, 30u, 5u);
+    return was > 35.0f && was - mean_y(c, 0u, 5u) > c->p.new_pan_part * (was - 25.0f);
+}
+#endif
+
 /* How far the reading is under its highest in the last n samples. */
 static float fallen(const cc_t *c, uint16_t n)
 {
@@ -435,6 +449,9 @@ void cc_step(cc_t *c, float t_hat_c, float y_c, float p_applied_w, float a_k_per
     if (c->count < CC_RING_LEN) {
         c->count++;
     }
+#if CC_NEW_PAN
+    out->new_pan = fell_onto_new_pan(c);
+#endif
 
     if ((c->state == CC_NORMAL || (c->state == CC_PROBE && p->again_k > 0.0f)) && fell_too_fast(c, t_rim_c)) {
         if (k >= c->food_until) c->foods++;
