@@ -144,12 +144,16 @@ def parts(p=0.0, tg=4.0, sink=0.0, hot=False):
 
 
 # ---------------------------------------------------------------- jigs, printed at home in PLA
+PINTOP, NOSE = 10.0, 9.8                             # cap form: end of its steel pin, 0.34 over the cone at the cap's edge; lower edge of the collar's bore, under the disc that lies on the pin
 def jigs():
     q = {}
-    # 1 cap form: an 8.0 ground steel pin (dowel or drill shank) stands in the middle, its end 0.3 over the lip; the disc is centred by the loose collar, then the rim is rubbed down onto the cone
-    q["cap_form"] = rev([(4.05, 0), (15, 0), (15, 12), (8, 12), (6.5, 9.8), (4.6, 9.8), (4.5, 9.69), (4.05, 9.96)])
-    q["cap_collar"] = ring(8, 4.55, 0, 4)                                          # slips over the foil and the presser: keeps both on the axis
-    q["cap_presser"] = cyl(3.95, 0, 18) + cyl(10, 18, 24)                          # holds the foil's middle down on the pin while the rim is rubbed
+    # 1 cap form: an 8.0 ground steel pin, 15 to 21 long, both ends flat, is glued into it with its end at PINTOP. `pin_gauge` sets that depth: gauge on the table, form upside down on it,
+    #   pin dropped in from behind until it stands on the gauge's boss, glue at the back. Then the disc lies on the pin with the collar's nose round it: the nose's cone sits in the form's cone, which
+    #   centres it without play, and reaches below the disc. Presser on, collar up, and the rim is rubbed down onto the cone round the pin
+    q["cap_form"] = rev([(4.05, -12), (15, -12), (15, 12), (8, 12), (6.5, 9.4), (4.933, 9.4), (4.05, 9.93)])
+    q["pin_gauge"] = cyl(15, 12, 15) + cyl(3.6, PINTOP, 12.1)                      # drawn as it sits on the form; printed the other way up
+    q["cap_collar"] = rev([(4.55, NOSE), (5.0, NOSE - .15), (6.5 + (NOSE - .15 - 9.4) * 1.5 / 2.6, NOSE - .15), (8, 12), (8, 18), (4.55, 18)])
+    q["cap_presser"] = cyl(3.95, 0, 4) + cyl(4.45, 4, 24) + cyl(10, 24, 30)         # the thin end holds the foil's middle down on the pin while the rim is rubbed; the thick part keeps it on the axis in the collar
     # 2 chip jig: foil face down on glass, inside the collar; the window takes both chips
     s = cyl(12, 0, 3) - rev([(0, -1), (4.65, -1), (4.65, .45), (4.3, .75), (0, .75)])
     q["chip_jig"] = s - bd.Pos(DX + 2.2, 0, 1.5) * bd.Box(6.1, 2.62, 9) - bd.Pos(3.3, 0, 1.5) * bd.Box(4.1, 3.7, 9) - bd.Pos(9, 0, 3) * bd.Box(8, 3.7, 2)
@@ -183,6 +187,12 @@ def jigs():
     q["centre_plug"] = cyl(19.05, -18, -12.5) + cyl(21.5, -20, -18) + cyl(12, -13, -4) + cyl(8.85, -4.1, 1.3) - cyl(7.5, -21, 2)
     # 7 leak cup: glued on the glass round the hole, holds 25 mm of water
     q["leak_cup"] = ring(30, 28, 0, 30) + ring(34, 28, 0, 2)
+    # 8 push guide, rig stage 1a: taped under the plate, its plug in the 18 mm hole. It keeps the 8 mm dowel on the hole's axis, so that marks the dowel leaves on the cap tell where the cap went: the plate is the reference, not the cap.
+    #   Z 0 = the plate's underside. A nail through the dowel runs in the slot, whose top end sets the cap's rest height; the spring stands on a second nail, in one of six pairs of holes for the force
+    s = ring(8.9, 7.9, -.1, 1.5) + ring(22, 4.1, -4, 0) + ring(7.5, 4.1, -54, -3.9)
+    s -= rbox(0, -9, 9, 2.2, -22, -14)
+    for i in range(6): s -= bd.Pos(0, 0, -33 - 3.5 * i) * bd.Rot(0, 90, 0) * bd.Cylinder(1.1, 30)
+    q["push_guide"] = s
     return q
 
 

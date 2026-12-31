@@ -1,7 +1,7 @@
 MADE-UP good data, only to show what judge.py prints
 A  PASS    Do the owner's pans reach the cap: pan_gap_mm 0.2, 0.2, 0.2, 0.2
 B  PASS    Ring lets the cap come back: back_mm 0.98; back_s 0.4; force_g 215
-C  PASS    Ring survives a pan pushed sideways: push_count 100; push_off_mm 0.15; push_torn 0
+C  PASS    Ring survives a pan pushed sideways: push_count 100; push_load_mm 0.4; push_off_mm 0.15; push_back_mm 0.96; push_back_s 0.5; push_torn 0
 D  PASS    No leak: push_drops 0; leak_drops 0
 E  PASS    Silicone at 300 C, 24 h: 200 % stretch left after 24 h, 1.4 times stiffer. Worth between 72 and 1632 h at 260: NOT an approval, only leave to go on
 F  PASS    Pans read alike, 150 to 250 C: 150: 0.87 K apart (clad 0.29 low, iron_rough 1.15); 200: 1.23 K apart (clad 0.39 low, iron_rough 1.62); 250: 1.57 K apart (clad 0.59 low, iron_rough 2.15)

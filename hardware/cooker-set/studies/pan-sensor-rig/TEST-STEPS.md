@@ -21,9 +21,15 @@ Nothing here has been built or tried. Picture: `print/rig.png`. Parts: `BUY.csv`
 1. **Plates.** Cut the 3/16 bar into four pieces 4 x 4 in. Drill the middle of three with the step drill to 18 mm, oil, slow; break both edges 0.5 with sandpaper.
 2. **Cast** RTV106 sheet, BUILD 1. Punch rings, BUILD 2. Cut strips 6 x 50. **Everything cures 7 days before the oven.**
 3. **Caps,** BUILD 3, no chips. **Ring on cap, ring in plate,** BUILD 6 to 8, in two plates. The printed jigs fit these plates; the plate is 0.8 thicker than the glass, which changes nothing here.
-4. **Test 1, comes back.** Dowel, dome filed on its end, from below with a ball-pen spring: cap 1.0 up. Set the force on a kitchen scale. Press level 20 times. Write `back_mm` (worst), `back_s`, `force_g`.
+4. **Test 1, comes back.** `push_guide` (from `pan-sensor/stl`, printed plug down with support under its flange) under the plate, plug in the 18 mm hole, taped down on four sides: it stays there until test 3 is done. The plate stands on two bricks, 60 free under it. Dowel 34 long, dome filed on its end, from below through the guide. Hold the cap 1.0 up, mark the dowel through the slot's upper end, drill it across there for a 2 mm nail: the nail in the slot sets the height. Ball-pen spring under it, on a second nail through the pair of holes that gives the force. **The dowel's tip must not shake by more than 0.1:** thin tape round it if it does. Cap 1.0 up. Set the force on a kitchen scale. Press level 20 times. Write `back_mm` (worst), `back_s`, `force_g`.
 5. **Test 2, leak.** `leak_cup` on the plate, 25 mm of water with a drop of ink, white paper under, 24 h. Write `leak_drops`.
-6. **Test 3, the pan pushed sideways. Nobody has looked at this yet.** Hardboard round the plate at the same height. Heaviest iron pan (about 2 kg with something in it): push it on from the hardboard, across the cap and off, 100 times, from four sides, ten of them with the pan's edge first. Then: loupe for tears; marker dot on the dowel's end, press once, dot's distance from the cap's middle; leak again. Write `push_count`, `push_torn` (0 or 1), `push_off_mm`, `push_drops`.
+6. **Test 3, the pan pushed sideways. Nobody has looked at this yet.** Hardboard round the plate at the same height. Heaviest iron pan (about 2 kg with something in it): push it on from the hardboard, across the cap and off, 100 times, from four sides, ten of them with the pan's edge first.
+   **Where does the cap go? The guide is the reference: it is fixed to the plate and does not move with the cap.** White paper tape on the cap's underside, on before the ring goes in the plate. To ink the dowel, pull its nails, take it out downward, touch its tip with a marker, put it back; the guide stays.
+   - **Before:** black, press the cap once by hand, straight down.
+   - **Under load:** red, then one push across from each of the four sides. The dowel draws the cap's way on the tape.
+   - **After release:** following all 100 pushes, blue, press once by hand.
+   Only now take the guide off. Photograph the tape square on, with the 9 mm cap in the picture for scale. `push_load_mm`: black dot to the farthest red; `push_off_mm`: black to blue, 0.3 at most. No limit has been set for `push_load_mm`; it must be there, and whoever goes on looks at it.
+   Then loupe for tears. **Then test 1 and test 2 again on the same ring:** `push_back_mm` (worst of 20 presses), `push_back_s`, `push_drops`. Write also `push_count` and `push_torn` (0 or 1).
 
 **Stop if any of these fails.** `python3 judge.py FOLDER` says so.
 
