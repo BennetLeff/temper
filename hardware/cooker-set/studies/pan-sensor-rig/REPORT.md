@@ -59,4 +59,4 @@
 - The program and `record.py` on real parts.
 
 ## Files
-`TEST-STEPS.md` (safety, build, steps) · `BUY.csv`, `total.py` · `sheets/` to fill in · `judge.py`, proved by `selftest.py` (51 cases, all right) · `pico/main.py`, `pico/record.py`, `pico/test_host.py` · `print/rig.png` · `model/rig_heat.py`, `model/rig_sums.py`. The jigs to print are the existing `pan-sensor/stl/jig_*`.
+`TEST-STEPS.md` (safety, build, steps) · `BUY.csv`, `total.py` · `sheets/` to fill in · `judge.py`, proved by `selftest.py` (53 cases, all right) · `pico/main.py`, `pico/record.py`, `pico/test_host.py` · `print/rig.png` · `model/rig_heat.py`, `model/rig_sums.py`. The jigs to print are the existing `pan-sensor/stl/jig_*`.
