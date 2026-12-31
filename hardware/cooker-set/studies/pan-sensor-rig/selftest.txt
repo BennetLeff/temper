@@ -22,15 +22,31 @@ ok    sugar burnt on only once: L MISSING: sugar_count 1, want 3
 ok    three burns, one height: L MISSING: 1 heights for 3 burns: one line each  
 ok    sugar test not done: L MISSING: sugar_back_mm  
 ok    leak sheet left empty: D MISSING: leak_drops  
-ok    rubber gone after 9 h at 300: E FAIL: used up after about 9 h at 300 (1 % stretch, 20.0 times stiffer at the end): no published law brings that to 1000 h at 2  
-ok    rubber gone after 18 h at 300: E AGAIN: used up after about 18 h at 300: undecided; only ovens at 280 and 260 can tell  
-ok    oven stopped at 8 h: E MISSING: only 8 h of 24  
-ok    rubber keeps its stretch but is 5 times stiffer: E FAIL: used up after about 12 h at 300 (284 % stretch, 5.0 times stiffer at the end): no published law brings that to 1000 h at  
-ok    crack after 8 h: E FAIL: used up after about 3 h at 300 (300 % stretch, 1.0 times stiffer at the end): no published law brings that to 1000 h at   
+ok    rubber gone after 9 h at 300: E FAIL: used up after about 9 h at 300 (strip 10 at 14 h tears at 11.67 %; strip 10 at 14 h is 5.7 times stiffer; strip 11 at 14  
+ok    rubber gone after 18 h at 300: E AGAIN: used up after about 18 h at 300 (strip 13 at 24 h tears at 23.7 %; strip 13 at 24 h is 4.3 times stiffer; strip 14 at 24  
+ok    oven stopped at 8 h: E MISSING: 14 h: 0 strips of 3; 24 h: 0 strips of 3  
+ok    rubber keeps its stretch but is 5 times stiffer: E FAIL: used up after about 7 h at 300 (strip 4 at 8 h is 5.0 times stiffer; strip 5 at 8 h is 5.0 times stiffer; strip 6 at 8 h  
+ok    crack after 8 h: E FAIL: used up after about 3 h at 300 (strip 7 at 8 h cracked; strip 8 at 8 h cracked; strip 9 at 8 h cracked; strip 10 at 14 h  
 ok    cement cracks in the cycles: I FAIL: after 50 cycles the reading has moved +1.20 K (the specification wants 1000)  
 ok    dirt costs 5 K: H FAIL: dirt makes it read 4.9 K lower; 2 to 3 is expected and must be wiped off  
-ok    1000 h at 260, rubber halves in 500: K PASS: 100 % left after 1000 h, 2.0 times stiffer  
-ok    1000 h at 260, rubber halves in 250: K FAIL: used up after about 788 h: under 45 % stretch, over 4 times stiffer, or cracked  
-ok    stopped at 500 h, all well: K MISSING: 500 h of 1000, 3 strips of 3  
+ok    1000 h at 260, rubber halves in 500: K PASS: every strip whole at every time; worst 100 % left after 1000 h, 2.0 times stiffer; joints, pins, beads and crimps held  
+ok    1000 h at 260, rubber halves in 250: K FAIL: used up after about 788 h: strip 25 at 1000 h tears at 25 %; strip 26 at 1000 h tears at 25 %; strip 27 at 1000 h tears   
+ok    stopped at 500 h, all well: K MISSING: only this one approves the ring: 1000 h: 0 strips of 3  
+ok    one strip of three at 1000 h ruined, two like new: K FAIL: used up after about 605 h: strip 27 at 1000 h tears at 10 %; strip 27 at 1000 h is 200.0 times stiffer  
+ok    one stiff strip, stretch well: K FAIL: used up after about 911 h: strip 27 at 1000 h is 5.0 times stiffer  
+ok    one bad strip at 250 h, all well later: K FAIL: used up after about 225 h: strip 20 at 250 h tears at 30 %  
+ok    cracked at 500 h, stretch not measured: K FAIL: used up after about 250 h: strip 24 at 500 h cracked  
+ok    cracked at 100 h, nothing later: K FAIL: used up after about 24 h: strip 16 at 100 h cracked  
+ok    cracked in the 300 oven, not measured: E FAIL: used up after about 0 h at 300 (strip 4 at 8 h cracked): no published law brings that to 1000 h at 260. Another rubber, ; K PASS: every strip whole at every time; worst 100 % left after 1000 h, 2.0 times stiffer; joints, pins, beads and crimps held  
+ok    not cracked, stretch not measured: K MISSING: only this one approves the ring: strip 27 at 1000 h: no stretch; 1000 h: 2 strips of 3  
+ok    crack column left empty: K MISSING: only this one approves the ring: strip 27 at 1000 h: no crack yes or no  
+ok    no strips between 0 and 1000 h: K MISSING: only this one approves the ring: 24 h: 0 strips of 3; 100 h: 0 strips of 3; 250 h: 0 strips of 3; 500 h: 0 strips of 3  
+ok    only two at 250 h: K MISSING: only this one approves the ring: 250 h: 2 strips of 3  
+ok    the same strip written three times: K MISSING: only this one approves the ring: the same strip twice: x  
+ok    one joint off: K FAIL: joint_off 1 (no name; want 0 to 0)  
+ok    joints not tested: K MISSING: only this one approves the ring: joint_drops  
+ok    no ice water comparison: F MISSING: thermocouples not compared side by side at about 0, 100 and 250  
+ok    one pan written four times: A MISSING: fewer than 4 different pans, each by its name  
+ok    block's thermocouple broke at the end of a run: F MISSING: 150: 0.87 K apart (clad 0.29 low, iron_rough 1.15); 200: 1.23 K apart (clad 0.39 low, iron_rough 1.62); 250: 1.52 K apar  
 ok     empty folder is not a pass
-35 cases, 0 wrong
+51 cases, 0 wrong

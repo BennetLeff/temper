@@ -20,8 +20,10 @@ class TC:
         self.cs(0); self.spi.write(bytes([reg | 0x80, v])); self.cs(1)
     def read(self):
         """degrees C, or None on any fault"""
-        self.cs(0); self.spi.write(b"\x0c"); b = self.spi.read(4); self.cs(1)
-        if b[3] or b[:3] in (b"\x00\x00\x00", b"\xff\xff\xff"): return None      # fault bits, or a board that is not there
+        self.cs(0); self.spi.write(b"\x00"); b = self.spi.read(16); self.cs(1)     # all registers in one go: our own two settings prove that the board answers, so 0 C may be 0 C
+        if b[0] != 0x90 or b[1] != 0x03: return None                               # a board that is not there, or has lost its settings
+        b = b[12:]
+        if b[3]: return None                                                       # fault bits
         v = (b[0] << 16 | b[1] << 8 | b[2]) >> 5
         if v & 0x40000: v -= 0x80000
         return v / 128

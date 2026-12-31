@@ -3,13 +3,13 @@ A  PASS    Do the owner's pans reach the cap: pan_gap_mm 0.2, 0.2, 0.2, 0.2
 B  PASS    Ring lets the cap come back: back_mm 0.98; back_s 0.4; force_g 215
 C  PASS    Ring survives a pan pushed sideways: push_count 100; push_off_mm 0.15; push_torn 0
 D  PASS    No leak: push_drops 0; leak_drops 0
-E  PASS    Silicone at 300 C, 24 h: 200 % stretch left after 24 h, 1.4 times stiffer. Worth between 72 and 1632 h at 260: NOT an approval, only leave to go on
+E  PASS    Silicone at 300 C, 24 h: every strip whole; worst 191 % stretch left after 24 h, 1.4 times stiffer. Worth between 72 and 1632 h at 260: NOT an approval, only leave to go on
 F  PASS    Pans read alike, 150 to 250 C: 150: 0.87 K apart (clad 0.29 low, iron_rough 1.15); 200: 1.23 K apart (clad 0.39 low, iron_rough 1.62); 250: 1.57 K apart (clad 0.59 low, iron_rough 2.15)
 G  PASS    Fast enough: 63 % after 0.43, 0.43, 0.43 s
 H  PASS    Burnt dirt on the cap: dirt makes it read 2.1 K lower; 2 to 3 is expected and must be wiped off
 I  PASS    Heat cycles: after 50 cycles the reading has moved +0.10 K (the specification wants 1000)
 J  PASS    10 000 presses: wear_count 10000; wear_drops 0; wear_back_mm 0.95
-K  MISSING Silicone at 260 C, 1000 h: only this one approves the ring
+K  MISSING Silicone at 260 C, 1000 h: only this one approves the ring: 24 h: 0 strips of 3; 100 h: 0 strips of 3; 250 h: 0 strips of 3; 500 h: 0 strips of 3; 1000 h: 0 strips of 3
 L  PASS    Burnt sugar lets go of the cap: sugar_count 3; sugar_back_mm 0.97, 0.96, 0.94; sugar_back_s 0.5; sugar_torn 0; sugar_drops 0
 
 STAGE 1: PASSED: buy the real glass and build one whole S1

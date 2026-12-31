@@ -15,9 +15,9 @@ class Fake:
     def __init__(s, b): s.b, s.w = b, []
     def write(s, x): s.w.append(bytes(x))
     def read(s, k): return s.b
-def tc(b): return M.TC(Fake(bytes(b)), 1).read()
+def tc(b, head=(0x90, 0x03)): return M.TC(Fake(bytes([*head] + [0] * 10 + [*b])), 1).read()
 ok(tc([0x3E, 0x80, 0, 0]) == 1000, "chip's sheet: 3E 80 00 is 1000 C"); ok(tc([0x06, 0x40, 0, 0]) == 100, "06 40 00 is 100 C"); ok(tc([0xFF, 0xF0, 0, 0]) == -1, "FF F0 00 is -1 C")
-ok(tc([6, 0x40, 0, 1]) is None, "open thermocouple: no reading"); ok(tc([0, 0, 0, 0]) is None and tc([255] * 4) is None, "board missing: no reading")
+ok(tc([6, 0x40, 0, 1]) is None, "open thermocouple: no reading"); ok(tc([0] * 4, (0, 0)) is None and tc([255] * 4, (255, 255)) is None, "board missing: no reading"); ok(tc([0, 0, 0, 0]) == 0, "ice water: 0 C is a reading"); ok(tc([6, 0x40, 0, 0], (0, 0x03)) is None, "board restarted, settings lost: no reading")
 def run(set_=250., W=120., C=780., G=.26, T=25., mins=90, talk=lambda t: True, sensor=lambda t, T: T, dt=.2, stuck=False):
     h = M.Heater(); h.word("S %g" % set_, 0); hi = T; tail = []; t = 0
     while t < mins * 60:
