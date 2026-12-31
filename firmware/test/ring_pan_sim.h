@@ -110,7 +110,7 @@ static inline void ring_pan_step(ring_pan_t *p, float cmd_pct)
     if (p->stuck_w > 0.0f) p->p_w = fminf(p->stuck_w, p->stage_w);
     const float sink = amb + 50.0f * (1.0f - expf(-p->t_s / 300.0f)), q_in = p->eta * p->p_w;
     const float bulk_kg = p->water_kg + p->oil_kg;
-    const float h = p->water_kg > 0.0f ? 2000.0f * (float)g_wet : 550.0f, cb = p->water_kg > 0.0f ? 4186.0f * p->water_kg : 2100.0f * p->oil_kg;
+    const float h = p->water_kg > 0.0f ? 2000.0f * (float)g_wet : 550.0f, cb = p->water_kg > 0.0f ? 4186.0f * fmaxf(p->water_kg, 0.004f) /* the last drops: else the 20 ms step runs away */ : 2100.0f * p->oil_kg;
     float flow = 0.0f, q_bulk = 0.0f, q_food = 0.0f;
     for (int i = 0; i < RP_N; i++) {
         const float t = p->t[i], next = i < RP_N - 1 ? p->g[i] * (p->t[i + 1] - t) : 0.0f;

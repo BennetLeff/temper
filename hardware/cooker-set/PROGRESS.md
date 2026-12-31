@@ -1,6 +1,6 @@
 # Where the cooker stands
 
-Written 2026-12-30, at commit `b8e5a2c9f` on branch `cooker/s57-set`. This page is the story and the state. The reasons are in [README.md](README.md) (decision log),
+Written 2026-12-30, on branch `cooker/s57-set`. This page is the story and the state. The reasons are in [README.md](README.md) (decision log),
 the open points in [OPEN.md](OPEN.md), the fixed targets in [REQUIREMENTS.md](REQUIREMENTS.md), the comparison with the Control Freak in [PARITY.md](PARITY.md).
 
 ## In short
@@ -37,7 +37,7 @@ the open points in [OPEN.md](OPEN.md), the fixed targets in [REQUIREMENTS.md](RE
 | 28 Dec | Sprung sensor through a hole in the glass chosen; coil's live lead moved; second earth path; case rules set | Infrared and coil-as-thermometer were studied and did not replace it. One Day Glass offers 4 mm black Neoceram with a plain hole |
 | 29 Dec | Second revision of all three boards; program for them, reviewed three times; cooking functions, sharing a circuit, lock, HOT GLASS | Two separate models then put the power board's copper at 118 to 125 °C, limit 105. **s59 R2 must never be ordered** |
 | 30 Dec | **s59 R3:** copper bars and an air guide, 91 to 93 °C at full current, 104.2 at worst. Processor speed put right; pan-swap rule; JLCPCB asked | Without the speed fix a sound cooker would have locked at START |
-| 30 Dec | Sensor test moved to Mexico City; knob paused; boil-dry rule finished | First step into real parts |
+| 30 Dec | Sensor test moved to Mexico City; knob paused; boil-dry rule merged | First step into real parts |
 
 **How we work.** The same loop each time: study, build, then a review by somebody who did not make it, fix, and record the decision. It has caught faults that our own checks passed:
 a watchdog chip that could have kept the cooker from ever heating, a wrong cooling formula, copper 20 °C hotter than we had said, and a wiring table with two different plugs on one cable.
@@ -49,12 +49,12 @@ a watchdog chip that could have kept the cooker from ever heating, a wrong cooli
 | Power board s59 R3 | Drawn and reviewed. Orderable once JLCPCB has answered and its preview is checked |
 | Controller R2, panel R2 | Drawn and reviewed. No quote yet |
 | Knob tab | Drawn. Knob itself paused |
-| Program | Written. 154 of 154 tests pass on the computer; never run on the real boards |
+| Program | Written. 156 of 156 tests pass on the computer; never run on the real boards |
 | Coil and jig | Designed. A practice coil can be wound without any board |
 | Box, wiring, cooling | Drawn and checked in 3D. The insides are current; the outside will be redesigned |
 | Order folders | `SEND/`, one per manufacturer |
 | Test methods | Low voltage, trip test, switching edges, first mains. None has been run |
-| Whole check | Passed on a clean copy of `f3158eb02`; later commits changed papers and the sensor rig's judging script only |
+| Whole check | Passed on a clean copy of `f3158eb02`; later commits changed papers, the sensor rig's judging script, and the sprung sensor's program (boil-dry rule, host tests only) |
 
 ## Against the Control Freak
 
@@ -73,10 +73,10 @@ a watchdog chip that could have kept the cooker from ever heating, a wrong cooli
 The print file for the A1 is ready, not printed: `~/.local/share/temper/sensor-1a/sensor-1a-jigs.gcode.3mf`. Shops and prices: `BUY-CDMX.md` beside it, about 1,890 pesos before the aluminium,
 small parts, and the silicone's shipping and tax. Not found: an 18 mm punch; a printed cutting guide replaces it. Nothing bought.
 
-**2. Boil-dry rule for the sprung sensor: finished, NOT merged, waits for the owner's yes.** 156 of 156 tests pass with it.
+**2. Boil-dry rule for the sprung sensor: merged on 30 December with the owner's yes.** 156 of 156 tests pass.
 Over 280 °C at 100 °C boiling point, both pan models together: 29 to 1 of 800 pans that dry evenly, 664 to 180 of 1,600 that dry unevenly.
 Price: long reductions take 1.25 to 1.5 times as long; a stuck pan sensor may be noticed later (1,375 of 4,571 such cooks still heat after 20 minutes, 1,352 before); more stops at the 45-minute limit
-when a pot of water is set over about 103 °C at Mexico City's height. Patch: `~/.local/share/temper/parity/boil-merge/boil-all.patch`.
+when a pot of water is set over about 103 °C at Mexico City's height.
 
 **3. JLCPCB:** asked on 30 December whether its machines solder our copper bars. No answer yet. A no means other bars, then a new layout review and heat check.
 
@@ -102,7 +102,6 @@ Our estimates in US dollars, before tax, shipping and duty (`bench-cooker/summar
 
 | Decision | Recommendation |
 |---|---|
-| Merge the boil-dry rule | yes |
 | Buy the parts for stage 1a | yes, silicone first: its stock is not shown |
 | Who is the electrical reviewer | look now; no heating before their yes |
 | Test gear: rent, or test at a laboratory | rent or laboratory, not buy |

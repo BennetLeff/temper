@@ -25,8 +25,10 @@
 #include "../components/control/bench_cooker.h"
 #if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
 #include "../components/control/thermal_mgmt.h"
+#include "pan_boil_budget.h"
 static pan_heat_watch_t s_watch;    /* a reading that does not follow the heat */
 static pan_bead_check_t s_bead;     /* the bead warms up, but the reading does not: contact is fading */
+static pan_boil_budget_t s_boil;    /* how much water can be left: the reading does not tell */
 static uint32_t s_proof_ticks;       /* since it was */
 static pan_sensor_proof_t s_proof;  /* is it the fast sensor, touching the pan? Anew in every cook */
 #endif
@@ -99,6 +101,11 @@ static void ensure_init(void)
     (void)psup_init(&s_sup, &sp);
     csc_params_t cp;
     csc_default_params(&cp);
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+    /* pan_boil_budget.h holds a pot at BOIL_END_W for an hour. The stage runs steadily from 180 W up (slow_burst.h), 113 W in the pan that
+     * takes least, and "no current" is 50 W. */
+    cp.run_p_min_w = BOIL_END_W - 25.0f;
+#endif
     (void)csc_init(&s_csc, &cp);
     plc_params_t lp;
     plc_default_params(&lp);
@@ -412,6 +419,7 @@ void pan_control_begin(void)
     pan_heat_watch_init(&s_watch);
     pan_sensor_proof_init(&s_proof);
     pan_bead_check_init(&s_bead);
+    pan_boil_budget_start(&s_boil, latest(&smp) ? smp.t_c : NAN);
 #ifdef TEMPER_TEST_SENSOR_PROVEN /* test_bench_cooker.c's one-lump pan cannot prove it: that test is about the loop */
 #ifdef ESP_PLATFORM
 #error "TEMPER_TEST_SENSOR_PROVEN is for the computer's tests only"
@@ -483,6 +491,8 @@ const pan_sensor_proof_t *pan_control_proof(void) { return &s_proof; }
 const pan_heat_watch_t *pan_control_watch(void) { return &s_watch; }
 bool pan_control_rose_after_loss(void) { return s_sup.latched == PSUP_LATCH_RISING && s_sup.since_lost_s < s_sup.p.regood_s; }
 const pan_bead_check_t *pan_control_bead(void) { return &s_bead; }
+bool pan_control_low_heat(void) { return s_boil.low; }
+void pan_control_turned_up(void) { pan_boil_budget_again(&s_boil); }
 #endif
 
 /* The reading does not answer the heat. If the bead saw the pan get hotter than the reading says, contact is the likely reason, and the
@@ -540,13 +550,20 @@ pan_control_status_t pan_control_step(float setpoint_c, uint8_t intensity_level)
 #if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
     const float bead_w = PAN_CONTROL_P_MAX_W * pan_bead_check_step(&s_bead, setpoint_c, have ? smp.t_c : NAN, s_rim_rd.state == RIM_NTC_VALID,
                                                                    s_rim_rd.t_c, s_p_applied_w / PAN_CONTROL_P_MAX_W);
-    const float proof_w = fminf(fminf(proof_cap_w(have ? smp.t_c : NAN), ring_cap_w(have ? smp.t_c : NAN)), bead_w);
+    float proof_w = fminf(fminf(proof_cap_w(have ? smp.t_c : NAN), ring_cap_w(have ? smp.t_c : NAN)), bead_w);
     p_lim = fminf(p_lim, fmaxf(proof_w, 0.01f * PAN_CONTROL_P_MAX_W)); /* 1 %, as above */
 #endif
     /* The stage over the period that just ended, under s_p_applied_w. */
     pan_stage_power_t stage = {0};
     const bool stage_ok = read_stage_power(&stage);
     if (stage.paused) s_p_applied_w = 0.0f; /* nothing is on by our own doing: no current is then no dead current sense */
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+    const float boil_w = pan_boil_budget_step(&s_boil, 0.001f * PAN_CONTROL_PERIOD_MS, setpoint_c, have ? smp.t_c : NAN,
+                                              stage_ok ? stage.p_inv_w : s_p_applied_w, PAN_CONTROL_P_MAX_W);
+    if (s_boil.dry) s_loop.other_pan = true; /* the gain it has learned was the water's: this may be a light pan */
+    proof_w = fminf(proof_w, boil_w);
+    p_lim = fminf(p_lim, boil_w);
+#endif
 #if COOK_DRY_GUARD
     /* Two measurements: the most of them for the hottest pan, the least for the coolest. Without one: what was asked for. */
     const float drew_w = stage_ok ? stage.p_inv_w : s_p_applied_w;

@@ -968,6 +968,7 @@ set(C1_CHECK_SOURCES
 set(SPRUNG_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/pan_heat_watch.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/pan_bead_check.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/pan_boil_budget.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/pan_sensor_proof.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/preheat_progress.c
 )
@@ -987,7 +988,9 @@ add_executable(test_pan_bead_check_only ${UNITY_SOURCES}
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/pan_bead_check.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/contact_check.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/pan_heat_watch.c test_pan_bead_check.c)
-foreach(t pan_temp_estimator contact_check pan_temp_loop c1_units pan_bead_check)
+add_executable(test_pan_boil_budget_only ${UNITY_SOURCES}
+    ${CMAKE_CURRENT_SOURCE_DIR}/../components/control/pan_boil_budget.c test_pan_boil_budget.c)
+foreach(t pan_temp_estimator contact_check pan_temp_loop c1_units pan_bead_check pan_boil_budget)
     target_include_directories(test_${t}_only PRIVATE ${INCLUDE_DIRS}
         ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/include)
     target_compile_options(test_${t}_only PRIVATE -ffp-contract=off)
@@ -1212,7 +1215,7 @@ target_include_directories(test_sprung_cooker_only PRIVATE ${INCLUDE_DIRS}
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/include)
 target_link_libraries(test_sprung_cooker_only m)
 add_dependencies(test_sprung_cooker_only gen_config gen_fault_list gen_transition_table)
-foreach(g sensor frozen lost fading hold cooking swap unplug)
+foreach(g sensor frozen lost fading hold cooking swap boildry unplug)
     add_test(NAME sprung_${g}_tests COMMAND test_sprung_cooker_only ${g})
 endforeach()
 

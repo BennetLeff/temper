@@ -227,6 +227,9 @@ const pan_bead_check_t *pan_control_bead(void);
 /** The supervisor latched on a rise (stage 2b) less than regood_s after lost contact: a pan put back, or a stage that is on. Both look alike when the
  *  current reads 0, so this may choose words, never whether to stop. */
 bool pan_control_rose_after_loss(void);
+/** The count of boiled-away water (pan_boil_budget.h) keeps the pan short of heat; and somebody turned the setting up. */
+bool pan_control_low_heat(void);
+void pan_control_turned_up(void);
 #endif
 
 #ifdef __cplusplus

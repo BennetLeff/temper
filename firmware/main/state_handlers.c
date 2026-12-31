@@ -606,6 +606,9 @@ static bool cook_controls(void) {
     }
     if (c->keep_warm) c->warm_c = s.target_c; /* cooking again takes STOP and START */
     else c->target_temperature = s.target_c;
+#if CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+    if (s.target_c > was.target_c && !c->keep_warm) pan_control_turned_up();
+#endif
     if (s.timer_min != was.timer_min) state_machine_set_timer(s.timer_min > 0u, s.timer_min * 60000u); /* starts over */
     c->timer_end = s.end;
     c->intensity_level = s.speed;
@@ -613,16 +616,21 @@ static bool cook_controls(void) {
     return true;
 }
 
+#if COOK_DRY_GUARD || CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
+/* The dry-pan guard cut the power and only a START ends that (pan_dry_guard.h), or the count of boiled-away water limits it (pan_boil_budget.h):
+ * say so, once with a beep and then every minute. It asks for a look, not for a press: the water may really be gone. */
 #if COOK_DRY_GUARD
-/* The dry-pan guard cut the power and only a START ends that (pan_dry_guard.h): say so, once with a beep and then every minute. It asks
- * for a look, not for a press: the water may really be gone. */
+static bool low_heat(void) { return pan_dry_guard_low(pan_control_dry_guard(), cook_settings().target_c); }
+#else
+static bool low_heat(void) { return pan_control_low_heat(); }
+#endif
 #define LOW_HEAT_EVERY_MS 60000u
 static bool s_low_heat;
 static uint32_t s_low_heat_ms;
 static void say_low_heat(void) {
     if (s_notice && !s_low_heat && (uint32_t)(get_time_ms() - s_notice_ms) < NOTICE_MS) return; /* another message first */
     const system_state_t st = sm_get_context()->current_state;
-    const bool now = (st == STATE_PREHEAT || st == STATE_HEATING) && pan_dry_guard_low(pan_control_dry_guard(), cook_settings().target_c);
+    const bool now = (st == STATE_PREHEAT || st == STATE_HEATING) && low_heat();
     if (now && (!s_low_heat || (uint32_t)(get_time_ms() - s_low_heat_ms) >= LOW_HEAT_EVERY_MS)) {
         if (!s_low_heat) buzzer_beep(BEEP_PAN_REMOVED_MS);
         s_low_heat_ms = get_time_ms();
@@ -806,7 +814,7 @@ static bool step_ends(void) {
 static void cook_screen(const char *base) {
     sm_context_t *c = sm_get_context();
     char t[sizeof s_screen];
-#if COOK_DRY_GUARD
+#if COOK_DRY_GUARD || CONFIG_TEMPER_BENCH_SPRUNG_MAX_C
     say_low_heat();
 #endif
     ask_probe();
