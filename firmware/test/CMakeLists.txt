@@ -1215,7 +1215,7 @@ target_include_directories(test_sprung_cooker_only PRIVATE ${INCLUDE_DIRS}
     ${CMAKE_CURRENT_SOURCE_DIR}/../components/sensors/include)
 target_link_libraries(test_sprung_cooker_only m)
 add_dependencies(test_sprung_cooker_only gen_config gen_fault_list gen_transition_table)
-foreach(g sensor frozen lost fading hold cooking swap boildry unplug)
+foreach(g sensor frozen lost fading hold cooking swap boildry unknown unplug)
     add_test(NAME sprung_${g}_tests COMMAND test_sprung_cooker_only ${g})
 endforeach()
 

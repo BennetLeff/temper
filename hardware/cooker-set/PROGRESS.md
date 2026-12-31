@@ -77,6 +77,8 @@ small parts, and the silicone's shipping and tax. Not found: an 18 mm punch; a p
 Over 280 °C at 100 °C boiling point, both pan models together: 29 to 1 of 800 pans that dry evenly, 664 to 180 of 1,600 that dry unevenly.
 Price: long reductions take 1.25 to 1.5 times as long; a stuck pan sensor may be noticed later (1,375 of 4,571 such cooks still heat after 20 minutes, 1,352 before); more stops at the 45-minute limit
 when a pot of water is set over about 103 °C at Mexico City's height.
+An independent review then found that a warm start, STOP and START or a turn of the knob got round it (up to 425 °C). Fixed on its own branch, in the model only: 279 to 9 of 4,013 such cooks over 280 °C.
+Price: a big pot started warm only simmers, and the panel says so. The sprung sensor stays locked.
 
 **3. JLCPCB:** asked on 30 December whether its machines solder our copper bars. No answer yet. A no means other bars, then a new layout review and heat check.
 
