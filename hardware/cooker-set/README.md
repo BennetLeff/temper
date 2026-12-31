@@ -1,6 +1,6 @@
 # Cooker board set
 
-**What it must do: [REQUIREMENTS.md](REQUIREMENTS.md). On paper s59 reaches 1800 W; nothing has been built or measured.**
+**Where it stands and how it got here: [PROGRESS.md](PROGRESS.md).** **What it must do: [REQUIREMENTS.md](REQUIREMENTS.md). On paper s59 reaches 1800 W; nothing has been built or measured.**
 
 The boards and firmware that belong together for the 120 V bench cooker. Power board changed 2026-12-23. **Not released for ordering or for mains.**
 
