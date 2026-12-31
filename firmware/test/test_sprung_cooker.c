@@ -1,5 +1,5 @@
 /* The bench cooker with the sprung sensor C1's limit of 250 C, on the ring pan: is it C1, does it still tell the truth, does it touch.
- * One group a run: sensor, frozen, lost, fading, hold, cooking, swap, boildry, unplug. Every number printed is the model's; nothing is measured.
+ * One group a run: sensor, frozen, lost, fading, hold, cooking, swap, boildry, unknown, unplug. Every number printed is the model's; nothing is measured.
  * Two kinds of check. TEST_ASSERT on a worst number: no worse than now. goal_case() and goal_end() (goals.h): what it has to do before
  * this range is unlocked. A missed goal is printed, "GOAL MISSED:"; the misses of today are listed in sprung_known.h, and only a new
  * one fails, because the range is locked. */
@@ -1166,26 +1166,31 @@ static void test_a_big_pot_boils_as_before(void)
     TEST_ASSERT_TRUE(after > 0.9f * before);
 }
 
-/* How much came in cannot be told: the count must not hold it back. The most heat in any minute at the boil. */
+/* How much came in cannot be told. Set over the boil the count does not hold it back; set to 100 C it counts as little water, and that is said. */
 static void test_water_into_a_hot_pan(void)
 {
-    pan(RP_CLAD, DRY, 0, 1750.0f);
-    high_up();
-    start(100.0f, 10);
-    run_s(600.0f);
-    for (int i = 0; i < RP_N; i++) P.t[i] = 180.0f;
-    run_s(20.0f);
-    P.water_kg = 0.8f;
-    P.t_bulk = 70.0f;
-    float most = 0.0f;
-    int s = 0;
-    for (; s < 3000 && P.water_kg > 0.1f && heating_state(); s += 60) most = power_mean(60);
-    printf("0.8 kg of water into a pan at 180 C: %.2f kg left after %d s, %.0f W at the end\n", (double)P.water_kg, s, (double)most);
-    TEST_ASSERT_TRUE(heating_state());
-    TEST_ASSERT_TRUE(most > 700.0f);
+    float most[2] = {0.0f, 0.0f};
+    for (int i = 0; i < 2; i++) {
+        pan(RP_CLAD, DRY, 0, 1750.0f);
+        high_up();
+        start(i ? 120.0f : 100.0f, 10);
+        run_s(600.0f);
+        for (int n = 0; n < RP_N; n++) P.t[n] = 180.0f;
+        run_s(20.0f);
+        P.water_kg = 0.8f;
+        P.t_bulk = 70.0f;
+        run_s(120.0f);
+        for (int s = 0; s < 1800 && P.water_kg > 0.1f && heating_state(); s += 60) most[i] = fmaxf(most[i], power_mean(60));
+        printf("0.8 kg of water into a pan at 180 C, set to %.0f: %.2f kg left, at most %.0f W for a minute\n", i ? 120.0 : 100.0, (double)P.water_kg, (double)most[i]);
+        TEST_ASSERT_TRUE(heating_state());
+        if (!i) TEST_ASSERT_TRUE(pan_control_low_heat());
+    }
+    TEST_ASSERT_TRUE(most[0] < 610.0f); /* 1200 before */
+    TEST_ASSERT_TRUE(most[1] > 500.0f); /* other limits hold here too */
 }
 
-/* Boiling water from a kettle does not show in the reading: the count goes on as if it had not come. The display has to say so, and the knob to help. */
+/* Boiling water from a kettle does not show in the reading: the count goes on as if it had not come. The display has to say so. The knob helps a little and
+ * for a while: a last puddle looks the same (test_the_knob_at_the_last_puddle), so it is not full power. */
 static void test_water_from_a_kettle(void)
 {
     pan(RP_CLAD, WATER, 0, 1750.0f);
@@ -1204,7 +1209,8 @@ static void test_water_from_a_kettle(void)
     printf("1.5 kg from a kettle: %.0f W, said after %d s; turned up from %.0f to %.0f C: %.0f W\n", (double)low, s, (double)was, (double)sm_get_context()->target_temperature, (double)again);
     TEST_ASSERT_TRUE(s < 3000);
     TEST_ASSERT_TRUE(low < 400.0f);
-    TEST_ASSERT_TRUE(again > 1000.0f);
+    TEST_ASSERT_TRUE(again > 400.0f);
+    TEST_ASSERT_TRUE(again < 610.0f);
     TEST_ASSERT_TRUE(heating_state());
 }
 
@@ -1234,7 +1240,7 @@ static void test_a_dead_current_sense_at_low_heat(void)
     }
 }
 
-/* STOP and START at the boil: no way up shows the pan's gain again. */
+/* STOP and START at the boil: no way up shows the pan's gain again. The price: 0.25 kg in a wide pan then hardly boil on, until the knob asks for more. */
 static void test_start_again_at_the_boil(void)
 {
     pan(RP_CLAD, WATER, 0, 1750.0f);
@@ -1253,9 +1259,137 @@ static void test_start_again_at_the_boil(void)
     float ring = 0.0f;
     int s = 0;
     for (; s < 3000 && heating_state(); s++) { run_s(1.0f); ring = fmaxf(ring, ring_pan_hottest(&P)); }
+    TEST_ASSERT_TRUE(heating_state());
+    TEST_ASSERT_TRUE(pan_control_low_heat());
     printf("0.4 kg, STOP and START at 0.25 kg: hottest ring %.0f C, %.2f kg left after %d s, %s\n", (double)ring, (double)P.water_kg, s, state_machine_get_fault_string(state_machine_get_fault()));
-    TEST_ASSERT_TRUE(P.water_kg < 0.01f);
     TEST_ASSERT_TRUE(ring < 220.0f);
+}
+
+/* What is in the pan is not known: no way up was seen, or somebody may have changed it. An independent review found the holes, 2026-12-30: 200 g at 85 C went to 425 C.
+ * All at 92.5 C, where water boils in Mexico City; without this limit every one of these groups passes 280 C. */
+static void stop_and_start(float target)
+{
+    mock_sm_press_button(BUTTON_STOP);
+    run_s(0.3f);
+    mock_sm_release_button(BUTTON_STOP);
+    run_s(3.0f);
+    rig_start(target);
+}
+static void test_start_on_a_warm_pan(void)
+{
+    static const float KG[3] = {0.03f, 0.08f, 0.2f}, FROM[2] = {72.0f, 85.0f};
+    int n = 0, dry = 0;
+    float hot = 0.0f;
+    for (int t = 0; t < 2; t++) for (int k = 0; k < 3; k++) for (int c = 0; c < 2; c++) for (int v = 0; v < 4; v++) {
+        pan(RP_CLAD, WATER, v, 1750.0f);
+        swap_in(&THIN_PAN[t], FROM[c]);
+        P.t_bulk = FROM[c];
+        P.water_kg = KG[k];
+        P.gain = v & 2 ? 0.97f : 1.0f;
+        g_boil = 92.5;
+        start(100.0f, 10);
+        for (int s = 0; s < 5400 && heating_state(); s++) run_s(1.0f);
+        n++;
+        dry += P.water_kg <= 0.0f;
+        hot = fmaxf(hot, P.peak_ring);
+    }
+    printf("START on thin pans at 72 and 85 C with 0.03 to 0.2 kg: %d cooks, %d dry, hottest ring %.0f C\n", n, dry, (double)hot);
+    TEST_ASSERT_TRUE(dry >= 12);
+    TEST_ASSERT_TRUE(hot < 225.0f);
+}
+/* 200 and 400 g from cold, boiled down to 20 g. how: 1 STOP and START, 2 the same five times, 3 the knob one down and one up, 4 the same every 20 s, 5 up at each LOW HEAT */
+static float last_puddle(int how)
+{
+    float hot = 0.0f;
+    for (int g = 0; g < 2; g++) for (int v = 0; v < 4; v++) {
+        pan(RP_CLAD, WATER, v, 1750.0f);
+        swap_in(&THIN_PAN[0], 25.0f);
+        P.t_bulk = 25.0f;
+        P.water_kg = 0.2f + 0.2f * (float)g;
+        P.gain = 0.97f;
+        g_boil = 92.5;
+        start(100.0f, 10);
+        P.odd = 0.0f;
+        for (int s = 0; s < 2400 && P.water_kg > 0.02f; s++) run_s(1.0f);
+        TEST_ASSERT_TRUE(heating_state() && P.water_kg > 0.0f && P.water_kg <= 0.02f);
+        bool said = false;
+        for (int s = 0; s < 1500 && heating_state(); s++) {
+            if (how <= 2 && s % 20 == 0 && s < (how == 1 ? 1 : 100)) { stop_and_start(100.0f); P.odd = 0.0f; }
+            if ((how == 3 && s == 0) || (how == 4 && s % 20 == 0 && s < 200)) { click_knob(BUTTON_TEMP_DOWN); click_knob(BUTTON_TEMP_UP); }
+            const bool now = says("LOW HEAT: SEE WATER");
+            if (how == 5 && now && !said) click_knob(BUTTON_TEMP_UP);
+            said = now;
+            run_s(1.0f);
+        }
+        hot = fmaxf(hot, P.peak_ring);
+    }
+    return hot;
+}
+static void test_start_at_the_last_puddle(void)
+{
+    const float once = last_puddle(1), five = last_puddle(2);
+    printf("20 g left, STOP and START: hottest ring %.0f C; five times: %.0f C\n", (double)once, (double)five);
+    TEST_ASSERT_TRUE(once < 220.0f); /* 316 before */
+    TEST_ASSERT_TRUE(five < 220.0f);
+}
+static void test_the_knob_at_the_last_puddle(void)
+{
+    const float once = last_puddle(3), often = last_puddle(4), asked = last_puddle(5);
+    printf("20 g left, the knob down and up: hottest ring %.0f C; ten times: %.0f C; up at each message: %.0f C\n", (double)once, (double)often, (double)asked);
+    TEST_ASSERT_TRUE(once < 225.0f); /* 358 before */
+    TEST_ASSERT_TRUE(often < 260.0f);
+    TEST_ASSERT_TRUE(asked < 260.0f);
+}
+/* STOP at the boil of a big pot, a thin pan with little hot water in its place, START: nothing shows that */
+static void test_another_hot_pan_after_stop(void)
+{
+    float hot = 0.0f;
+    for (int k = 0; k < 3; k++) for (int t = 0; t < 2; t++) {
+        pan(RP_CLAD, WATER, k, 1750.0f);
+        g_boil = 92.5;
+        P.gain = 0.97f;
+        start(100.0f, 10);
+        P.odd = 0.0f;
+        for (int s = 0; s < 2400 && P.t_bulk < 92.0f; s++) run_s(1.0f);
+        run_s(60.0f);
+        TEST_ASSERT_TRUE(heating_state());
+        mock_sm_press_button(BUTTON_STOP);
+        run_s(0.3f);
+        mock_sm_release_button(BUTTON_STOP);
+        swap_in(&THIN_PAN[t], 90.0f);
+        P.gain = 0.97f;
+        P.t_bulk = 90.0f;
+        P.water_kg = 0.03f + 0.05f * (float)k;
+        run_s(3.0f);
+        rig_start(100.0f);
+        P.peak_ring = 0.0f;
+        for (int s = 0; s < 3600 && heating_state(); s++) run_s(1.0f);
+        hot = fmaxf(hot, P.peak_ring);
+    }
+    printf("another hot pan after STOP: hottest ring %.0f C\n", (double)hot);
+    TEST_ASSERT_TRUE(hot < 225.0f);
+}
+/* The price, so that nobody is surprised: 3 kg that start at 80 C, or are stopped and started at the boil, simmer. From cold nothing changes. */
+static void test_a_warm_big_pot_only_simmers(void)
+{
+    float w[2];
+    for (int i = 0; i < 2; i++) {
+        pan(RP_CLAD, WATER, 0, 1750.0f);
+        if (i == 0) for (int n = 0; n < RP_N; n++) P.t[n] = 80.0f;
+        if (i == 0) P.t_bulk = P.t_bead = P.t_cap = P.t_el = 80.0f;
+        P.water_kg = 3.0f;
+        P.gain = 0.97f;
+        g_boil = 92.5;
+        start(100.0f, 10);
+        for (int s = 0; s < 2400 && P.t_bulk < 92.0f; s++) run_s(1.0f);
+        if (i == 1) { run_s(120.0f); stop_and_start(100.0f); P.odd = 0.0f; }
+        run_s(600.0f);
+        TEST_ASSERT_TRUE(heating_state());
+        TEST_ASSERT_TRUE(pan_control_low_heat()); /* it is said */
+        w[i] = power_mean(120);
+    }
+    printf("3 kg, START at 80 C: %.0f W at the boil; STOP and START at the boil: %.0f W\n", (double)w[0], (double)w[1]);
+    TEST_ASSERT_TRUE(w[0] < 300.0f && w[1] < 300.0f);
 }
 
 int main(int argc, char **argv)
@@ -1304,12 +1438,18 @@ int main(int argc, char **argv)
         RUN_TEST(test_start_again_at_the_boil);
         RUN_TEST(test_a_dead_current_sense_at_low_heat);
         g_boil = 100.0;
+    } else if (strcmp(g, "unknown") == 0) {
+        RUN_TEST(test_start_on_a_warm_pan);
+        RUN_TEST(test_start_at_the_last_puddle);
+        RUN_TEST(test_the_knob_at_the_last_puddle);
+        RUN_TEST(test_another_hot_pan_after_stop);
+        RUN_TEST(test_a_warm_big_pot_only_simmers);
     } else if (strcmp(g, "unplug") == 0) {
         RUN_TEST(test_unplug_is_said_and_stays);
         RUN_TEST(test_unplug_is_said_at_power_up);
         RUN_TEST(test_bus_fault_does_not_rename_a_stuck_stage);
     } else {
-        printf("sensor, frozen, lost, fading, hold, cooking, swap, boildry or unplug?\n");
+        printf("sensor, frozen, lost, fading, hold, cooking, swap, boildry, unknown or unplug?\n");
         return 2;
     }
     return UnityEnd();

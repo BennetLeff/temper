@@ -10,10 +10,17 @@
  *
  * A reading that falls does not end the count: a last puddle in the middle can cool while the ring glows round it. Something cold in the pan
  * (a fast fall) pays back only what that much water needs to boil away, and the next 20 K up give the pan's new gain. The count ends when the
- * reading leaves the boil upwards, when the heat was off, and at START (a pan still at the boil keeps its gain: pan_boil_budget_start).
- * Boiling water from a kettle does not show in the reading: the display says when the limit keeps the pan short of heat (low), and turning
- * the setting up then allows as much again. Liquid into a hot, dry pan is not counted: how much it is cannot be told, and held back too
- * early it takes many minutes longer.
+ * reading leaves the boil upwards and when the heat was off.
+ *
+ * Not known how much is in the pan: a START on a warm pan shows no way up of 20 K; a light load may be the pan alone; after any START, or once
+ * the setting was turned up, it may be another pan or a nearly empty one. Then there may be BOIL_FEW_J_K of water, and the limit holds from the
+ * first moment of the boil: BOIL_CAP_W, falling to BOIL_END_W. A START at the boil gives back nothing. Turning up gives this small share again,
+ * not full power, and only once the display has said that the limit keeps the pan short of heat (low): boiling water from a kettle does not show
+ * in the reading, and nor does a last puddle.
+ * Full power comes back with a way up of 20 K, or in part with something cold.
+ *
+ * Liquid into a hot, dry pan that is set over the boil is not counted: how much it is cannot be told, and held back too early it takes many
+ * minutes longer. That is still open.
  */
 #ifndef PAN_BOIL_BUDGET_H
 #define PAN_BOIL_BUDGET_H
@@ -26,6 +33,8 @@
 #define BOIL_NEW_C   60.0f   /* under this, at a setting for boiling, it counts as cold again */
 #define BOIL_K       539.0f
 #define BOIL_PAN_J_K 200.0f  /* the lightest pan with its wall; the rest can be water */
+#define BOIL_LIGHT_J_K 1100.0f /* a load up to this may be a pan with hardly any water: not known */
+#define BOIL_FEW_J_K 420.0f  /* not known how much is in the pan: 0.1 kg of water */
 #define BOIL_PART    0.65f
 #define BOIL_CAP_W   600.0f
 #define BOIL_END_W   230.0f  /* over 200 W: with less, pan_heat_watch.h never tests a reading that has stopped */
@@ -40,7 +49,9 @@
 #define BOIL_OFF_S   300.0f
 #define BOIL_RISE_K  20.0f   /* the pan's gain is taken over rises of this much; of one climb the highest: near the boil steam already takes heat */
 #define BOIL_RISE_W  300.0f  /* with less, the pan mostly coasted: that shows too high a gain */
-#define BOIL_RISE_S  600.0f  /* a slower one was mostly loss */
+#define BOIL_RISE_S  600.0f  /* a slower one was partly loss: */
+#define BOIL_LOSS_W  300.0f  /* the most an open pan under the boil gives off; so a slow way up never shows more water than there is */
+#define BOIL_SLOW_K  5.0f    /* and it counts from this much */
 
 typedef struct {
     float from_c, rise_j, rise_s; /* the rise that is running */
@@ -52,14 +63,18 @@ typedef struct {
     float cap_w, short_s;         /* the limit of the last step, 0: none; for so long the pan has taken all of it */
     bool low;                     /* to be said: see BOIL_LOW */
     bool boils;
-    bool hot;                     /* liquid into a hot pan: not counted */
+    bool spent;                   /* before the count started over, much had boiled away */
+    bool dried;                   /* it left the boil dry, and nothing cold came in since */
+    bool hot;                     /* it was a hot, dry pan */
+    bool over;                    /* set over the boil */
+    bool fry;                     /* both: liquid into it is not counted */
     bool dry;                     /* this step the reading left the boil after enough heat to have boiled something away */
 } pan_boil_budget_t;
 
 void pan_boil_budget_init(pan_boil_budget_t *b);
-/** At START. pan_c: as read then. A pan still at the boil shows no way up again: it keeps the gain of the cook before, and starts a new count. */
+/** At START. pan_c: as read then. What is in the pan is not known; a pan still at the boil has no more left than before. */
 void pan_boil_budget_start(pan_boil_budget_t *b, float pan_c);
-/** Somebody turned the setting up: while the count limits the power, it starts over with the gain it has. */
+/** Somebody turned the setting up. Only after low: there may be a little water again (BOIL_FEW_J_K). */
 void pan_boil_budget_again(pan_boil_budget_t *b);
 /** Every period. setpoint_c: as set; pan_c: as read, NAN without a reading; power_w: what went in over the last dt_s. Returns the most power now, W. */
 float pan_boil_budget_step(pan_boil_budget_t *b, float dt_s, float setpoint_c, float pan_c, float power_w, float most_w);
