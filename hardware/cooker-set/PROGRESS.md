@@ -46,7 +46,7 @@ a watchdog chip that could have kept the cooker from ever heating, a wrong cooli
 
 | Part | State |
 |---|---|
-| Power board s59 R3 | Drawn and reviewed. Orderable once JLCPCB has answered and its preview is checked |
+| Power board s59 R3 | Drawn and reviewed. Orderable once JLCPCB's engineers have accepted the copper bars and its preview is checked |
 | Controller R2, panel R2 | Drawn and reviewed. No quote yet |
 | Knob tab | Drawn. Knob itself paused |
 | Program | Written. 156 of 156 tests pass on the computer; never run on the real boards |
@@ -78,7 +78,7 @@ Over 280 °C at 100 °C boiling point, both pan models together: 29 to 1 of 800 
 Price: long reductions take 1.25 to 1.5 times as long; a stuck pan sensor may be noticed later (1,375 of 4,571 such cooks still heat after 20 minutes, 1,352 before); more stops at the 45-minute limit
 when a pot of water is set over about 103 °C at Mexico City's height.
 
-**3. JLCPCB:** asked on 30 December whether its machines solder our copper bars. No answer yet. A no means other bars, then a new layout review and heat check.
+**3. JLCPCB:** asked on 30 December whether its machines solder our copper bars. Answered on 31 December: not guaranteed for 16 of the 31, and its engineers decide only from the uploaded files, before payment. A no means other bars, then a new layout review and heat check.
 
 **4. Knob:** paused. The dome samples are in Austin. The 10 x 5 mm magnet, magnetised across its width, is still missing.
 
@@ -106,7 +106,7 @@ Our estimates in US dollars, before tax, shipping and duty (`bench-cooker/summar
 | Who is the electrical reviewer | look now; no heating before their yes |
 | Test gear: rent, or test at a laboratory | rent or laboratory, not buy |
 | Three L1 chokes, about $51, before they sell out | yes |
-| Upload the boards for JLCPCB's preview and quotes | yes, once it has answered about the bars |
+| Upload the boards for JLCPCB's preview and quotes | yes, now: it decides about the bars only from the files |
 | Burnt-sugar test on the sensor rig | yes |
 | START while the glass still cools, at 60 instead of 50 °C | not needed; saves 2 minutes at most |
 
@@ -114,7 +114,7 @@ Our estimates in US dollars, before tax, shipping and duty (`bench-cooker/summar
 
 1. Now: print the jigs, measure the hollow under the pans, buy the parts of 1a, find the reviewer.
 2. If 1a passes: hot test 1b, then a whole sensor in real glass.
-3. Meanwhile: JLCPCB's answer, preview and quotes; one total price; then the order for the boards.
+3. Meanwhile: JLCPCB's review of the bars, preview and quotes; one total price; then the order for the boards.
 4. Wind the practice coil. It needs no board.
 5. Boards here: low-voltage tests, trip test, switching edges, then the reviewer's yes, then mains in steps.
 6. First supervised heat with the flat sensor, up to 100 °C. Measure what the models only guess.
