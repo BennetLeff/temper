@@ -49,7 +49,7 @@ a watchdog chip that could have kept the cooker from ever heating, a wrong cooli
 | Power board s59 R3 | Drawn and reviewed. Orderable once JLCPCB's engineers have accepted the copper bars and its preview is checked |
 | Controller R2, panel R2 | Drawn and reviewed. No quote yet |
 | Knob tab | Drawn. Knob itself paused |
-| Program | Written. 156 of 156 tests pass on the computer; never run on the real boards |
+| Program | Written. 157 of 157 tests pass on the computer; never run on the real boards |
 | Coil and jig | Designed. A practice coil can be wound without any board |
 | Box, wiring, cooling | Drawn and checked in 3D. The insides are current; the outside will be redesigned |
 | Order folders | `SEND/`, one per manufacturer |
@@ -77,7 +77,7 @@ small parts, and the silicone's shipping and tax. Not found: an 18 mm punch; a p
 Over 280 °C at 100 °C boiling point, both pan models together: 29 to 1 of 800 pans that dry evenly, 664 to 180 of 1,600 that dry unevenly.
 Price: long reductions take 1.25 to 1.5 times as long; a stuck pan sensor may be noticed later (1,375 of 4,571 such cooks still heat after 20 minutes, 1,352 before); more stops at the 45-minute limit
 when a pot of water is set over about 103 °C at Mexico City's height.
-An independent review then found that a warm start, STOP and START or a turn of the knob got round it (up to 425 °C). Fixed on its own branch, in the model only: 279 to 9 of 4,013 such cooks over 280 °C.
+An independent review then found that a warm start, STOP and START or a turn of the knob got round it (up to 425 °C). Fixed and merged on 31 December, in the model only: 279 to 9 of 4,013 such cooks over 280 °C.
 Price: a big pot started warm only simmers, and the panel says so. The sprung sensor stays locked.
 
 **3. JLCPCB:** asked on 30 December whether its machines solder our copper bars. Answered on 31 December: not guaranteed for 16 of the 31, and its engineers decide only from the uploaded files, before payment. A no means other bars, then a new layout review and heat check.
