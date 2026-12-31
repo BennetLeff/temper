@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The sensor in the box: does it touch anything, can it be put in, how far is it from the coil's live parts. ~/.local/share/temper/cadenv/bin/python check.py [--check] [--break N]
-Writes fit.txt (--check compares it). --break N, 1 to 16 or several as 1,7,8, puts faults in and must fail: 1 sits 2 mm low, 2 key left out, 3 stem 1 mm too long, 4 ring glued with the cap 0.9 up, 5 a hard collar near the hole's wall, 6 its lugs turned to the notches, 7 the head's drains blocked, 8 a bare joint against the metal cap, 9 the thin wires cut at 35, 10 a sense wire on the wrong end of the second chip, 11 head glued 14 degrees round, 12 its tongue left off, 13 crimps side by side as in the last issue, 14 rim bead set 0.1 short of the glass, 15 aerogel left out, 16 a tube too thick to go flat inside its drawn width."""
+Writes fit.txt (--check compares it). --break N, 1 to 18 or several as 1,7,8, puts faults in and must fail: 1 sits 2 mm low, 2 key left out, 3 stem 1 mm too long, 4 ring glued with the cap 0.9 up, 5 a hard collar near the hole's wall, 6 its lugs turned to the notches, 7 the head's drains blocked, 8 a bare joint against the metal cap, 9 the thin wires cut at 35, 10 a sense wire on the wrong end of the second chip, 11 head glued 14 degrees round, 12 its tongue left off, 13 crimps side by side as in the last issue, 14 rim bead set 0.1 short of the glass, 15 aerogel left out, 16 a tube too thick to go flat inside its drawn width, 17 the cap form's collar that ends over the disc, 18 a push guide that meets the ring."""
 import csv, io, math, os, re, sys
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, "../enclosure")]
@@ -166,6 +166,22 @@ flip = bd.Pos(0, 0, -flip.bounding_box().min.Z) * flip
 check(vol(flip, J["lap_jig"]) < .02 and vol(flip, J["lap_presser"]) < .02, "lap jig takes the cap face down, its presser clears it")
 ring_low = 4. - S.T - S.ROLL - .03 - S.RT
 v = sum(vol(bd.Pos(0, 0, 8.4 - ring_low) * q[n], J["fillet_stand"]) for n in ("cap_Ti2", "mica_bar", "chip_Pt100", "leads_Pt100", "joints_Pt100", "leads_Pt1000", "joints_Pt1000")); check(v < .02, "fillet stand: face up, cap, chips and wires hang free, only the ring rests on it")
+# the cap form as put together: disc on the pin, collar in the form's cone round it
+form, collar, disc = J["cap_form"], J["cap_collar"] if 17 not in FAULT else ring(8, 4.55, 12, 16), cyl(4.5, S.PINTOP, S.PINTOP + S.T)
+low = min(z for z in (e.Z for e in collar.vertices()) if any(abs(math.hypot(e.X, e.Y) - 4.55) < .01 and abs(e.Z - z) < .001 for e in collar.vertices()))
+slip = next(i / 100 for i in range(1, 400) if vol(bd.Pos(i / 100, 0, 0) * disc, collar) > .0005 or i == 399)
+check(low <= S.PINTOP - .15 and slip <= .07 and vol(disc, collar) < .001, f"cap form: collar's bore ends {S.PINTOP - low:.2f} below the disc on its pin (need 0.15), which can slip {slip:.2f} (0.07 at most)")
+check(vol(collar, form) < .01 and vol(bd.Pos(0, 0, -.05) * collar, form) > .1 and vol(bd.Pos(.05, 0, 0) * collar, form) > .1 and vol(bd.Pos(0, 0, -.1) * collar, cyl(4.933, 9, 9.93) & form) < .02, "cap form: the collar sits in the cone and nowhere else, without play sideways")
+gauge, pin = J["pin_gauge"], cyl(4, -10, S.PINTOP)
+check(vol(gauge, form) < .01 and vol(gauge, pin) < .01 and vol(bd.Pos(0, 0, .05) * pin, gauge) > .5, f"pin gauge: on the form's top, its boss stops the pin at {S.PINTOP:g}, {S.PINTOP - 9.66:.2f} over the cone at the cap's edge")
+done = bd.Pos(0, 0, S.PINTOP + S.T) * rest["cap_Ti2"]; done = bd.Pos(0, 0, S.PINTOP + S.T - done.bounding_box().max.Z) * done
+press = bd.Pos(0, 0, S.PINTOP + S.T) * J["cap_presser"]
+check(vol(done, form) < .02 and vol(done, pin) < .02 and vol(press, collar) < .01 and vol(press, bd.Pos(0, 0, 10) * collar) < .01, "cap form: the rolled rim lies on the cone; the presser goes through the collar, which lifts 10 clear of the rim")
+# the push guide under the rig's 4.76 plate
+guide = J["push_guide"] + (ring(8.9, 5, 0, 3.2) if 18 in FAULT else bd.Solid.make_box(1, 1, 1).move(bd.Location((0, 0, -200))))
+plate = bd.Pos(0, 0, 2.38) * bd.Box(80, 80, 4.76) - cyl(9, -1, 6); dowel = cyl(4, -30, 3.9)
+bad = [n for n in ("cap_Ti2", "ring_RTV106", "bead_at_glass") for p in (0, 1.0, 1.3) if n in (q := S.parts(p, 4.76)) and vol(guide, q[n]) > .01]
+check(not bad and vol(guide, plate) < .01 and vol(guide, dowel) < .01 and vol(bd.Pos(.15, 0, 0) * guide, plate) > .05 and vol(bd.Pos(.15, 0, 0) * dowel, guide) > .05, "push guide: held by the plate's hole, holds the dowel on its axis, clear of cap and ring pressed 1.3 down" + "".join("; meets " + n for n in bad))
 say("volumes mm3: " + ", ".join(f"{k} {rest[k].volume:.1f}" for k in ("stem_PEEK", "head_PEEK", "shell_PA12", "key_PA12", "lid_PA12")))
 say("RESULT: " + ("PASS" if not fails else f"{fails} FAIL"))
 f = os.path.join(HERE, "fit.txt")

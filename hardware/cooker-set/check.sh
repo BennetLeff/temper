@@ -76,7 +76,7 @@ if [ -x "$cad" ]; then
   if "$cad" -B enclosure/machined.py --check "$t/machined" > /dev/null; then echo "machined.py missed the missing files"; exit 1; fi
   ("$cad" -B enclosure/box.py --check > "$t/solid" 2>&1 && echo yes > "$t/solid.ok") &
   ("$cad" -B enclosure/wet.py > "$t/wet" 2>&1 && "$cad" -B enclosure/wet.py --prove > "$t/wet.break" 2>&1 && echo yes > "$t/wet.ok") &
-  ("$cad" -B pan-sensor/check.py --check > "$t/s1" 2>&1 && ! "$cad" -B pan-sensor/check.py --break 1,7,8,11,14 > "$t/s1.break" 2>&1 && grep -q "^FAIL.*in jet_plate" "$t/s1.break" && grep -q "^FAIL drain.*head_PEEK" "$t/s1.break" && grep -q "^FAIL bare joints of the Pt100" "$t/s1.break" && grep -q "^FAIL head goes into the shell.*it goes in at" "$t/s1.break" && grep -q "^FAIL rim bead, glass 4.0: 0.10 from the glass" "$t/s1.break" && echo yes > "$t/s1.ok") &
+  ("$cad" -B pan-sensor/check.py --check > "$t/s1" 2>&1 && ! "$cad" -B pan-sensor/check.py --break 1,7,8,11,14,17,18 > "$t/s1.break" 2>&1 && grep -q "^FAIL.*in jet_plate" "$t/s1.break" && grep -q "^FAIL drain.*head_PEEK" "$t/s1.break" && grep -q "^FAIL bare joints of the Pt100" "$t/s1.break" && grep -q "^FAIL head goes into the shell.*it goes in at" "$t/s1.break" && grep -q "^FAIL rim bead, glass 4.0: 0.10 from the glass" "$t/s1.break" && grep -q "^FAIL cap form: collar.s bore ends -2.00 below" "$t/s1.break" && grep -q "^FAIL push guide.*meets ring_RTV106" "$t/s1.break" && echo yes > "$t/s1.ok") &
   ("$cad" -B enclosure/board.py > "$t/board" 2>&1 && cmp -s "$t/board" enclosure/board.txt && echo yes > "$t/board.ok") &
   ("$cad" -B enclosure/corners.py > "$t/corners" 2>&1 && cmp -s "$t/corners" enclosure/corners.txt && echo yes > "$t/corners.ok") &
   ("$cad" -B enclosure/case_air.py --check > "$t/case_air" 2>&1 && cmp -s "$t/case_air" enclosure/case_air.txt && echo yes > "$t/case_air.ok") &
@@ -168,7 +168,7 @@ if [ -x "$cad" ]; then
   [ -f "$t/damper.ok" ] || { echo "FAIL power-s59/damper.txt: the prepared damper in the box"; exit 1; }
   [ -f "$t/solid.break.ok" ] || { echo "box.py missed a moved part"; exit 1; }
   [ -f "$t/s1.ok" ] || { grep -v ^PASS "$t/s1"; exit 1; }
-  echo "PASS sprung sensor S1 fits the box, a lowered one, blocked drains, a turned head, a joint on the cap and a short rim bead are caught"
+  echo "PASS sprung sensor S1 fits the box, a lowered one, blocked drains, a turned head, a joint on the cap, a short rim bead and a cap form that lets the disc slip are caught"
   echo "PASS box in 3D: every part placed, none overlap, the top lifts off"
 fi
 for b in one controller ui tab; do

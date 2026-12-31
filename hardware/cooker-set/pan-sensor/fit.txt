@@ -65,5 +65,10 @@ PASS coil to the cap in steps through the spring: 38.9 in all, need 8
 PASS gluing jig and keeper: cap level with the glass, they touch the ring only where they hold it
 PASS lap jig takes the cap face down, its presser clears it
 PASS fillet stand: face up, cap, chips and wires hang free, only the ring rests on it
+PASS cap form: collar's bore ends 0.20 below the disc on its pin (need 0.15), which can slip 0.06 (0.07 at most)
+PASS cap form: the collar sits in the cone and nowhere else, without play sideways
+PASS pin gauge: on the form's top, its boss stops the pin at 10, 0.34 over the cone at the cap's edge
+PASS cap form: the rolled rim lies on the cone; the presser goes through the collar, which lifts 10 clear of the rim
+PASS push guide: held by the plate's hole, holds the dowel on its axis, clear of cap and ring pressed 1.3 down
 volumes mm3: stem_PEEK 268.5, head_PEEK 2983.2, shell_PA12 8748.2, key_PA12 252.6, lid_PA12 248.4
 RESULT: PASS

@@ -14,6 +14,8 @@ ok    one drop: D FAIL: leak_drops 1 (no name; want 0 to 0)
 ok    ring torn by the pushes: C FAIL: push_torn 1 (no name; want 0 to 0)  
 ok    cap walked 0.6 off its pin: C FAIL: push_off_mm 0.6 (no name; want 0 to 0.3)  
 ok    only 40 pushes: C MISSING: push_count 40, want 100  
+ok    cap stays down after the pushes: C FAIL: push_back_mm 0.3 (no name; want 0.9 to 1.1)  
+ok    way under load not written: C MISSING: push_load_mm  
 ok    burnt sugar holds the cap down, wiped and pressed: L FAIL: sugar_back_mm 0.05 (1; want 0.9 to 1.1); sugar_back_mm 0.05 (2; want 0.9 to 1.1); sugar_back_mm 0.05 (3; want 0.9 to 1.1  
 ok    back, but in 6 s: L FAIL: sugar_back_s 6 (no name; want 0 to 1)  
 ok    sugar tore the ring: L FAIL: sugar_torn 1 (no name; want 0 to 0)  
@@ -49,4 +51,4 @@ ok    no ice water comparison: F MISSING: thermocouples not compared side by sid
 ok    one pan written four times: A MISSING: fewer than 4 different pans, each by its name  
 ok    block's thermocouple broke at the end of a run: F MISSING: 150: 0.87 K apart (clad 0.29 low, iron_rough 1.15); 200: 1.23 K apart (clad 0.39 low, iron_rough 1.62); 250: 1.52 K apar  
 ok     empty folder is not a pass
-51 cases, 0 wrong
+53 cases, 0 wrong
