@@ -70,7 +70,7 @@ a watchdog chip that could have kept the cooker from ever heating, a wrong cooli
 ## In hand now
 
 **1. Sensor test, stage 1a (cold, $146 estimated).** It asks whether the sensor's cap springs back, stays dry and bears pans pushed sideways.
-The print file for the A1 is ready, not printed: `~/.local/share/temper/sensor-1a/sensor-1a-jigs.gcode.3mf`. Shops and prices: `BUY-CDMX.md` beside it, about 1,890 pesos before the aluminium,
+**Do not print the A1 file of 30 December** (`~/.local/share/temper/sensor-1a/sensor-1a-jigs.gcode.3mf`): it has the old collar, which never reaches the disc. The jigs are corrected here; they need a new print file and the owner's yes. Shops and prices: `BUY-CDMX.md` beside it, about 1,890 pesos before the aluminium,
 small parts, and the silicone's shipping and tax. Not found: an 18 mm punch; a printed cutting guide replaces it. Nothing bought.
 
 **2. Boil-dry rule for the sprung sensor: merged on 30 December with the owner's yes.** 156 of 156 tests pass.
